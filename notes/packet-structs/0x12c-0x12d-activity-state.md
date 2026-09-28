@@ -1,5 +1,29 @@
 # 0x12c/0x12d Activity State
 
+## Current generated implementation (2026-09-26)
+
+`internal/bapwire/activity_state.go` now implements the common native layout
+and separate `ActivityStateIPv4`/`ActivityStateMode16` serializers and strict
+parsers. There is no `CapturedActivityState116`, opaque prefix/middle, or
+second independent synthetic layout. `ActivityStateReport` names the initial
+short `PeerKeyLength`, embeds the existing typed `worldwire.PeerAddress`, and
+keeps the final short separately as `Unknown26`. The 36-byte address is the
+native lookup key; the two shorts are excluded.
+
+Native block intent was rechecked through `00478b80`, `005b45a0`, `002a78f0`
+and `00becf3c`. Unknown blocks retain their exact native boundaries and offset
+names. Mode16's eight shorts remain `Unknown68`; an IPv6 interpretation is
+plausible but unproven. Ordinary C12c responses preserve the current report
+and configured endpoint behavior, with zero unowned session blocks. Explicit
+debug mode4/mode16 pushes use the same codecs and synthetic diagnostic values.
+Historical capture loading is confined to `_test.go`. One-off independent
+capture and old diagnostic byte comparisons passed and were removed.
+
+The older Go proposals and historical replay names below are wire evidence,
+not current serving implementations. See
+`progress_logs/2026-09-26-director-capture-replacement.md` for RE provenance.
+
+
 > **2026-08-10 static-audit correction:** an older version of this note treated
 > patch-marker addresses `0x003050dc`/`0x003052b8` and
 > `0x0051ca78`/`0x0051ca88` as a proven `0x12d` builder and handler. Those

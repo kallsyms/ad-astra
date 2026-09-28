@@ -5,13 +5,14 @@ import "fmt"
 // SensorInitialDefinition is content metadata, not a mission script. In
 // particular an authored name does not imply that an encounter is active.
 type SensorInitialDefinition struct {
-	Key         string  `json:"key"`
-	Variant     int     `json:"variant"`
-	Index       int     `json:"index"`
-	Name        string  `json:"name"`
-	Global      bool    `json:"global_placement"`
-	AuthSchema  *string `json:"auth_schema"`
-	SenseSchema *string `json:"sense_schema"`
+	ResourceGroups []uint8 `json:"resource_groups,omitempty"`
+	Key            string  `json:"key"`
+	Variant        int     `json:"variant"`
+	Index          int     `json:"index"`
+	Name           string  `json:"name"`
+	Global         bool    `json:"global_placement"`
+	AuthSchema     *string `json:"auth_schema"`
+	SenseSchema    *string `json:"sense_schema"`
 }
 
 type ActorInitialState struct {
@@ -79,6 +80,10 @@ type SensorInitialState struct {
 // biased enums, null references and arrays have their own encodings. The final
 // false bit leaves world-host observations alone instead of replaying senses.
 func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) ([]byte, int, error) {
+	return encodeSensorState(def, state, true)
+}
+
+func encodeSensorState(def SensorInitialDefinition, state SensorInitialState, reset bool) ([]byte, int, error) {
 	var w SchemaBitWriter
 	annotations := 0
 	if state.Actor != nil {
@@ -103,7 +108,7 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 		return nil, 0, fmt.Errorf("conflicting initialization for %s", def.Name)
 	}
 	if def.AuthSchema != nil {
-		w.WriteBit(true) // reset through 001dbcbc -> 002785e4
+		w.WriteBit(reset) // reset through 001dbcbc -> 002785e4
 		w.WriteBit(annotations != 0)
 		switch {
 		case state.Actor != nil:
@@ -123,12 +128,14 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 			if *def.AuthSchema != "80800556" {
 				return nil, 0, fmt.Errorf("invalid performance schema for %s", def.Name)
 			}
-			w.WriteBit(true) // field 0: 80800538 task, state and serial
-			w.WriteUint(uint64(state.Performance.Task), 32)
-			w.WriteUint(uint64(state.Performance.State), 32)
-			w.WriteUint(uint64(uint32(state.Performance.Generation)^0x80000000), 32)
-			w.WriteBit(true) // field 1: empty argument vector
-			w.WriteUint(0, 3)
+			arguments := []PerformanceArgument{}
+			command := PerformanceSensorState{
+				Command:   &PerformanceCommand{Task: state.Performance.Task, State: state.Performance.State, Generation: state.Performance.Generation},
+				Arguments: &arguments,
+			}
+			if err := command.write(&w); err != nil {
+				return nil, 0, err
+			}
 		case state.Object != nil:
 			if *def.AuthSchema != "808007d9" {
 				return nil, 0, fmt.Errorf("invalid object schema for %s", def.Name)

@@ -7,7 +7,7 @@ import "testing"
 // seeking by the advertised record length would hide an extra trailer bit.
 func TestGuardianCommonRecordDoesNotTerminateFollowingTimer(t *testing.T) {
 	const owner = 0x20000000abcdef01
-	common, n, err := guardianCommonPlayerRecord(owner, missionStats{Kills: 7, Primary: 3, Deaths: 1})
+	common, n, err := initialMissionScoreboardRecord(owner, missionStats{Kills: 7, Primary: 3, Deaths: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15,7 +15,7 @@ func TestGuardianCommonRecordDoesNotTerminateFollowingTimer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	timer, nt := guardianInactiveTimerRecord()
+	timer, nt := inactivePlayerTimerRecord()
 	body, err = devilsCheckpointAppendPlayers(body, []orderedInitialSensorRecord{{StorySensorKey{0x4786c0e0, 17, 2}, initialSensorRecord{timer, nt}}})
 	if err != nil {
 		t.Fatal(err)

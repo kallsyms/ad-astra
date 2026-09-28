@@ -227,15 +227,6 @@ func encodeDevilsLairSepiksHolder(def SensorInitialDefinition, reset bool, targe
 			return nil, 0, fmt.Errorf("invalid Sepiks holder reference")
 		}
 	}
-	var w SchemaBitWriter
-	w.WriteBit(reset)
-	w.WriteBit(true)
-	w.WriteBit(false)
-	w.WriteUint(0x80000000, 32)
-	w.WriteUint(uint64(ref.Key), 32)
-	w.WriteUint(uint64(ref.Variant+1), 7)
-	w.WriteUint(uint64(ref.Index+32768), 16)
-	w.WriteBit(false) // no type34 argument
-	w.WriteBit(false) // no sensed observation
-	return w.Bytes(), w.BitLen(), nil
+	record, err := (HolderSensorState{Filter: SensorReference{ref.Key, int8(ref.Variant), int16(ref.Index)}}).record(reset)
+	return record.Data, record.Bits, err
 }

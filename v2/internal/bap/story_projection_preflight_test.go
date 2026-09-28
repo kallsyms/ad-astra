@@ -3,64 +3,34 @@ package bap
 import (
 	"context"
 	"reflect"
-	"strings"
 	"testing"
-	"time"
-
-	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestStoryProjectionRejectsLaterMalformedSequenceBeforeSending(t *testing.T) {
+func TestStoryProjectionRejectsInvalidLaterCommandBeforeSending(t *testing.T) {
 	a := &activityInstance{kind: "restoration"}
-	target := &Session{
-		activity: a, restorationSocket: 1,
-		selectedAccountLiveSetup: []byte{1},
-		outbound:                 make(chan outboundBatch, 4),
-	}
+	core := &selectedAccountCore{Catalog: "restoration", MissionSeed: 99}
+	target := &Session{activity: a, restorationSocket: 1, selectedCore: core, selectedCoreOwned: true, outbound: make(chan outboundBatch, 2)}
 	a.sockets[0] = target
-	a.streams[0] = towerBubbleState{
-		sensorEpoch: 7, sensorSequence: 50000, sensorClockFrame: 49000,
-		sensorClockAt: time.Now().Add(-time.Minute), responseContext: 42,
+	before := target.towerBubble
+	commands := []storySensorCommand{
+		{Role: 1, Registry: 0x0de80b0d, Name: "seq_m_intro", Family: 5, State: SequenceSensorState{Source: nullSensorReference()}},
+		// Repeating the first key completes a stage before the later error.
+		{Role: 1, Registry: 0x0de80b0d, Name: "seq_m_intro", Family: 5, State: SequenceSensorState{Marker: 1, Source: nullSensorReference()}},
+		{Role: 1, Registry: 0xb41e2f1d, Name: "sq_amb_fallen_ultra", Family: 1, State: SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{-1})}, Restart: true},
 	}
-	before := a.streams[0]
-	// Use two independently transformed copies of a real selected sequence
-	// row. The second advertises an argument without supplying its32-bit value.
-	key := storyProjectionRow{1, 2652, 59}
-	for attempt := 0; attempt < 2; attempt++ {
-		transformed := 0
-		ctx, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
-		err := a.projectStoryRows(ctx, game.Command{ID: "preflight-test"}, []storyProjectionRow{key, key}, func(_ storyProjectionRow, body []byte) ([]byte, error) {
-			transformed++
-			if transformed == 1 {
-				return body, nil
-			}
-			parsed, err := parseSensorInitializationRecords(body)
-			if err != nil {
-				return nil, err
-			}
-			replacements := map[StorySensorKey]initialSensorRecord{}
-			for _, row := range parsed.Records {
-				if row.Key.Variant == 5 {
-					replacements[row.Key] = sequenceClockReplaceBits(row.initialSensorRecord, 42, 2, 1)
-				}
-			}
-			if len(replacements) == 0 {
-				t.Fatal("native source lacks a sequence")
-			}
-			return replaceInitialSensorRecords(body, parsed, replacements)
-		})
-		cancel()
-		if err == nil || !strings.Contains(err.Error(), "preflight mission effect") || !strings.Contains(err.Error(), "invalid fresh sequence start layout") {
-			t.Fatal("expected later-row validation error, not delivery failure", err)
+	key, err := commands[0].sensorKey("restoration")
+	if err != nil {
+		t.Fatal(err)
+	}
+	initial := SequenceSensorState{Marker: SequenceStoppedMarker, StartTick: -1, Source: nullSensorReference()}
+	core.MissionAuthority = map[StorySensorKey]missionSensorState{key: initial}
+	core.PublicWorld = &publicWorldState{Scenes: map[int32]*publicSceneState{1: {Authority: map[StorySensorKey]missionSensorState{key: initial}}}}
+	for range 2 {
+		if err := a.projectStoryCommands(context.Background(), "bad-command", commands); err == nil {
+			t.Fatal("invalid demand accepted")
 		}
-		if transformed != 2 {
-			t.Fatal("command did not reach second transformed row")
-		}
-		if len(target.outbound) != 0 {
-			t.Fatal("invalid command sent a prefix")
-		}
-		if !reflect.DeepEqual(a.streams[0], before) {
-			t.Fatal("invalid command consumed stream state or clocks")
+		if len(target.outbound) != 0 || len(core.MissionAuthority) != 1 || !reflect.DeepEqual(core.MissionAuthority[key], initial) || !reflect.DeepEqual(core.PublicWorld.Scenes[1].Authority[key], initial) || len(a.storyApplied) != 0 || !reflect.DeepEqual(before, target.towerBubble) {
+			t.Fatal("invalid command consumed state, clock or delivery")
 		}
 	}
 }

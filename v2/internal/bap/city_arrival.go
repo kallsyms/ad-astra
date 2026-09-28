@@ -1,345 +1,332 @@
 package bap
 
 import (
-	"bytes"
 	"context"
 	"fmt"
-	"log/slog"
-	"math"
 	"strings"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
-const cityArrivalSource = "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl"
-
-func init() {
-	directorActivityStatusFixtureDefs["city-arrival-director"] = directorActivityStatusFixtureDef{name: "city-arrival-director", source: cityArrivalSource, frameOrder: 3489, subtype: DirectorActivitySubtypeDirectorSelection}
-	for name, frame := range map[string]int{"city-prep-1": 3540, "city-prep-2": 3541, "city-prep-3": 3543, "city-prep-4": 3544, "city-completion": 3686} {
-		resourceFixtureDefs[name] = resourceFixtureDef{name: name, sourcePath: cityArrivalSource, frameOrder: frame}
-	}
-	for name, pair := range map[string][3]int{
-		"setup": {3518, 3, 0}, "heartbeat-1": {3532, 5, 0}, "heartbeat-2": {3535, 7, 0},
-		"first-requested": {3556, 12, 0}, "first-loaded": {3562, 14, 0}, "first-snapshot": {3571, 17, 0},
-		"first-current": {3577, 19, 0}, "first-unassigned": {3577, 20, 0}, "first-content": {3585, 22, 0}, "first-ready": {3589, 25, 0},
-		"player-ready": {3591, 26, 0}, "player-started": {3600, 29, 0},
-		"movie-0-ended": {3615, 32, 0}, "movie-0-retired": {3621, 33, 0},
-		"second-snapshot": {3633, 37, 0}, "second-ownership": {3643, 41, 0}, "second-loaded": {3656, 43, 0},
-		"second-current": {3660, 45, 0}, "second-goal": {3662, 47, 0}, "second-ready": {3680, 50, 0}, "second-start": {3688, 51, 0},
-		"movie-1-ended": {3715, 56, 0}, "movie-1-retired": {3718, 57, 0}, "unload": {3726, 59, 3736},
-	} {
-		n := "city-" + name
-		selectedAccountFixtureDefs[n] = selectedAccountBurstDef{name: n, source: cityArrivalSource, conn: 2, frameOrder: pair[0], context: uint32(pair[1]), responseFrameOrder: pair[2]}
-	}
+// City owns two authored cinematic phases in map3. Transport admission and
+// world replication are shared with other generated activities.
+type cityArrivalState struct {
+	Movies              [2]CinematicSensorState
+	Keys                [2]StorySensorKey
+	LastIncident        [2]*uint32
+	Started             [2]bool
+	Lifetime            ActivityLifetimeState
+	Phase               int
+	LoadReady           bool
+	CompletionPublished bool
 }
 
+func newCityArrivalState(core *selectedAccountCore) (*cityArrivalState, error) {
+	state := &cityArrivalState{Lifetime: initialActivityLifetimeState(ActivityLifetimeInitial)}
+	for i, name := range []string{"cine_106_trv_phase.cine_106_trv._cinematic", "cine_107_twr_phase.cine_107_twr._cinematic"} {
+		scene, err := destinationPackageScene("city", int32(25+i))
+		if err != nil {
+			return nil, err
+		}
+		def, err := scene.sensorNamed("2fe7dbe6", name, 6)
+		if err != nil {
+			return nil, err
+		}
+		state.Keys[i], err = def.sensorKey()
+		if err != nil {
+			return nil, err
+		}
+		state.Movies[i] = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}
+	}
+	state.Lifetime.Unknown02 = false
+	state.selectPhase(0)
+	return state, nil
+}
+func (state *cityArrivalState) selectPhase(phase int) {
+	state.Phase = phase
+	state.LoadReady = false
+	state.Lifetime.PhaseIndex = int32(phase)
+	state.Lifetime.MapBubble = 3
+	name := "cine_106_trv_phase"
+	if phase == 1 {
+		name = "cine_107_twr_phase"
+	}
+	state.Lifetime.PhaseHash = authoredPhaseHash(name)
+}
+func (state *cityArrivalState) records(core *selectedAccountCore, reset bool) (map[StorySensorKey]initialSensorRecord, error) {
+	records := map[StorySensorKey]initialSensorRecord{}
+	for i, movie := range state.Movies {
+		record, err := movie.record(reset)
+		if err != nil {
+			return nil, err
+		}
+		records[state.Keys[i]] = record
+	}
+	life, err := state.Lifetime.record(reset)
+	if err != nil {
+		return nil, err
+	}
+	records[StorySensorKey{0x4786c0e0, 16, 3}] = life
+	// Cinematic activities have empty statistics vectors, unlike combat. The
+	// unresolved optional scoreboard reference retains its native absent default.
+	board := initialActivityScoreboard([20]uint64{core.Join.Identity.CharacterKey}, core.Definition.HasGameplayStatistics)
+	// Cinematic defaults apply only until this activity owns a scoreboard.
+	// Reinitializing a client scene must retain committed statistics/rewards;
+	// the cinematic and lifetime records above remain owned by this policy.
+	if retained, ok := core.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}].(ActivityScoreboard); ok {
+		board = retained
+	}
+	record, err := board.marshal(reset)
+	if err != nil {
+		return nil, err
+	}
+	records[StorySensorKey{0x4786c0e0, 15, 0}] = record
+	return records, nil
+}
+func (state *cityArrivalState) advance(core *selectedAccountCore, clock uint32, startAcknowledged bool) (bool, error) {
+	if !core.Published || state.Phase > 1 {
+		return false, nil
+	}
+	if core.Load.GoalPhase == 0 && core.Load.Goal.Index == int32(25+state.Phase) {
+		state.LoadReady = true
+	}
+	if !state.LoadReady {
+		return false, nil
+	}
+	movie := &state.Movies[state.Phase]
+	if movie.Phase != CinematicIdle {
+		return false, nil
+	}
+	ready, started := false, false
+	if player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]; ok && player.PlayerState != nil {
+		metadata := player.PlayerState.Core
+		ready = metadata.ContentOrdinal == 3 && metadata.Ready()
+		started = ready && metadata.Started()
+	}
+	if state.Phase == 1 {
+		ready = true
+		started = startAcknowledged
+	}
+	changed := false
+	if ready && state.Lifetime.Phase == ActivityLifetimeInitial {
+		state.Lifetime.Phase = ActivityLifetimeReady
+		changed = true
+	}
+	if started {
+		if clock > 0x7fffffff {
+			return false, fmt.Errorf("city cinematic clock exceeds signed range")
+		}
+		state.Lifetime.Phase = ActivityLifetimeCinematic
+		movie.Unknown00 = int32(clock)
+		movie.Phase = CinematicPlaying
+		movie.Unknown08 = true
+		changed = true
+	}
+	return changed, nil
+}
+func (state *cityArrivalState) incident(core *selectedAccountCore, event uint16, in CinematicIncident) (bool, error) {
+	if state.Phase > 1 || !in.ownedBy(core.Join.Identity.CharacterKey) {
+		return false, nil
+	}
+	phase := state.Phase
+	key := StorySensorKey{in.Sensor.Registry, int(in.Sensor.Family), int(in.Sensor.Index)}
+	if key != state.Keys[phase] {
+		return false, nil
+	}
+	movie := &state.Movies[phase]
+	if movie.Phase != CinematicPlaying && movie.Phase != CinematicStopping {
+		return false, nil
+	}
+	last := state.LastIncident[phase]
+	if last != nil && int32(in.Header.Serial-*last) <= 0 {
+		return false, nil
+	}
+	switch event {
+	case IncidentCinematicStarted:
+		state.Started[phase] = true
+	case IncidentCinematicEnded:
+		if !state.Started[phase] || movie.Phase != CinematicPlaying {
+			return false, nil
+		}
+		movie.Phase = CinematicStopping
+		movie.Unknown08 = false
+		movie.Unknown18 = []uint64{core.Join.Identity.CharacterKey}
+	case IncidentCinematicRetired:
+		if !state.Started[phase] {
+			return false, nil
+		}
+		*movie = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}
+		if phase == 0 {
+			state.selectPhase(1)
+			core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
+			core.Load.GoalPhase = 2
+			core.Globals.InsertionPoint = 26
+		} else {
+			state.Phase = 2
+			state.Lifetime.Phase = ActivityLifetimePhase(8)
+			state.Lifetime.Unknown01 = 0
+			state.Lifetime.PhaseIndex = 2
+			state.Lifetime.PhaseHash = EmptyDefinitionHash
+			state.Lifetime.MapBubble = -1
+			core.Load.Goal = WorldLoadReference{Unknown00: 3, Index: -1, Hash: EmptyDefinitionHash}
+			core.Load.GoalPhase = 2
+			core.Globals.InsertionPoint = -1
+		}
+		core.Membership.Load = core.Load.Marshal()
+	default:
+		return false, nil
+	}
+	state.LastIncident[phase] = resourcePointer(in.Header.Serial)
+	return event != IncidentCinematicStarted, nil
+}
 func (s *Session) cityArrival() bool {
-	a := s.missionInstance()
-	return a != nil && a.kind == "city-arrival"
-}
-
-func cityMovieIncident(schema []byte, key uint64) (int, int, bool) {
-	x, e := DecodeStoryIncident(schema)
-	if e != nil || len(x.Events) != 1 || len(x.Arguments) != 0 || len(x.Payload) != 53 {
-		return 0, 0, false
-	}
-	p := x.Payload
-	if readMSBUintBits(p, 35, 64) != key || readMSBUintBits(p, 303, 32) != 0x2fe7dbe6 || readMSBUintBits(p, 335, 7) != 7 {
-		return 0, 0, false
-	}
-	index := int(readMSBUintBits(p, 342, 16)) - 32768
-	event := int(x.Events[0])
-	return index, event, (index == 0 || index == 1) && (event == 2120 || event == 1393 || event == 734)
-}
-
-func (s *Session) handleCityArrival(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) error {
-	schema := plain.Payload[21:]
 	s.mu.Lock()
-	second := s.restorationSent["city-movie-0-retired"]
+	core := s.selectedCore
+	a := s.activity
 	s.mu.Unlock()
-	name := ""
-	switch req.Kind {
-	case SAJoinRequest:
-		if ordinal == 1 {
-			name = "setup"
+	if core != nil {
+		return core.City != nil
+	}
+	if a != nil {
+		return a.kind == "city-arrival"
+	}
+	return s.role == "activity" && s.ownedActivitySelection() == cityArrivalActivity
+}
+
+func (s *Session) handleCityArrival(ctx context.Context, _ Plaintext, req SelectedAccountRequest, _ int) error {
+	// Private source-mask release uses the same live entity ownership machinery
+	// as Guardian and other private missions.
+	if req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a {
+		unlock, err := s.lockDestinationAdmission(req)
+		if err != nil {
+			return err
 		}
-	case SASendClientHeartbeat:
-		if ordinal <= 2 {
-			name = fmt.Sprintf("heartbeat-%d", ordinal)
+		unlock()
+		if handled, err := s.handlePrivateBubble(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil }); handled || err != nil {
+			return err
 		}
-	case SAActivityClientKeepaliveRequest:
+	}
+	if req.Kind != SAIncident {
+		if _, err := s.handleSelectedAccountCore(ctx, req); err != nil {
+			return err
+		}
+	}
+	if req.Kind == SAJoinRequest {
 		s.mu.Lock()
-		r := s.restorationWire().sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)
+		primary := s.selectedCore != nil && s.selectedCore.City != nil
 		s.mu.Unlock()
-		return s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
-	case SAKind06:
-		in, err := DecodeStorySense(schema)
-		if err == nil && !second {
-			for _, rec := range in.Records {
-				if rec.Sensor != (StorySensorKey{0x4786c0e0, 12, 5}) || len(rec.PlayerCore) != 9 {
-					continue
-				}
-				core := rec.PlayerCore
-				if readMSBUintBits(core, 32, 32) != EmptyDefinitionHash {
-					continue
-				}
-				s.mu.Lock()
-				s.guardianPlayerCore = bytes.Clone(core)
-				s.mu.Unlock()
-				switch readMSBUintBits(core, 64, 2) {
-				case 2:
-					name = "player-ready"
-				case 3:
-					name = "player-started"
-				}
+		if primary {
+			if err := s.attachGeneratedMission("city-arrival"); err != nil {
+				return err
 			}
-		}
-	case SAIncident:
-		key, e := s.guardianCharacterKey(ctx)
-		if e != nil {
-			return e
-		}
-		index, event, ok := cityMovieIncident(schema, key)
-		if ok {
-			s.mu.Lock()
-			started := s.restorationSent[fmt.Sprintf("city-movie-%d-started", index)]
-			admitted := index == 0 && s.restorationSent["city-player-started"] || index == 1 && s.restorationSent["city-second-start"]
-			if event == 2120 && admitted {
-				s.restorationSent[fmt.Sprintf("city-movie-%d-started", index)] = true
-			}
-			s.mu.Unlock()
-			if event == 1393 && started {
-				name = fmt.Sprintf("movie-%d-ended", index)
-			}
-			// Natural playback retires directly; the1393 skip/stop event
-			// observed in the hardware capture is optional.
-			if event == 734 && started {
-				name = fmt.Sprintf("movie-%d-retired", index)
-			}
-		}
-	case SAActivityClientRequestRefresh:
-		if len(schema) == 8 {
-			v := int32(uint32(readMSBUintBits(schema, 32, 32)) ^ 0x80000000)
-			s.mu.Lock()
-			if v >= 0 {
-				s.guardianShipContentOrdinal = &v
-			}
-			s.mu.Unlock()
-		}
-		if !second && len(schema) == 8 && uint32(readMSBUintBits(schema, 32, 32))&0x80000000 != 0 {
-			name = "first-content"
-		}
-	case SelectedAccountKind(0x20):
-		if second {
-			s.mu.Lock()
-			done := s.restorationSent["city-movie-1-retired"]
-			s.mu.Unlock()
-			if done {
-				name = "unload"
-			} else {
-				name = "second-snapshot"
-			}
-		} else {
-			name = "first-snapshot"
-		}
-	case SelectedAccountKind(0x24):
-		if second {
-			name = "second-start"
-		}
-	case SelectedAccountKind(0x1a):
-		if second {
-			name = "second-ownership"
-		}
-	case SAClientAuthoritativeDataUpdate:
-		goalPhase := ""
-		s.noteSelectedAccountClientPeerRecord(plain.Payload)
-		d, ok := decodeWorldAuthority(schema)
-		if !ok {
-			break
-		}
-		if len(d.GoalState) > 0 {
-			r := newBubbleReader(d.GoalState)
-			phase := int(r.u(3)) - 1
-			kind := r.u(8)
-			index := int(r.u(10)) - 1
-			hash := r.u(32)
-			value := uint32(r.u(32))
-			if r.padding() && hash == EmptyDefinitionHash && ((index == 25 && kind == 1) || (index == 26 && kind == 2)) {
-				s.mu.Lock()
-				s.guardianLoadGoal = &guardianLoadGoal{State: int8(phase), Kind: uint8(kind), Index: int32(index), Hash: uint32(hash), Value: value}
-				s.mu.Unlock()
-				if phase == 0 {
-					if index == 25 {
-						goalPhase = "first-ready"
-					} else {
-						goalPhase = "second-ready"
-					}
-				}
-				if phase == 3 && index == 26 {
-					goalPhase = "second-goal"
-				}
-			}
-		}
-		if d.Requested != nil && d.Requested.Index == 25 && d.State != nil && *d.State == 2 {
-			name = "first-requested"
-		}
-		if d.State != nil && *d.State == 4 {
-			if second {
-				name = "second-loaded"
-			} else {
-				name = "first-loaded"
-			}
-		}
-		if !second && d.Current != nil && d.Current.Index == 25 && d.State != nil && *d.State == 2 {
-			name = "first-current"
-		}
-		if !second && d.OtherFlags != nil && *d.OtherFlags == 1 {
-			name = "first-unassigned"
-		}
-		if second && d.Current != nil && d.Current.Index == 26 && d.State != nil && *d.State == 0 {
-			name = "second-current"
-		}
-		// Scene ownership/current and the load goal are independent fields.
-		// RPCS3 can coalesce them into one delta. Apply current before its
-		// goal acknowledgement rather than discarding either transition.
-		if goalPhase != "" {
-			if name != "" {
-				if err := s.sendCityStage(ctx, plain, req, name, ordinal); err != nil {
-					return err
-				}
-			}
-			name = goalPhase
 		}
 	}
-	if name == "" {
-		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "city_silent", nil, nil)
+	unlock, err := s.lockDestinationAdmission(req)
+	if err != nil {
+		return err
+	}
+	core := s.selectedCore
+	if core == nil || core.City == nil {
+		unlock()
 		return nil
 	}
-	return s.sendCityStage(ctx, plain, req, name, ordinal)
-}
-
-func (s *Session) sendCityStage(ctx context.Context, plain Plaintext, req SelectedAccountRequest, phase string, ordinal int) error {
-	name := "city-" + phase
-	s.mu.Lock()
-	sent := s.restorationSent[name]
-	ready := s.restorationSent["city-setup"]
-	s.mu.Unlock()
-	prereq := map[string]string{
-		"heartbeat-2":      "heartbeat-1",
-		"first-requested":  "heartbeat-2",
-		"first-loaded":     "first-requested",
-		"first-snapshot":   "first-loaded",
-		"first-unassigned": "first-snapshot",
-		"first-content":    "first-unassigned",
-		"player-ready":     "first-content",
-		"player-started":   "player-ready",
-		"second-snapshot":  "movie-0-retired",
-		"second-ownership": "second-snapshot",
-		"second-loaded":    "second-ownership",
-		"second-current":   "second-loaded",
-		"second-goal":      "second-current",
-		"second-ready":     "second-goal",
-		"second-start":     "second-ready",
-		"unload":           "movie-1-retired",
-	}[phase]
-	s.mu.Lock()
-	prerequisite := prereq == "" || s.restorationSent["city-"+prereq]
-	s.mu.Unlock()
-	if sent || !prerequisite || (!ready && phase != "setup") {
-		return nil
-	}
-	f, ok, e := LoadSelectedAccountBurstFixture(name)
-	if e != nil {
-		return e
-	}
-	if !ok {
-		return fmt.Errorf("missing City phase %s", phase)
-	}
-	if phase == "setup" {
-		s.noteSelectedAccountSetup(f.CapturedRequestPayload, plain.Payload)
-	}
-	rs := s.rewriteSelectedAccountResponsesWithClientPeerRecord(s.rewriteSelectedAccountResponsesWithSetup(f.ResponsesForLiveRequest(plain.Payload)))
-	rs, e = s.rewriteGuardianCharacter(ctx, rs)
-	if e != nil {
-		return e
-	}
-	for i := range rs {
-		if rs[i].RowKind == SASensorAuthUpdate {
-			rs[i].Body, e = s.projectCitySensors(ctx, rs[i].Body)
-			if e != nil {
-				return e
+	state := core.City
+	changed, loadChanged := false, false
+	if req.Kind == SAIncident {
+		in, err := DecodeStoryIncident(req.Body)
+		if err != nil {
+			unlock()
+			return err
+		}
+		if len(in.Events) == 1 && (in.Events[0] == IncidentCinematicStarted || in.Events[0] == IncidentCinematicEnded || in.Events[0] == IncidentCinematicRetired) {
+			movie, err := DecodeCinematicIncident(in)
+			if err != nil {
+				unlock()
+				return err
 			}
-		}
-	}
-	s.mu.Lock()
-	for i := range rs {
-		b := s.restorationWire()
-		if rs[i].RowKind == SASensorAuthUpdate {
-			if len(rs[i].Body) >= 6 && rs[i].Body[1]&0x80 == 0 {
-				captured := uint32(readMSBUintBits(rs[i].Body, 9, 32))
-				if captured > b.sensorSequence {
-					b.sensorSequence = captured - 1
-				}
+			previous := core.Load.Goal
+			changed, err = state.incident(core, in.Events[0], movie)
+			if err != nil {
+				unlock()
+				return err
 			}
-			rs[i] = b.sensorResponse(req.ServiceToken, rs[i].Body)
-			rs[i].Body = rebaseCityCinematicClock(rs[i].Body)
-		} else {
-			rs[i] = b.response(req.ServiceToken, rs[i].RowKind, rs[i].Body)
-		}
-		if rs[i].RowKind == SAReplicateMembership && s.guardianLoadGoal != nil {
-			g := s.guardianLoadGoal
-			rs[i].Body = rewriteCityGoalValue(rs[i].Body, *g)
+			loadChanged = previous != core.Load.Goal
 		}
 	}
-	s.mu.Unlock()
-	if phase == "heartbeat-2" {
-		if len(rs) != 7 {
-			return fmt.Errorf("city preparation has %d rows", len(rs))
-		}
-		if e = s.sendSelectedAccountResponsesAndWait(ctx, rs[:6]); e != nil {
-			return e
-		}
-		if e = s.sendRestorationPrep(ctx, "city-prep-1", "city-prep-2", "city-prep-3", "city-prep-4"); e != nil {
-			return e
-		}
-		rs = rs[6:]
+	s.towerBubble.advanceSensorClock(time.Now())
+	advanced, err := state.advance(core, s.towerBubble.sensorSequence, req.Kind == SARefreshInspirations)
+	if err != nil {
+		unlock()
+		return err
 	}
-	if phase == "second-ready" {
-		if e = s.completeCityArrival(ctx); e != nil {
-			return e
+	changed = changed || advanced
+	complete := state.Phase == 1 && state.LoadReady && !state.CompletionPublished
+	var rows []SelectedAccountResponse
+	if changed {
+		records, err := state.records(core, false)
+		if err != nil {
+			unlock()
+			return err
 		}
-	}
-	if e = s.sendSelectedAccountResponsesAndWait(ctx, rs); e != nil {
-		return e
-	}
-	s.mu.Lock()
-	if s.restorationSent == nil {
-		s.restorationSent = map[string]bool{}
-	}
-	s.restorationSent[name] = true
-	s.mu.Unlock()
-	s.traceSelectedAccountResolution(req, ordinal, plain.Context, "city_transition", []string{name}, rs)
-	slog.Info("city arrival transition", "phase", phase, "responses", len(rs))
-	return nil
-}
-
-func rewriteCityGoalValue(body []byte, g guardianLoadGoal) []byte {
-	out := bytes.Clone(body)
-	for bit := 0; bit+82 <= len(out)*8; bit++ {
-		if readMSBUintBits(out, bit, 8) == uint64(g.Kind) && readMSBUintBits(out, bit+8, 10) == uint64(g.Index+1) && readMSBUintBits(out, bit+18, 32) == uint64(g.Hash) {
-			writeMSBUintBits(out, bit+50, 32, uint64(g.Value))
-			bit += 81
+		body, err := marshalSensorUpdates(records)
+		if err != nil {
+			unlock()
+			return err
 		}
+		rows = append(rows, s.towerBubble.sensorResponse(req.ServiceToken, body))
 	}
-	return out
+	if loadChanged {
+		globals, err := core.Globals.Marshal()
+		if err != nil {
+			unlock()
+			return err
+		}
+		s.towerBubble.global = globals
+		core.Membership.Revision++
+		s.towerBubble.revision = core.Membership.Revision
+		rows = append(rows, s.towerBubble.generatedResponse(req.ServiceToken, SAGlobalActivityState, globals), s.towerBubble.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal()))
+	}
+	unlock()
+	if complete {
+		if err := s.completeCityArrival(ctx); err != nil {
+			return err
+		}
+		s.mu.Lock()
+		if s.selectedCore == core {
+			state.CompletionPublished = true
+		}
+		s.mu.Unlock()
+	}
+	return s.sendSelectedAccountResponsesAndWait(ctx, rows)
 }
 
 // Retail records City history41 when the second scene reports load-goal ready,
 // before starting its fly-in movie. Combat completion40 is a distinct activity.
 func (s *Session) completeCityArrival(ctx context.Context) error {
+	main := s.associatedMain()
+	if main == nil {
+		return fmt.Errorf("city completion lost investment owner")
+	}
+	main.resourcePublishMu.Lock()
+	defer main.resourcePublishMu.Unlock()
+	s.mu.Lock()
+	join := s.resourceJoin
+	s.mu.Unlock()
+	if join == nil {
+		return fmt.Errorf("city completion before admission")
+	}
+	if err := s.validateActivityServiceLease(*join); err != nil {
+		return err
+	}
 	a := s.missionInstance()
 	if a == nil || a.kind != "city-arrival" {
 		return fmt.Errorf("city arrival instance unavailable")
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.retired || main.missionInstance() != a || a.sockets[0] != s {
+		return fmt.Errorf("city completion belongs to retired mission")
 	}
 	owner := strings.SplitN(a.owner, "/", 2)
 	if len(owner) != 2 {
@@ -349,109 +336,8 @@ func (s *Session) completeCityArrival(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	for _, main := range s.server.Registry.sessionsForRole("main") {
-		if main.missionInstance() == a && !main.closed.Load() {
-			return main.sendResourceFixtures(ctx, "city-completion")
-		}
+	if main.closed.Load() {
+		return fmt.Errorf("city arrival investment connection unavailable")
 	}
-	return fmt.Errorf("city arrival investment connection unavailable")
-}
-
-func (s *Session) projectCitySensors(ctx context.Context, body []byte) ([]byte, error) {
-	if len(body) < 6 || body[1]&0x80 != 0 {
-		return body, nil
-	}
-	_, err := readInitialSensorRecords(body)
-	if err != nil {
-		return nil, err
-	}
-	key, err := s.guardianCharacterKey(ctx)
-	if err != nil {
-		return nil, err
-	}
-	_, character, err := s.accountProjectionState(ctx)
-	if err != nil {
-		return nil, err
-	}
-	s.mu.Lock()
-	core := bytes.Clone(s.guardianPlayerCore)
-	ordinal := int32(-1)
-	if s.guardianShipContentOrdinal != nil {
-		ordinal = *s.guardianShipContentOrdinal
-	}
-	s.mu.Unlock()
-	r := newBubbleReader(body)
-	var w SchemaBitWriter
-	copySchemaBits(&w, body, 0, 42)
-	r.Position = 42
-	for r.bit() && r.err == nil {
-		k := StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}
-		n := int(r.u(32))
-		data := readOpaqueBits(r, n)
-		if k.Key == 0x4786c0e0 && bitAt(data, 0) != 0 {
-			switch k.Variant {
-			case 15:
-				// City common state has no statistics/rewards vector. Its
-				// remaining fields include admission/load control; retain
-				// them while rewriteGuardianCharacter binds the player key.
-				if k.Index == 0 && n == 243 && (readMSBUintBits(data, 75, 7) != 0 || readMSBUintBits(data, 83, 3) != 0) {
-					return nil, fmt.Errorf("unexpected City common state")
-				}
-			case 17:
-				if k.Index == 2 {
-					data, n = guardianInactiveTimerRecord()
-				}
-			case 12:
-				if k.Index >= 6 && k.Index <= 20 {
-					data, n = guardianEmptyPlayerRecord()
-				}
-				if k.Index == 5 {
-					if len(core) == 9 && ordinal >= 0 {
-						data, n, err = buildGuardianShipPlayer(core, ordinal, key, float32(character.Level))
-					} else {
-						data, n = guardianEmptyPlayerRecord()
-						// Admission exists before the client's content/core
-						// report. Keep the owned slot assigned while unset.
-						writeMSBUintBits(data, 112, 64, key)
-						writeMSBUintBits(data, 77, 32, uint64(math.Float32bits(float32(character.Level))))
-					}
-				}
-			}
-		}
-		if err != nil {
-			return nil, err
-		}
-		w.WriteBit(true)
-		w.WriteUint(uint64(k.Key), 32)
-		w.WriteUint(uint64(k.Variant+1), 7)
-		w.WriteUint(uint64(k.Index+32768), 16)
-		w.WriteUint(uint64(n), 32)
-		writeOpaqueBits(&w, data, n)
-	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
-}
-
-func rebaseCityCinematicClock(body []byte) []byte {
-	if len(body) < 6 || body[1]&0x80 != 0 {
-		return body
-	}
-	out := bytes.Clone(body)
-	r := newBubbleReader(out)
-	r.u(9)
-	sequence := uint32(r.u(32))
-	r.bit()
-	for r.bit() && r.err == nil {
-		key, family, index := r.u(32), r.u(7), r.u(16)
-		n := int(r.u(32))
-		start := r.Position
-		if n < 0 || n > len(out)*8-start {
-			return body
-		}
-		if key == 0x2fe7dbe6 && family == 7 && (index == 32768 || index == 32769) && n == 169 && readMSBUintBits(out, start+34, 32) == 2 && sequence > 0 {
-			writeMSBUintBits(out, start+2, 32, uint64((sequence-1)^0x80000000))
-		}
-		readOpaqueBits(r, n)
-	}
-	return out
+	return main.sendOwnedCharacterRefresh(ctx)
 }

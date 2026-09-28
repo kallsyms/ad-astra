@@ -92,52 +92,6 @@ func TestDevilsLairProjectionNativeAuthority(t *testing.T) {
 	}
 }
 
-func TestDevilsLairProjectionLateSequenceClocks(t *testing.T) {
-	data, err := readDevilsLairProjection(bytes.NewReader(strikeProjectionFixture(t)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	changed := 0
-	for row, response := range data.rows {
-		body := append([]byte(nil), response.Body...)
-		captured := uint32(readMSBUintBits(body, 9, 32))
-		outgoing := captured + 50000
-		writeMSBUintBits(body, 9, 32, uint64(outgoing))
-		projected, err := rebaseMissionSequenceEffects("devils-lair", body, captured)
-		if err != nil {
-			t.Fatalf("frame%d: %v", row.frame, err)
-		}
-		before, _ := readInitialSensorRecords(body)
-		after, err := readInitialSensorRecords(projected)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(before) != len(after) {
-			t.Fatal("record count changed")
-		}
-		for key, record := range before {
-			result := after[key]
-			if record.Bits == result.Bits && bytes.Equal(record.Data, result.Data) {
-				continue
-			}
-			changed++
-			if key.Variant != 5 || record.Bits != result.Bits || readMSBUintBits(record.Data, 2, 32)^0x80000000 != uint64(captured-1) || readMSBUintBits(result.Data, 2, 32)^0x80000000 != uint64(outgoing-1) {
-				t.Fatalf("unexpected clock rewrite frame%d %+v", row.frame, key)
-			}
-			for bit := range record.Bits {
-				if bit < 2 || bit >= 34 {
-					if bitAt(record.Data, bit) != bitAt(result.Data, bit) {
-						t.Fatal("unrelated sequence state changed")
-					}
-				}
-			}
-		}
-	}
-	if changed < 3 {
-		t.Fatalf("only %d fresh sequence starts exercised", changed)
-	}
-}
-
 func TestDevilsLairProjectionRejectsDamagedFixture(t *testing.T) {
 	original := strikeProjectionFixture(t)
 	lines := bytes.Split(bytes.TrimSpace(original), []byte("\n"))

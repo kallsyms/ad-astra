@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/binary"
 	"testing"
 	"time"
 )
@@ -41,41 +40,6 @@ func TestStrikeGuestSensorMapRetainsTopology(t *testing.T) {
 		if observed.sensorCount != before.sensorCount || observed.sensorCountPresent != before.sensorCountPresent {
 			t.Fatal("truncated map mutated count")
 		}
-	}
-}
-
-func TestStrikeSharedSnapshotContainsLiveCrossStreamReferences(t *testing.T) {
-	registry := NewRegistry()
-	server := &Server{Registry: registry, ExperimentalStrikePeers: true, RequireAuthentication: true}
-	a := &activityInstance{kind: "devils-lair"}
-	var sessions [2]*Session
-	for i, name := range []string{"strike-setup", "strike-secondary-setup"} {
-		f := loadSelectedAccountBurstFixtureForTest(t, name)
-		req, err := ParseSelectedAccountRequest(f.CapturedRequestPayload)
-		if err != nil {
-			t.Fatal(err)
-		}
-		binary.BigEndian.PutUint64(req.ServiceToken[:], 0x1234567800000001+uint64(i))
-		s := &Session{id: name, role: "activity", server: server, activity: a, restorationSocket: i + 1,
-			authenticatedAccountID: "host", restorationSelected: true, serviceToken: req.ServiceToken}
-		s.noteSelectedAccountSetup(f.CapturedRequestPayload, req.Marshal())
-		sessions[i] = s
-		registry.register(s)
-	}
-	for i, names := range [][]string{{"strike-setup", "strike-authority-2", "strike-authority-3", "strike-authority-4", "strike-admission-peer", "strike-authority-5", "strike-member-7", "strike-peer-confirm", "strike-handoff", "strike-member-9"}, {"strike-secondary-setup", "strike-secondary-init"}} {
-		s := sessions[i]
-		for _, name := range names {
-			f := loadSelectedAccountBurstFixtureForTest(t, name)
-			rows := s.rewriteSelectedAccountResponsesWithSetup(f.Responses)
-			s.rewriteRestorationSharedState(rows)
-		}
-	}
-	private, public := a.strikeAdmission[0].membership.Slots[0].Authority, a.strikeAdmission[1].membership.Slots[0].Authority
-	if private.Current == nil || private.Current.Peer == nil || private.Current.Peer.Owner != binary.BigEndian.Uint64(sessions[1].serviceToken[:]) {
-		t.Fatal("private snapshot retained captured public peer identity", private.Current)
-	}
-	if public.Identity[3] != binary.BigEndian.Uint64(sessions[0].serviceToken[:]) {
-		t.Fatalf("public snapshot retained captured private activity: %x", public.Identity[3])
 	}
 }
 
@@ -135,38 +99,13 @@ func TestStrikePlayerSlotsUseEachWorldScene(t *testing.T) {
 	}
 }
 
-func TestStrikeAdmittedGuestSurvivesSoloBootstrap(t *testing.T) {
-	a := strikeAdmissionFixture(t)
-	guest := &Session{}
-	a.guests = map[*Session]int{guest: 1}
-	id := strikeTestIdentity(2)
-	binary.BigEndian.PutUint64(id[24:32], 0x2000000000000222)
-	a.reserved[1] = id
-	a.membership.Slots[1].Identity = id
-	a.membership.Slots[1].Authority = &worldAuthority{Identity: map[int]uint64{0: 2}, Requested: &worldReference{bubbleReference: bubbleReference{Index: 0}}}
-	connected := uint32(3)
-	a.membership.Counters[0] = &connected
-	for _, row := range loadSelectedAccountBurstFixtureForTest(t, "strike-handoff").Responses {
-		a.bootstrap(row)
-	}
-	if *a.membership.Counters[0] != 3 || a.characters()[1] != 0x2000000000000222 || a.membership.Slots[1].Authority.Identity[0] != 2 {
-		t.Fatal("solo handoff erased guest")
-	}
-}
-
 func TestStrikeGuestRefreshResendsFullScene(t *testing.T) {
 	a := &activityInstance{kind: "devils-lair"}
 	s := &Session{server: &Server{ExperimentalStrikePeers: true}, activity: a, restorationSocket: 2,
 		strikeGuest: true, strikeSceneReady: true, strikeSceneSent: true, outbound: make(chan outboundBatch, 1)}
 	w := &a.strikeAdmission[1]
-	for _, row := range loadSelectedAccountBurstFixtureForTest(t, "strike-secondary-init").Responses {
-		if row.RowKind == SASensorAuthUpdate && len(row.Body) > 20000 {
-			w.scene = row.Body
-		}
-	}
-	if len(w.scene) == 0 {
-		t.Fatal("missing public snapshot")
-	}
+	w.host = &Session{selectedCoreOwned: true, selectedCore: &selectedAccountCore{Catalog: "patrol_world", Published: true, Role: SelectedAccountCurrentWorldStream, PlayerCharacterKey: 7, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}, PublicWorld: &publicWorldState{Seed: 1, PopulationBudget: 16, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]*Session{}}}}
+	w.host.towerBubble.current = &bubbleReference{Index: 96}
 	s.restorationWire().sensorSequence = 100
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
@@ -181,7 +120,7 @@ func TestStrikeGuestRefreshResendsFullScene(t *testing.T) {
 			t.Fatal("unexpected refresh batch")
 		}
 		row, err := ParseSelectedAccountResponse(batch.messages[0].payload)
-		if err != nil || row.RowKind != SASensorAuthUpdate || len(row.Body) < 20000 || bitAt(row.Body, 41) != 1 || readMSBUintBits(row.Body, 9, 32) <= 100 {
+		if err != nil || row.RowKind != SASensorAuthUpdate || bitAt(row.Body, 41) != 0 || readMSBUintBits(row.Body, 9, 32) <= 100 {
 			t.Fatal("refresh did not resend a full snapshot with a fresh sequence", err)
 		}
 		batch.done <- nil
@@ -223,10 +162,17 @@ func TestStrikeGuestBindingRequiresCohortAndReservation(t *testing.T) {
 			if test.reserved {
 				a.strikeAdmission[0].reserved[1] = id
 			}
-			data := make([]byte, 52)
-			copy(data[12:], id)
-			data[51]++ // The completed C03 nonce differs from the reservation.
-			if err := guest.bindStrikeGuest(strikeSchemaRequest(SAJoinRequest, data)); err != nil {
+			identity, err := ParseSelectedAccountJoinIdentity(id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			identity.ConnectionIdentity++ // The completed C03 nonce differs from the reservation.
+			join := SelectedAccountJoin{Identity: identity}
+			data, err := join.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := guest.bindStrikeGuest(NewSelectedAccountRequest([8]byte{}, SAJoinRequest, data, 0)); err != nil {
 				t.Fatal(err)
 			}
 			if guest.strikeGuest != test.want {
@@ -248,71 +194,3 @@ func TestStrikeGuestBindingRequiresCohortAndReservation(t *testing.T) {
 
 // Public C03 carries its already-connected private activity reference. The
 // guest bootstrap must not reset it to a solo-template zero (run 4).
-func TestStrikeJoinPreservesPrivateActivityIdentity(t *testing.T) {
-	fixture := loadSelectedAccountBurstFixtureForTest(t, "strike-secondary-setup")
-	req, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, data, ok := selectedAccountSchemaBody(req)
-	if !ok {
-		t.Fatal("schema")
-	}
-	writeMSBUintBits(data, 0x1a1, 4, 2)
-	writeMSBUintBits(data, 0x5e8, 64, 0x123456789abcdef0)
-	req = strikeSchemaRequest(SAJoinRequest, data)
-	a := &activityInstance{kind: "devils-lair"}
-	server := &Server{ExperimentalStrikePeers: true}
-	host := &Session{server: server, activity: a, restorationSocket: 2}
-	guest := &Session{server: server, activity: a, restorationSocket: 2, strikeGuest: true, outbound: make(chan outboundBatch, 2)}
-	w := &a.strikeAdmission[1]
-	w.host = host
-	w.guests = map[*Session]int{guest: 1}
-	for _, row := range fixture.Responses {
-		w.bootstrap(row)
-		host.restorationWire().observe(row)
-	}
-	// Even with a cached full public scene, C03 must finish without sending
-	// that scene before the guest has announced its authority.
-	for _, row := range loadSelectedAccountBurstFixtureForTest(t, "strike-secondary-init").Responses {
-		if row.RowKind == SASensorAuthUpdate && len(row.Body) > 20000 {
-			w.scene = row.Body
-		}
-	}
-	// Publication to the host is irrelevant to this guest initialization test.
-	host.closed.Store(true)
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	done := make(chan error, 1)
-	go func() { _, err := guest.joinStrikeWorld(ctx, w, req); done <- err }()
-	var batch outboundBatch
-	select {
-	case batch = <-guest.outbound:
-	case <-ctx.Done():
-		t.Fatal("no bootstrap")
-	}
-	var membership *towerMembership
-	for _, msg := range batch.messages {
-		if msg.msgID != 9 {
-			continue
-		}
-		row, err := ParseSelectedAccountResponse(msg.payload)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if row.RowKind == 11 {
-			m, ok := decodeTowerMembership(row.Body)
-			if !ok {
-				t.Fatal("membership")
-			}
-			membership = &m
-		}
-	}
-	batch.done <- nil
-	if err := <-done; err != nil {
-		t.Fatal(err)
-	}
-	if membership == nil || membership.Slots[1].Authority.Identity[3] != 0x123456789abcdef0 || membership.Slots[1].Authority.Identity[0] != 2 {
-		t.Fatal("join overwrote private-world association")
-	}
-}

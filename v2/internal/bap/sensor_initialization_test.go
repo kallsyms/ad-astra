@@ -135,44 +135,6 @@ func TestSensorInitializationRejectsWrongSchemaAndConflictingPolicies(t *testing
 	}
 }
 
-func TestTriggerInitializationMatchesHardware(t *testing.T) {
-	rows, err := loadGuardianRows()
-	if err != nil {
-		t.Fatal(err)
-	}
-	body, err := guardianBubbleSnapshot(rows[guardianRow{2225, 384}].Body, 0x9243dffb)
-	if err != nil {
-		t.Fatal(err)
-	}
-	records, err := readInitialSensorRecords(body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	scene, err := packageScene("guardian", "1eee6a63")
-	if err != nil {
-		t.Fatal(err)
-	}
-	matched := 0
-	for _, def := range scene.Sensors {
-		if def.AuthSchema == nil || *def.AuthSchema != "80800463" || def.Key != "9243dffb" {
-			continue
-		}
-		key, _ := def.sensorKey()
-		want, ok := records[key]
-		if !ok {
-			t.Fatal("native trigger missing")
-		}
-		got, n, err := encodeSensorInitial(def, SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}})
-		if err != nil || n != want.Bits || !bytes.Equal(got, want.Data) {
-			t.Fatalf("trigger %s mismatch: %v", def.Name, err)
-		}
-		matched++
-	}
-	if matched == 0 {
-		t.Fatal("no trigger comparisons")
-	}
-}
-
 func TestSensorOwnerSlotUsesSourceMapSliceSet(t *testing.T) {
 	// The earlier destination lookup only happened to work for two-area paths.
 	// In particular North -> Plaza must retire map0, not Hangar's map2.

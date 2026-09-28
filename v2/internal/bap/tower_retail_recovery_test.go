@@ -126,47 +126,31 @@ func TestTowerRetailRecovery(t *testing.T) {
 	}
 }
 
-func TestTowerJoinEpochFromRetailSuccessTail(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20260913-continuity/join-result-epochs.json")
+func TestTowerJoinEpochPreservesSparseLiveAdmission(t *testing.T) {
+	join := SelectedAccountJoin{CorrelationID: 17, ServiceToken: 42, Identity: SelectedAccountJoinIdentity{AccountKey: 12, CharacterKey: 34}}
+	host := SelectedAccountHostState{Name: "live-world", ReplicationEpoch: 7}
+	result, err := host.JoinResult(join)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var rows []struct {
-		Tail   string `json:"server_tail_hex"`
-		Epoch  uint64 `json:"epoch"`
-		Length int    `json:"body_length"`
-	}
-	if err := json.Unmarshal(data, &rows); err != nil {
+	body, err := result.Marshal()
+	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 2 {
-		t.Fatal("missing join epoch evidence")
+	rewritten, err := towerJoinResultEpoch(body, 9)
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, row := range rows {
-		tail, err := hex.DecodeString(row.Tail)
-		if err != nil {
-			t.Fatal(err)
-		}
-		body := make([]byte, row.Length)
-		copy(body[len(body)-len(tail):], tail)
-		if readMSBUintBits(body, 0xbf2, 8) != row.Epoch {
-			t.Fatal("incorrect retail epoch offset")
-		}
-		rewritten, err := towerJoinResultEpoch(body, 3)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if readMSBUintBits(rewritten, 0xbf2, 8) != 3 {
-			t.Fatal("new guest did not inherit live epoch")
-		}
-		for bit := 0; bit < len(body)*8; bit++ {
-			if (bit < 0xbf2 || bit >= 0xbfa) && bitAt(body, bit) != bitAt(rewritten, bit) {
-				t.Fatal("join epoch rewrite changed another field")
-			}
-		}
-		if readMSBUintBits(body, 0xbf2, 8) != row.Epoch {
-			t.Fatal("source result mutated")
-		}
+	updated, err := ParseSelectedAccountJoinResult(rewritten)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.ReplicationEpoch != 9 || updated.Join.CorrelationID != 17 || updated.Join.Identity != join.Identity || updated.HostTag != result.HostTag {
+		t.Fatal("epoch update lost live admission ownership")
+	}
+	original, err := ParseSelectedAccountJoinResult(body)
+	if err != nil || original.ReplicationEpoch != 7 {
+		t.Fatal("epoch update mutated original admission", err)
 	}
 }
 

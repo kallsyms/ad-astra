@@ -123,13 +123,14 @@ require successful history loading. Normal Git checkouts also work with
 `-changelog-git-dir /path/to/repo`; `-changelog-git-dir ''` disables notices for
 isolated diagnostics.
 
-The game still depends on operator-provided capture fixtures. Mount the
-repository's required `captures/` tree read-only at `/app/captures`; the current
-fixture paths are defined in `v2/internal/bap/`. Mount game packages separately
-if using `-package-dir`, or provide `-content-manifest-file` and the corresponding
-content configuration. `.dockerignore` excludes captures, emulator state,
-private keys, databases and history from the build context. Images are not
-self-contained retail content bundles.
+The game generates protocol responses from current state and embedded authored
+catalogs; no capture files or runtime fixture bundle are required. Its default
+content manifest serializes embedded metadata and verifies the retained signed
+content set. Optional `-content-manifest-file` overrides are parsed and validated;
+mount retail game packages separately when using `-package-dir`. Images do not
+include retail package binaries. `.dockerignore` excludes captures, emulator
+state, private keys, databases and raw Git history; only the explicit commit-only
+changelog export is included.
 
 A game container needs its trusted RPCN public key and TLS files. An example
 argument list (replace addresses/content options with the deployment's values):
@@ -138,7 +139,6 @@ argument list (replace addresses/content options with the deployment's values):
 docker run --rm --name ad-astra-game \
   -v ad-astra-game-data:/data \
   -v /path/to/config:/config:ro \
-  -v /path/to/captures:/app/captures:ro \
   -p 8080:8080 -p 8443:8443 -p 10000:10000 -p 30001:30001 \
   -p 3478:3478/udp -p 3074:3074/udp \
   --env-file /path/to/game.env \
@@ -177,5 +177,5 @@ DNS or STUN alternate-source routing.
 ## Current VM
 
 See [single-VM deployment](vm/README.md) for the Compose stack, private runtime
-fixtures, restricted Actions deployment, backup timer, monitoring, and current
+content configuration, restricted Actions deployment, backup timer, monitoring, and current
 network prerequisites for `ad-astra.ghost.enterprises`.

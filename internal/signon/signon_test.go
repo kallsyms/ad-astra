@@ -73,9 +73,7 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	assertFieldCount(t, success, 9)
 	assertBytesEqual(t, success[1], 2, decodeRetailB64(retailBAPTokenKeyB64))
 	assertBytesEqual(t, success[2], 3, decodeRetailB64(retailBAPTokenMACKeyB64))
-	if len(success[3].Bytes) != 248 {
-		t.Fatalf("retail session blob length = %d, want 248", len(success[3].Bytes))
-	}
+	assertBytesEqual(t, success[3], 4, []byte("authority"))
 	assertVarint(t, success[4], 5, 1780039795)
 	assertVarint(t, success[5], 6, 0x0100007f)
 	assertVarint(t, success[6], 7, 10000)
@@ -127,11 +125,10 @@ func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
 
 func TestSuccessResponseCanUseRetailKeysWithLocalSessionBlob(t *testing.T) {
 	resp := SuccessResponse(Options{
-		SessionBlob:        []byte("local-authority"),
-		BAPIP:              net.IPv4(127, 0, 0, 1),
-		BAPPort:            10000,
-		RetailContent:      true,
-		RetailLocalSession: true,
+		SessionBlob:   []byte("local-authority"),
+		BAPIP:         net.IPv4(127, 0, 0, 1),
+		BAPPort:       10000,
+		RetailContent: true,
 	})
 
 	root, err := wire.Parse(resp)

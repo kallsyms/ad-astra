@@ -1,0 +1,109 @@
+{
+  "sources": {
+    "20260727-105633": {
+      "pcap": "captures/ps3/traffic/20260727-105633/traffic.pcap",
+      "pcap_sha256": "ae2fc8f6c039b958df84e27453a0427770b729030183d6d432be07775984ad43",
+      "decrypted_sha256": "6b86caaf7f3034a8dcbe27aa627d6991669fc4ca042a0047b25eb7ce5f957789"
+    },
+    "20260729-221514": {
+      "pcap": "captures/ps3/traffic/20260729-221514/traffic.pcap",
+      "pcap_sha256": "6f0c9389df9fa4da7c011ee2b5d23ebb3f87b42ee4a19c806598007403b2bc85",
+      "decrypted_sha256": "1d75095aa410374332f51da846438f2afe4474475472457f30874f772a545726"
+    },
+    "20260911-190224": {
+      "pcap": "captures/ps3/traffic/20260911-190224/traffic.pcap",
+      "pcap_sha256": "1f2e445a52d00fef5447a00c039340350171c0f3222eda53a32b5ec722743952",
+      "decrypted_sha256": "d6100a4fad632700bd275140e7da4bd136b3027476c4ddafb96804d9406c551d"
+    },
+    "20260616-161919": {
+      "pcap": "captures/ps3/traffic/20260616-161919/traffic.pcap",
+      "pcap_sha256": "af2d3ff7d2a8e270e32fc8806651f2c8b3e8d2ddadaee3a9fc954a24318f9ba3",
+      "decrypted_sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099"
+    },
+    "20260728-122404": {
+      "pcap": "captures/ps3/traffic/20260728-122404/traffic.pcap",
+      "pcap_sha256": "f2f5efa5604d9691d7b59fdde831d2f83501de7d8d600cf8fa7dcb92bca45c1e",
+      "decrypted_sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12"
+    },
+    "20260730-222358": {
+      "pcap": "captures/ps3/traffic/20260730-222358/traffic.pcap",
+      "pcap_sha256": "e01a0b16e1514e08bcdc49bf2489ea6610de65557fa6676a0ce5e2476277428a",
+      "decrypted_sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae"
+    }
+  },
+  "cases": [
+    {
+      "capture": "../mission-july27.jsonl",
+      "connection": 1,
+      "frame": 3145,
+      "name": "lair-refinery",
+      "retail_source": "captures/ps3/traffic/20260727-105633/traffic.pcap"
+    },
+    {
+      "capture": "../mission-july27.jsonl",
+      "connection": 1,
+      "frame": 8770,
+      "name": "lair-blast",
+      "retail_source": "captures/ps3/traffic/20260727-105633/traffic.pcap"
+    },
+    {
+      "capture": "../mission-july29.jsonl",
+      "connection": 2,
+      "frame": 2396,
+      "name": "lair-refinery",
+      "retail_source": "captures/ps3/traffic/20260729-221514/traffic.pcap"
+    },
+    {
+      "capture": "../mission-sept11/decrypted_bap.jsonl",
+      "connection": 2,
+      "frame": 1736,
+      "name": "public-steppes",
+      "held_out": true,
+      "retail_source": "captures/ps3/traffic/20260911-190224/traffic.pcap"
+    },
+    {
+      "capture": "../mission-sept11/decrypted_bap.jsonl",
+      "connection": 3,
+      "frame": 2331,
+      "name": "public-mothyards",
+      "held_out": true,
+      "retail_source": "captures/ps3/traffic/20260911-190224/traffic.pcap"
+    },
+    {
+      "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "connection": 2,
+      "frame": 3640,
+      "name": "restoration-dock",
+      "retail_source": "captures/ps3/traffic/20260616-161919/traffic.pcap"
+    },
+    {
+      "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "connection": 9,
+      "frame": 46221,
+      "name": "dark-lunar",
+      "retail_source": "captures/ps3/traffic/20260616-161919/traffic.pcap"
+    },
+    {
+      "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "connection": 13,
+      "frame": 58400,
+      "name": "warmind-terrestrial",
+      "retail_source": "captures/ps3/traffic/20260616-161919/traffic.pcap"
+    },
+    {
+      "capture": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+      "connection": 3,
+      "frame": 13966,
+      "name": "public-venus",
+      "held_out": false,
+      "retail_source": "captures/ps3/traffic/20260728-122404/traffic.pcap"
+    },
+    {
+      "capture": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "connection": 11,
+      "frame": 13663,
+      "name": "public-steppes",
+      "retail_source": "captures/ps3/traffic/20260730-222358/traffic.pcap"
+    }
+  ]
+}

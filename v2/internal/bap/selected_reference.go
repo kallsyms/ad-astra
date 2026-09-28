@@ -75,29 +75,6 @@ func buildSelectedReferenceDeltaBody(count *uint32, entries []SelectedReferenceE
 	return w.Bytes(), nil
 }
 
-func BuildSelectedReferenceResourcePayload(sequence uint32, count uint32, entries []SelectedReferenceEntry) ([]byte, ResourceList, error) {
-	body, err := BuildSelectedReferenceDeltaBody(count, entries)
-	if err != nil {
-		return nil, ResourceList{}, err
-	}
-	list := ResourceList{Parents: []ResourceParent{{
-		Type:     4,
-		Key:      defaultAccountParentKey,
-		Sequence: sequence,
-		Flags:    0,
-		Children: []ResourceChild{{
-			Token: selectedCharacterSummaryChildToken,
-			Key:   selectedCharacterResourceKey,
-			Body:  body,
-		}},
-	}}}
-	payload, err := list.MarshalPayload()
-	if err != nil {
-		return nil, ResourceList{}, err
-	}
-	return payload, list, nil
-}
-
 func writeOptionalSelectedUint16(w *SchemaBitWriter, value *uint16) {
 	if value == nil {
 		w.WriteBit(false)

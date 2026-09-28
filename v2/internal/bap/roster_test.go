@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"bytes"
 	"context"
 	"path/filepath"
 	"reflect"
@@ -9,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func mustHexKey(t *testing.T, value string) uint64 {
@@ -214,7 +212,7 @@ func TestGuardianRosterUsesOnlyStoredCharactersOnEveryRequest(t *testing.T) {
 func TestRosterFailsClosedWithoutDatabase(t *testing.T) {
 	ctx := context.Background()
 	s := &Session{}
-	if _, err := s.generatedCompletionMessage(0x00ce, 1, 5); err == nil {
+	if _, err := s.generatedCompletionMessage(0x00ce, 5); err == nil {
 		t.Fatal("roster fell back without a DB")
 	}
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
@@ -255,104 +253,4 @@ func assertAccountSnapshotRoster(t *testing.T, payload []byte, want []uint64) ([
 	}
 	t.Fatal("account snapshot missing")
 	return nil, 0
-}
-
-func TestAccountSnapshotCannotRestoreCapturedRoster(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	s := &Session{server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
-	fixture, ok, err := LoadNamedResourceFixture("guardian-bootstrap")
-	if err != nil || !ok {
-		t.Fatalf("fixture: %v", err)
-	}
-	original, _ := assertAccountSnapshotRoster(t, fixture.Payload, []uint64{0x200000000ef35ec8, 0x200000000ef38648})
-	originalCopy := append([]byte{}, original...)
-	if err := s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 1, fixture.Payload)); err != nil {
-		t.Fatal(err)
-	}
-	got := (<-s.outbound).messages[0].payload
-	body, _ := assertAccountSnapshotRoster(t, got, []uint64{0x200000000ef35ec8})
-	if !reflect.DeepEqual(original, originalCopy) {
-		t.Fatal("mutated fixture")
-	}
-	// Membership/vault state is authoritative; unowned optional account
-	// metadata must not survive the captured snapshot.
-	before, e := schemaFieldSpans(original, 0x808018c7)
-	if e != nil {
-		t.Fatal(e)
-	}
-	after, e := schemaFieldSpans(body, 0x808018c7)
-	if e != nil {
-		t.Fatal(e)
-	}
-	for field := range before {
-		if field == 14 {
-			if !bytes.Equal(decodedAccountOffers(t, body, false), investment.DemoAccountOffers(true)) {
-				t.Fatal("stored account offers were not projected")
-			}
-			continue
-		}
-		if field == 10 {
-			if !bytes.Equal(decodedAccountHistory(t, body), investment.DemoAccountHistory(true)) {
-				t.Fatal("stored account history was not projected")
-			}
-			continue
-		}
-		if field == 4 || field == 5 || field >= 7 {
-			if after[field].Present {
-				t.Fatal("captured account metadata survived", field)
-			}
-			continue
-		}
-		if field == 1 || field == 6 {
-			continue
-		}
-		a, b := before[field], after[field]
-		if a.End-a.Start != b.End-b.Start {
-			t.Fatal("unrelated account field length", field)
-		}
-		for bit := 0; bit < a.End-a.Start; bit++ {
-			if readMSBUintBits(original, a.Start+bit, 1) != readMSBUintBits(body, b.Start+bit, 1) {
-				t.Fatal("unrelated account field changed", field)
-			}
-		}
-	}
-
-	// The account update must not reintroduce captured keys after another
-	// character is created in this same DB/session.
-	if _, err := store.CreateCharacter(ctx, db.CreateCharacterInput{Class: "hunter", Race: "awoken", Gender: "feminine"}); err != nil {
-		t.Fatal(err)
-	}
-	characters, err := store.ListCharacters(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	keys := []uint64{}
-	for _, c := range characters {
-		keys = append(keys, mustHexKey(t, c.RuntimeKeyHex))
-	}
-	got, err = s.projectAccountRosterMembership(ctx, fixture.Payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertAccountSnapshotRoster(t, got, keys)
-	// Select the newly created character and exercise the complete outbound
-	// pipeline, including fixture identity replacement. The original Titan's
-	// legitimate key must remain in the roster exactly once.
-	for _, c := range characters {
-		if c.Class == "hunter" {
-			if err := store.SelectCharacter(ctx, c.ID); err != nil {
-				t.Fatal(err)
-			}
-		}
-	}
-	if err := s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, fixture.Payload)); err != nil {
-		t.Fatal(err)
-	}
-	got = (<-s.outbound).messages[0].payload
-	assertAccountSnapshotRoster(t, got, keys)
 }

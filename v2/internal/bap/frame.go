@@ -3,8 +3,9 @@ package bap
 import (
 	"encoding/binary"
 	"fmt"
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"io"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 const (

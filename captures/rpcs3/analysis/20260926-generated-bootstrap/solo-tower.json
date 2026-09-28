@@ -1,0 +1,53 @@
+{
+  "status": "solo_tower_roundtrip_passed",
+  "server_binary_sha256": "98d04528dade85f6da04d947a1f33e5c24c59516d974a5f521ad62ddc4a3ef43",
+  "source_manifest_sha256": "265e488bd2f7aa12f2bfbd8ea09025f75eb38bf4fa35d5117300cd90016b1dd2",
+  "host": "a3950x",
+  "rpcn_auth": "verified_signed_ticket",
+  "capture_free_runtime": true,
+  "character": "200000000ff35ec8",
+  "parent": "4000000008bad13f",
+  "checks": {
+    "hangar_dwell": true,
+    "plaza_dwell": true,
+    "authority_replies": true,
+    "fresh_epochs": true,
+    "destination_snapshots": true,
+    "sensor_reacquisition": true,
+    "no_leave": true
+  },
+  "destination_dwell_seconds": 78.98354697227478,
+  "plaza_dwell_seconds": 66.2198874950409,
+  "assistance": "guarded measured position/view writes; ordinary stick movement through boundaries; no combat or sensor writes",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "native_sensors": {
+    "hangar": {
+      "count": 115,
+      "initial_pending": 0,
+      "update_pending": 0
+    },
+    "plaza": {
+      "count": 109,
+      "initial_pending": 0,
+      "update_pending": 0
+    }
+  },
+  "repeat_after_live_mutations": {
+    "status": "protocol_passed",
+    "checks": {
+      "hangar_dwell": true,
+      "plaza_dwell": true,
+      "authority_replies": true,
+      "fresh_epochs": true,
+      "destination_snapshots": true,
+      "sensor_reacquisition": true,
+      "no_leave": true
+    },
+    "destination_dwell_seconds": 80.97010064125061,
+    "plaza_dwell_seconds": 69.73353886604309,
+    "npc_labels_matched": [
+      true,
+      true
+    ]
+  }
+}

@@ -1,75 +1,31 @@
 package bap
 
 import (
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
-	"os"
 	"sort"
-	"sync"
 )
-
-const devilsCheckpointGlobalsSource = "captures/ps3/analysis/20260918-devils-lair/checkpoint-globals.json"
 
 // Native primary9799/9839 reset the shared union, including globals declared
 // by other maps. These are neutral reset records, not entry music starts or
 // previous encounter demands. Players, stats and timer are generated separately.
-var devilsCheckpointGlobals = sync.OnceValues(func() (map[StorySensorKey]initialSensorRecord, error) {
+func devilsCheckpointGlobals() (map[StorySensorKey]initialSensorRecord, error) {
 	defs, err := devilsCheckpointGlobalDefinitions()
 	if err != nil {
 		return nil, err
 	}
-	path, err := resolveRepoRelativePath(devilsCheckpointGlobalsSource)
-	if err != nil {
-		return nil, err
-	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	var fixture struct {
-		Conn      int `json:"conn_index"`
-		Frame     int `json:"frame_order"`
-		Identical int `json:"identical_frame_order"`
-		Records   []struct {
-			Key                  string
-			Variant, Index, Bits int
-			Hex                  string
-		}
-	}
-	if err = json.Unmarshal(raw, &fixture); err != nil {
-		return nil, err
-	}
-	if fixture.Conn != 1 || fixture.Frame != 9799 || fixture.Identical != 9839 {
-		return nil, fmt.Errorf("invalid checkpoint global provenance")
-	}
 	result := map[StorySensorKey]initialSensorRecord{}
-	for _, r := range fixture.Records {
-		key, err := (SensorInitialDefinition{Key: r.Key, Variant: r.Variant, Index: r.Index}).sensorKey()
+	for key, def := range defs {
+		if checkpointOwnedPlayerFamily(key.Variant) {
+			continue
+		}
+		record, err := devilsLairNeutralGlobal(def)
 		if err != nil {
 			return nil, err
 		}
-		data, err := hex.DecodeString(r.Hex)
-		if err != nil {
-			return nil, err
-		}
-		if _, ok := defs[key]; !ok || checkpointOwnedPlayerFamily(key.Variant) || r.Bits < 2 || len(data) != (r.Bits+7)/8 || data[0]&0x80 == 0 {
-			return nil, fmt.Errorf("invalid checkpoint global record %+v", key)
-		}
-		if _, ok := result[key]; ok {
-			return nil, fmt.Errorf("duplicate checkpoint global %+v", key)
-		}
-		result[key] = initialSensorRecord{data, r.Bits}
-	}
-	for key := range defs {
-		if !checkpointOwnedPlayerFamily(key.Variant) {
-			if _, ok := result[key]; !ok {
-				return nil, fmt.Errorf("missing checkpoint global %+v", key)
-			}
-		}
+		result[key] = record
 	}
 	return result, nil
-})
+}
 
 func checkpointOwnedPlayerFamily(family int) bool {
 	return family == 12 || family == 15 || family == 17
@@ -186,29 +142,7 @@ func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 			out[r.Key] = initialSensorRecord{data, r.Bits}
 		}
 	}
-	// The old Refinery registry filter omitted six map-local scenario triggers.
-	// Restore only these authored local keys from the native entry snapshot.
-	if state == "aa58dac2" {
-		fixture, err := loadSelectedAccountBurstFixture(selectedAccountBurstDef{name: "checkpoint-refinery-local-dependencies", source: "captures/ps3/analysis/20260918-devils-lair/refinery-transition.jsonl", conn: 2, frameOrder: 2384, context: 73, responseFrameOrder: 2396})
-		if err != nil {
-			return nil, err
-		}
-		for _, row := range fixture.Responses {
-			if row.RowKind != SASensorAuthUpdate {
-				continue
-			}
-			p, err := parseSensorInitializationRecords(row.Body)
-			if err != nil {
-				return nil, err
-			}
-			for _, r := range p.Records {
-				if locals[r.Key] && !seen[r.Key] {
-					out[r.Key] = initialSensorRecord{r.Data, r.Bits}
-					seen[r.Key] = true
-				}
-			}
-		}
-	}
+
 	for key := range locals {
 		if !seen[key] {
 			return nil, fmt.Errorf("missing checkpoint local %+v", key)

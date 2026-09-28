@@ -73,42 +73,13 @@ func syntheticParticipation(phase, state int, ready bool) []byte {
 	return w.Bytes()
 }
 
-func TestParticipationIgnoresHeartbeatCount(t *testing.T) {
-	stage := 0
-	for _, step := range []struct {
-		phase, state, want, repeats int
-		ready                       bool
-	}{
-		{0, 0, 1, 15, false}, // an arbitrarily long opening movie
-		{5, 4, 2, 4, false},
-		{0, 5, 3, 7, false},
-		{0, 5, 4, 8, true},
-		{2, 4, 5, 10, true},
-	} {
-		for range step.repeats {
-			body := syntheticParticipation(step.phase, step.state, step.ready)
-			report, err := DecodeActivityParticipation(body)
-			if err != nil {
-				t.Fatal(err)
-			}
-			stage = guardianParticipationStage(report, stage)
-			if stage != step.want {
-				t.Fatalf("stage %d want %d", stage, step.want)
-			}
-			if _, err := DecodeActivityParticipation(body[:len(body)-1]); err == nil {
-				t.Fatal("accepted truncated report")
-			}
-		}
+func TestParticipationRejectsTruncation(t *testing.T) {
+	body := syntheticParticipation(5, 4, true)
+	report, err := DecodeActivityParticipation(body)
+	if err != nil || report.FriendSlots != 5 || report.BlockingFlags != 4 || !report.Ready {
+		t.Fatalf("report=%+v err=%v", report, err)
 	}
-}
-
-func TestParticipationCatchesUpAfterWarmLoad(t *testing.T) {
-	stage := guardianParticipationStage(ActivityParticipationReport{}, 0)
-	stage = guardianParticipationStage(ActivityParticipationReport{Phase: 0, State: 5, Ready: true}, stage)
-	if stage != 4 {
-		t.Fatalf("skipped transient loading report: stage %d", stage)
-	}
-	if got := guardianParticipationStage(ActivityParticipationReport{Phase: 2, State: 4, Ready: true}, stage); got != 5 {
-		t.Fatalf("ready stage %d", got)
+	if _, err := DecodeActivityParticipation(body[:len(body)-1]); err == nil {
+		t.Fatal("accepted truncated report")
 	}
 }

@@ -17,10 +17,12 @@ func (s *Session) bindStrikeGuest(req SelectedAccountRequest) error {
 	if main == nil {
 		return nil
 	}
-	_, data, ok := selectedAccountSchemaBody(req)
-	if !ok || len(data) < 52 {
-		return nil
+	_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
+	if err != nil {
+		return err
 	}
+	identity := join.Identity.Marshal()
+	role := s.selectedAccountStreamRole()
 	for _, owner := range s.server.Registry.matchmaker.participants(main) {
 		if owner == main {
 			continue
@@ -35,6 +37,9 @@ func (s *Session) bindStrikeGuest(req SelectedAccountRequest) error {
 			continue
 		}
 		for n := range a.strikeAdmission {
+			if (n == 0) != (role == SelectedAccountPrimaryStream) {
+				continue
+			}
 			w := &a.strikeAdmission[n]
 			if w.host == nil || w.host.closed.Load() {
 				continue
@@ -49,7 +54,7 @@ func (s *Session) bindStrikeGuest(req SelectedAccountRequest) error {
 				continue
 			}
 			for slot, id := range w.reserved {
-				if len(id) != 40 || !bytes.Equal(id[:32], data[12:44]) {
+				if len(id) != 40 || !bytes.Equal(id[:32], identity[:32]) {
 					continue
 				}
 				old := s.missionInstance()
@@ -120,7 +125,7 @@ func strikeMemberUse(m *towerMembership, slot int, auth *worldAuthority) {
 	}
 }
 
-// Runs only on host fixture rows under the activity lock.
+// Projects generated host rows under the activity lock.
 func (s *Session) projectStrikeWorldRows(rows []SelectedAccountResponse) []SelectedAccountResponse {
 	w := s.strikeAdmission()
 	if w == nil || s.strikeGuest {
@@ -140,9 +145,6 @@ func (s *Session) projectStrikeWorldRows(rows []SelectedAccountResponse) []Selec
 		body, err := worldPlayerScene(row.Body, -1, w.characters(), w.playerSense, key, first)
 		if err != nil {
 			continue
-		}
-		if bitAt(row.Body, 41) != 0 {
-			w.scene = append([]byte(nil), row.Body...)
 		}
 		rows[i].Body = body
 	}
@@ -201,6 +203,12 @@ func (s *Session) publishStrikeRows(ctx context.Context, rows []SelectedAccountR
 		if target == nil || target.closed.Load() || target == s && !includeSelf {
 			continue
 		}
+		target.mu.Lock()
+		joined, owned := target.resourceJoin, target.resourceServiceOwned
+		target.mu.Unlock()
+		if owned && (joined == nil || target.validateActivityServiceLease(*joined) != nil) {
+			continue
+		}
 		var batch []SelectedAccountResponse
 		for _, row := range rows {
 			if row.RowKind == 0 || row.RowKind == 4 {
@@ -208,12 +216,19 @@ func (s *Session) publishStrikeRows(ctx context.Context, rows []SelectedAccountR
 			}
 			body := append([]byte(nil), row.Body...)
 			if target.strikeGuest && row.RowKind == SASensorAuthUpdate && len(body) > 1 && body[1]&0x80 == 0 && !target.strikeSceneSent {
-				if !target.strikeSceneReady || len(w.scene) == 0 {
+				if !target.strikeSceneReady {
 					continue
 				}
 				key, first := strikePlayerLayout(target.restorationSocket)
 				var err error
-				body, err = worldPlayerScene(w.scene, -1, w.characters(), w.playerSense, key, first)
+				scene, err := w.currentScene(true)
+				if err != nil {
+					return err
+				}
+				if len(scene) == 0 {
+					continue
+				}
+				body, err = worldPlayerScene(scene, -1, w.characters(), w.playerSense, key, first)
 				if err != nil {
 					return err
 				}
@@ -248,107 +263,9 @@ func (s *Session) publishStrikeRows(ctx context.Context, rows []SelectedAccountR
 	return nil
 }
 
-func (s *Session) joinStrikeWorld(ctx context.Context, w *strikeAdmissionState, req SelectedAccountRequest) (bool, error) {
-	name := "strike-setup"
-	if s.restorationSocket == 2 {
-		name = "strike-secondary-setup"
-	}
-	f, ok, err := LoadSelectedAccountBurstFixture(name)
-	if err != nil || !ok {
-		return true, fmt.Errorf("strike guest bootstrap: %v", err)
-	}
-	live := req.Marshal()
-	s.noteSelectedAccountSetup(f.CapturedRequestPayload, live)
-	rows := s.rewriteSelectedAccountResponsesWithSetup(f.ResponsesForLiveRequest(live))
-	var local towerGroup
-	var join, allocation []byte
-	for _, r := range rows {
-		switch r.RowKind {
-		case 4:
-			join = r.Body
-		case 0:
-			allocation = r.Body
-		case SAReplicateMembership:
-			m, valid := decodeTowerMembership(r.Body)
-			if valid {
-				local = m.Slots[0]
-			}
-		}
-	}
-	_, data, _ := selectedAccountSchemaBody(req)
-	if local.Authority == nil || len(data) < 52 || len(join) == 0 {
-		return true, fmt.Errorf("incomplete strike guest setup")
-	}
-	slot := w.guests[s]
-	local.Identity = append([]byte(nil), data[12:52]...)
-	w.reserved[slot] = append([]byte(nil), local.Identity...)
-	// Preserve the joining client's identity, including its private activity
-	// reference when this is the public stream; a solo-template zero would
-	// discard that association.
-	identity := worldAuthority{Identity: make(map[int]uint64), IdentityArrays: make(map[int][]byte)}
-	r := newBubbleReader(data[52:])
-	readWorldIdentity(r, &identity)
-	if r.err != nil {
-		return true, fmt.Errorf("strike join identity: %w", r.err)
-	}
-	local.Authority = &identity
-	connected := uint32(1 << slot)
-	if w.membership.Counters[0] != nil {
-		connected |= *w.membership.Counters[0]
-	}
-	delta := towerMembership{}
-	delta.Slots[slot] = local
-	delta.Counters[0] = &connected
-	delta = w.delta(delta)
-	counts := [3]int{}
-	for bit := 0; bit < len(allocation)*8; bit++ {
-		if bitAt(allocation, bit) != 0 {
-			counts[bit/4096]++
-		}
-	}
-	grant, err := allocateWorldEntities(&w.allocated, counts)
-	if err != nil {
-		return true, err
-	}
-	host := w.host
-	host.mu.Lock()
-	global := append([]byte(nil), host.restorationWire().global...)
-	world := append([]byte(nil), host.restorationWire().world...)
-	epoch := host.restorationWire().epoch
-	host.mu.Unlock()
-	join, err = towerJoinResultEpoch(join, epoch)
-	if err != nil {
-		return true, err
-	}
-	sensorMap := s.strikeGuestSensorMap()
-	s.mu.Lock()
-	b := s.restorationWire()
-	b.epoch = epoch
-	out := []SelectedAccountResponse{b.response(req.ServiceToken, 4, join), b.response(req.ServiceToken, 5, sensorMap), b.response(req.ServiceToken, 0, grant), b.response(req.ServiceToken, SAReplicateMembership, w.membership.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
-	s.mu.Unlock()
-	if err := s.sendSelectedAccountResponsesAndWait(ctx, out); err != nil {
-		return true, err
-	}
-	if err := s.publishStrikeRows(ctx, []SelectedAccountResponse{{RowKind: SAReplicateMembership, Body: delta.marshal()}}, false); err != nil {
-		return true, err
-	}
-	if len(w.scene) > 0 {
-		key, first := strikePlayerLayout(s.restorationSocket)
-		scene, err := worldPlayerScene(w.scene, slot, w.characters(), w.playerSense, key, first)
-		if err != nil {
-			return true, err
-		}
-		if err := s.publishStrikeRows(ctx, []SelectedAccountResponse{{RowKind: 5, Body: scene}}, false); err != nil {
-			return true, err
-		}
-	}
-	slog.Info("strike guest joined world", "session", s.id, "host", host.id, "world", s.restorationSocket, "slot", slot)
-	return true, nil
-}
-
 func (s *Session) handleStrikeWorld(ctx context.Context, w *strikeAdmissionState, req SelectedAccountRequest) (bool, error) {
 	if s.strikeGuest && req.Kind == SAJoinRequest {
-		return s.joinStrikeWorld(ctx, w, req)
+		return true, fmt.Errorf("strike join must pass generated admission")
 	}
 	_, data, ok := selectedAccountSchemaBody(req)
 	if !ok {
@@ -365,13 +282,20 @@ func (s *Session) handleStrikeWorld(ctx context.Context, w *strikeAdmissionState
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
 	}
-	if req.Kind == SAKind06 && len(w.scene) > 0 {
+	if req.Kind == SAKind06 && w.host != nil {
 		key, first := strikePlayerLayout(s.restorationSocket)
 		slot, valid := worldPlayerSenseIndex(data, key, first)
 		if valid && w.membership.Counters[0] != nil && *w.membership.Counters[0]&(1<<slot) != 0 && (!s.strikeGuest || w.guests[s] == slot) {
 			if sense, decoded := decodeWorldPlayerSense(data, slot, key, first); decoded && (w.playerSense[slot] == nil || sense.Sequence > w.playerSense[slot].Sequence) {
 				w.playerSense[slot] = sense
-				scene, err := worldPlayerScene(w.scene, slot, w.characters(), w.playerSense, key, first)
+				base, err := w.currentScene(false)
+				if err != nil {
+					return true, err
+				}
+				if len(base) == 0 {
+					return false, nil
+				}
+				scene, err := worldPlayerScene(base, slot, w.characters(), w.playerSense, key, first)
 				if err != nil {
 					return true, err
 				}
@@ -389,6 +313,9 @@ func (s *Session) handleStrikeWorld(ctx context.Context, w *strikeAdmissionState
 		d, valid := decodeWorldAuthority(data)
 		if !valid {
 			return true, fmt.Errorf("unsupported strike guest authority")
+		}
+		if err := s.validateStrikeGuestReferences(d); err != nil {
+			return true, err
 		}
 		slot := w.guests[s]
 		m := towerMembership{}
@@ -420,8 +347,8 @@ func (s *Session) handleStrikeWorld(ctx context.Context, w *strikeAdmissionState
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
 	case SASendClientHeartbeat:
-		if s.selectedKindCounts[SASendClientHeartbeat] == 2 {
-			return true, s.sendRestorationPrep(ctx, "strike-prep-1", "strike-prep-2", "strike-prep-3", "strike-prep-4")
+		if s.selectedCore != nil && s.selectedCore.Published {
+			return true, s.publishActivityPreparation(ctx)
 		}
 		return true, nil
 	case SAMembershipAcknowledgement, SAClientIdentityUpdate, SAIncident, SAHighWater:
@@ -433,11 +360,18 @@ func (s *Session) handleStrikeWorld(ctx context.Context, w *strikeAdmissionState
 // Initial scene data follows the client's authority announcement. Sending the
 // large public-world scene follows the same readiness boundary as Tower.
 func (s *Session) sendStrikeGuestScene(ctx context.Context, w *strikeAdmissionState, refresh bool) error {
-	if !s.strikeSceneReady || (s.strikeSceneSent && !refresh) || len(w.scene) == 0 {
+	if !s.strikeSceneReady || (s.strikeSceneSent && !refresh) {
+		return nil
+	}
+	scene, err := w.currentScene(!s.strikeSceneSent)
+	if err != nil {
+		return err
+	}
+	if len(scene) == 0 {
 		return nil
 	}
 	key, first := strikePlayerLayout(s.restorationSocket)
-	body, err := worldPlayerScene(w.scene, -1, w.characters(), w.playerSense, key, first)
+	body, err := worldPlayerScene(scene, -1, w.characters(), w.playerSense, key, first)
 	if err != nil {
 		return err
 	}
@@ -449,4 +383,31 @@ func (s *Session) sendStrikeGuestScene(ctx context.Context, w *strikeAdmissionSt
 	}
 	s.strikeSceneSent = true
 	return nil
+}
+
+// Full refreshes come from retained host authority. Reusing the first-entry
+// snapshot here would resurrect cleared squads after a late guest refresh.
+func (w *strikeAdmissionState) currentScene(start bool) ([]byte, error) {
+	if w.host == nil {
+		return nil, nil
+	}
+	w.host.mu.Lock()
+	defer w.host.mu.Unlock()
+	core := w.host.selectedCore
+	if core == nil {
+		return nil, fmt.Errorf("strike host has no generated scene owner")
+	}
+	if !core.Published {
+		return nil, nil
+	}
+	index := core.Definition.InitialInsertion
+	if current := w.host.restorationWire().current; current != nil && current.Index >= 0 {
+		index = current.Index
+	}
+	snapshot := *core
+	if start {
+		snapshot.Published = false
+		snapshot.VisitedSensors = map[StorySensorKey]bool{}
+	}
+	return snapshot.destinationSensorSnapshot(index, start)
 }

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -86,7 +85,7 @@ func TestGuardianSceneWaitsForLivePhase(t *testing.T) {
 	}
 }
 
-func TestGuardianActiveTrafficAndActivationFrame(t *testing.T) {
+func TestGuardianActiveTrafficStatus(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	s := &Session{server: &Server{}, outbound: make(chan outboundBatch, 8), restorationSent: map[string]bool{"guardian-gameplay-current": true}}
@@ -133,85 +132,7 @@ func TestGuardianActiveTrafficAndActivationFrame(t *testing.T) {
 	if len(received) != 0 {
 		t.Fatal("status sent for unrelated request or closed stream")
 	}
-	if err := s.sendGuardianEffect(ctx, req, "pickup-armed"); err != nil {
-		t.Fatal(err)
-	}
-	batch := <-received
-	r, err := ParseSelectedAccountResponse(batch[0].payload)
-	if err != nil || readMSBUintBits(r.Body, 9, 32) != 1733 {
-		t.Fatalf("activation frame compressed below captured trigger1732: %+v %v", r, err)
-	}
-	if err := s.sendGuardianEffect(ctx, req, "pickup-armed"); err != nil {
-		t.Fatal(err)
-	}
-	if len(received) != 0 {
-		t.Fatal("duplicate activation resent")
-	}
-}
 
-func TestGuardianIntroSeedAndBootstrap(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	_, c, err := store.SelectedAccount(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.Level != 1 || c.RuntimeKeyHex != "200000000ef35ec8" {
-		t.Fatalf("wrong intro character: %+v", c)
-	}
-	items, err := store.ItemsForCharacter(ctx, c.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(items) != 13 {
-		t.Fatalf("starter item count = %d", len(items))
-	}
-	for _, item := range items {
-		if isWeaponDBItem(item) {
-			t.Fatal("intro started with weapon", item)
-		}
-	}
-	if got := characterInventoryFixtureName(ctx, store, c.ID); got != "guardian-inventory" {
-		t.Fatal(got)
-	}
-	for name := range selectedAccountFixtureDefs {
-		if !strings.HasPrefix(name, "guardian-") {
-			continue
-		}
-		f, ok, err := LoadSelectedAccountBurstFixture(name)
-		if err != nil || !ok {
-			t.Fatalf("%s: %v", name, err)
-		}
-		t.Logf("%s kind=%x body=%d responses=%d", name, f.RequestKind, f.RequestBodyLen, len(f.Responses))
-		if len(f.Responses) == 0 {
-			t.Fatalf("%s has no responses", name)
-		}
-	}
-	for name := range resourceFixtureDefs {
-		if !strings.HasPrefix(name, "guardian-") {
-			continue
-		}
-		f, ok, err := LoadNamedResourceFixture(name)
-		if err != nil || !ok {
-			t.Fatalf("%s: %v", name, err)
-		}
-		if name == "guardian-inventory" {
-			for _, p := range f.List.Parents {
-				for _, child := range p.Children {
-					if child.Token == runtimeItemChildToken {
-						t.Logf("starter key=%016x kind=%04x", child.Key, readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth))
-						if child.Key == 0x60000019d4579372 {
-							t.Fatal("Khvostov present before pickup")
-						}
-					}
-				}
-			}
-		}
-	}
 }
 
 func TestGuardianPickupIncidentDecoder(t *testing.T) {
@@ -283,106 +204,6 @@ func TestGuardianCombinedAuthorityPrefix(t *testing.T) {
 	}
 }
 
-func TestGuardianInitialSnapshotServiceReference(t *testing.T) {
-	setup, ok, err := LoadSelectedAccountBurstFixture("guardian-setup")
-	if err != nil || !ok {
-		t.Fatal(err)
-	}
-	state, ok, err := LoadSelectedAccountBurstFixture("guardian-initial-state")
-	if err != nil || !ok {
-		t.Fatal(err)
-	}
-	live := append([]byte(nil), setup.CapturedRequestPayload...)
-	copy(live[1:9], []byte{0, 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66})
-	old, _ := parseSelectedAccountSetupDerivedFields(setup.CapturedRequestPayload)
-	for _, response := range state.Responses {
-		if response.RowKind != SASensorAuthUpdate {
-			continue
-		}
-		got := rewriteSelectedAccountResponseWithSetup(response, setup.CapturedRequestPayload, live)
-		probe := append([]byte(nil), got.Body...)
-		if replaceAllEqualLengthBits(probe, old.serviceTokenSuffix, []byte{1, 2, 3, 4, 5, 6}) {
-			t.Fatal("captured activity reference survives in initial sensor snapshot")
-		}
-	}
-}
-
-func TestGuardianAdmissionServiceReferences(t *testing.T) {
-	setup, _, err := LoadSelectedAccountBurstFixture("guardian-setup")
-	if err != nil {
-		t.Fatal(err)
-	}
-	admission, _, err := LoadSelectedAccountBurstFixture("guardian-heartbeat-2")
-	if err != nil {
-		t.Fatal(err)
-	}
-	live := append([]byte(nil), setup.CapturedRequestPayload...)
-	copy(live[1:9], []byte{0, 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66})
-	old, _ := parseSelectedAccountSetupDerivedFields(setup.CapturedRequestPayload)
-	count := 0
-	for _, r := range admission.Responses {
-		if r.RowKind != 0x12 {
-			continue
-		}
-		count++
-		got := rewriteSelectedAccountResponseWithSetup(r, setup.CapturedRequestPayload, live)
-		probe := append([]byte(nil), got.Body...)
-		if replaceAllEqualLengthBits(probe, old.serviceTokenSuffix, []byte{1, 2, 3, 4, 5, 6}) {
-			t.Fatal("recorded activity reference survives admission")
-		}
-		if len(got.Body) != len(r.Body) {
-			t.Fatal("admission length changed")
-		}
-	}
-	if count != 1 {
-		t.Fatalf("admission records=%d", count)
-	}
-}
-
-func TestGuardianJoinReplyEchoesEntireLiveRequest(t *testing.T) {
-	f, ok, err := LoadSelectedAccountBurstFixture("guardian-setup")
-	if err != nil || !ok {
-		t.Fatal(err)
-	}
-	live := append([]byte(nil), f.CapturedRequestPayload...)
-	copy(live[1:9], []byte{0, 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66})
-	live = bytes.ReplaceAll(live, f.CapturedToken[:], live[1:9])
-	// Change both a known identity span and opaque peer data. Rewriting only
-	// the known span before attempting the complete echo used to miss the latter.
-	live[selectedAccountRequestBodyOffset+0x10] ^= 0x55
-	live[selectedAccountRequestBodyOffset+0x61] ^= 0x37
-	live[len(live)-1] ^= 0x12
-	for _, r := range f.ResponsesForLiveRequest(live) {
-		if r.RowKind != 0x04 {
-			continue
-		}
-		want := live[selectedAccountRequestBodyOffset+4:]
-		if !bytes.Equal(r.Body[:len(want)], want) {
-			t.Fatal("join result retained captured peer fields")
-		}
-		return
-	}
-	t.Fatal("missing join result")
-}
-
-func TestGuardianPlayerAdmission(t *testing.T) {
-	for _, name := range []string{"guardian-player-ready", "guardian-player-started"} {
-		f, ok, err := LoadSelectedAccountBurstFixture(name)
-		if err != nil || !ok {
-			t.Fatal(err)
-		}
-		phase, ok := guardianPlayerAdmission(f.CapturedRequestPayload[21:])
-		if !ok || name != "guardian-player-"+phase {
-			t.Fatalf("%s %s %v", name, phase, ok)
-		}
-		bad := append([]byte(nil), f.CapturedRequestPayload[21:]...)
-		bad[4] ^= 1
-		if _, ok := guardianPlayerAdmission(bad); ok {
-			t.Fatal("wrong player sensor accepted")
-		}
-	}
-}
-
 func TestGuardianGameplayTransitionPrefix(t *testing.T) {
 	data, _ := decodeEmbeddedHex("b1c7abb08cd6000001c1480102393b8afffffffea1cc021c7abb08cd600000f600")
 	d, ok := guardianAuthorityPrefix(data)
@@ -391,93 +212,6 @@ func TestGuardianGameplayTransitionPrefix(t *testing.T) {
 	}
 }
 
-func TestGuardianPlayerAdmissionWhileLoading(t *testing.T) {
-	data, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b0a000000000000000000000000000060000080000000000000010")
-	phase, ok := guardianPlayerAdmission(data)
-	if !ok || phase != "ready" {
-		t.Fatal(phase, ok)
-	}
-	writeMSBUintBits(data, 131, 1, 0)
-	if _, ok := guardianPlayerAdmission(data); ok {
-		t.Fatal("unready player accepted")
-	}
-}
-
-func TestGuardianEffectRows(t *testing.T) {
-	rows, err := loadGuardianRows()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, keys := range guardianEffects {
-		for _, key := range keys {
-			r := rows[key]
-			if len(r.Body) == 0 {
-				t.Fatalf("%s empty %+v", name, key)
-			}
-		}
-	}
-}
-
-func TestGuardianLoadGoalValue(t *testing.T) {
-	for _, hex := range []string{
-		"89021c7abb08cd600000f600",
-		"8c021c7abb08cd6000037b80",
-		"a8e3d5d8466b000000e0a40e056b021c7abb08cd6000037b40",
-		"b1c7abb08cd6000001c1480102393b8afffffffea1cc021c7abb08cd6000037b40",
-	} {
-		data, _ := decodeEmbeddedHex(hex)
-		g, ok := decodeGuardianLoadGoal(data)
-		if !ok || g.Kind != 2 || g.Index != 112 || g.Hash != 0xeaec2335 {
-			t.Fatalf("goal decode %s: %+v %v", hex, g, ok)
-		}
-		if _, ok := decodeGuardianLoadGoal(data[:len(data)-1]); ok {
-			t.Fatal("truncated goal accepted")
-		}
-	}
-	f, ok, err := LoadSelectedAccountBurstFixture("guardian-gameplay-ownership")
-	if err != nil || !ok {
-		t.Fatal(err)
-	}
-	changed := 0
-	for _, r := range f.Responses {
-		if r.RowKind != SAReplicateMembership {
-			continue
-		}
-		out := rewriteGuardianGoalValue(r.Body, 0x80000dee)
-		if !bytes.Equal(out, r.Body) {
-			changed++
-		}
-		if len(out) != len(r.Body) {
-			t.Fatal("goal rewrite changed framing")
-		}
-		if !bytes.Equal(rewriteGuardianGoalValue(r.Body, 0x800003d8), r.Body) {
-			t.Fatal("identical goal was changed")
-		}
-	}
-	if changed != 1 {
-		t.Fatalf("rewritten membership goals: %d", changed)
-	}
-}
-
-func TestGuardianFemalePlayerAdmission(t *testing.T) {
-	data, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b140fe000000000000000000000000060000080000000000000010")
-	phase, ok := guardianPlayerAdmission(data)
-	if !ok || phase != "ready" {
-		t.Fatalf("female admission: %q %v", phase, ok)
-	}
-	writeMSBUintBits(data, 132, 1, 1)
-	if phase, ok = guardianPlayerAdmission(data); !ok || phase != "started" {
-		t.Fatalf("female started: %q %v", phase, ok)
-	}
-	writeMSBUintBits(data, 137, 2, 0)
-	if _, ok := guardianPlayerAdmission(data); ok {
-		t.Fatal("invalid metadata accepted")
-	}
-}
-
-// The audited client requests 20 after its second 02be acknowledgement, while
-// the old captured inventory caused 20 before that gate. Both orderings must
-// leave intro preparation with the intro adapter, never the orbit snapshot.
 func TestGuardianStatus20DoesNotInjectOrbitPreparation(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
@@ -543,31 +277,6 @@ func TestGuardianGhostAcknowledgmentWithOnlyAuxiliaryRecord(t *testing.T) {
 		bad[bit/8] ^= 1 << (7 - bit%8)
 		if guardianGhostStateAcknowledged(bad) {
 			t.Fatalf("accepted altered auxiliary/identity/padding bit %d", bit)
-		}
-	}
-}
-
-func TestGuardianInitializedWarlockAdmission(t *testing.T) {
-	// a3950x candidate33 frame166: P0 had arrived before this report. Earlier
-	// successful trials admitted the player before P0, with auxiliary enum1.
-	data, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b240fe000000000000000000000000060000080000000000000010")
-	if phase, ok := guardianPlayerAdmission(data); !ok || phase != "ready" {
-		t.Fatalf("initialized Warlock: %q %v", phase, ok)
-	}
-	writeMSBUintBits(data, 132, 1, 1)
-	if phase, ok := guardianPlayerAdmission(data); !ok || phase != "started" {
-		t.Fatalf("initialized Warlock started: %q %v", phase, ok)
-	}
-	for n := range len(data) {
-		if _, ok := guardianPlayerAdmission(data[:n]); ok {
-			t.Fatalf("accepted truncation %d", n)
-		}
-	}
-	for _, bit := range []int{15, 35, 92, 133, 140, 175, 300, 343} {
-		changed := append([]byte(nil), data...)
-		changed[bit/8] ^= 1 << (7 - bit%8)
-		if _, ok := guardianPlayerAdmission(changed); ok {
-			t.Fatalf("accepted changed framing/identity/opaque field %d", bit)
 		}
 	}
 }

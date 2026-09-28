@@ -16,7 +16,8 @@ def main():
     schemas, todo = {}, [0x80801714, 0x808018c7, 0x808017fd,
                         0x80800357, 0x808005d9, 0x80800830, 0x80802c30,
                         0x80801732, 0x8080228d, 0x808005c3, 0x808009ed, 0x80800b8f,
-                        0x80800c56, 0x8080071e, 0x80800556, 0x808008d0, 0x80800540] + (args.root or [])
+                        0x80800c56, 0x8080071e, 0x80800556, 0x808008d0, 0x80800540,
+                        0x8080048a, 0x80803167, 0x80802b18] + (args.root or [])
     while todo:
         handle = todo.pop()
         if str(handle) in schemas:

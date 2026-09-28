@@ -81,21 +81,20 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 		// A committed first-entry scene must produce its own local sensed records
 		// before arrival is delivered to the script. Preload alone is insufficient.
 		arrival := ""
-		if phase == "reach_refinery" && s.lunarTransition.crossed {
-			arrival = "refinery"
-		} else if phase == "reach_blast" || phase == "reach_lair" {
+		if phase == "reach_refinery" || phase == "reach_blast" || phase == "reach_lair" {
 			s.mu.Lock()
 			wire := s.restorationWire()
 			if wire.current != nil && wire.pendingScene == nil && wire.purgeReceived {
-				for _, id := range []string{"blast", "lair"} {
-					b := bindings[id]
-					if phase == "reach_"+id && wire.current.Index == b.index && wire.current.Hash == b.hash {
+				for _, id := range []string{"refinery", "blast", "lair"} {
+					binding := bindings[id]
+					if phase == "reach_"+id && wire.current.Index == binding.index && wire.current.Hash == binding.hash {
 						arrival = id
 					}
 				}
 			}
 			s.mu.Unlock()
 		}
+
 		if arrival != "" {
 			for _, r := range in.Records {
 				if _, ok := bindings[arrival].squads[r.Sensor]; !ok {

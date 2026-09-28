@@ -1,0 +1,80 @@
+{
+  "binary_sha256": "51920aafd95ac30314b7465fc0f691778b6e5a7e29c3e173a0f979776184085f",
+  "source_manifest_sha256": "d0352c721c0ae4638f014f9569a5133b9ffae7ae7e0883fb4fcdfafdac5cee96",
+  "host": "a3950x",
+  "selection": "08cbfc95d50c10f4b3a6a406",
+  "activity_hash": "caa57e4b",
+  "native_card": "Ishtar Collective, Level11 Story",
+  "account": "generated-destination",
+  "character_key": "2000000011f35ec8",
+  "capture_free": true,
+  "assists": [],
+  "default_peer_option": {
+    "value": false,
+    "result": "Unresolved selectable activity remains in flight before committed scene; no startup pass.",
+    "primary_aux_admitted": true,
+    "initial_primary_records": 70,
+    "current_observed": false,
+    "C06_observed": false,
+    "replication_views": 0,
+    "native_sensor_registry": "not loaded",
+    "main_keepalives": true,
+    "udp_sample_seconds": 20,
+    "world_peer_packets": 0,
+    "raw_trace": {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-generated-acceptance-20260926/server/venus-no-peer-option.jsonl",
+      "sha256": "7745e56ff1ff45d587daf962ad4ad099d3143ac797c256d788dab33578b17bb4"
+    }
+  },
+  "explicit_peer_option": {
+    "value": true,
+    "result": "Native connection and join refusals; no playable scene or objective acceptance.",
+    "primary_initialization": {
+      "frame": 150,
+      "records": 70
+    },
+    "committed_current": false,
+    "C06_observed": false,
+    "native_camera": 9,
+    "replication_views": 0,
+    "automatic_peer_attempts": [
+      {
+        "generation": 1,
+        "destination_security_id": "f8eacd88a3532bb7",
+        "publication_time": "2026-09-27T06:12:35.260Z",
+        "refusal_time": "2026-09-27T06:12:39.892Z"
+      },
+      {
+        "generation": 1,
+        "destination_security_id": "741add0fee206713",
+        "publication_time": "2026-09-27T06:13:13.817Z",
+        "refusal_time": "2026-09-27T06:13:18.440Z"
+      },
+      {
+        "generation": 1,
+        "destination_security_id": "e16cdc467cd2befd",
+        "publication_time": "2026-09-27T06:13:52.493Z",
+        "refusal_time": "2026-09-27T06:13:57.089Z"
+      }
+    ],
+    "connect_refuse_reason": 2,
+    "join_refuse_reason": 21,
+    "reason21_meaning": "Not established; numeric native refusal retained.",
+    "correlation": "peerConnectionAttempt.handleControl emits refusal logs only after matching current connection ID or destination session+join transaction IDs. Intro security ID equals current published destination record; repeated client registrations use fresh IDs.",
+    "raw_trace": {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-generated-acceptance-20260926/server/venus-enabled-peer.jsonl",
+      "sha256": "2d83a64e89dfde722b9c3af04e7365474015741e88c6cbfe9ca3d99243ddc23a"
+    },
+    "udp_capture": {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-generated-acceptance-20260926/venus-enabled-peer.pcap",
+      "sha256": "711baba7de0ea03c98d5709eb0cf93cb028d0d0ec25f46450e7b2f17bde33126",
+      "packets": 182
+    },
+    "private_log": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/venus-enabled-private-server.log"
+  },
+  "historical_scope": "Old flag-gated path only achieved brief transient world before baboon; no prior full Venus gameplay pass.",
+  "stopped": true
+}

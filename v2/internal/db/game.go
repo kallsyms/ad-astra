@@ -16,7 +16,7 @@ func (s *Store) LoadGameState(ctx context.Context, id string) ([]byte, error) {
 	}
 	return data, err
 }
-func (s *Store) CommitGameState(ctx context.Context, id string, revision uint64, state, event []byte) error {
+func (s *Store) CommitGameState(ctx context.Context, id string, revision uint64, state, event []byte, processedIDs ...string) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -41,5 +41,21 @@ func (s *Store) CommitGameState(ctx context.Context, id string, revision uint64,
 	if _, err = tx.ExecContext(ctx, "INSERT INTO game_events(instance_id,revision,event_json) VALUES(?,?,?)", id, revision+1, string(event)); err != nil {
 		return err
 	}
+	for _, eventID := range processedIDs {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO game_event_receipts(instance_id,event_id,revision) VALUES(?,?,?) ON CONFLICT(instance_id,event_id) DO NOTHING`, id, eventID, revision+1); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
+}
+
+// Limit the lookup to the caller's revision: a stale VM must still fail its
+// compare-and-swap instead of treating another writer's event as its own.
+func (s *Store) GameEventSeen(ctx context.Context, id, eventID string, revision uint64) (bool, error) {
+	var found int
+	err := s.db.QueryRowContext(ctx, `SELECT 1 FROM game_event_receipts WHERE instance_id=? AND event_id=? AND revision<=?`, id, eventID, revision).Scan(&found)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
 }

@@ -3,6 +3,7 @@ package worldwire
 
 import (
 	"encoding/binary"
+	"math"
 
 	"github.com/kallsyms/ad-astra/internal/bitstream"
 )
@@ -52,19 +53,19 @@ func (p ActivityProbeData) WriteTo(w *bitstream.SchemaBitWriter) {
 // and the peer connection state stream. Optional hashes and player membership
 // account for the different profile lengths; there is no fixed tail offset.
 type PeerState struct {
-	Unknown00              uint64
-	Unknown08              uint32
-	Unknown0C              *uint32
-	Unknown10, Unknown14   bool
-	Unknown18              uint32
-	Unknown1A4, Unknown1A8 uint8
-	Unknown1B8             uint32
-	Unknown1BC             bool
-	Unknown1BD             uint8
-	Players                PlayerSet
-	Unknown174, Unknown188 [20]uint8
-	Unknown19C, Unknown1A0 uint8
-	Unknown1AC             [12]byte
+	Unknown00                                 uint64
+	Unknown08                                 uint32
+	Unknown0C                                 *uint32
+	Unknown10, Unknown14                      bool
+	Unknown18                                 uint32
+	Unknown1A4, Unknown1A8                    uint8
+	Unknown1B8                                uint32
+	Unknown1BC                                bool
+	Unknown1BD                                uint8
+	Players                                   PlayerSet
+	PartySizeCounts, JoinCapacityByPartySize  [20]uint8
+	OccupiedPlayerSlots, AvailablePlayerSlots uint8
+	Unknown1AC, Unknown1B0, Unknown1B4        float32
 }
 
 func (p PeerState) WriteTo(w *bitstream.SchemaBitWriter) {
@@ -83,12 +84,12 @@ func (p PeerState) WriteTo(w *bitstream.SchemaBitWriter) {
 	w.WriteBit(p.Unknown1BC)
 	bounded(w, uint64(p.Unknown1BD), 7)
 	p.Players.WriteTo(w)
-	writePeerCounts(w, p.Unknown174)
-	writePeerCounts(w, p.Unknown188)
-	bounded(w, uint64(p.Unknown19C), 5)
-	bounded(w, uint64(p.Unknown1A0), 5)
-	for _, b := range p.Unknown1AC {
-		w.WriteUint(uint64(b), 8)
+	writePeerCounts(w, p.PartySizeCounts)
+	writePeerCounts(w, p.JoinCapacityByPartySize)
+	bounded(w, uint64(p.OccupiedPlayerSlots), 5)
+	bounded(w, uint64(p.AvailablePlayerSlots), 5)
+	for _, value := range []float32{p.Unknown1AC, p.Unknown1B0, p.Unknown1B4} {
+		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}
 }
 func writePeerCounts(w *bitstream.SchemaBitWriter, counts [20]uint8) {

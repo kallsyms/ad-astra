@@ -10,36 +10,14 @@ import (
 // and the timer. Scene filtering must be followed by owned replacements: even
 // unassigned player slots participate in the client's initial-sensor barrier.
 func devilsCheckpointResetPlayer(key uint64) initialSensorRecord {
-	data, _ := guardianEmptyPlayerRecord()
-	writeMSBUintBits(data, 112, 64, key)
-	writeMSBUintBits(data, 176, 8, 0) // initial member byte, not resume's one
-	if key != 0 {
-		writeMSBUintBits(data, 211, 32, 0x80000000) // owned root4 value zero
-	}
-	// Authority reset does not reset the sensed buffer: native 1df88c skips
-	// that independent branch when absent. Same-session reloads need the
-	// neutral 80802c30 sensed value and sequence zero (July27 9799/9839).
-	var w SchemaBitWriter
-	copySchemaBits(&w, data, 0, 243)
-	w.WriteBit(true)            // sensed state present
-	w.WriteBit(false)           // separate sensor+0x16 flag; meaning unresolved
-	w.WriteBit(true)            // reset sensed buffer
-	w.WriteBit(true)            // full sensed schema follows
-	w.WriteUint(0x7fffffff, 32) // root0: invalid content ordinal
-	w.WriteUint(EmptyDefinitionHash, 32)
-	w.WriteUint(5, 8)           // root0 default flags/enums
-	w.WriteUint(0, 3)           // root1 adjustment count
-	w.WriteUint(0, 32)          // root1 level
-	w.WriteUint(0, 3)           // root1 flags
-	w.WriteUint(0, 64)          // root2 has no sensed character identity
-	w.WriteUint(0, 8)           // root2 member byte
-	w.WriteUint(3, 6)           // root2 team zero
-	w.WriteUint(0, 4)           // root2 object-token count
-	w.WriteBit(false)           // root3 flag
-	w.WriteUint(0, 16)          // root3 scalar (distinct from authority's 0xbc00)
-	w.WriteUint(0x7fffffff, 32) // root4 invalid value
-	w.WriteUint(0, 32)          // new sensed sequence
-	return initialSensorRecord{Data: w.Bytes(), Bits: w.BitLen()}
+	authority := initialPlayerSensorState(key)
+	sensed := initialPlayerSensorState(0)
+	sensed.Unknown6E = 0
+	record, err := (PlayerSensorRecord{Reset: true, Authority: &authority, Sense: &PlayerSensorObservation{Reset: true, State: &sensed}}).marshal()
+	if err != nil {
+		panic(err)
+	} // Fixed constructor fields are inside native bounds.
+	return record
 }
 
 func devilsCheckpointPlayerRecords(key uint64, stats missionStats, resume *initialSensorRecord) ([]orderedInitialSensorRecord, error) {
@@ -53,11 +31,12 @@ func devilsCheckpointPlayerRecords(key uint64, stats missionStats, resume *initi
 	active := devilsCheckpointResetPlayer(key)
 	empty := devilsCheckpointResetPlayer(0)
 	if resume != nil {
-		if resume.Bits != 244 || len(resume.Data) != 31 || readMSBUintBits(resume.Data, 112, 64) != key || readMSBUintBits(resume.Data, 176, 8) != 1 || bitAt(resume.Data, 243) != 0 {
+		decoded, err := parsePlayerSensorRecord(*resume)
+		if err != nil || decoded.Authority == nil || decoded.Authority.CharacterKey != key || decoded.Authority.Unknown44 != 1 || decoded.Sense != nil {
 			return nil, fmt.Errorf("invalid checkpoint owned resume record")
 		}
 		active = *resume
-		data, bits := guardianEmptyPlayerRecord()
+		data, bits := emptyAdmittedPlayerRecord()
 		empty = initialSensorRecord{data, bits}
 	}
 	add(12, 5, active)
@@ -65,12 +44,12 @@ func devilsCheckpointPlayerRecords(key uint64, stats missionStats, resume *initi
 		add(12, index, empty)
 	}
 	if resume == nil {
-		common, bits, err := guardianCommonPlayerRecord(key, stats)
+		common, bits, err := initialMissionScoreboardRecord(key, stats)
 		if err != nil {
 			return nil, err
 		}
 		add(15, 0, initialSensorRecord{common, bits})
-		timer, bits := guardianInactiveTimerRecord()
+		timer, bits := inactivePlayerTimerRecord()
 		add(17, 2, initialSensorRecord{timer, bits})
 	}
 	return out, nil
@@ -209,52 +188,6 @@ func devilsCheckpointResumePlayer(ctx context.Context, s *Session, p devilsCheck
 		}
 		values[v.Slot] = v.Values
 	}
-	data, bits, err := buildGuardianShipPlayer(p.core, *p.ordinal, key, float32(character.Level)+storedLevelFraction(values))
+	data, bits, err := buildAdmittedPlayerRecord(p.core, *p.ordinal, key, float32(character.Level)+storedLevelFraction(values))
 	return initialSensorRecord{data, bits}, err
-}
-
-// A checkpoint retry's barrier effect includes dynamic interaction tokens.
-// Keep those tokens and every unrelated field, replacing only root0 and the
-// level in root1 from the immutable generated resume admission. The caller
-// restricts this to the pending checkpoint retry, never ordinary projections.
-func devilsCheckpointProjectPlayer(body []byte, live initialSensorRecord) ([]byte, error) {
-	if live.Bits != 244 || len(live.Data) != 31 || readMSBUintBits(live.Data, 176, 8) != 1 || readMSBUintBits(live.Data, 112, 64) == 0 {
-		return nil, fmt.Errorf("invalid checkpoint resume projection")
-	}
-	if _, _, err := playerObjectTokenSpan(live); err != nil {
-		return nil, err
-	}
-	parsed, err := parseSensorInitializationRecords(body)
-	if err != nil {
-		return nil, err
-	}
-	changes := map[StorySensorKey]initialSensorRecord{}
-	for _, r := range parsed.Records {
-		if r.Key != (StorySensorKey{0x4786c0e0, 12, 5}) {
-			continue
-		}
-		if _, _, err := playerObjectTokenSpan(r.initialSensorRecord); err != nil {
-			return nil, err
-		}
-		reader := newBubbleReader(r.Data)
-		reader.u(2)
-		if _, err := scanSelectedSchema(reader, 0x80800540, -1, 0); err != nil {
-			return nil, err
-		}
-		fields, err := scanSelectedSchema(reader, 0x80802619, -1, 0)
-		if err != nil {
-			return nil, err
-		}
-		level := fields[1]
-		if level.End-level.Start != 32 {
-			return nil, fmt.Errorf("invalid checkpoint player level extent")
-		}
-		data := append([]byte(nil), r.Data...)
-		for bit := 2; bit < 74; bit++ {
-			setBit(data, bit, bitAt(live.Data, bit))
-		}
-		writeMSBUintBits(data, level.Start, 32, readMSBUintBits(live.Data, 77, 32))
-		changes[r.Key] = initialSensorRecord{data, r.Bits}
-	}
-	return replaceInitialSensorRecords(body, parsed, changes)
 }

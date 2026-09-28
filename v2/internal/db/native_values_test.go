@@ -2,9 +2,10 @@ package db
 
 import (
 	"context"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"path/filepath"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func TestNativeValuesStayOwnedDurableAndAbsentAfterClear(t *testing.T) {

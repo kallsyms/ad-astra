@@ -321,14 +321,14 @@ func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	if !ok {
 		t.Fatalf("packet_plan = %#v", got["packet_plan"])
 	}
-	if plan["packet_id"] != "0x7b" || plan["uses_runtime_capture_file"] != false || plan["embedded_fixture"] != true || plan["child_count"] != float64(2) {
+	if plan["packet_id"] != "0x7b" || plan["uses_runtime_capture_file"] != false || plan["embedded_fixture"] != false {
 		t.Fatalf("packet_plan = %#v", plan)
 	}
-	if plan["payload_sha256"] != "e11d5e3b0da40f33dde84387a13133661b34e6324351c5465f437c0fdf86d263" {
+	if plan["payload_sha256"] != nil {
 		t.Fatalf("payload_sha256 = %#v", plan["payload_sha256"])
 	}
 	mutations := got["state_mutations"].([]any)
-	if len(mutations) != 2 || mutations[1].(map[string]any)["action"] != "upsert_selected_item_reference" {
+	if len(mutations) != 1 || mutations[0].(map[string]any)["action"] != "grant_item" {
 		t.Fatalf("state_mutations = %#v", got["state_mutations"])
 	}
 	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b18807"); err == nil {
@@ -360,28 +360,11 @@ func TestDebugAPIItemReceivedTypedSelectedReferenceDryRun(t *testing.T) {
 	}`)
 	rec := httptest.NewRecorder()
 	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/item_received", body))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("retired mode accepted: %d %s", rec.Code, rec.Body.String())
 	}
-	var got map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	plan, ok := got["packet_plan"].(map[string]any)
-	if !ok {
-		t.Fatalf("packet_plan = %#v", got["packet_plan"])
-	}
-	if plan["selected_reference_mode"] != "typed_sparse" || plan["child_count"] != float64(2) {
-		t.Fatalf("packet_plan = %#v", plan)
-	}
-	if plan["payload_sha256"] == "e11d5e3b0da40f33dde84387a13133661b34e6324351c5465f437c0fdf86d263" {
-		t.Fatalf("typed sparse payload reused embedded hash: %#v", plan["payload_sha256"])
-	}
-	parents := plan["parents"].([]any)
-	children := parents[0].(map[string]any)["children"].([]any)
-	selected := children[0].(map[string]any)
-	if selected["selected_slot"] != float64(59) || selected["selected_count"] != float64(112) {
-		t.Fatalf("selected child plan = %#v", selected)
+	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b18807"); err == nil {
+		t.Fatal("retired mode mutated inventory")
 	}
 }
 
@@ -432,7 +415,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 0 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x954b || ref.Source != "sterling_0x0192_954b" {
+	if ref.Slot != 0 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x954b || ref.Source != "stored-inventory" {
 		t.Fatalf("selected reference = %+v", ref)
 	}
 	responseRef, ok := got["selected_reference"].(map[string]any)
@@ -447,8 +430,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		t.Fatalf("packet_plan = %#v", got["packet_plan"])
 	}
 	if plan["sequence"] != "live_next_resource_sequence" ||
-		plan["payload_sha256"] != "depends_on_live_resource_sequence" ||
-		plan["template_sequence"] != "0x18b" {
+		plan["payload_sha256"] != nil {
 		t.Fatalf("live packet_plan sequence/hash = %#v", plan)
 	}
 	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "item_received_bundle" {
@@ -670,7 +652,7 @@ func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
 		t.Fatal("deleted quest selected ref still exists")
 	}
 	plan := got["packet_plan"].(map[string]any)
-	if plan["child_count"] != float64(1) {
+	if plan["removed_runtime_key_hex"] != "60000019d5b18973" {
 		t.Fatalf("delete packet plan = %#v", plan)
 	}
 }
@@ -694,11 +676,11 @@ func TestDebugAPILastDestinationDryRunDoesNotPersist(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got["status"] != "dry_run" || got["destination"] != "moon" || got["live_orbit_background_proven"] != true {
+	if got["status"] != "dry_run" || got["destination"] != "moon" || got["live_orbit_background_proven"] != false {
 		t.Fatalf("last_destination response = %#v", got)
 	}
 	projection := got["projection"].(map[string]any)
-	if projection["fixture"] != bap.ResourceFixtureMoonUnlockedInventory || projection["live_verified"] != true {
+	if projection["source"] != "current account and character database state" || projection["live_verified"] != false {
 		t.Fatalf("projection = %#v", projection)
 	}
 	character, err := store.Character(ctx, "titan-light8")
@@ -733,7 +715,7 @@ func TestDebugAPILastDestinationPersistsProgressionPatch(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got["status"] != "persisted_projected_live_verified" || got["destination"] != "moon" {
+	if got["status"] != "persisted_unverified_live_effect" || got["destination"] != "moon" {
 		t.Fatalf("last_destination response = %#v", got)
 	}
 	character, err := store.Character(ctx, "titan-light8")
@@ -788,110 +770,30 @@ func TestDebugAPILastDestinationPersistsProjectionMode(t *testing.T) {
 	}
 }
 
-func TestDebugAPILastDestinationPersistsReefProjectionMode(t *testing.T) {
+func TestDebugAPIRetiredInventoryBisectionDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
-
-	body := bytes.NewBufferString(`{"destination":"reef","projection_mode":"reef_quest_98e6"}`)
-	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
-	if rec.Code != http.StatusAccepted {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["projection_mode"] != bap.DestinationProjectionModeReefQuest98E6 {
-		t.Fatalf("projection_mode = %#v", got["projection_mode"])
-	}
-	projection := got["projection"].(map[string]any)
-	if projection["mode"] != bap.DestinationProjectionModeReefQuest98E6 ||
-		projection["fixture"] != bap.ResourceFixtureReefUnlockedInventory {
-		t.Fatalf("projection = %#v", projection)
-	}
-	character, err := store.Character(ctx, "titan-light8")
+	before, err := store.Character(ctx, "titan-light8")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var progression map[string]any
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
-		t.Fatal(err)
+	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	body := bytes.NewBufferString(`{"destination":"reef","projection_mode":"reef_tower_add_refs_selected_byte_3834"}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
-	if progression["last_destination"] != "reef" ||
-		progression["destination_projection_mode"] != bap.DestinationProjectionModeReefQuest98E6 {
-		t.Fatalf("progression = %#v json=%s", progression, character.ProgressionJSON)
-	}
-}
-
-func TestDebugAPILastDestination98C1ReportsUnlockVerified(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	after, err := store.Character(ctx, "titan-light8")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
-
-	body := bytes.NewBufferString(`{"destination":"moon","projection_mode":"moon_selected_98c1","dry_run":true}`)
-	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["live_orbit_background_proven"] != false || got["live_destination_unlock_proven"] != true {
-		t.Fatalf("last_destination response = %#v", got)
-	}
-	projection := got["projection"].(map[string]any)
-	if projection["mode"] != bap.DestinationProjectionModeMoonSelected98C1 ||
-		projection["live_verified"] != true ||
-		projection["live_orbit_background"] != false ||
-		projection["live_destination_unlock"] != true {
-		t.Fatalf("projection = %#v", projection)
-	}
-}
-
-func TestLastDestinationReefProjectionVerification(t *testing.T) {
-	tests := []struct {
-		mode         string
-		payloadLen   int
-		liveVerified bool
-		unlocked     bool
-	}{
-		{bap.DestinationProjectionModeReefInventory, 30407, true, true},
-		{bap.DestinationProjectionModeReefPreUnlock, 31868, true, true},
-		{bap.DestinationProjectionModeReefQuest98E6, 23905, true, false},
-		{bap.DestinationProjectionModeReefQuestBlock, 24760, true, false},
-		{bap.DestinationProjectionModeReefWithoutLateQuest, 30407, true, true},
-		{bap.DestinationProjectionModeReefTowerSelectedEntry57, 23905, true, true},
-		{bap.DestinationProjectionModeReefRevertSelectedEntry57, 30407, true, false},
-		{bap.DestinationProjectionModeReefTowerAddRefsSelectedEntry59, 30407, false, false},
-		{bap.DestinationProjectionModeReefTowerSelectedAllEntries7, 23905, true, true},
-		{bap.DestinationProjectionModeReefTowerSelectedAll2048Entries7, 23905, true, false},
-		{bap.DestinationProjectionModeReefTowerSelectedDreadnaughtEntry879, 23905, true, false},
-		{bap.DestinationProjectionModeReefTowerSelectedTakenKingCampaign7, 23905, true, false},
-	}
-	for _, test := range tests {
-		t.Run(test.mode, func(t *testing.T) {
-			if got := lastDestinationUnlockVerified("reef", test.mode); got != test.unlocked {
-				t.Fatalf("lastDestinationUnlockVerified(reef, %q) = %t, want %t", test.mode, got, test.unlocked)
-			}
-			projection := lastDestinationProjection("reef", test.mode)
-			if projection["payload_len"] != test.payloadLen ||
-				projection["live_verified"] != test.liveVerified ||
-				projection["live_destination_unlock"] != test.unlocked {
-				t.Fatalf("projection = %#v", projection)
-			}
-		})
+	if after.ProgressionJSON != before.ProgressionJSON {
+		t.Fatal("rejected diagnostic changed progression")
 	}
 }
 
@@ -918,16 +820,11 @@ func TestDebugAPIQuestProgressionDryRunDoesNotPersist(t *testing.T) {
 		t.Fatalf("quest_progression response = %#v", got)
 	}
 	plan, ok := got["packet_plan"].(map[string]any)
-	if !ok || plan["packet_id"] != "0x7b" || plan["embedded_fixture"] != true || plan["supported_for_dispatch"] != true {
+	if !ok || plan["packet_id"] != "0x7b" || plan["embedded_fixture"] != false || plan["supported_for_dispatch"] != true {
 		t.Fatalf("packet_plan = %#v", got["packet_plan"])
 	}
-	companions, ok := plan["companion_packets"].([]any)
-	if !ok || len(companions) != 1 {
-		t.Fatalf("companion_packets = %#v", plan["companion_packets"])
-	}
-	companion, ok := companions[0].(map[string]any)
-	if !ok || companion["parent_type"] != "p0" || companion["sequence"] != "0x3" || companion["payload_len"] != float64(87) {
-		t.Fatalf("quest companion packet = %#v", companions[0])
+	if plan["parent_count"] != float64(2) || plan["companion_state_included"] != true {
+		t.Fatal("missing persisted world refresh", plan)
 	}
 	character, err := store.Character(ctx, "titan-light8")
 	if err != nil {
@@ -968,9 +865,8 @@ func TestDebugAPIQuestProgressionDryRunCanPlanP4OnlyLiveSequence(t *testing.T) {
 	if plan["companion_state_included"] != false {
 		t.Fatalf("companion_state_included = %#v", plan["companion_state_included"])
 	}
-	companions, ok := plan["companion_packets"].([]any)
-	if !ok || len(companions) != 0 {
-		t.Fatalf("companion_packets = %#v", plan["companion_packets"])
+	if plan["parent_count"] != float64(1) {
+		t.Fatal("unexpected companion page", plan)
 	}
 	dispatch := got["dispatch"].(map[string]any)
 	if dispatch["sequence"] != "live_next_resource_sequence" {
@@ -1017,7 +913,7 @@ func TestDebugAPIQuestProgressionPersistsMarker(t *testing.T) {
 	if !ok {
 		t.Fatalf("quest_progression_debug missing: %#v", progression)
 	}
-	if debugState["marker"] != "initial_975b_to_98b4" || debugState["to_kind"] != "0x98b4" || debugState["selected_slot"] != float64(278) {
+	if debugState["marker"] != "initial_975b_to_98b4" || debugState["action"] != "refresh_persisted_state" {
 		t.Fatalf("quest_progression_debug = %#v", debugState)
 	}
 	if len(server.Dispatcher.(*fakeDispatcher).events) != 1 || server.Dispatcher.(*fakeDispatcher).events[0].Type != "quest_progression_bundle" {
@@ -1092,7 +988,14 @@ func TestDebugAPIRahoolDecryptDryRunDoesNotPersist(t *testing.T) {
 	dispatcher := &fakeDispatcher{}
 	server := &Server{Store: store, Dispatcher: dispatcher}
 
-	body := bytes.NewBufferString(`{"dry_run":true}`)
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: "local-account", CharacterID: "titan-light8", RuntimeKeyHex: "6000000000001234", RawBAPKind: 0x8001, Bucket: "engram", Container: "backpack"}); err != nil {
+		t.Fatal(err)
+	}
+	beforeKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := bytes.NewBufferString(`{"engram_runtime_key_hex":"6000000000001234","dry_run":true}`)
 	rec := httptest.NewRecorder()
 	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/rahool_decrypt", body))
 	if rec.Code != http.StatusOK {
@@ -1102,19 +1005,27 @@ func TestDebugAPIRahoolDecryptDryRunDoesNotPersist(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got["status"] != "dry_run" || got["marker"] != "rahool_0x0385_engram_to_8149" || got["sequence"] != float64(0x15f) {
+	if got["status"] != "dry_run" || got["marker"] != "rahool_0x0385_engram_to_8149" || got["sequence"] != float64(0) {
 		t.Fatalf("rahool_decrypt response = %#v", got)
 	}
 	plan, ok := got["packet_plan"].(map[string]any)
-	if !ok || plan["packet_id"] != "0x7b" || plan["embedded_fixture"] != true || plan["supported_for_dispatch"] != true {
+	if !ok || plan["packet_id"] != "0x7b" || plan["embedded_fixture"] != false || plan["supported_for_dispatch"] != true {
 		t.Fatalf("packet_plan = %#v", got["packet_plan"])
 	}
-	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b179f9"); err == nil {
+	if _, err := store.ItemByRuntimeKey(ctx, "6000000000001235"); err == nil {
 		t.Fatal("dry-run decoded item was persisted")
 	}
 	if len(dispatcher.events) != 0 {
 		t.Fatalf("dry-run dispatched events = %+v", dispatcher.events)
 	}
+	afterKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil || afterKey != beforeKey {
+		t.Fatal("dry run consumed an item identity", err)
+	}
+	if _, err = store.ItemByRuntimeKey(ctx, "6000000000001234"); err != nil {
+		t.Fatal("dry run consumed engram")
+	}
+
 }
 
 func TestDebugAPIRahoolDecryptPersistsStateAndDispatches(t *testing.T) {
@@ -1139,7 +1050,7 @@ func TestDebugAPIRahoolDecryptPersistsStateAndDispatches(t *testing.T) {
 	dispatcher := &fakeDispatcher{}
 	server := &Server{Store: store, Dispatcher: dispatcher}
 
-	body := bytes.NewBufferString(`{"sequence":"0x222"}`)
+	body := bytes.NewBufferString(`{"engram_runtime_key_hex":"60000019d5b19ad0","decrypted_runtime_key_hex":"60000019d5b179f9","sequence":"0x222"}`)
 	rec := httptest.NewRecorder()
 	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/rahool_decrypt", body))
 	if rec.Code != http.StatusAccepted {

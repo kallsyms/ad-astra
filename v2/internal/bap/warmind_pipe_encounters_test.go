@@ -5,10 +5,11 @@ import (
 	"context"
 	"encoding/hex"
 	"fmt"
-	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"os"
 	"sort"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 func TestWarmindPipeEncounterNativeSequence(t *testing.T) {

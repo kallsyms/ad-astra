@@ -29,8 +29,9 @@ def parse_scenario(blob):
         raise ValueError('scenario size mismatch')
     states = []
     for group in array(blob, 0x34, 0x8080060c, 12):
-        for offset in array(blob, group + 4, 0x808006a8, 60):
+        for state_index, offset in enumerate(array(blob, group + 4, 0x808006a8, 60)):
             states.append(dict(bubble_hash=f'{word(blob, group):08x}',
+                               state_index=state_index,
                                state_hash=f'{word(blob, offset + 4):08x}',
                                entry_tag=f'{word(blob, offset + 52):08x}'))
     return dict(name=name_at(blob, 0x28), states=states)
@@ -67,7 +68,7 @@ def scene_objects(tags, entry_tag):
     return dict(**entry, entry_tag=f'{entry_tag:08x}', object_groups=groups, objects=objects)
 
 
-def scene_roster(catalog, object_tags, map_bubble=None):
+def scene_roster(catalog, object_tags, map_bubble=None, object_groups=None):
     """Deduplicate placed sensors; schemas must agree across all bindings."""
     objects = {o['tag']: o for o in catalog['objects']}
     rows = {}
@@ -87,8 +88,14 @@ def scene_roster(catalog, object_tags, map_bubble=None):
                 row = dict(key=ident[0], variant=ident[1], index=ident[2],
                            name=names[ident], sense_schema=pair[0], auth_schema=pair[1],
                            global_placement=placement['map_bubble'] == -1)
-                if ident in rows and rows[ident] != row:
-                    raise ValueError(f'conflicting sensor bindings: {ident}')
+                if object_groups is not None:
+                    row['resource_groups'] = [i for i, group in enumerate(object_groups) if tag in group]
+                if ident in rows:
+                    previous = rows[ident]
+                    if {k: v for k, v in previous.items() if k != 'resource_groups'} != {k: v for k, v in row.items() if k != 'resource_groups'}:
+                        raise ValueError(f'conflicting sensor bindings: {ident}')
+                    if object_groups is not None:
+                        row['resource_groups'] = sorted(set(previous['resource_groups']) | set(row['resource_groups']))
                 rows[ident] = row
     return list(rows.values())
 
@@ -364,7 +371,7 @@ def main():
         if result['missing_tags']:
             raise ValueError('cannot generate scene rosters with missing tags: ' + ', '.join(result['missing_tags']))
         for scene in scenes:
-            scene['sensors'] = scene_roster(result, scene['objects'], scene['map_bubble'])
+            scene['sensors'] = scene_roster(result, scene['objects'], scene['map_bubble'], scene['object_groups'])
         result['scenario'] = dict(tag=f'{args.scenario:08x}', name=scenario['name'], scenes=scenes)
     result['comparisons'] = {p.name: compare_live(result, json.loads(p.read_text())) for p in args.live}
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -372,7 +379,16 @@ def main():
     if args.runtime_output:
         if not scenes:
             parser.error('--runtime-output requires --scenario')
-        compact = dict(format_version=1, game=result['game'], scenario=result['scenario'])
+        raw = tags[args.scenario][1]
+        compact_scenes = [{key: scene[key] for key in
+                           ('state_hash', 'state_index', 'entry_tag', 'map_bubble', 'sensors')}
+                          for scene in scenes]
+        compact = dict(format_version=1, game=result['game'],
+                       scenario=dict(tag=f'{args.scenario:08x}', name=scenario['name'], scenes=compact_scenes),
+                       provenance=dict(scenario_sha256=hashlib.sha256(raw).hexdigest(),
+                                       primary_checksum=f'{word(raw, 8):08x}',
+                                       world_checksum=f'{word(raw, 12):08x}',
+                                       source_hashes={tag: source['sha256'] for tag, source in result['sources'].items()}))
         args.runtime_output.parent.mkdir(parents=True, exist_ok=True)
         args.runtime_output.write_text(json.dumps(compact, indent=2) + '\n')
     print(json.dumps(dict(summary=result['summary'], missing_tags=result['missing_tags'],

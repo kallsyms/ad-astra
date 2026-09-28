@@ -107,16 +107,16 @@ type JoiningPlayer struct {
 // JoinRequest is the 0xb28-byte native object encoded by 0x008cc100. This
 // bounded model covers the peer-state (kind 1) form used by the local capture.
 type JoinRequest struct {
-	Unknown00             uint16
-	Unknown04, Unknown08  uint32
-	Unknown0C             uint8
-	SecurityID, Unknown18 uint64
-	JoiningPeers          []JoiningPeer
-	Players               []JoiningPlayer
-	Unknown938            uint8
-	Unknown940            uint64
-	Unknown948            uint32
-	State                 ExtendedPeerState
+	Unknown00            uint16
+	Unknown04, Unknown08 uint32
+	Unknown0C            uint8
+	SessionID, JoinID    uint64
+	JoiningPeers         []JoiningPeer
+	Players              []JoiningPlayer
+	Unknown938           uint8
+	Unknown940           uint64
+	Unknown948           uint32
+	State                ExtendedPeerState
 }
 
 func (JoinRequest) peerKind() PeerMessageKind { return PeerJoinRequest }
@@ -126,8 +126,8 @@ func (j JoinRequest) WriteTo(w *bitstream.SchemaBitWriter) {
 	w.WriteUint(uint64(j.Unknown04), 32)
 	w.WriteUint(uint64(j.Unknown08), 32)
 	bounded(w, uint64(j.Unknown0C), 3)
-	w.WriteUint(j.SecurityID, 64)
-	w.WriteUint(j.Unknown18, 64)
+	w.WriteUint(j.SessionID, 64)
+	w.WriteUint(j.JoinID, 64)
 	if len(j.JoiningPeers) > 20 || len(j.Players) > 20 {
 		panic("worldwire: join array capacity exceeded")
 	}

@@ -14,15 +14,6 @@ func encodeDevilsLairSepiksActorFilter(def SensorInitialDefinition, reset bool, 
 	if actor.Variant != 2 || actor.Index < 0 || actor.Index > 32767 || actor.Key == 0x811c9dc5 {
 		return nil, 0, fmt.Errorf("invalid Sepiks actor filter reference")
 	}
-	var w SchemaBitWriter
-	w.WriteBit(reset)
-	w.WriteBit(true)
-	w.WriteUint(1, 4)
-	w.WriteBit(true)
-	w.WriteUint(0x8080091d, 32)
-	w.WriteUint(1, 2) // captured raw value; logical zero, unnamed
-	w.WriteUint(uint64(actor.Key), 32)
-	w.WriteUint(uint64(actor.Variant+1), 7)
-	w.WriteUint(uint64(actor.Index+32768), 16)
-	return w.Bytes(), w.BitLen(), nil // family33 has no sensed schema/marker
+	record, err := (ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{actor.Key, int8(actor.Variant), int16(actor.Index)}}}}).record(reset)
+	return record.Data, record.Bits, err
 }

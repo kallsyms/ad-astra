@@ -51,6 +51,9 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	a := &activityInstance{kind: "devils-lair", game: g, owner: account.ID + "/" + character.ID}
 	s := &Session{server: &Server{Store: store}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = s
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	s.selectedCoreOwned = true
+	s.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Role: SelectedAccountPrimaryStream, PlayerCharacterKey: characterKey, Published: true, Story: &storyMissionState{Kind: "devils-lair"}, MissionAuthority: map[StorySensorKey]missionSensorState{}, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}}
 	_, live := checkpointTestContext(t)
 	wire := s.restorationWire()
 	wire.members = live.Membership.Members
@@ -139,7 +142,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 		envelope := append(make([]byte, 4), raw...)
 		var trailer [4]byte
 		copy(trailer[:], envelope[len(envelope)-4:])
-		req := NewSelectedAccountRequest(s.serviceToken, kind, envelope[:len(envelope)-4], trailer)
+		req := requestFromHistoricalCaptureParts(s.serviceToken, kind, envelope[:len(envelope)-4], trailer)
 		handled, e := c.handle(ctx, a, s, req)
 		if e != nil || !handled && kind != SAKind06 {
 			t.Fatalf("kind%x handled%v: %v", kind, handled, e)

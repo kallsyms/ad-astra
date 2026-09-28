@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import struct
 from dataclasses import dataclass
@@ -278,7 +280,7 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
                 and field.bit_width == (7 if _handle == 0x808040B9 else 6)
             )
             selected_scalar_array = (
-                _handle in (0x80801082, 0x80801086, 0x808016D2, 0x8080471B, 0x8080472B, 0x80804625, 0x808047D8, 0x80804B0C)
+                _handle in (0x80801082, 0x80801086, 0x808016D2, 0x8080471B, 0x8080472B, 0x80804625, 0x808047D8, 0x80804B0C, 0x80804C98)
                 and field.has_presence and child_stride_a == child_stride_b
                 and field.type_id in (3, 5, 6, 9, 11)
             )
@@ -289,7 +291,7 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
                 and field.bit_width == 2 and field.aux0 == 1
             )
             activity_stat_array = (
-                (_handle, capacity) in ((0x80804635, 64), (0x8080440C, 24), (0x8080439F, 24))
+                (_handle, capacity) in ((0x80804635, 64), (0x8080440C, 24), (0x8080439F, 24), (0x8080411E, 12))
                 and child_field_count == 1 and child_stride_a == child_stride_b == 4
                 and field.type_id == 11 and field.has_presence
             )
@@ -298,7 +300,15 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
                 and child_field_count == 2 and child_stride_a == child_stride_b == 8
                 and field.type_id == 6 and field.bit_width == 64 and field.has_presence
             )
-            if not (roster_s16 or sensor_state_array or selected_scalar_array or selected_state_array or activity_stat_array or account_u64):
+            # Native optional-u31 arrays use one four-byte element descriptor.
+            # 808047ac (actor sensed +1c.+00) has four entries, not one scalar.
+            # Capacity*stride was checked above; do not key this layout by tag.
+            optional_u31_array = (
+                capacity > 1 and child_field_count == 1
+                and child_stride_a == child_stride_b == 4
+                and field.type_id == 5 and field.bit_width == 31 and field.has_presence
+            )
+            if not (roster_s16 or sensor_state_array or selected_scalar_array or selected_state_array or activity_stat_array or account_u64 or optional_u31_array):
                 return None
         return ArrayWrapper(
             capacity=capacity,
@@ -327,7 +337,10 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
     # accept either the simple-wrapper metadata or this complex form.
     if not (0 < child_stride_b <= actual_stride):
         return None
-    if child_field_count not in (0, actual_field_count, actual_extra):
+    if child_field_count not in (0, actual_field_count, actual_extra) and not (
+        field.nested_handle == 0x80802762 and capacity == 32
+        and field.has_presence and child_field_count == 1
+    ):
         return None
     return ArrayWrapper(
         capacity=capacity,
@@ -365,6 +378,18 @@ def decode_array_entry(
     label, root = client.schema_root_for_handle(handle)
     layout = schema_root_layout(client, root)
     field_count, resolved_handle, stride, bit_span, extra = read_schema_header(client, root, layout)
+    # An array element can itself be a fixed array. For example performance
+    # arguments are up to four 808003a1 pairs, each containing two hashes.
+    # Walking that child's single descriptor once consumes only half a pair.
+    if array_wrapper_for_schema(client, root, layout, read_fields(client, root)) is not None:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            decode_schema(
+                client, reader, handle, depth=0, max_depth=8, path=path,
+                seen=seen, decode_arrays=True, array_show_empty=False,
+                array_entry_limit=0,
+            )
+        return True, output.getvalue().splitlines()
     lines = [
         (
             f"{path}: handle=0x{resolved_handle:08x} root=0x{root:08x} "

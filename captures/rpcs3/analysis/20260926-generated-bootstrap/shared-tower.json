@@ -1,0 +1,102 @@
+{
+  "server_binary_sha256": "3a2098ad6f2950ad4a6e301edd0c3f822483ba51b77f7e768c62d6e3d0f6f47f",
+  "source_manifest_sha256": "9284ef54d2638e8a29324e34a9ba85ccd5815974c496734e6bee15108a6402d9",
+  "source_files": 1108,
+  "host": "a3950x",
+  "capture_free_runtime": true,
+  "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "accounts": [
+    "generated-host",
+    "generated-guest"
+  ],
+  "initial_activity_connections": {
+    "host": 1,
+    "guest": 3
+  },
+  "initial_join_epochs": {
+    "host": 0,
+    "guest": 0
+  },
+  "both_playable_camera": 0,
+  "guest_player_senses_observed": true,
+  "live_advisory_reports": [
+    "C2c",
+    "C2d"
+  ],
+  "mutual_named_rendered_avatars": [
+    "shared-host-sees-guest.png",
+    "shared-guest-sees-host.png"
+  ],
+  "replication_views": [
+    "shared-host-views.json",
+    "shared-guest-views.json"
+  ],
+  "assists": {
+    "memory_writes": false,
+    "controller": "bounded ordinary camera/walking and wave; restricted Luna fast/low visual driver, one continuing host conversation"
+  },
+  "continuity": {
+    "guest_departure": {
+      "original_host_activity_connection": 1,
+      "surviving_entities": 351,
+      "claimed_abandoned_entities": 351,
+      "advance_epoch": 1,
+      "claim_epoch": 2,
+      "reservation_release_frame": 2935,
+      "host_survived_seconds_at_least": 280,
+      "purge_epoch": 3,
+      "purge_frame": 2756
+    },
+    "guest_rejoin": {
+      "new_activity_connection": 5,
+      "join_epoch": 3,
+      "playable_camera": 0,
+      "native_views_ready": true,
+      "mutual_avatars": [
+        "rejoin-host-sees-guest.png",
+        "rejoin-guest-sees-host.png"
+      ]
+    },
+    "host_migration": {
+      "promoted_account": "generated-guest",
+      "promoted_slot": 1,
+      "host_generation": 2,
+      "retained_activity_connection": 5,
+      "advance_epoch": 4,
+      "surviving_entities": 351,
+      "claimed_abandoned_entities": 702,
+      "claim_epoch": 5,
+      "purge_epoch": 6,
+      "purge_frame": 3834,
+      "reservation_release_frame": 3895,
+      "ordinary_movement_verified": true
+    },
+    "original_host_rejoin": {
+      "new_activity_connection": 7,
+      "join_epoch": 6,
+      "join_frame": 4628,
+      "playable_camera": 0,
+      "native_views_ready": true,
+      "mutual_avatars": [
+        "migration-old-host-sees-promoted.png",
+        "migration-promoted-sees-old-host.png"
+      ]
+    },
+    "entity_allocation_verification": {
+      "activity_connections": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fresh_grants_per_connection": [
+        100,
+        251
+      ],
+      "all_grants_pairwise_disjoint": true,
+      "claims_disjoint_from_reported_survivors": true,
+      "method": "one-off structural decode of complete live trace; temporary test removed"
+    }
+  }
+}

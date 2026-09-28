@@ -18,131 +18,147 @@ func (a *towerInstance) playerScene(body []byte, onlySlot int) ([]byte, error) {
 			characters[i] = binary.BigEndian.Uint64(g.Identity[24:32])
 		}
 	}
+	board := a.scoreboard
 	a.mu.Unlock()
-	return worldPlayerScene(body, onlySlot, characters, sensed, 0x40aebf90, 4)
+	return worldPlayerSceneWithScoreboard(body, onlySlot, characters, sensed, 0x40aebf90, 4, board)
 }
 
 // Player schemas are shared across worlds; their content key and first slot
 // are supplied by the activity's own snapshot, never by a Tower scene.
 func worldPlayerScene(body []byte, onlySlot int, characters [20]uint64, sensed [20]*towerPlayerSense, key uint32, first int) ([]byte, error) {
-	type record struct {
-		key            uint32
-		variant, index int
-		bits           int
-		data           []byte
+	return worldPlayerSceneWithScoreboard(body, onlySlot, characters, sensed, key, first, nil)
+}
+
+func worldPlayerSceneWithScoreboard(body []byte, onlySlot int, characters [20]uint64, sensed [20]*towerPlayerSense, key uint32, first int, scoreboard *ActivityScoreboard) ([]byte, error) {
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		return nil, err
 	}
-	r := newBubbleReader(body)
-	epoch := r.u(8)
-	if r.bit() {
+	if parsed.HeaderBits != 42 {
 		return nil, fmt.Errorf("player scene requires separate ownership map")
 	}
-	seq := r.u(32)
-	full := r.bit()
-	var records []record
-	var player []byte
-	playerBits := 0
-	for r.bit() && r.err == nil {
-		q := record{key: uint32(r.u(32)), variant: int(r.u(7)) - 1, index: int(r.u(16)) - 32768, bits: int(r.u(32))}
-		if q.bits < 0 || q.bits > len(body)*8-r.BitOffset() {
-			return nil, fmt.Errorf("invalid player scene record")
-		}
-		q.data = readOpaqueBits(r, q.bits)
-		if q.key == key && q.variant == 12 && q.index == first && (q.bits == 520 || q.bits == 244) {
-			player = append([]byte(nil), q.data...)
-			playerBits = q.bits
-		}
-		records = append(records, q)
-	}
-	if !r.padding() || len(player) == 0 {
-		return nil, fmt.Errorf("missing initial world player sensor")
-	}
 	var w SchemaBitWriter
-	w.WriteUint(epoch, 8)
-	w.WriteBit(false)
-	w.WriteUint(seq, 32)
-	w.WriteBit(full && onlySlot < 0)
-	for _, q := range records {
-		slot := q.index - first
-		isPlayer := q.key == key && q.variant == 12 && slot >= 0 && slot < 20
-		isCommon := q.key == key && q.variant == 15 && q.index == 0
+	copySchemaBits(&w, body, 0, 41)
+	w.WriteBit(bitAt(body, 41) != 0 && onlySlot < 0)
+	found := false
+	for _, r := range parsed.Records {
+		slot := r.Key.Index - first
+		isPlayer := r.Key.Key == key && r.Key.Variant == 12 && slot >= 0 && slot < 20
+		isCommon := r.Key.Key == key && r.Key.Variant == 15 && r.Key.Index == 0
 		if onlySlot >= 0 && !isCommon && (!isPlayer || slot != onlySlot) {
 			continue
 		}
-		if isCommon && q.bits >= 900 {
-			var err error
-			q.data, q.bits, err = towerCommonPlayers(q.data, q.bits, characters, onlySlot >= 0)
+		record := r.initialSensorRecord
+		if isPlayer {
+			found = true
+			p, e := parsePlayerSensorRecord(record)
+			if e != nil {
+				return nil, e
+			}
+			if p.Authority == nil {
+				return nil, fmt.Errorf("initial player lacks authority")
+			}
+			p.Authority.CharacterKey = characters[slot]
+			if p.Authority.Core.ContentOrdinal < 0 {
+				p.Authority.Unknown70 = -1
+				if characters[slot] != 0 {
+					p.Authority.Unknown70 = 0
+				}
+			}
+			if sensed[slot] != nil {
+				live := sensed[slot].State
+				p.Authority.Core = live.Core
+				p.Authority.Adjustments = live.Adjustments
+				p.Authority.Level = live.Level
+				p.Authority.Unknown38 = live.Unknown38
+				p.Authority.Unknown39 = live.Unknown39
+				p.Authority.Unknown3A = live.Unknown3A
+			}
+			if onlySlot >= 0 {
+				p.Reset = false
+				p.Sense = nil
+			}
+			record, err = p.marshal()
 			if err != nil {
 				return nil, err
 			}
 		}
-		if isPlayer && (characters[slot] != 0 || onlySlot == slot) {
-			q.data = append([]byte(nil), player...)
-			q.bits = playerBits
-			writeMSBUintBits(q.data, 112, 64, characters[slot])
-			if sensed[slot] != nil {
-				for bit := 0; bit < 110; bit++ {
-					setBit(q.data, bit+2, bitAt(sensed[slot].Core, bit))
+		if isCommon {
+			if scoreboard != nil {
+				_, reset, parseErr := parseActivityScoreboard(record)
+				if parseErr != nil {
+					return nil, parseErr
+				}
+				record, err = scoreboard.marshal(reset)
+				if err != nil {
+					return nil, err
 				}
 			}
-		}
-		if onlySlot >= 0 && isPlayer {
-			q.bits = 244
-			q.data = append([]byte(nil), q.data[:31]...)
-			setBit(q.data, 243, 0) // auth-only; never overwrite a client's sensed state
+			record.Data, record.Bits, err = towerCommonPlayers(record.Data, record.Bits, characters, onlySlot >= 0)
+			if err != nil {
+				return nil, err
+			}
 		}
 		w.WriteBit(true)
-		w.WriteUint(uint64(q.key), 32)
-		w.WriteUint(uint64(q.variant+1), 7)
-		w.WriteUint(uint64(q.index+32768), 16)
-		w.WriteUint(uint64(q.bits), 32)
-		writeOpaqueBits(&w, q.data, q.bits)
+		w.WriteUint(uint64(r.Key.Key), 32)
+		w.WriteUint(uint64(r.Key.Variant+1), 7)
+		w.WriteUint(uint64(r.Key.Index+32768), 16)
+		w.WriteUint(uint64(record.Bits), 32)
+		writeOpaqueBits(&w, record.Data, record.Bits)
+	}
+	if !found {
+		return nil, fmt.Errorf("missing initial world player sensor")
 	}
 	w.WriteBit(false)
 	return w.Bytes(), nil
 }
 
-// Common activity auth schema 808008d0. The portable Tower initial snapshot
-// has one character entry (808006e0), 837 bits with its empty stats/reference
-// fields. Retail's occupied snapshot contains three entries of the same shape.
-// Only initialize from this supported template, never reshape a live delta.
+// Bind the common activity player list structurally. Other fields survive full
+// initialization; a player delta omits totals/controller state entirely.
 func towerCommonPlayers(data []byte, bits int, characters [20]uint64, authOnly bool) ([]byte, int, error) {
-	if bits < 900 || len(data)*8 < bits || readMSBUintBits(data, 0, 8) != 0xe1 || bitAt(data, 8) != 1 {
-		return nil, 0, fmt.Errorf("unsupported initial common activity player list")
+	s, reset, err := parseActivityScoreboard(initialSensorRecord{data, bits})
+	if err != nil {
+		return nil, 0, err
 	}
-	var keys []uint64
+	var players []ActivityScoreboardPlayer
 	seen := map[uint64]bool{}
 	for _, key := range characters {
-		if key != 0 && !seen[key] {
-			keys = append(keys, key)
-			seen[key] = true
+		if key == 0 || seen[key] {
+			continue
 		}
+		seen[key] = true
+		player := ActivityScoreboardPlayer{CharacterKey: resourcePointer(key)}
+		if reset || s.Players != nil {
+			player.Statistics = zeroScoreboardStatistics(23)
+			player.ClearRewards = true
+		}
+		if s.Players != nil {
+			for _, old := range *s.Players {
+				if old.CharacterKey != nil && *old.CharacterKey == key {
+					player = old
+					break
+				}
+			}
+		}
+		players = append(players, player)
 	}
-	if len(keys) > 16 {
+	if len(players) > 16 {
 		return nil, 0, fmt.Errorf("common activity exceeds sixteen players")
 	}
-	var w SchemaBitWriter
-	w.WriteUint(7, 3) // full record/auth present, player vector present
-	w.WriteUint(uint64(len(keys)), 5)
-	for _, key := range keys {
-		w.WriteBit(true)
-		w.WriteUint(key, 64)
-		for bit := 73; bit < 845; bit++ {
-			w.WriteBit(bitAt(data, bit) != 0)
-		}
-	}
-	end := bits
 	if authOnly {
-		end = 899
+		reset = false
+		s = ActivityScoreboard{}
 	}
-	for bit := 845; bit < end; bit++ {
-		w.WriteBit(bitAt(data, bit) != 0)
+	s.Players = &players
+	record, err := s.marshal(reset)
+	return record.Data, record.Bits, err
+}
+func zeroScoreboardStatistics(count int) *[]*float32 {
+	values := make([]*float32, count)
+	for i := range values {
+		values[i] = new(float32)
 	}
-	n := end + 837*(len(keys)-1)
-	if authOnly {
-		w.WriteBit(false)
-		n++
-	}
-	return w.Bytes(), n, nil
+	return &values
 }
 
 // Both family-12 schemas begin with the same 110-bit core when the
@@ -150,7 +166,7 @@ func towerCommonPlayers(data []byte, bits int, characters [20]uint64, authOnly b
 // this portion of C06 frame1317, retaining server-owned character assignment
 // and the remaining auth fields from frame1291.
 type towerPlayerSense struct {
-	Core     []byte
+	State    PlayerSensorState
 	Sequence uint32
 }
 
@@ -185,13 +201,12 @@ func decodeWorldPlayerSense(data []byte, slot int, key uint32, first int) (*towe
 	if readMSBUintBits(data, 139, 3) != 0 || readMSBUintBits(data, 255, 4) != 0 {
 		return nil, false
 	}
-	core := readOpaqueBits(r, 110)
-	readOpaqueBits(r, 131)
+	state := readPlayerSensorState(r)
 	seq := uint32(r.u(32))
 	if r.bit() || !r.padding() {
 		return nil, false
 	}
-	return &towerPlayerSense{Core: core, Sequence: seq}, true
+	return &towerPlayerSense{State: state, Sequence: seq}, true
 }
 
 // The simulation host sends senses for remote players as well as itself.
@@ -215,4 +230,25 @@ func (a *towerInstance) observePlayerSense(sender *Session, data []byte) (int, b
 	}
 	a.playerSense[slot] = sense
 	return slot, true
+}
+
+// scoreboardRecordLocked projects only connected members. The retained board is
+// not replaced by this projection, so leaving/rejoining does not erase state.
+// Callers hold a.mu and never acquire another session's lock here.
+func (a *towerInstance) scoreboardRecordLocked() (initialSensorRecord, error) {
+	var characters [20]uint64
+	for i, group := range a.state.Slots {
+		if len(group.Identity) == 40 && a.state.Counters[0] != nil && *a.state.Counters[0]&(1<<i) != 0 {
+			characters[i] = binary.BigEndian.Uint64(group.Identity[24:32])
+		}
+	}
+	if a.scoreboard == nil {
+		return initialSensorRecord{}, fmt.Errorf("shared Tower has no admitted room scoreboard")
+	}
+	record, err := a.scoreboard.marshal(true)
+	if err != nil {
+		return initialSensorRecord{}, err
+	}
+	data, bits, err := towerCommonPlayers(record.Data, record.Bits, characters, false)
+	return initialSensorRecord{Data: data, Bits: bits}, err
 }

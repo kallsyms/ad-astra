@@ -402,3 +402,89 @@ func TestTowerBubbleScopeAndLeave(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func selectedAccountResponseOfKind(responses []SelectedAccountResponse, kind SelectedAccountKind) (SelectedAccountResponse, bool) {
+	for _, response := range responses {
+		if response.RowKind == kind {
+			return response, true
+		}
+	}
+	return SelectedAccountResponse{}, false
+}
+
+// An empty C20 is not a complete empty batch: C19 can add entities before
+// Current advances. The delayed flush must still withdraw the original source.
+func TestTowerEmptyReleaseCoalescesBeforeCurrent(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	s := &Session{outbound: make(chan outboundBatch, 8)}
+	b := &s.towerBubble
+	*b = towerBubbleState{tower: true, active: true, current: &bubbleReference{Index: 24, Ordinal: 24}, sensorOwner: 1, snapshotSent: true}
+	published := make(chan []SelectedAccountResponse, 8)
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-s.outbound:
+				var rows []SelectedAccountResponse
+				for _, message := range batch.messages {
+					row, err := ParseSelectedAccountResponse(message.payload)
+					if err != nil {
+						batch.done <- err
+						return
+					}
+					rows = append(rows, row)
+				}
+				published <- rows
+				batch.done <- nil
+			}
+		}
+	}()
+	send := func(kind SelectedAccountKind, body []byte, header uint32, want bool) {
+		t.Helper()
+		handled, err := s.handleTowerBubble(ctx, NewSelectedAccountRequest([8]byte{}, kind, body, header), 0, 0)
+		if handled != want || err != nil {
+			t.Fatalf("kind %x handled=%v: %v", kind, handled, err)
+		}
+	}
+	empty := make([]byte, 1+entityMaskBytes)
+	empty[0] = 1
+	send(0x20, empty, 1, false) // Unknown outer schemas remain rejected.
+	send(0x20, empty[:len(empty)-1], 0, false)
+	send(0x20, empty, 0, true)
+	s.mu.Lock()
+	pending := b.pending
+	pending.timer.Stop() // Deterministically keep the aggregation window open.
+	s.mu.Unlock()
+	abandon := append(append([]byte(nil), empty...), 0x20)
+	abandon[9] = 4
+	malformed := append([]byte(nil), abandon...)
+	malformed[len(malformed)-1] |= 1
+	send(0x19, malformed, 0, false)
+	send(0x19, abandon, 0, true)
+	var w SchemaBitWriter
+	w.WriteBit(true)
+	writeWorldDelta(&w, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 16, Ordinal: 16}}})
+	send(SAClientAuthoritativeDataUpdate, w.Bytes(), 0, true)
+	rows := <-published
+	claim, ok := selectedAccountResponseOfKind(rows, 0x17)
+	if !ok {
+		t.Fatal("coalesced nonempty release lost its entity claim")
+	}
+	mask, err := parseEntityAuthorityMask(claim.Body, true)
+	if err != nil || mask.Entities[8] != 4 {
+		t.Fatal("claim lost C19 entities", err)
+	}
+	if b.current.Index != 16 || b.sensorReleased != 4 || b.purgeReceived || len(b.pendingScene) == 0 {
+		t.Fatal("advanced Current changed the source or bypassed destination purge gating")
+	}
+	if err := s.flushTowerBubbleRelease(ctx, pending); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-published:
+		t.Fatal("stale release callback republished a claim")
+	default:
+	}
+}

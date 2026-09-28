@@ -106,8 +106,9 @@ func TestDevilsLairLegacyXPOnlyRetryPreservesMembership(t *testing.T) {
 	a := &activityInstance{id: "strike-completion", owner: account.ID + "/" + character.ID, kind: "devils-lair", game: g, startedAt: time.Now().Add(-time.Minute)}
 	main := &Session{id: "main", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
 	publishInitialMissionLevelForTest(t, main, account, character)
-	primary := &Session{serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
+	primary := &Session{serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = primary
+	primary.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Join: SelectedAccountJoin{ServiceToken: 1}, MissionAuthority: map[StorySensorKey]missionSensorState{}}
 	server.Registry.register(main)
 	server.Registry.register(primary)
 	failure := errors.New("injected committed publication failure")
@@ -237,7 +238,7 @@ func TestDevilsLairLegacyXPOnlyRetryPreservesMembership(t *testing.T) {
 			}
 		}
 	}
-	if controllers != 2 {
+	if controllers != 1 {
 		t.Fatal("results preparation publication count", controllers)
 	}
 	if len(published) != 4 {

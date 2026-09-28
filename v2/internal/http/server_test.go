@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	nethttp "net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/manifest"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/signon"
 )
@@ -113,6 +115,7 @@ func TestSignOnHandlerAccountDetailOnce(t *testing.T) {
 }
 
 func TestContentManifestHandlerOnSignOnHost(t *testing.T) {
+	t.Chdir(t.TempDir())
 	srv := New(Config{})
 	req := httptest.NewRequest(nethttp.MethodGet, "https://www1.signon.deadorbit.net/content/manifest", nil)
 	req.Host = "www1.signon.deadorbit.net"
@@ -126,12 +129,23 @@ func TestContentManifestHandlerOnSignOnHost(t *testing.T) {
 	if got := rec.Header().Get("X-D1-Private-Server"); got != "content-manifest" {
 		t.Fatalf("route marker = %q", got)
 	}
-	fields, err := wire.Parse(rec.Body.Bytes())
+	document, err := manifest.Parse(rec.Body.Bytes())
 	if err != nil {
-		t.Fatalf("parse manifest: %v", err)
+		t.Fatalf("parse signed manifest: %v", err)
 	}
-	if len(fields) != 1 || fields[0].Number != 5 || string(fields[0].Bytes) != "d1-local-config" {
-		t.Fatalf("manifest fields = %s", wire.Summary(fields))
+	if document.Signature == nil || len(document.Content.Packages) != 855 {
+		t.Fatal("default HTTP manifest lacks authenticated registered content")
+	}
+
+}
+
+func TestInvalidContentManifestReturnsFailure(t *testing.T) {
+	srv := New(Config{ContentManifest: manifest.Options{File: filepath.Join(t.TempDir(), "missing.json")}})
+	req := httptest.NewRequest(nethttp.MethodGet, "https://www1.signon.deadorbit.net/content/manifest", nil)
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != nethttp.StatusInternalServerError {
+		t.Fatalf("invalid configuration returned status %d", rec.Code)
 	}
 }
 

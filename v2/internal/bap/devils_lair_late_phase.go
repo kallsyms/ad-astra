@@ -53,29 +53,12 @@ func devilsLairLatePhaseController(command string) ([]byte, bool, error) {
 	return body, true, err
 }
 
+// Fresh Walker controller state. The retained mission supplies elapsed clocks;
+// this constructor never imports an earlier player's activation time.
 func devilsLairWalkerController() (initialSensorRecord, error) {
-	data, err := devilsLairProjectionCache()
-	if err != nil {
-		return initialSensorRecord{}, err
-	}
-	row, ok := data.rows[storyProjectionRow{role: 1, frame: 8735, size: 89}]
-	if !ok {
-		return initialSensorRecord{}, fmt.Errorf("strike Walker controller baseline unavailable")
-	}
-	parsed, err := parseSensorInitializationRecords(row.Body)
-	if err != nil {
-		return initialSensorRecord{}, err
-	}
-	for _, r := range parsed.Records {
-		if r.Key != (StorySensorKey{0x4786c0e0, 16, 3}) {
-			continue
-		}
-		if !validDevilsLairController(r.initialSensorRecord) || readMSBUintBits(r.Data, 2, 4) != 4 || readMSBUintBits(r.Data, 10, 32) != 0x80000004 || readMSBUintBits(r.Data, 42, 32) != 0x45bc13aa || readMSBUintBits(r.Data, 74, 32) != 0x80000002 {
-			return initialSensorRecord{}, fmt.Errorf("unsupported strike Walker controller baseline")
-		}
-		return r.initialSensorRecord, nil
-	}
-	return initialSensorRecord{}, fmt.Errorf("strike Walker controller missing")
+	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+	life.PhaseIndex, life.PhaseHash, life.MapBubble = 4, 0x45bc13aa, 2
+	return life.record(false)
 }
 
 func rewriteDevilsLairPhaseController(baseline initialSensorRecord, phaseIndex int32, phaseHash uint32, mapBubble int32) (initialSensorRecord, error) {
@@ -89,17 +72,11 @@ func rewriteDevilsLairPhaseController(baseline initialSensorRecord, phaseIndex i
 	if phaseIndex < 0 || phaseIndex >= count || mapBubble < 0 || mapBubble >= 65 || phaseHash == EmptyDefinitionHash {
 		return initialSensorRecord{}, fmt.Errorf("invalid strike active phase")
 	}
-	var w SchemaBitWriter
-	w.WriteBit(false)
-	w.WriteBit(true)
-	w.WriteUint(4, 4) // decoded3: native active phase
-	w.WriteUint(0, 3) // decoded-1
-	w.WriteBit(true)
-	w.WriteUint(uint64(uint32(phaseIndex)^0x80000000), 32)
-	w.WriteUint(uint64(phaseHash), 32)
-	w.WriteUint(uint64(uint32(mapBubble)^0x80000000), 32)
-	for bit := 106; bit < baseline.Bits; bit++ {
-		w.WriteBit(bitAt(baseline.Data, bit) != 0)
+	life, err := readActivityLifetimeRecord(baseline)
+	if err != nil {
+		return initialSensorRecord{}, err
 	}
-	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
+	life.Phase, life.Unknown01, life.Unknown02 = ActivityLifetimePlaying, -1, true
+	life.PhaseIndex, life.PhaseHash, life.MapBubble = phaseIndex, phaseHash, mapBubble
+	return life.record(false)
 }

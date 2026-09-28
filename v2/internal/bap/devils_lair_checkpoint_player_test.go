@@ -13,49 +13,6 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestDevilsCheckpointPlayerAuthorityMatchesNative(t *testing.T) {
-	// July27 primary9799/9839: complete reset, including neutral sensed state.
-	// Neither active nor empty sensed state contains captured identity.
-	for _, tc := range []struct {
-		name string
-		key  uint64
-		raw  string
-	}{
-		{"owned", 0x200000000ef35ec8, "dfffffffe0472771414000000000200000000ef35ec8000c17801000000016ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"},
-		{"empty", 0, "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			native, _ := hex.DecodeString(tc.raw)
-			want := native
-			got := devilsCheckpointResetPlayer(tc.key)
-			if got.Bits != 520 || !bytes.Equal(got.Data, want) {
-				t.Fatalf("reset %d %x want%x", got.Bits, got.Data, want)
-			}
-		})
-	}
-	// July27 primary9866: resume admits the player with current content/core
-	// and fractional level, and separately enables all unassigned slots.
-	want, _ := hex.DecodeString("e0000000a0472771724209182298200000000ef35ec8010c17801000000000")
-	r := newBubbleReader(want)
-	r.u(2)
-	core := readOpaqueBits(r, 72)
-	level := math.Float32frombits(uint32(readMSBUintBits(want, 77, 32)))
-	got, n, err := buildGuardianShipPlayer(core, 2, 0x200000000ef35ec8, level)
-	if err != nil || n != 244 || !bytes.Equal(got, want) {
-		t.Fatalf("resume %x %d %v", got, n, err)
-	}
-	empty, _ := hex.DecodeString("dfffffffe04727714140000000000000000000000000010c17800fffffffe0")
-	got, n = guardianEmptyPlayerRecord()
-	if n != 244 || !bytes.Equal(got, empty) {
-		t.Fatal("empty resume does not match9866")
-	}
-	timer, _ := hex.DecodeString("c00000001ffffffff0000000100000001000000007f000000800000000")
-	got, n = guardianInactiveTimerRecord()
-	if n != 228 || !bytes.Equal(got, timer) {
-		t.Fatal("reset timer differs from9799/9839")
-	}
-}
-
 func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing.T) {
 	const key = 0x20000000abcdef01
 	stats := missionStats{Kills: 17, Primary: 11, Precision: 3, Deaths: 1}
@@ -104,7 +61,7 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 				t.Fatal("sensed reset retained identity/sequence or omitted independent reset")
 			}
 		case 15:
-			want, bits, e := guardianCommonPlayerRecord(key, stats)
+			want, bits, e := initialMissionScoreboardRecord(key, stats)
 			if e != nil || bits != record.Bits || !bytes.Equal(want, record.Data) {
 				t.Fatal("stats not generated from current values")
 			}
@@ -131,7 +88,7 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 	}
 	core := make([]byte, 9)
 	core[8] = 0xc9
-	active, bits, err := buildGuardianShipPlayer(core, 19, key, 15.25)
+	active, bits, err := buildAdmittedPlayerRecord(core, 19, key, 15.25)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -251,82 +208,5 @@ func TestDevilsCheckpointPlayerAdmissionIndependentFreshInputs(t *testing.T) {
 		if p.ready() {
 			t.Fatal("mismatched content admitted")
 		}
-	}
-}
-
-func TestDevilsCheckpointRetryProjectionPreservesBarrierTokens(t *testing.T) {
-	fixture, err := devilsLairProjectionCache()
-	if err != nil {
-		t.Fatal(err)
-	}
-	core, _ := hex.DecodeString("80000013811c9dc5c9")
-	data, bits, err := buildGuardianShipPlayer(core, 19, 0x20000000abcdef01, 40)
-	if err != nil {
-		t.Fatal(err)
-	}
-	live := initialSensorRecord{data, bits}
-	seen := 0
-	for _, row := range devilsLairProjectionRows["objective.activate/devils_lair_barrier"] {
-		body := fixture.rows[row].Body
-		before, err := parseSensorInitializationRecords(body)
-		if err != nil {
-			t.Fatal(err)
-		}
-		got, err := devilsCheckpointProjectPlayer(body, live)
-		if err != nil {
-			t.Fatal(err)
-		}
-		after, err := parseSensorInitializationRecords(got)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for i, r := range before.Records {
-			changed := after.Records[i]
-			if r.Key != (StorySensorKey{0x4786c0e0, 12, 5}) {
-				if !reflect.DeepEqual(r, changed) {
-					t.Fatal("unrelated record changed")
-				}
-				continue
-			}
-			seen++
-			tokenStart, tokenEnd, err := playerObjectTokenSpan(r.initialSensorRecord)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if readMSBUintBits(r.Data, tokenStart, 4) != 1 || readMSBUintBits(r.Data, tokenStart+4, 32) != 0x1c450a3d {
-				t.Fatal("test lost native console token")
-			}
-			reader := newBubbleReader(r.Data)
-			reader.Position = 74
-			fields, err := scanSelectedSchema(reader, 0x80802619, -1, 0)
-			if err != nil {
-				t.Fatal(err)
-			}
-			level := fields[1]
-			if readMSBUintBits(changed.Data, level.Start, 32) != uint64(math.Float32bits(40)) || readMSBUintBits(changed.Data, 2, 32) != 0x80000013 {
-				t.Fatal("live core/level not projected")
-			}
-			if changed.Bits != r.Bits {
-				t.Fatal("record extent changed")
-			}
-			for bit := 0; bit < r.Bits; bit++ {
-				if (bit >= 2 && bit < 74) || (bit >= level.Start && bit < level.End) {
-					continue
-				}
-				if bitAt(changed.Data, bit) != bitAt(r.Data, bit) {
-					t.Fatalf("unrelated player bit%d changed (token span%d..%d)", bit, tokenStart, tokenEnd)
-				}
-			}
-		}
-	}
-	if seen != 1 {
-		t.Fatalf("owned players found%d", seen)
-	}
-	// Invalid authority and sensed overlays are rejected rather than offset-guessed.
-	bad := live
-	bad.Data = append([]byte(nil), data...)
-	setBit(bad.Data, 243, 1)
-	if _, err := devilsCheckpointProjectPlayer(fixture.rows[storyProjectionRow{1, 4103, 766}].Body, bad); err == nil {
-		t.Fatal("sensed resume accepted")
 	}
 }

@@ -31,6 +31,10 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, s.server.Store, cid)
+	if err != nil {
+		return err
+	}
 	awards, err := s.server.Store.PendingActivityAwards(ctx, cid)
 	if err != nil {
 		return err
@@ -101,11 +105,11 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		}
 		var metadata []byte
 		for _, parent := range projected.Parents {
-			if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey {
+			if parent.Type != ResourceParentInvestment || parent.Key != parentKey {
 				continue
 			}
 			for _, child := range parent.Children {
-				if child.Token != selectedCharacterSummaryChildToken || child.Key != selectedCharacterResourceKey {
+				if child.Token != selectedCharacterSummaryChildToken || child.Key != characterKey {
 					continue
 				}
 				metadata = child.Body
@@ -120,7 +124,7 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 				return err
 			}
 		}
-		payload, err = (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: body}}}}}).MarshalPayload()
+		payload, err = (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: body}}}}}).MarshalPayload()
 		if err != nil {
 			return err
 		}

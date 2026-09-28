@@ -1,0 +1,77 @@
+package bap
+
+import "maps"
+
+// missionSensorApplication separates the change applied by a continuous client
+// from the accumulated authority needed by a fresh/reset client. Publication
+// includes generated serials and clocks, but keeps optional-field omissions.
+type missionSensorApplication struct {
+	Retained    missionSensorState
+	Publication missionSensorState
+}
+
+// missionCommandPreparation isolates a whole effect, including public-world
+// mirrors, until every command and payload has been validated. Callers hold the
+// owning activity/session locks when preparing and committing.
+type missionCommandPreparation struct {
+	core    selectedAccountCore
+	changed map[StorySensorKey]missionSensorState
+}
+
+func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPreparation {
+	prepared := &missionCommandPreparation{core: *core, changed: map[StorySensorKey]missionSensorState{}}
+	prepared.core.MissionAuthority = maps.Clone(core.MissionAuthority)
+	prepared.core.Senses = maps.Clone(core.Senses)
+	if prepared.core.MissionAuthority == nil {
+		prepared.core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+	}
+	// Applying to the private map must not publish into the shared world's
+	// scene cache before the rest of this effect has passed validation.
+	prepared.core.PublicWorld = nil
+	return prepared
+}
+
+func (p *missionCommandPreparation) apply(key StorySensorKey, command missionSensorState, restart bool, clock uint32) (missionSensorApplication, error) {
+	_, result, err := p.core.applyMissionSensorCommand(key, command, restart, clock)
+	if err != nil {
+		return missionSensorApplication{}, err
+	}
+	p.retain(key, result.Retained)
+	return result, nil
+}
+
+func (p *missionCommandPreparation) retain(key StorySensorKey, state missionSensorState) {
+	p.core.MissionAuthority[key] = state
+	p.changed[key] = state
+}
+
+func (p *missionCommandPreparation) commit(core *selectedAccountCore) {
+	core.retainMissionSensorStates(p.changed)
+	core.MissionClock = p.core.MissionClock
+}
+
+func (core *selectedAccountCore) retainMissionSensorState(key StorySensorKey, state missionSensorState) {
+	core.retainMissionSensorStates(map[StorySensorKey]missionSensorState{key: state})
+}
+
+func (core *selectedAccountCore) retainMissionSensorStates(states map[StorySensorKey]missionSensorState) {
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+	}
+
+	world := core.PublicWorld
+	if world != nil {
+		world.mu.Lock()
+		defer world.mu.Unlock()
+	}
+	for key, state := range states {
+		core.MissionAuthority[key] = state
+		if world != nil {
+			for _, scene := range world.Scenes {
+				if _, exists := scene.Authority[key]; exists {
+					scene.Authority[key] = state
+				}
+			}
+		}
+	}
+}

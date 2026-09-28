@@ -66,40 +66,6 @@ func TestEncryptedRoundTripWithSessionCrypto(t *testing.T) {
 	}
 }
 
-func TestBuildApplicationChallengePayloadUsesSessionTokenEnvelope(t *testing.T) {
-	iv := []byte("d1-venus-app-iv!")
-	payload, err := buildApplicationChallengePayload(
-		venusMissionApplicationChallengePlaintext,
-		iv,
-		retailBAPTokenKey,
-		retailBAPTokenMACKey,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(payload) != 84 || binary.BigEndian.Uint32(payload[:4]) != 80 {
-		t.Fatalf("challenge payload len=%d record_len=%d, want 84/80", len(payload), binary.BigEndian.Uint32(payload[:4]))
-	}
-
-	loginPayload := make([]byte, 2+len(payload))
-	binary.BigEndian.PutUint16(loginPayload[:2], StatusOK)
-	copy(loginPayload[2:], payload)
-	plaintext, ok, err := sessionPlaintextFromLoginPayload(loginPayload, retailBAPTokenKey, retailBAPTokenMACKey)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !ok {
-		t.Fatal("challenge envelope did not pass the session-record verifier")
-	}
-	if !bytes.Equal(plaintext[:len(venusMissionApplicationChallengePlaintext)], venusMissionApplicationChallengePlaintext) {
-		t.Fatalf("challenge plaintext = %x", plaintext)
-	}
-	padding := plaintext[len(venusMissionApplicationChallengePlaintext):]
-	if !bytes.Equal(padding, []byte{3, 3, 3}) {
-		t.Fatalf("challenge padding = %x, want 030303", padding)
-	}
-}
-
 func TestGeneratedStatusBuilder(t *testing.T) {
 	got := hex.EncodeToString(NewGeneratedStatus(0x0195, 0x7b).Marshal())
 	if want := "00c80195180000007b"; got != want {
@@ -204,7 +170,7 @@ func TestSelectedAccountEnvelopeRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if req.Kind != SASendClientHeartbeat || req.Variant != 1 || !bytes.Equal(req.Body, []byte{0xaa, 0xbb}) {
+	if req.Kind != SASendClientHeartbeat || req.Variant != 1 || req.UnknownHeader != 0xaabbcafe || !bytes.Equal(req.Body, []byte{0xba, 0xbe}) {
 		t.Fatalf("selected account request = %+v", req)
 	}
 	resp := SelectedAccountResponse{
@@ -269,7 +235,7 @@ func TestActivityStateReportAndCapturedState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report.Marker != 0x24 || report.PrivateEndpoint.PortLE != 0x0c02 || report.PublicEndpoint.PortLE != 0x0c02 {
+	if report.PeerKeyLength != 0x24 || report.Address.Private.PortLE != 0x0c02 || report.Address.Public.PortLE != 0x0c02 {
 		t.Fatalf("activity report = %+v", report)
 	}
 	if !bytes.Equal(report.Marshal(), raw) {
@@ -281,7 +247,7 @@ func TestActivityStateReportAndCapturedState(t *testing.T) {
 	binary.BigEndian.PutUint32(payload[0x68:0x6c], 0x0c020004)
 	copy(payload[0x6c:0x70], []byte{3, 0xed, 0xf6, 0xcd})
 	binary.BigEndian.PutUint32(payload[0x70:0x74], 0x50caaa8d)
-	state, err := ParseCapturedActivityState116(payload)
+	state, err := ParseActivityStateIPv4(payload)
 	if err != nil {
 		t.Fatal(err)
 	}

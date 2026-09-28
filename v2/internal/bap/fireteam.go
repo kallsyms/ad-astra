@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"log/slog"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 const (
@@ -16,12 +19,12 @@ const (
 	SchemaPublicJoinState    uint32 = 0x808018db
 )
 
-// The opaque peer connection descriptor is minted by the running client. Never
+// The peer connection descriptor is minted by the running client. Never
 // persist it or substitute a captured peer's credentials. C02be carries the
 // same 808018fe schema consumed by resource7/class1 in the native join manager.
 type fireteamTarget struct {
-	Blob  []byte
-	Stamp uint64
+	Descriptor *worldwire.JoinDescriptor
+	Stamp      uint64
 }
 
 func decodeFireteamTarget(body []byte, previous fireteamTarget) (fireteamTarget, error) {
@@ -48,9 +51,20 @@ func decodeFireteamTarget(body []byte, previous fireteamTarget) (fireteamTarget,
 		if n != 0 && n != 78 {
 			return previous, fmt.Errorf("invalid join descriptor length %d", n)
 		}
-		out.Blob = make([]byte, n)
-		for i := range out.Blob {
-			out.Blob[i] = byte(r.u(8))
+		out.Descriptor = nil
+		if n != 0 {
+			body := make([]byte, n)
+			for i := range body {
+				body[i] = byte(r.u(8))
+			}
+			if r.err != nil {
+				return previous, r.err
+			}
+			descriptor, err := worldwire.ParseJoinDescriptor(body)
+			if err != nil {
+				return previous, err
+			}
+			out.Descriptor = &descriptor
 		}
 	}
 	if r.bit() {
@@ -67,7 +81,7 @@ func (t fireteamTarget) resource(account uint64) ResourceParent {
 	link.WriteBit(true)
 	link.WriteUint(account, 64)
 	target := uint64(0)
-	if len(t.Blob) == 78 {
+	if t.Descriptor != nil {
 		target = account
 	}
 	link.WriteUint(target, 64)
@@ -77,13 +91,7 @@ func (t fireteamTarget) resource(account uint64) ResourceParent {
 		row.WriteBit(true)
 		row.WriteUint(target, 64)
 		row.WriteBit(true)
-		row.WriteBit(true)
-		row.WriteUint(uint64(len(t.Blob)), 8)
-		for _, b := range t.Blob {
-			row.WriteUint(uint64(b), 8)
-		}
-		row.WriteBit(true)
-		row.WriteUint(t.Stamp, 64)
+		(bapwire.ParticipationTarget{Descriptor: t.Descriptor, Stamp: &t.Stamp}).WriteTo(&row)
 		p.Children = append(p.Children, ResourceChild{Token: BAP7BTokenJoinTarget, Key: target, Body: row.Bytes()})
 	}
 	return p
@@ -98,9 +106,18 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 	s.mu.Lock()
 	previousPublic := s.publicJoinState
 	target, err := decodeFireteamTarget(body, s.fireteamTarget)
+	public := s.publicJoinState
+	roster := s.participationRoster
+	if err == nil {
+		public, err = decodePublicJoinState(body, public)
+	}
+	if err == nil {
+		roster, err = decodeParticipationRoster(body, roster)
+	}
 	if err == nil {
 		s.fireteamTarget = target
-		s.publicJoinState, err = decodePublicJoinState(body, s.publicJoinState)
+		s.publicJoinState = public
+		s.participationRoster = roster
 	}
 	publicChanged := !bytes.Equal(previousPublic, s.publicJoinState)
 	publicState := append([]byte(nil), s.publicJoinState...)

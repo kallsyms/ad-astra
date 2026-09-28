@@ -16,10 +16,12 @@ const MaxRequestBody = 4096
 func ContentManifest(w http.ResponseWriter, options manifest.Options) {
 	response, stats, err := manifest.Response(options)
 	if err != nil {
-		slog.Warn("content manifest package scan failed",
+		slog.Warn("content manifest generation failed",
 			"package_dir", stats.PackageDir,
 			"err", err,
 		)
+		http.Error(w, "content manifest unavailable", http.StatusInternalServerError)
+		return
 	}
 	slog.Info("content manifest response",
 		"package_dir", stats.PackageDir,

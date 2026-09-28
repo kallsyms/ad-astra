@@ -340,24 +340,24 @@ success case imports the activity-host/session connection snapshot that the
 activity-client manager needs. Replaying a result from a different activity or
 session can pass outer framing while leaving the world controller incoherent.
 
-Capture comparison now supplies the outer success-body split. In the Tower
-join and all six checked Venus join pairs, the 398-byte `join_result` body is:
+The native `80800a58` success result embeds the full `80800e98` join
+object, followed immediately by a three-bit signed result with bias one.
+The old 234-byte echo/u32 result/160-byte tail split crossed native fields;
+it only appeared plausible in fully populated captured profiles. Optional
+profile fields change the wire position of every subsequent result field.
+`SelectedAccountJoinResult` now serializes the native layout structurally:
+result at native `+100`, a 128-unit biased host tag at `+101`, unresolved
+scalars at `+184..+190`, replication epoch at `+194`, two u16s at
+`+196/+198`, and unresolved tail scalars through `+1a4`.
 
-```text
-0x000..0x0e9  234-byte exact echo of join-request body[4:238]
-0x0ea..0x0ed  u32 result code; zero in every checked success
-0x0ee..0x18d  160-byte server-added host/session tail
-```
-
-The native request sender is now named `SendSelectedAccountJoinRequest` at
-`0x002742dc`. It stores a `0xfe`-byte native request snapshot at selected-account
-offset `+0xb38`, matching the later correlation behavior. The 160-byte wire
-tail is partly decoded: `80800a58.root.7` is the 8-bit entity-replication epoch
-at bit 0xbf2 in the 398-byte success body. September 11 Tower joins at epochs
-0x6b and 0x7b precede S2a advances to 0x6c and 0x7c. A new guest must inherit
-the current instance epoch after ownership changes; zero is only valid for
-an epoch-zero world. See `notes/shared-tower.md`. Other tail fields remain
-under investigation.
+`SendSelectedAccountJoinRequest` at `0x002742dc` stores the native request
+snapshot at selected-account `+b38`; `0x00270e54` checks the request correlation
+ID before installing a successful response. The epoch initializes entity
+replication and must follow current instance ownership. In a full-profile
+398-byte result its historical wire position is bit `0xbf2`, but code must
+not assume that offset. The two u16 values are copied to selected-account
+`+6ba8/+6bac`; `0x0033aed0` uses the first as a recent-activity time gate.
+Their narrower policy names and the other tail scalars remain unresolved.
 
 Known join-result text includes `none`, `in_progress`, `generic_error`,
 `session_not_joinable`, `failed_to_find_session`, `not_enough_space`,
@@ -378,7 +378,15 @@ interface:
 
 `global_activity_state` materializes a large structured object and sets the
 selected-account `0x40` readiness bit after forwarding it. `world_globals_state`
-materializes a 76-byte object and sets the adjacent `0x80` readiness bit. The
+materializes an eight-byte object and sets the adjacent `0x80` readiness bit.
+The previous 76-byte estimate included unrelated stack space. Registration
+entry `012ea9b8` pairs codec `01aabed0` with the **following** hash
+`102ec619`; the static descriptor at `0115b858` gives wrapper `80800dc1`
+(`0115b898`), native stride eight, and body `80800d68` (`011e2150`).
+Its fields are a Boolean at `+00` and float32 at `+04`. Captured defaults
+are true and 100, producing the five-byte body structurally. The bridge
+`0012f3e8` forwards the object without exposing either field's intent, so
+they remain `Unknown00` and `Unknown04`. The
 three consecutive virtual slots and readiness effects are strong evidence that
 these are separate but coordinated inputs to the same activity-client/world
 manager.
@@ -435,7 +443,7 @@ the outgoing activity descriptor for role 1, and submits it through
 `BeginSelectedAccountActivityConnection` at `0x0027382c`. A missing tail/index
 or failed submission moves the slot to failure state `0x15`.
 
-The `world_globals_state` schema and generic per-key consumers of the global
+The generic per-key consumers of the global
 activity variable map remain top RE targets. In particular, the static names
 `activity-slice-set-identifier-valid`, `activity-slice-set-identifier`,
 `initial-slice-set-status`, and `peer-slice-set-status` strongly suggest that

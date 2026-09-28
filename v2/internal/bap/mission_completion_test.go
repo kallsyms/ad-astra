@@ -87,7 +87,12 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	a := &activityInstance{id: "completion-test", owner: account.ID + "/" + character.ID, kind: kind, game: g, startedAt: time.Now().Add(-time.Minute)}
 	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
 	publishInitialMissionLevelForTest(t, main, account, character)
-	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
+	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
+	if kind == "restoration" || kind == "dark-within" || kind == "warmind" || kind == "devils-lair" {
+		characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+		primary.selectedCore = &selectedAccountCore{Catalog: kind, Role: SelectedAccountPrimaryStream, Story: &storyMissionState{Kind: kind}, PlayerCharacterKey: characterKey}
+		primary.selectedCoreOwned = true
+	}
 	a.sockets[0] = primary
 	server.Registry.register(main)
 	server.Registry.register(primary)
@@ -379,7 +384,7 @@ type countdownFailureStore struct {
 	failures, attempts, saved int
 }
 
-func (s *countdownFailureStore) CommitGameState(ctx context.Context, id string, revision uint64, state, event []byte) error {
+func (s *countdownFailureStore) CommitGameState(ctx context.Context, id string, revision uint64, state, event []byte, processedIDs ...string) error {
 	var e game.Event
 	if err := json.Unmarshal(event, &e); err != nil {
 		return err
@@ -395,7 +400,7 @@ func (s *countdownFailureStore) CommitGameState(ctx context.Context, id string, 
 			return fmt.Errorf("injected countdown commit failure")
 		}
 	}
-	if err := s.Store.CommitGameState(ctx, id, revision, state, event); err != nil {
+	if err := s.Store.CommitGameState(ctx, id, revision, state, event, processedIDs...); err != nil {
 		return err
 	}
 	if countdown {

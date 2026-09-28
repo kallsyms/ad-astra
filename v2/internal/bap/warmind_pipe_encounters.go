@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 

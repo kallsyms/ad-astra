@@ -15,16 +15,15 @@ type towerRecovery struct {
 	owned   [entityMaskBytes]byte
 }
 
-// 80800a58.root.7 seeds the replication epoch at join.
-// The supported 398-byte success result has this byte at bit0xbf2. Retail
-// Tower joins at epochs6b/7b precede S2a advances to6c/7c respectively.
+// ReplicationEpoch is native 80800a58+194. Optional join profile fields
+// can change its wire position, so decode the native object before updating it.
 func towerJoinResultEpoch(body []byte, epoch byte) ([]byte, error) {
-	if len(body) != 398 {
-		return nil, fmt.Errorf("unsupported Tower join-result length %d", len(body))
+	result, err := ParseSelectedAccountJoinResult(body)
+	if err != nil {
+		return nil, err
 	}
-	out := append([]byte(nil), body...)
-	writeMSBUintBits(out, 0xbf2, 8, uint64(epoch))
-	return out, nil
+	result.ReplicationEpoch = epoch
+	return result.Marshal()
 }
 
 func (a *towerInstance) publishRows(ctx context.Context, kind SelectedAccountKind, body []byte) error {

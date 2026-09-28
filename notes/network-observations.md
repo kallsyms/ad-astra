@@ -279,6 +279,16 @@ The clear UDP wrapper matches Demonware bdDTLS/unicast naming in the 1.24 ELF:
   `type=0x06`, `version=0x02`, a 16-bit connection tag, and a little-endian
   sequence number.
 
+The July 28 capture (`captures/ps3/traffic/20260728-122404/traffic.pcap`)
+contains five 18-byte peer probes at frames 21081/21086/21089/21091/21094.
+Their final byte selects the long response; it is separate from the four-byte
+security-ID prefix at offsets 13–16. InitAck frames 1196 and 3904 place the
+requester's observed IPv4 address and little-endian UDP port at offsets 38–43.
+The server now constructs these fields rather than retaining a captured endpoint.
+Distinct security IDs sharing an endpoint receive distinct local packet tags;
+transport data lookup matches the endpoint and tag together. These fixes do
+not establish the meaning of the remaining unknown handshake words.
+
 The 1.24 ELF includes strings for `bdDTLSInit`, `bdDTLSData`,
 `bdSecurityID`, `bdSecurityKey`, `Shared key`, `SuffixForHMACKey`,
 `HMac Verification failed.`, and `pk\ecc\ecc_shared_secret.c`. Treat the
@@ -320,14 +330,21 @@ first client responder plaintexts are stable compact messages:
 `c6000c0000000000000c4540` (12 bytes) and
 `cd0018cb270b4d732282da4134b404be8e49ba10` (20 bytes).
 
-For the Venus mission, the peer initiator sends 48- and 196-byte encrypted
-payloads about 33 ms apart after CookieAck and ignores a duplicate CookieAck.
-That reaches a visible RPCS3 Venus world/HUD. It is not yet persistent: the
-retail peer's next payload is a distinct 56-byte plaintext not present in the
-local recovered templates. Hardware then quickly advances into 6-byte ack and
-larger replication packets in both directions. Repeating the local 48/196/242
-templates can create authenticated traffic but is not a protocol model and
-still ends in `baboon`. Current visual evidence is
+These plaintexts are now structurally identified as **connect-refuse** (kind
+6, reason 2) and **join-refuse** (kind 13, reason 4). Native `008cf1b0`
+returns join reason 4 when the requested session has no matching joinable
+world controller. Authentication of the encrypted stream did not establish
+application peer admission.
+
+The historical initiator sent captured 48/196/242-byte application packets;
+it reached a visible Venus HUD but later disconnected with `baboon`. That is
+baseline refusal evidence, not a successful peer handshake or persistent world
+replication. The current initiator generates current endpoint/session/operation
+fields and parses control replies by kind and transaction. It no longer repeats
+a captured connect request on incoming sequence 2. Existing transport pacing
+is retained pending dynamic validation. Full application replication remains
+unimplemented; remote trials must distinguish the old rejected handshake from
+new regressions. Historical visual evidence remains
 `captures/rpcs3/venus/20260810-ishtar-venus-world-hud.png`.
 
 The retail PS3 capture `captures/ps3/traffic/20260601-195044` includes an

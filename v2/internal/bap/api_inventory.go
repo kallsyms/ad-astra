@@ -20,7 +20,23 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 	if e != nil {
 		return nil, e
 	}
-	parent := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: sequence}
+	c, err := store.Character(ctx, cid)
+	if err != nil {
+		return nil, err
+	}
+	account, err := store.Account(ctx, c.AccountID)
+	if err != nil {
+		return nil, err
+	}
+	accountKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		return nil, err
+	}
+	characterKey, err := parseHexUint64(c.RuntimeKeyHex)
+	if err != nil {
+		return nil, err
+	}
+	parent := ResourceParent{Type: ResourceParentInvestment, Key: accountKey, Sequence: sequence}
 	for _, p := range list.Parents {
 		if p.Type != ResourceParentInvestment {
 			continue
@@ -30,7 +46,7 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 			case runtimeItemChildToken:
 				parent.Children = append(parent.Children, child)
 			case selectedCharacterSummaryChildToken:
-				if child.Key != selectedCharacterResourceKey {
+				if child.Key != characterKey {
 					continue
 				}
 				count, entries, present, e := apiMembershipPrefix(child.Body)
@@ -58,7 +74,7 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 	if err != nil {
 		return nil, err
 	}
-	c, err := store.Character(ctx, cid)
+	c, err = store.Character(ctx, cid)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +90,7 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 	if err != nil {
 		return nil, err
 	}
-	parent.Children = append(parent.Children, ResourceChild{Token: accountSummaryChildToken, Key: defaultAccountParentKey, Body: accountBody})
+	parent.Children = append(parent.Children, ResourceChild{Token: accountSummaryChildToken, Key: accountKey, Body: accountBody})
 	if len(parent.Children) == 0 {
 		return nil, fmt.Errorf("no inventory delta")
 	}
@@ -144,9 +160,13 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if e != nil {
 		return e
 	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, s.server.Store, cid)
+	if err != nil {
+		return err
+	}
 	messages := []outboundMessage{}
 	if len(body) > 0 {
-		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}
+		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: parentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, parentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: characterKey, Body: body}}}}}
 		worldPayload, e := world.MarshalPayload()
 		if e != nil {
 			return e

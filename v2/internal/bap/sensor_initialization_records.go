@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 // Keep the serialized ownership map opaque: its optional count is a biased
 // schema scalar, not a wire-controlled number of entries. The map always has
@@ -102,6 +105,65 @@ func replaceInitialSensorRecords(source []byte, parsed sensorInitializationRecor
 		w.WriteUint(uint64(record.Key.Index+32768), 16)
 		w.WriteUint(uint64(value.Bits), 32)
 		writeOpaqueBits(&w, value.Data, value.Bits)
+	}
+	w.WriteBit(false)
+	return w.Bytes(), nil
+}
+
+// marshalSensorUpdates frames already typed sensor deltas in deterministic key
+// order. StreamStart is false: this must not reset the activity registry.
+func marshalSensorUpdates(records map[StorySensorKey]initialSensorRecord) ([]byte, error) {
+	return marshalSensorRecords(records, false)
+}
+
+// Full admission and reset snapshots open the native manager gate. An ordinary
+// authority delta or refresh of an active stream keeps that gate unchanged.
+func marshalSensorRecords(records map[StorySensorKey]initialSensorRecord, streamStart bool) ([]byte, error) {
+	keys := make([]StorySensorKey, 0, len(records))
+	for key := range records {
+		keys = append(keys, key)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := keys[i], keys[j]
+		if a.Key != b.Key {
+			return a.Key < b.Key
+		}
+		if a.Variant != b.Variant {
+			return a.Variant < b.Variant
+		}
+		return a.Index < b.Index
+	})
+	ordered := make([]orderedInitialSensorRecord, 0, len(keys))
+	for _, key := range keys {
+		ordered = append(ordered, orderedInitialSensorRecord{key, records[key]})
+	}
+	return marshalOrderedSensorRecords(ordered, streamStart)
+}
+
+// Ordered command stages preserve authored record order. Snapshots use the same
+// framing with sorted keys; duplicate identities cannot create native barriers.
+func marshalOrderedSensorRecords(records []orderedInitialSensorRecord, streamStart bool) ([]byte, error) {
+	var w SchemaBitWriter
+	w.WriteUint(0, 8)
+	w.WriteBit(false)
+	w.WriteUint(0, 32)
+	w.WriteBit(streamStart)
+	seen := make(map[StorySensorKey]bool, len(records))
+	for _, entry := range records {
+		key, record := entry.Key, entry.initialSensorRecord
+		if seen[key] {
+			return nil, fmt.Errorf("duplicate sensor update %v", key)
+		}
+		seen[key] = true
+		if key.Variant < 0 || key.Variant > 125 || key.Index < 0 || key.Index > 32767 || record.Bits <= 0 || record.Bits > len(record.Data)*8 {
+			return nil, fmt.Errorf("invalid sensor update %v", key)
+		}
+		w.WriteBit(true)
+		w.WriteUint(uint64(key.Key), 32)
+		w.WriteUint(uint64(key.Variant+1), 7)
+		w.WriteUint(uint64(key.Index+32768), 16)
+		w.WriteUint(uint64(record.Bits), 32)
+		writeOpaqueBits(&w, record.Data, record.Bits)
 	}
 	w.WriteBit(false)
 	return w.Bytes(), nil

@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
@@ -35,17 +36,6 @@ func warmindDefenseEvent(r StorySenseRecord) (game.Event, bool) {
 	return game.Event{}, false
 }
 
-// Serializers remain capture-backed while control flow follows live evidence.
+// Encounter commands serialize current owned authority.
 // Wave2 overlapped wave1 in retail; waiting for all wave1 squads to clear is a
 // conservative preservation policy until that overlap condition is recovered.
-func warmindDefenseProjectionRows() map[string][]storyProjectionRow {
-	return map[string][]storyProjectionRow{
-		"encounter.activate/warmind_wave_1":        {{1, 59206, 44}, {1, 59212, 68}, {1, 59228, 402}},
-		"encounter.activate/warmind_wave_2":        {{1, 59594, 46}, {1, 59621, 44}, {1, 59648, 44}, {1, 59677, 44}, {1, 59700, 44}},
-		"encounter.activate/warmind_wave_3":        {{1, 60277, 62}, {1, 60294, 62}},
-		"objective.activate/warmind_destroy_array": {{1, 60627, 49}, {1, 60632, 350}, {1, 60638, 143}, {1, 60654, 114}, {1, 60661, 100}, {1, 60664, 1166}},
-		"objective.complete/warmind_array":         {{1, 60748, 94}, {1, 60751, 1037}},
-		"results.prepare/warmind":                  {{1, 60774, 147}, {1, 60774, 68}, {1, 60774, 42}, {1, 60778, 63}, {1, 60792, 372}, {1, 60822, 29}, {1, 60833, 29}},
-		"results.present/warmind":                  {{1, 60901, 107}},
-	}
-}

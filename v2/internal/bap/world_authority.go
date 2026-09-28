@@ -4,10 +4,10 @@ import "errors"
 
 var errWorldPeerCapacity = errors.New("world peer record exceeds schema capacity")
 
-// Strict subset of 80800c56 for public-world authority changes. Unlike the
-// Tower's solo codec these references carry 80800b18 peer records. The initial
-// 80800b1f identity can accompany the first peer report on a new host. Goal
-// tails remain rejected. Fixed identity arrays retain their raw wire bytes.
+// Selected-account authority80800c56 includes references with80800b18 peer
+// records, optional80800b1f identity, and typed extra/goal tails. Fixed identity
+// arrays retain their schema-bounded bytes. The narrower Tower bubble parser
+// remains suitable only for its reference-only update subset.
 // Hardware anchors: June 16 frames 45012, 45263, 45453 and 45454.
 
 type worldPeer struct {
@@ -105,28 +105,8 @@ func readWorldDelta(r *bubbleReader) worldAuthority {
 
 // 80800b1f appears both in C03 join data and C15 authority deltas.
 func readWorldIdentity(r *bubbleReader, d *worldAuthority) {
-	for i := 0; i < 9; i++ {
-		if r.bit() {
-			switch i {
-			case 0:
-				d.Identity[i] = r.u(4)
-			case 1, 8:
-				n := 128
-				if i == 8 {
-					n = 8
-				}
-				v := make([]byte, n)
-				for j := range v {
-					v[j] = byte(r.u(8))
-				}
-				d.IdentityArrays[i] = v
-			case 6, 7:
-				d.Identity[i] = r.u(32)
-			default:
-				d.Identity[i] = r.u(64)
-			}
-		}
-	}
+	profile := worldAuthorityProfile(readSelectedAccountJoinProfile(r))
+	d.Identity, d.IdentityArrays = profile.Identity, profile.IdentityArrays
 }
 
 func writeWorldReference(w *SchemaBitWriter, v *worldReference) {
@@ -159,26 +139,7 @@ func writeWorldDelta(w *SchemaBitWriter, d worldAuthority) {
 	hasIdentity := len(d.Identity) != 0 || len(d.IdentityArrays) != 0
 	w.WriteBit(hasIdentity)
 	if hasIdentity {
-		for i := 0; i < 9; i++ {
-			v, ok := d.Identity[i]
-			array, arrayOK := d.IdentityArrays[i]
-			w.WriteBit(ok || arrayOK)
-			if arrayOK {
-				for _, b := range array {
-					w.WriteUint(uint64(b), 8)
-				}
-				continue
-			}
-			if ok {
-				width := 64
-				if i == 0 {
-					width = 4
-				} else if i == 6 || i == 7 {
-					width = 32
-				}
-				w.WriteUint(v, width)
-			}
-		}
+		d.profile().write(w)
 	}
 	hasWorld := d.WorldPresent || d.Current != nil || d.Requested != nil || d.Flags != nil || d.OtherFlags != nil || d.State != nil
 	w.WriteBit(hasWorld)
@@ -204,20 +165,4 @@ func writeWorldDelta(w *SchemaBitWriter, d worldAuthority) {
 	if d.GoalState != nil {
 		writeOpaqueBits(w, d.GoalState, 85)
 	}
-}
-
-func (b *towerBubbleState) worldMembership(d worldAuthority) []byte {
-	b.revision++
-	var w SchemaBitWriter
-	w.WriteBit(true)
-	w.WriteUint(uint64(b.revision), 32)
-	w.WriteUint(1, 32)
-	w.WriteBit(false)
-	w.WriteBit(true)
-	writeWorldDelta(&w, d)
-	w.WriteBit(false)
-	w.WriteUint(0, 57)
-	w.WriteBit(false)
-	w.WriteUint(0, 3)
-	return w.Bytes()
 }

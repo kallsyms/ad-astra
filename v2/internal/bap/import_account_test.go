@@ -1,10 +1,11 @@
 package bap
 
 import (
+	"testing"
+
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
-	"testing"
 )
 
 func TestImportedSharedReferencesMatchRetailLayout(t *testing.T) {

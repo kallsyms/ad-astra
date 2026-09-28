@@ -1,0 +1,96 @@
+{
+  "images": [
+    {
+      "image": "d1-generated-validation-20260927:server-amd64",
+      "id": "sha256:dd074fd566a49889b93c99a7c170d7a39de4ea139c72017943ce77fe83efcc47",
+      "architecture": "amd64",
+      "user": "65532:65532",
+      "entrypoint": [
+        "/usr/local/bin/d1-server",
+        "serve"
+      ],
+      "cmd": [
+        "-http",
+        "0.0.0.0:8080",
+        "-https",
+        "0.0.0.0:8443",
+        "-bap-main",
+        "0.0.0.0:10000",
+        "-bap-activity",
+        "0.0.0.0:30001",
+        "-stun",
+        "0.0.0.0:3478,0.0.0.0:3074",
+        "-trace-dir",
+        "/data/traces",
+        "-seed",
+        "none"
+      ],
+      "history_commits": 700,
+      "file_count": 709,
+      "files_manifest_sha256": "09cac10c65249b7e983a9da039261bdb4c353d546ec776a85b2f4d34f6ad2f26"
+    },
+    {
+      "image": "d1-generated-validation-20260927:server-arm64",
+      "id": "sha256:6c17f579fc5b3ca78c1727ade1417700b13b3730e4a4e897207cd1c22a6a6370",
+      "architecture": "arm64",
+      "user": "65532:65532",
+      "entrypoint": [
+        "/usr/local/bin/d1-server",
+        "serve"
+      ],
+      "cmd": [
+        "-http",
+        "0.0.0.0:8080",
+        "-https",
+        "0.0.0.0:8443",
+        "-bap-main",
+        "0.0.0.0:10000",
+        "-bap-activity",
+        "0.0.0.0:30001",
+        "-stun",
+        "0.0.0.0:3478,0.0.0.0:3074",
+        "-trace-dir",
+        "/data/traces",
+        "-seed",
+        "none"
+      ],
+      "history_commits": 700,
+      "file_count": 709,
+      "files_manifest_sha256": "60a8174cc6a120911eae3bcaa0c16eb3a20ee850266ff3926f2773ccb2090bcd"
+    },
+    {
+      "image": "d1-generated-validation-20260927:auth-amd64",
+      "id": "sha256:8e9976d7d3fa559fc29852cc8f920ae4dbe1ffad906f89ea207d45a0367734ef",
+      "architecture": "amd64",
+      "user": "65532:65532",
+      "entrypoint": [
+        "/usr/local/bin/ad-astra-auth"
+      ],
+      "cmd": [
+        "-listen",
+        "0.0.0.0:8090"
+      ],
+      "history_commits": 0,
+      "file_count": 7,
+      "files_manifest_sha256": "40415a56f9daeb6e53e71900829ec00de763bf5fe7b30ff64f7d211ac39f3488"
+    },
+    {
+      "image": "d1-generated-validation-20260927:auth-arm64",
+      "id": "sha256:5a3b19c41074a2f01113fc8fc48cd6968d26d61754302b0c30e3142f0085f30e",
+      "architecture": "arm64",
+      "user": "65532:65532",
+      "entrypoint": [
+        "/usr/local/bin/ad-astra-auth"
+      ],
+      "cmd": [
+        "-listen",
+        "0.0.0.0:8090"
+      ],
+      "history_commits": 0,
+      "file_count": 7,
+      "files_manifest_sha256": "36f42e3027db8418702013997b41c344633103bf5c13f47c51d481a6a570ec40"
+    }
+  ],
+  "context_file_count": 1110,
+  "context_manifest_sha256": "3bda7b01b5a19ec51577c660f1b2645920aa20ec0370304c144e3dc174a8614c"
+}

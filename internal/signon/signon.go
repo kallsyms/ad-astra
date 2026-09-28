@@ -1,6 +1,7 @@
 package signon
 
 import (
+	"crypto/rand"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
@@ -16,8 +17,8 @@ import (
 const DefaultRefreshSeconds uint64 = 4 * 60 * 60
 
 type Options struct {
-	// Optional live-session metadata. Zero values preserve the legacy replay
-	// defaults; the v2 adapter supplies current time, expiry and refresh policy.
+	// Optional live-session metadata. The v2 adapter supplies current time,
+	// expiry, refresh policy and a newly issued local session bearer.
 	ServerTime           time.Time
 	SessionExpires       time.Time
 	RetailRefreshSeconds uint64
@@ -39,7 +40,6 @@ type Options struct {
 	RetailRoot           bool
 	RetailContentBaseURL string
 	RetailContentPath    string
-	RetailLocalSession   bool
 }
 
 const (
@@ -222,11 +222,7 @@ func successPayload(opts Options) []byte {
 		success.Bytes(1, nil)
 		success.Bytes(2, decodeRetailB64(retailBAPTokenKeyB64))
 		success.Bytes(3, decodeRetailB64(retailBAPTokenMACKeyB64))
-		if opts.RetailContent && !opts.RetailLocalSession {
-			success.Bytes(4, retailSessionTicket().Marshal())
-		} else {
-			success.Bytes(4, opts.SessionBlob)
-		}
+		success.Bytes(4, opts.SessionBlob)
 		expires := uint64(1780039795)
 		if !opts.SessionExpires.IsZero() {
 			expires = uint64(opts.SessionExpires.Unix())
@@ -323,9 +319,13 @@ func SessionBlobFromHexOrDefault(raw string) ([]byte, error) {
 	return decoded, nil
 }
 
+// Session material is a local opaque bearer. SignOn/C19 transport it unchanged;
+// it is not the retail sealed ticket's unknown internal plaintext format.
 func defaultSessionBlob() []byte {
-	blob := make([]byte, 0x40)
-	copy(blob, []byte("game_authority\x00d1-local-private-server\x00"))
+	blob := make([]byte, 32)
+	if _, err := rand.Read(blob); err != nil {
+		panic(err)
+	}
 	return blob
 }
 

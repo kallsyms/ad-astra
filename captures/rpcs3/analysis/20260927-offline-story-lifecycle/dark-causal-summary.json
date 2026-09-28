@@ -1,0 +1,1777 @@
+{
+  "full_report_sha256": "8f625197e9770017ff82a1cd151da91fdc1c73c41d9ff09cdb8c8a25943398ec",
+  "capture_sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+  "generated_sha256": "308ed4e5a8b6f1ed6a3a2ccc0591b6435c2548938f980fea2537d174efed8bcd",
+  "limits": [
+    "Single independent retail story run; other derivatives are not independent.",
+    "Domain-event inputs exercise the real durable adapter/projector, not full wire admission/readiness.",
+    "Authority absent on native reset is unknown constructor state, not silently copied from retail.",
+    "Array shrink/regrow outside the fixed waypoint and parameter shapes is not modeled.",
+    "Two-item receipt and 3500 XP assertions establish current reward-policy retention/idempotency, not independent retail award-policy parity."
+  ],
+  "retail_transition_count": 39,
+  "resource_publications": [
+    {
+      "stage": "wizard",
+      "type": 4,
+      "parent": "4212d42087d767fd",
+      "children": [
+        {
+          "token": "0eb6ac38",
+          "key": "6a3f803cc91bd10d",
+          "bytes": 155
+        },
+        {
+          "token": "0eb6ac38",
+          "key": "61d374343912ad20",
+          "bytes": 155
+        },
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 243
+        },
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 46
+        },
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 771
+        }
+      ]
+    },
+    {
+      "stage": "wizard",
+      "type": 0,
+      "parent": "4212d42087d767fd",
+      "children": [
+        {
+          "token": "30d274d2",
+          "key": "200000000ef38648",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "stage": "wizard",
+      "type": 4,
+      "parent": "4212d42087d767fd",
+      "children": [
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 23
+        }
+      ]
+    },
+    {
+      "stage": "completion-retry",
+      "type": 4,
+      "parent": "4212d42087d767fd",
+      "children": [
+        {
+          "token": "0eb6ac38",
+          "key": "6a3f803cc91bd10d",
+          "bytes": 155
+        },
+        {
+          "token": "0eb6ac38",
+          "key": "61d374343912ad20",
+          "bytes": 155
+        },
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 243
+        },
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 46
+        },
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 771
+        }
+      ]
+    },
+    {
+      "stage": "completion-retry",
+      "type": 0,
+      "parent": "4212d42087d767fd",
+      "children": [
+        {
+          "token": "30d274d2",
+          "key": "200000000ef38648",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "stage": "completion-retry",
+      "type": 4,
+      "parent": "4212d42087d767fd",
+      "children": [
+        {
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "bytes": 23
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "stage": "setup",
+      "reference_frame": 44769,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 341,
+          "sha256": "596decef7d88b7e5069853156cc9e829a7d76568a09e1eddf45dd99717d31650",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "phase": "loading"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 8,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[3].value",
+          "reference": 2147483648,
+          "generated": 2147483647
+        },
+        {
+          "path": "$.4786c0e0:16:3[4].value",
+          "reference": 1956355535,
+          "generated": 2166136261
+        },
+        {
+          "path": "$.4786c0e0:16:3[5].value",
+          "reference": 2147483656,
+          "generated": 2147483647
+        },
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:3": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:6": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:9": "whole authority delegated to native constructor",
+        "4786c0e0:16:3": []
+      },
+      "objectives": {}
+    },
+    {
+      "stage": "ready",
+      "reference_frame": 45091,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "99c734f07917fb932f2cd3005cc9f4e9430cbd1b9545417458f93da1167137e5",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "b2becb6867720e518c7d5e7b126908c7cba8bac1e753067cd04d6c53e2c356c7",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "phase": "reach_skywatch"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 32,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:6": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:9": "whole authority delegated to native constructor",
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 3,
+          "generated_phase": 3,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "arrive",
+      "reference_frame": 46312,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "99c734f07917fb932f2cd3005cc9f4e9430cbd1b9545417458f93da1167137e5",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "c1591c6c7ca18f9dda29fda365964e2cac7e1a857dd1ab5d70b2d99cd8fee39f",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "phase": "deploy_ghost"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 59,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:9": "whole authority delegated to native constructor",
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 3,
+          "generated_phase": 3,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "ghost-start",
+      "reference_frame": 46312,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "99c734f07917fb932f2cd3005cc9f4e9430cbd1b9545417458f93da1167137e5",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "c1591c6c7ca18f9dda29fda365964e2cac7e1a857dd1ab5d70b2d99cd8fee39f",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2934": true
+        },
+        "phase": "deploy_ghost"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 59,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:9": "whole authority delegated to native constructor",
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 3,
+          "generated_phase": 3,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "ghost-activate",
+      "reference_frame": 46312,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "99c734f07917fb932f2cd3005cc9f4e9430cbd1b9545417458f93da1167137e5",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "c1591c6c7ca18f9dda29fda365964e2cac7e1a857dd1ab5d70b2d99cd8fee39f",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2805": true,
+          "2934": true
+        },
+        "phase": "deploy_ghost"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 59,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": "whole authority delegated to native constructor",
+        "ff4a0c1a:32:9": "whole authority delegated to native constructor",
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 3,
+          "generated_phase": 3,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "ghost-sense",
+      "reference_frame": 46423,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "99c734f07917fb932f2cd3005cc9f4e9430cbd1b9545417458f93da1167137e5",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2481,
+          "sha256": "85f359de7ca59aeb57b2820b70dbc926f2985b7e501788ff11df90db11f8eaca",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2,
+          "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2805": true,
+          "2934": true,
+          "sensed": true
+        },
+        "phase": "enter_hive"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 86,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:9": "whole authority delegated to native constructor",
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:6": {
+          "reference_phase": 3,
+          "generated_phase": 3,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "hive",
+      "reference_frame": 46849,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "1a35bac969488712bda68b3f37e46c068e10faa75fc7b99ad06a47e0cbb5c06a",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2536,
+          "sha256": "9b4a871ac3f039c094fe368809b083197c36cad25d733c2319ae54d94be942a3",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2805": true,
+          "2934": true,
+          "sensed": true
+        },
+        "phase": "combat"
+      },
+      "award_found": false,
+      "award": {
+        "instance_id": "",
+        "event_id": "",
+        "account_id": "",
+        "character_id": ""
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "total_structural_differences": 112,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        },
+        {
+          "path": "$.ff4a0c1a:32:9[0].value",
+          "reference": 4,
+          "generated": 3
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:9": [
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:6": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:9": {
+          "reference_phase": 3,
+          "generated_phase": 2,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "wizard",
+      "reference_frame": 51481,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "3b66c9416a0bb4fb132ac93932fe06ffa3a22ee0c5fdc8344aa030c4fabf5d6b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2536,
+          "sha256": "e93672724c70e06834419995d0b30d15a6be7a0afb0fa3a1b68fad29dff00dcd",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2805": true,
+          "2934": true,
+          "sensed": true
+        },
+        "phase": "hive_cleared",
+        "stats": {
+          "deaths": 0,
+          "kills": 1,
+          "precision": 1
+        }
+      },
+      "award_found": true,
+      "award": {
+        "activity_hash": 3120351938,
+        "completed_history": [
+          43
+        ],
+        "instance_id": "offline-dark-lifecycle",
+        "event_id": "mission-complete",
+        "account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+        "character_id": "character-200000000ef38648",
+        "defer_items_until_return": true,
+        "completed_at_unix_milli": 946684800000,
+        "progressions": [
+          {
+            "slot": 3,
+            "amount": 3500
+          },
+          {
+            "slot": 5,
+            "amount": 3500
+          }
+        ],
+        "items": [
+          {
+            "owner_account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+            "character_id": "character-200000000ef38648",
+            "runtime_key_hex": "6a3f803cc91bd10d",
+            "public_hash": 1496298834,
+            "raw_bap_kind": 34798,
+            "name": "Duke Mk. 21",
+            "bucket": "primary",
+            "container": "inventory",
+            "power_level": 0,
+            "stack_count": 1,
+            "locked": false,
+            "plugs": null,
+            "selected_reference": {
+              "character_id": "character-200000000ef38648",
+              "runtime_key_hex": "6a3f803cc91bd10d",
+              "raw_bap_kind": 34798,
+              "slot": 163,
+              "selected_count": 322,
+              "meta0": 1,
+              "meta1": 320,
+              "source": "dark-within-mission-reward"
+            }
+          },
+          {
+            "owner_account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+            "character_id": "character-200000000ef38648",
+            "runtime_key_hex": "61d374343912ad20",
+            "public_hash": 3723203569,
+            "raw_bap_kind": 32997,
+            "name": "Gatewatch Type 2",
+            "bucket": "chest",
+            "container": "inventory",
+            "power_level": 0,
+            "stack_count": 1,
+            "locked": false,
+            "plugs": null,
+            "selected_reference": {
+              "character_id": "character-200000000ef38648",
+              "runtime_key_hex": "61d374343912ad20",
+              "raw_bap_kind": 32997,
+              "slot": 164,
+              "selected_count": 322,
+              "meta0": 1,
+              "meta1": 321,
+              "source": "dark-within-mission-reward"
+            }
+          }
+        ]
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            3500,
+            3500,
+            3500
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            3500,
+            3500,
+            3500
+          ]
+        }
+      ],
+      "total_structural_differences": 111,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:9": [
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:6": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:9": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "countdown",
+      "reference_frame": 53386,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "5f307416a3ef69abd057903b729e4203f36e3fd26da5d70a2b453926e6ecb422",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2536,
+          "sha256": "e93672724c70e06834419995d0b30d15a6be7a0afb0fa3a1b68fad29dff00dcd",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2805": true,
+          "2934": true,
+          "sensed": true
+        },
+        "phase": "postgame",
+        "stats": {
+          "deaths": 0,
+          "kills": 1,
+          "precision": 1
+        }
+      },
+      "award_found": true,
+      "award": {
+        "activity_hash": 3120351938,
+        "completed_history": [
+          43
+        ],
+        "instance_id": "offline-dark-lifecycle",
+        "event_id": "mission-complete",
+        "account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+        "character_id": "character-200000000ef38648",
+        "defer_items_until_return": true,
+        "completed_at_unix_milli": 946684800000,
+        "progressions": [
+          {
+            "slot": 3,
+            "amount": 3500
+          },
+          {
+            "slot": 5,
+            "amount": 3500
+          }
+        ],
+        "items": [
+          {
+            "owner_account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+            "character_id": "character-200000000ef38648",
+            "runtime_key_hex": "6a3f803cc91bd10d",
+            "public_hash": 1496298834,
+            "raw_bap_kind": 34798,
+            "name": "Duke Mk. 21",
+            "bucket": "primary",
+            "container": "inventory",
+            "power_level": 0,
+            "stack_count": 1,
+            "locked": false,
+            "plugs": null,
+            "selected_reference": {
+              "character_id": "character-200000000ef38648",
+              "runtime_key_hex": "6a3f803cc91bd10d",
+              "raw_bap_kind": 34798,
+              "slot": 163,
+              "selected_count": 322,
+              "meta0": 1,
+              "meta1": 320,
+              "source": "dark-within-mission-reward"
+            }
+          },
+          {
+            "owner_account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+            "character_id": "character-200000000ef38648",
+            "runtime_key_hex": "61d374343912ad20",
+            "public_hash": 3723203569,
+            "raw_bap_kind": 32997,
+            "name": "Gatewatch Type 2",
+            "bucket": "chest",
+            "container": "inventory",
+            "power_level": 0,
+            "stack_count": 1,
+            "locked": false,
+            "plugs": null,
+            "selected_reference": {
+              "character_id": "character-200000000ef38648",
+              "runtime_key_hex": "61d374343912ad20",
+              "raw_bap_kind": 32997,
+              "slot": 164,
+              "selected_count": 322,
+              "meta0": 1,
+              "meta1": 321,
+              "source": "dark-within-mission-reward"
+            }
+          }
+        ]
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            3500,
+            3500,
+            3500
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            3500,
+            3500,
+            3500
+          ]
+        }
+      ],
+      "total_structural_differences": 111,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:9": [
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:6": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:9": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    },
+    {
+      "stage": "completion-retry",
+      "reference_frame": 53386,
+      "generated_records": [
+        {
+          "key": "4786c0e0:16:3",
+          "bits": 407,
+          "sha256": "5f307416a3ef69abd057903b729e4203f36e3fd26da5d70a2b453926e6ecb422",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:0",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:3",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:6",
+          "bits": 2481,
+          "sha256": "9d90d753c608042fad476f6d596807051c070108a47e9b51173d9642cc05432b",
+          "reset": true
+        },
+        {
+          "key": "ff4a0c1a:32:9",
+          "bits": 2536,
+          "sha256": "e93672724c70e06834419995d0b30d15a6be7a0afb0fa3a1b68fad29dff00dcd",
+          "reset": true
+        }
+      ],
+      "persisted_state": {
+        "ghost": {
+          "2805": true,
+          "2934": true,
+          "sensed": true
+        },
+        "phase": "postgame",
+        "stats": {
+          "deaths": 0,
+          "kills": 1,
+          "precision": 1
+        }
+      },
+      "award_found": true,
+      "award": {
+        "activity_hash": 3120351938,
+        "completed_history": [
+          43
+        ],
+        "instance_id": "offline-dark-lifecycle",
+        "event_id": "mission-complete",
+        "account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+        "character_id": "character-200000000ef38648",
+        "defer_items_until_return": true,
+        "completed_at_unix_milli": 946684800000,
+        "progressions": [
+          {
+            "slot": 3,
+            "amount": 3500
+          },
+          {
+            "slot": 5,
+            "amount": 3500
+          }
+        ],
+        "items": [
+          {
+            "owner_account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+            "character_id": "character-200000000ef38648",
+            "runtime_key_hex": "6a3f803cc91bd10d",
+            "public_hash": 1496298834,
+            "raw_bap_kind": 34798,
+            "name": "Duke Mk. 21",
+            "bucket": "primary",
+            "container": "inventory",
+            "power_level": 0,
+            "stack_count": 1,
+            "locked": false,
+            "plugs": null,
+            "selected_reference": {
+              "character_id": "character-200000000ef38648",
+              "runtime_key_hex": "6a3f803cc91bd10d",
+              "raw_bap_kind": 34798,
+              "slot": 163,
+              "selected_count": 322,
+              "meta0": 1,
+              "meta1": 320,
+              "source": "dark-within-mission-reward"
+            }
+          },
+          {
+            "owner_account_id": "rpcn-a9afb1942878d4231a0bdcda504a5da4",
+            "character_id": "character-200000000ef38648",
+            "runtime_key_hex": "61d374343912ad20",
+            "public_hash": 3723203569,
+            "raw_bap_kind": 32997,
+            "name": "Gatewatch Type 2",
+            "bucket": "chest",
+            "container": "inventory",
+            "power_level": 0,
+            "stack_count": 1,
+            "locked": false,
+            "plugs": null,
+            "selected_reference": {
+              "character_id": "character-200000000ef38648",
+              "runtime_key_hex": "61d374343912ad20",
+              "raw_bap_kind": 32997,
+              "slot": 164,
+              "selected_count": 322,
+              "meta0": 1,
+              "meta1": 321,
+              "source": "dark-within-mission-reward"
+            }
+          }
+        ]
+      },
+      "progressions": [
+        {
+          "entry_count": 37,
+          "slot": 3,
+          "values": [
+            3500,
+            3500,
+            3500
+          ]
+        },
+        {
+          "entry_count": 37,
+          "slot": 5,
+          "values": [
+            3500,
+            3500,
+            3500
+          ]
+        }
+      ],
+      "total_structural_differences": 111,
+      "both_present_scalar_differences": [
+        {
+          "path": "$.4786c0e0:16:3[7].value",
+          "reference": 2147528876,
+          "generated": 2147483648
+        }
+      ],
+      "constructor_omissions": {
+        "ff4a0c1a:32:0": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:3": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:6": [
+          "4",
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "ff4a0c1a:32:9": [
+          "c",
+          "10",
+          "2c",
+          "30",
+          "34",
+          "38",
+          "2c0",
+          "2c4",
+          "2c8",
+          "2cc",
+          "2d4",
+          "2dc",
+          "2e0"
+        ],
+        "4786c0e0:16:3": []
+      },
+      "objectives": {
+        "ff4a0c1a:32:0": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:3": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:6": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        },
+        "ff4a0c1a:32:9": {
+          "reference_phase": 0,
+          "generated_phase": 0,
+          "waypoints_both_present": true,
+          "waypoints_equal": true
+        }
+      }
+    }
+  ],
+  "intervening_c06": {
+    "sha256": "80ab04ecf88d64ac62c387e92e682fb5cf3ac7428b63d2435f7f26bb5f7f7071",
+    "messages": 18,
+    "families": [
+      1,
+      2,
+      3,
+      4,
+      12
+    ],
+    "errors": []
+  }
+}

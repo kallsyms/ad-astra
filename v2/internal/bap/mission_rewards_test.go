@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -37,6 +38,28 @@ func TestMissionRewardEncodingMatchesHardware(t *testing.T) {
 	want, decodeErr := hex.DecodeString(fixture.Record)
 	if err != nil || decodeErr != nil || bits != fixture.Bits || !bytes.Equal(got, want) {
 		t.Fatalf("native rewards differ: bits=%d err=%v decode=%v", bits, err, decodeErr)
+	}
+	// Membership refresh must preserve committed results already on the board.
+	character := uint64(91)
+	statistics := []*float32{resourcePointer(float32(17)), resourcePointer(float32(4))}
+	board := ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: &character, Statistics: &statistics, Rewards: &items}})}
+	record, err := board.marshal(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sparse := range []bool{false, true} {
+		body, bits, err := towerCommonPlayers(record.Data, record.Bits, [20]uint64{character, 92}, sparse)
+		if err != nil {
+			t.Fatal("committed scoreboard rejected during refresh", err)
+		}
+		refreshed, reset, err := parseActivityScoreboard(initialSensorRecord{body, bits})
+		if err != nil || reset || refreshed.Players == nil {
+			t.Fatal("invalid refreshed scoreboard", err)
+		}
+		player := (*refreshed.Players)[0]
+		if !reflect.DeepEqual(player.Statistics, &statistics) || !reflect.DeepEqual(player.Rewards, &items) || player.ClearRewards {
+			t.Fatal("membership refresh erased statistics or committed rewards")
+		}
 	}
 	items[0].State = append([]byte(nil), items[0].State...)
 	writeMSBUintBits(items[0].State, 1, 64, 0x60000019ff001234)

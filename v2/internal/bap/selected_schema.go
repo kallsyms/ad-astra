@@ -115,32 +115,6 @@ func schemaFieldSpans(body []byte, handle uint32) ([]selectedFieldSpan, error) {
 	return spans, nil
 }
 
-func replaceSelectedField(body []byte, field int, replacement []byte) ([]byte, error) {
-	return replaceSchemaField(body, field, replacement, SchemaSelectedCharacter)
-}
-func replaceSchemaField(body []byte, field int, replacement []byte, handle uint32) ([]byte, error) {
-	spans, err := schemaFieldSpans(body, handle)
-	if err != nil {
-		return nil, err
-	}
-	if !spans[field].Present {
-		return body, nil
-	}
-	desired, err := schemaFieldSpans(replacement, handle)
-	if err != nil {
-		return nil, err
-	}
-	var w SchemaBitWriter
-	for i, span := range spans {
-		if i == field {
-			copySchemaBits(&w, replacement, desired[i].Start, desired[i].End)
-		} else {
-			copySchemaBits(&w, body, span.Start, span.End)
-		}
-	}
-	return w.Bytes(), nil
-}
-
 // Replace a present nested field using schema metadata. Arrays use their own
 // complete builders; paths here identify fields, never guessed byte offsets.
 func replaceSchemaPath(body, replacement []byte, handle uint32, path ...int) ([]byte, error) {
@@ -148,7 +122,7 @@ func replaceSchemaPath(body, replacement []byte, handle uint32, path ...int) ([]
 }
 
 // Explicit state publication can also install an absent leaf. Its containing
-// schemas must already exist; ordinary replay projection stays sparse.
+// schemas must already exist; ordinary resource updates stay sparse.
 func setSchemaPath(body, replacement []byte, handle uint32, path ...int) ([]byte, error) {
 	return rewriteSchemaPath(body, replacement, handle, true, path...)
 }

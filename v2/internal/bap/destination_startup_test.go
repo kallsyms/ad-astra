@@ -1,0 +1,312 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"testing"
+	"time"
+)
+
+func startupSession(t *testing.T, selection DirectorSelection, character uint64) (*Session, SelectedAccountRequest, context.Context) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	token := [8]byte{7: 9}
+	join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: character, ConnectionIdentity: 33}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{role: "activity", outbound: make(chan outboundBatch, 16)}
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-s.outbound:
+				if batch.done != nil {
+					batch.done <- nil
+				}
+			}
+		}
+	}()
+	req := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if _, err := s.admitSelectedAccountCore(ctx, req, selection); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.publishSelectedAccountCore(req); err != nil {
+		t.Fatal(err)
+	}
+	return s, req, ctx
+}
+func startupLoad(t *testing.T, s *Session, req SelectedAccountRequest, ctx context.Context, phase int8, goal WorldLoadReference) {
+	t.Helper()
+	var w SchemaBitWriter
+	w.WriteBit(true)
+	writeWorldDelta(&w, worldAuthority{GoalState: (WorldAuthorityGoal{Phase: phase, Reference: goal, Counter: 915}).Marshal()})
+	if handled, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(req.ServiceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0)); !handled || err != nil {
+		t.Fatal("load report", err)
+	}
+}
+func startupPlayerRequest(t *testing.T, req SelectedAccountRequest, ordinal int32, sequence uint32, ready, started bool) SelectedAccountRequest {
+	t.Helper()
+	state := initialPlayerSensorState(0)
+	state.Core = PlayerCore{ContentOrdinal: ordinal, DefinitionHash: EmptyDefinitionHash, Unknown08: ready, Unknown09: started}
+	var w SchemaBitWriter
+	w.WriteUint(0, 10)
+	w.WriteBit(true)
+	w.WriteUint(0x4786c0e0, 32)
+	w.WriteUint(13, 7)
+	w.WriteUint(32773, 16)
+	w.WriteBit(true)
+	if err := state.write(&w); err != nil {
+		t.Fatal(err)
+	}
+	w.WriteUint(uint64(sequence), 32)
+	w.WriteBit(false)
+	return NewSelectedAccountRequest(req.ServiceToken, SAKind06, w.Bytes(), 0)
+}
+func startupPlayer(t *testing.T, s *Session, req SelectedAccountRequest, seq uint32, ready, started bool) []SelectedAccountResponse {
+	t.Helper()
+	request := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, seq, ready, started)
+	rows, err := s.destinationCoreSensorFeedback(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rows
+}
+func cinematicRequest(t *testing.T, req SelectedAccountRequest, event uint16, serial uint32, character uint64, key StorySensorKey) SelectedAccountRequest {
+	t.Helper()
+	var payload SchemaBitWriter
+	payload.WriteUint(uint64(serial), 32)
+	payload.WriteUint(2, 3)
+	payload.WriteUint(character, 64)
+	payload.WriteUint(character, 64)
+	payload.WriteUint(3, 6)
+	payload.WriteUint(55, 64)
+	payload.WriteUint(66, 64)
+	payload.WriteBit(false)
+	payload.WriteUint(2, 3)
+	payload.WriteUint(1, 2)
+	if err := (SensorReference{key.Key, int8(key.Variant), int16(key.Index)}).write(&payload); err != nil {
+		t.Fatal(err)
+	}
+	payload.WriteUint(0x80001234, 32)
+	payload.WriteUint(0, 32)
+	var w SchemaBitWriter
+	w.WriteUint(1, 5)
+	w.WriteUint(uint64(event), 12)
+	w.WriteBit(false)
+	w.WriteUint(uint64(len(payload.Bytes())), 9)
+	for _, value := range payload.Bytes() {
+		w.WriteUint(uint64(value), 8)
+	}
+	return NewSelectedAccountRequest(req.ServiceToken, SAIncident, w.Bytes(), 0)
+}
+func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity} {
+		t.Run(destinationCatalog(selection), func(t *testing.T) {
+			s, req, ctx := startupSession(t, selection, 0x2000000123456789)
+			clockAnchor := s.towerBubble.sensorClockAt
+			if clockAnchor.IsZero() {
+				t.Fatal("fresh admission has no running sensor clock")
+			}
+			if _, err := s.admitSelectedAccountCore(ctx, req, selection); err != nil {
+				t.Fatal(err)
+			}
+			if s.towerBubble.sensorClockAt != clockAnchor {
+				t.Fatal("repeated admission restarted sensor clock")
+			}
+			s.towerBubble.advanceSensorClock(clockAnchor.Add(time.Second))
+			if s.towerBubble.sensorSequence < s.towerBubble.sensorClockFrame+10 {
+				t.Fatal("sensor clock stalled without outgoing packets")
+			}
+			core := s.selectedCore
+			startup := core.Startup
+			initialGoal := core.Load.Goal
+			if startup.CinematicKey != nil {
+				startupPlayer(t, s, req, 1, true, true)
+				if startup.Lifetime.Phase != ActivityLifetimeInitial {
+					t.Fatal("player report bypassed pending initial load")
+				}
+				startupLoad(t, s, req, ctx, 0, initialGoal)
+				if startup.InitialLoadComplete {
+					t.Fatal("idle before committed load was accepted")
+				}
+				startupLoad(t, s, req, ctx, 3, initialGoal)
+				startupLoad(t, s, req, ctx, 0, initialGoal)
+			} else {
+				startupPlayer(t, s, req, 1, true, false)
+				if startup.Lifetime.Phase != ActivityLifetimeReady {
+					t.Fatal("ready report not acknowledged")
+				}
+			}
+			startupPlayer(t, s, req, 2, true, true)
+			if startup.CinematicKey != nil {
+				if startup.Lifetime.Phase != ActivityLifetimeCinematic || startup.Cinematic.Phase != CinematicPlaying {
+					t.Fatal("cinematic did not start")
+				}
+				key := *startup.CinematicKey
+				clock := startup.Cinematic.Unknown00
+				if _, err := s.destinationCoreSensorSnapshot(req); err != nil {
+					t.Fatal(err)
+				}
+				startupPlayer(t, s, req, 2, true, true)
+				if startup.Cinematic.Unknown00 != clock {
+					t.Fatal("refresh restarted cinematic")
+				}
+				wrong := key
+				wrong.Index++
+				for _, request := range []SelectedAccountRequest{cinematicRequest(t, req, IncidentCinematicRetired, 7, 22, key), cinematicRequest(t, req, IncidentCinematicRetired, 8, core.Join.Identity.CharacterKey, wrong)} {
+					if rows, err := s.destinationCoreIncident(request); err != nil || len(rows) != 0 {
+						t.Fatal("foreign participant/sensor advanced startup", err)
+					}
+				}
+				ended := cinematicRequest(t, req, IncidentCinematicEnded, 10, core.Join.Identity.CharacterKey, key)
+				if _, err := s.destinationCoreIncident(ended); err != nil {
+					t.Fatal(err)
+				}
+				if len(startup.Cinematic.Unknown18) != 1 || startup.Cinematic.Unknown18[0] != core.Join.Identity.CharacterKey {
+					t.Fatal("completion lost live participant")
+				}
+				if rows, err := s.destinationCoreIncident(cinematicRequest(t, req, IncidentCinematicRetired, 9, core.Join.Identity.CharacterKey, key)); err != nil || len(rows) != 0 {
+					t.Fatal("reordered event retired cinematic")
+				}
+				retired := cinematicRequest(t, req, IncidentCinematicRetired, 11, core.Join.Identity.CharacterKey, key)
+				rows, err := s.destinationCoreIncident(retired)
+				if err != nil || len(rows) != 3 {
+					t.Fatal("retirement did not publish playable load", err)
+				}
+				if core.Load.GoalPhase != 2 || core.Globals.InsertionPoint != startup.Playable.Index {
+					t.Fatal("playable global/membership load disagrees")
+				}
+				startupLoad(t, s, req, ctx, 3, initialGoal)
+				if core.Load.GoalPhase != 2 {
+					t.Fatal("old load completed new insertion")
+				}
+				startupLoad(t, s, req, ctx, 3, startup.Playable)
+				startupLoad(t, s, req, ctx, 0, startup.Playable)
+				if rows, err := s.destinationCoreIncident(retired); err != nil || len(rows) != 0 {
+					t.Fatal("duplicate retirement restarted loading")
+				}
+			}
+			if !startup.Complete || startup.Lifetime.Phase != ActivityLifetimePlaying || startup.Objective == nil {
+				t.Fatal("startup did not activate first objective")
+			}
+			if selection == venusIshtarActivity && (startup.Objective.Waypoints == nil || startup.Objective.Waypoints[0].Target.Index != 36) {
+				t.Fatal("missing authored Venus HUD target")
+			}
+			for range 2 {
+				rows, err := s.destinationCoreSensorSnapshot(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				records, err := readInitialSensorRecords(rows[0].Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if records[startup.ObjectiveKey].Bits < 21 {
+					t.Fatal("refresh lost owned objective")
+				}
+				if s.towerBubble.sensorClockAt != clockAnchor {
+					t.Fatal("refresh restarted sensor clock")
+				}
+			}
+		})
+	}
+}
+func TestDestinationCinematicSkipAndWrongService(t *testing.T) {
+	s, req, ctx := startupSession(t, moonDarkBeyondActivity, 12345)
+	core := s.selectedCore
+	startupLoad(t, s, req, ctx, 3, core.Load.Goal)
+	startupLoad(t, s, req, ctx, 0, core.Load.Goal)
+	startupPlayer(t, s, req, 1, true, true)
+	request := cinematicRequest(t, req, IncidentCinematicRetired, 1, core.Join.Identity.CharacterKey, *core.Startup.CinematicKey)
+	wrong := request
+	binary.BigEndian.PutUint64(wrong.ServiceToken[:], 10)
+	if _, err := s.destinationCoreIncident(wrong); err == nil {
+		t.Fatal("accepted another service token")
+	}
+	if _, err := s.destinationCoreIncident(request); err != nil {
+		t.Fatal(err)
+	}
+	if !core.Startup.PlayableRequested {
+		t.Fatal("direct skip required an ended event")
+	}
+}
+
+func TestDestinationStartupRejectsObsoleteLease(t *testing.T) {
+	ctx := context.Background()
+	registry := NewRegistry()
+	main := newPeerPublicationSession(t, registry, nil, "startup-lease")
+	s := &Session{id: "startup-world", role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
+	registry.register(s)
+	if err := s.issueActivityServiceLease(); err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := main.server.selectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, _ := parseHexUint64(account.ParentKeyHex)
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	token := s.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{AccountKey: accountKey, CharacterKey: characterKey, ConnectionIdentity: 33}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := s.observeResourceJoin(ctx, req.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.admitSelectedAccountCore(ctx, req, venusIshtarActivity); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.publishSelectedAccountCore(req); err != nil {
+		t.Fatal(err)
+	}
+	main.resourcePublishMu.Lock()
+	main.mu.Lock()
+	_, _ = main.resourceActivity.selectActivity(moonDarkBeyondActivity)
+	main.mu.Unlock()
+	main.resourcePublishMu.Unlock()
+	request := startupPlayerRequest(t, req, 10, 1, true, true)
+	if _, err := s.destinationCoreSensorFeedback(request); err == nil {
+		t.Fatal("obsolete generation accepted readiness")
+	}
+	if s.selectedCore.Startup.Lifetime.Phase != ActivityLifetimeInitial {
+		t.Fatal("obsolete observation mutated retained world")
+	}
+}
+
+func TestCinematicIncidentRejectsMalformedBodies(t *testing.T) {
+	req := cinematicRequest(t, SelectedAccountRequest{}, IncidentCinematicEnded, 123, 456, StorySensorKey{0x7029bd3d, 6, 0})
+	in, err := DecodeStoryIncident(req.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := DecodeCinematicIncident(in)
+	if err != nil || !parsed.ownedBy(456) || parsed.ownedBy(457) {
+		t.Fatal("incorrect incident ownership", err)
+	}
+	for n := 0; n < len(in.Payload); n++ {
+		bad := in
+		bad.Payload = in.Payload[:n]
+		if _, err := DecodeCinematicIncident(bad); err == nil {
+			t.Fatalf("accepted truncation%d", n)
+		}
+	}
+	bad := in
+	bad.Payload = append(append([]byte(nil), in.Payload...), 0)
+	if _, err := DecodeCinematicIncident(bad); err == nil {
+		t.Fatal("accepted trailing bytes")
+	}
+	bad = in
+	bad.Payload = append([]byte(nil), in.Payload...)
+	bad.Payload[len(bad.Payload)-1] |= 1
+	if _, err := DecodeCinematicIncident(bad); err == nil {
+		t.Fatal("accepted nonzero padding")
+	}
+}

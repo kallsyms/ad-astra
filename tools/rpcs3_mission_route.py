@@ -20,7 +20,7 @@ from analyze_bap_activity_launches import parse_proto_fields, bytes_field, varin
 from analyze_story_sensors import frames
 from rpcs3_visual_drive import Remote, validate, primary_activity_connection
 from rpcs3_memory_drive import inspect_npc_label
-from verify_bubble_roundtrip import analyze
+from verify_bubble_roundtrip import read_activity_sessions
 
 
 def latest_selection(trace):
@@ -125,7 +125,7 @@ def live_context(remote, trace, selector, connection=None, since=0, *, require_a
         raise RuntimeError('activity selector changed or wrong mission')
     if json.loads(remote.ctl('pine', 'status').stdout)['status'] != 'running':
         raise RuntimeError('emulator is not running')
-    sessions = analyze(trace)['sessions']
+    sessions = read_activity_sessions(trace, decode_sensor_state=False)
     if connection is None:
         connection = primary_activity_connection(sessions, selected_at)
     s = sessions[connection]

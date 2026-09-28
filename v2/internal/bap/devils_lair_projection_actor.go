@@ -74,7 +74,8 @@ func readDevilsLairActorAuthority(record initialSensorRecord) (devilsLairActorAu
 			e.ValueSelector = int(r.u(2)) - 1
 			// Native key schemas0..9 respectively:80800547,047d,0716,040b,
 			//0842,0335,079f,051e,0661,08d3. All widths follow full descriptors.
-			widths := []int{63, 32, 32, 64, 0, 5, 33, 160, 63, 162}
+			// 80800335 is a fixed pair of five-bit values, not one scalar.
+			widths := []int{63, 32, 32, 64, 0, 10, 33, 160, 63, 162}
 			if e.KeySelector < 0 || e.KeySelector >= len(widths) {
 				return out, fmt.Errorf("unsupported walker script key selector")
 			}

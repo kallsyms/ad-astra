@@ -5,8 +5,8 @@ import (
 	"math"
 )
 
-// C06 supports encounter families1..4, player12, player-monitor28 and family37. Native
-// structural metadata permits mixed batches without searching payload bytes.
+// C06 uses the sensed schemas declared by the native package descriptors.
+// Structural metadata permits mixed batches without searching payload bytes.
 // Type 34 at native e45604 reads 80800046's optional schema handle, then
 // decodes that schema at object+0x10. Do not treat it as fixed opaque bytes.
 type StorySensorKey struct {
@@ -46,7 +46,8 @@ func senseSchemaFields(spans []selectedFieldSpan) map[int]SenseSchemaField {
 type StorySenseRecord struct {
 	SchemaFields map[int]SenseSchemaField `json:"schema_fields,omitempty"`
 	// PlayerCore is schema80800540's72-bit live content/readiness metadata.
-	PlayerCore []byte `json:"player_core,omitempty"`
+	PlayerCore  []byte             `json:"player_core,omitempty"`
+	PlayerState *PlayerSensorState `json:"player_state,omitempty"`
 	// NativeFields retains present scalar fields for encounter schemas; keys
 	// are schema field indices, and values are raw encoded values.
 	NativeFields map[int]uint64 `json:"native_fields,omitempty"`
@@ -63,6 +64,20 @@ type StorySenseUpdate struct {
 	Records []StorySenseRecord `json:"records"`
 }
 
+// Each linked C06 record contains a continuation bit, a 55-bit sensor key,
+// a state-presence bit and a 32-bit sequence, before any schema state. Native
+// 001decb0 walks the dirty sensor registries until the bitstream is full; it does
+// not limit a message to 64 records. Bound allocation by the supplied framing,
+// with room for the ten-bit prefix and final false continuation bit.
+func sensedRecordLimit(size int) int {
+	const prefixAndTerminatorBits = 11
+	const recordFramingBits = 1 + 32 + 7 + 16 + 1 + 32
+	if size < 2 {
+		return 0
+	}
+	return (size*8 - prefixAndTerminatorBits) / recordFramingBits
+}
+
 func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 	r := newBubbleReader(data)
 	out := StorySenseUpdate{Prefix: uint16(r.u(10))}
@@ -76,16 +91,21 @@ func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 }
 
 func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (StorySenseUpdate, error) {
+	schemas, err := loadSensedSchemas()
+	if err != nil {
+		return out, err
+	}
+	limit := sensedRecordLimit(size)
 	for r.bit() && r.err == nil {
-		if len(out.Records) >= 64 {
-			return out, fmt.Errorf("too many sensed records")
+		if len(out.Records) >= limit {
+			return out, fmt.Errorf("sensed record count exceeds message framing")
 		}
 		x := StorySenseRecord{Sensor: StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}}
 		if !r.bit() {
 			return out, fmt.Errorf("unsupported absent sensed state")
 		}
 		if x.Sensor.Variant != 4 {
-			handle := map[int]uint32{1: 0x80800357, 2: 0x808005d9, 3: 0x80800830, 12: 0x80802c30, 28: 0x808005c3, 37: 0x8080228d}[x.Sensor.Variant]
+			handle := schemas[x.Sensor.Variant]
 			if handle == 0 {
 				return out, fmt.Errorf("unsupported sensed family %d", x.Sensor.Variant)
 			}
@@ -98,6 +118,12 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 				core := newBubbleReader(r.Data)
 				core.Position = spans[0].Start
 				x.PlayerCore = readOpaqueBits(core, 72)
+				core.Position = spans[0].Start
+				state := readPlayerSensorState(core)
+				if core.err != nil {
+					return out, core.err
+				}
+				x.PlayerState = &state
 			}
 			x.NativeFields = make(map[int]uint64)
 			for i, span := range spans {
@@ -209,17 +235,15 @@ func storyPadding(r *bubbleReader, size int) error {
 	return r.err
 }
 
-// DecodeSensorIncident2665 supports the observed 49-byte form only. The
-// leading event header is still opaque; these offsets identify the character
-// and typed sensor in all examples from the original intro capture. Do not
-// apply this layout to other incident IDs or payload sizes.
+// DecodeSensorIncident2665 reads808008b6: the shared typed incident context
+// followed by native uint32+48. This field's intent remains unknown.
 func DecodeSensorIncident2665(x StoryIncident) (uint64, StorySensorKey, error) {
-	if len(x.Events) != 1 || x.Events[0] != 2665 || len(x.Arguments) != 0 || len(x.Payload) != 49 {
-		return 0, StorySensorKey{}, fmt.Errorf("unsupported sensor incident shape")
+	in, err := DecodeTriggerIncident(x)
+	if err != nil {
+		return 0, StorySensorKey{}, err
 	}
-	p := x.Payload
-	return readMSBUintBits(p, 35, 64), StorySensorKey{
-		Key: uint32(readMSBUintBits(p, 303, 32)), Variant: int(readMSBUintBits(p, 335, 7)) - 1,
-		Index: int(readMSBUintBits(p, 342, 16)) - 32768,
-	}, nil
+	if !in.ownedBy(in.Header.Subject.Key) {
+		return 0, StorySensorKey{}, fmt.Errorf("sensor incident subject/player mismatch")
+	}
+	return in.Header.Subject.Key, StorySensorKey{in.Sensor.Registry, int(in.Sensor.Family), int(in.Sensor.Index)}, nil
 }

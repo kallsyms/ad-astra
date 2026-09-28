@@ -5,7 +5,8 @@ confirmed on Xbox One after all; a new resource was found in Mothyards. Empty
 views at the old endpoints therefore do not establish a spawning defect.
 The static protocol findings below remain useful independently of that premise.
 
-Spinmetal visibility is now verified under an opt-in sensor probe, and a live
+Historical Spinmetal visibility was verified under a sensor probe (retired on
+September26 with raw Patrol injection), and a live
 harvest produced C12 events `[1504,2677]`, matching the PS3 capture. The server
 still does not credit that harvest to inventory. The relevant Mothyards
 resource is `bdf9e3c6`, family 4, authoritative schema `808007d9`; see the

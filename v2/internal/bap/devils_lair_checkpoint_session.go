@@ -373,9 +373,9 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 		if action.Kind != "scene" {
 			continue
 		}
-		rows := s.rewriteRestorationSharedState(s.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: action.Scene}}))
+
 		var err error
-		action.Scene, err = devilsCheckpointAppendPlayers(rows[0].Body, resetPlayers)
+		action.Scene, err = devilsCheckpointAppendPlayers(action.Scene, resetPlayers)
 		if err != nil {
 			return err
 		}
@@ -502,6 +502,73 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 			return err
 		}
 		p.wireDone = true
+		s.mu.Lock()
+		core := s.selectedCore
+		if core != nil {
+			for _, action := range p.plan.Actions {
+				if action.Kind == "membership" {
+					mergeTowerMembership(&core.Membership, *action.Membership)
+					if len(core.Membership.Load) > 0 {
+						load, err := ParseMembershipLoadState(core.Membership.Load)
+						if err != nil {
+							s.mu.Unlock()
+							return err
+						}
+						core.Load = load
+					}
+				}
+				if action.Kind == "scene" {
+					if err := core.resetDevilsLairScene(c.state.scene); err != nil {
+						s.mu.Unlock()
+						return err
+					}
+				}
+			}
+			for _, row := range p.rows {
+				if row.RowKind != SASensorAuthUpdate || len(row.Body) < 2 || row.Body[1]&0x80 != 0 {
+					continue
+				}
+				parsed, err := parseSensorInitializationRecords(row.Body)
+				if err != nil {
+					s.mu.Unlock()
+					return err
+				}
+				for _, record := range parsed.Records {
+					if record.Key.Variant == 16 {
+						life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+						if err != nil {
+							s.mu.Unlock()
+							return err
+						}
+						core.MissionAuthority[record.Key] = life
+					}
+					switch record.Key.Variant {
+					case 15:
+						board, _, err := parseActivityScoreboard(record.initialSensorRecord)
+						if err != nil {
+							s.mu.Unlock()
+							return err
+						}
+						core.MissionAuthority[record.Key] = board
+					case 17:
+						core.MissionAuthority[record.Key] = missionTimerState{inactiveActivityTimer()}
+					case 34:
+						core.MissionAuthority[record.Key] = devilsLairIdleWipe(p.resumePlayer != nil)
+					}
+					if record.Key.Variant == 12 {
+						player, err := parsePlayerSensorRecord(record.initialSensorRecord)
+						if err != nil {
+							s.mu.Unlock()
+							return err
+						}
+						if player.Authority != nil {
+							core.MissionAuthority[record.Key] = missionPlayerState{*player.Authority}
+						}
+					}
+				}
+			}
+		}
+		s.mu.Unlock()
 		for _, action := range p.plan.Actions {
 			if action.Kind == "scene" {
 				// Each successfully emitted reset establishes a fresh sensed

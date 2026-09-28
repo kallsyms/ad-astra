@@ -97,8 +97,8 @@ func (s *Session) appendMissionProgressionWorld(ctx context.Context, cid string,
 	if err != nil {
 		return err
 	}
-	list.Parents = append(list.Parents, ResourceParent{Type: ResourceParentWorld, Key: defaultAccountParentKey,
-		Sequence: s.nextResourceSeqForParent(ctx, ResourceParentWorld, defaultAccountParentKey, 1),
-		Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}})
+	list.Parents = append(list.Parents, ResourceParent{Type: ResourceParentWorld, Key: parentKey,
+		Sequence: s.nextResourceSeqForParent(ctx, ResourceParentWorld, parentKey, 1),
+		Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: characterKey, Body: body}}})
 	return nil
 }

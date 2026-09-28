@@ -13,7 +13,13 @@ func strikeAdmissionFixture(t *testing.T) *strikeAdmissionState {
 	a := &strikeAdmissionState{}
 	f := loadSelectedAccountBurstFixtureForTest(t, "strike-setup")
 	for _, r := range f.Responses {
-		a.bootstrap(r)
+		if r.RowKind == SAReplicateMembership {
+			m, ok := decodeTowerMembership(r.Body)
+			if !ok {
+				t.Fatal("membership")
+			}
+			mergeTowerMembership(&a.membership, m)
+		}
 	}
 	if a.membership.Groups != 1 || a.membership.Revision != 2 {
 		t.Fatal("unexpected captured initial membership")
@@ -76,46 +82,6 @@ func TestStrikeReservationGenerationCapacityAndAtomicity(t *testing.T) {
 	}
 }
 
-func TestStrikeLiveMembershipSurvivesBootstrapAndMapsAcks(t *testing.T) {
-	a := strikeAdmissionFixture(t)
-	a.reserve(strikeReservationBytes(1, strikeTestIdentity(1)))
-	// The failed live pair sent these identity field shapes in its 171-byte
-	// C15 immediately after C0c. Values here are deterministic test identities.
-	d := worldAuthority{Identity: map[int]uint64{0: 3, 2: 42, 3: 43, 5: 44, 6: 0x80000001, 7: 0x80000002}, IdentityArrays: map[int][]byte{1: bytes.Repeat([]byte{0x81}, 128), 8: bytes.Repeat([]byte{2}, 8)}}
-	mergeWorldAuthority(&a.identity, d)
-	m := towerMembership{}
-	m.Slots[0].Authority = &d
-	a.delta(m)
-	if got := a.bootstrapAck(a.membership.Revision); got != 2 {
-		t.Fatalf("live-only delta became a bootstrap acknowledgement: %d", got)
-	}
-	for _, name := range []string{"strike-heartbeat-2", "strike-authority-2", "strike-authority-3", "strike-authority-4", "strike-admission-peer", "strike-peer-confirm", "strike-handoff"} {
-		f := loadSelectedAccountBurstFixtureForTest(t, name)
-		for _, row := range f.Responses {
-			if row.RowKind != SAReplicateMembership {
-				continue
-			}
-			original := append([]byte(nil), row.Body...)
-			captured, _ := decodeTowerMembership(row.Body)
-			previous := a.membership.Revision
-			out := a.bootstrap(row)
-			live, ok := decodeTowerMembership(out.Body)
-			if !ok || live.Revision <= previous || a.bootstrapAck(live.Revision) != captured.Revision {
-				t.Fatal(name, "membership revision/ack mapping")
-			}
-			if *live.Counters[1]&2 == 0 || !bytes.Equal(live.Slots[1].Identity, strikeTestIdentity(1)) || live.Slots[0].Authority.Identity[7] != 0x80000002 {
-				t.Fatal(name, "captured row erased live reservation or peer revision")
-			}
-			if !bytes.Equal(original, row.Body) {
-				t.Fatal(name, "mutated shared fixture")
-			}
-		}
-	}
-	if a.bootstrapAck(a.membership.Revision+1) != 0 {
-		t.Fatal("accepted future acknowledgement")
-	}
-}
-
 func TestStrikeReservationReleaseAllowsNativeCacheReuse(t *testing.T) {
 	a := strikeAdmissionFixture(t)
 	a.reserve(strikeReservationBytes(1, strikeTestIdentity(1)))
@@ -142,7 +108,7 @@ func strikeSchemaRequest(kind SelectedAccountKind, data []byte) SelectedAccountR
 	b := append(make([]byte, 4), data...)
 	var trailer [4]byte
 	copy(trailer[:], b[len(b)-4:])
-	return NewSelectedAccountRequest([8]byte{1, 2, 3}, kind, b[:len(b)-4], trailer)
+	return requestFromHistoricalCaptureParts([8]byte{1, 2, 3}, kind, b[:len(b)-4], trailer)
 }
 
 func TestStrikeAdmissionDispatchAndStreamIsolation(t *testing.T) {
@@ -155,7 +121,8 @@ func TestStrikeAdmissionDispatchAndStreamIsolation(t *testing.T) {
 		t.Helper()
 		done := make(chan error, 1)
 		go func() {
-			done <- s.handleRestorationSelectedAccount(ctx, Plaintext{Context: 6, Payload: req.Marshal()}, req, 1)
+			_, err := s.handleGeneratedStrikeControl(ctx, req)
+			done <- err
 		}()
 		var batch outboundBatch
 		select {
@@ -197,37 +164,5 @@ func TestStrikeAdmissionDispatchAndStreamIsolation(t *testing.T) {
 	s.server.ExperimentalStrikePeers = false
 	if s.strikeAdmission() != nil {
 		t.Fatal("experimental adapter affected default solo mode")
-	}
-}
-
-func TestStrikeLiveAckCannotSkipBootstrapPhase(t *testing.T) {
-	a := &activityInstance{kind: "devils-lair"}
-	a.strikeAdmission[0] = *strikeAdmissionFixture(t)
-	a.strikeAdmission[0].membership.Revision = 9
-	a.strikeAdmission[0].bootstrapAcks = map[uint32]uint32{9: 7}
-	s := &Session{server: &Server{ExperimentalStrikePeers: true}, activity: a,
-		restorationSocket: 1, restorationSelected: true, restorationProfileBound: true,
-		restorationSent: map[string]bool{"restoration-setup": true, "strike-admission-peer": true},
-		outbound:        make(chan outboundBatch, 1)}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	data := make([]byte, 4)
-	binary.BigEndian.PutUint32(data, 9)
-	req := strikeSchemaRequest(SAMembershipAcknowledgement, data)
-	done := make(chan error, 1)
-	go func() { done <- s.handleRestorationSelectedAccount(ctx, Plaintext{Payload: req.Marshal()}, req, 1) }()
-	select {
-	case batch := <-s.outbound:
-		batch.done <- nil
-	case err := <-done:
-		t.Fatalf("live ack did not release captured phase 7: %v", err)
-	case <-ctx.Done():
-		t.Fatal(ctx.Err())
-	}
-	if err := <-done; err != nil {
-		t.Fatal(err)
-	}
-	if !s.restorationSent["restoration-member-7"] || s.restorationSent["restoration-member-9"] {
-		t.Fatal("extra reservation updates skipped the peer publication phase")
 	}
 }

@@ -1,22 +1,24 @@
 package manifest
 
 import (
+	"bytes"
 	"encoding/binary"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
-
-	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 const SecondaryToken = "d1-local-config"
 
 type Options struct {
-	PackageDir     string
-	SecondaryToken string
-	Locale         string
-	File           string
+	PackageDir       string
+	SecondaryToken   string
+	Locale           string
+	PackageNamespace uint32
+	File             string
 }
 
 type Stats struct {
@@ -26,48 +28,61 @@ type Stats struct {
 }
 
 type Package struct {
-	ID         uint32
-	Name       string
-	HeaderID64 uint64
+	Namespace  uint32 `json:"namespace"`
+	ID         uint32 `json:"id"`
+	Name       string `json:"name"`
+	HeaderID64 uint64 `json:"header_id"`
 }
 
 func Response(opts Options) ([]byte, Stats, error) {
-	if opts.File != "" {
-		body, err := os.ReadFile(opts.File)
-		return body, Stats{File: opts.File}, err
-	}
-
-	token := opts.SecondaryToken
-	if token == "" {
-		token = SecondaryToken
-	}
-
-	var (
-		packages []Package
-		err      error
-	)
-	if opts.PackageDir != "" {
+	stats := Stats{File: opts.File, PackageDir: opts.PackageDir}
+	var document Document
+	var err error
+	switch {
+	case opts.File != "":
+		if opts.PackageDir != "" {
+			return nil, stats, fmt.Errorf("manifest file and package synthesis are mutually exclusive")
+		}
+		var data []byte
+		file, openErr := os.Open(opts.File)
+		if openErr != nil {
+			return nil, stats, openErr
+		}
+		data, err = io.ReadAll(io.LimitReader(file, maxManifestSize+1))
+		file.Close()
+		if err != nil {
+			return nil, stats, err
+		}
+		if bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
+			document, err = ParseJSON(data)
+		} else {
+			document, err = Parse(data)
+		}
+	case opts.PackageDir != "":
+		var packages []Package
 		packages, err = LoadPackages(opts.PackageDir)
 		packages = selectLocalePackages(packages, opts.Locale)
-		if len(packages) > 0x320 {
-			packages = packages[:0x320]
+		namespace := opts.PackageNamespace
+		if namespace == 0 {
+			namespace = BasePackageNamespace
 		}
+		for i := range packages {
+			packages[i].Namespace = namespace
+		}
+		token := opts.SecondaryToken
+		if token == "" {
+			token = SecondaryToken
+		}
+		document.Content = Content{Packages: packages, GUID: token}
+	default:
+		document, err = Default()
 	}
-
-	enc := wire.NewEncoder()
-	for _, pkg := range packages {
-		entry := wire.NewEncoder()
-		entry.Varint(1, uint64(pkg.ID))
-		entry.Bytes(2, []byte(pkg.Name))
-		entry.Varint(3, uint64(pkg.ID))
-		entry.Varint(4, pkg.HeaderID64)
-		enc.Bytes(3, entry.BytesValue())
+	if err != nil {
+		return nil, stats, err
 	}
-	enc.Bytes(5, []byte(token))
-	return enc.BytesValue(), Stats{
-		PackageDir: opts.PackageDir,
-		Packages:   len(packages),
-	}, err
+	stats.Packages = len(document.Content.Packages)
+	body, err := document.Marshal()
+	return body, stats, err
 }
 
 func LoadPackages(dir string) ([]Package, error) {
@@ -83,7 +98,7 @@ func LoadPackages(dir string) ([]Package, error) {
 		}
 		pkg, err := readPackage(filepath.Join(dir, entry.Name()))
 		if err != nil {
-			continue
+			return nil, fmt.Errorf("package %s: %w", entry.Name(), err)
 		}
 		packages = append(packages, pkg)
 	}
@@ -101,25 +116,21 @@ func selectLocalePackages(packages []Package, locale string) []Package {
 	if locale == "" {
 		locale = "en"
 	}
-
-	selected := make(map[uint32]Package, len(packages))
-	for _, pkg := range packages {
-		current, ok := selected[pkg.ID]
-		if !ok || packagePreference(pkg, locale) < packagePreference(current, locale) {
-			selected[pkg.ID] = pkg
+	// Select a locale per package ID, then retain every registered revision in
+	// that locale. One package per ID would discard its patch dependencies.
+	selected := make(map[uint32]int)
+	for _, p := range packages {
+		rank := packagePreference(p, locale)
+		if old, ok := selected[p.ID]; !ok || rank < old {
+			selected[p.ID] = rank
 		}
 	}
-
-	out := make([]Package, 0, len(selected))
-	for _, pkg := range selected {
-		out = append(out, pkg)
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].ID != out[j].ID {
-			return out[i].ID < out[j].ID
+	var out []Package
+	for _, p := range packages {
+		if packagePreference(p, locale) == selected[p.ID] {
+			out = append(out, p)
 		}
-		return out[i].Name < out[j].Name
-	})
+	}
 	return out
 }
 
@@ -157,11 +168,11 @@ func readPackage(path string) (Package, error) {
 	defer file.Close()
 
 	var header [16]byte
-	if _, err := file.Read(header[:]); err != nil {
+	if _, err := io.ReadFull(file, header[:]); err != nil {
 		return Package{}, err
 	}
 	id := uint32(binary.BigEndian.Uint16(header[4:6]))
 	headerID64 := binary.BigEndian.Uint64(header[8:16])
-	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	name := filepath.Base(path)
 	return Package{ID: id, Name: name, HeaderID64: headerID64}, nil
 }

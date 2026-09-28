@@ -12,16 +12,6 @@ import (
 // Native world role 4 releases each scanned object/cage about 9, 10 and 11
 // seconds after activation. These are owned interaction deadlines, not a mission
 // replay clock. A later objective still requires its own native player input.
-func warmindScanProjectionRows() map[string][]storyProjectionRow {
-	return map[string][]storyProjectionRow{
-		"objective.activate/warmind_amplifier_ship_release_9":   {{4, 57344, 147}},
-		"objective.activate/warmind_amplifier_ship_release_10":  {{4, 57349, 69}},
-		"objective.activate/warmind_amplifier_ship_release_11":  {{4, 57357, 147}},
-		"objective.activate/warmind_amplifier_coast_release_9":  {{4, 57973, 147}},
-		"objective.activate/warmind_amplifier_coast_release_10": {{4, 57981, 69}},
-		"objective.activate/warmind_amplifier_coast_release_11": {{4, 57991, 147}},
-	}
-}
 
 // Caller holds the activity lock. The earliest pending endpoint is scheduled;
 // draining its durable outbox re-arms the next deadline, including after reopen.

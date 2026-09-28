@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"math"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -22,127 +21,79 @@ func isWarmindAmplifierCommand(c game.Command) bool {
 // Primary objective/controller changes belong to the scan count; world object
 // changes belong to the actual terminal. Retail scanned ship then coast, but
 // both authored terminals are available together and the script permits either.
-func warmindAmplifierProjection(c game.Command, state map[string]any) ([]storyProjectionRow, initialSensorRecord, error) {
+// Schema80802a1b fields5/8: native57291 and57910 encode the completed count
+// and a fixed ten-entry waypoint list. The remaining target is a typed family61
+// reference, not a guessed player position; both native targets share this XYZ.
+func (a *activityInstance) projectWarmindAmplifier(ctx context.Context, c game.Command, state map[string]any) error {
+	commands, err := warmindAmplifierCommands(c, state)
+	if err != nil {
+		return err
+	}
+	return a.projectStoryCommands(ctx, c.Type+"/"+c.Objective+"/"+c.ID, commands)
+}
+func warmindAmplifierCommands(c game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if !isWarmindAmplifierCommand(c) {
-		return nil, initialSensorRecord{}, fmt.Errorf("not a Warmind amplifier command")
+		return nil, fmt.Errorf("not an amplifier command")
 	}
 	amplifiers, ok := state["amplifiers"].(map[string]any)
 	if !ok {
-		return nil, initialSensorRecord{}, fmt.Errorf("missing owned amplifier progress")
+		return nil, fmt.Errorf("missing owned amplifier progress")
 	}
 	ship, _ := amplifiers["amplifier_ship"].(bool)
 	coast, _ := amplifiers["amplifier_coast"].(bool)
 	if c.Objective == "warmind_amplifier_ship" && !ship || c.Objective == "warmind_amplifier_coast" && !coast {
-		return nil, initialSensorRecord{}, fmt.Errorf("amplifier command is not backed by owned progress")
+		return nil, fmt.Errorf("amplifier command lacks owned progress")
 	}
-	count, remaining := int32(1), warmindAmplifierCoastTarget
-	primary := storyProjectionRow{1, 57291, 1184}
-	player := storyProjectionRow{4, 57303, 67}
-	if !ship {
-		remaining = warmindAmplifierShipTarget
-	}
+	phase := "warmind_amplifier_ship"
+	count := int32(1)
 	if ship && coast {
-		count, remaining = 2, -1
-		primary = storyProjectionRow{1, 57910, 1097}
-		player = storyProjectionRow{4, 57915, 63}
+		phase = "warmind_amplifier_coast"
+		count = 2
 	}
-	world := storyProjectionRow{4, 57293, 147}
-	if c.Objective == "warmind_amplifier_coast" {
-		world = storyProjectionRow{4, 57911, 147}
-	}
-	return []storyProjectionRow{primary, world, player}, buildWarmindAmplifierProgress(count, remaining), nil
-}
-
-// Schema80802a1b fields5/8: native57291 and57910 encode the completed count
-// and a fixed ten-entry waypoint list. The remaining target is a typed family61
-// reference, not a guessed player position; both native targets share this XYZ.
-func buildWarmindAmplifierProgress(count int32, remaining int) initialSensorRecord {
-	var w SchemaBitWriter
-	w.WriteBit(false) // delta, not a constructor reset
-	w.WriteBit(true)
-	w.WriteUint(0, 5) // fields0..4 absent
-	w.WriteBit(true)  // field5: completed scans
-	w.WriteUint(uint64(uint32(count)^0x80000000), 32)
-	w.WriteUint(0, 2) // fields6..7 absent
-	w.WriteBit(true)  // field8: ten fixed marker entries
-	ref := func(key uint32, family, index int) {
-		w.WriteUint(uint64(key), 32)
-		w.WriteUint(uint64(family+1), 7)
-		w.WriteUint(uint64(index+32768), 16)
-	}
-	for i := range 10 {
-		active := i == 0 && remaining >= 0
-		kind, value := uint64(1), uint32(0x7fffffff) // decoded0/-1
-		if active {
-			kind, value = 10, uint32(11)^0x80000000
-		}
-		w.WriteUint(kind, 5)
-		w.WriteUint(1, 3) // decoded mode0
-		ref(0x811c9dc5, -1, -1)
-		w.WriteUint(uint64(value), 32)
-		position := [3]float32{}
-		if active {
-			position = [3]float32{-353.7460021972656, -114.5578384399414, 0.7857575416564941}
-		}
-		for _, component := range position {
-			w.WriteUint(uint64(math.Float32bits(component)), 32)
-		}
-		if active {
-			ref(0x79d97fdd, 61, remaining)
-		} else {
-			ref(0x811c9dc5, -1, -1)
-		}
-	}
-	w.WriteUint(0, 7) // fields9..15 absent; no sensed schema
-	return initialSensorRecord{Data: w.Bytes(), Bits: w.BitLen()}
-}
-
-func (a *activityInstance) projectWarmindAmplifier(ctx context.Context, c game.Command, state map[string]any) error {
-	rows, progress, err := warmindAmplifierProjection(c, state)
-	if err != nil {
-		return err
-	}
-	amplifiers := state["amplifiers"].(map[string]any) // validated above
-	tokens := make([]uint32, 0, 2)
-	if ship, _ := amplifiers["amplifier_ship"].(bool); !ship {
-		tokens = append(tokens, warmindAmplifierShipToken)
-	}
-	if coast, _ := amplifiers["amplifier_coast"].(bool); !coast {
-		tokens = append(tokens, warmindAmplifierCoastToken)
-	}
-	return a.projectStoryRows(ctx, c, rows, func(row storyProjectionRow, body []byte) ([]byte, error) {
-		return projectWarmindAmplifierBody(row, body, progress, tokens)
-	})
-}
-
-func projectWarmindAmplifierBody(row storyProjectionRow, body []byte, progress initialSensorRecord, tokens []uint32) ([]byte, error) {
-	if row.role != 1 && row.frame != 57303 && row.frame != 57915 {
-		return body, nil
-	}
-	parsed, err := parseSensorInitializationRecords(body)
+	primary, err := storyEffectCommands("objective.activate/" + phase)
 	if err != nil {
 		return nil, err
 	}
-	player := StorySensorKey{0x4786c0e0, 12, 5}
-	if row.role == 4 {
-		player = StorySensorKey{0xeaaf16e2, 12, 0}
+	endpoint, err := storyEffectCommands("objective.activate/" + c.Objective)
+	if err != nil {
+		return nil, err
 	}
-	replacements := make(map[StorySensorKey]initialSensorRecord)
-	if row.role == 1 {
-		replacements[StorySensorKey{0x79d97fdd, 32, 6}] = progress
-	}
-	for _, record := range parsed.Records {
-		if record.Key != player {
-			continue
+	var commands []storySensorCommand
+	for _, command := range primary {
+		if command.Role == 1 {
+			commands = append(commands, command)
 		}
-		updated, err := replacePlayerObjectTokens(record.initialSensorRecord, tokens)
-		if err != nil {
-			return nil, err
+	}
+	for _, command := range endpoint {
+		if command.Role != 1 {
+			commands = append(commands, command)
 		}
-		replacements[player] = updated
 	}
-	if _, ok := replacements[player]; !ok {
-		return nil, fmt.Errorf("amplifier effect lacks owned player record")
+	var tokens []uint32
+	remaining := -1
+	if !ship {
+		tokens = append(tokens, warmindAmplifierShipToken)
+		remaining = warmindAmplifierShipTarget
 	}
-	return replaceInitialSensorRecords(body, parsed, replacements)
+	if !coast {
+		tokens = append(tokens, warmindAmplifierCoastToken)
+		remaining = warmindAmplifierCoastTarget
+	}
+	for i := range commands {
+		command := &commands[i]
+		if command.PlayerTokens != nil {
+			command.PlayerTokens = &tokens
+		}
+		if command.Family == 32 {
+			command.State = warmindAmplifierProgress(count, remaining)
+		}
+	}
+	return commands, nil
+}
+func warmindAmplifierProgress(count int32, remaining int) PlayerObjectiveState {
+	points := emptyObjectiveWaypoints()
+	if remaining >= 0 {
+		points[0] = ObjectiveWaypoint{Kind: 9, Source: nullSensorReference(), MapBubble: 11, Position: [3]float32{-353.7460021972656, -114.5578384399414, 0.7857575416564941}, Target: SensorReference{0x79d97fdd, 61, int16(remaining)}}
+	}
+	return PlayerObjectiveState{OmitPhase: true, Completed: &count, Waypoints: &points}
 }

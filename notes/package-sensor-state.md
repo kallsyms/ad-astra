@@ -1,5 +1,30 @@
 # Package-derived bubble and sensor initialization
 
+For the general population mechanism, coherent S05 application stages, actor
+revision domains and the dynamically verified ordinary/carrier paths, see
+[enemy spawning](enemy-spawning.md).
+
+September 26: Moon/Mars/Venus use authored primary/ambient catalogs and typed
+startup authority through the first objective. Constructor state is overlaid
+with current lifetime/cinematic/objective state; snapshots preserve progress.
+Owned player readiness, matching load events and structurally decoded cinematic
+incidents drive transitions. Cinematic timing remains provisional pending the
+native family-6 consumer and remote trials. See
+[the startup findings](../progress_logs/2026-09-26-destination-startup-generation.md)
+and [the shared handoff](capture-replacement-plan.md).
+
+September 26 source-scope correction: the exporter now preserves `resource_groups`
+from scene resource arrays at native+04/+0c/+14. Current capture-backed serving
+uses group0+2 for primary and group0+1 for auxiliary; native role names remain
+unresolved. Missing source metadata is an error in generated destination snapshots,
+not permission to emit every sensor. Retained authority overlays only scoped keys.
+This affects Guardian side scenes and Moon/Mars/Venus primary rosters; Tower uses
+a separate unchanged snapshot path and legacy Lair awaits catalog enrichment.
+See [the story source audit](../progress_logs/2026-09-26-story-generation.md).
+Cosmodrome and Venus ambient population/entry policy is now generated from
+authored state; remote encounter acceptance remains pending. Constructor-valid
+state alone does not establish preservation of prior active encounters.
+
 Research checked September 17, 2026. **Static packages can supply a large part
 of the missing scene catalog, including readable authored names.** D1 also has
 a native reset-without-body path for initializing schema state. Together these
@@ -26,8 +51,8 @@ There are three separate problems:
    the three-area Tower experiment.
 2. **Scene initialization:** enumerate every applicable sensor and provide its
    initial authoritative state. `bubble_sensors.go` now generates Tower destination scenes.
-   `guardian_bubble.go` still uses captured mission values; its complete package
-   roster is available for initialization experiments. Missing initial records can block the
+   Guardian and the three early Cosmodrome stories now use typed mission state
+   over their scoped authored rosters. Missing initial records can block the
    entire pending update queue, including records unrelated to the missing one.
 3. **Gameplay state:** choose active phases, enable squads/objects, advance
    objectives, acknowledge sequences and remember cleared encounters. Valid
@@ -129,6 +154,25 @@ D1 behavior; tentative interpretations are marked.
 | 37 | Passenger (`skiff_passenger`) | `8080228d` | `80802213` |
 | 40 | Authored scene/animation task, exact class name tentative | — | `80800556` |
 
+C06 decoding shares the family/schema bindings from the normalized package
+catalogs. Startup rejects conflicting bindings and unknown sensed schema roots;
+complete decoding still precedes stream/scene ownership validation. The current
+catalogs contain ten sensed families:1,2,3,4,12,22,24,28,37,39. Family4 retains
+its typed dynamic object-value decoder; the others retain present scalar/nested
+fields using exported native schema metadata.
+
+The holder observation schema8080048a/root01202e00 is distinct from its
+8080065c authority: native+00 is a mandatory biased signed32 integer, and+04
+a mandatory Boolean. Their gameplay meaning remains unknown; do not interpret
+them as the authority's target/filter. Guardian's native ghostlight observation
+`fc0e45a3:24:101` reports0/true,sequence1. Family22 schema80803167/root011dcf48
+has six optional fields at+00/+04/+08/+0C/+10/+14 (alternating real32 and signed32;
+semantics unresolved). NUX39's80802b18/root0117b070 contains its independent
+counted16-entry sensed vector; absent entries and present zero remain distinct.
+These observations are retained, not automatically reflected into authority or
+interpreted as mission completion. See the native holder fixture provenance in
+`v2/internal/bap/testdata/guardian-holder-sense.json`.
+
 Sensed schemas carry client/world-host observations; authoritative schemas carry
 server-owned state/commands. A missing sensed schema does not mean the resource
 cannot report events: several families report discrete incidents instead. The
@@ -183,6 +227,43 @@ explicit state. Live Tower trials verify this reset path for the placed social-s
 They do not establish that arbitrary gameplay state can be reset safely. In
 particular, activity-wide player and cinematic state have a different lifetime
 from destination-local resources.
+
+Generated initialization distinguishes authored visitation, current server
+authority, and a client's initialized scene. A pre-load snapshot can be discarded
+before native resources exist. A new committed client scene therefore needs both
+stream-start and authority reset for its full current snapshot. Reset applies
+constructor defaults before decoding the supplied current values; it must not
+replace retained statistics, rewards, player metadata or completed encounters
+with first-visit policy. Native sensed state is independent: absent sensed tails
+leave existing observations intact. Player and NUX authority initialization must
+not imply a sensed-buffer reset.
+
+The Moon load handshake can explicitly report Current9 → Current=-1 → Current9.
+An explicit negative Current retires the client scene latch even when the next
+authored scene is identical; an omitted Current in a sparse report does not.
+This latch is independent of admitted entity ownership, which remains active
+through the clear/recommit handshake. An aggregate-empty C20/C19 entity release
+does not withdraw sensor ownership or start a claim/purge exchange, including
+before the first Current reference. A batch created without a valid source
+cannot bind later nonempty contributions to a newly committed destination. Nonempty
+releases retain their frozen source until S17 claim, client C1a purge request,
+and server S18 purge publication; scene/load C15 processing remains independent.
+Ordinary local crossings still retain activity-wide state and honor source
+release/purge ordering. The common generator's separate client-initialization
+path has regression coverage for these cases; destination live acceptance is
+recorded in the September26 bootstrap validation log.
+
+C06 sensed reports use a Boolean-linked record chain, not a 64-record array.
+Native builder `001decb0` walks dirty sensor registries, writes each sensor key,
+schema state and sequence, then terminates the chain. Its `0x40` comparisons are
+the bit writer's 64-bit reservoir. Generated Guardian Breach initialization
+produced a valid 76-record native report (30 family1, 45 family2, one family3),
+all sequence1 in registry `fc0e45a3`. Parser cardinality is therefore bounded by
+the input framing: ten prefix bits, a final false bit, and at least89 bits per
+record. Schema capacity/depth, exact padding and complete-batch scene ownership
+remain separate checks. Independent native evidence is
+`v2/internal/bap/testdata/guardian-breach-initial-sense.bin`; provenance is in its
+adjacent JSON and the generated Guardian acceptance log.
 
 ## Live Tower initialization
 
@@ -317,3 +398,159 @@ Extend the verified scenario layouts to other activities with complete-source
 and registry comparisons. Do not initialize every named slot: many names refer
 to non-network geometry, command paths or phase labels, and active scenario
 aliases select different sensor sets under the same registry key.
+
+### September 26 destination catalog boundary
+
+Primary and ambient Moon/Mars/Venus normalized catalogs now retain the authored
+state-array index and source hashes. `destinationPackageScene` selects by map
+bubble and state index; constructor resets describe authored resources, while
+mission controllers still own activation. Independent compressed-block hashing
+validated10,269 tags/152 blocks. Moon's scenario header+0c confirms world checksum
+4776b394. Latest Patrol80cb8807 and ambientCosmo80cca6a0 cannot be trusted from
+the installed chain: the latest table's referenced patch2 compressed bytes fail
+SHA1, so all-zero extracted scenarios are not tombstone evidence. Follow the
+[core handoff](capture-replacement-plan.md) and
+[integrity report](../progress_logs/2026-09-26-destination-content-integrity.json)
+for exact provenance and required source recovery.
+
+
+### September 26 Guardian/City generated mission state
+
+Guardian's full24-state catalog and City primary6/ambient4-state catalogs use
+exact manifest registrations (876 source tags/32 validated blocks). Authored
+scene entries select constructors; named typed `MissionAuthority` supplies
+current encounter/cinematic/objective state. First-visit defaults never overwrite
+visited sensors. In-memory primary replacement retains mission authority and
+clock/seed while revoking the closed owner and clearing connection sensing.
+Shared family15 retains live statistics/rewards; NUX updates leave sense absent.
+
+The earlier statement that Guardian commands still replay captures is superseded:
+all Guardian/City serving readers are removed. Runtime other story/public-world/
+Lair sites remain separate. See [the generation log](../progress_logs/2026-09-26-guardian-city-generation.md)
+for native codec fields, catalog links, parity evidence and pending remote tests.
+
+## Generated Tower lifecycle validation (September26)
+
+Fresh client scene construction clears the sensor-stream `+614` gate in
+`001de590`; `001df644` ignores non-start deltas until initialization. Tower
+admission can precede construction, so its first committed scene requires a
+second generated initialization. Duplicate commits do not restart an active
+scene, and ordinary refresh retains observed player state.
+
+A destination commit can arrive before the source entity-release aggregation
+timer fires. The release batch retains its original source reference and is
+closed before advancing Current; destination-local initialization waits for
+the client C1a purge request and server S18 purge message in either ordering. Deriving the release slot from an
+already advanced Current withdrew the destination and left all local sensors
+initial-pending, despite playable movement and successful load reports.
+
+Strict authenticated, capture-free a3950x validation now renders Amanda and
+Rahool through a Plaza/Hangar/Plaza roundtrip, with115/109 sensors initialized,
+60-second dwells and ordinary boundary movement. Activity-wide player/cinematic
+records remain initialized across crossings. The route uses guarded measured
+pose writes, not unassisted full-distance traversal. Evidence:
+`captures/rpcs3/analysis/20260926-generated-bootstrap/solo-tower.json` and its
+paired NPC screenshots. Shared Tower mutual visibility, guest rejoin and loaded-
+survivor host migration also passed. The common manager-lifetime and empty-release
+corrections subsequently passed Moon natural startup on both hosts and Mars
+natural/early-skip startup. Native Moon/Mars objectives accept Phase1, but initial
+HUD text/markers remain unproven. Venus still fails before local scene construction;
+with the explicit peer option it receives native refusals2/21. See the
+[bounded acceptance handoff](../progress_logs/2026-09-26-generated-bootstrap-acceptance.md)
+for exact build separation, the unresolved Mars return-to-orbit stall and remaining
+gameplay scope.
+
+## Actor commands and attached cohorts (September27)
+
+Family2 authority80800868 keeps command execution and passenger attachment in
+separate revision domains. Native256e30 compares command revision at authority
++B0 with runtime+118; a new revision loads authority+B4 as the starting command
+cursor. Loader287cb4 initializes execution with that cursor and288048 advances
+it. An equal-revision full refresh retains the runtime cursor; retaining a full
+command vector does not by itself repeat earlier commands.
+
+The passenger block begins at authority+8C0: count, references at+8C4, then
+generation at+904 (nested+44). Consumer256788 compares that generation with
+runtime+138 and checks enabled/current actor and transport readiness. Deferred
+256144 resolves the listed squads and performs attachment or adjusts reservations
+when the carrier interface cannot be obtained. Equal generation alone does not
+rearm attachment. Native002587b0 clears the active flag on completion; a later
+equal-generation refresh does not retry a completed empty cohort. Sparse hardware
+publication alone does not establish that retained generated state is wrong. Native addresses and exact
+analyzed executable provenance are in the
+[Guardian acceptance log](../progress_logs/2026-09-26-generated-guardian-city-acceptance.md).
+
+The [offline command-storage audit](../progress_logs/2026-09-27-offline-encounter-publication.md)
+confirmed that an omitted command array entry retains its old slot even across
+a new revision. Native00e30738 also leaves inactive capacity slots untouched
+when count shrinks. The shared merger now preserves both active omissions and
+the inactive tail; reset snapshots explicitly serialize retained active values.
+An explicit empty type38 command still replaces its slot. `StartingCursor` now
+names native command+04; actor passenger generation is at nested+44, not+40.
+May and July use different route/cohort packet shapes but agree on command
+state. The fixed reset-snapshot loss happens at unloading and does not explain
+the preceding first-drop missing troops.
+
+The [native application audit](../progress_logs/2026-09-27-spawn-lifecycle-re.md)
+establishes that001df644 decodes a complete S05 record chain, applies pending
+authority in three passes, then invokes separate post-application bindings before
+returning. Multiple S05 messages in one server enqueue batch still have separate
+application boundaries. May, July and successful capture-backed Guardian R group
+cohort and squad demand in one message. The shared generated publisher now puts
+distinct sensor keys into one ordered application stage; a repeated key or role
+switch starts another stage. This keeps route-before-cohort and intermediate
+objective phases while publishing cohort and demand together. Oversized stages
+are rejected instead of split at an arbitrary record boundary.
+A completed zero-demand attachment followed by late demand is a concrete failure
+mechanism to test. The generic post-application binding's registration to the
+actor deferred method remains an indirect-link gap, and the failed live observer
+missed the transient; this is not yet a dynamically proven cause. Repeated keys
+need explicit application stages, since duplicate records within one message
+accumulate state before application. Ordinary non-carrier population at0020c218
+and carrier candidate calculation0020da00 share builder00248704 but use different
+reservation/placement paths. Authored definitions and server demand remain
+separate from client/world-host allocation and sensed completion.
+
+The [staged-publication audit](../captures/rpcs3/analysis/20260927-mission-application-stages/README.md)
+preserves per-command clock resolution and reserves a stage header at its final
+logical sequence, with one response context per emitted S05. Sequence gaps are
+valid because the existing sequence is also a wall-time high-water clock.
+Story publication reserves counters against fresh locked streams after complete
+preflight; failure commits neither authority nor counters. Guardian uses the
+same stage builder inside its existing admission lock. Two independent Guardian
+input traces preserve final per-input sequences and retained loaded/unloaded
+state; 18 Lair effects preserve ordered record bytes and reset/re-entry bytes.
+This verifies publication and retention, not restored enemy allocation. The
+native registration gap and dynamic causality remain open.
+
+## Story retained control state (September27)
+
+The [Dark Within causal audit](../captures/rpcs3/analysis/20260927-offline-story-lifecycle/README.md)
+reconstructs39 preceding retail authority transitions and exercises the durable
+adapter through results, persisted reopen and duplicate retries. After opening
+publication, lifetime control fields match except unresolved `Unknown4C4`
+(retail45228/generated0). Hive objective `ff4a0c1a:32:9` remains generated phase2
+until completion; retail promotes it to3 in a21-bit delta1.995739 seconds later.
+Neither the phase consumer nor the trigger is established; this is not evidence
+for an authored two-second timer. Remaining objective root-field omissions
+delegate to native constructor values that have not been individually recovered.
+Only one independent Dark Within completion source was identified in this audit.
+
+The [shared command-publication audit](../captures/rpcs3/analysis/20260927-offline-command-deltas/README.md)
+now separates `missionSensorApplication.Publication` from retained authority.
+Guardian, story and Lair ordinary commands serialize resolved sparse changes;
+refresh/reset/re-entry still serialize `MissionAuthority`. Optional omissions
+retain native state; explicit empty vectors clear it. Mandatory sequence
+arguments and scalar fields remain transmitted. Generated clocks, seeds,
+generations and command cursors are resolved before publication. A first
+objective update that omits phase leaves the native default unspecified.
+
+Actor and NUX counted optional arrays share active/inactive slot retention.
+Regrowth explicitly publishes newly active retained slots so a client that reset
+while the count was smaller converges with a continuously connected client.
+Whole effects are prepared against detached authority and sensed-map snapshots;
+a later invalid command cannot change shared world state or delivery contexts.
+Native equal-revision actor evidence remains scoped to its command/cohort
+consumers, not general full-versus-sparse equivalence. The two-run offline
+comparison preserves identical accumulated state, but live callback timing and
+the initial Guardian troop failure remain unresolved.

@@ -49,8 +49,31 @@ regression test covers the last-survivor case. Live verification retained the
 same host activity connection for over 140 seconds with 55 keepalives, completed
 authority reconciliation, and responsive controller movement after guest loss.
 See `captures/rpcs3/20260913-continuity/guest-departure.json`.
-Slow solo bootstrap also keeps
-answering keepalives after the finite fixture responses run out.
+Slow solo bootstrap also keeps answering generated keepalives throughout loading.
+
+Shared admission owns the instance's stream/slot membership; a guest does not
+also own a solo selected-account core. Known advisory C23 `connectivity_failure`,
+C2c `report_lag_switch`, C2d `connection_quality_report` and C30
+`refresh_inspirations` must remain with that shared owner. Reports retain the
+existing solo policy: actual transport/departure owns peer lifetime and client
+quality metrics do not change authority; their complete telemetry semantics
+are not established. C30 validates its four-byte body and the server currently
+owns no inspirations. Falling through to solo admission checks disconnected an
+admitted guest on C2d and then C2c during September26 generated-state acceptance.
+The routing regression test also rejects departed streams and malformed C30.
+
+Each guest's newly committed local scene needs a stream-start initialization
+even when the shared host is already loaded. A pre-load snapshot does not open
+the manager created by native001de590;001df644 requires its +614 stream gate.
+The first committed C15 initializes that guest only; identity-only and duplicate
+updates do not restart its scene or the host. A rejoined stream has a fresh
+lifetime. Behavioral tests cover retained host observations and both player
+identities. Fresh generated-state testing reached playable cameras, repeated
+C2c/C2d reports, native phase5/high_ready views and mutual named-avatar visibility
+on a3950x. Evidence is under
+`captures/rpcs3/analysis/20260926-generated-bootstrap/`; guest departure/rejoin and loaded-survivor migration followed by original-host
+rejoin also passed on the same server. Rejoins used current epochs3 and6 after
+the respective native purge acknowledgements; fresh entity grants were disjoint.
 
 World-host loss now selects the lowest-slot loaded survivor, retaining its
 activity connection and slot. If none is loaded, the existing retirement policy
@@ -125,3 +148,20 @@ again with the roles reversed. Evidence:
 `captures/rpcs3/20260913-shared-tower/verification.json` and paired screenshots.
 The local side-by-side video is linked from the progress log; bulk movies are
 not tracked. This supersedes the earlier one-way-visibility result.
+
+## Generated admission scoreboard ownership
+
+The room retains the host's typed initial scoreboard independently of its current
+host session. Guests receive a new stream start and reset publication projected
+to the room's connected character set. Duplicate C03 does not allocate again or
+restart that stream. Later scene resets and host promotion preserve retained
+statistics/reference; projection keeps existing membership-slot order. Tower
+currently has no supported scoring producer beyond initialization. Historical
+retail counters/order are not synthesized. Missing typed room initialization
+rejects guest admission rather than inventing a scoreboard.
+
+Two independent occupied retail runs (June16 and September11) establish the
+initial stream/roster shape. City and story layouts were checked separately;
+see [cross-destination audit](../captures/rpcs3/analysis/20260927-offline-destination-admission/README.md).
+The optional Unknown4460 block remains absent in fresh state because its required
+scalar lifecycle is unresolved; a guest service token is not a world reference.

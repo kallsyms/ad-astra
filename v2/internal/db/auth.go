@@ -23,19 +23,55 @@ func (s *Store) IssueLogin(ctx context.Context, issuer, user, name string, expir
 	if err != nil {
 		return nil, err
 	}
-	token := make([]byte, 32)
-	if _, err = rand.Read(token); err != nil {
-		return nil, err
-	}
-	hash := sha256.Sum256(token)
-	if _, err = tx.ExecContext(ctx, `DELETE FROM login_sessions WHERE expires_ms<=?`, time.Now().UnixMilli()); err != nil {
-		return nil, err
-	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO login_sessions(token_hash,account_id,expires_ms) VALUES(?,?,?)`, hex.EncodeToString(hash[:]), account, expires.UnixMilli()); err != nil {
+	token, err := issueLoginTx(ctx, tx, account, expires)
+	if err != nil {
 		return nil, err
 	}
 	return token, tx.Commit()
 }
+
+// IssueLocalLogin binds an explicitly insecure local SignOn to the same first
+// account that the unscoped local BAP service uses, including an empty roster.
+// It never manufactures an RPCN identity or seeds a character.
+func (s *Store) IssueLocalLogin(ctx context.Context, expires time.Time) ([]byte, error) {
+	accounts, err := s.ListAccounts(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(accounts) == 0 {
+		account, err := s.EnsureDefaultAccount(ctx)
+		if err != nil {
+			return nil, err
+		}
+		accounts = []Account{account}
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	token, err := issueLoginTx(ctx, tx, accounts[0].ID, expires)
+	if err != nil {
+		return nil, err
+	}
+	return token, tx.Commit()
+}
+
+func issueLoginTx(ctx context.Context, tx *transaction, account string, expires time.Time) ([]byte, error) {
+	token := make([]byte, 32)
+	if _, err := rand.Read(token); err != nil {
+		return nil, err
+	}
+	hash := sha256.Sum256(token)
+	if _, err := tx.ExecContext(ctx, `DELETE FROM login_sessions WHERE expires_ms<=?`, time.Now().UnixMilli()); err != nil {
+		return nil, err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO login_sessions(token_hash,account_id,expires_ms) VALUES(?,?,?)`, hex.EncodeToString(hash[:]), account, expires.UnixMilli()); err != nil {
+		return nil, err
+	}
+	return token, nil
+}
+
 func (s *Store) AuthenticateLogin(ctx context.Context, token []byte) (string, error) {
 	if len(token) != 32 {
 		return "", errors.New("invalid login credential")

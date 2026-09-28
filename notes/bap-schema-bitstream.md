@@ -962,3 +962,20 @@ uses package definitions plus owned equipment/talents for these fields.
 Generators: `tools/generate_gameplay_weapon_stats.py` and
 `tools/generate_import_talent_catalog.py`. Additional talent-stat arithmetic and
 full aggregate character attributes remain unimplemented.
+
+## Actor sensed optional array cardinality
+
+Native `808047ac` (root`0115ebf8`), nested at actor sensed
+`808005d9.4`→`808015df.0`, is four optional31-bit scalars. Its descriptor declares
+capacity4, element strides4/4, field count1 and total stride16. Treating it as a
+single scalar shifts later actor fields and the sensed sequence. Full974-bit
+May28 Guardian and independent June16 Tower initializations demonstrate the
+boundary: old metadata stopped at808bits; the complete schema consumes974.
+
+`internal/bapwire/schema.json` and the structural optional-u31-array recognition
+in `tools/decode_bap_schema_bits.py` now agree. A bounded audit of the existing
+exported one-field schemas found no other omission under that rule. Production
+`DecodeStorySense` uses this metadata. Independent native-fixture tests preserve
+four entries, the following enum/quantized fields, and the sequence boundary.
+This correction is not established as the Guardian troop-drop cause.
+See [offline audit evidence](../captures/rpcs3/analysis/20260927-offline-guardian-audit/README.md).

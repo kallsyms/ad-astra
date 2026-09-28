@@ -6,7 +6,7 @@ import (
 )
 
 func TestRosterLevelOverrideValidation(t *testing.T) {
-	if err := validateRosterLevelOverride(40); err != nil {
+	if err := validateRosterLevelOverride(0); err != nil {
 		t.Fatal(err)
 	}
 	if err := validateRosterLevelOverride(41); err == nil {

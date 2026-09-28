@@ -13,7 +13,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"math"
 	"math/big"
 	"net"
 	"net/http"
@@ -35,58 +34,54 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 	"github.com/kallsyms/ad-astra/v2/internal/signon"
 	"github.com/kallsyms/ad-astra/v2/internal/stun"
+	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
 
 type Config struct {
-	ChangelogGitDir                   string
-	MetricsAddr                       string
-	metrics                           *observability.Metrics
-	APIOrigin                         string
-	Sandbox                           bool
-	IdentityURL                       string
-	IdentityClientID                  string
-	IdentityClientSecret              string
-	RPCNPublicKeyFile                 string
-	RPCNServiceID                     string
-	InsecureLocalAuth                 bool
-	STUNAlternateIP                   string
-	SharedTower                       bool
-	ExperimentalStrikePeers           bool
-	LocalAccountBindingsFile          string
-	DBPath                            string
-	HTTPAddr                          string
-	HTTPSAddr                         string
-	CertFile                          string
-	KeyFile                           string
-	BAPMainAddr                       string
-	BAPActivityAddr                   string
-	STUNAddrs                         string
-	WorldUDPAddrs                     string
-	TraceDir                          string
-	Seed                              string
-	ServiceLocator                    string
-	ContentManifest                   string
-	ContentBaseURL                    string
-	ContentPath                       string
-	PackageDir                        string
-	ContentVersion                    string
-	HTTPSCleartextOK                  bool
-	VenusPeerReservationSequence      bool
-	RemoteHostJoinSequence            bool
-	ActivityKeyOverride               uint64
-	ActivityLaunchOverride            string
-	ActivityAuthorityOverride         string
-	RosterLevelOverride               uint64
-	CharacterInventoryFixtureOverride string
-	ActivityPrepDelay                 time.Duration
-	ActivityPrepGateFile              string
-	PatrolSensorProbeFile             string
-	WarmindLocalInitialization        string
-	RestorationLocalInitialization    string
-	TowerSensorProbeFile              string
-	ActivityPrepGateDelay             time.Duration
-	ActivityPrepGateRowDelay          time.Duration
-	ActivityPostDirectorGateFile      string
+	WorldPopulationBudget          int
+	ChangelogGitDir                string
+	MetricsAddr                    string
+	metrics                        *observability.Metrics
+	APIOrigin                      string
+	Sandbox                        bool
+	IdentityURL                    string
+	IdentityClientID               string
+	IdentityClientSecret           string
+	RPCNPublicKeyFile              string
+	RPCNServiceID                  string
+	InsecureLocalAuth              bool
+	STUNAlternateIP                string
+	SharedTower                    bool
+	ExperimentalStrikePeers        bool
+	LocalAccountBindingsFile       string
+	DBPath                         string
+	HTTPAddr                       string
+	HTTPSAddr                      string
+	CertFile                       string
+	KeyFile                        string
+	BAPMainAddr                    string
+	BAPActivityAddr                string
+	STUNAddrs                      string
+	WorldUDPAddrs                  string
+	TraceDir                       string
+	Seed                           string
+	ServiceLocator                 string
+	ContentManifest                string
+	ContentBaseURL                 string
+	ContentPath                    string
+	PackageDir                     string
+	PackageNamespace               uint32
+	ContentVersion                 string
+	HTTPSCleartextOK               bool
+	VenusPeerReservationSequence   bool
+	RemoteHostJoinSequence         bool
+	ActivityKeyOverride            uint64
+	ActivityLaunchOverride         string
+	ActivityAuthorityOverride      string
+	RosterLevelOverride            uint64
+	ActivityPrepGateFile           string
+	WarmindLocalInitialization     string
+	RestorationLocalInitialization string
 }
 
 func Run(ctx context.Context, cfg Config) error {
@@ -138,58 +133,33 @@ func Run(ctx context.Context, cfg Config) error {
 	if cfg.ContentVersion == "" {
 		cfg.ContentVersion = "d1-v2-local"
 	}
-	if cfg.PackageDir == "" {
-		cfg.PackageDir = defaultPackageDir()
-	}
-	if cfg.ContentManifest == "" {
-		if _, err := os.Stat("captures/ps3/content/cdn-manifest-51273.pb"); err == nil {
-			cfg.ContentManifest = "captures/ps3/content/cdn-manifest-51273.pb"
-		}
-	}
 	if cfg.RemoteHostJoinSequence {
-		// The remote-host experiment reuses the known Ishtar BAP/reservation
-		// sequence, but deliberately leaves transport initiation to the local
-		// client. This is the direction captured when the client was assigned to
-		// join Pintor032920 rather than host an incoming peer.
+		// Client-originated transport uses the generated reservation owner;
+		// it does not queue an outbound server dial.
 		cfg.VenusPeerReservationSequence = true
 		slog.Info("v2 enabling client-originated remote-host join sequence")
 	}
-	if cfg.VenusPeerReservationSequence {
-		slog.Info("v2 warming Venus peer-reservation fixtures")
-		if err := bap.WarmVenusMissionPeerReservationFixtures(); err != nil {
-			return fmt.Errorf("warm Venus peer-reservation fixtures: %w", err)
-		}
-	}
-	if cfg.ActivityKeyOverride > math.MaxUint32 {
-		return fmt.Errorf("activity key override 0x%x exceeds 32 bits", cfg.ActivityKeyOverride)
+
+	if cfg.ActivityKeyOverride != 0 {
+		return fmt.Errorf("activity-key override is retired; generated admission supplies current identity")
 	}
 	if err := validateRosterLevelOverride(cfg.RosterLevelOverride); err != nil {
 		return err
 	}
 	var err error
-	cfg.CharacterInventoryFixtureOverride, err = bap.NormalizeCharacterInventoryFixtureName(cfg.CharacterInventoryFixtureOverride)
-	if err != nil {
-		return err
-	}
 	cfg.ActivityLaunchOverride = strings.ToLower(strings.TrimSpace(cfg.ActivityLaunchOverride))
 	if cfg.ActivityLaunchOverride != "" &&
 		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideMarsExclusion &&
-		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideCosmodromePatrol &&
-		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideCosmodromePatrolVenusCarrier {
+		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideCosmodromePatrol {
 		return fmt.Errorf("unknown activity launch override %q", cfg.ActivityLaunchOverride)
 	}
 	cfg.ActivityAuthorityOverride = strings.ToLower(strings.TrimSpace(cfg.ActivityAuthorityOverride))
 	if !bap.IsKnownActivityAuthorityOverride(cfg.ActivityAuthorityOverride) {
-		return fmt.Errorf("unknown activity authority override %q", cfg.ActivityAuthorityOverride)
+		return fmt.Errorf("activity authority override %q is retired; select an authored destination", cfg.ActivityAuthorityOverride)
 	}
-	if cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasis ||
-		cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasisForced ||
-		cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess ||
-		cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasisSplitIndex {
-		slog.Info("v2 warming patrol-plains Oasis activity-authority fixture")
-		if err := bap.WarmPatrolPlainsOasisActivityAuthorityFixture(); err != nil {
-			return fmt.Errorf("warm patrol-plains Oasis activity-authority fixture: %w", err)
-		}
+
+	if cfg.WorldPopulationBudget < 0 || cfg.WorldPopulationBudget > 256 {
+		return fmt.Errorf("world population budget must be between 0 and 256")
 	}
 
 	var history *changelog.History
@@ -287,22 +257,33 @@ func Run(ctx context.Context, cfg Config) error {
 	if len(worldEndpoints) > 0 {
 		worldEndpoint = worldEndpoints[0]
 	}
+	var localWorldHost *worldhost.Identity
+	var worldHosts *worldhost.Directory
+	if worldEndpoint != "" {
+		endpoint, err := bap.SockAddrForEndpoint(worldEndpoint)
+		if err != nil {
+			return fmt.Errorf("world host endpoint: %w", err)
+		}
+		worldHosts = worldhost.NewDirectory(endpoint)
+		localWorldHost, err = worldhost.NewIdentity(endpoint)
+		if err != nil {
+			return err
+		}
+	}
 	var venusPeerSetups chan stun.VenusPeerSetup
-	var venusPeerDial func([]byte, string)
+	var venusPeerDial func(worldhost.PeerAdmission) bool
 	if cfg.VenusPeerReservationSequence && worldEndpoint != "" {
 		venusPeerSetups = make(chan stun.VenusPeerSetup, 4)
-		venusPeerDial = func(record []byte, peerName string) {
-			setup := stun.VenusPeerSetup{
-				PeerRecord: append([]byte(nil), record...),
-				PeerName:   peerName,
+		venusPeerDial = func(admission worldhost.PeerAdmission) bool {
+			if !admission.Current() {
+				return false
 			}
 			select {
-			case venusPeerSetups <- setup:
+			case venusPeerSetups <- stun.VenusPeerSetup{PeerAdmission: admission}:
+				return true
 			default:
-				slog.Warn("v2 Venus inbound peer setup queue is full",
-					"security_id", fmt.Sprintf("%x", record[:min(len(record), 8)]),
-					"peer_name", peerName,
-				)
+				slog.Warn("peer admission queue is full", "peer_name", admission.PeerName)
+				return false
 			}
 		}
 	}
@@ -372,6 +353,8 @@ func Run(ctx context.Context, cfg Config) error {
 				Metrics:               metrics,
 				Addr:                  addr,
 				Role:                  "world",
+				WorldHost:             localWorldHost,
+				WorldHosts:            worldHosts,
 				VenusPeerProbeProfile: cfg.VenusPeerReservationSequence,
 				RemoteHostJoinProfile: cfg.RemoteHostJoinSequence,
 				VenusPeerSetups:       peerSetups,
@@ -400,6 +383,8 @@ func Run(ctx context.Context, cfg Config) error {
 				Role:                              listener.role,
 				ActivityEndpoint:                  cfg.BAPActivityAddr,
 				WorldEndpoint:                     worldEndpoint,
+				WorldHost:                         localWorldHost,
+				WorldHosts:                        worldHosts,
 				ServiceLocator:                    cfg.ServiceLocator,
 				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
 				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
@@ -407,17 +392,10 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
 				ActivityLaunchOverride:            cfg.ActivityLaunchOverride,
 				ActivityAuthorityOverride:         cfg.ActivityAuthorityOverride,
-				RosterLevelOverride:               uint32(cfg.RosterLevelOverride),
-				CharacterInventoryFixtureOverride: cfg.CharacterInventoryFixtureOverride,
-				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
-				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
-				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
+				WorldPopulationBudget:             cfg.WorldPopulationBudget,
 				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
 				RestorationLocalInitialization:    cfg.RestorationLocalInitialization,
-				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
-				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
-				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
 				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
 				LocalAccountBindings:              accountBindings,
@@ -453,17 +431,13 @@ func shouldInitiateVenusInboundPeer(cfg Config) bool {
 }
 
 func validateRosterLevelOverride(level uint64) error {
-	if level > 40 {
-		return fmt.Errorf("roster level override %d exceeds the client level cap 40", level)
+	if level != 0 {
+		return fmt.Errorf("roster-level-override is retired; update the owned character level")
 	}
 	return nil
 }
 
 func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error) {
-	sessionBlob, err := signon.SessionBlobFromHexOrDefault("")
-	if err != nil {
-		return nil, err
-	}
 	bapIP, bapPort, err := advertisedBAPEndpoint(cfg.BAPMainAddr)
 	if err != nil {
 		return nil, err
@@ -485,13 +459,16 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 		}
 		issue = stores[0].IssueLogin
 	}
+	var issueLocal func(context.Context, time.Time) ([]byte, error)
+	if cfg.InsecureLocalAuth && len(stores) > 0 {
+		issueLocal = stores[0].IssueLocalLogin
+	}
 	return d1http.New(d1http.Config{Metrics: cfg.metrics,
-		RPCN: verifier, IssueLogin: issue,
+		RPCN: verifier, IssueLogin: issue, IssueLocalLogin: issueLocal,
 		LogBodies: true,
 		SignOn: signon.Options{
 			SiloID:               1,
 			ContentVersion:       cfg.ContentVersion,
-			SessionBlob:          sessionBlob,
 			RefreshSeconds:       uint64((4 * time.Hour).Seconds()),
 			FeatureFlags:         0x10,
 			FeatureFlagsSet:      true,
@@ -505,8 +482,9 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 			RetailContentPath:    strings.TrimSpace(cfg.ContentPath),
 		},
 		ContentManifest: manifest.Options{
-			PackageDir: cfg.PackageDir,
-			File:       cfg.ContentManifest,
+			PackageDir:       cfg.PackageDir,
+			PackageNamespace: cfg.PackageNamespace,
+			File:             cfg.ContentManifest,
 		},
 	}), nil
 }
@@ -560,14 +538,6 @@ func splitCSV(text string) []string {
 		}
 	}
 	return out
-}
-
-func defaultPackageDir() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(home, "Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/packages")
 }
 
 func legacyTLSConfig(cert tls.Certificate) *tls.Config {
@@ -643,33 +613,122 @@ func listenHTTPWithOptionalCleartext(addr string, tlsConfig *tls.Config, allowCl
 	if err != nil {
 		return nil, err
 	}
-	return &mixedHTTPListener{Listener: ln, tlsConfig: tlsConfig}, nil
+	return newMixedHTTPListener(ln, tlsConfig), nil
+}
+
+type mixedAcceptResult struct {
+	raw  net.Conn
+	conn net.Conn
+	err  error
 }
 
 type mixedHTTPListener struct {
 	net.Listener
 	tlsConfig *tls.Config
+	ready     chan mixedAcceptResult
+	done      chan struct{}
+	closeOnce sync.Once
+	mu        sync.Mutex
+	pending   map[net.Conn]bool
 }
 
-func (l *mixedHTTPListener) Accept() (net.Conn, error) {
+func newMixedHTTPListener(ln net.Listener, config *tls.Config) *mixedHTTPListener {
+	l := &mixedHTTPListener{
+		Listener:  ln,
+		tlsConfig: config,
+		ready:     make(chan mixedAcceptResult),
+		done:      make(chan struct{}),
+		pending:   make(map[net.Conn]bool),
+	}
+	go l.acceptConnections()
+	return l
+}
+
+func (l *mixedHTTPListener) acceptConnections() {
 	for {
 		conn, err := l.Listener.Accept()
 		if err != nil {
-			return nil, err
-		}
-		reader := bufio.NewReader(conn)
-		first, err := reader.Peek(1)
-		if err != nil {
-			_ = conn.Close()
+			select {
+			case l.ready <- mixedAcceptResult{err: err}:
+			case <-l.done:
+				return
+			}
+			// Let the HTTP server decide whether this accept error is fatal
+			// or retryable, just as it would with the underlying listener.
 			continue
 		}
-		buffered := &bufferedConn{Conn: conn, reader: reader}
-		if first[0] == 0x16 {
-			return tls.Server(buffered, l.tlsConfig), nil
+		l.mu.Lock()
+		select {
+		case <-l.done:
+			l.mu.Unlock()
+			_ = conn.Close()
+			return
+		default:
 		}
-		slog.Warn("accepted cleartext HTTP on HTTPS listener", "remote", conn.RemoteAddr().String())
-		return buffered, nil
+		l.pending[conn] = true
+		l.mu.Unlock()
+		go l.classify(conn)
 	}
+}
+
+func (l *mixedHTTPListener) classify(conn net.Conn) {
+	defer func() {
+		l.mu.Lock()
+		delete(l.pending, conn)
+		l.mu.Unlock()
+	}()
+	// Sniff in a connection worker: an idle peer must not hold up Accept.
+	if err := conn.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		_ = conn.Close()
+		return
+	}
+	reader := bufio.NewReader(conn)
+	first, err := reader.Peek(1)
+	if err != nil {
+		_ = conn.Close()
+		return
+	}
+	if err := conn.SetReadDeadline(time.Time{}); err != nil {
+		_ = conn.Close()
+		return
+	}
+	var classified net.Conn = &bufferedConn{Conn: conn, reader: reader}
+	if first[0] == 0x16 {
+		classified = tls.Server(classified, l.tlsConfig)
+	} else {
+		slog.Warn("accepted cleartext HTTP on HTTPS listener", "remote", conn.RemoteAddr().String())
+	}
+	select {
+	case l.ready <- mixedAcceptResult{conn: classified, raw: conn}:
+	case <-l.done:
+		_ = conn.Close()
+	}
+}
+
+func (l *mixedHTTPListener) Accept() (net.Conn, error) {
+	select {
+	case result := <-l.ready:
+		l.mu.Lock()
+		delete(l.pending, result.raw)
+		l.mu.Unlock()
+		return result.conn, result.err
+	case <-l.done:
+		return nil, net.ErrClosed
+	}
+}
+
+func (l *mixedHTTPListener) Close() error {
+	var err error
+	l.closeOnce.Do(func() {
+		close(l.done)
+		err = l.Listener.Close()
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		for conn := range l.pending {
+			_ = conn.Close()
+		}
+	})
+	return err
 }
 
 type bufferedConn struct {

@@ -43,19 +43,9 @@ func storedLevelFraction(progress [][3]int32) float32 {
 // 80801923 caches fractional level, Grimoire score and the equipped emblem's
 // compact kind. The full world record carries the same structure at root.4.
 func writeStoredDisplay(w *SchemaBitWriter, c db.Character, progress [][3]int32, items []db.Item) {
-	emblem := uint16(0x7fff)
-	for _, item := range items {
-		if item.Container == "equipped" && item.Bucket == "emblem" {
-			emblem = uint16(item.RawBAPKind)
-		}
-	}
 	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteUint(uint64(math.Float32bits(storedLevelFraction(progress))), 32)
-	w.WriteBit(true)
-	w.WriteUint(uint64(uint32(db.CharacterGrimoireScore(c))^0x80000000), 32)
-	w.WriteBit(true)
-	w.WriteUint(uint64(emblem), 16)
+	display := storedCharacterDisplay(c, progress, items)
+	display.WriteTo(w)
 }
 
 func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32, items []db.Item, talents []db.ItemTalentState, complete ...bool) ([]byte, error) {

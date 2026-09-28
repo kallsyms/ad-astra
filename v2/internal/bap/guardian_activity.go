@@ -9,16 +9,16 @@ import (
 )
 
 func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccountRequest) error {
-	a, _, err := s.attachStoryInstance()
-	if err != nil || a == nil {
-		return err
+	a := s.missionInstance()
+	if a == nil {
+		return fmt.Errorf("guardian mission not admitted")
 	}
 	if a.kind != "guardian-intro" {
 		return fmt.Errorf("guardian admitted to incompatible activity")
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if a.retired {
+	if a.retired || a.sockets[0] != s || s.closed.Load() {
 		return nil
 	}
 	if err := a.missionCombatInput(ctx, s, req); err != nil {
@@ -55,14 +55,6 @@ func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccount
 			return nil
 		}
 		for _, record := range in.Records {
-			if record.Sensor == (StorySensorKey{0x4786c0e0, 12, 5}) && len(record.PlayerCore) == 9 {
-				s.mu.Lock()
-				if s.guardianPlayerCore == nil || record.Sequence > s.guardianPlayerSequence {
-					s.guardianPlayerCore = append([]byte(nil), record.PlayerCore...)
-					s.guardianPlayerSequence = record.Sequence
-				}
-				s.mu.Unlock()
-			}
 			if record.Sensor.Key != 0x062dd95d || record.Sensor.Variant != 1 || record.Sensor.Index < 8 || record.Sensor.Index > 12 {
 				continue
 			}

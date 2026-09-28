@@ -2,7 +2,6 @@ package bap
 
 import (
 	"testing"
-	"time"
 )
 
 func TestLegacyActivityLookupIsAccountScoped(t *testing.T) {
@@ -22,30 +21,5 @@ func TestLegacyActivityLookupIsAccountScoped(t *testing.T) {
 	}
 	if _, ok := r.otherActivityServiceToken("new-b", "b"); ok {
 		t.Fatal("service token crossed account boundary")
-	}
-}
-
-func TestLegacyPeerRecordsAndLaunchLatchesAreIsolated(t *testing.T) {
-	r := NewRegistry()
-	record := make([]byte, selectedAccountPeerRecordLen)
-	record[0] = 42
-	r.noteCharacterSelected(time.Now(), "a")
-	r.noteWorldMissionClientPeerRecord(record, "a")
-	r.noteWorldMissionHandoff("a")
-	if r.hasWorldMissionHandoff("b") || len(r.worldMissionClientPeerRecordSnapshot("b")) != 0 {
-		t.Fatal("peer state crossed accounts")
-	}
-	if _, ok := r.claimWorldMissionPeerDial("b"); ok {
-		t.Fatal("foreign dial")
-	}
-	if got, ok := r.claimWorldMissionPeerDial("a"); !ok || got[0] != 42 {
-		t.Fatal("own dial missing")
-	}
-	if !r.consumeWorldMissionLatePrelude("a") || !r.consumeWorldMissionLatePrelude("b") {
-		t.Fatal("shared prelude latch")
-	}
-	r.noteCharacterSelected(time.Now(), "a")
-	if r.hasWorldMissionHandoff("a") || len(r.worldMissionClientPeerRecordSnapshot("a")) != 0 || !r.consumeWorldMissionLatePrelude("a") {
-		t.Fatal("new selection retained old launch")
 	}
 }

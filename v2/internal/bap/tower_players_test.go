@@ -18,7 +18,7 @@ func TestTowerPlayerSceneUsesMembershipSlots(t *testing.T) {
 		binary.BigEndian.PutUint64(id[24:32], key)
 		a.state.Slots[slot].Identity = id
 	}
-	scene, err := towerBubbleSensorSnapshot(24, [8]byte{})
+	scene, err := towerBubbleSensorSnapshot(24)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,6 +50,10 @@ func TestTowerPlayerSceneUsesMembershipSlots(t *testing.T) {
 				}
 				if (only < 0 && n != 520 || only >= 0 && n != 244) || readMSBUintBits(data, 112, 64) != expected {
 					t.Fatal("wrong slot character", index)
+				}
+				state, err := parsePlayerSensorRecord(initialSensorRecord{data, n})
+				if err != nil || only >= 0 && (state.Reset || state.Sense != nil) {
+					t.Fatal("player delta reset live observation", err)
 				}
 				players++
 			}
@@ -96,12 +100,22 @@ func TestTowerPlayerReadinessRetailMirror(t *testing.T) {
 	if !ok || x.Sequence != 13 {
 		t.Fatal("retail readiness decoding", ok, x)
 	}
-	for bit := 0; bit < 110; bit++ {
-		setBit(before, 2+bit, bitAt(x.Core, bit))
+	p, err := parsePlayerSensorRecord(initialSensorRecord{before, 520})
+	if err != nil {
+		t.Fatal(err)
 	}
-	for bit := 243; bit < 248; bit++ {
-		setBit(before, bit, 0)
+	p.Authority.Core = x.State.Core
+	p.Authority.Adjustments = x.State.Adjustments
+	p.Authority.Level = x.State.Level
+	p.Authority.Unknown38 = x.State.Unknown38
+	p.Authority.Unknown39 = x.State.Unknown39
+	p.Authority.Unknown3A = x.State.Unknown3A
+	p.Sense = nil
+	out, err := p.marshal()
+	if err != nil {
+		t.Fatal(err)
 	}
+	before = out.Data
 	if !bytes.Equal(before[:len(after)], after) {
 		t.Fatal("readiness reflection differs from retail auth record")
 	}
@@ -115,24 +129,9 @@ func TestTowerPlayerReadinessRetailMirror(t *testing.T) {
 	}
 }
 
-func TestTowerCommonPlayerVectorMatchesRetail(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20260913-multiplayer/common-players.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var reference struct {
-		Record struct {
-			Payload string `json:"payload_hex"`
-		}
-	}
-	if err := json.Unmarshal(raw, &reference); err != nil {
-		t.Fatal(err)
-	}
-	retail, err := hex.DecodeString(reference.Record.Payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	scene, err := towerBubbleSensorSnapshot(24, [8]byte{})
+func TestTowerPlayerDeltaPreservesControllerState(t *testing.T) {
+	t.Chdir(t.TempDir())
+	scene, err := towerBubbleSensorSnapshot(24)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,21 +149,25 @@ func TestTowerCommonPlayerVectorMatchesRetail(t *testing.T) {
 		if key != 0x40aebf90 || variant != 15 || index != 0 {
 			continue
 		}
-		keys := [20]uint64{0x200000000ef7f0cf, 0x200000000ef7f187, 0x200000000ef35ec8}
+		keys := [20]uint64{44, 55, 44, 0, 66}
 		out, bits, err := towerCommonPlayers(data, n, keys, true)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if bits != 900+837*2 {
-			t.Fatal("auth length", bits)
+		decoded, reset, err := parseActivityScoreboard(initialSensorRecord{out, bits})
+		if err != nil || decoded.Players == nil || len(*decoded.Players) != 3 {
+			t.Fatal("invalid scoreboard player delta", err)
 		}
-		for bit := 0; bit < 8+837*3; bit++ {
-			if bitAt(out, bit) != bitAt(retail, bit) {
-				t.Fatalf("retail player vector differs at bit %d", bit)
+		if decoded.Teams != nil || decoded.Totals != nil || decoded.Unknown4460 != nil {
+			t.Fatal("player delta overwrote activity state")
+		}
+		if reset {
+			t.Fatal("player delta reset shared controller")
+		}
+		for i, key := range []uint64{44, 55, 66} {
+			if got := (*decoded.Players)[i].CharacterKey; got == nil || *got != key {
+				t.Fatal("player delta lost or duplicated current membership")
 			}
-		}
-		if bitAt(out, bits-1) != 0 {
-			t.Fatal("auth delta overwrites sense")
 		}
 		return
 	}
@@ -201,23 +204,5 @@ func TestTowerWorldHostReportsGuestSense(t *testing.T) {
 	writeMSBUintBits(data, 50, 16, 32768+4)
 	if _, ok := a.observePlayerSense(guest, data); ok {
 		t.Fatal("guest changed host")
-	}
-}
-
-func TestTowerBootstrapSensorSequenceCannotGoBackwards(t *testing.T) {
-	registry := NewRegistry()
-	server := &Server{SharedTower: true, Registry: registry}
-	main := &Session{server: server, role: "main"}
-	a := &towerInstance{host: main, members: map[*Session]bool{main: true}}
-	peer := &Session{server: server, role: "activity", sharedTower: a, sharedTowerMain: main}
-	peer.towerBubble.sensorSequence = 130
-	body := make([]byte, 6)
-	writeMSBUintBits(body, 9, 32, 100)
-	row := peer.projectSoloTowerIdentity(SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: body})
-	if readMSBUintBits(row.Body, 9, 32) != 131 {
-		t.Fatal("stale sensor clock sent to client")
-	}
-	if readMSBUintBits(body, 9, 32) != 100 {
-		t.Fatal("shared fixture mutated")
 	}
 }

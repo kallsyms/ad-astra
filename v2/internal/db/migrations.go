@@ -129,6 +129,12 @@ var migrations = []string{
 		event_json TEXT NOT NULL,
 		PRIMARY KEY(instance_id, revision)
 	)`,
+	`CREATE TABLE IF NOT EXISTS game_event_receipts (
+		instance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,
+		event_id TEXT NOT NULL,
+		revision INTEGER NOT NULL,
+		PRIMARY KEY(instance_id,event_id)
+	)`,
 	`CREATE TABLE IF NOT EXISTS quest_progress (
 		runtime_key_hex TEXT PRIMARY KEY REFERENCES items(runtime_key_hex) ON DELETE CASCADE,
 		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
@@ -245,4 +251,10 @@ var migrations = []string{
  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
  state_hex TEXT NOT NULL CHECK(length(state_hex)=512)
  )`,
+	`CREATE TABLE IF NOT EXISTS runtime_key_high_water (
+		resource_type INTEGER PRIMARY KEY CHECK(resource_type IN (2,6)),
+		last_key INTEGER NOT NULL CHECK(
+			(resource_type=2 AND last_key BETWEEN 2305843009213693952 AND 3458764513820540927) OR
+			(resource_type=6 AND last_key BETWEEN 6917529027641081856 AND 8070450532247928831))
+	)`,
 }

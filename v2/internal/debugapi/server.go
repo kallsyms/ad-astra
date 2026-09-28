@@ -723,7 +723,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 			"character_id":       character.ID,
 			"quests":             records,
 			"known_quest_kinds":  questDebugKnownDefinitions(),
-			"packet_update_path": "server-to-client BAP 0x7b p4 resource-list under 0x4000000007bad13f",
+			"packet_update_path": "server-to-client BAP 0x7b p4 under the character owner account resource key",
 		})
 		return
 	}
@@ -801,24 +801,16 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	item, err := s.Store.ReplaceDebugItem(r.Context(), prepared.Character.ID, prepared.OldRuntimeKeyHex, prepared.ItemInput)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
 	if prepared.ItemInput != nil {
-		item, err := s.Store.GrantItem(r.Context(), *prepared.ItemInput)
-		if err != nil {
-			s.writeError(w, http.StatusInternalServerError, err)
-			return
-		}
 		result["item"] = item
-		if selectedReference, err := s.Store.SelectedItemReference(r.Context(), prepared.ItemInput.CharacterID, prepared.ItemInput.RuntimeKeyHex); err == nil {
-			result["selected_reference"] = selectedReference
-		}
 	}
 	if prepared.OldRuntimeKeyHex != "" {
-		removed, err := s.Store.DeleteItemByRuntimeKey(r.Context(), prepared.OldRuntimeKeyHex)
-		if err != nil {
-			s.writeError(w, http.StatusInternalServerError, err)
-			return
-		}
-		result["old_runtime_removed"] = removed
+		result["old_runtime_removed"] = true
 	}
 
 	if prepared.Dispatch {
@@ -827,6 +819,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 			dispatchSequence = prepared.Sequence
 		}
 		eventPayload := questUpdateEventPayload(prepared.BundleInput, dispatchSequence)
+		eventPayload["character_id"] = prepared.Character.ID
 		dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "quest_update_bundle", req.SessionID, eventPayload)
 		dispatch["sequence"] = dispatchSequenceValue
 		result["dispatch"] = dispatch
@@ -949,13 +942,23 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		marker = bap.ItemReceivedSterling954B
 	}
 	marker = bap.NormalizeItemReceivedMarker(marker)
-	sequence := uint32(0x18b)
+	sequence := uint32(0)
 	if req.Sequence.Set {
 		sequence = req.Sequence.Value
 	}
 	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, sequence)
+	if req.SelectedSlot != nil && (*req.SelectedSlot < 0 || *req.SelectedSlot >= 320) {
+		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_slot must be in 0..319"))
+		return
+	}
+	if req.SelectedReferenceCount.Set && req.SelectedReferenceCount.Value != 320 {
+		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_reference_count must be 320 for current owned state"))
+		return
+	}
 	selectedReferenceInput := itemReceivedSelectedReferenceInput(itemInput, marker, req)
-	itemInput.SelectedRef = &selectedReferenceInput
+	if req.SelectedSlot != nil {
+		itemInput.SelectedRef = &selectedReferenceInput
+	}
 	bundleInput := itemReceivedBundleInput(parentKeyHex, itemInput, marker, sequence, req)
 	packetPlan, err := itemReceivedPacketPlan(bundleInput)
 	if err != nil {
@@ -982,7 +985,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		"marker":           marker,
 		"sequence":         debugItemReceivedResponseSequenceValue(req.DryRun, req.Sequence.Set, sequence),
 		"packet_plan":      packetPlan,
-		"state_mutations":  []any{itemReceivedStateMutation(itemInput), itemReceivedSelectedReferenceStateMutation(selectedReferenceInput)},
+		"state_mutations":  []any{itemReceivedStateMutation(itemInput)},
 		"known_incomplete": itemReceivedKnownIncomplete(),
 		"dispatch": map[string]any{
 			"requested": req.DispatchConstructedInventory,
@@ -1024,6 +1027,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 			dispatchSequence = sequence
 		}
 		payload := map[string]any{
+			"character_id":             itemInput.CharacterID,
 			"parent_key_hex":           parentKeyHex,
 			"runtime_key_hex":          itemInput.RuntimeKeyHex,
 			"raw_bap_kind":             itemInput.RawBAPKind,
@@ -1090,6 +1094,9 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 	if ownerAccountID == "" {
 		ownerAccountID = account.ID
 	}
+	if ownerAccountID != character.AccountID {
+		return db.GrantItemInput{}, "", fmt.Errorf("owner_account_id does not own character")
+	}
 	bucket := strings.TrimSpace(req.Bucket)
 	if bucket == "" {
 		bucket = "primary"
@@ -1110,18 +1117,19 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 		name = fmt.Sprintf("debug-item-0x%04x", rawKind)
 	}
 	return db.GrantItemInput{
-		OwnerAccountID: ownerAccountID,
-		CharacterID:    character.ID,
-		RuntimeKeyHex:  runtimeKeyHex,
-		PublicHash:     req.PublicHash,
-		RawBAPKind:     int(rawKind),
-		Name:           name,
-		Bucket:         bucket,
-		Container:      container,
-		PowerLevel:     req.PowerLevel,
-		StackCount:     stackCount,
-		Locked:         req.Locked,
-		Plugs:          req.Plugs,
+		RuntimeKeyIsPreview: strings.TrimSpace(req.RuntimeKeyHex) == "",
+		OwnerAccountID:      ownerAccountID,
+		CharacterID:         character.ID,
+		RuntimeKeyHex:       runtimeKeyHex,
+		PublicHash:          req.PublicHash,
+		RawBAPKind:          int(rawKind),
+		Name:                name,
+		Bucket:              bucket,
+		Container:           container,
+		PowerLevel:          req.PowerLevel,
+		StackCount:          stackCount,
+		Locked:              req.Locked,
+		Plugs:               req.Plugs,
 	}, account.ParentKeyHex, nil
 }
 
@@ -1155,16 +1163,16 @@ func itemReceivedBundleInput(parentKeyHex string, item db.GrantItemInput, marker
 }
 
 func itemReceivedSelectedReferenceInput(item db.GrantItemInput, marker string, req itemReceivedRequest) db.SelectedItemReferenceInput {
-	selectedSlot := 59
+	selectedSlot := -1
 	if req.SelectedSlot != nil {
 		selectedSlot = *req.SelectedSlot
 	}
-	selectedCount := 112
+	selectedCount := 320
 	if req.SelectedReferenceCount.Set {
 		selectedCount = int(req.SelectedReferenceCount.Value)
 	}
 	meta0 := 1
-	meta1 := 109
+	meta1 := 0
 	return db.SelectedItemReferenceInput{
 		CharacterID:   item.CharacterID,
 		RuntimeKeyHex: item.RuntimeKeyHex,
@@ -1178,71 +1186,23 @@ func itemReceivedSelectedReferenceInput(item db.GrantItemInput, marker string, r
 }
 
 func itemReceivedPacketPlan(input bap.ItemReceivedBundleInput) (map[string]any, error) {
-	payload, list, err := bap.BuildItemReceivedBundle(input)
-	if err != nil {
-		return nil, err
+	if bap.NormalizeItemReceivedSelectedReferenceMode(input.SelectedReferenceMode) != "current" {
+		return nil, fmt.Errorf("historical and sparse selected_reference_mode values are retired; use current")
 	}
-	sum := sha256.Sum256(payload)
-	selectedMode := bap.NormalizeItemReceivedSelectedReferenceMode(input.SelectedReferenceMode)
-	selectedSlot := 59
-	if input.SelectedReferenceSlot != nil {
-		selectedSlot = *input.SelectedReferenceSlot
-	}
-	selectedCount := input.SelectedReferenceCount
-	if selectedCount == 0 {
-		selectedCount = 112
-	}
-	selectedBodyLen := 0
-	runtimeBodyLen := 0
-	for _, parent := range list.Parents {
-		for _, child := range parent.Children {
-			switch child.Token {
-			case bap.BAP7BTokenSelectedActivity:
-				selectedBodyLen = len(child.Body)
-			case bap.BAP7BTokenRuntimeItem:
-				runtimeBodyLen = len(child.Body)
-			}
-		}
-	}
+	return inventoryMutationPacketPlan(input.ParentKeyHex, input.Sequence, "", input.RuntimeKeyHex), nil
+}
+
+// Mutations have not committed when a dry-run is prepared. The packet is built
+// at dispatch from current persisted state, so a precommit byte hash or length
+// would describe a different snapshot.
+func inventoryMutationPacketPlan(parent string, sequence uint32, removed, created string) map[string]any {
 	return map[string]any{
-		"transport":                 "bap",
-		"packet_id":                 "0x7b",
-		"context":                   2,
-		"sequence":                  fmt.Sprintf("0x%x", input.Sequence),
-		"constructed":               true,
-		"uses_runtime_capture_file": false,
-		"embedded_fixture":          true,
-		"marker":                    input.Marker,
-		"source":                    "captures/ps3/traffic/20260616-161919 frame_order=85773",
-		"selected_reference_mode":   selectedMode,
-		"payload_len":               len(payload),
-		"payload_sha256":            hex.EncodeToString(sum[:]),
-		"parent_count":              list.ParentCount(),
-		"child_count":               list.ChildCount(),
-		"parents": []any{map[string]any{
-			"type":         4,
-			"key":          input.ParentKeyHex,
-			"sequence":     fmt.Sprintf("0x%x", input.Sequence),
-			"flags":        0,
-			"child_count":  2,
-			"child_tokens": []string{"0xeb4b8439", "0x0eb6ac38"},
-			"children": []any{map[string]any{
-				"token":             "0xeb4b8439",
-				"key":               "0x200000000ef35ec8",
-				"body_len":          selectedBodyLen,
-				"selected_slot":     selectedSlot,
-				"selected_count":    selectedCount,
-				"selected_metadata": "1,109,-",
-				"raw_bap_kind":      fmt.Sprintf("0x%04x", input.RawBAPKind),
-				"runtime_key_hex":   input.RuntimeKeyHex,
-			}, map[string]any{
-				"token":        "0x0eb6ac38",
-				"key":          input.RuntimeKeyHex,
-				"body_len":     runtimeBodyLen,
-				"raw_bap_kind": fmt.Sprintf("0x%04x", input.RawBAPKind),
-			}},
-		}},
-	}, nil
+		"supported_for_dispatch": true, "transport": "bap", "packet_id": "0x7b",
+		"sequence": sequence, "constructed": true, "uses_runtime_capture_file": false,
+		"embedded_fixture": false, "source": "current persisted account and character at dispatch",
+		"parent_key_hex": parent, "parents": []any{map[string]any{"type": 4, "key": parent}}, "removed_runtime_key_hex": removed, "created_runtime_key_hex": created,
+		"includes": []string{"owned account state", "owned character references and progression", "owned runtime item state", "explicit removed-item tombstones"},
+	}
 }
 
 func itemReceivedStateMutation(item db.GrantItemInput) map[string]any {
@@ -1286,25 +1246,15 @@ func itemReceivedSelectedReferenceStateMutation(ref db.SelectedItemReferenceInpu
 
 func itemReceivedKnownIncomplete() []string {
 	return []string{
-		"typed_sparse selected-reference construction is available for comparison but is not live-accepted yet",
-		"captured generated-completion cadence is available as an opt-in experiment, but the real retail sequence is tied to an in-flight client 0x0192 request context",
-		"acquisition/history counters are not modeled independently in the DB because no separate counter row has been proven yet",
-		"notification-only behavior without inventory admission has not been separated from the accepted resource bundle",
+		"out-of-band inventory publication is not proof of a vendor UI notification",
+		"optional generated completion is a diagnostic operation requiring a corresponding live request",
 	}
 }
 
-func markResourcePacketPlanLiveAllocated(packetPlan map[string]any, templateSequence uint32) {
-	templatePayloadSHA, _ := packetPlan["payload_sha256"].(string)
+func markResourcePacketPlanLiveAllocated(packetPlan map[string]any, _ uint32) {
 	packetPlan["sequence"] = "live_next_resource_sequence"
-	packetPlan["payload_sha256"] = "depends_on_live_resource_sequence"
-	packetPlan["template_sequence"] = fmt.Sprintf("0x%x", templateSequence)
-	packetPlan["template_payload_sha256"] = templatePayloadSHA
-	if parents, ok := packetPlan["parents"].([]any); ok && len(parents) > 0 {
-		if parent, ok := parents[0].(map[string]any); ok {
-			parent["sequence"] = "live_next_resource_sequence"
-			parent["template_sequence"] = fmt.Sprintf("0x%x", templateSequence)
-		}
-	}
+	delete(packetPlan, "payload_sha256")
+	delete(packetPlan, "payload_len")
 }
 
 func debugItemReceivedResponseSequenceValue(dryRun bool, explicit bool, sequence uint32) any {
@@ -1315,9 +1265,15 @@ func debugItemReceivedResponseSequenceValue(dryRun bool, explicit bool, sequence
 }
 
 func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRequest, action string) (preparedQuestDebugMutation, error) {
+	if req.TailSelector.Set {
+		return preparedQuestDebugMutation{}, fmt.Errorf("tail_selector overrides are retired; item state comes from the owned item and content definition")
+	}
 	account, character, err := s.debugCharacterAccount(ctx, req.CharacterID)
 	if err != nil {
 		return preparedQuestDebugMutation{}, err
+	}
+	if req.OwnerAccountID != "" && req.OwnerAccountID != account.ID {
+		return preparedQuestDebugMutation{}, fmt.Errorf("owner_account_id must match the character owner")
 	}
 	refs, err := s.Store.ListSelectedItemReferences(ctx, character.ID)
 	if err != nil {
@@ -1363,6 +1319,7 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			return preparedQuestDebugMutation{}, err
 		}
 		itemInput := questDebugGrantItemInput(account, character, req, runtimeKeyHex, rawKind, publicHash, def, hasDef)
+		itemInput.RuntimeKeyIsPreview = strings.TrimSpace(req.RuntimeKeyHex) == ""
 		selectedRef := db.SelectedItemReferenceInput{
 			CharacterID:   character.ID,
 			RuntimeKeyHex: runtimeKeyHex,
@@ -1452,6 +1409,7 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			return preparedQuestDebugMutation{}, err
 		}
 		itemInput := questDebugGrantItemInput(account, character, req, runtimeKeyHex, rawKind, publicHash, def, hasDef)
+		itemInput.RuntimeKeyIsPreview = strings.TrimSpace(req.NewRuntimeKeyHex) == ""
 		selectedRef := db.SelectedItemReferenceInput{
 			CharacterID:   character.ID,
 			RuntimeKeyHex: runtimeKeyHex,
@@ -1982,89 +1940,7 @@ func questDebugDefinitionFromBAP(def bap.QuestKindDefinition) questDebugDefiniti
 }
 
 func questUpdatePacketPlan(input bap.QuestUpdateBundleInput) (map[string]any, error) {
-	payload, list, err := bap.BuildQuestUpdateBundle(input)
-	if err != nil {
-		return nil, err
-	}
-	sum := sha256.Sum256(payload)
-	parent := map[string]any{}
-	children := []any{}
-	childTokens := []string{}
-	if len(list.Parents) > 0 {
-		p := list.Parents[0]
-		parent["type"] = p.Type
-		parent["key"] = fmt.Sprintf("0x%016x", p.Key)
-		parent["sequence"] = fmt.Sprintf("0x%x", p.Sequence)
-		parent["flags"] = p.Flags
-		parent["child_count"] = len(p.Children)
-		for _, child := range p.Children {
-			token := fmt.Sprintf("0x%08x", child.Token)
-			childTokens = append(childTokens, token)
-			childPlan := map[string]any{
-				"token":    token,
-				"key":      fmt.Sprintf("0x%016x", child.Key),
-				"body_len": len(child.Body),
-			}
-			switch child.Token {
-			case bap.BAP7BTokenRuntimeItem:
-				if len(child.Body) == 0 {
-					childPlan["meaning"] = "tombstone quest runtime row"
-				} else {
-					childPlan["raw_bap_kind"] = fmt.Sprintf("0x%04x", input.RawBAPKind)
-					if input.TailSelector != 0 {
-						childPlan["tail_selector"] = fmt.Sprintf("0x%04x", input.TailSelector)
-					} else if def, ok := bap.KnownQuestKindByRawKind(input.RawBAPKind); ok {
-						childPlan["tail_selector"] = fmt.Sprintf("0x%04x", def.TailSelector)
-					}
-				}
-			case bap.BAP7BTokenSelectedActivity:
-				childPlan["selected_slot"] = input.SelectedSlot
-				childPlan["selected_count"] = input.SelectedReferenceCount
-				childPlan["selected_metadata"] = formatQuestSelectedMeta(input.SelectedMeta)
-				childPlan["raw_bap_kind"] = fmt.Sprintf("0x%04x", input.RawBAPKind)
-				childPlan["runtime_key_hex"] = input.RuntimeKeyHex
-			}
-			children = append(children, childPlan)
-		}
-		parent["child_tokens"] = childTokens
-		parent["children"] = children
-	}
-	captureBacked := questUpdatePacketPlanIsCaptured98B9To98BA(input, list, len(payload))
-	source := "constructed from active quest compact-kind/public-hash table"
-	if captureBacked {
-		source = "embedded June 16 0x98b9 -> 0x98ba quest-step update template"
-	}
-	return map[string]any{
-		"transport":                 "bap",
-		"packet_id":                 "0x7b",
-		"context":                   2,
-		"sequence":                  fmt.Sprintf("0x%x", input.Sequence),
-		"constructed":               !captureBacked,
-		"uses_runtime_capture_file": false,
-		"embedded_fixture":          captureBacked,
-		"source":                    source,
-		"payload_len":               len(payload),
-		"payload_sha256":            hex.EncodeToString(sum[:]),
-		"parent_count":              list.ParentCount(),
-		"child_count":               list.ChildCount(),
-		"parents":                   []any{parent},
-	}, nil
-}
-
-func questUpdatePacketPlanIsCaptured98B9To98BA(input bap.QuestUpdateBundleInput, list bap.ResourceList, payloadLen int) bool {
-	if input.RawBAPKind != 0x98ba || input.SelectedSlot != 278 || input.SelectedReferenceCount != 101 || payloadLen != 4596 {
-		return false
-	}
-	if len(list.Parents) != 1 || len(list.Parents[0].Children) != 3 {
-		return false
-	}
-	children := list.Parents[0].Children
-	return children[0].Token == bap.BAP7BTokenRuntimeItem &&
-		len(children[0].Body) == 0 &&
-		children[1].Token == bap.BAP7BTokenRuntimeItem &&
-		len(children[1].Body) == 155 &&
-		children[2].Token == bap.BAP7BTokenSelectedActivity &&
-		len(children[2].Body) == 4368
+	return inventoryMutationPacketPlan(input.ParentKeyHex, input.Sequence, input.OldRuntimeKeyHex, input.RuntimeKeyHex), nil
 }
 
 func questUpdateEventPayload(input bap.QuestUpdateBundleInput, sequence uint32) map[string]any {
@@ -2090,18 +1966,6 @@ func questUpdateEventPayload(input bap.QuestUpdateBundleInput, sequence uint32) 
 		payload["meta2"] = *input.SelectedMeta[2]
 	}
 	return payload
-}
-
-func formatQuestSelectedMeta(meta [3]*int32) string {
-	parts := make([]string, len(meta))
-	for i, value := range meta {
-		if value == nil {
-			parts[i] = "-"
-		} else {
-			parts[i] = fmt.Sprintf("%d", *value)
-		}
-	}
-	return strings.Join(parts, ",")
 }
 
 func questUpdateKnownIncomplete() []string {
@@ -2316,267 +2180,24 @@ func normalizeDestinationName(value string) string {
 }
 
 func lastDestinationEvidence() []string {
-	return []string{
-		"captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl frame_order=153: Moon-unlocked selected-character inventory fixture",
-		"captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl frame_order=152: post-Dark-Beyond World's Grave selected-character inventory fixture",
-		"captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl frame_order=10848: same-character snapshot later replayed as Reef-positive; do not use it as a negative control",
-		"captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl frame_order=152: clean same-character Reef-unlocked login fixture",
-		"notes/v2-debug-api-tower-items-spawns-deliverables.md: full Moon selected-inventory replacement is the positive control; Moon items-only and summary-only probes were negative",
-		".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/: live v2 relog projected the Moon fixture and showed the Moon orbit backdrop",
-		".d1/runlogs/worldsgrave-20260626-live2/: synthetic 0x98c3 replacement without full post-Dark-Beyond state left Moon absent on the Director",
-		"captures/rpcs3/destinations/20260731-reef-unlock/: selected-character packed entry 57 is live-proven sufficient and necessary for the Venus/Reef Director gate on the Tower/20260731 layout",
-		"captures/rpcs3/destinations/20260731-reef-unlock/: packed entry 65 is live-proven sufficient and necessary for Mars; the historical 0..667 prefix-at-7 test leaves the Dreadnaught absent",
-		"captures/rpcs3/destinations/20260731-reef-unlock/corrected-source-slot-879-dreadnaught-negative.png: corrected source slot 879 at 7 leaves the Director at Earth+Tower",
-		"captures/rpcs3/destinations/20260731-reef-unlock/corrected-taken-king-campaign-slots-dreadnaught-negative.png: corrected source slots 469,470,871..880 at 7 still leave the Director at Earth+Tower",
-		"EBOOT.1.24.elf Ghidra analysis: Director rendering consumes a live top-level node list, simple requirements, and compound child expressions before hiding empty nodes with bit 0x8000",
-	}
+	return []string{"notes/server-state-audit.md: inventory, progression, history and unlock values are persisted per account and character", "notes/capture-replacement-plan.md: historical inventory bisections are retired"}
 }
-
 func lastDestinationRequiredState() []string {
-	return []string{
-		"coherent init-time selected-character inventory 0x7b snapshot",
-		"destination-specific gate state: an exact quest runtime/reference pair is sufficient for proven Moon and Venus gates, but not for Reef",
-		"for Venus/Reef, selected-character packed 3-bit entry 57: value 3 is locked and value 7 is exposed; on 20416-byte bodies it starts at body bit 0x1c18b",
-		"for Mars, packed entry 65: value 3 is locked and value 7 is exposed; on 20416-byte bodies it starts at body bit 0x1c1a3",
-		"the wire schema reserves 2048 three-bit source slots and active 1.24 map 0x80a5f249 consumes 1628; the old 668-entry test saturated only prefix 0..667",
-		"Dreadnaught source slot 879 alone and all known Taken King campaign direct-requirement slots 469,470,871..880 together are insufficient; compound and/or other Director materialization state is still required",
-		"separate live verification for Director availability and orbit-background presentation",
-	}
+	return []string{"owned character inventory and progression", "persisted native history and unlock values", "a coherent activity session for launch"}
 }
-
-func lastDestinationLiveVerified(destination string, modeValue any) bool {
-	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
-	return (destination == "moon" && (mode == "" || mode == bap.DestinationProjectionModeMoonInventory)) ||
-		(destination == "mars" && mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions)
-}
-
-func lastDestinationUnlockVerified(destination string, modeValue any) bool {
-	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
-	switch destination {
-	case "moon":
-		return mode == "" ||
-			mode == bap.DestinationProjectionModeMoonInventory ||
-			mode == bap.DestinationProjectionModeMoonSelected98C1
-	case "reef":
-		return mode == "" ||
-			mode == bap.DestinationProjectionModeReefInventory ||
-			mode == bap.DestinationProjectionModeReefPreUnlock ||
-			mode == bap.DestinationProjectionModeReefWithoutLateQuest ||
-			mode == bap.DestinationProjectionModeReefTowerAddRefsSelectedEntry57 ||
-			mode == bap.DestinationProjectionModeReefTowerSelectedEntry57 ||
-			mode == bap.DestinationProjectionModeReefRevertSelectedEntry65 ||
-			mode == bap.DestinationProjectionModeReefTowerSelectedAllEntries7
-	case "mars":
-		return mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions
-	default:
-		return false
-	}
-}
-
+func lastDestinationLiveVerified(destination string, modeValue any) bool   { return false }
+func lastDestinationUnlockVerified(destination string, modeValue any) bool { return false }
 func lastDestinationProjection(destination string, modeValue any) map[string]any {
 	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
-	if destination == "mars" {
-		if mode == "" {
-			mode = bap.DestinationProjectionModeMarsExclusionZoneFullCompanions
-		}
-		return map[string]any{
-			"applies_on":                 "next character inventory projection",
-			"mode":                       mode,
-			"fixture":                    bap.DefaultCharacterInventoryFixtureName,
-			"source":                     "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
-			"frame_order":                152,
-			"payload_len":                23905,
-			"live_verified":              mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions,
-			"live_orbit_background":      false,
-			"live_destination_unlock":    mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions,
-			"result":                     "Mars revealed and Meridian Bay selectable by projecting source slot 70 to 7; Exclusion Zone launch companions use the 20260730 capture",
-			"evidence_path":              "captures/rpcs3/destinations/20260731-reef-unlock/tower-selected-entry-65-mars-selectable.png",
-			"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
-		}
-	}
-	if destination == "reef" {
-		if mode == "" {
-			mode = bap.DestinationProjectionModeReefInventory
-		}
-		baseFixture := bap.ResourceFixtureReefUnlockedInventory
-		sourceFixture := bap.ResourceFixtureReefUnlockedInventory
-		source := "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl"
-		frameOrder := 152
-		payloadLen := 30407
-		result := "projection mode has not been individually live-verified"
-		evidencePath := ""
-		liveVerified := false
-		switch mode {
-		case bap.DestinationProjectionModeReefInventory:
-			result = "Reef exposed and selectable"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/full-reef-snapshot-director.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefPreUnlock:
-			baseFixture = bap.ResourceFixtureReefPreUnlockInventory
-			sourceFixture = bap.ResourceFixtureReefPreUnlockInventory
-			source = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
-			frameOrder = 10848
-			payloadLen = 31868
-			result = "Reef exposed and selectable; despite its historical name, this is not a negative pre-unlock control"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/replayed-20260730-snapshot-reef-selectable.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefQuest98E6:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			payloadLen = 23905
-			result = "Reef absent; exact captured 0x98e6 row is not sufficient"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/exact-98e6-only-director.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefQuestBlock:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			payloadLen = 24760
-			result = "Reef absent; captured post-unlock visible quest block is not sufficient"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/postunlock-quest-block-only-director.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefWithoutLateQuest:
-			sourceFixture = bap.ResourceFixtureReefPreUnlockInventory
-			source = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
-			frameOrder = 10848
-			result = "Reef exposed and selectable after every visible quest slot 278..284 was reverted to pre-unlock state"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/reef-snapshot-preunlock-quest-block-director.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerAddRefsSelectedEntry57:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			payloadLen = 30407
-			result = "Reef exposed and selectable after entry 57 alone is added to the all-reference negative control"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-plus-reef-refs-selected-entry-57-reef-selectable.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerSelectedEntry57:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			payloadLen = 23905
-			result = "Tower, Venus, and Reef exposed; only packed entry 57 differs from the Tower snapshot"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-selected-entry-57-reef-selectable.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefRevertSelectedEntry57:
-			sourceFixture = bap.DefaultCharacterInventoryFixtureName
-			result = "Reef and Venus absent after only packed entry 57 is reverted to the Tower value"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/reef-full-revert-selected-entry-57-negative.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerSelectedEntry65:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			payloadLen = 23905
-			result = "Mars revealed and Meridian Bay selectable; only packed entry 65 differs from Tower"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-selected-entry-65-mars-selectable.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefRevertSelectedEntry65:
-			sourceFixture = bap.DefaultCharacterInventoryFixtureName
-			result = "Mars absent after only packed entry 65 is reverted to Tower; Venus, Reef, Moon, Earth, Tower, and Vanguard remain"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/reef-full-revert-selected-entry-65-mars-negative.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerSelectedAllEntries7:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			sourceFixture = bap.DefaultCharacterInventoryFixtureName
-			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-			frameOrder = 152
-			payloadLen = 23905
-			result = "Historical packed prefix 0..667 set to 7; Venus and Mars reveal, but the Dreadnaught remains absent"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-all-668-entries-7-director-no-dreadnaught.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerSelectedAll2048Entries7:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			sourceFixture = bap.DefaultCharacterInventoryFixtureName
-			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-			frameOrder = 152
-			payloadLen = 23905
-			result = "Unsafe diagnostic: login accepted all 2,048 schema-capacity slots at 7, replayed the intro cinematic, then rejected the activity with Urchin; no usable Director verdict"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-all-2048-entries-7-activity-rejected-urchin.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerSelectedDreadnaughtEntry879:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			sourceFixture = bap.DefaultCharacterInventoryFixtureName
-			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-			frameOrder = 152
-			payloadLen = 23905
-			result = "Dreadnaught absent; corrected source slot 879 at 7 (historical diagnostic entry 874, body bit 0x1cb1e) leaves the Director at Earth+Tower"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/corrected-source-slot-879-dreadnaught-negative.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerSelectedTakenKingCampaign7:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			sourceFixture = bap.DefaultCharacterInventoryFixtureName
-			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-			frameOrder = 152
-			payloadLen = 23905
-			result = "Dreadnaught absent; corrected Taken King campaign source slots 469,470,871..880 at 7 leave the Director at Earth+Tower"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/corrected-taken-king-campaign-slots-dreadnaught-negative.png"
-			liveVerified = true
-		case bap.DestinationProjectionModeReefTowerAddRefsSelectedEntries5859:
-			baseFixture = bap.DefaultCharacterInventoryFixtureName
-			result = "Reef absent when entries 58 and 59 are retained but entry 57 is withheld"
-			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-plus-reef-refs-selected-entries-58-59-reef-negative.png"
-			liveVerified = true
-		}
-		unlockVerified := lastDestinationUnlockVerified(destination, mode)
-		return map[string]any{
-			"applies_on":                 "next character inventory projection",
-			"mode":                       mode,
-			"fixture":                    bap.ResourceFixtureReefUnlockedInventory,
-			"base_fixture":               baseFixture,
-			"source_fixture":             sourceFixture,
-			"source":                     source,
-			"frame_order":                frameOrder,
-			"payload_len":                payloadLen,
-			"live_verified":              liveVerified,
-			"live_orbit_background":      false,
-			"live_destination_unlock":    unlockVerified,
-			"result":                     result,
-			"evidence_path":              evidencePath,
-			"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
-		}
-	}
-	if destination != "moon" {
-		return map[string]any{
-			"applies_on":                 "next character inventory projection",
-			"status":                     "unverified_destination",
-			"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
-		}
-	}
-	if mode == "" {
-		mode = bap.DestinationProjectionModeMoonInventory
-	}
-	fixture := bap.ResourceFixtureMoonUnlockedInventory
-	source := "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
-	frameOrder := 153
-	payloadLen := 28184
-	runDir := ".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/"
-	if mode == bap.DestinationProjectionModeMoonWorldsGrave {
-		fixture = bap.ResourceFixtureMoonWorldsGraveInventory
-		source = "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl"
-		frameOrder = 152
-		payloadLen = 27329
-		runDir = ""
-	}
-	return map[string]any{
-		"applies_on":                 "next character inventory projection",
-		"mode":                       mode,
-		"fixture":                    fixture,
-		"source":                     source,
-		"frame_order":                frameOrder,
-		"payload_len":                payloadLen,
-		"live_verified":              lastDestinationLiveVerified(destination, mode) || lastDestinationUnlockVerified(destination, mode),
-		"live_orbit_background":      lastDestinationLiveVerified(destination, mode),
-		"live_destination_unlock":    lastDestinationUnlockVerified(destination, mode),
-		"run_dir":                    runDir,
-		"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
-	}
+	return map[string]any{"applies_on": "next owned inventory projection", "mode": mode,
+		"source": "current account and character database state", "live_verified": false,
+		"live_orbit_background": false, "live_destination_unlock": false,
+		"result":                     "destination selection does not replace inventory, quests or unlock history",
+		"supported_projection_modes": bap.SupportedDestinationProjectionModes()}
 }
 
 func lastDestinationReason(destination string) string {
-	if destination == "moon" {
-		return "the persisted Moon destination is consumed during the next selected-character inventory projection; " +
-			"v2 sends the coherent Moon-unlocked selected-inventory 0x7b snapshot, which is live-verified to repaint orbit"
-	}
-	if destination == "reef" {
-		return "Reef and Venus availability are controlled by selected-character packed 3-bit entry 57 (3=locked, 7=exposed on the tested snapshots); " +
-			"Mars is independently controlled by entry 65 with the same values; corrected Dreadnaught source slot 879 alone and all known Taken King campaign direct-requirement slots together are insufficient"
-	}
-	if destination == "mars" {
-		return "Mars availability is controlled by selected-character source slot 70 (3=locked, 7=exposed); the Exclusion Zone launch then uses its exact Director selector, capture-specific main-BAP companion resources, and a local-authority activity stream"
-	}
-	return "only Moon has a live-verified selected-inventory projection; this destination is persisted for future projection work"
+	return "The destination selects an activity adapter; availability depends on the character's stored history and native values. Changing this preference does not grant quests, inventory or unlocks."
 }
 
 func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) {
@@ -2591,7 +2212,7 @@ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	includeCompanionState := !req.SkipCompanionState
-	packetPlan, err := questProgressionPacketPlan(marker, sequence, includeCompanionState)
+	packetPlan, err := questProgressionPacketPlan(r.Context(), s.Store, character.ID, marker, sequence, includeCompanionState)
 	if err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
@@ -2642,7 +2263,7 @@ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) 
 			"generated_completion_warning": "experimental out-of-band completion; live endpoint acceptance is not proven",
 			"companion_state": map[string]any{
 				"included": includeCompanionState,
-				"warning":  "set skip_companion_state=true to reproduce the live-proven p4-only orbit push path",
+				"warning":  "world state is projected from the same persisted character",
 			},
 		},
 	}
@@ -2726,24 +2347,10 @@ func (s *Server) prepareQuestProgression(ctx context.Context, req questProgressi
 	if quest == "" {
 		quest = "A Titan Rises"
 	}
-	patch := map[string]any{
-		"quest_progression_debug": map[string]any{
-			"quest":              quest,
-			"marker":             marker,
-			"from_kind":          "0x975b",
-			"to_kind":            "0x98b4",
-			"to_runtime_key":     "0x60000019d5b1808f",
-			"selected_slot":      278,
-			"selected_metadata":  "-,59,-",
-			"objective_row_key":  "0x60000019d42416a9",
-			"objective_tuple":    "4210/1000/1000",
-			"ui_before":          "A Titan Rises / Retrieve Your Ship",
-			"ui_after":           "Nothing Left but the Fall / Talk to Zavala",
-			"source_capture":     "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
-			"source_frame_order": 1280,
-			"p4_sequence":        fmt.Sprintf("0x%x", sequence),
-		},
-	}
+	patch := map[string]any{"quest_progression_debug": map[string]any{
+		"quest": quest, "marker": marker, "p4_sequence": fmt.Sprintf("0x%x", sequence),
+		"action": "refresh_persisted_state",
+	}}
 	return character, marker, sequence, patch, nil
 }
 
@@ -2766,70 +2373,24 @@ func debugQuestResponseSequenceValue(dryRun bool, explicit bool, sequence uint32
 	return "live_next_resource_sequence"
 }
 
-func questProgressionPacketPlan(marker string, sequence uint32, includeCompanionState bool) (map[string]any, error) {
-	payload, list, err := bap.BuildQuestProgressionBundle(marker, sequence)
+func questProgressionPacketPlan(ctx context.Context, store *db.Store, characterID, marker string, sequence uint32, includeWorld bool) (map[string]any, error) {
+	payload, list, err := bap.BuildQuestProgressionResources(ctx, store, characterID, sequence, includeWorld)
 	if err != nil {
 		return nil, err
 	}
 	sum := sha256.Sum256(payload)
-	plan := map[string]any{
-		"supported_for_dispatch":    true,
-		"transport":                 "bap",
-		"packet_id":                 "0x7b",
-		"context":                   2,
-		"sequence":                  fmt.Sprintf("0x%x", sequence),
-		"uses_runtime_capture_file": false,
-		"embedded_fixture":          true,
-		"marker":                    marker,
-		"source":                    "captures/ps3/traffic/20260616-161919 frame_order=1280",
-		"live_verified_rewrite":     "parent p4 sequence 0x0f -> 0x107",
-		"payload_len":               len(payload),
-		"payload_sha256":            hex.EncodeToString(sum[:]),
-		"parent_count":              list.ParentCount(),
-		"child_count":               list.ChildCount(),
-		"companion_state_included":  includeCompanionState,
-		"companion_packets":         []any{},
-		"required_children": []any{
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d4579597", "body_len": 0, "meaning": "tombstone old active quest row"},
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d45798ec", "body_len": 0, "meaning": "tombstone old 0x975b quest row"},
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d42416a9", "body_len": 15, "meaning": "objective/counter row update"},
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b18090", "body_len": 155, "raw_bap_kind": "0x8dbe"},
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b1808f", "body_len": 155, "raw_bap_kind": "0x98b4", "tail_selector": "0x1b33"},
-			map[string]any{"token": "0xeb4b8439", "key": "0x200000000ef35ec8", "body_len": 4844, "selected_slot": 278, "raw_bap_kind": "0x98b4", "metadata": "-,59,-"},
-		},
-		"known_missing": []string{
-			"typed eb4b8439 body builder; the fixture embeds the full captured body for now",
-			"live endpoint verification with screenshot taken immediately after POST",
-			"Black Garden active runtime kind/body/selected-reference tuple",
-		},
-	}
-	if includeCompanionState {
-		p0Payload, p0List, err := bap.BuildQuestProgressionCharacterStateBundle(marker, 0x3)
-		if err != nil {
-			return nil, err
-		}
-		p0Sum := sha256.Sum256(p0Payload)
-		plan["companion_packets"] = []any{
-			map[string]any{
-				"packet_id":      "0x7b",
-				"context_order":  "before_p4",
-				"parent_type":    "p0",
-				"sequence":       "0x3",
-				"source":         "captures/ps3/traffic/20260616-161919 frame_order=1279",
-				"payload_len":    len(p0Payload),
-				"payload_sha256": hex.EncodeToString(p0Sum[:]),
-				"parent_count":   p0List.ParentCount(),
-				"child_count":    p0List.ChildCount(),
-				"children": []any{
-					map[string]any{"token": "0x30d274d2", "key": "0x200000000ef35ec8", "body_len": 46},
-				},
-			},
-		}
-	}
-	return plan, nil
+	return map[string]any{
+		"supported_for_dispatch": true, "transport": "bap", "packet_id": "0x7b",
+		"sequence": fmt.Sprintf("0x%x", sequence), "uses_runtime_capture_file": false,
+		"embedded_fixture": false, "marker": marker, "source": "current persisted account and character",
+		"result":      "refresh persisted quest state; this operation does not grant or complete quests",
+		"payload_len": len(payload), "payload_sha256": hex.EncodeToString(sum[:]),
+		"parent_count": list.ParentCount(), "child_count": list.ChildCount(), "companion_state_included": includeWorld,
+	}, nil
 }
 
 type preparedRahoolDecrypt struct {
+	ParentKeyHex        string
 	Character           db.Character
 	EngramRuntimeKeyHex string
 	DecodedItem         db.GrantItemInput
@@ -2849,11 +2410,7 @@ func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	packetPlan, err := rahoolDecryptPacketPlan(prepared.Marker, prepared.Sequence)
-	if err != nil {
-		s.writeError(w, http.StatusBadRequest, err)
-		return
-	}
+	packetPlan := inventoryMutationPacketPlan(prepared.ParentKeyHex, prepared.Sequence, prepared.EngramRuntimeKeyHex, prepared.DecodedItem.RuntimeKeyHex)
 	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, prepared.Sequence)
 	result := map[string]any{
 		"status":       "dry_run",
@@ -2891,14 +2448,9 @@ func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 		s.writeJSON(w, http.StatusOK, result)
 		return
 	}
-	removed, err := s.Store.DeleteItemByRuntimeKey(r.Context(), prepared.EngramRuntimeKeyHex)
+	item, err := s.Store.ReplaceDebugItem(r.Context(), prepared.Character.ID, prepared.EngramRuntimeKeyHex, &prepared.DecodedItem)
 	if err != nil {
-		s.writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	item, err := s.Store.GrantItem(r.Context(), prepared.DecodedItem)
-	if err != nil {
-		s.writeError(w, http.StatusInternalServerError, err)
+		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
 	updated, err := s.Store.UpdateCharacterProgression(r.Context(), prepared.Character.ID, prepared.ProgressionPatch)
@@ -2906,7 +2458,7 @@ func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	result["engram_removed"] = removed
+	result["engram_removed"] = true
 	result["decoded_item"] = item
 	result["character"] = updated
 	dispatchSequence := uint32(0)
@@ -2914,8 +2466,12 @@ func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 		dispatchSequence = prepared.Sequence
 	}
 	dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "rahool_decryption_bundle", req.SessionID, map[string]any{
-		"marker":   prepared.Marker,
-		"sequence": dispatchSequence,
+		"character_id":        prepared.Character.ID,
+		"old_runtime_key_hex": prepared.EngramRuntimeKeyHex,
+		"runtime_key_hex":     prepared.DecodedItem.RuntimeKeyHex,
+		"raw_bap_kind":        prepared.DecodedItem.RawBAPKind,
+		"marker":              prepared.Marker,
+		"sequence":            dispatchSequence,
 	})
 	dispatch["sequence"] = dispatchSequenceValue
 	result["dispatch"] = dispatch
@@ -2939,30 +2495,34 @@ func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) prepareRahoolDecrypt(ctx context.Context, req rahoolDecryptRequest) (preparedRahoolDecrypt, error) {
-	selectedAccount, selectedCharacter, err := s.Store.SelectedAccount(ctx)
+	account, character, err := s.debugCharacterAccount(ctx, req.CharacterID)
 	if err != nil {
 		return preparedRahoolDecrypt{}, err
-	}
-	character := selectedCharacter
-	if strings.TrimSpace(req.CharacterID) != "" {
-		character, err = s.Store.Character(ctx, strings.TrimSpace(req.CharacterID))
-		if err != nil {
-			return preparedRahoolDecrypt{}, err
-		}
 	}
 	engramKey, err := normalizeRuntimeKeyHex(req.EngramRuntimeKeyHex)
 	if err != nil {
 		return preparedRahoolDecrypt{}, err
 	}
 	if engramKey == "" {
-		engramKey = "60000019d5b19ad0"
+		return preparedRahoolDecrypt{}, fmt.Errorf("engram_runtime_key_hex is required")
 	}
 	decodedKey, err := normalizeRuntimeKeyHex(req.DecryptedRuntimeKeyHex)
 	if err != nil {
 		return preparedRahoolDecrypt{}, err
 	}
 	if decodedKey == "" {
-		decodedKey = "60000019d5b179f9"
+		decodedKey, err = s.Store.NextItemRuntimeKey(ctx)
+		if err != nil {
+			return preparedRahoolDecrypt{}, err
+		}
+	}
+
+	engram, err := s.Store.ItemByRuntimeKey(ctx, engramKey)
+	if err != nil || engram.CharacterID != character.ID || engram.OwnerAccountID != character.AccountID {
+		return preparedRahoolDecrypt{}, fmt.Errorf("engram is not owned by the target character")
+	}
+	if _, err := s.Store.ItemByRuntimeKey(ctx, decodedKey); err == nil {
+		return preparedRahoolDecrypt{}, fmt.Errorf("decoded runtime key is already owned")
 	}
 	rawKind, err := rahoolDecodedRawKind(req)
 	if err != nil {
@@ -2970,7 +2530,7 @@ func (s *Server) prepareRahoolDecrypt(ctx context.Context, req rahoolDecryptRequ
 	}
 	ownerAccountID := character.AccountID
 	if ownerAccountID == "" {
-		ownerAccountID = selectedAccount.ID
+		ownerAccountID = account.ID
 	}
 	bucket := strings.TrimSpace(req.Bucket)
 	if bucket == "" {
@@ -2992,36 +2552,35 @@ func (s *Server) prepareRahoolDecrypt(ctx context.Context, req rahoolDecryptRequ
 	if strings.TrimSpace(req.Marker) != "" {
 		marker = strings.TrimSpace(req.Marker)
 	}
-	sequence := uint32(0x15f)
+	sequence := uint32(0)
 	if req.Sequence.Set {
 		sequence = req.Sequence.Value
 	}
 	decoded := db.GrantItemInput{
-		OwnerAccountID: ownerAccountID,
-		CharacterID:    character.ID,
-		RuntimeKeyHex:  decodedKey,
-		PublicHash:     req.PublicHash,
-		RawBAPKind:     int(rawKind),
-		Name:           name,
-		Bucket:         bucket,
-		Container:      container,
-		StackCount:     stackCount,
+		RuntimeKeyIsPreview: strings.TrimSpace(req.DecryptedRuntimeKeyHex) == "",
+		OwnerAccountID:      ownerAccountID,
+		CharacterID:         character.ID,
+		RuntimeKeyHex:       decodedKey,
+		PublicHash:          req.PublicHash,
+		RawBAPKind:          int(rawKind),
+		Name:                name,
+		Bucket:              bucket,
+		Container:           container,
+		StackCount:          stackCount,
 	}
 	patch := map[string]any{
 		"rahool_decryption_debug": map[string]any{
-			"marker":                      bap.NormalizeRahoolDecryptionMarker(marker),
-			"generated_token":             "0x0385",
-			"source_capture":              "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
-			"source_request_frame_order":  78638,
-			"source_response_frame_order": 78639,
-			"engram_runtime_key":          "0x" + engramKey,
-			"decoded_runtime_key":         "0x" + decodedKey,
-			"decoded_raw_bap_kind":        fmt.Sprintf("0x%04x", rawKind),
-			"p4_sequence":                 fmt.Sprintf("0x%x", sequence),
-			"selected_ref_metadata":       "-,91,-",
+			"marker":               bap.NormalizeRahoolDecryptionMarker(marker),
+			"generated_token":      "0x0385",
+			"source":               "explicit debug mutation of current owned inventory",
+			"engram_runtime_key":   "0x" + engramKey,
+			"decoded_runtime_key":  "0x" + decodedKey,
+			"decoded_raw_bap_kind": fmt.Sprintf("0x%04x", rawKind),
+			"p4_sequence":          fmt.Sprintf("0x%x", sequence),
 		},
 	}
 	return preparedRahoolDecrypt{
+		ParentKeyHex:        account.ParentKeyHex,
 		Character:           character,
 		EngramRuntimeKeyHex: engramKey,
 		DecodedItem:         decoded,
@@ -3042,43 +2601,6 @@ func rahoolDecodedRawKind(req rahoolDecryptRequest) (uint16, error) {
 		return req.RawBAPKind.Value, nil
 	}
 	return 0x8149, nil
-}
-
-func rahoolDecryptPacketPlan(marker string, sequence uint32) (map[string]any, error) {
-	payload, list, err := bap.BuildRahoolDecryptionBundle(marker, sequence)
-	if err != nil {
-		return nil, err
-	}
-	sum := sha256.Sum256(payload)
-	return map[string]any{
-		"supported_for_dispatch":    true,
-		"transport":                 "bap",
-		"packet_id":                 "0x7b",
-		"context":                   2,
-		"sequence":                  fmt.Sprintf("0x%x", sequence),
-		"uses_runtime_capture_file": false,
-		"embedded_fixture":          true,
-		"marker":                    bap.NormalizeRahoolDecryptionMarker(marker),
-		"source":                    "captures/ps3/traffic/20260616-161919 frame_order=78639",
-		"captured_context":          690,
-		"captured_generated_token":  "0x0385",
-		"payload_len":               len(payload),
-		"payload_sha256":            hex.EncodeToString(sum[:]),
-		"parent_count":              list.ParentCount(),
-		"child_count":               list.ChildCount(),
-		"required_children": []any{
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b19ad0", "body_len": 0, "meaning": "tombstone encrypted engram runtime row"},
-			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b179f9", "body_len": 155, "raw_bap_kind": "0x8149", "meaning": "created decrypted item row"},
-			map[string]any{"token": "0xb5df2907", "key": "0x4000000007bad13f", "body_len": 24, "meaning": "account/container delta"},
-			map[string]any{"token": "0xeb4b8439", "key": "0x200000000ef35ec8", "body_len": 4389, "raw_bap_kind": "0x8149", "metadata": "-,91,-"},
-		},
-		"known_missing": []string{
-			"typed eb4b8439 body builder; the fixture embeds the full captured body for now",
-			"typed b5df2907 container delta builder",
-			"in-flow generated 0x0385 handler integration; this debug endpoint pushes the resource mutation out of band",
-			"live endpoint verification inside Rahool UI",
-		},
-	}, nil
 }
 
 func (s *Server) applyEvent(ctx context.Context, eventID int64, req eventRequest) (map[string]any, error) {

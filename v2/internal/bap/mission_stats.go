@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"math"
 	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -173,7 +172,7 @@ func buildMissionStatsSensor(stats missionStats) ([]byte, error) {
 	return buildMissionStatsSensorState(stats, false)
 }
 
-func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, error) {
+func missionStatisticValues(stats missionStats, initialize bool) ([]*float32, error) {
 	if stats.Kills < 0 || stats.Precision < 0 || stats.Deaths < 0 || stats.Precision > stats.Kills || stats.Primary < 0 || stats.Primary > stats.Kills || stats.Kills > 1<<24 || stats.Deaths > 1<<24 {
 		return nil, fmt.Errorf("invalid mission statistics")
 	}
@@ -189,31 +188,35 @@ func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, 
 		values[4] = float32(stats.Precision) / float32(stats.Kills)
 		values[11] = float32(stats.Primary) / float32(stats.Kills)
 	}
-	var record SchemaBitWriter
-	record.WriteBit(false) // no reset
-	record.WriteBit(true)  // authoritative state present
-	record.WriteBit(true)  // player list delta
-	record.WriteUint(1, 5)
-	record.WriteBit(false) // retain player identity
-	record.WriteBit(false) // native player flag
-	record.WriteBit(true)  // statistics
-	record.WriteUint(23, 7)
-	for i := 0; i < 23; i++ {
-		v, ok := values[i]
-		record.WriteBit(ok)
-		if ok {
-			record.WriteUint(uint64(math.Float32bits(v)), 32)
-		}
+	vector := make([]*float32, 23)
+	for index, value := range values {
+		vector[index] = resourcePointer(value)
 	}
-	record.WriteBit(false) // rewards unchanged
-	for i := 1; i < 6; i++ {
-		record.WriteBit(false)
-	}
-	return buildMissionRecordBody(StorySensorKey{0x4786c0e0, 15, 0}, record.Bytes(), record.BitLen())
+	return vector, nil
 }
 
-func (a *activityInstance) projectMissionStats(ctx context.Context) error {
-	return a.projectMissionStatsState(ctx, a.game.Snapshot().State["stats"])
+func missionScoreboard(key uint64, stats missionStats, initialize bool) (ActivityScoreboard, error) {
+	values, err := missionStatisticValues(stats, initialize)
+	if err != nil {
+		return ActivityScoreboard{}, err
+	}
+	player := ActivityScoreboardPlayer{Statistics: &values}
+	if key != 0 {
+		player.CharacterKey = &key
+	}
+	return ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{player})}, nil
+}
+
+func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, error) {
+	board, err := missionScoreboard(0, stats, initialize)
+	if err != nil {
+		return nil, err
+	}
+	record, err := board.marshal(false)
+	if err != nil {
+		return nil, err
+	}
+	return buildMissionRecordBody(StorySensorKey{0x4786c0e0, 15, 0}, record.Data, record.Bits)
 }
 
 func (a *activityInstance) projectMissionStatsState(ctx context.Context, state any) error {
@@ -225,9 +228,8 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	if err = json.Unmarshal(b, &stats); err != nil {
 		return err
 	}
-	// A new bubble snapshot can reset this sensor with captured statistics.
-	// Reassert the complete owned vector on every projection; unsupported
-	// categories stay zero rather than inheriting another playthrough's values.
+	// Supply every supported counter; a new scene retains this owned vector.
+	// Categories without a server policy remain zero.
 	body, err := buildMissionStatsSensorState(stats, true)
 	if err != nil {
 		return err
@@ -237,6 +239,21 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 		return fmt.Errorf("mission primary unavailable")
 	}
 	primary.mu.Lock()
+	if core := primary.selectedCore; core != nil {
+		board, err := missionScoreboard(core.Join.Identity.CharacterKey, stats, true)
+		if err != nil {
+			primary.mu.Unlock()
+			return err
+		}
+		if core.MissionAuthority == nil {
+			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+		}
+		key := StorySensorKey{0x4786c0e0, 15, 0}
+		if old, ok := core.MissionAuthority[key].(ActivityScoreboard); ok && old.Players != nil && len(*old.Players) > 0 {
+			(*board.Players)[0].Rewards = (*old.Players)[0].Rewards
+		}
+		core.MissionAuthority[key] = board
+	}
 	response := primary.restorationWire().sensorResponse(primary.serviceToken, body)
 	primary.mu.Unlock()
 	if err := primary.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response}); err != nil {

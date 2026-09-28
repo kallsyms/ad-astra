@@ -7,6 +7,15 @@ its input contract and conservative gates are in
 `captures/ps3/analysis/20260918-devils-lair/`, from July27/29 hardware captures.
 Those recordings do not establish a complete Sepiks fight or strike ending.
 
+September 26: all serving admission, travel, encounter effects, private scenes,
+checkpoint globals and postgame controller responses are generated. The current
+code uses named typed commands and the manifest-selected authored roster;
+`captures/` is offline evidence only. The shared core retains current authority
+through refresh and same-selection connection replacement. Full reset includes
+independent sensed-player reset and complete optional objective fields. The
+historical live results below predate this rewrite; new remote acceptance is
+still pending. See [the stage log](../progress_logs/2026-09-26-lair-generation.md).
+
 Live September18 trials establish solo matchmaking/insertion, public enemies,
 Refinery152 admission on both streams, real Ghost deployment, the0of3 mesh HUD,
 private Fallen/Hive enemies, all three completed mesh layers, and owned kill persistence. The recorded route
@@ -27,7 +36,7 @@ Refinery and Walker additionally accept state3 with a positive field3 in the
 same report, requiring a later observed zero before clear2 for that weaker
 witness. Cached state1 counts cannot certify sparse3. G disproved unqualified
 3→2 at startup; reuse/death resets witnesses. Lair guards now accept the same strict population witness: Z checkpoint guards reported3 with positive count and later2 with explicit zero, without4. Exact Z regression and AA live recovery verify the change: three real supers killed all10 guards and advanced Sepiks at141kills/7primary/3deaths. Sepiks itself still requires4.
-Captured Walker route/drop-ship effects remain separate
+Typed Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.
@@ -74,11 +83,11 @@ The corridor squads visibly spawn and fight without further authority changes.
 
 Q cleared all three layers at82kills/0deaths and admitted Blast16, but its
 empty courtyard exposed two omitted map-local dependencies: scenario-registry
-door22 and trigger48. `devilsBlastInitial` now retains those alongside the23
+door22 and trigger48. The generated authored scene includes those alongside the 23
 Blast-registry locals. U validated this initializer: all seven native Walker command gates completed,
 and the named Devil Walker spawned and attacked alongside Fallen. The squad
 reported state4 with one member. The measured Blast approach route records
-normal controller travel; W verified all seven replay hops after recovery.
+normal controller travel; W verified all seven command gates after recovery.
 R checkpoint recovery stalled with90 shared records missing from the reset;
 read-only memory showed pending initialization. Native9799/9839 explicitly
 include the shared scenario/sequence roster. See the R checkpoint audit in

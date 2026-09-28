@@ -80,15 +80,13 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 	s.mu.Lock()
 	s.publicResources = nil
 	s.generatedTokenCounts = make(map[uint16]int)
-	s.guardianParticipationStage = 0
+	s.resourceActivity = activityResourceState{}
 	s.createFlowActive, s.pendingCreateRoster = false, false
 	s.createdCharacterID = ""
-	s.createAckGateResourcePending, s.createAckGateSeen = false, 0
 	s.ackGateResourcePending, s.ackGateResourcesSent, s.ackGateSeen = false, false, 0
-	s.directorResourcePushed, s.activityPrepResourcesPushed = false, false
-	s.postDirector02BEArmed, s.postDirector02BEMapResources = false, false
+	s.directorResourcePushed = false
 	s.pendingDirectorStatus20, s.pendingDirector0068 = false, false
-	s.pendingDirectorStatus20Context, s.pendingDirector0068Context, s.pendingDirector0068Ordinal = 0, 0, 0
+	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 0, 0
 	s.mu.Unlock()
 	if s.server.Registry != nil {
 		s.server.Registry.noteCharacterSelected(time.Now(), s.registryAccountID())

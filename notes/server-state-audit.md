@@ -1,9 +1,12 @@
 # Server state ownership audit — September 15, 2026
 
 This audit covers the active server (`v2/cmd/d1-v2-server`), its DB, game runtime,
-API/account service, SignOn/content and STUN paths. `cmd/d1-server` and
-`internal/bap` remain historical replay/RE tools; changing their captured records
-would destroy their purpose. Their numeric literals are included in the inventory.
+API/account service, SignOn/content and STUN paths. The obsolete v1 server has
+been removed. September 26 replacement removed runtime capture loaders and
+automatic outbound alias/projection adapters; current generators now construct
+owned identities, inventory, progression and activity state before serialization.
+See `notes/capture-replacement-plan.md` for static closure and the remaining
+remote acceptance/deployment checks.
 
 ## Findings and state owners
 
@@ -11,7 +14,7 @@ would destroy their purpose. Their numeric literals are included in the inventor
 | --- | --- | --- |
 | Account preferences | Captured display/controller settings; no persistence of C02bd | Account-owned 80801716 settings, presence-aware updates and native resource acknowledgement; new accounts run initial setup |
 | Login roster | Repeated/account snapshots could restore captured members; stale selection keys selected an unrelated character | Owned DB characters on every roster request and account membership update; unknown selection keys fail |
-| Character inventory | Demo had two DB weapons but twenty client-visible items; destination fixtures reinstalled captured gear | Full 80801732 codec and outbound DB projection, including empty memberships and all owned instances |
+| Character inventory | Demo had two DB weapons but twenty client-visible items; destination fixtures reinstalled captured gear | Full 80801732 codec and current DB resource generation, including empty memberships and all owned instances |
 | Demo preservation | Implicit possessions/progress came from transport fixtures on each launch | Explicit offline-exported seed, materialized once with a persisted version; earned/deleted/moved state survives reconnect |
 | Imported loadout | Temporary creation equipment filled missing import slots | All temporary starter instances removed before import; unsupported/missing exports are reported rather than represented by invented possessions |
 | Item rolls / XP | Ordinary grants lacked persisted talents; borrowed full rows could reset rolls | Package-defined initial talents persisted at grant; imported/earned talents override them; same-kind retries preserve state |
@@ -47,7 +50,7 @@ would destroy their purpose. Their numeric literals are included in the inventor
   `v2/internal/bap/appearance.go`, `equipment_projection.go`, `equipment_dyes.go`,
   `stored_metadata.go`; package talent interpretation in `v2/internal/investment/talents.go`.
 - Quest/XP/history and rewards:
-  `v2/internal/bap/stored_progression.go`, `quest_persistence.go`,
+  `v2/internal/bap/resource_state.go`, `quest_persistence.go`,
   `v2/internal/db/progression_baseline.go`, `character_history.go`, `mission_item.go`.
 - Account settings and character switching:
   `v2/internal/bap/settings.go`, `character_change.go`,

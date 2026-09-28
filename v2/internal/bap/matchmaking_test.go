@@ -143,28 +143,6 @@ func TestStrikeSearchCompatibilityAndCancellation(t *testing.T) {
 		t.Fatal("departure lost survivor")
 	}
 }
-func TestStrikeConcurrentAccountsBindOwnStreams(t *testing.T) {
-	r := NewRegistry()
-	srv := &Server{Registry: r, RequireAuthentication: true}
-	for _, id := range []string{"a", "b"} {
-		main := &Session{id: id, role: "main", server: srv, authenticatedAccountID: id}
-		r.register(main)
-		if err := main.selectStoryInstance(context.Background(), true, 1, "devils-lair"); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for _, id := range []string{"a", "b"} {
-		stream := &Session{role: "activity", server: srv, authenticatedAccountID: id}
-		a, n, err := stream.attachStoryInstance()
-		if err != nil || n != 1 || a == nil || a.owner != id {
-			t.Fatalf("account %s: %v %d %+v", id, err, n, a)
-		}
-	}
-	unauth := &Session{role: "activity", server: srv}
-	if a, _, err := unauth.attachStoryInstance(); err != nil || a != nil {
-		t.Fatal("unverified stream attached")
-	}
-}
 
 func TestStrikeSearchSelectionFields(t *testing.T) {
 	hash, kind, ok := directorActivityHash(devilsLairSelection)

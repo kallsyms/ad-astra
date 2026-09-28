@@ -199,8 +199,12 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	if err != nil {
 		return err
 	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, owner[1])
+	if err != nil {
+		return err
+	}
 	var rewards []missionRewardItem
-	admission := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: list.Parents[0].Sequence}
+	admission := ResourceParent{Type: ResourceParentInvestment, Key: parentKey, Sequence: list.Parents[0].Sequence}
 	var memberships []SelectedReferenceEntry
 	nextOrder := 0
 	for _, item := range receipt.Items {
@@ -242,20 +246,20 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		if err != nil {
 			return err
 		}
-		admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: admissionBody})
+		admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: admissionBody})
 	} // XP-only completion must not reset selected membership count to zero.
 	progress, err := store.ListRewardProgressions(ctx, owner[1])
 	if err != nil {
 		return err
 	}
-	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)})
+	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)})
 	// Publish the committed history immediately, including the intro's cleared
 	// first-run flag. Waiting for a later login leaves Director eligibility stale.
 	history, err := selectedHistoryDeltaFromInventory(inventory, nil)
 	if err != nil {
 		return err
 	}
-	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history})
+	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: history})
 	completion := ResourceList{Parents: []ResourceParent{admission}}
 	if err = main.appendMissionProgressionWorld(ctx, owner[1], &completion); err != nil {
 		return err
@@ -269,10 +273,24 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		return err
 	}
 	primary.mu.Lock()
+	if core := primary.selectedCore; core != nil {
+		key := StorySensorKey{0x4786c0e0, 15, 0}
+		board, ok := core.MissionAuthority[key].(ActivityScoreboard)
+		if !ok {
+			board = ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: resourcePointer(core.Join.Identity.CharacterKey)}})}
+		}
+		if board.Players != nil && len(*board.Players) > 0 {
+			(*board.Players)[0].Rewards = &rewards
+		}
+		if core.MissionAuthority == nil {
+			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+		}
+		core.MissionAuthority[key] = board
+	}
 	token := primary.serviceToken
 	primary.mu.Unlock()
 	statusBody := buildMissionCompletedStatusFor(token, policy.activity, policy.statusValue)
-	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: statusBody}}}}}
+	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: statusBody}}}}}
 	statusPayload, err := status.MarshalPayload()
 	if err != nil {
 		return err
@@ -283,7 +301,7 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	// Each adapter can supply its native results preparation. Guardian uses
 	// the ship cinematic's retirement instead of an immediate controller change.
 	resultsName := strings.ReplaceAll(a.kind, "-", "_")
-	if _, ok := storyObjectiveRows["results.prepare/"+resultsName]; ok || a.kind == "devils-lair" {
+	if _, err := storyEffectCommands("results.prepare/" + resultsName); err == nil || a.kind == "devils-lair" {
 		if err = project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err
 		}
@@ -366,9 +384,7 @@ func (a *activityInstance) sendMissionCountdown(ctx context.Context, remaining i
 	if a.startedAt.IsZero() {
 		return fmt.Errorf("mission launch clock unavailable")
 	}
-	// Capture-backed encounter activations may advance this stream's clock.
-	// The timer sample must share the outgoing S05 clock, not elapsed wall time
-	// measured from launch before those jumps (which displays immediate zero).
+	// The countdown sample uses the same current instance clock as its outgoing S05.
 	primary := a.sockets[0]
 	if primary == nil || primary.closed.Load() {
 		return fmt.Errorf("mission primary unavailable")
@@ -385,6 +401,14 @@ func (a *activityInstance) sendMissionCountdown(ctx context.Context, remaining i
 	if err != nil {
 		return err
 	}
+	primary.mu.Lock()
+	if core := primary.selectedCore; core != nil {
+		if core.MissionAuthority == nil {
+			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+		}
+		core.MissionAuthority[StorySensorKey{0x4786c0e0, 17, 2}] = missionTimerState{missionCountdownState(remaining, int32(ticks))}
+	}
+	primary.mu.Unlock()
 	return a.sendMissionRecord(ctx, StorySensorKey{0x4786c0e0, 17, 2}, record, n)
 }
 

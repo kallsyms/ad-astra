@@ -129,13 +129,18 @@ func TestAuthenticatedEmptyAccountCanLoadRoster(t *testing.T) {
 			if err = s.enqueue(ctx, roster); err != nil {
 				t.Fatal(err)
 			}
-			fixture, ok, err := LoadNamedResourceFixture("guardian-bootstrap")
-			if err != nil || !ok {
-				t.Fatal("missing fixture", err)
+			owned, err := view.Account(ctx, account)
+			if err != nil {
+				t.Fatal(err)
 			}
-			if err = s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, fixture.Payload)); err != nil {
-				t.Fatal("new account bootstrap failed", err)
+			bootstrap, err := BuildAccountInvestmentResources(ctx, view, owned, 0, 1)
+			if err != nil {
+				t.Fatal(err)
 			}
+			if err = s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, bootstrap)); err != nil {
+				t.Fatal(err)
+			}
+
 			<-s.outbound
 			payload := (<-s.outbound).messages[0].payload
 			assertAccountSnapshotRoster(t, payload, nil)

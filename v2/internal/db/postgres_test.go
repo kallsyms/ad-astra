@@ -52,6 +52,9 @@ func TestCopyDurableStateToBackend(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer source.Close()
+	if err = source.CommitGameState(ctx, "copied-mission", 0, []byte(`{"revision":1}`), []byte(`{"event_id":"awarded"}`), "awarded"); err != nil {
+		t.Fatal(err)
+	}
 	target, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "target.sqlite"), "none")
 	if err != nil {
 		t.Fatal(err)
@@ -60,6 +63,9 @@ func TestCopyDurableStateToBackend(t *testing.T) {
 	counts, err := source.CopyTo(ctx, target)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if seen, err := target.GameEventSeen(ctx, "copied-mission", "awarded", 1); err != nil || !seen {
+		t.Fatal("lost mission deduplication during copy", err)
 	}
 	if counts["characters"] == 0 || counts["items"] == 0 {
 		t.Fatal("missing durable data", counts)
@@ -79,6 +85,9 @@ func TestCopyDurableStateToBackend(t *testing.T) {
 	returned, err := target.CopyTo(ctx, back)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if seen, err := back.GameEventSeen(ctx, "copied-mission", "awarded", 1); err != nil || !seen {
+		t.Fatal("lost mission deduplication during roundtrip", err)
 	}
 	if returned["items"] != counts["items"] {
 		t.Fatal("roundtrip changed item count")

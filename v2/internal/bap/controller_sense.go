@@ -21,9 +21,10 @@ func DecodeControllerSense(data []byte) ([]ControllerSenseRecord, error) {
 		return nil, fmt.Errorf("unsupported controller prefix")
 	}
 	var out []ControllerSenseRecord
+	limit := sensedRecordLimit(len(data))
 	for r.bit() && r.err == nil {
-		if len(out) >= 64 {
-			return nil, fmt.Errorf("too many controller records")
+		if len(out) >= limit {
+			return nil, fmt.Errorf("controller record count exceeds message framing")
 		}
 		x := ControllerSenseRecord{Sensor: StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}}
 		if x.Sensor.Variant != 1 || !r.bit() {

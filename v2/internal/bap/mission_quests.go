@@ -46,8 +46,12 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	if len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentInvestment {
 		return fmt.Errorf("invalid mission quest inventory parent")
 	}
+	_, characterKey, err := ownedInvestmentKeys(ctx, main.server.Store, cid)
+	if err != nil {
+		return err
+	}
 	list.Parents[0].Children = append(list.Parents[0].Children, ResourceChild{
-		Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey,
+		Token: selectedCharacterSummaryChildToken, Key: characterKey,
 		Body: buildBountyProgressionDelta(progressions, nil),
 	})
 	if err = main.appendMissionProgressionWorld(ctx, cid, &list); err != nil {

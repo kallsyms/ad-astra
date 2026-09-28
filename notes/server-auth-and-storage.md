@@ -2,8 +2,7 @@
 
 The v2 server requires authenticated RPCN SignOn by default. Historical replay
 and physical-PS3 research must explicitly pass `-insecure-local-auth`; those
-workflows are not identity verification. This change does not secure the older
-`cmd/d1-server` replay server.
+workflows are not identity verification. The older v1 replay server has been removed.
 
 ## RPCN identity
 
@@ -50,6 +49,13 @@ To associate an existing preserved account,
 an operator can insert an explicit `rpcn_identities(issuer,user_id,account_id)`
 row while the client is offline. A display-name match never claims an existing
 account. Trust-key rotation similarly needs an explicit identity migration.
+
+Account parent keys (public membership IDs) are unique. On opening an older
+database, duplicate keys are repaired deterministically before adding the unique
+index. The captured demo key remains reserved for `local-account`; existing
+unique non-demo keys are preserved. Repaired accounts retain their account IDs,
+characters, inventory and authentication mappings, but receive new public
+membership IDs. Membership lookup uses the parent-key index.
 
 A successful HTTPS SignOn issues a random 32-byte opaque session blob. Only
 its SHA256 hash, account ID and expiry are stored in `login_sessions`.
@@ -114,10 +120,32 @@ Read/modify/write transactions take a PostgreSQL transaction advisory lock,
 coordinating key allocation, quest increments, reward redemption and sequence
 allocation across independent server pools. This is deliberately coarse;
 writes serialize across accounts until narrower locking is implemented.
+SQLite mutation transactions use `BEGIN IMMEDIATE` with the existing five-second
+busy timeout so independent stores reserve the writer before dependent reads;
+they do not attempt to upgrade a stale read snapshot.
 Standalone atomic updates and reads remain concurrent. Activity session IDs
 are UUID-based instead of restarting at `main-1` in each process.
 Database sharing does **not** distribute the in-memory Tower/mission registry;
 instance routing remains a separate deployment concern.
+
+Automatic character and item IDs use durable per-resource high-water marks,
+committed in the same transaction as the character/inventory mutation. Deleting
+items or characters, restarting, and offline DB copies do not rewind allocation.
+Explicit imported/upsert IDs keep their existing semantics and advance the
+boundary when higher. Allocation rejects exhaustion of the type-2/type-6
+namespaces rather than wrapping. Item ID previews are read-only and do not
+reserve IDs; prepared Sandbox grants/replacements recheck and reserve the preview
+inside their mutation transaction, rejecting stale plans without consuming the
+old item. Failed transactions do not consume IDs.
+
+Opening legacy databases recovers the boundary from surviving character/item
+rows, bounty/quest claim keys, Bungie import receipts, typed quest/activity reward
+receipts and the character's mission-item grant map. IDs already deleted
+before this migration with no retained row/receipt cannot be reconstructed.
+The guarantee applies to new committed allocations and recovered evidence;
+explicit operator reuse remains distinct from automatic allocation. See
+`progress_logs/2026-09-26-runtime-identity-allocation.md` for the regression and
+cross-backend validation.
 
 An offline migration tool copies durable state between either backend:
 
@@ -128,7 +156,8 @@ D1_DATABASE_URL='postgres://user@host/destiny?sslmode=verify-full' \
 ```
 
 It creates/upgrades schemas and copies account, character, inventory,
-quest/bounty, mission/reward and RPCN identity records transactionally. Live
+quest/bounty, mission/reward, runtime identity high-water marks and RPCN identity
+records transactionally. Live
 activity connections, login credentials, pending API authorization codes and debug commands are omitted;
 clients log in again. PostgreSQL generated item-plug IDs are advanced past
 copied IDs. Keep the source as the rollback copy.

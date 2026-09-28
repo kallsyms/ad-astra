@@ -2,11 +2,8 @@ package bap
 
 import (
 	"bytes"
-	"context"
-	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -59,63 +56,4 @@ func TestAccountHistorySeedMatchesCompleteNativeBootstrap(t *testing.T) {
 			t.Fatal("missing native account")
 		}
 	}
-}
-
-func TestAccountHistoryProjectionUsesStoredScopeAndSurvivesSanitizer(t *testing.T) {
-	ctx := context.Background()
-	s, err := db.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	view, err := s.WithAccount(ctx, "local-account")
-	if err != nil {
-		t.Fatal(err)
-	}
-	want, err := view.UpdateAccountHistory(ctx, map[int]uint8{1: 0, 378: 3, 1981: 2})
-	if err != nil {
-		t.Fatal(err)
-	}
-	fixture, _, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, input := range [][]byte{fixture.Payload, mustAmandaBundle(t)} {
-		got, err := projectStoredAccountInventory(ctx, view, input)
-		if err != nil {
-			t.Fatal(err)
-		}
-		list, err := ParseResourceListPayload(got)
-		if err != nil {
-			t.Fatal(err)
-		}
-		found := false
-		for _, p := range list.Parents {
-			for _, c := range p.Children {
-				if c.Token != accountSummaryChildToken {
-					continue
-				}
-				found = true
-				if !bytes.Equal(decodedAccountHistory(t, c.Body), want) {
-					t.Fatal("captured history leaked or stored history stripped")
-				}
-			}
-		}
-		if !found {
-			t.Fatal("no account history projected")
-		}
-		again, err := projectStoredAccountInventory(ctx, view, got)
-		if err != nil || !bytes.Equal(got, again) {
-			t.Fatal("history projection not idempotent", err)
-		}
-	}
-}
-
-func mustAmandaBundle(t *testing.T) []byte {
-	t.Helper()
-	p, _, err := BuildQuestProgressionBundle(QuestProgressionInitial975BTo98B4, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return p
 }

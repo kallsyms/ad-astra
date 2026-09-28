@@ -11,17 +11,13 @@ import (
 // shared scene. The activity mutex protects this state. Enabled by
 // ExperimentalStrikePeers; per-peer transport state stays on Session.
 type strikeAdmissionState struct {
-	membership towerMembership
-	reserved   [strikeFireteamSize][]byte
-	identity   worldAuthority
-	// Additional live deltas advance S0b's revision. Keep captured bootstrap
-	// acknowledgements tied to the actual packet sent, not its old revision.
-	bootstrapAcks map[uint32]uint32 // live revision -> captured revision
-	host          *Session
-	guests        map[*Session]int
-	allocated     [entityMaskBytes]byte
-	scene         []byte
-	playerSense   [20]*towerPlayerSense
+	membership  towerMembership
+	reserved    [strikeFireteamSize][]byte
+	identity    worldAuthority
+	host        *Session
+	guests      map[*Session]int
+	allocated   [entityMaskBytes]byte
+	playerSense [20]*towerPlayerSense
 }
 
 func (s *Session) strikeAdmission() *strikeAdmissionState {
@@ -30,83 +26,6 @@ func (s *Session) strikeAdmission() *strikeAdmissionState {
 		return nil
 	}
 	return &a.strikeAdmission[s.restorationSocket-1]
-}
-
-// Project only captured membership rows; live reservation/identity responses
-// have already been merged. Do not let later solo fixtures erase a reservation
-// or revert the host's advertised connection revision/peer information.
-func (a *strikeAdmissionState) bootstrap(row SelectedAccountResponse) SelectedAccountResponse {
-	if row.RowKind != SAReplicateMembership {
-		return row
-	}
-	m, ok := decodeTowerMembership(row.Body)
-	if !ok {
-		return row
-	}
-	capturedRevision := m.Revision
-	for peer, slot := range a.guests {
-		if !peer.closed.Load() {
-			m.Slots[slot] = a.membership.Slots[slot]
-		}
-	}
-	if len(a.guests) != 0 {
-		connected := uint32(1)
-		if a.membership.Counters[0] != nil {
-			connected = *a.membership.Counters[0]
-		}
-		m.Counters[0] = &connected
-		if m.Members != nil {
-			for _, slot := range a.guests {
-				strikeMemberUse(&m, slot, a.membership.Slots[slot].Authority)
-			}
-		}
-	}
-	mask := uint32(1)
-	if m.Counters[1] != nil {
-		mask = *m.Counters[1]
-	} else if a.membership.Counters[1] != nil {
-		mask = *a.membership.Counters[1]
-	}
-	for slot, id := range a.reserved {
-		if id != nil {
-			m.Slots[slot].Identity = append([]byte(nil), id...)
-			mask |= 1 << slot
-		}
-	}
-	m.Counters[1] = &mask
-	if len(a.identity.Identity) != 0 || len(a.identity.IdentityArrays) != 0 {
-		if m.Slots[0].Authority == nil {
-			m.Slots[0].Authority = &worldAuthority{}
-		}
-		mergeWorldAuthority(m.Slots[0].Authority, a.identity)
-	}
-	if m.Revision <= a.membership.Revision {
-		m.Revision = a.membership.Revision + 1
-	}
-	mergeTowerMembership(&a.membership, m)
-	if len(a.guests) != 0 {
-		a.membership.enableRequestedRecipients()
-		m.Counters[2] = a.membership.Counters[2]
-	}
-	if a.bootstrapAcks == nil {
-		a.bootstrapAcks = make(map[uint32]uint32)
-	}
-	a.bootstrapAcks[m.Revision] = capturedRevision
-	row.Body = m.marshal()
-	return row
-}
-
-func (a *strikeAdmissionState) bootstrapAck(live uint32) uint32 {
-	var bestLive, captured uint32
-	if live > a.membership.Revision {
-		return 0 // never advance a phase using an acknowledgement of unsent state
-	}
-	for revision, original := range a.bootstrapAcks {
-		if revision <= live && revision > bestLive {
-			bestLive, captured = revision, original
-		}
-	}
-	return captured
 }
 
 func (a *strikeAdmissionState) delta(m towerMembership) towerMembership {
@@ -238,7 +157,7 @@ func (s *Session) handleStrikeAdmission(ctx context.Context, req SelectedAccount
 	s.mu.Lock()
 	r := s.restorationWire().response(req.ServiceToken, SAReplicateMembership, m.marshal())
 	s.mu.Unlock()
-	s.traceSelectedAccountResolution(req, ordinal, requestContext, "strike_host_admission", nil, []SelectedAccountResponse{r})
+	s.traceSelectedAccountResolution(req, ordinal, requestContext, "strike_host_admission", []SelectedAccountResponse{r})
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r}); err != nil {
 		return true, err
 	}

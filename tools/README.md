@@ -216,6 +216,35 @@ python3 tools/inspect_d1_patch_tag_variants.py \
   0x80a62e14 0x80a62f9d 0x80a631d4
 ```
 
+For offline extraction, build an exact manifest-selected view first. An
+installed package revision absent from the manifest is not automatically active;
+merging every installed filename can select incompatible tables. This matters
+for Cosmodrome025c/0265 and the investment tables described above.
+
+```sh
+python3 tools/prepare_manifest_package_view.py \
+  --manifest captures/ps3/content/cdn-manifest-51273.pb \
+  --namespace d00000bb=/path/to/USRDIR/packages \
+  --namespace a0000001=/path/to/USRDIR/a0000001/packages \
+  --output .d1/manifest-package-view \
+  --report .d1/manifest-package-view.json
+```
+
+The output directory must be new. The tool checks every registration's package
+ID, header identity and patch revision before creating readonly-source symlinks;
+it never changes installed packages. `--raw` accepts an unsigned protobuf
+manifest. Feed this directory to tiger-pkg and `verify_package_tag_blocks.py`;
+the latter's highest-revision lookup is correct only within the selected view.
+Keep the manifest SHA256 and relevant source hashes with generated catalogs.
+
+The server now embeds the normalized signed content catalog; ordinary runs need
+no `-content-manifest-file` or package directory. That flag accepts validated
+catalog JSON or supported signed/unsigned protobuf and regenerates the response.
+`-package-dir` explicitly synthesizes unsigned content, retaining all revisions
+in the selected locale; use `-package-namespace 0xa0000001` for update packages.
+Unsigned content still requires the existing client signature-bypass setting.
+See `notes/content-manifest.md` for signature semantics and custom content limits.
+
 `augment_content_manifest.py` makes a narrowly modified raw content manifest
 for installed package revisions that are absent from the captured signed
 manifest. It strips the capture's 264-byte signed envelope, preserves all
@@ -466,26 +495,11 @@ curl -sS -X POST http://127.0.0.1:8080/debug/last_destination \
   --data '{"destination":"venus"}'
 ```
 
-For experimental server-driven activity selection, add a 32-bit investment
-activity key to the v2 server command while retaining the Venus reservation
-sequence:
-
-```sh
-.d1/bin/d1-v2-server serve \
-  <normal local-server flags> \
-  -content-manifest-file .d1/runlogs/<run>/content-manifest-augmented.pb \
-  -venus-peer-reservation-sequence \
-  -activity-key 0x07c2bdb2
-```
-
-`-activity-key` replaces the captured Ishtar key in outbound
-selected-account membership bitstreams. It does not patch the EBOOT, choose a
-slice set independently, or add package registrations. For the
-`patrol_plains_com01` experiment, the manifest was separately augmented to
-register installed package revisions and the EBOOT only bypassed the raw
-manifest signature check plus retained the normal local SignOn compatibility
-patches. The current static package join associates `oasis` with slice index
-46, but a live server-side slice selector has not yet been identified.
+The old `-activity-key` membership rewrite and Plains/Oasis carrier experiments
+are retired. Explicit nonzero keys are rejected. Generated admission derives
+activity identity and scene catalogs from the current validated selection;
+changing one captured membership key did not establish a valid destination.
+Historical experiment details remain in the progress logs.
 
 Avoid repeated `rpcs3ctl.py screenshot` polling during the launch/loading
 interval. One high-frequency PINE screenshot control perturbed request order
@@ -1384,37 +1398,18 @@ In the June 16 captures, the Moon launches share subtype-4 selection
 share the same paired `0x2b` response-state hash, so the request selection body
 is the cleaner destination discriminator.
 
-For a server-driven Moon/The Dark Beyond load with local/solo authority, let v2
-own main BAP and let the legacy capture replayer own the one Moon activity
-socket:
+Main-session resources now come from current DB and admission state. Historical
+Moon/Plains capture replayers and their capture-delay flags are retired. An
+external diagnostic activity service may use `-activity-prep-gate-file <path>`:
+write its current, complete C08/C03 request to `<path>.setup`, then create `<path>`
+to signal readiness. The main session structurally validates ownership and token
+consistency and ignores a gate for a retired selection. Use a fresh path per
+trial; this is a live service handoff, not a capture replay interface.
 
-```sh
-.d1/bin/d1-v2-server-moon serve \
-  <normal v2 flags> \
-  -bap-main 127.0.0.1:10000 \
-  -bap-activity external \
-  -seed tower-solo-gold
-
-.d1/bin/d1-server-moon-activity \
-  -http 127.0.0.1:18080 -no-https -no-stun -no-lobby \
-  -bap-tcp 127.0.0.1:30001 \
-  -bap-replay-capture tower-solo-gold \
-  -bap-replay-activity-endpoint 127.0.0.1:30001 \
-  -bap-replay-activity-capture \
-    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
-  -bap-replay-activity-connection 1 \
-  -bap-replay-selected-account-rewrite request-spans-zero-identity \
-  -bap-replay-activity-selected-account-probe-mode silent \
-  -bap-replay-peer-udp-endpoint none \
-  -bap-replay-activity-state-udp-endpoint none
-```
-
-Persist destination `moon` with projection mode `moon_full_companions` before
-login. The zero-identity mode is important: ordinary request-span rewriting
-makes local RPCS3 emit `0x0c/0x0d` peer-reservation traffic that is absent from
-the solo-authority capture. v2 schedules the four Moon activity-prep resource
-rows from the exact subtype-4 selection because an external activity listener
-cannot trigger the usual in-process cross-session hook.
+`go run ./v2/cmd/d1-fixture-catalog -output <path>` remains an offline preservation
+helper. Run it from the repository root: the command explicitly reads the two
+documented seed captures. Its pure BAP decoder has no filesystem discovery or
+capture loading, and the serving binary does not call this command.
 
 For the Xander Tower NPC affordance probe, frame order `79684` from
 `20260616-161919` is the immediate selected-account `0x09` kind-`0x05` state
@@ -2804,8 +2799,9 @@ Polling screenshots are not retained. Passing `--output-dir` writes one review
 PNG after each completed step, a failure PNG for a failed step, and
 `flow-summary.json`.
 
-For the current server-driven `patrol_plains_com01` / Oasis probe, use the
-Venus/Ishtar flow as the sacrificial launch carrier:
+The Venus/Ishtar launch probe flow remains useful for observing a generated
+Venus admission. The former Oasis/Plains carrier identity rewrites are retired;
+these scripts do not select those unsupported authored worlds.
 
 ```sh
 uv run tools/rpcs3ctl.py flow \
@@ -2813,18 +2809,9 @@ uv run tools/rpcs3ctl.py flow \
   --output-dir .d1/runlogs/<run>/flow-venus-probe
 ```
 
-The probe variant ends immediately after a 1.5-second Launch hold so an
-orchestrator can watch the activity-server log and attach a debugger at the
-correct connection phase. The ordinary
-`from_charselect_titan_launch_venus_ishtar_nogate.yml` retains its post-launch
-wait and review screenshot for visual runs.
-
-`orbit_launch_tower_headless_probe.d1script` and
-`title_titan_tower_headless_probe.d1script` are timing-only negative-control
-paths for headless RPCS3. They use the longer stick vectors and held Cross that
-reliably emit Tower launch requests, but Tower-to-Mars server substitution is
-not protocol-equivalent to the Venus carrier and currently does not open the
-activity TCP connection for the Oasis experiment.
+The probe variant ends after its Launch hold; the ordinary flow retains a
+post-launch wait and review screenshot. Tower headless probe scripts remain
+input diagnostics for an actual Tower selection.
 
 For direct Cosmodrome patrol controls, prefer
 `from_charselect_titan_cosmo_patrol_settled.d1script`. Its 55-second orbit wait
@@ -3051,20 +3038,12 @@ selects a particular activity encoding, and `--max-payloads` bounds output.
 `remaining_bits=0` is expected for the Tower body. Longer activity bodies can
 end with zero to six alignment-padding bits.
 
-For controlled live mutation of captured runtime item rows, the v2 World's
-Grave inventory fixture has a narrowly scoped debug overlay:
-
-```sh
-D1_DEBUG_MOON_WORLDS_GRAVE_ITEM_PATCHES='60000019d616e836@0x40=80' \
-  .d1/bin/d1-v2-server serve <normal serve flags>
-```
-
-The format is
-`<runtime-key>@<byte-offset>=<hex-bytes>[;...]`. Keys and offsets accept `0x`
-syntax; a bare 16-character key is treated as hexadecimal. The overlay applies
-only while loading `moon-worldsgrave-selected-character-inventory`, fails on a
-missing key or out-of-range write, and exists for clean-login wire
-experiments—not as the persistent armor-roll model.
+The former World's Grave byte-overlay environment variable
+`D1_DEBUG_MOON_WORLDS_GRAVE_ITEM_PATCHES` and the
+`-character-inventory-fixture` server flag were retired on September 26.
+Inventory snapshots now serialize owned DB state. Use the typed inventory,
+talent, quest and native-history APIs for state changes; capture comparisons
+remain offline analysis inputs.
 
 Compare May 28/29 decrypted BAP captures and inspect generated-request
 exchanges:
@@ -3416,6 +3395,19 @@ scripts first. The visual agent is only for in-world movement; the route tells
 it to stop if it sees menus. It defaults to `gpt-5.6-luna`, **fast mode**, low reasoning effort, and
 resumes one exact Codex thread across every screenshot/action turn.
 
+`tools/input_examples/routes/tower_shared_player_observation.md` provides a
+bounded Plaza avatar check for shared-Tower trials. Supply the expected public
+player name with `--session-note`, use `--objective-survey` and
+`--selector-hex 08fbf5a0f90d10c8cb80f605`, and run one driver at a time.
+Check the other client and native replication state independently;
+a rendered name alone does not establish mutual avatar visibility.
+
+`tools/input_examples/routes/destination_startup_observation.md` checks the
+first playable objective and marker after a destination cinematic. Supply the
+destination and expected objective with `--session-note`, use
+`--objective-survey --selector-hex HEX` for that actual activity, and independently
+check player/load/cinematic reports. It deliberately stops near spawn.
+
 The prompt also reminds the driver to use purposeful button actions during
 long exploration, such as checking NavMode, sprinting, or jumping an obstacle.
 Destiny's gameplay watchdog requires both digital changes and stick-category
@@ -3759,6 +3751,30 @@ flinch while retaining the position and activity guards.
 The script prints each target pose before writing and saves the write evidence,
 post-hop screenshot and summary. It stops on mismatches and clears controller
 state. Passing a route does not establish quest progression or mission completion.
+Live route/visual guards read the full trace's connection, current-scene,
+departure, entity-ownership exchange and client-time metadata through
+`read_activity_sessions(..., decode_sensor_state=False)`. They avoid repeatedly
+hashing historical S05 sensor payloads. Final `verify_bubble_roundtrip.analyze`
+still performs the full sensor decoding and acceptance checks; metadata alone
+does not establish sensor initialization or a passed round trip.
+
+For remote live traces, use `rpcs3_trace_mirror.py` instead of repeatedly copying
+the growing whole file. It verifies any existing local prefix, transfers only
+new newline-complete JSON records, and rejects rotation, truncation, offset or
+resume mismatches. It never weakens the route's traffic freshness guard. Stop
+the old mirror first; preserve the output and select a new file when the server
+starts a new trace lifetime. A transport error stops this helper; restarting
+verifies the complete saved prefix again.
+This assumes the serving writer appends within a lifetime. Inode/size checks
+cannot detect an arbitrary same-inode truncate-and-regrow between polls; stop
+the mirror before restarting or rewriting the server trace.
+
+```sh
+python3 tools/rpcs3_trace_mirror.py --host a3950x \
+  --remote-path /path/to/owned/trial/traces/decrypted_bap.jsonl \
+  --output .d1/runlogs/<run>/decrypted_bap.jsonl \
+  --stop-file .d1/runlogs/<run>/stop-mirror
+```
 
 ```sh
 uv run tools/rpcs3_mission_route.py validate \
@@ -4194,45 +4210,9 @@ pending hardware validation.
 against synthetic keys and mocked filesystem calls. Python reader/guard tests
 run with `python3 -m unittest discover -s tools/tests -p test_ps3_p2p_keylog.py`.
 
-### Scoped Patrol state experiments
+### Public world state
 
-`patrol_sensor_probe.py` prepares an exact captured S05 subset for the optional
-v2 `-patrol-sensor-probe-file <local-json-path>` diagnostic. It requires an
-explicit capture connection/frame and key:variant:index selection, checks
-framing, and writes the request atomically. The server applies each unique ID
-once after a completed first Mothyards crossing, on the requested live role
-(1 primary, 2 old world, 3 Mothyards), with live epoch and sequence values.
-
-```sh
-python3 tools/patrol_sensor_probe.py <decrypted-bap.jsonl> \
-  --connection 4 --frame 6633 --record 'a2f66e1a:3:21' \
-  --role 3 --id pre-pickup-21 --output .d1/runlogs/<run>/probe.json
-```
-
-Use `--phase scene --role 3 --record '*:*:*'` with a frame containing one
-unambiguous record body to replace the complete initial destination scene.
-This takes effect on the next crossing, not on an already loaded scene.
-`--phase scene-add --role 1` appends disjoint primary records while retaining
-the live common/player family; overlapping identifiers are rejected.
-`--phase bootstrap-choice --role 1 --record '4786c0e0:16:3'` changes only
-field 7 of complete common-family-16 states from startup through crossing.
-Supply the file before launching. The field feeds a client weighted choice;
-the chosen objects are not identified, so this is not a known resource-spawn
-control. This phase accepts one or more unique complete 341-bit records from
-`4786c0e0:16:3`, `0ec11855:16:180`, and `0ec11855:16:182`; only field 7 of
-each is projected. These are the three choice fields differing in the matched
-September 11 Patrol bootstrap.
-The manually prepared JSON can alternatively specify `row_kind:1` for a
-complete 195/351-byte Cosmodrome S01 descriptor, with the default live phase.
-For live S05 timing experiments, a manually prepared `tick` requests an exact
-header counter greater than the stream's current value (maximum `0x7ffffffe`).
-The server rejects rewinds. This does not interpret or adjust counters inside
-the record payload; prepare those separately if the experiment requires it.
-Ownership, entity authority, and inventory rows are not accepted. Remove the
-probe file or omit the server flag for ordinary behavior. These are experiments,
-not a collectible implementation; negative screenshots do not prove that the
-client applied every requested field.
-
+The former `patrol_sensor_probe.py` and `-patrol-sensor-probe-file` raw captured-body injection path has been retired. Public-world authority now comes from typed owned state and authored catalogs. Historical probe artifacts remain offline evidence.
 
 `rpcs3_interactables.py` reads Destiny 1.24's registered interactable-component
 list through PINE and resolves associated entity positions. Run it beside
@@ -4250,32 +4230,10 @@ layout. A listed object is not necessarily usable, and absence does not rule
 out another interaction mechanism. The optional distance is to the entity
 position, not a measured interaction radius. This tool performs no writes.
 
-The Mothyards Spinmetal probe now has a bounded field override for the verified
-93-bit `bdf9e3c6:4:0..6` form. For example, frame 6064 of the September 11
-reference activates index 3 with change counter 1 / enabled=true:
-
-```sh
-python3 tools/patrol_sensor_probe.py <20260911-192704-decrypted-bap.jsonl> \
-  --connection 4 --frame 6064 --record 'bdf9e3c6:4:3' --role 3 \
-  --id spinmetal-on-1 --output .d1/runlogs/<run>/probe.json
-```
-
-To remove that node, use a new diagnostic ID plus
-`--change-counter 2 --enabled false`; to create another, use a new ID plus
-`--change-counter 3 --enabled true`. Both options are required together and
-only supported for this live destination probe. The counter must advance from
-the controller's current state; changing only the boolean did not change the
-node in the observed trial. This creates/removes world objects, not inventory
-items. Fresh activations can choose different placements. Query
-`rpcs3_interactables.py` for live definition `80ccbef3` / type `808034a1`, then
-review a safe player approach before making a route from that entity position.
-The entity position itself is not a validated player landing coordinate.
-
-A clean normal-bootstrap run created one Spinmetal using only the 28-byte
-S05 record body above. Exact activation records and the later hardware
-counter-2/false, counter-3/true lifecycle are in
-`captures/ps3/analysis/20260911-spinmetal/`. See
-`notes/collectible-initialization.md` for the remaining inventory/respawn work.
+The retired Spinmetal injection demonstrated that the object generation must
+advance when changing enable state. That evidence remains under
+`captures/ps3/analysis/20260911-spinmetal/`; it is not an inventory or respawn
+controller. Use the typed owned-world command layer for future implementation.
 
 `input_examples/routes/cosmodrome_patrol_spinmetal_observed_h.json` records the
 clean H node's verified player landing and Square hold. It is an observed
@@ -4950,14 +4908,22 @@ predicates are joined by quest objective selector; native sale indices are not
 public API sale indices. See `notes/quest-reward-execution.md` for layouts,
 coverage, provenance and remaining limitations. Do not commit package binaries.
 
-### Private deployment fixtures
+### Capture-free deployment
 
-`python3 tools/build_runtime_fixtures.py .d1/runtime-deploy` builds the capture
-files referenced by production v2 Go sources plus the content manifest. JSONL
-rows retain only runtime decoder fields (including direction); transport keys,
-raw pcaps and unrelated capture files are excluded. The output still contains
-historical game payload state: keep it private and mount it read-only, never
-serve it as web content. See `deploy/vm/README.md` for the deployment layout.
+Runtime responses use typed state generators and embedded authored catalogs.
+The default signed content manifest also uses embedded metadata. No capture
+bundle or capture mount is needed; the old runtime-fixture bundler is retired.
+Optional validated content overrides and package directories remain supported.
+See `deploy/vm/README.md` for required configuration and storage mounts.
+
+`check_container_image.py` verifies capture-free manifest delivery as part of
+service startup. On hosts without container-compatible ARM64 binfmt support,
+pass `--platform linux/arm64 --qemu-static /path/to/qemu-aarch64-static` using a
+standard host-native static userspace QEMU build. The tool mounts it read-only
+and runs the image's original entrypoint plus the same smoke-test arguments;
+the image and host registrations remain unchanged. The emulator is validation
+infrastructure, not a service dependency. CI continues using its QEMU setup.
+
 
 ### Recovering FNV names from server constants
 
@@ -5059,8 +5025,10 @@ rows. Neither generator includes game assets or private account snapshots.
 
 `package_sensor_catalog.py` reads flat PS3 TTK `tag_meta` extracts and emits
 authored slot names, FNV-1 phase-name matches, placement references, sensor
-schema handles and source hashes. It does not connect to RPCS3 or modify the
-server. See `notes/package-sensor-state.md` for findings and limits.
+schema handles and source hashes. Runtime scene bindings preserve `resource_groups`
+from the three authored resource arrays, including multiple source memberships; do
+not flatten them when selecting primary/ambient ownership. Missing provenance is
+not a common/all scope. It does not connect to RPCS3 or modify the server. See `notes/package-sensor-state.md` for findings and limits.
 
 Extract class `8080076e` objects, their placement roots (`808003f6`) and direct
 configuration tags (`80800861`) from a coherent active package view. With the
@@ -5118,21 +5086,11 @@ Runtime defaults are separately annotated in `tower_sensor_defaults.json`.
 python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py
 ```
 
-### Private runtime fixtures for isolated mission servers
+### Isolated mission servers
 
-`python3 tools/build_runtime_fixtures.py .d1/runlogs/<run>/fixtures` exports
-only capture files referenced by non-test v2 Go code and writes a size/hash
-manifest. Regenerate it after adding a mission's capture source. Run an isolated
-server with this directory as its working directory (or mount its `captures/`
-there), using its own database, trace directory and network namespace/ports.
-
-The export keeps minimal `bap_connection` boundaries and explicit frame
-`conn_index` values. These are necessary to distinguish the mission's primary,
-world and public-zone streams, including older grouped captures without a
-per-frame connection index. Endpoint and transport-key metadata are omitted;
-the remaining payloads still contain historical game state and are private
-runtime data, not web content. Validate the exporter with
-`python3 -m unittest discover -s tools/tests -p test_runtime_fixtures.py`.
+Use a dedicated database, trace directory and network namespace/ports for each
+trial. The server can start from an empty working directory with its binary and
+explicit configuration; capture files are offline analysis/test inputs only.
 
 For a fresh Warmind launch, the server's optional
 `-warmind-local-initialization constructor|triggers|bindings|members|objects` flag
@@ -5516,3 +5474,269 @@ Trial V2 returned to Orbit with “Still there?” despite repeated super chords
 one rifle kill, so repeated supers alone are insufficient evidence of idle
 activity. Reload plus ordinary movement is a new trial, not a proven inactivity
 fix. No separate input loop or watchdog bypass is added.
+
+### Validate package chains before scenario extraction
+
+`verify_package_tag_blocks.py` independently validates D1 PS3 compressed block
+SHA1s against the **latest** package table and its referenced patch files. Use
+it before trusting decompressed scenarios: an incompatible older patch file can
+otherwise produce an all-zero extraction. It reads files only.
+
+```sh
+python3 tools/verify_package_tag_blocks.py --packages <merged-package-directory> --tags <tag-ids.json>
+python3 tools/package_sensor_catalog.py --tags <flat-tag-extracts> --scenario 80d4c00b --output <audit.json> --runtime-output <normalized-sensor-catalog.json>
+python3 -m unittest tools/tests/test_package_tag_blocks.py
+```
+
+The tag file is a JSON array of eight-digit hexadecimal IDs. Verification exits
+nonzero on a hash mismatch and rejects truncated files/empty entries. The compact
+catalog includes original state-array indices, named sensor/schema bindings,
+scenario checksums/hash, and hashes of source tags. It contains no serialized
+captured state. See `progress_logs/2026-09-26-destination-content-integrity.json`
+for the incompatible Cosmodrome chain and validated Moon/Mars/Venus provenance.
+
+### Authored public-world candidates
+
+`public_world_catalog.py` exports typed squad member categories and candidate
+entity alternatives from verified manifest-selected tags. It never converts
+candidate counts into live population. Supply the primary extracted tag directory
+and independently verified missing definitions:
+
+```sh
+python3 tools/public_world_catalog.py --tags MANIFEST_TAGS --tags VERIFIED_DEFINITIONS \
+  --scenario 80cca6a0 --output patrol_world_encounters.json --missing missing.json
+```
+
+Verify every requested package block with `verify_package_tag_blocks.py` before
+extracting missing definitions. Use scenario `80ff42f4` for Venus ambient.
+Source hashes are retained per definition. `-world-population-budget` bounds the
+local ambient actor budget per scene (default16, maximum256). This reconstructed
+solo policy is not retail encounter scheduling. Demand, cleared state and seeds
+survive scene refresh and socket replacement within the selected world.
+
+All nonzero `-activity-key` values, nonempty `-activity-authority-override` values and the old
+`cosmodrome-patrol-venus-carrier` launch value are rejected. Generated direct
+`-activity-launch-override` selectors remain `mars-exclusion` and
+`cosmodrome-patrol`. Peer reservation/remote-host transport switches remain live
+transport policy backed by current owned credentials, not capture responses.
+
+### Offline Guardian dispatch differential audit
+
+`offline_dispatch_audit_test.go` is an opt-in diagnostic, excluded from server
+builds. It drives captured main character selection, Director selection and
+activity requests through production handlers, including real successful-write
+observers. It never seeds mission authority from reference server messages.
+
+```sh
+D1_AUDIT_CAPTURE="$PWD/captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl" \
+D1_AUDIT_OUTPUT=/absolute/ignored/path/audit.jsonl \
+D1_AUDIT_CONNECTION=1 D1_AUDIT_LIMIT=1200 \
+go test -tags offlineaudit ./v2/internal/bap \
+  -run TestOfflineGuardianDispatchAudit -count=1 -timeout=60s
+python3 tools/audit_guardian_dispatch.py /absolute/ignored/path/audit.jsonl \
+  --output /absolute/ignored/path/report.json
+```
+
+The default input limit is20;0 attempts the entire selected stream. Output paths
+must be absolute because `go test` changes to the package directory. A failed
+dispatch retains preceding output and its error. July30 connection1 is the
+independent held-out Guardian run. The corpus/provenance and current differences
+are in `captures/rpcs3/analysis/20260927-offline-guardian-audit/`.
+
+Reports retain bytes, typed unknowns/presence, packet and record order, generated
+enqueue batches and first-drop preceding state. Captured plaintext does not
+identify the retail server's internal enqueue batches. Later captured client
+inputs are counterfactual after the first output divergence: successful offline
+dispatch does not establish client acceptance or gameplay success. Exact retail
+profile/history and other main/world inputs remain unreconstructed. The random
+owned lease is recorded and mapped explicitly; its derived spawn seeds are not
+blanket-normalized. Bootstrap DB timestamps precede the virtual-time bubble.
+
+For the bounded shared admission audit, the separate opt-in diagnostic compares
+five independent initial neighborhoods (four Guardian runs and one Tower run):
+
+```sh
+D1_ADMISSION_AUDIT_OUTPUT=/absolute/ignored/path/admission.json \
+go test -tags offlineaudit ./v2/internal/bap \
+  -run '^TestOfflineAdmissionCaptureAudit$' -count=1
+python3 tools/audit_selected_admission.py \
+  /absolute/ignored/path/admission-before.json \
+  /absolute/ignored/path/admission-after.json \
+  --dispatch /absolute/ignored/path/audit.jsonl \
+  --output /absolute/ignored/path/admission-comparison.json
+```
+
+Run the diagnostic in each source version for before/after evidence. It calls
+the shared admission helpers directly with captured joins; the companion
+dispatch files independently verify the real lease/main/handler path. Repeat
+`--dispatch` for independent runs. The report preserves optional fields, unknown
+scalars, raw records and sequence differences; it does not normalize the missing
+scoreboard reference away. See
+`captures/rpcs3/analysis/20260927-offline-admission-audit/README.md`.
+
+For actor/squad retained-state comparison on those same actual-dispatch outputs:
+
+```sh
+python3 tools/audit_encounter_publication.py /absolute/ignored/path/audit.jsonl \
+  --compact --output /absolute/ignored/path/encounter.json
+D1_ACTOR_REFRESH_OUTPUT=/absolute/ignored/path/reset-snapshot.json \
+go test -tags offlineaudit ./v2/internal/bap \
+  -run '^TestOfflineActorCommandRefreshAudit$' -count=1
+```
+
+The report preserves changed S05 record inventories, presence/reset bits,
+revision/cursor and strict retained-field differences. Omitted command entries
+retain their previous active slot; unknown constructor defaults stay missing.
+`--compact` omits unchanged authority publications, and the input hash always
+identifies the complete stream. The separate reset diagnostic exercises the
+real scene snapshot builder after typed Guardian commands; it is not captured
+server state. Inspect it with `sensor_records(..., include_payload=True)` and
+`decode_actor_record` from the existing offline readers. Evidence and limits:
+`captures/rpcs3/analysis/20260927-offline-encounter-audit/README.md`.
+
+### Offline bootstrap and resource corpus audit
+
+The opt-in `offlineaudit` Go diagnostics exercise current builders/handlers
+against independent retail captures without starting a server or emulator.
+They write observations rather than asserting whole-payload golden tests.
+`tools/audit_bootstrap_report.py` compacts those observations; it never supplies
+state to the serving implementation.
+
+Create a text file containing absolute capture JSONL paths, one per line, then:
+
+```sh
+D1_BOOTSTRAP_AUDIT_CORPUS=/absolute/corpus.txt \
+D1_BOOTSTRAP_AUDIT_OUTPUT=/absolute/corpus-output.jsonl \
+go test -tags offlineaudit ./v2/internal/bap \
+  -run '^TestOfflineBootstrapCorpusAudit$' -count=1
+
+D1_AUDIT_CAPTURE=/absolute/decrypted_bap.jsonl \
+D1_AUDIT_OUTPUT=/absolute/main-handler.jsonl \
+go test -tags offlineaudit ./v2/internal/bap \
+  -run '^TestOfflineBootstrapHandlerAudit$' -count=1
+
+python3 tools/audit_bootstrap_report.py \
+  --corpus /absolute/corpus-output.jsonl \
+  --handlers /absolute/main-handler.jsonl \
+  --output /absolute/report.json
+```
+
+`TestOfflineDirectorHandlerAudit` uses the same capture/output variables and
+executes each captured selection in an isolated fresh account. Unsupported
+activities remain reported errors. The main bootstrap audit restores only
+account/character keys from client C03; it does not infer historical inventory
+or history from expected responses. It stops after the first main Director
+request. Reference windows end at the next client packet and are not assumed
+causal response groups. Static profile/summary/completion comparisons explicitly
+substitute reference clocks/identity/sequence; resource round-trips and child
+schema coverage alone do not establish generated-state parity. See
+`captures/rpcs3/analysis/20260927-offline-bootstrap-audit/README.md` for the
+site-to-corpus matrix and remaining differences. Keep bulk output ignored.
+
+### Cross-destination admission corpus
+
+`TestOfflineDestinationAdmissionCorpus` (build tag `offlineaudit`) reads an
+absolute-path list in `D1_ADMISSION_CORPUS` and writes JSONL to the absolute
+`D1_ADMISSION_CORPUS_OUTPUT`. It labels direct current-state initialization
+separately from reference-only unsupported indices and occupied-room history.
+`TestOfflineSelectedAccountDispatchAudit` reuses the actual handler/owned lease
+harness with `D1_AUDIT_ACTIVITY_INDEX` (default161), existing capture/connection/
+limit/output variables, and successful transport observers. Auxiliary leases
+must be reconstructed before claiming full multi-stream coverage.
+
+```sh
+python3 tools/audit_destination_admission.py before.jsonl after.jsonl \
+  --dispatch city-may.jsonl --dispatch city-july.jsonl --output comparison.json
+```
+
+This summary preserves strict initial differences and raw later scoreboard
+presence/reset data. Complete source audit hashes accompany reduced record
+inventories. Corpus, provenance and remaining limits are in
+`captures/rpcs3/analysis/20260927-offline-destination-admission/README.md`.
+
+### Offline authored mission scenes and command composition
+
+The opt-in scene diagnostic admits owned selected-account streams, then calls
+current scene builders without installing reference authority. It generates
+initial, refresh and re-entry publications. The separate effect diagnostic
+exercises the common Lair projector with explicit named effects and captures
+its emitted command/refresh/re-entry state; it does not simulate gameplay gates.
+Run heavy work remotely when local disk is constrained:
+
+```sh
+D1_AUDIT_OUTPUT=/absolute/scenes.jsonl go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineMissionSceneAudit$' -count=1
+D1_AUDIT_OUTPUT=/absolute/effects.jsonl go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineMissionEffectsAudit$' -count=1
+python3 tools/audit_mission_scenes.py /absolute/scenes.jsonl /absolute/cases.json --elf /absolute/EBOOT.1.24.elf --output /absolute/scenes-full.json --summary /absolute/scenes-summary.json
+python3 tools/audit_mission_scenes.py /absolute/effects.jsonl --effects --elf /absolute/EBOOT.1.24.elf --output /absolute/effects-full.json --summary /absolute/effects-summary.json
+```
+
+The scene manifest is a JSON list of `{capture, connection, frame, name, stage}`;
+`stage` defaults to `initial`. Names correspond to the Go diagnostic. The
+checked-in corpus at `captures/rpcs3/analysis/20260927-offline-mission-scenes/`
+records exact source pcaps, selected frames and coverage limits; adjust working
+capture paths after recreating decrypted derivatives. `--elf` reads native
+schema descriptors through `offline_schema_record.py`; unsupported dynamic
+fields remain explicit errors. Reports preserve resets/presence/unknowns and
+sensed tails. Exact-record counts are not a semantic pass rate. Compact reports
+include a hash of their full field comparison, never expected server fixtures.
+
+### Offline story completion and retained control state
+
+`TestOfflineDarkWithinLifecycleAudit` exercises owned admission, the durable
+Dark Within adapter, actual projectors and queued payloads, persistent reopen
+and duplicate-event retries. Its production results timer runs under
+`testing/synctest`. Inputs are explicit adapter domain events; this does not
+replay historical wire combat or simulate client application.
+
+```sh
+D1_AUDIT_OUTPUT=/absolute/dark-lifecycle.jsonl go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineDarkWithinLifecycleAudit$' -count=1
+python3 tools/audit_story_lifecycle.py /absolute/dark-lifecycle.jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --elf /absolute/EBOOT.1.24.elf --output /absolute/dark-causal-comparison.json
+```
+
+The independent native-descriptor audit reconstructs preceding retail authority
+deltas before comparing each generated reset/re-entry snapshot. It separately
+checks queued resource parent/character identities and reports persisted awards
+and progression. Constructor omissions and unknown fields remain differences;
+they are not normalized. Current reward-policy persistence is not retail reward
+parity. See `captures/rpcs3/analysis/20260927-offline-story-lifecycle/README.md`
+for the single independent completion source, phase mismatch and coverage bounds.
+
+### Sparse mission command publication versus retained authority
+
+`audit_command_publication.py` compares before/after actual-handler Guardian
+traces and explicit Lair projector sequences. It independently decodes native
+fields, reports raw record sizes and exact retail matches, and reconstructs
+retained authority separately. The Lair opt-in audit includes generated initial
+scene snapshots so the comparison starts before commands, without reference
+state injection. Actor counted arrays retain inactive capacity in this oracle.
+
+```sh
+python3 tools/audit_command_publication.py guardian /absolute/before-may28.jsonl /absolute/after-may28.jsonl --elf /absolute/EBOOT.1.24.elf --output /absolute/guardian-delta.json
+python3 tools/audit_command_publication.py lair /absolute/before-lair.jsonl /absolute/after-lair.jsonl --elf /absolute/EBOOT.1.24.elf --output /absolute/lair-delta.json
+```
+
+Use `TestOfflineGuardianDispatchAudit` and `TestOfflineMissionEffectsAudit` to
+produce inputs. Guardian compares actor/squad and objective/performance retained
+state at each publication; Lair compares accumulated changes to emitted refresh
+and re-entry snapshots. This does not establish retail scheduling, packet
+grouping or live acceptance. See
+`captures/rpcs3/analysis/20260927-offline-command-deltas/README.md`.
+
+### Native mission application stages
+
+`audit_mission_stages.py` compares captured-input Guardian and actual-projector
+Lair outputs before/after S05 staging. It preserves ordered record bytes, stage
+headers and contexts, reports final sequence differences, and independently
+reconstructs Guardian actor/squad checkpoints. Lair also checks emitted refresh
+and re-entry snapshots. Use existing opt-in audit tests to generate inputs.
+
+```sh
+python3 tools/audit_mission_stages.py guardian /absolute/before-may28.jsonl /absolute/after-may28.jsonl --elf /absolute/EBOOT.1.24.elf --output /absolute/stages-may28.json
+python3 tools/audit_mission_stages.py lair /absolute/before-lair.jsonl /absolute/after-lair.jsonl --output /absolute/stages-lair.json
+```
+
+Identical retained fields are not a callback-equivalence claim: each S05 is a
+native application boundary. Stages preserve repeated-key and role barriers;
+distinct dependent records are decoded together. Dynamic acceptance must still
+verify runtime allocation and actual enemies. See
+`captures/rpcs3/analysis/20260927-mission-application-stages/README.md`.

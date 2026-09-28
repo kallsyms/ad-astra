@@ -2,15 +2,10 @@ package bap
 
 import (
 	"bytes"
-	"context"
 	"encoding/hex"
-	"encoding/json"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -39,101 +34,6 @@ func TestTalentDeltaMatchesRetailSchema(t *testing.T) {
 	got := BuildTalentStateDelta(state)
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("talent delta differs from retail\ngot %x\nwant %x", got, want.Bytes())
-	}
-}
-
-func TestImportWireProjectionSurvivesCapturedRefreshAndKeepsOtherFields(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "import.sqlite"), "none")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	a, err := store.ResolveRPCNAccount(ctx, "issuer", "wireimport", "Wire Import")
-	if err != nil {
-		t.Fatal(err)
-	}
-	scoped, _ := store.WithAccount(ctx, a.ID)
-	raw, err := os.ReadFile("../db/testdata/bungie_weapon_roll.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var weapon identity.Item
-	if err = json.Unmarshal(raw, &weapon); err != nil {
-		t.Fatal(err)
-	}
-	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "source", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source", CharacterID: "char", ClassType: 0}, Level: 40}, Progression: json.RawMessage(`{}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{weapon}}}}}}
-	result, err := scoped.ImportBungieCharacter(ctx, snapshot)
-	if err != nil {
-		t.Fatal(err)
-	}
-	states, err := scoped.ItemTalentsForCharacter(ctx, result.CharacterID)
-	states = importedFirearmTalents(states)
-	if err != nil || len(states) != 1 {
-		t.Fatal(states, err)
-	}
-	key, _ := parseHexUint64(states[0].RuntimeKeyHex)
-	def, _ := investment.APIItemByHash(weapon.Hash)
-	stale := projectRuntimeItemRow(key, def.RawKind)
-	input, _ := (ResourceList{Parents: []ResourceParent{{Type: 4, Key: defaultAccountParentKey, Children: []ResourceChild{{Token: runtimeItemChildToken, Key: key, Body: stale}, {Token: runtimeItemChildToken, Key: key + 1000, Body: []byte{1, 2, 3}}}}}}).MarshalPayload()
-	projected, err := ProjectPersistedItemTalents(ctx, scoped, result.CharacterID, input)
-	if err != nil {
-		t.Fatal(err)
-	}
-	list, err := ParseResourceListPayload(projected)
-	if err != nil {
-		t.Fatal(err)
-	}
-	children := list.Parents[0].Children
-	if len(children) != 3 || !bytes.Equal(children[0].Body, stale) || children[2].Key != key || !bytes.Equal(children[2].Body, buildImportedItemDelta(states[0].State)) {
-		t.Fatal(children)
-	}
-	again, err := ProjectPersistedItemTalents(ctx, scoped, result.CharacterID, projected)
-	if err != nil || !bytes.Equal(again, projected) {
-		t.Fatal("projection is not idempotent", err)
-	}
-	other, err := store.ResolveRPCNAccount(ctx, "issuer", "otherimport", "Other")
-	if err != nil {
-		t.Fatal(err)
-	}
-	foreign, _ := store.WithAccount(ctx, other.ID)
-	untouched, err := ProjectPersistedItemTalents(ctx, foreign, result.CharacterID, input)
-	if err != nil || !bytes.Equal(untouched, input) {
-		t.Fatal("projected another owner's talent state", err)
-	}
-	refs, err := scoped.ListSelectedItemReferences(ctx, result.CharacterID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, ref := range refs {
-		if ref.RuntimeKeyHex == states[0].RuntimeKeyHex {
-			found = ref.Slot == 93
-		}
-	}
-	if !found {
-		t.Fatal("imported primary is outside its package bucket range", refs)
-	}
-}
-
-func TestArmorAndShaderUseSameSlotsInSelectedAndGameplayEquipment(t *testing.T) {
-	items := []db.Item{{RuntimeKeyHex: "6001000000000031", Bucket: "helmet", Container: "equipped", RawBAPKind: 0x8158}, {RuntimeKeyHex: "6001000000000032", Bucket: "shader", Container: "equipped", RawBAPKind: 0x954b}}
-	var baseline [20]uint64
-	p := ResourceParent{Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildSelectedEquipmentBody(baseline)}}}
-	if err := projectEquippedWeapons(&p, items); err != nil {
-		t.Fatal(err)
-	}
-	keys, present, err := selectedEquipmentPrefix(p.Children[len(p.Children)-1].Body)
-	if err != nil || !present || keys[1] != 0x6001000000000031 || keys[13] != 0x6001000000000032 {
-		t.Fatal(keys, err)
-	}
-	body, err := buildGameplayEquipmentBody(items)
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, kinds := decodeGameplayEquipmentForTest(t, body)
-	if got != keys || kinds[1] != 0x8158 || kinds[13] != 0x954b {
-		t.Fatal("gameplay and selected equipment disagree")
 	}
 }
 
@@ -185,12 +85,3 @@ func TestImportedDyeAndLevelWireFields(t *testing.T) {
 
 // The imported firearm fixture uses grid 326; starter items now also have
 // persisted native talent state and must not be mistaken for that firearm.
-func importedFirearmTalents(all []db.ItemTalentState) []db.ItemTalentState {
-	var out []db.ItemTalentState
-	for _, v := range all {
-		if v.State.Grid == 326 {
-			out = append(out, v)
-		}
-	}
-	return out
-}

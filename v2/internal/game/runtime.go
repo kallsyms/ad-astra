@@ -41,6 +41,9 @@ type Command struct {
 	Objective string `json:"objective"`
 	Amount    int32  `json:"amount,omitempty"`
 }
+
+const recentEventCacheSize = 256
+
 type Snapshot struct {
 	ID             string          `json:"instance_id"`
 	Activity       string          `json:"activity"`
@@ -54,21 +57,26 @@ type Snapshot struct {
 }
 
 // Commit must atomically compare the revision, save state and append the event.
-// pending commands are an outbox in the same snapshot/transaction.
+// Pending commands are an outbox in the same snapshot/transaction. Processed
+// event IDs must be recorded atomically with the state; old IDs remain queryable
+// after eviction from the snapshot cache.
 type Store interface {
 	LoadGameState(context.Context, string) ([]byte, error)
-	CommitGameState(context.Context, string, uint64, []byte, []byte) error
+	CommitGameState(context.Context, string, uint64, []byte, []byte, ...string) error
+	GameEventSeen(context.Context, string, string, uint64) (bool, error)
 }
 type Instance struct {
-	mu        sync.Mutex
-	snapshot  Snapshot
-	store     Store
-	source    string
-	vm        *goja.Runtime
-	host      *goja.Object
-	handlers  map[string][]goja.Callable
-	emitted   []Command
-	authority commandAuthority
+	mu         sync.Mutex
+	snapshot   Snapshot
+	store      Store
+	source     string
+	vm         *goja.Runtime
+	host       *goja.Object
+	handlers   map[string][]goja.Callable
+	emitted    []Command
+	authority  commandAuthority
+	legacySeen []string
+	memorySeen map[string]bool
 }
 
 // Open preserves the existing activity API using trusted built-in capabilities.
@@ -121,6 +129,17 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 			// Old built-in snapshots are upgraded on their next atomic save.
 			i.snapshot.DefinitionHash = definitionHash
 		}
+	}
+	// Old snapshots carry the entire dedupe history. Move it to durable
+	// receipts on the next successful commit, without losing it on failure.
+	if store != nil {
+		for id, seen := range i.snapshot.Seen {
+			if seen {
+				i.legacySeen = append(i.legacySeen, id)
+			}
+		}
+	} else {
+		i.memorySeen = make(map[string]bool)
 	}
 	if err := i.bind(); err != nil {
 		return nil, err
@@ -214,11 +233,19 @@ func (i *Instance) bounded(run func() error) error {
 }
 func clone[T any](v T) T               { b, _ := json.Marshal(v); var out T; _ = json.Unmarshal(b, &out); return out }
 func (i *Instance) Snapshot() Snapshot { i.mu.Lock(); defer i.mu.Unlock(); return clone(i.snapshot) }
-func (i *Instance) save(ctx context.Context, next Snapshot, event Event) error {
+func (i *Instance) save(ctx context.Context, next Snapshot, event Event, processedIDs ...string) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	next.Revision = i.snapshot.Revision + 1
+	// Seen is a small diagnostic cache; durable receipts (or the in-memory
+	// instance's receipt set) retain older IDs independently of state size.
+	if len(next.Seen) > recentEventCacheSize {
+		next.Seen = make(map[string]bool)
+		for _, id := range processedIDs {
+			next.Seen[id] = true
+		}
+	}
 	b, err := json.Marshal(next)
 	if err != nil {
 		return err
@@ -231,8 +258,16 @@ func (i *Instance) save(ctx context.Context, next Snapshot, event Event) error {
 		if err != nil {
 			return err
 		}
-		if err = i.store.CommitGameState(ctx, next.ID, i.snapshot.Revision, b, e); err != nil {
+		receipts := append([]string(nil), i.legacySeen...)
+		receipts = append(receipts, processedIDs...)
+		if err = i.store.CommitGameState(ctx, next.ID, i.snapshot.Revision, b, e, receipts...); err != nil {
 			return err
+		}
+	}
+	i.legacySeen = nil
+	if i.store == nil {
+		for _, id := range processedIDs {
+			i.memorySeen[id] = true
 		}
 	}
 	i.snapshot = next
@@ -244,11 +279,17 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 	if event.ID == "" || len(event.ID) > 256 {
 		return fmt.Errorf("event identity required")
 	}
-	if i.snapshot.Seen[event.ID] {
+	if i.snapshot.Seen[event.ID] || i.memorySeen[event.ID] {
 		return nil
 	}
-	if len(i.snapshot.Seen) >= 8192 {
-		return fmt.Errorf("mission event limit reached")
+	if i.store != nil {
+		seen, err := i.store.GameEventSeen(ctx, i.snapshot.ID, event.ID, i.snapshot.Revision)
+		if err != nil {
+			return err
+		}
+		if seen {
+			return nil
+		}
 	}
 	if err := ctx.Err(); err != nil {
 		return err
@@ -300,7 +341,7 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 		next.Pending = append(next.Pending, c)
 	}
 	next.Seen[event.ID] = true
-	if err = i.save(ctx, next, event); err != nil {
+	if err = i.save(ctx, next, event, event.ID); err != nil {
 		_ = i.bind()
 		return err
 	}

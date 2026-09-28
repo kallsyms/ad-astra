@@ -5,6 +5,16 @@ Mission adapters own authenticated input, scene residency, protocol projection
 and durable reward policies. A script correlates validated events and emits
 named operations; it cannot emit arbitrary sensor bytes or network packets.
 
+September 26: Guardian/City and Restoration/Dark Within/Warmind now project named
+typed commands into current `MissionAuthority`. Story projection validates all
+commands before committing any target state, merges partial player updates, and
+retains owned clocks/seeds/state across same-selection reconnect before the first
+snapshot. New selection resets. Lair now uses the same retained typed command
+projection, and public-world population comes from authored scene metadata with
+a current owned actor budget. Strike guests share the host ambient controller. See
+[the shared handoff](capture-replacement-plan.md) and
+[story generation evidence](../progress_logs/2026-09-26-story-generation.md).
+
 ## Registering a mission
 
 New adapters supply a trusted Go `game.Definition` to `game.OpenDefinition`:
@@ -61,9 +71,13 @@ Each event atomically commits the new state, its deduplication ID and generated
 commands. Commands retain deterministic IDs `<event ID>/<command ordinal>`.
 A failed handler, invalid command, deadline or store revision conflict commits
 none of the event's state or commands. Existing limits remain: 100 ms execution,
-128 stack frames, 16 emitted commands per event, 8192 remembered events, and
-1 MiB serialized state/outbox. Timers are validated adapter events; the runtime
+128 stack frames, 16 emitted commands per event, and 1 MiB serialized state/outbox. Timers are validated adapter events; the runtime
 does not add wall-clock mission progress or hidden JavaScript timers.
+
+Deduplication IDs live in `game_event_receipts`, outside the bounded mission
+snapshot. The snapshot retains a small recent-ID cache, but older events remain
+idempotent across restart. Legacy snapshot histories migrate atomically on the
+next successful save. Offline DB copies preserve these receipts.
 
 The snapshot persists both the source hash and a canonical capability hash.
 Reordering or regrouping identical grants preserves the capability hash.

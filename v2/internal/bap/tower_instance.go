@@ -11,7 +11,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 // towerInstance owns admission and the lifetime of the client's world host.
@@ -25,9 +26,10 @@ type towerInstance struct {
 	world            *Session
 	state            towerMembership
 	streams          map[*Session]int
+	admissions       map[*Session]SelectedAccountJoin
+	scoreboard       *ActivityScoreboard // room-owned; survives host replacement
 	allocated        [entityMaskBytes]byte
 	playerSense      [20]*towerPlayerSense
-	lastProbe        string
 	departed         uint32 // pending membership removals, published by the activity loop
 	heldReservations uint32 // departed slots awaiting the native C0d release
 	managed          bool   // once peers join, never fall back to solo replay after departure
@@ -143,19 +145,11 @@ func buildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name st
 	if len(record) != 60 || name == "" {
 		return BuildNoPeerDirectorStatus(req)
 	}
-	re := wire.NewEncoder()
-	re.Bytes(1, record)
-	peer := wire.NewEncoder()
-	peer.Bytes(1, re.BytesValue())
-	peer.Bytes(2, []byte(name))
-	peer.Fixed32(3, 0x3f800000)
-	peer.Fixed32(5, 0x3f800000)
-	list := wire.NewEncoder()
-	list.Bytes(1, peer.BytesValue())
-	list.Varint(2, field2)
-	body := wire.NewEncoder()
-	body.Bytes(3, list.BytesValue())
-	return BuildDirectorActivityStatus(req, body.BytesValue())
+	peer, err := worldwire.ParsePeerRecord(record)
+	if err != nil {
+		return BuildNoPeerDirectorStatus(req)
+	}
+	return buildDirectorReservationStatus(req, bapwire.DirectorReservation{Peers: []bapwire.DirectorPeer{{Record: peer, Name: name, UnknownField3: 1, UnknownField5: 1}}, UnknownField2: uint32(field2)})
 }
 
 func (s *Session) bindTowerStream() {
@@ -243,6 +237,7 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 		for stream, slot := range a.streams {
 			if stream.sharedTowerMain == main {
 				delete(a.streams, stream)
+				delete(a.admissions, stream)
 				bit := uint32(1) << slot
 				a.departed |= bit
 				a.heldReservations |= bit

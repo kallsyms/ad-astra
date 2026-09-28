@@ -472,9 +472,9 @@ def main():
     args.reference_images = route_reference_images(args.route)
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    from verify_bubble_roundtrip import analyze
+    from verify_bubble_roundtrip import analyze, read_activity_sessions
 
-    initial = analyze(args.trace)
+    initial = {"sessions": read_activity_sessions(args.trace, decode_sensor_state=False)}
     selected_at = 0
     if args.selector_hex:
         from rpcs3_mission_route import latest_selection
@@ -530,7 +530,7 @@ def main():
     }
 
     def bubble_feedback():
-        session = analyze(args.trace)["sessions"][connection]
+        session = read_activity_sessions(args.trace, decode_sensor_state=False)[connection]
         current = session["transitions"][-1]
         if args.objective_survey:
             return f"Live client bubble index {current['index']}. Use screenshots for steering. Record a checkpoint when the objective text or white diamond target changes. done means the requested observation route ended, not proven mission completion."
@@ -550,7 +550,7 @@ def main():
             from rpcs3_mission_route import latest_selector
             if latest_selector(args.trace) != args.selector_hex:
                 raise RuntimeError("activity selection changed during driving")
-        session = analyze(args.trace)["sessions"][connection]
+        session = read_activity_sessions(args.trace, decode_sensor_state=False)[connection]
         if time.time() - session["last_client"] >= 15:
             raise RuntimeError("activity client traffic stopped during visual driving")
         if any(

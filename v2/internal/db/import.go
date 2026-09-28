@@ -150,10 +150,7 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 }
 
 func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot identity.Snapshot, inventory identity.Inventory, cid string, shared bool, now string, result *ImportResult) error {
-	key, e := nextItemRuntimeKeyTx(ctx, tx)
-	if e != nil {
-		return e
-	}
+	var e error
 	seen := map[string]bool{}
 	equipped := map[string]bool{}
 	used := map[uint32]int{}
@@ -252,6 +249,10 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					result.Warnings = append(result.Warnings, fmt.Sprintf("%s (%d, source item %s): Attack/Defense reduced from %d to the PS3 Taken King maximum of %d", def.Name, i.Hash, i.ID, power, investment.MaxLightTakenKing))
 					power = investment.MaxLightTakenKing
 				}
+				key, err := nextItemRuntimeKeyTx(ctx, tx)
+				if err != nil {
+					return err
+				}
 				item := GrantItemInput{OwnerAccountID: s.accountID, CharacterID: cid, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(i.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: name, Container: container, PowerLevel: power, StackCount: i.Stack, Locked: i.Locked || i.State&investment.ItemStateLocked != 0}
 				if !shared {
 					layoutHash := def.BucketHash
@@ -331,7 +332,6 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 						return e
 					}
 				}
-				key++
 				result.ImportedItems++
 				if shared {
 					result.ImportedVaultItems++

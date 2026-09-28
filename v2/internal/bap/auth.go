@@ -35,11 +35,9 @@ func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Fra
 			return Frame{}, "", err
 		}
 		if i == 0 && p.ID == MsgRetailPrefaceReq {
-			payload := NewRetailPrefaceResponse(nil).Marshal()
-			if fixture, ok, err := LoadRetailPrefaceFixture(""); err != nil {
+			payload, err := generateRetailPrefaceResponse(p.Payload)
+			if err != nil {
 				return Frame{}, "", err
-			} else if ok {
-				payload = fixture.Payload
 			}
 			if _, err = conn.Write(BuildClearBAPMessage(MsgRetailPrefaceResp, p.Context, payload)); err != nil {
 				return Frame{}, "", err

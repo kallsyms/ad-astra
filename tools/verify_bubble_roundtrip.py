@@ -12,14 +12,17 @@ class Bits:
         self.data, self.pos = data, 0
 
     def u(self, n):
-        if self.pos + n > len(self.data) * 8:
+        if n < 0 or self.pos < 0 or self.pos + n > len(self.data) * 8:
             raise ValueError("truncated schema")
-        v = 0
-        for i in range(n):
-            p = self.pos + i
-            v = (v << 1) | ((self.data[p // 8] >> (7 - p % 8)) & 1)
-        self.pos += n
-        return v
+        if n == 0:
+            return 0
+        # A sensor record can contain thousands of bits. Extract its byte
+        # window once, retaining the same MSB-first unaligned boundaries.
+        end = self.pos + n
+        value = int.from_bytes(self.data[self.pos // 8:(end + 7) // 8], "big")
+        value >>= -end % 8
+        self.pos = end
+        return value & ((1 << n) - 1)
 
     def absent(self):
         if self.u(1):
@@ -116,11 +119,15 @@ def sensor_map(data):
     return entries
 
 
-def analyze(path, dwell=60, since=0, via=16):
+def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
+    """Read complete activity history; optionally omit expensive S05 details.
+
+    Live control guards need connections, current/leave reports, ownership
+    exchanges and fresh client times. Full acceptance additionally decodes S05
+    records; that remains the default and is always used by analyze().
+    """
     # Imported here because the shared framing decoder uses Bits/authority.
     from analyze_story_sensors import sensor_records
-    if via not in (0, 16):
-        raise ValueError("supported Tower destinations: North 0, Hangar 16")
     sessions = {}
     connection_index = -1
     for line in Path(path).read_text().splitlines():
@@ -178,7 +185,7 @@ def analyze(path, dwell=60, since=0, via=16):
             if k == 0x18:
                 b.u(3)
             event["epoch"] = b.u(8)
-        if not client and k == 5:
+        if decode_sensor_state and not client and k == 5:
             try:
                 entries = sensor_map(p[17:])
                 if entries:
@@ -198,6 +205,13 @@ def analyze(path, dwell=60, since=0, via=16):
             not client and k == 5 and (event.get("scene_initialization") or "sensor_owners" in event)
         ):
             c["events"].append(event)
+    return sessions
+
+
+def analyze(path, dwell=60, since=0, via=16):
+    if via not in (0, 16):
+        raise ValueError("supported Tower destinations: North 0, Hangar 16")
+    sessions = read_activity_sessions(path, since=since)
     result = {"passed": False, "required_dwell_seconds": dwell, "sessions": sessions}
     for conn, c in sessions.items():
         t = c["transitions"]

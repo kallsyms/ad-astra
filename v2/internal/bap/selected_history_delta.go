@@ -20,11 +20,11 @@ func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, err
 	values := map[int]uint64{}
 	found := false
 	for _, parent := range list.Parents {
-		if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey {
+		if parent.Type != ResourceParentInvestment {
 			continue
 		}
 		for _, child := range parent.Children {
-			if child.Token != selectedCharacterSummaryChildToken || child.Key != selectedCharacterResourceKey {
+			if child.Token != selectedCharacterSummaryChildToken {
 				continue
 			}
 			spans, err := selectedFieldSpans(child.Body)

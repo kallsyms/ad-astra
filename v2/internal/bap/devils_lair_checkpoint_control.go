@@ -2,22 +2,14 @@ package bap
 
 import (
 	"fmt"
-	"math"
 )
 
 func buildDevilsLairWipeIdle(ready bool) initialSensorRecord {
-	var w SchemaBitWriter
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteBit(ready)
-	w.WriteUint(1, 2)
-	w.WriteBit(false)
-	for _, v := range []int32{math.MinInt32, math.MaxInt32, 0, 0, 0} {
-		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
-	}
-	w.WriteUint(uint64(math.Float32bits(1)), 32)
-	return initialSensorRecord{Data: w.Bytes(), Bits: 199}
+	record, err := devilsLairIdleWipe(ready).record(true)
+	if err != nil {
+		panic(err)
+	} // Fixed native initializer has no invalid inputs.
+	return record
 }
 
 // Native reset9799/9839 -> resume9866 changes only controller root0 raw1 ->4
@@ -40,17 +32,19 @@ func checkpointSceneLifecycle(body []byte, scene string, resume bool) ([]byte, e
 		local = local || r.Key.Key == policy.Registry
 		switch r.Key {
 		case controller:
-			b := r.Data
-			if r.Bits != 341 || len(b) != 43 || b[42]&7 != 0 || bitAt(b, 1) == 0 || readMSBUintBits(b, 10, 32) != uint64(uint32(policy.ControllerField3)^0x80000000) || readMSBUintBits(b, 106, 6) != 0 || readMSBUintBits(b, 338, 3) != 0 {
-				return nil, fmt.Errorf("unsupported %s checkpoint controller", scene)
+			life, err := readActivityLifetimeRecord(r.initialSensorRecord)
+			if err != nil || life.PhaseIndex != policy.ControllerField3 {
+				return nil, fmt.Errorf("unsupported %s checkpoint controller: %v", scene, err)
 			}
-			b = append([]byte(nil), b...)
-			raw := uint64(1)
+			life.Phase = ActivityLifetimeInitial
 			if resume {
-				raw = 4
+				life.Phase = ActivityLifetimePlaying
 			}
-			writeMSBUintBits(b, 2, 4, raw)
-			changes[r.Key] = initialSensorRecord{b, 341}
+			record, err := life.record(true)
+			if err != nil {
+				return nil, err
+			}
+			changes[r.Key] = record
 		case wipe:
 			if r.Bits != 199 {
 				return nil, fmt.Errorf("unsupported checkpoint wipe authority")

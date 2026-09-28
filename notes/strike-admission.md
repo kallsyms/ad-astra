@@ -42,14 +42,17 @@ against the current generation. The reserved bit does not set connected or
 entity-recipient bits. C0d clears only an unconnected reservation and restores
 the empty-slot authority fields used by the existing retail Tower codec.
 
-The host's identity-only C15 updates produce live S0b deltas. Later bootstrap
-rows preserve that identity and reserved peers while retaining their own world
-changes. Membership revisions increase monotonically. A live-to-captured
-revision mapping keeps cumulative C24 acknowledgements attached to the correct
-bootstrap phase: for example, live revision 9 can acknowledge captured phase 7
-after two inserted membership updates. Treating that as the old phase 9 would
-skip the peer-publication step. Acknowledgements of unsent revisions cannot
-advance startup.
+The host's identity-only C15 updates produce live S0b deltas. Generated
+membership preserves identity, reservations and connected guests across world
+changes. Revisions increase monotonically. C24 acknowledges only sent live
+revisions; duplicate/reordered acknowledgements cannot regress the retained
+value. Startup follows decoded peer/load/readiness state, not the old captured
+revision mapping. Extra reservation or identity updates therefore cannot skip a
+peer-publication step.
+
+September 26 replaces the captured admission path with generated service/core
+state. The earlier two-client trial is historical acceptance of the behavior;
+the rewritten implementation still awaits the scheduled remote trials.
 
 ## Shared guest admission and limits
 
@@ -58,8 +61,11 @@ matchmaking cohort. The shared launch retains separate private strike and
 public Rocketyard memberships. Each guest receives the host's global/world
 state and sensor topology, its own disjoint entity allocation and transport
 sequence state, and player sensors projected from connected character keys.
-C15 updates merge the guest's requested/current world references. Host phase
-updates reach the guests; C11 requests resend a full scene with a fresh sequence.
+C15 updates merge the guest's requested/current world references. Host commands
+reach guests; C11 regenerates a full scene from current retained host authority
+with a fresh transport sequence. Repeated C03 does not allocate again. Guests
+reuse the host's ambient world lifetime rather than constructing another
+population controller.
 
 The private player sensor layout is key `4786c0e0`, family 12, first slot 5;
 the public layout is `eaaf16e2`, family 12, first slot 0. These reuse the common
@@ -102,8 +108,8 @@ Two additional admission failures have concrete native/wire explanations:
   Byte-only token rewriting and caching before that rewrite preserved the
   captured public service ID in private `Current.Peer.Owner`. Native `350cd8`
   compared that with the live target service, set phase 16 at `351014`, and
-  failed with cockatoo through predicate 36 in `35eadc`. Rewriting complete
-  64-bit references at bit boundaries before caching eliminates that branch.
+  failed with cockatoo through predicate 36 in `35eadc`. The old repair rewrote complete 64-bit references before caching. The generated
+  path now serializes admitted service references directly.
   The reduced comparison is in
   `progress_logs/evidence/20260914-strike-pair-live/identity-mismatch.json`.
 - Peer identity/public-resource helpers were enabled only by `SharedTower`.
@@ -122,3 +128,12 @@ frame and BAP traffic stalled, with concurrent RSX illegal-fragment-opcode
 errors; the host continued. The cause remains unresolved. The recorded mutual
 visibility/movement precedes that stall; see the evidence README and progress
 log for the exact boundary.
+
+The generated guest peer exception is bounded by the admitted Strike cohort.
+The host ambient service must be exactly `strikeAdmission[1].host` and
+`mission.sockets[1]`, with a current lease and mission binding. Private primary
+streams derive the ambient lifetime from that host; they do not normally own
+one themselves. Named peer owners must be admitted auxiliary participants in
+that same lifetime. Another account in the admitted experimental pair is
+allowed; an unrelated same-destination service is not. Ordinary solo
+same-account/character validation remains unchanged.

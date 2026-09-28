@@ -3,7 +3,6 @@ package bap
 import (
 	"bufio"
 	"context"
-	"encoding/binary"
 	"fmt"
 	"os"
 	"sort"
@@ -343,69 +342,5 @@ func TestRestorationShipEndpointLifecycleMatchesNativeArguments(t *testing.T) {
 	finish := storyObjectiveRows["objective.complete/restoration_ship_scan"]
 	if start[0] != (storyProjectionRow{2, 2823, 84}) || finish[0] != (storyProjectionRow{2, 2873, 84}) {
 		t.Fatal("ship endpoint lifecycle order changed")
-	}
-}
-
-func TestRestorationWorldInteractionTokenTracksPrimary(t *testing.T) {
-	rows, err := loadStoryProjection()
-	if err != nil {
-		t.Fatal(err)
-	}
-	key := StorySensorKey{0xeaaf16e2, 12, 0}
-	var old, next initialSensorRecord
-	for n, row := range []storyProjectionRow{{2, 2654, 47}, {2, 2851, 51}} {
-		records, err := readInitialSensorRecords(rows[row].Body)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(records) != 1 {
-			t.Fatal("world update contains unrelated records")
-		}
-		record, ok := records[key]
-		if !ok || record.Bits != 244+n*32 {
-			t.Fatal("world player record", record.Bits)
-		}
-		if readMSBUintBits(record.Data, 112, 64) != selectedCharacterResourceKey || readMSBUintBits(record.Data, 190, 4) != uint64(n) {
-			t.Fatal("native owner or token count")
-		}
-		if n == 0 {
-			old = record
-		} else {
-			next = record
-			if readMSBUintBits(record.Data, 194, 32) != 0xde0933db {
-				t.Fatal("network object identity token")
-			}
-		}
-	}
-	for bit := 0; bit < 190; bit++ {
-		if bitAt(old.Data, bit) != bitAt(next.Data, bit) {
-			t.Fatalf("unexpected player prefix change%d", bit)
-		}
-	}
-	for bit := 194; bit < 244; bit++ {
-		if bitAt(old.Data, bit) != bitAt(next.Data, bit+32) {
-			t.Fatalf("unexpected player suffix change%d", bit)
-		}
-	}
-	fixture, ok, err := LoadSelectedAccountBurstFixture("restoration-secondary-setup")
-	if err != nil || !ok {
-		t.Fatal(err)
-	}
-	live := append([]byte(nil), fixture.CapturedRequestPayload...)
-	var capturedKey, liveKey [8]byte
-	binary.BigEndian.PutUint64(capturedKey[:], selectedCharacterResourceKey)
-	binary.BigEndian.PutUint64(liveKey[:], 0x200000001234abcd)
-	if !replaceAllEqualLengthBits(live, capturedKey[:], liveKey[:]) {
-		t.Fatal("fixture has no character identity")
-	}
-	session := &Session{activity: &activityInstance{kind: "restoration"}}
-	session.noteSelectedAccountSetup(fixture.CapturedRequestPayload, live)
-	response := session.rewriteRestorationSharedState(session.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{rows[storyProjectionRow{2, 2851, 51}]}))[0]
-	records, err := readInitialSensorRecords(response.Body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := readMSBUintBits(records[key].Data, 112, 64); got != 0x200000001234abcd {
-		t.Fatalf("world player owner not rebased: %016x", got)
 	}
 }

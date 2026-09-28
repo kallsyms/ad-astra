@@ -3,6 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"net"
 	"testing"
@@ -169,7 +170,7 @@ func TestTowerHostIdentityUpdateBeforeGuestAdmission(t *testing.T) {
 	data := append(make([]byte, 4), w.Bytes()...)
 	var trailer [4]byte
 	copy(trailer[:], data[len(data)-4:])
-	req := NewSelectedAccountRequest([8]byte{}, SAClientAuthoritativeDataUpdate, data[:len(data)-4], trailer)
+	req := requestFromHistoricalCaptureParts([8]byte{}, SAClientAuthoritativeDataUpdate, data[:len(data)-4], trailer)
 	result := make(chan error, 1)
 	go func() {
 		handled, err := s.handleSharedTower(ctx, req, 1, 0)
@@ -372,8 +373,7 @@ func TestTowerReleaseWaitsForHostRequest(t *testing.T) {
 	a.state.Slots[1].Identity = identity
 	reason := towerDisconnectRemoved
 	a.state.Slots[1].DisconnectReason = &reason
-	req := SelectedAccountRequest{Kind: SAReleasePeerReservation, Body: append(make([]byte, 12), identity[:4]...)}
-	copy(req.Trailer[:], identity[4:8])
+	req := SelectedAccountRequest{Kind: SAReleasePeerReservation, Body: append(make([]byte, 8), identity[:8]...)}
 	connected = 3
 	if err := host.releaseTowerReservation(ctx, a, req); err != nil {
 		t.Fatal(err)
@@ -512,5 +512,42 @@ func TestTowerDeparturePublishesTermination(t *testing.T) {
 		case <-ctx.Done():
 			t.Fatal("departure publication timed out")
 		}
+	}
+}
+
+func TestSharedTowerInformationalRequestsRemainWithAdmittedOwner(t *testing.T) {
+	for _, kind := range []SelectedAccountKind{SAConnectivityFailure, SAReportLagSwitch, SAConnectionQualityReport, SARefreshInspirations} {
+		t.Run(fmt.Sprintf("kind-%02x", kind), func(t *testing.T) {
+			registry := NewRegistry()
+			server := &Server{SharedTower: true, Registry: registry}
+			host := &Session{role: "main", server: server}
+			main := &Session{role: "main", server: server}
+			peer := &Session{role: "activity", server: server, sharedTowerMain: main,
+				selectedCoreOwned: true, outbound: make(chan outboundBatch, 1)}
+			room := &towerInstance{host: host, managed: true,
+				members: map[*Session]bool{host: true, main: true}, streams: map[*Session]int{peer: 1}}
+			main.sharedTower, main.sharedTowerMain, peer.sharedTower = room, main, room
+			registry.towers = []*towerInstance{room}
+			request := NewSelectedAccountRequest([8]byte{}, kind, make([]byte, 4), 1)
+			if err := peer.handleSelectedAccount(context.Background(), Plaintext{Payload: request.Marshal()}); err != nil {
+				t.Fatalf("admitted shared peer disconnected on informational request: %v", err)
+			}
+			if peer.selectedCore != nil || len(peer.outbound) != 0 || room.state.Revision != 0 {
+				t.Fatal("informational request created solo state or changed/published membership")
+			}
+			if kind == SARefreshInspirations {
+				malformed := request
+				malformed.Body = make([]byte, 3)
+				if err := peer.handleSelectedAccount(context.Background(), Plaintext{Payload: malformed.Marshal()}); err == nil {
+					t.Fatal("malformed shared inspiration refresh accepted")
+				}
+			}
+			// A departed stream retains its generation binding but no admission.
+			delete(room.streams, peer)
+			delete(room.members, main)
+			if err := peer.handleSelectedAccount(context.Background(), Plaintext{Payload: request.Marshal()}); err == nil {
+				t.Fatal("departed stream accepted an informational request")
+			}
+		})
 	}
 }

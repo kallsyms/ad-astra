@@ -37,7 +37,8 @@ def sensor_records(data, include_payload=False):
     if b.u(1):
         enabled = [bool(b.u(1)) for _ in range(65)]
         if b.u(1):
-            count = b.u(32) if b.u(1) else None
+            # Optional biased signed32; it does not control the fixed65 slots.
+            count = b.u(32) - 0x80000000 if b.u(1) else None
             for slot in range(65):
                 owner = b.u(64) if b.u(1) else None
                 generation = b.u(16) if b.u(1) else None

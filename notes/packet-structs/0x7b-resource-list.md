@@ -650,3 +650,51 @@ Field citation basis for the sketches:
 | `AccountCharacterLink` fields | `tools/decode_bap_schema_bits.py --handle 0x80801921` for `1d7bb8f6`; `--handle 0x808018b7` for `3e3ace74`. |
 | `OpaqueBitstream.Raw` / `RawTail` | Descriptor type ids such as `2`, `10`, and `11` plus generated/ref fields leave large consumed or unconsumed bit ranges in the local decoder; Ghidra proves the client schema engine consumes them, so the bytes are preserved rather than flattened into invented byte fields. |
 | `ZeroLengthUpdate` | `20260601-195044` frame orders `2613`, `2614`, and `2616`; `notes/bap-schema-bitstream.md` zero-length semantics; runtime trace anchor `0x005b4190`. |
+
+### Generated session resources (September 26, 2026)
+
+The world-account link `1d7bb8f6`/`80801921` and compact-account link
+`3e3ace74`/`808018b7` share the same native 0x50-byte layout: account key at
++0, selected character key at +8, 27 UTF-16 units of clan name at +0x10,
+and five UTF-16 units of clan tag at +0x46. Each field is optional; every
+present string array has its full fixed width, with each unit XOR 0x8000 on
+wire. Captures contain NUL termination and padding, but sparse changes can
+preserve bytes beyond the first NUL. Do not mistake these arrays for resource
+references. An audit of 240 full rows across accounts found 196 empty arrays
+and named clans including non-ASCII text. Local accounts have no clan model,
+so generated links deliberately use empty arrays instead of a captured clan.
+
+Compact `80801810` is key +0, activity index +8, class +0xa, level/light/display
++0xc (`808016f8`), and public joinability +0x20 (`808018db`). Its display reuses
+`80801923` already used by owned character snapshots. Public joinability is
+also selected field7 -> network field0. Native `0074bc84` consumes its leaf's
+public/friend capacities, privacy and blocking flags; a negative capacity
+disallows admission. Parent signed scalars at +4 and +8 remain `Unknown04`
+and `Unknown08`; +8 is compared to a platform selector but its enum is not
+established. Historical participation `Phase`/`State` names confused friend
+capacity and blocking flags with a loading state machine.
+
+Roster `80801927` has 20 members (`808016d7`, stride 0x30), followed by
+u64s +0x3c0/+0x3c8, signed32 +0x3d0/+0x3d4 and signed8 +0x3d8/+0x3d9.
+The final byte is readiness. Member fields are account key +0, emblem +8,
+17 UTF-16 units of display name +0xa, and unresolved four-bit flags +0x2c.
+Native `007a6644` copies those 17 units into the menu. Generated names allow
+16 units plus NUL and never truncate a surrogate pair.
+
+The live `808018fe` join descriptor has exactly 78 bytes: the shared
+`worldwire.PeerRecord` security ID/address/key occupies bytes 0..59, with an
+unresolved 18-byte extension at +0x3c. Native `00c4f04c` copies the containing
+participation target but did not reveal internal extension boundaries.
+`Unknown3C` preserves only bytes supplied by the current client; no captured
+credential is a valid default. An omitted descriptor preserves live state;
+a present empty descriptor revokes it; other lengths are rejected.
+
+Selected `808017b9` has activity index +0, unknown signed16 +2, unknown
+signed32 +4, authored mission level +8, service token +0x10 and activation
+boolean +0x18. `0047f8b8` responds to the activation false-to-true edge by
+resolving and installing the current activity descriptor through `0048269c`.
+The historical Mars stream's 190/12 and 192/13 tuples are other activities,
+not mandatory activation stages, and the authored level is not completion.
+Account services use 32 selector/token bindings at +0x6d48, an unresolved
+32-u64 array at +0x6f48 and an optional unresolved u32 at +0x7048. The last
+field is not established to be a revision or clock.

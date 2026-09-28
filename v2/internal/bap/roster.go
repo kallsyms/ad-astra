@@ -200,91 +200,13 @@ func (s *Session) rosterDatabaseState(ctx context.Context) (db.Account, []db.Cha
 	}
 	// Match the connection's account view, including accounts
 	// with no selected character. Reading a roster must not seed a character.
-	account := db.Account{ID: "local-account", ParentKeyHex: fmt.Sprintf("%016x", defaultAccountParentKey)}
-	if len(accounts) > 0 {
-		account = accounts[0]
+	if len(accounts) == 0 {
+		return db.Account{}, nil, fmt.Errorf("character roster requires a stored account")
 	}
+	account := accounts[0]
 	characters, err := s.server.Store.ListCharacters(ctx)
 	if err != nil {
 		return db.Account{}, nil, err
 	}
 	return account, characters, nil
-}
-
-// The p4 account snapshot projects its membership into the selector's p3
-// account row too. It arrives after 00ce and otherwise overwrites DB membership
-// with captured keys. Preserve unrelated snapshot fields, but always replace
-// the decoded 808018c7.1 roster vector from the database.
-func (s *Session) projectAccountRosterMembership(ctx context.Context, payload []byte) ([]byte, error) {
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, err
-	}
-	changed := false
-	for pi := range list.Parents {
-		for ci := range list.Parents[pi].Children {
-			child := &list.Parents[pi].Children[ci]
-			if child.Token != BAP7BTokenAccountContainer || len(child.Body) == 0 {
-				continue
-			}
-			r := newBubbleReader(child.Body)
-			keyPresent := r.bit()
-			if keyPresent {
-				r.u(64)
-			}
-			if !r.bit() {
-				if r.err != nil {
-					return nil, r.err
-				}
-				continue
-			}
-			count := int(r.u(4))
-			if count > 10 {
-				return nil, fmt.Errorf("invalid account roster count")
-			}
-			for i := 0; i < count; i++ {
-				r.u(64)
-			}
-			if r.err != nil {
-				return nil, r.err
-			}
-			account, characters, err := s.rosterDatabaseState(ctx)
-			if err != nil {
-				return nil, err
-			}
-			// Use the same validated membership as the generated response.
-			roster, err := BuildCharacterRoster(account, characters, 0)
-			if err != nil {
-				return nil, err
-			}
-			members, err := ParseCharacterRoster(roster)
-			if err != nil {
-				return nil, err
-			}
-			p := members.Parents[0]
-			var w SchemaBitWriter
-			w.WriteBit(keyPresent)
-			if keyPresent {
-				w.WriteUint(p.Key, 64)
-			}
-			w.WriteBit(true)
-			w.WriteUint(uint64(len(p.Children)-1), 4)
-			for _, card := range p.Children[1:] {
-				w.WriteUint(card.Key, 64)
-			}
-			for bit := r.BitOffset(); bit < len(child.Body)*8; bit++ {
-				w.WriteBit(child.Body[bit/8]&(1<<uint(7-bit%8)) != 0)
-			}
-			if list.Parents[pi].Key == child.Key {
-				list.Parents[pi].Key = p.Key
-			}
-			child.Key = p.Key
-			child.Body = w.Bytes()
-			changed = true
-		}
-	}
-	if !changed {
-		return payload, nil
-	}
-	return list.MarshalPayload()
 }

@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {

@@ -13,16 +13,18 @@ func (s *Session) updateTowerIdentity(ctx context.Context, a *towerInstance, ide
 	if len(identity) != 40 {
 		return fmt.Errorf("invalid Tower client identity length")
 	}
-	_, setup, ok := s.selectedAccountSetupPayloads()
+	admitted, ok := s.admittedSelectedAccountIdentity()
 	if !ok {
 		return fmt.Errorf("tower identity update before admission")
 	}
-	req, err := ParseSelectedAccountRequest(setup)
+	live, err := ParseSelectedAccountJoinIdentity(identity)
 	if err != nil {
 		return err
 	}
-	_, data, ok := selectedAccountSchemaBody(req)
-	if !ok || len(data) < 52 || !bytes.Equal(data[12:44], identity[:32]) {
+	// The connection nonce may rotate; account, character, and hardware
+	// ownership stay bound to the admitted request.
+	live.ConnectionIdentity = admitted.ConnectionIdentity
+	if live != admitted {
 		return fmt.Errorf("tower identity update does not match admitted player")
 	}
 	a.mu.Lock()

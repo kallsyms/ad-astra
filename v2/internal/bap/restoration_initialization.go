@@ -9,6 +9,14 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 	if err != nil {
 		return nil, 0, err
 	}
+	annotations, err := generatedRestorationDockInitialAnnotations(scene, mode)
+	if err != nil {
+		return nil, 0, err
+	}
+	return generateLocalSceneInitial(scene, source, annotations)
+}
+
+func generatedRestorationDockInitialAnnotations(scene packageSceneDefinition, mode string) ([]namedSensorInitialState, error) {
 	var annotations []namedSensorInitialState
 	switch mode {
 	case "constructor":
@@ -18,7 +26,7 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 			State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}},
 		})
 	default:
-		return nil, 0, fmt.Errorf("unknown Restoration local initialization mode %q", mode)
+		return nil, fmt.Errorf("unknown Restoration local initialization mode %q", mode)
 	}
 	if mode == "bindings" || mode == "members" {
 		for _, binding := range []struct {
@@ -30,11 +38,11 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 		} {
 			objective, err := scene.sensorNamed(binding.registry, binding.objective, 3)
 			if err != nil {
-				return nil, 0, err
+				return nil, err
 			}
 			ref, err := objective.sensorKey()
 			if err != nil {
-				return nil, 0, err
+				return nil, err
 			}
 			state := &AIObjectiveInitialState{}
 			if binding.ambient {
@@ -77,5 +85,5 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 			}
 		}
 	}
-	return generateLocalSceneInitial(scene, source, annotations)
+	return annotations, nil
 }

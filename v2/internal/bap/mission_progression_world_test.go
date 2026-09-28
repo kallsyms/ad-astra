@@ -3,14 +3,11 @@ package bap
 import (
 	"bufio"
 	"bytes"
-	"context"
 	"encoding/hex"
-	"encoding/json"
 	"io"
 	"math"
 	"net"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -70,122 +67,6 @@ func TestMissionProgressionWorldMatchesNativeSparseFields(t *testing.T) {
 	}
 	if !bytes.Equal(body, native) {
 		t.Fatalf("native sparse body mismatch: %x != %x", body, native)
-	}
-}
-
-func TestMissionProgressionWorldRefreshesCommittedLevelAndRetry(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "guardian-intro")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	a, c, err := store.SelectedAccount(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	d, _ := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
-	if err = store.InitializeRewardProgression(ctx, c.ID, db.RewardProgression{EntryCount: 37, Slot: d.Slot, Values: [3]int32{890, 0, 0}}); err != nil {
-		t.Fatal(err)
-	}
-	state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID, "activity": "guardian-intro"})
-	if err = store.CommitGameState(ctx, "level-test", 0, state, []byte(`{}`)); err != nil {
-		t.Fatal(err)
-	}
-	award := db.ActivityAward{InstanceID: "level-test", EventID: "kill", AccountID: a.ID, CharacterID: c.ID,
-		Progressions: []db.ActivityProgressionAward{{Slot: d.Slot, Amount: 35}}}
-	conn := &missionLevelWriteConn{}
-	s := &Session{role: "main", server: &Server{Store: store}, conn: conn}
-	var uninitialized ResourceList
-	if err := s.appendMissionProgressionWorld(ctx, c.ID, &uninitialized); err == nil || len(uninitialized.Parents) != 0 {
-		t.Fatal("unknown wire baseline inferred from DB")
-	}
-	parentKey, _ := parseHexUint64(a.ParentKeyHex)
-	characterKey, _ := parseHexUint64(c.RuntimeKeyHex)
-	initial, err := buildMissionProgressionWorldBody(c, nil, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	write := func(list ResourceList) error {
-		payload, err := list.MarshalPayload()
-		if err != nil {
-			return err
-		}
-		return s.writeMessages([]outboundMessage{{frameKind: FrameKindClear, msgID: MsgResourceList, payload: payload}})
-	}
-	if err := write(ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: parentKey, Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: characterKey, Body: initial}}}}}); err != nil {
-		t.Fatal(err)
-	}
-	for attempt := range 3 {
-		if _, applied, err := store.ApplyActivityAward(ctx, award); err != nil || applied != (attempt == 0) {
-			t.Fatal("award/retry", applied, err)
-		}
-		list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Sequence: 77}}}
-		if err := s.appendMissionProgressionWorld(ctx, c.ID, &list); err != nil {
-			t.Fatal(err)
-		}
-		if len(list.Parents) != 2 || list.Parents[0].Sequence != 77 {
-			t.Fatal("investment state changed")
-		}
-		p := list.Parents[1]
-		if p.Type != ResourceParentWorld || p.Sequence != uint32(attempt+1) || len(p.Children) != 1 {
-			t.Fatal("world publication", p)
-		}
-		fractional, fraction := missionWorldLevels(t, p.Children[0].Body, attempt < 2)
-		if fraction != float32(25.0/4100) || fractional != 2+float32(25.0/4100) {
-			t.Fatal("stale committed level", fractional, fraction)
-		}
-		if level, present := missionWorldIntegerLevel(p.Children[0].Body); present != (attempt < 2) || present && level != 2 {
-			t.Fatal("integer crossing/retry", level, present, attempt)
-		}
-		// The central persisted metadata pass must not re-add an omitted integer.
-		payload, err := list.MarshalPayload()
-		if err != nil {
-			t.Fatal(err)
-		}
-		payload, err = ProjectStoredProgression(ctx, store, c.ID, payload)
-		if err != nil {
-			t.Fatal(err)
-		}
-		projected, err := ParseResourceListPayload(payload)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, present := missionWorldIntegerLevel(projected.Parents[1].Children[0].Body); present != (attempt < 2) {
-			t.Fatal("central projection changed integer presence")
-		}
-		conn.fail = attempt == 0
-		if err := write(list); (err != nil) != conn.fail {
-			t.Fatal("write result", err)
-		}
-		want := 2
-		if attempt == 0 {
-			want = c.Level
-		}
-		if got, known := s.publishedMissionLevel(missionWorldLevelKey{parentKey, characterKey}); !known || got != want {
-			t.Fatal("publication marked before success", got, known)
-		}
-	}
-	// Later committed XP must win even when the caller retries the old award.
-	later := award
-	later.EventID = "later"
-	later.Progressions = []db.ActivityProgressionAward{{Slot: d.Slot, Amount: 4100}}
-	if _, _, err := store.ApplyActivityAward(ctx, later); err != nil {
-		t.Fatal(err)
-	}
-	if _, applied, err := store.ApplyActivityAward(ctx, award); err != nil || applied {
-		t.Fatal("old award repeated", applied, err)
-	}
-	var current ResourceList
-	if err := s.appendMissionProgressionWorld(ctx, c.ID, &current); err != nil {
-		t.Fatal(err)
-	}
-	if fractional, _ := missionWorldLevels(t, current.Parents[0].Children[0].Body, true); fractional != 3+float32(25.0/5000) {
-		t.Fatal("retry restored old level", fractional)
-	}
-	var list ResourceList
-	if err := s.appendMissionProgressionWorld(ctx, "foreign", &list); err == nil || len(list.Parents) != 0 {
-		t.Fatal("foreign character publication accepted")
 	}
 }
 

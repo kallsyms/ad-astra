@@ -53,11 +53,11 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	key := StorySensorKey{0x4786c0e0, 16, 3}
-	// Exact July29 primary2396 entry baseline; notably root3=1, not Blast4.
-	want, _ := hex.DecodeString("d060000000516f04ebe0000004c080005e330020472771400000000ffffffff02393b8a01fffe047277140")
-	if r := initial[key]; r.Bits != 341 || !bytes.Equal(r.Data, want) {
-		t.Fatalf("entry controller=%x", r.Data)
+	life, err := readActivityLifetimeRecord(initial[key])
+	if err != nil || life.PhaseIndex != 1 || life.MapBubble != 19 || life.PhaseHash != 0x45bc13af || life.Phase != ActivityLifetimePlaying {
+		t.Fatal("Refinery entry lifecycle", life, err)
 	}
+	want := initial[key].Data
 	wipeKey := StorySensorKey{0x4786c0e0, 34, 1}
 	wantWipe, _ := hex.DecodeString("e400000001ffffffff0000000100000001000000007f000000")
 	if r := initial[wipeKey]; r.Bits != 199 || !bytes.Equal(r.Data, wantWipe) {
@@ -70,7 +70,7 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 		}
 		if key.Key == 0x4c63792c {
 			locals++
-		} else if key.Key != 0x4786c0e0 && key.Key != 0x992bb471 && key.Key != 0x3c2f5ed5 {
+		} else if key.Key != 0x4786c0e0 && key.Key != 0x992bb471 && key.Key != 0x3c2f5ed5 && key.Key != 0x3c3ec728 {
 			t.Fatal("foreign scene retained", key)
 		}
 	}

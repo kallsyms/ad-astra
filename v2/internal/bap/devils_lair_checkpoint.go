@@ -504,16 +504,5 @@ func buildDevilsLairWipeCountdown(outgoingClock int32) (initialSensorRecord, err
 	if outgoingClock <= 0 {
 		return initialSensorRecord{}, fmt.Errorf("invalid checkpoint countdown clock")
 	}
-	var w SchemaBitWriter
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteUint(1, 2)
-	w.WriteBit(true)
-	for _, v := range []int32{-630719960, 630720040, 0, 40, outgoingClock - 1} {
-		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
-	}
-	w.WriteUint(uint64(math.Float32bits(1)), 32)
-	return initialSensorRecord{Data: w.Bytes(), Bits: 199}, nil
+	return (HardWipeState{Unknown00: true, Unknown01: true, Timer: ActivityTimerState{Running: true, Unknown04: -630719960, Unknown08: 630720040, Unknown10: 40, Unknown14: outgoingClock - 1, Rate: 1}}).record(true)
 }

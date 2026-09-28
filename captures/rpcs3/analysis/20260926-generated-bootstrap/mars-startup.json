@@ -1,0 +1,106 @@
+{
+  "host": "a3950x",
+  "binary_sha256": "51920aafd95ac30314b7465fc0f691778b6e5a7e29c3e173a0f979776184085f",
+  "source_manifest_sha256": "d0352c721c0ae4638f014f9569a5133b9ffae7ae7e0883fb4fcdfafdac5cee96",
+  "selector": "088489b69d0510f4b3a6a406",
+  "activity_hash": "53ad8484",
+  "account": "generated-destination",
+  "character_key": "2000000011f35ec8",
+  "capture_free_runtime": true,
+  "assists": [],
+  "natural_startup": {
+    "connection": 3,
+    "initial_current_frame": 1238,
+    "explicit_clear_frame": 1246,
+    "recommit_frame": 1261,
+    "full_initialization_frame": 1263,
+    "player_ready_frame": 1270,
+    "player_started_frame": 1294,
+    "cinematic_started": {
+      "frame": 1297,
+      "time": 1790487780.609
+    },
+    "cinematic_retired": {
+      "frame": 1337,
+      "time": 1790487809.274
+    },
+    "playable_current": {
+      "frame": 1362,
+      "index": 144,
+      "hash": "4398aad3"
+    },
+    "playable_full_initialization": {
+      "frame": 1364,
+      "records": 106
+    },
+    "native_sensors": 105,
+    "initial_pending": 0,
+    "camera": 4
+  },
+  "ordinary_movement": {
+    "from": [
+      738.54095,
+      -390.64273,
+      24.18706
+    ],
+    "to": [
+      736.72607,
+      -392.5029,
+      24.03035
+    ]
+  },
+  "objective": {
+    "key": "c1799e02/32/1",
+    "native_phase": 1,
+    "initial_pending": false,
+    "hud_text_or_marker_observed": false,
+    "limit": "Level Up tutorial visible; no objective text or diamond after bounded ordinary movement and camera turn."
+  },
+  "skip": {
+    "passed": true,
+    "connection": 5,
+    "started_incident": {
+      "id": 2120,
+      "frame": 2052,
+      "time": 1790488223.392
+    },
+    "confirm_input_time": 1790488231.216,
+    "skip_incident": {
+      "id": 1393,
+      "frame": 2066,
+      "time": 1790488232.145
+    },
+    "retired_incident": {
+      "id": 734,
+      "frame": 2068,
+      "time": 1790488233.06
+    },
+    "elapsed_seconds": 9.668,
+    "playable_current_frame": 2094,
+    "full_initialization_frame": 2096,
+    "records": 106,
+    "native_camera": 4,
+    "harness_limit": "Prior attempt watched obsolete rsync-replaced inode; sent no inputs and completed naturally. Corrected helper reopens mirror and follows frame_order."
+  },
+  "evidence": [
+    "mars-first-person.png",
+    "mars-native-objective.json",
+    "mars-skip-prompt.png",
+    "mars-skip-playable.png"
+  ],
+  "return_to_orbit": {
+    "passed": false,
+    "classification": "Unresolved stall after skip-run departure; rendering stayed black and BAP keepalives stopped. Not established as emulator-only or server lifecycle fault.",
+    "current_cleared_frame": 2197,
+    "leave_request_frame": 2202,
+    "last_main_response_frame": 2206,
+    "native_stack": "Not sampled before owned client-only restart",
+    "retained_ignored_evidence": "a3950x owned workspace client1/shots/mars-exit-stall-rpcs3.log and server/traces/decrypted_bap.jsonl",
+    "compact_frames": "mars-exit-final-frames.json",
+    "raw_trace": {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-generated-acceptance-20260926/server/mars-exit-through-client-restart.jsonl",
+      "sha256": "4f317e5223022bdcb8372ae35628882d844484ec82701c30adcc6aae930c3007"
+    }
+  }
+}

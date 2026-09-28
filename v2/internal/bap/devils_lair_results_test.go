@@ -28,7 +28,8 @@ func TestDevilsLairPostgameUsesOnlyStrikeController(t *testing.T) {
 			t.Fatal("scope", err, len(records))
 		}
 		record, ok := records[StorySensorKey{Key: 0x4786c0e0, Variant: 16, Index: 3}]
-		if !ok || record.Bits != n || !bytes.Equal(record.Data, got) {
+		life, parseErr := readActivityLifetimeRecord(record)
+		if !ok || parseErr != nil || life.PhaseIndex != 8 || life.PhaseHash != EmptyDefinitionHash || life.MapBubble != -1 {
 			t.Fatal("wrong controller source")
 		}
 		// Warmind60774 final countdown and60901 results prove this exact prefix,

@@ -27,6 +27,7 @@ type Config struct {
 	Metrics         *observability.Metrics
 	RPCN            *rpcnauth.Verifier
 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
+	IssueLocalLogin func(context.Context, time.Time) ([]byte, error)
 	LogBodies       bool
 	SignOn          signon.Options
 	ContentManifest manifest.Options
@@ -154,7 +155,18 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 		opts.SessionBlob = credential
-		opts.RetailLocalSession = true
+	} else {
+		var err error
+		if s.cfg.IssueLocalLogin != nil {
+			opts.SessionBlob, err = s.cfg.IssueLocalLogin(r.Context(), opts.SessionExpires)
+		} else {
+			opts.SessionBlob = make([]byte, 32)
+			_, err = rand.Read(opts.SessionBlob)
+		}
+		if err != nil {
+			nethttp.Error(w, "local session unavailable", nethttp.StatusServiceUnavailable)
+			return
+		}
 	}
 	attempt := s.signOnRequests.Add(1)
 	response := signon.ResponseForRequest(opts, attempt, body)

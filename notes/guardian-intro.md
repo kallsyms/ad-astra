@@ -2,11 +2,42 @@
 
 The isolated v2 `guardian-intro` seed uses the original level-one Titan
 (`200000000ef35ec8`) with no weapon granted in the DB. The explicit demo seed materializes the starter inventory and talent state
-once in the database; outbound fixtures cannot recreate deleted or moved items. Fresh game-created characters now
+once in the database; outbound snapshots cannot recreate deleted or moved items. Fresh game-created characters now
 also enter this adapter, with DB identity, appearance and class-specific starter
-items projected into the bounded admission fixtures. Live creation through
+items generated into the typed admission state. Live creation through
 playable intro entry was verified on September14 (see
 `progress_logs/2026-09-14-character-creation.md`). The regular seed is unchanged. Activity selector: `0889ddb6f00610f4b3a6a406` (public hash 1846390409).
+
+## Generated serving state (September 26)
+
+Guardian and City now use typed admission, authored scene catalogs and retained
+mission authority. All runtime capture readers/fixture registrations for these
+families are removed. Frame numbers below identify historical evidence only.
+`guardianEffectCommands` maps named mission cues to shared typed operations;
+active clocks, identities, generations, spawn seeds, statistics and rewards
+belong to the current mission. Refresh/reentry retain progress. A validated
+replacement primary inherits the same in-memory mission before its first
+snapshot and revokes the closed owner's lease; a new selection starts fresh.
+
+Cinematic events structurally validate both player identities, sensor, serial
+and the active phase. Guardian's departure requires matching C11 content and
+player readiness, then movie retirement. City commits history41 idempotently,
+starts its second movie after load-ready/C24 and unloads before the ordinary
+Tower selection. Its auxiliary catalog is authored80c4e003 with world checksum
+d56dca6e; primary80c3e00a retains captured14cda256. No City auxiliary capture is
+available to validate that role dynamically.
+
+September27 generated-state acceptance has verified the actual UI-created
+female Awoken Titan's natural opening, playable exterior/Breach, Ghost lighting,
+owned Khvostov acquisition and controller firing (25→24 rounds), real Fallen
+rendering/attacks and ordinary death/respawn. A scoped in-mission inventory grant
+preserved selected participation fields and equipped inventory. Full Guardian
+completion, rewards and automatic City/Tower acceptance are still pending; the
+first long measured travel attempt hit the client's explicit inactivity exit.
+Earlier full-playthrough results below predate this conversion. See the
+[generation log](../progress_logs/2026-09-26-guardian-city-generation.md) and
+[current acceptance log](../progress_logs/2026-09-26-generated-guardian-city-acceptance.md)
+for RE evidence, exact builds, assistance and remaining limits.
 
 ## Reference integrity
 
@@ -39,8 +70,8 @@ misorder application frames. Do not infer server silence from the old output.
   second active build. Unsupported modifier/stat vectors are omitted.
 
 - Main-connection bootstrap and selected inventory precede activity admission.
-  Service references in large S05 and S12 messages need bit-aligned rewriting;
-  full S04 setup echoes must be rewritten before partial token substitutions.
+  Typed C03 admission supplies the current identity and service bindings;
+  S04/S05/S12 are serialized from the admitted mission state.
 - The initial cinematic slice is bubble 113/hash `eaec2335`. Ready/started
   family-12 C06 messages release common activity states 1 and 4. Two cinematic
   sensor instances `992bb471:6:1` and `:6:2` report ended (1393) and retired (734)
@@ -73,13 +104,14 @@ misorder application frames. Do not infer server silence from the old output.
   live mission29:34, waits for that family-4 acknowledgment, then plays the
   lighting and pickup-activation rows. Timings are reconstructed from one
   capture; the underlying entity command/animation semantics remain partial.
-  The Guardian adapter also recognizes the complete bounded combined report
-  seen in AB (family2:87 followed by4:0), with the optional short family1:77
-  prefix seen in AA. The September15 Warlock also sends family1:77
-  followed directly by4:0, without family2. A second live Warlock report batches
-  family1:86 and a compact family2:87 before4:0 (111/137-bit auxiliary records,
-  including their sequence words). Each prefix is independently
-  validated; other unknown mixed records remain unsupported.
+  Those historical mixed reports now use the shared structural C06 decoder,
+  with package-derived sensed-schema bindings rather than observed-prefix
+  alternatives. The Boolean-linked chain is bounded by its input framing, not
+  a64-record ceiling; generated Breach initialization produced76 valid records.
+  All ten reporter families in the current catalogs are supported, including
+  holder24's independent sensed layout. Complete parsing precedes atomic scene
+  ownership validation; unknown schemas and malformed tails still reject. See
+  [package sensor state](package-sensor-state.md) for the common contract.
 - First pickup in hardware is C12 event 2665 from `992bb471:29:35` (frame 1199),
   followed by main resource pages 0, 4, 4 (1201/1202/1204). They add the selected
   reference, grant Khvostov and equip it. The later event 2280 already contains
@@ -92,19 +124,17 @@ S05 status during that traffic. AB stayed connected but stalled on a combined
 acknowledgment. AC validated the combined decoder, lighting and pickup without
 debug injection, and remained connected through acquisition and firing.
 
-S05 sequence gaps must not be compressed in these capture-backed effects:
-family29's `80800463` payload includes an activation frame. Hardware1194 uses
-1732 in S05 frame1733; AA incorrectly sent it in frame1464. Effects now preserve
-the captured frame as a monotonic lower bound, matching admission serialization.
-This is a bounded replay-clock repair, not a general clock codec for every schema.
+Fresh trigger/cinematic/sequence commands use the current owned sensor clock;
+refresh retains their age. Family5 same-marker argument changes retain the
+original start tick, and stop markers preserve−1. Native tick frequency belongs
+to the activity; the server's monotonic100ms policy remains subject to remote
+verification. Historical minimum-frame repairs are removed.
 
 The handler persists an idempotent grant/equip transaction for raw kind `8e0e`,
 public hash `1cba8a98`. The instance key is derived from account and character
 identity; an already-owned legacy instance retains its key. A durable receipt
 prevents duplicate triggers or deletion from granting it again. References,
-item state and equipment are synthesized from the owned DB inventory. Objective serializers
-remain capture-backed and triggered by live events. This is not yet a general
-sensor scripting implementation. AC verified live acquisition and usability:
+item state and equipment are synthesized from the owned DB inventory. Objective serializers use typed current mission state and live events. AC verified live acquisition and usability:
 walking toward the crate emitted mission29:35, and a brief R1 input reduced
 visible ammunition from 25/184 to 24/184. No interaction button was required.
 The grant occurred about 13 milliseconds after the incident. Standing at Ghost
@@ -154,8 +184,8 @@ screenshots, the pickup/grant wire slice, DB verification and measured poses.
 The approach to the trigger is `[409.086731,-791.004089,17.452669]`, yaw 5.549234,
 in bubble 24. Walking forward 1.5 seconds reaches the rifle. The route includes
 these measured poses and separate ammunition checks; full mission completion
-is deliberately outside this endpoint. Family 40 scene commands and several
-objective payloads still use bounded capture fixtures. General encounter AI,
+is deliberately outside this endpoint. Family40 scene commands and objectives were capture-backed in that trial;
+the September26 generation stage replaces them. General encounter AI,
 mission scripting and reward recovery were outside that first-weapon endpoint.
 Intro admission, cinematic events, mission incidents and the first-gun grant
 now bind the selected DB character and owned inventory.
@@ -199,8 +229,8 @@ winds south from the gun, then east and north. A normal Khvostov kill in the
 garage produced a C12 report and persisted 20 XP in progression slots3/5.
 The hardware capture's52 kills reconcile to1155 combat XP before the500
 completion award. R bypasses optional kills; it does not reproduce that total.
-Encounter and scene serializers remain bounded capture-derived payloads gated
-by live inputs, not a general decoded mission scripting language.
+Encounter and scene commands now use named typed policy gated by live inputs;
+this does not decode the game's general mission scripting language.
 
 The late sequence is Breach24 → Divide96 → Dock13/104 → ship movie105.
 C20/C19 entity-release masks must be accumulated by source; final departure
@@ -244,7 +274,7 @@ cinematic activity and must not be inferred from completing combat.
 After Continue delivers the ship, the client selects the separate public
 activity1856964953 (`cine_reveal`, runtime162), selector
 `08d992bcf50610ae90e2eb04`. This now has a dedicated activity instance and
-capture-backed adapter rather than falling through to Tower bootstrap.
+typed generated adapter with its own cinematic/load lifecycle.
 
 `captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl` is the
 hardware reference. It loads cinematic bubbles25 then26, both using
@@ -264,9 +294,9 @@ packet boundary. Tests cover split unassignment and coalesced Current26/goal3.
 The two live variants are preserved in
 `captures/rpcs3/analysis/20260917-guardian-city-arrival/authority-ordering.json`.
 Player identity/level/content state and active cinematic clocks are projected.
-City common-family15 also contains admission controls; replacing the entire
-record with a generic scoreboard stalls loading. Its template statistics and
-reward vectors are empty.
+City common-family15 uses empty statistics/reward vectors. Some optional
+admission fields remain experimental under shared constructor policy; validate
+City loading in the planned remote trial.
 
 Activity-preparation clocks are located through the selected-character schema:
 field9 children2/3 are biased32-bit ticks, child4 and field14 child0 are64-bit
@@ -303,9 +333,8 @@ remote inventory binary lacks its complete fix and can overflow the RSX stack
 at the Divide exterior or City reveal. The previously verified remote build
 is `/run/guardian-full-20260916/cycle-l/rpcs3`; its binary hash is in that log.
 
-When deploying, regenerate the private runtime fixture bundle with
-`tools/build_runtime_fixtures.py` so the mounted captures include the City
-reference. An image update alone cannot refresh an existing fixture mount.
+Guardian/City no longer need runtime capture files. Capture mounts remain only
+for the other families until their conversion and final deployment cleanup.
 
 ### Replay and assistance limits
 

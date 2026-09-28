@@ -34,11 +34,11 @@ func TestFireteamParticipation(t *testing.T) {
 		blob[i] = byte(i + 1)
 	}
 	got, err := decodeFireteamTarget(fireteamParticipation(blob, 123), fireteamTarget{})
-	if err != nil || !bytes.Equal(got.Blob, blob) || got.Stamp != 123 {
+	if err != nil || !(got.Descriptor != nil && bytes.Equal(got.Descriptor.Marshal(), blob)) || got.Stamp != 123 {
 		t.Fatalf("decode: %v", err)
 	}
 	sparse, err := decodeFireteamTarget([]byte{0}, got)
-	if err != nil || !bytes.Equal(sparse.Blob, blob) {
+	if err != nil || !(sparse.Descriptor != nil && bytes.Equal(sparse.Descriptor.Marshal(), blob)) {
 		t.Fatal("sparse report erased target", err)
 	}
 	if _, err = decodeFireteamTarget(fireteamParticipation(make([]byte, 129), 0), got); err == nil {
@@ -48,7 +48,7 @@ func TestFireteamParticipation(t *testing.T) {
 		t.Fatal("accepted wrong native size")
 	}
 	reset, err := decodeFireteamTarget(fireteamParticipation(nil, 124), got)
-	if err != nil || len(reset.Blob) != 0 {
+	if err != nil || reset.Descriptor != nil {
 		t.Fatal("target was not cleared", err)
 	}
 	p := got.resource(100)

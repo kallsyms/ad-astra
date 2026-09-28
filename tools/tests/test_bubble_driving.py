@@ -9,12 +9,28 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rpcs3_visual_drive import validate, decide, Remote
-from verify_bubble_roundtrip import analyze, authority
+from verify_bubble_roundtrip import Bits, analyze, authority, read_activity_sessions
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class DrivingTests(unittest.TestCase):
+    def test_unaligned_bit_reads_and_failed_reads_preserve_position(self):
+        bits = Bits(bytes.fromhex("b269"))
+        self.assertEqual(bits.u(3), 5)
+        self.assertEqual(bits.u(0), 0)
+        self.assertEqual(bits.pos, 3)
+        for width in (-1, 14):
+            with self.assertRaises(ValueError):
+                bits.u(width)
+            self.assertEqual(bits.pos, 3)
+        self.assertEqual(bits.u(7), 73)
+        self.assertEqual(bits.u(6), 41)
+        self.assertEqual(bits.u(0), 0)
+        with self.assertRaises(ValueError):
+            bits.u(1)
+        self.assertEqual(bits.pos, 16)
+
     def test_arrival_retries_only_known_read_only_camera_race(self):
         from types import SimpleNamespace
         from rpcs3_memory_drive import wait_actor_after_arrival
@@ -209,6 +225,33 @@ class DrivingTests(unittest.TestCase):
                     if row.get("frame_ts", 0) < 1781652399:
                         out.write(line)
             self.assertFalse(analyze(cut)["passed"])
+
+    def test_live_guard_history_preserves_scene_and_departure_boundaries(self):
+        capture = ROOT / "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl"
+        prefix, departure = [], None
+        for line in capture.read_text().splitlines(keepends=True):
+            row = json.loads(line)
+            if row.get('frame_order') == 1782:
+                departure = line
+                break
+            prefix.append(line)
+        self.assertIsNotNone(departure)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'live.jsonl'
+            path.write_text(''.join(prefix) + departure[:len(departure)//2])
+            session = read_activity_sessions(path, decode_sensor_state=False)[1]
+            self.assertEqual([(x['index'], x['frame']) for x in session['transitions']],
+                             [(24, 916), (16, 1102), (24, 1405)])
+            self.assertEqual([(e['kind'], e['epoch']) for e in session['events']
+                              if not e['client'] and e['kind'] in (23, 24)],
+                             [(23, 1), (24, 2), (23, 3), (24, 4)])
+            self.assertFalse(any(e['client'] and e['kind'] == 14 for e in session['events']))
+            before = session['last_client']
+            path.write_text(''.join(prefix) + departure)
+            session = read_activity_sessions(path, decode_sensor_state=False)[1]
+            self.assertEqual([e['frame'] for e in session['events'] if e['client'] and e['kind'] == 14], [1782])
+            self.assertGreater(session['last_client'], before)
+            self.assertEqual(session['last_client'], 1781652481.455106)
 
     def test_missing_sensor_reacquisition_cannot_pass(self):
         capture = (

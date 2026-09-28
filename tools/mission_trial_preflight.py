@@ -15,7 +15,7 @@ WEAPON_BUCKETS = ("primary", "special", "heavy")
 
 
 def open_readonly(path):
-    connection = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro")
+    connection = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA query_only=ON")
     return connection

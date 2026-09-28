@@ -53,8 +53,9 @@ func TestDevilsLairDrainCompletionAndResults(t *testing.T) {
 			a := &activityInstance{id: "strike-drain", owner: account.ID + "/" + character.ID, kind: "devils-lair", game: g, startedAt: time.Now().Add(-time.Minute)}
 			main := &Session{id: "main", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
 			publishInitialMissionLevelForTest(t, main, account, character)
-			primary := &Session{id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}, serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
+			primary := &Session{id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
 			a.sockets[0] = primary
+			primary.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Join: SelectedAccountJoin{ServiceToken: 1}, MissionAuthority: map[StorySensorKey]missionSensorState{}}
 			server.Registry.register(main)
 			server.Registry.register(primary)
 			var mu sync.Mutex

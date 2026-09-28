@@ -49,14 +49,18 @@ func directorSelectionMatches(raw []byte, activity DirectorSelection) bool {
 	return err == nil && selection == activity
 }
 
-const directorActivityTypeStrike uint32 = 4110605575
+const (
+	directorActivityTypeSocial    uint32 = 1589650888
+	directorActivityTypeStrike    uint32 = 4110605575
+	directorActivityTypeCinematic uint32 = 1299744814
+)
 
 // Activity/category pairs from the hardware Director selections. Keeping the
 // decoded identities here makes routing independent of protobuf field order.
 var (
 	darkWithinActivity        = DirectorSelection{ActivityHash: 3120351938, ActivityType: 1686739444}
 	devilsLairActivity        = DirectorSelection{ActivityHash: 4227723344, ActivityType: 4110605575}
-	towerActivity             = DirectorSelection{ActivityHash: 3743955707, ActivityType: 1589650888}
+	towerActivity             = DirectorSelection{ActivityHash: 3743955707, ActivityType: directorActivityTypeSocial}
 	moonDarkBeyondActivity    = DirectorSelection{ActivityHash: 3711414564, ActivityType: 1686739444}
 	marsExclusionZoneActivity = DirectorSelection{ActivityHash: 1403880580, ActivityType: 1686739444}
 	venusIshtarActivity       = DirectorSelection{ActivityHash: 3399843403, ActivityType: 1686739444}

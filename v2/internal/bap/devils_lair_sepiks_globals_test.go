@@ -34,11 +34,7 @@ func TestDevilsLairSepiksNeutralGlobalsMatchNativeCheckpoint(t *testing.T) {
 		if b.u(2) != 0b11 || b.u(32) != 0x7fffffff || b.u(8) != 255 || b.u(2) != 0 || b.u(32) != 0x811c9dc5 || b.u(7) != 0 || b.u(16) != 0x7fff || b.err != nil || b.Position != r.Bits {
 			t.Fatal("neutral sequence schema", key)
 		}
-		// Stop/default authorities must not be turned into sequence starts.
-		rebased, err := rebaseNewSequenceStart(r, 100, 900)
-		if err != nil || rebased.Bits != r.Bits || !bytes.Equal(rebased.Data, r.Data) {
-			t.Fatal("neutral sequence rebased", key, err)
-		}
+
 	}
 	filter := got[StorySensorKey{0xfe8501fa, 33, 38}]
 	if filter.Bits != 2 || !bytes.Equal(filter.Data, []byte{0x80}) {

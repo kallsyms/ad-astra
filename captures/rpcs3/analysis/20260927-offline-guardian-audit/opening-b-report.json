@@ -1,0 +1,1700 @@
+{
+  "audit_sha256": "b7729eafa4d49833c05e9a0f2e3fb653d18a749f898b40b8d8671bc9dacf7680",
+  "setup": {
+    "account_key": "4000000007bad13f",
+    "capture": "/home/nickgregory/d1-generated-acceptance-20260926/check-offline-audit/captures/ps3/traffic/20260528-235641/decrypted/decrypted_bap.jsonl",
+    "capture_epoch": 1780037918.844982,
+    "captured_service_token": "0000f1376a2d766d",
+    "character_key": "200000000ef38648",
+    "connection": 1,
+    "director_frame": 544,
+    "fake_epoch": "2000-01-01T00:00:00Z",
+    "issued_service_token": "a61879b3c42711a8",
+    "kind": "setup",
+    "limits": "Created Titan starter profile; login/appearance/history and world transport not reconstructed. Only client C03 identities and captured Director selection imported."
+  },
+  "inputs_executed": 20,
+  "generated_batches": 12,
+  "generated_output_kinds": [
+    4,
+    5,
+    0,
+    11,
+    1,
+    2,
+    5,
+    5,
+    11,
+    11,
+    11,
+    11,
+    1,
+    2,
+    11,
+    1,
+    2,
+    5,
+    5,
+    5,
+    11,
+    5,
+    1,
+    2,
+    11,
+    1,
+    2
+  ],
+  "reference_prefix_kinds": [
+    4,
+    5,
+    0,
+    11,
+    1,
+    2,
+    5,
+    5,
+    1,
+    2,
+    1,
+    2,
+    11,
+    1,
+    2,
+    18,
+    11,
+    1,
+    2,
+    11,
+    1,
+    2,
+    5,
+    5,
+    5,
+    1,
+    2
+  ],
+  "first_difference": {
+    "output_ordinal": 0,
+    "reference_frame": 581,
+    "generated_batch": 0,
+    "generated_input": 0,
+    "raw_equal": false,
+    "context_equal": false,
+    "reference_context": 0,
+    "generated_context": 1,
+    "differences": [
+      {
+        "path": "$.service_token",
+        "reference": "0000f1376a2d766d",
+        "generated": "a61879b3c42711a8",
+        "classification": "Explicit captured-to-issued owned service lease correspondence"
+      },
+      {
+        "path": "$.state.HostTag[0]",
+        "reference": 84,
+        "generated": 97,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[1]",
+        "reference": 104,
+        "generated": 100,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[2]",
+        "reference": 117,
+        "generated": 45,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[3]",
+        "reference": 95,
+        "generated": 97,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[4]",
+        "reference": 48,
+        "generated": 115,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[5]",
+        "reference": 53,
+        "generated": 116,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[6]",
+        "reference": 50,
+        "generated": 114,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[7]",
+        "reference": 56,
+        "generated": 97,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[8]",
+        "reference": 50,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[9]",
+        "reference": 48,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[10]",
+        "reference": 50,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[11]",
+        "reference": 54,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[12]",
+        "reference": 95,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[13]",
+        "reference": 50,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[14]",
+        "reference": 50,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[15]",
+        "reference": 52,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[16]",
+        "reference": 51,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[17]",
+        "reference": 49,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[18]",
+        "reference": 57,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[19]",
+        "reference": 95,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[20]",
+        "reference": 51,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[21]",
+        "reference": 57,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[22]",
+        "reference": 50,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[23]",
+        "reference": 53,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[24]",
+        "reference": 54,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[25]",
+        "reference": 52,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[26]",
+        "reference": 64,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[27]",
+        "reference": 120,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[28]",
+        "reference": 54,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[29]",
+        "reference": 52,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[30]",
+        "reference": 64,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[31]",
+        "reference": 116,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[32]",
+        "reference": 105,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[33]",
+        "reference": 103,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[34]",
+        "reference": 101,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[35]",
+        "reference": 114,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[36]",
+        "reference": 46,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[37]",
+        "reference": 115,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[38]",
+        "reference": 101,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[39]",
+        "reference": 114,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[40]",
+        "reference": 118,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[41]",
+        "reference": 105,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[42]",
+        "reference": 99,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[43]",
+        "reference": 101,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[44]",
+        "reference": 64,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[45]",
+        "reference": 78,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[46]",
+        "reference": 49,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[47]",
+        "reference": 53,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[48]",
+        "reference": 67,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[49]",
+        "reference": 48,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[50]",
+        "reference": 52,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[51]",
+        "reference": 86,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[52]",
+        "reference": 77,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[53]",
+        "reference": 48,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[54]",
+        "reference": 52,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[55]",
+        "reference": 51,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.HostTag[56]",
+        "reference": 49,
+        "generated": 0,
+        "classification": "Current host identity from SelectedAccountHostState.Name; default ad-astra. Reference tag remains visible."
+      },
+      {
+        "path": "$.state.Join.ServiceToken",
+        "reference": 265220306859629,
+        "generated": 11968449822734094760,
+        "classification": "Explicit captured-to-issued owned service lease correspondence"
+      },
+      {
+        "path": "$.state.Unknown184",
+        "reference": 392564,
+        "generated": 0,
+        "classification": "Unexplained; prerequisite state or generator behavior requires investigation"
+      },
+      {
+        "path": "$.state.Unknown18C",
+        "reference": 3255289943,
+        "generated": 0,
+        "classification": "Unexplained; prerequisite state or generator behavior requires investigation"
+      },
+      {
+        "path": "$.state.Unknown190",
+        "reference": 9,
+        "generated": 0,
+        "classification": "Unexplained; prerequisite state or generator behavior requires investigation"
+      }
+    ]
+  },
+  "matching_kind_prefix": [
+    {
+      "ordinal": 0,
+      "reference_frame": 581,
+      "generated_input": 0,
+      "selected_kind": 4,
+      "differences": [
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        },
+        {
+          "path": "$.state.HostTag[0]",
+          "reference": 84,
+          "generated": 97
+        },
+        {
+          "path": "$.state.HostTag[1]",
+          "reference": 104,
+          "generated": 100
+        },
+        {
+          "path": "$.state.HostTag[2]",
+          "reference": 117,
+          "generated": 45
+        },
+        {
+          "path": "$.state.HostTag[3]",
+          "reference": 95,
+          "generated": 97
+        },
+        {
+          "path": "$.state.HostTag[4]",
+          "reference": 48,
+          "generated": 115
+        },
+        {
+          "path": "$.state.HostTag[5]",
+          "reference": 53,
+          "generated": 116
+        },
+        {
+          "path": "$.state.HostTag[6]",
+          "reference": 50,
+          "generated": 114
+        },
+        {
+          "path": "$.state.HostTag[7]",
+          "reference": 56,
+          "generated": 97
+        },
+        {
+          "path": "$.state.HostTag[8]",
+          "reference": 50,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[9]",
+          "reference": 48,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[10]",
+          "reference": 50,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[11]",
+          "reference": 54,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[12]",
+          "reference": 95,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[13]",
+          "reference": 50,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[14]",
+          "reference": 50,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[15]",
+          "reference": 52,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[16]",
+          "reference": 51,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[17]",
+          "reference": 49,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[18]",
+          "reference": 57,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[19]",
+          "reference": 95,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[20]",
+          "reference": 51,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[21]",
+          "reference": 57,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[22]",
+          "reference": 50,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[23]",
+          "reference": 53,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[24]",
+          "reference": 54,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[25]",
+          "reference": 52,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[26]",
+          "reference": 64,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[27]",
+          "reference": 120,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[28]",
+          "reference": 54,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[29]",
+          "reference": 52,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[30]",
+          "reference": 64,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[31]",
+          "reference": 116,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[32]",
+          "reference": 105,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[33]",
+          "reference": 103,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[34]",
+          "reference": 101,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[35]",
+          "reference": 114,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[36]",
+          "reference": 46,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[37]",
+          "reference": 115,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[38]",
+          "reference": 101,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[39]",
+          "reference": 114,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[40]",
+          "reference": 118,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[41]",
+          "reference": 105,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[42]",
+          "reference": 99,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[43]",
+          "reference": 101,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[44]",
+          "reference": 64,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[45]",
+          "reference": 78,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[46]",
+          "reference": 49,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[47]",
+          "reference": 53,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[48]",
+          "reference": 67,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[49]",
+          "reference": 48,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[50]",
+          "reference": 52,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[51]",
+          "reference": 86,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[52]",
+          "reference": 77,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[53]",
+          "reference": 48,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[54]",
+          "reference": 52,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[55]",
+          "reference": 51,
+          "generated": 0
+        },
+        {
+          "path": "$.state.HostTag[56]",
+          "reference": 49,
+          "generated": 0
+        },
+        {
+          "path": "$.state.Join.ServiceToken",
+          "reference": 265220306859629,
+          "generated": 11968449822734094760
+        },
+        {
+          "path": "$.state.Unknown184",
+          "reference": 392564,
+          "generated": 0
+        },
+        {
+          "path": "$.state.Unknown18C",
+          "reference": 3255289943,
+          "generated": 0
+        },
+        {
+          "path": "$.state.Unknown190",
+          "reference": 9,
+          "generated": 0
+        }
+      ]
+    },
+    {
+      "ordinal": 1,
+      "reference_frame": 581,
+      "generated_input": 0,
+      "selected_kind": 5,
+      "differences": [
+        {
+          "path": "$.body_bytes",
+          "reference": 261,
+          "generated": 43
+        },
+        {
+          "path": "$.sensor_stream.records.length",
+          "reference": 1,
+          "generated": 0
+        },
+        {
+          "path": "$.sensor_stream.records[0]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 1662,
+            "sha256": "e3aa2bbc1eb8887465c6fa913a903b54ea4792ce145203037807e3859d8d8424",
+            "payload_hex": "e1900000000779c32425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c348000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000009811c9dc5c000000040003c4dda8b5d9b4"
+          },
+          "generated": null
+        },
+        {
+          "path": "$.sensor_stream.sequence",
+          "reference": 10,
+          "generated": 1
+        },
+        {
+          "path": "$.sensor_stream.stream_start",
+          "reference": true,
+          "generated": false
+        },
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        }
+      ]
+    },
+    {
+      "ordinal": 2,
+      "reference_frame": 581,
+      "generated_input": 0,
+      "selected_kind": 0,
+      "differences": [
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        }
+      ]
+    },
+    {
+      "ordinal": 3,
+      "reference_frame": 583,
+      "generated_input": 0,
+      "selected_kind": 11,
+      "differences": [
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        }
+      ]
+    },
+    {
+      "ordinal": 4,
+      "reference_frame": 595,
+      "generated_input": 2,
+      "selected_kind": 1,
+      "differences": [
+        {
+          "path": "$.body_bytes",
+          "reference": 383,
+          "generated": 284
+        },
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        },
+        {
+          "path": "$.state.Variables.length",
+          "reference": 18,
+          "generated": 6
+        },
+        {
+          "path": "$.state.Variables[6]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 331211694,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[7]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 331211695,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[8]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 331211692,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[9]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 2026405853,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[10]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 3402993120,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[11]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 3402993123,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[12]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 1274320520,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[13]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 3648460456,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[14]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 1120871860,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[15]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 60568837,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[16]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 2368102821,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.Variables[17]",
+          "reference_present": true,
+          "generated_present": false,
+          "reference": {
+            "Key": 1063606217,
+            "Value": {
+              "Schema": 2155872260,
+              "Boolean": false,
+              "Real": 0,
+              "Bytes": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "generated": null
+        },
+        {
+          "path": "$.state.WorldServerTime",
+          "reference": 1780037917,
+          "generated": 946684800
+        }
+      ]
+    },
+    {
+      "ordinal": 5,
+      "reference_frame": 595,
+      "generated_input": 2,
+      "selected_kind": 2,
+      "differences": [
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        }
+      ]
+    },
+    {
+      "ordinal": 6,
+      "reference_frame": 595,
+      "generated_input": 2,
+      "selected_kind": 5,
+      "differences": [
+        {
+          "path": "$.body_bytes",
+          "reference": 269,
+          "generated": 273
+        },
+        {
+          "path": "$.sensor_stream.owner_count",
+          "reference": null,
+          "generated": 2147483670
+        },
+        {
+          "path": "$.sensor_stream.sequence",
+          "reference": 11,
+          "generated": 3
+        },
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        }
+      ]
+    },
+    {
+      "ordinal": 7,
+      "reference_frame": 598,
+      "generated_input": 2,
+      "selected_kind": 5,
+      "differences": [
+        {
+          "path": "$.body_bytes",
+          "reference": 225,
+          "generated": 1626
+        },
+        {
+          "path": "$.sensor_stream.records.length",
+          "reference": 1,
+          "generated": 24
+        },
+        {
+          "path": "$.sensor_stream.records[0].bits",
+          "reference": 1662,
+          "generated": 520
+        },
+        {
+          "path": "$.sensor_stream.records[0].index",
+          "reference": 0,
+          "generated": 5
+        },
+        {
+          "path": "$.sensor_stream.records[0].payload_hex",
+          "reference": "e1900000000779c32425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c348000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000009811c9dc5c000000040003c4dda8b5d9b4",
+          "generated": "dfffffffe0472771414000000000200000000ef38648000c17801000000016ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+        },
+        {
+          "path": "$.sensor_stream.records[0].sha256",
+          "reference": "e3aa2bbc1eb8887465c6fa913a903b54ea4792ce145203037807e3859d8d8424",
+          "generated": "74f5a76e721295db6893dea672016d039a7bfa5a6324ba52b7b3eaec4a6c41e4"
+        },
+        {
+          "path": "$.sensor_stream.records[0].variant",
+          "reference": 15,
+          "generated": 12
+        },
+        {
+          "path": "$.sensor_stream.records[1]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 6,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[2]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 7,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[3]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 8,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[4]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 9,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[5]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 10,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[6]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 11,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[7]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 12,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[8]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 13,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[9]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 14,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[10]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 15,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[11]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 16,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[12]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 17,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[13]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 18,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[14]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 19,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[15]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 20,
+            "bits": 520,
+            "sha256": "cba0f8f56854a635e14e6758fbf972185e5c1e2dd97d3008a7e55aad4c9e5261",
+            "payload_hex": "dfffffffe04727714140000000000000000000000000000c17800ffffffff6ffffffff02393b8a0a00000000000000000000000000006000007fffffff00000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[16]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 1565,
+            "sha256": "fc9afd41ef3cdd1ffcee0ce3919514712778851ba5ac06ca81d91b01a2231955",
+            "payload_hex": "e1900000000779c32425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c348000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000009811c9dc50"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[17]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 16,
+            "index": 3,
+            "bits": 341,
+            "sha256": "f0d93fb5c90e4d08b77457f4d99ad42f335cfce56ab2574278da370442f0cd19",
+            "payload_hex": "c460000000002f02ec6000000380800000000020472771400000000ffffffff02393b8a01fffe047277140"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[18]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 17,
+            "index": 2,
+            "bits": 228,
+            "sha256": "2a6bb1d85ff63c2ac1c3c8074eded94a5005356c5d46d7a6c0971b73d00d9553",
+            "payload_hex": "c00000001ffffffff0000000100000001000000007f000000800000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[19]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 34,
+            "index": 1,
+            "bits": 2,
+            "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "payload_hex": "80"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[20]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "4786c0e0",
+            "variant": 39,
+            "index": 4,
+            "bits": 54,
+            "sha256": "32e2dd0099de97817149e4ae123f65a8a23b613d3687177a23116238fd1911f8",
+            "payload_hex": "c0058000000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[21]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "992bb471",
+            "variant": 4,
+            "index": 0,
+            "bits": 3,
+            "sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+            "payload_hex": "80"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[22]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "992bb471",
+            "variant": 6,
+            "index": 1,
+            "bits": 169,
+            "sha256": "a9dc4d0a37e4971f7fc67d423c6144efae8f173c2dca635aee4a6084e9266d9e",
+            "payload_hex": "e0000000000000004811c9dc500fffe1000000000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.records[23]",
+          "reference_present": false,
+          "generated_present": true,
+          "reference": null,
+          "generated": {
+            "key": "992bb471",
+            "variant": 6,
+            "index": 2,
+            "bits": 169,
+            "sha256": "a9dc4d0a37e4971f7fc67d423c6144efae8f173c2dca635aee4a6084e9266d9e",
+            "payload_hex": "e0000000000000004811c9dc500fffe1000000000000"
+          }
+        },
+        {
+          "path": "$.sensor_stream.sequence",
+          "reference": 12,
+          "generated": 4
+        },
+        {
+          "path": "$.service_token",
+          "reference": "0000f1376a2d766d",
+          "generated": "a61879b3c42711a8"
+        }
+      ]
+    }
+  ],
+  "first_kind_difference": {
+    "ordinal": 8,
+    "reference_frame": 598,
+    "reference_kind": 1,
+    "generated_input": 3,
+    "generated_kind": 11
+  },
+  "first_drop": {
+    "reference_found": false,
+    "generated_found": false
+  },
+  "errors": [],
+  "limitations": [
+    "Raw equality is reported without normalization.",
+    "Captured plaintext does not retain server enqueue batch boundaries; packet boundaries/order remain comparable.",
+    "Cross-stream scheduling order is not compared.",
+    "Captured main character selection, Director selection, selected-account inputs and successful transport-write observers run; other main/world inputs remain unreconstructed.",
+    "Fresh starter profile and bootstrap timestamps remain explicitly unreconstructed inputs."
+  ]
+}

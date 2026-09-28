@@ -93,13 +93,16 @@ func (s *Session) pushQuestObjectiveProbe(ctx context.Context, payload json.RawM
 	if err != nil {
 		return err
 	}
-	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey,
+	parentKey, _, err := ownedInvestmentKeys(ctx, s.server.Store, characterID)
+	if err != nil {
+		return err
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey,
 		Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: runtimeItemChildToken, Key: key, Body: body}}}}}
 	wire, err := list.MarshalPayload()
 	if err != nil {
 		return err
 	}
 	message := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), wire)
-	message.diagnosticItemState = true
 	return s.enqueueBatch(ctx, []outboundMessage{message})
 }

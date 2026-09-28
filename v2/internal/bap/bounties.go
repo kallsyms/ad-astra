@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"bytes"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -91,19 +90,7 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 		return s.sendBountyStatus(ctx, plain.Context, 1)
 	}
 	slog.Info("bounty redeemed", "receipt", claim, "applied", applied)
-	progress, err := s.server.Store.ListRewardProgressions(ctx, cid)
-	if err != nil {
-		return err
-	}
-	// A minimal selected delta triggers the authoritative projection, including
-	// cleared slots, history, and current reward balances on retry. A repeated
-	// deletion of an already absent row is not a valid client update.
-	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
-	body, err := list.MarshalPayload()
-	if err != nil {
-		return err
-	}
-	body, err = ProjectPersistedQuestProgress(ctx, s.server.Store, cid, body)
+	body, err := BuildCharacterInvestmentResources(ctx, s.server.Store, cid, s.nextResourceSeq(ctx), false)
 	if err != nil {
 		return err
 	}
@@ -159,72 +146,6 @@ func buildBountyProgressionDelta(progress []db.RewardProgression, claims []db.Bo
 	return w.Bytes()
 }
 
-func projectBountyRedemptions(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
-	claims, err := store.ListBountyClaims(ctx, cid)
-	if err != nil {
-		return nil, err
-	}
-	if len(claims) == 0 {
-		return payload, nil
-	}
-	refs, err := store.ListSelectedItemReferences(ctx, cid)
-	if err != nil {
-		return nil, err
-	}
-	occupied := map[int]bool{}
-	for _, r := range refs {
-		occupied[r.Slot] = true
-	}
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, err
-	}
-	for pi := range list.Parents {
-		p := &list.Parents[pi]
-		if p.Type != ResourceParentInvestment || p.Key != defaultAccountParentKey {
-			continue
-		}
-		summary := false
-		membership := false
-		for _, ch := range p.Children {
-			summary = summary || ch.Token == selectedCharacterSummaryChildToken
-			if ch.Token == selectedCharacterSummaryChildToken {
-				_, _, present, e := apiMembershipPrefix(ch.Body)
-				if e != nil {
-					return nil, e
-				}
-				membership = membership || present
-			}
-		}
-		for _, claim := range claims {
-			key, e := parseHexUint64(claim.RuntimeKeyHex)
-			if e != nil {
-				return nil, e
-			}
-			// Suppress stale creations on login; deleting an unknown runtime row
-			// is not valid initialization. Suppress captured tombstones too.
-			// The validated live claim adds its tombstone after projection.
-			kept := p.Children[:0]
-			for _, ch := range p.Children {
-				if ch.Token == runtimeItemChildToken && ch.Key == key {
-					continue
-				}
-				kept = append(kept, ch)
-			}
-			p.Children = kept
-			if summary && !membership && !occupied[claim.Slot] {
-				kind, key, zero := uint16(0x7fff), uint64(0), int32(0)
-				body, e := BuildSelectedReferenceEntriesBody([]SelectedReferenceEntry{{Slot: claim.Slot, Kind: &kind, Key: &key, Meta: [3]*int32{&zero, &zero, nil}}})
-				if e != nil {
-					return nil, e
-				}
-				p.Children = appendUniqueSelected(p.Children, body)
-			}
-		}
-	}
-	return list.MarshalPayload()
-}
-
 // Recognize the native sparse progression forms: fields 0..2 absent,
 // optional selected references (field 3) and 808019ff (field 4), then
 // optional activity status (field 6), fields 5/7 absent and field 8 present.
@@ -249,17 +170,6 @@ func selectedProgressionPresent(body []byte) bool {
 	}
 	present := r.bit()
 	return r.err == nil && present
-}
-
-func appendUniqueSelected(children []ResourceChild, body []byte) []ResourceChild {
-	kept := children[:0]
-	for _, ch := range children {
-		if ch.Token == selectedCharacterSummaryChildToken && ch.Key == selectedCharacterResourceKey && bytes.Equal(ch.Body, body) {
-			continue
-		}
-		kept = append(kept, ch)
-	}
-	return append(kept, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: body})
 }
 
 // Capture-supported solo Patrol adapter, not a general combat decoder.
@@ -353,7 +263,7 @@ func appendBountyClaimTombstone(payload []byte, key uint64) ([]byte, error) {
 	}
 	for i := range list.Parents {
 		p := &list.Parents[i]
-		if p.Type == ResourceParentInvestment && p.Key == defaultAccountParentKey {
+		if p.Type == ResourceParentInvestment {
 			p.Children = append([]ResourceChild{{Token: runtimeItemChildToken, Key: key}}, p.Children...)
 			return list.MarshalPayload()
 		}

@@ -7,7 +7,6 @@ package bap
 
 import (
 	"context"
-	"encoding/binary"
 	"fmt"
 	"log/slog"
 	"sort"
@@ -16,14 +15,9 @@ import (
 
 const entityMaskBytes = 3 * 512
 
-// Request.Body/Trailer are the historical envelope split. On the wire the
-// extra word precedes, rather than follows, the length-delimited schema body.
+// selectedAccountSchemaBody exposes C08's header and complete native schema.
 func selectedAccountSchemaBody(req SelectedAccountRequest) (uint32, []byte, bool) {
-	b := append(append([]byte(nil), req.Body...), req.Trailer[:]...)
-	if len(b) < 4 {
-		return 0, nil, false
-	}
-	return binary.BigEndian.Uint32(b), b[4:], true
+	return req.UnknownHeader, req.Body, true
 }
 
 type bubbleReader struct {
@@ -200,6 +194,7 @@ func writeBubbleMember(w *SchemaBitWriter, m bubbleMember) {
 }
 
 type towerBubbleState struct {
+	generated                 bool
 	tower, active             bool
 	membersDirty              bool
 	handoff                   bool
@@ -216,7 +211,7 @@ type towerBubbleState struct {
 	sensorOwners              [65]bubbleSensorOwner
 	sensorReleased            int // Slot plus one; zero means no pending reacquisition.
 	sensorOwner               uint64
-	purgeReceived             bool
+	purgeReceived             bool // C1a request received and the server S18 purge queued.
 	pendingScene              []byte
 	current, requested        *bubbleReference
 	members                   []bubbleMember
@@ -225,10 +220,10 @@ type towerBubbleState struct {
 }
 
 type bubbleRelease struct {
-	masks [entityMaskBytes]byte
-	timer *time.Timer
-	// A cinematic can retire multiple source groups in one batch.
-	// Guardian preserves each group's mask in its own S17 response.
+	masks  [entityMaskBytes]byte
+	timer  *time.Timer
+	source *bubbleReference
+	// Preserve separate ownership namespaces when releases coalesce.
 	sourceMasks map[byte]*[entityMaskBytes]byte
 }
 
@@ -251,8 +246,7 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 		}
 	case SAGlobalActivityState:
 		b.global = append([]byte(nil), resp.Body...)
-		if len(resp.Body) == 302 && readMSBUintBits(resp.Body, globalActivityBubbleCountBit, 32) == 0x80000005 &&
-			readMSBUintBits(resp.Body, globalActivityChecksumBit, 32) == 0xdf967705 {
+		if state, err := ParseGlobalActivityState(resp.Body); err == nil && state.ActiveActivityIndex == 1 && state.ResourceChecksum == 0xdf967705 {
 			b.tower = true
 		}
 	case 0x02:
@@ -324,13 +318,7 @@ func (b *towerBubbleState) membership(d bubbleDelta, full bool) []byte {
 		}
 		// Idle solo load event: 0x80800c93 and 0x80800bf9. No new
 		// activity is launched while traversing this Tower instance.
-		w.WriteUint(0, 8)
-		w.WriteUint(1, 3)
-		w.WriteUint(0x80000000, 32)
-		w.WriteUint(1, 3)
-		w.WriteUint(0, 8)
-		w.WriteUint(0, 10)
-		w.WriteUint(EmptyDefinitionHash, 32)
+		(MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}).write(&w)
 		w.WriteBit(false)
 	}
 	w.WriteUint(0, 3)
@@ -397,6 +385,7 @@ func (b *towerBubbleState) response(token [8]byte, kind SelectedAccountKind, bod
 	b.responseContext++
 	r := NewSelectedAccountResponse(token, kind, body)
 	r.Context = b.responseContext
+	r.generated = b.generated
 	return r
 }
 
@@ -422,7 +411,8 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 	}
 	s.mu.Lock()
 	b := &s.towerBubble
-	if !b.tower || s.worldMissionSelected || s.worldMissionSecondaryActivity || s.worldMissionHostActivity || s.moonMissionSelected || s.marsMissionSelected || s.cosmodromePatrolSelected {
+	destination := s.selectedCore != nil && s.selectedCore.Catalog != ""
+	if !destination && (!b.tower || s.worldMissionSelected || s.moonMissionSelected || s.marsMissionSelected || s.cosmodromePatrolSelected) {
 		s.mu.Unlock()
 		return false, nil
 	}
@@ -433,6 +423,13 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 		d, valid := parseBubbleDelta(data)
 		if !valid {
 			break
+		}
+		if d.Current != nil && b.pending != nil && b.pending.source != nil && d.Current.Index != b.pending.source.Index {
+			// A committed destination closes the source release batch even if
+			// its aggregation timer has not fired. Withdraw the saved source
+			// before advancing Current, then retain the destination snapshot
+			// until the client requests its entity purge and receives S18.
+			responses = append(responses, b.releaseResponses(req.ServiceToken, b.pending)...)
 		}
 		// Observe bootstrap references without replacing its existing join path.
 		if d.Current != nil {
@@ -465,7 +462,11 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 			state = *d.State
 		}
 		if d.Current != nil && (!b.snapshotSent || b.handoff) {
-			body, err := towerBubbleSensorSnapshot(d.Current.Index, req.ServiceToken)
+			var characters [20]uint64
+			if s.resourceJoin != nil {
+				characters[0] = s.resourceJoin.Identity.CharacterKey
+			}
+			body, err := towerBubbleSensorSnapshot(d.Current.Index, characters)
 			if err != nil {
 				s.mu.Unlock()
 				return true, err
@@ -502,11 +503,13 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
 		handled = true
 	case 0x20:
-		if !b.active || len(data) != 1+entityMaskBytes || b.current == nil {
+		mask, err := parseEntityAuthorityMask(data, false)
+		if !b.active || err != nil || b.current == nil {
 			break
 		}
 		if b.pending == nil {
-			p := &bubbleRelease{}
+			source := *b.current
+			p := &bubbleRelease{source: &source}
 			b.pending = p
 			p.timer = time.AfterFunc(100*time.Millisecond, func() {
 				if err := s.flushTowerBubbleRelease(ctx, p); err != nil && ctx.Err() == nil {
@@ -514,63 +517,27 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 				}
 			})
 		}
-		for i := range b.pending.masks {
-			b.pending.masks[i] |= data[i+1]
-		}
+		b.pending.addEntityAuthorityMask(mask)
 		handled = true
 	case 0x19:
-		if !b.active || len(data) != entityMaskBytes+2 || b.pending == nil {
+		mask, err := parseEntityAuthorityMask(data, true)
+		if !b.active || err != nil || b.pending == nil {
 			break
 		}
-		for i := range b.pending.masks {
-			b.pending.masks[i] |= data[i+1]
-		}
+		b.pending.addEntityAuthorityMask(mask)
 		handled = true
 	case 0x1a:
-		if !b.active || len(data) != entityMaskBytes+1 {
+		purge, err := parseEntityAuthorityPurge(data)
+		if !b.active || err != nil {
 			break
 		}
-		r := newBubbleReader(data)
-		kind := r.u(3)
-		var w SchemaBitWriter
-		w.WriteUint(kind, 3)
 		b.epoch++
-		w.WriteUint(uint64(b.epoch), 8)
-		for i := 0; i < entityMaskBytes; i++ {
-			w.WriteUint(r.u(8), 8)
-		}
-		if !r.padding() {
-			b.epoch--
-			break
-		}
-		responses = []SelectedAccountResponse{b.response(req.ServiceToken, 0x18, w.Bytes())}
+		responses = []SelectedAccountResponse{b.response(req.ServiceToken, 0x18, purge.acknowledgement(b.epoch))}
 		b.purgeReceived = true
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
 		handled = true
 	case SAActivityClientRequestRefresh, SAMembershipAcknowledgement:
 		handled = b.active
-	case SAKind06:
-		if b.active {
-			// Preserve initial Tower sensor behavior without allowing its
-			// bundled membership fixtures to overwrite live bubble state.
-			if !b.crossed {
-				for _, name := range selectedAccountKind06FixtureNamesForPayload(req.Marshal()) {
-					fixture, ok, err := LoadSelectedAccountBurstFixture(name)
-					if err != nil {
-						s.mu.Unlock()
-						return true, err
-					}
-					if ok {
-						for _, resp := range fixture.ResponsesForLiveRequest(req.Marshal()) {
-							if resp.RowKind == SASensorAuthUpdate {
-								responses = append(responses, b.sensorResponse(req.ServiceToken, resp.Body))
-							}
-						}
-					}
-				}
-			}
-			handled = true
-		}
 	case SAActivityClientKeepaliveRequest:
 		if b.active {
 			status := newSelectedAccountMinimalStatusResponse(req)
@@ -589,7 +556,7 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 	if !handled {
 		return false, nil
 	}
-	s.traceSelectedAccountResolution(req, ordinal, requestContext, "tower_bubble", nil, responses)
+	s.traceSelectedAccountResolution(req, ordinal, requestContext, "tower_bubble", responses)
 	if len(responses) == 0 {
 		return true, nil
 	}
@@ -605,27 +572,44 @@ func (s *Session) flushTowerBubbleRelease(ctx context.Context, p *bubbleRelease)
 		s.mu.Unlock()
 		return nil
 	}
+	responses := b.releaseResponses(s.serviceToken, p)
+	s.mu.Unlock()
+	return s.sendSelectedAccountResponsesAndWait(ctx, responses)
+}
+
+// releaseResponses requires the session and bubble locks. The pending pointer
+// scopes timer callbacks to this release, while source survives a newer client
+// reference. Claim publication and destination initialization remain separate.
+func (b *towerBubbleState) releaseResponses(token [8]byte, p *bubbleRelease) []SelectedAccountResponse {
+	if p.timer != nil {
+		p.timer.Stop()
+	}
 	b.pending = nil
+	if p.masks == ([entityMaskBytes]byte{}) {
+		// C20 can report an empty abdication during a load handshake. With
+		// no entities to claim, the client does not request a C1a purge.
+		// Keep C15 scene/load handling independent of this empty aggregate.
+		return nil
+	}
 	b.handoff = true
 	b.purgeReceived = false
 	b.pendingScene = nil
 	b.crossed = true
-	ref := *b.current
+	ref := *p.source
 	ref.Ordinal = -1
 	b.current = &ref
 	var responses []SelectedAccountResponse
 	if b.sensorOwner != 0 {
 		if slot, ok := sensorSlotForBubble(ref.Index); ok {
 			// Withdraw the source bubble owner before the entity claim.
-			responses = append(responses, b.sensorMapResponse(s.serviceToken, slot, false))
+			responses = append(responses, b.sensorMapResponse(token, slot, false))
 			b.sensorReleased = slot + 1
 		}
 	}
-	responses = append(responses, b.response(s.serviceToken, SAReplicateMembership, b.membership(bubbleDelta{Current: &ref}, false)))
+	responses = append(responses, b.response(token, SAReplicateMembership, b.membership(bubbleDelta{Current: &ref}, false)))
 	b.epoch++
-	body := append([]byte{b.epoch}, p.masks[:]...)
-	body = append(body, 0xa0) // 3-bit authority kind 1 (biased by four), padding.
-	responses = append(responses, b.response(s.serviceToken, 0x17, body))
-	s.mu.Unlock()
-	return s.sendSelectedAccountResponsesAndWait(ctx, responses)
+	for _, body := range p.entityAuthorityClaims(b.epoch) {
+		responses = append(responses, b.response(token, 0x17, body))
+	}
+	return responses
 }

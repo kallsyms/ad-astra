@@ -1,0 +1,57 @@
+package bap
+
+import (
+	"encoding/binary"
+	"fmt"
+)
+
+// SelectedAccountHighWater is C2f's fixed nine-word report. It is telemetry,
+// not an activity phase transition. Field meanings remain unresolved.
+type SelectedAccountHighWater struct {
+	Unknown00, Unknown04, Unknown08 uint32
+	Unknown0C, Unknown10, Unknown14 uint32
+	Unknown18, Unknown1C, Unknown20 uint32
+}
+
+func ParseSelectedAccountHighWater(body []byte) (SelectedAccountHighWater, error) {
+	var s SelectedAccountHighWater
+	if len(body) != 36 {
+		return s, fmt.Errorf("invalid selected-account high-water extent")
+	}
+	for i, field := range []*uint32{&s.Unknown00, &s.Unknown04, &s.Unknown08, &s.Unknown0C, &s.Unknown10, &s.Unknown14, &s.Unknown18, &s.Unknown1C, &s.Unknown20} {
+		*field = binary.BigEndian.Uint32(body[i*4:])
+	}
+	return s, nil
+}
+
+// SensorStreamStatus is an empty S05 update: current epoch/sequence, no
+// ownership delta, no stream reset, and no sensor records.
+type SensorStreamStatus struct {
+	Epoch    byte
+	Sequence uint32
+}
+
+func (s SensorStreamStatus) Marshal() []byte {
+	var w SchemaBitWriter
+	w.WriteUint(uint64(s.Epoch), 8)
+	w.WriteBit(false)
+	w.WriteUint(uint64(s.Sequence), 32)
+	w.WriteBit(false)
+	w.WriteBit(false)
+	return w.Bytes()
+}
+
+func (s *Session) retireSelectedAccountCore() {
+	s.retireOwnedPeerPublication()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.selectedCore == nil {
+		return
+	}
+	if s.towerBubble.pending != nil && s.towerBubble.pending.timer != nil {
+		s.towerBubble.pending.timer.Stop()
+	}
+	s.selectedCore = nil
+	s.resourceJoin = nil
+	s.towerBubble = towerBubbleState{responseContext: s.towerBubble.responseContext}
+}

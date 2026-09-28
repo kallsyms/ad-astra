@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/hex"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 func TestSettingsWritePersistsOnlyOwnedPreferences(t *testing.T) {

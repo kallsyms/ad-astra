@@ -66,7 +66,7 @@ func TestSelectedAccountResolutionTraceEvent(t *testing.T) {
 
 	var token [8]byte
 	copy(token[:], []byte{0x31, 0x98, 0x62, 0x86, 0xc0, 0xa0, 0x00, 0xe1})
-	req := NewSelectedAccountRequest(token, SAKind06, []byte{0x00, 0x00, 0x00, 0x01}, [4]byte{0x00, 0x00, 0x00, 0x0c})
+	req := requestFromHistoricalCaptureParts(token, SAKind06, []byte{0x00, 0x00, 0x00, 0x01}, [4]byte{0x00, 0x00, 0x00, 0x0c})
 	resp := NewSelectedAccountResponse(token, SAIncident, []byte{0x01, 0x02, 0x03})
 	resp.Context = 0x1234
 	session := &Session{
@@ -75,7 +75,7 @@ func TestSelectedAccountResolutionTraceEvent(t *testing.T) {
 		server:    &Server{Tracer: tracer},
 		connIndex: conn,
 	}
-	session.traceSelectedAccountResolution(req, 7, 0x9876, "fixture_burst", []string{"fixture-a"}, []SelectedAccountResponse{resp})
+	session.traceSelectedAccountResolution(req, 7, 0x9876, "generated_admission", []SelectedAccountResponse{resp})
 	if err := tracer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -112,24 +112,20 @@ func TestSelectedAccountResolutionTraceEvent(t *testing.T) {
 	if event.Kind != "state_event" || event.Event != "selected_account_resolution" || event.SessionID != "activity-1" {
 		t.Fatalf("unexpected trace event: kind=%q event=%q session=%q", event.Kind, event.Event, event.SessionID)
 	}
-	if event.Attrs["decision"] != "fixture_burst" {
-		t.Fatalf("decision attr = %v, want fixture_burst", event.Attrs["decision"])
+	if event.Attrs["decision"] != "generated_admission" {
+		t.Fatalf("decision attr = %v, want generated_admission", event.Attrs["decision"])
 	}
 	if event.Attrs["request_kind"] != "0x06" {
 		t.Fatalf("request_kind attr = %v, want 0x06", event.Attrs["request_kind"])
 	}
-	if event.Attrs["trailer"] != "0000000c" {
-		t.Fatalf("trailer attr = %v, want 0000000c", event.Attrs["trailer"])
+	if event.Attrs["unknown_header"] != float64(1) {
+		t.Fatalf("unknown header attr = %v, want 1", event.Attrs["unknown_header"])
 	}
 	if event.Attrs["ordinal"] != float64(7) {
 		t.Fatalf("ordinal attr = %v, want 7", event.Attrs["ordinal"])
 	}
 	if event.Attrs["body_len"] != float64(4) {
 		t.Fatalf("body_len attr = %v, want 4", event.Attrs["body_len"])
-	}
-	fixtures, ok := event.Attrs["fixtures"].([]any)
-	if !ok || len(fixtures) != 1 || fixtures[0] != "fixture-a" {
-		t.Fatalf("fixtures attr = %#v, want fixture-a", event.Attrs["fixtures"])
 	}
 	responseKinds, ok := event.Attrs["response_kinds"].([]any)
 	if !ok || len(responseKinds) != 1 || responseKinds[0] != "0x12" {

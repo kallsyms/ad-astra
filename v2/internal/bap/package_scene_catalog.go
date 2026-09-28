@@ -13,7 +13,7 @@ import (
 // Only normalized content identifiers/names/schema bindings are embedded.
 // Raw package assets are not needed by the server.
 //
-//go:embed content/*_sensor_catalog.json content/tower_sensor_defaults.json
+//go:embed content/*_sensor_catalog.json content/tower_sensor_defaults.json content/*_world_encounters.json
 var sensorCatalogFiles embed.FS
 
 var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialState, error) {
@@ -50,15 +50,55 @@ var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialSt
 })
 
 type packageSceneDefinition struct {
-	EntryTag  string                    `json:"entry_tag"`
-	StateHash string                    `json:"state_hash"`
-	MapBubble int32                     `json:"map_bubble"`
-	Sensors   []SensorInitialDefinition `json:"sensors"`
+	EntryTag   string                    `json:"entry_tag"`
+	StateHash  string                    `json:"state_hash"`
+	StateIndex int32                     `json:"state_index"`
+	MapBubble  int32                     `json:"map_bubble"`
+	Sensors    []SensorInitialDefinition `json:"sensors"`
 }
 
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
 	return readPackageScenes(sensorCatalogFiles)
 })
+
+// Package descriptors bind each native sensor family to its observation
+// schema. Share those bindings with C06 decoding instead of maintaining a
+// mission-specific subset. This selects a layout, not permission to report:
+// the selected scene and stream owner still validate every decoded key.
+var loadSensedSchemas = sync.OnceValues(func() (map[int]uint32, error) {
+	scenes, err := loadPackageScenes()
+	if err != nil {
+		return nil, err
+	}
+	return catalogSensedSchemas(scenes)
+})
+
+func catalogSensedSchemas(scenes map[string][]packageSceneDefinition) (map[int]uint32, error) {
+	schemas := make(map[int]uint32)
+	for _, catalog := range scenes {
+		for _, scene := range catalog {
+			for _, def := range scene.Sensors {
+				if def.SenseSchema == nil {
+					continue
+				}
+				handle, err := strconv.ParseUint(*def.SenseSchema, 16, 32)
+				if err != nil {
+					return nil, err
+				}
+				// Family 4 has a typed dynamic-value decoder rather than a
+				// generic schema descriptor in selectedSchemas.
+				if _, known := selectedSchemas[uint32(handle)]; !known && !(def.Variant == 4 && handle == 0x80800387) {
+					return nil, fmt.Errorf("unknown sensed schema %08x for family %d", handle, def.Variant)
+				}
+				if previous, ok := schemas[def.Variant]; ok && previous != uint32(handle) {
+					return nil, fmt.Errorf("conflicting sensed schemas for family %d", def.Variant)
+				}
+				schemas[def.Variant] = uint32(handle)
+			}
+		}
+	}
+	return schemas, nil
+}
 
 func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error) {
 	all := make(map[string][]packageSceneDefinition)
@@ -109,6 +149,9 @@ func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error)
 			}
 		}
 		all[name] = catalog.Scenario.Scenes
+	}
+	if _, err := catalogSensedSchemas(all); err != nil {
+		return nil, err
 	}
 	return all, nil
 }

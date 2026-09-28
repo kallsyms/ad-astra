@@ -30,11 +30,11 @@ func TestChangeCharacterInvalidatesOwnedCachesWithoutDeletingInventory(t *testin
 	}
 	s := &Session{id: "change-test", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
 	s.pendingDirectorStatus20, s.pendingDirector0068 = true, true
-	s.pendingDirectorStatus20Context, s.pendingDirector0068Context, s.pendingDirector0068Ordinal = 40, 41, 2
+	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 40, 41
 	if err := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 46, Payload: []byte{1, 0xf9, 0}}); err != nil {
 		t.Fatal(err)
 	}
-	if s.pendingDirectorStatus20 || s.pendingDirector0068 || s.pendingDirectorStatus20Context != 0 || s.pendingDirector0068Context != 0 || s.pendingDirector0068Ordinal != 0 {
+	if s.pendingDirectorStatus20 || s.pendingDirector0068 || s.pendingDirectorStatus20Context != 0 || s.pendingDirector0068Context != 0 {
 		t.Fatal("previous character left a pending Director reply")
 	}
 	batch := <-s.outbound

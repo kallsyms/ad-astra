@@ -75,20 +75,14 @@ Current selected-account terminal examples:
   unique client `0x08 kind=0x15` body suffix `000000c80200000000000000`.
   Treat this as a corpus-unique Xander offer-path classifier, not a proven
   visible overhead-marker toggle.
-- The corresponding Xander offer materializer is selected-account
-  `0x09 kind=0x0b`, frame `79696`, context `223`, len `1701`, family
-  `0x05401d16/0x40aff800`, offer tail `030000000040000811c9dc50`.
-  v2 embeds this as `BuildXanderOfferMaterializer`, and embeds the preceding
-  frame `79684` final pre-selector row as `BuildXanderPreSelectorState`; both
-  rebuild the response envelope around the live selected-account service token.
-- Accepting the Xander quest uses main BAP generated token `0x0388`, request
-  frame `83593`, followed by p4 `0x7b` frame `83595` and generated completion
-  frame `83599`. v2 embeds the p4 mutation as
-  `BuildXanderQuestAcceptBundle` / marker `xander_0x0388_accept_972c`:
-  captured sequence `0x161`, payload len `4573`, SHA-256
-  `cd816ff616e3588e11971a96a4c59adefab3f7e04c3711feeaf94f92288868d2`,
-  children `0xeb4b8439/0x200000000ef35ec8` len `4361` and
-  `0x0eb6ac38/0x60000019d5b18973` len `155` kind `0x972c`.
+- The June Xander window also contains selected-account membership row
+  `0x09 kind=0x0b`, frame `79696`, context `223`, len `1701`, and quest
+  acceptance token `0x0388`, request `83593`, resource frame `83595`, completion
+  `83599`. Native `00271618` dispatches ordinary replicated membership; the
+  timing does not establish an "offer materializer" operation. The unused
+  `BuildXanderPreSelectorState`, `BuildXanderOfferMaterializer` and
+  `BuildXanderQuestAcceptBundle` trial constructors were removed on September
+  26. No current vendor operation fabricates their sensing or membership.
 - May 28 Tower-load activity terminal kind `0x0e` body:
   `00000000000000000000001400248d7586d40000`, trailer `03cfbb27`.
 - May 29 Tower-launch activity terminal kind `0x0e` body:
@@ -486,7 +480,7 @@ shape but not yet decoded enough for structured generation:
 | `0x0322` | Static v1.24 generated-request wrapper exists adjacent to `0x0321`, but no durable decrypted capture currently sends this token. |
 | `0x0385` | Eververse/vendor purchase path; creates item rows. |
 | `0x0387` | Static v1.24 generated-request wrapper exists, but no durable decrypted capture currently sends this token. |
-| `0x0388` | Vendor/quest/reward acceptance path and the common June 16 quest-step replacement trigger. The state update itself is the server p4 `0x7b` resource-list bundle under key `0x4000000007bad13f`: it tombstones an old `0x0eb6ac38` quest runtime row when advancing an existing step, creates a new 155-byte `0x0eb6ac38` row whose `root.3` compact kind is the new step, updates selected-character `0xeb4b8439/0x200000000ef35ec8` so the same quest slot points at the new `(kind,key,metadata)`, and often updates objective row `0x60000019d42416a9`; p0 `0x30d274d2` companion rows and `0x0b` generated completions are cadence/ack pieces, not the durable step state. June 16 `0x0388` examples include `0x975b -> 0x98b4` at frame `1280`, `0x98b4 -> 0x98b5` at frame `1614`, `0x97c1 -> 0x97c2` at frame `85171`, `0x98b9 -> 0x98ba` at frame `85521`, plus quest accepts that create `0x972c`, `0x98f3`, `0x9775`, and `0x9887`. The same p4 `0x7b` step replacement can also be sent outside a generated `0x0388` exchange, e.g. activity-driven `0x98c0` at frame `46570` and `0x98c1` at frame `61594`. v2 embeds the `0x975b -> 0x98b4` marker as `initial_975b_to_98b4` for `/debug/quest_progression`, rewriting only the p4 parent sequence; the live proof changed the Quest UI to `Nothing Left but the Fall / Talk to Zavala` and stayed connected. |
+| `0x0388` | Vendor/quest/reward acceptance path and the common June 16 quest-step replacement trigger. The state update itself is the server p4 `0x7b` resource-list bundle under key `0x4000000007bad13f`: it tombstones an old `0x0eb6ac38` quest runtime row when advancing an existing step, creates a new 155-byte `0x0eb6ac38` row whose `root.3` compact kind is the new step, updates selected-character `0xeb4b8439/0x200000000ef35ec8` so the same quest slot points at the new `(kind,key,metadata)`, and often updates objective row `0x60000019d42416a9`; p0 `0x30d274d2` companion rows and `0x0b` generated completions are cadence/ack pieces, not the durable step state. June 16 `0x0388` examples include `0x975b -> 0x98b4` at frame `1280`, `0x98b4 -> 0x98b5` at frame `1614`, `0x97c1 -> 0x97c2` at frame `85171`, `0x98b9 -> 0x98ba` at frame `85521`, plus quest accepts that create `0x972c`, `0x98f3`, `0x9775`, and `0x9887`. The same p4 `0x7b` step replacement can also be sent outside a generated `0x0388` exchange, e.g. activity-driven `0x98c0` at frame `46570` and `0x98c1` at frame `61594`. The historical marker `initial_975b_to_98b4` remains accepted by `/debug/quest_progression`, but now publishes persisted owned state; it no longer replays this turn-in. |
 | `0x0389` | Static current-ELF progression reward item-container action code `2`; no durable decrypted capture currently sends this token. |
 | `0x0709` | Static current-ELF progression reward item-container action codes `13`/`14`; no durable decrypted capture currently sends this token. |
 
@@ -789,64 +783,19 @@ May 29 settings/economy/activity captures add these boundaries:
   `b5df2907`/`eb4b8439` container deltas without necessarily creating a
   runtime row. Later `0x0193` equip requests reference newly created item keys
   directly when the action produced a concrete item row.
-- The strongest reusable item-admission fixture is the June 16 Sterling
-  `0x0192` p4 `0x7b` bundle at frame `85773`, context `755`, captured sequence
-  `0x18b`. v2 embeds it as `/debug/item_received` marker
-  `sterling_0x0192_954b`: payload len `518`, SHA-256
-  `e11d5e3b0da40f33dde84387a13133661b34e6324351c5465f437c0fdf86d263`,
-  children `0xeb4b8439/0x200000000ef35ec8` len `306` and
-  `0x0eb6ac38/0x60000019d5b18807` len `155` kind `0x954b`. The builder
-  rewrites the runtime key/kind plus the matching key/kind reference inside
-  `0xeb4b8439`. The endpoint can also send
-  `selected_reference_mode:"typed_sparse"`, replacing the embedded
-  `0xeb4b8439` body with the v2 sparse selected-reference encoder; Sterling
-  defaults are slot `59`, count `112`, metadata `1,109,-`, selected body len
-  `225`, and deterministic plan payload len `437`; that typed variant is not
-  live-accepted yet. The sequence-fix live run proved the embedded bundle can
-  be pushed out-of-band to produce the right-side item feed when its p4
-  sequence is allocated after replayed fixture resources: context `83`,
-  sequence `0x3c`, payload len `518`, SHA-256
-  `57fb7b513a3d36767a58fd4806f6a3fb7a45f7fb6ea5116be500423673c5c541`, no
-  client `0x00ab`, visible `Yellow Chroma` feed entry, and Materials inventory
-  admission. The item persisted across a fresh server/client reload using the
-  same DB. A notification-only feed trigger without inventory admission remains
-  unresolved. The real `17:18:14` Sterling cadence is client generated request
-  BAP `0x0a`, context `1161`, payload
-  `019200000000000000004af14000000080`, decoded as package key `0` and tail
-  `4af14000000080`; server p4 BAP `0x7b`, context `755`, sequence `0x18b`;
-  then generated completion BAP `0x0b` on context `1161`, payload
-  `00c801921800000000`, decoded as status `00c8`, token `0x0192`, sequence
-  reference `0`. The durable capture corpus currently has only three `0x0192`
-  requests, all in this Sterling window, all 17 bytes long, all package key
-  `0`, and with tails `4af14000000180`, `4af14000000100`, and
-  `4af14000000080`. v2 now has an in-flow `GeneratedTokenUseRewardPackage`
-  handler for this shape: it persists a new item and selected-reference sidecar
-  (`slot=59`, count `112`, metadata `1,109,-`), emits the p4 admission bundle,
-  then emits the captured-shape zero-sequence generated completion. The
-  surrounding Sterling UI path is not seeded in v2 yet: immediately before the
-  three `0x0192` requests, the client sends repeated `0x0195`
-  claim/container requests with payload
-  `01959495000000000000000096158000000100`, and the server answers with p4
-  `b5df2907`/`eb4b8439` container deltas. No durable capture currently shows a
-  simple runtime item row with compact kind `0x4af1`; in the Sterling window
-  `0x4af1` appears only inside the generated request tail. A live in-flow
-  proof needs that package/container UI state, even though the out-of-band
-  `/debug/item_received` p4 admission path is now live-proven.
-- The live-proven Rahool `0x0385` decryption response is a p4 `0x7b` update,
-  not a Rahool-only toast packet. The embedded v2 debug fixture for
-  `rahool_0x0385_engram_to_8149` is source-derived from
-  `captures/ps3/traffic/20260616-161919` frame `78639`, default sequence
-  `0x15f`, payload len `4657`, SHA-256
-  `861b7be250785c5da71609d46b363a6bd91c45c39028f1930ac41a29af893ecc`.
-  Parser-backed child headers are:
-  `0x0eb6ac38/0x60000019d5b19ad0` len `0`,
-  `0x0eb6ac38/0x60000019d5b179f9` len `155` kind `0x8149`,
-  `0xb5df2907/0x4000000007bad13f` len `24`, and
-  `0xeb4b8439/0x200000000ef35ec8` len `4389`. v2 now recognizes the exact
-  generated `0x0385` decryption request `0385918071800000003518f33e80` and
-  answers in-flow by consuming the engram row, granting the decoded item,
-  sending the p4 bundle, then sending generated completion on the request
-  context with sequence `p4_sequence << 4` (`0x15f0` for the captured frame).
+- Independent June 16 item-admission evidence remains frame `85773` for
+  Sterling (`0x0192`, kind `0x954b`) and frame `78639` for Rahool (`0x0385`,
+  kind `0x8149`). Each new runtime item is a 155-byte `0x0eb6ac38` child;
+  Rahool also tombstones the consumed item. These historical whole-account
+  snapshots are not server templates. September 26 diagnostics serialize
+  current owned account and character state with an explicit tombstone,
+  preserving progression/history and omitting participation initialization.
+  The same `RuntimeItemState` codec independently reproduced the individual
+  item rows in frames `78639`, `83595`, `85773` and `85521` byte for byte.
+  New whole snapshots intentionally differ with current identities and state.
+  API previews describe state loaded at dispatch, without a captured length
+  or hash. Native package-use/vendor notification behavior still needs its
+  own request semantics and generated-server gameplay acceptance.
 - The live-proven `0x0388` quest progression bundle is a p4 `0x7b` update, not
   an isolated selected-account notification packet. The embedded v2 debug
   fixture for `initial_975b_to_98b4` is source-derived from
@@ -1075,8 +1024,9 @@ May 29 settings/economy/activity captures add these boundaries:
   but later visual and flow review withdrew its classification as a sufficient
   destination selector. The captured Ishtar activity key `0x0385bdb2` occurs in
   selected-account membership bitstreams both at bit offset 1 and on byte
-  boundaries. v2 accepts `-activity-key` and can project a requested 32-bit
-  value across those rows. With target `0x07c2bdb2`
+  boundaries. The historical `-activity-key` projector replaced a requested
+  32-bit value across those rows; nonzero overrides are now rejected by generated
+  admission. With target `0x07c2bdb2`
   (`patrol_plains_com01`), five server rows carried the replacement; the
   offset-1 packed window was `83e15ed940`. The client subsequently rendered the
   same transient Venus flow: Director selection, launch resources, service

@@ -9,18 +9,11 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-// ExportDemoInventorySeed is an offline catalog generator, never a login path.
-func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
+// DecodeDemoInventorySeed converts an explicitly supplied offline resource snapshot.
+// File discovery and capture parsing belong to the offline command, not BAP.
+func DecodeDemoInventorySeed(name string, payload []byte) (investment.DemoInventorySeed, error) {
 	var out investment.DemoInventorySeed
-	name := DefaultCharacterInventoryFixtureName
-	if intro {
-		name = "guardian-inventory"
-	}
-	f, ok, err := LoadNamedResourceFixture(name)
-	if err != nil || !ok {
-		return out, fmt.Errorf("seed fixture %s: %v", name, err)
-	}
-	payload, err := f.List.MarshalPayload()
+	list, err := ParseResourceListPayload(payload)
 	if err != nil {
 		return out, err
 	}
@@ -28,7 +21,7 @@ func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
 	out.PayloadSHA256 = fmt.Sprintf("%x", sha256.Sum256(payload))
 	refs := map[uint64]SelectedReferenceEntry{}
 	equipped := map[uint64]bool{}
-	for _, p := range f.List.Parents {
+	for _, p := range list.Parents {
 		for _, c := range p.Children {
 			if c.Token != selectedCharacterSummaryChildToken {
 				continue
@@ -115,7 +108,7 @@ func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
 	if err != nil {
 		return out, err
 	}
-	for _, p := range f.List.Parents {
+	for _, p := range list.Parents {
 		for _, c := range p.Children {
 			if c.Token != runtimeItemChildToken {
 				continue

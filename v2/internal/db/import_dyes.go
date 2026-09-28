@@ -2,6 +2,7 @@ package db
 
 import (
 	"fmt"
+
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )

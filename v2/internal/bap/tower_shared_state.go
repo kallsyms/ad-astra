@@ -89,51 +89,22 @@ func (s *Session) towerRoom() *towerInstance {
 // A newly elected host can be any local profile. Correct the solo bootstrap
 // before it initializes the shared model; later multi-player rows retain all
 // participants' identities and must not undergo self-key substitutions.
-func (s *Session) projectSoloTowerIdentity(response SelectedAccountResponse) SelectedAccountResponse {
-	a := s.towerRoom()
-	if a == nil || s.role != "activity" {
-		return response
-	}
-	// Bootstrap fixture rows are triggered by independent client events. A
-	// slow load can deliver their sensor sequences in a different order from
-	// retail; never send an older sequence after a newer keepalive.
-	s.mu.Lock()
-	var sequence uint32
-	var changed bool
-	response, sequence, changed = rebaseSensorSequence(response, s.towerBubble.sensorSequence, retainEqualSensorSequence)
-	if changed {
-		s.towerBubble.sensorSequence = sequence
-	}
-	s.mu.Unlock()
-	a.mu.Lock()
-	soloHost := !a.retired && !a.managed && s.sharedTowerMain == a.host && len(a.streams) <= 1
-	a.mu.Unlock()
-	if !soloHost {
-		return response
-	}
-	_, live, ok := s.selectedAccountSetupPayloads()
-	if !ok {
-		return response
-	}
-	req, err := ParseSelectedAccountRequest(live)
-	if err != nil {
-		return response
-	}
-	_, data, ok := selectedAccountSchemaBody(req)
-	if !ok || len(data) < 52 {
-		return response
-	}
-	var key [8]byte
-	binary.BigEndian.PutUint64(key[:], selectedCharacterResourceKey)
-	if bytes.Equal(key[:], data[36:44]) {
-		return response
-	}
-	return projectSoloSceneIdentity(response, data)
-}
 func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	a := s.towerRoom()
 	if a == nil || s.role != "activity" {
 		return
+	}
+	// Transfer typed admission ownership before taking the room lock. Never
+	// inspect another live session under that lock, including during promotion.
+	var initialBoard *ActivityScoreboard
+	if response.RowKind == SASensorAuthUpdate {
+		s.mu.Lock()
+		if core := s.selectedCore; core != nil && core.Catalog == "" && core.Role == SelectedAccountPrimaryStream {
+			if board, ok := core.admissionScoreboard(StorySensorKey{0x40aebf90, 15, 0}).(ActivityScoreboard); ok {
+				initialBoard = &board
+			}
+		}
+		s.mu.Unlock()
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -151,6 +122,9 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 		for i, b := range response.Body {
 			a.allocated[i] |= b
 		}
+	}
+	if a.scoreboard == nil && initialBoard != nil {
+		a.scoreboard = initialBoard
 	}
 	if response.RowKind == SAReplicateMembership {
 		if m, ok := decodeTowerMembership(response.Body); ok {
@@ -186,6 +160,7 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	defer a.events.Unlock()
 	if req.Kind == SAPeerLeaveRequest {
 		s.leaveSharedTower()
+		s.retireSelectedAccountCore()
 		return true, nil
 	}
 	if req.Kind == SAClientIdentityUpdate {
@@ -224,7 +199,7 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 		_, data, _ := selectedAccountSchemaBody(req)
 		if slot, fresh := a.observePlayerSense(s, data); fresh {
 			if shared {
-				body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+				body, err := towerBubbleSensorSnapshot(24)
 				if err != nil {
 					return true, err
 				}
@@ -294,7 +269,7 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	s.mu.Unlock()
 	s.bubbleMu.Unlock()
 	slog.Info("shared Tower reserved peers", "session", s.id, "request", seq, "mask", *m.Counters[1])
-	s.traceSelectedAccountResolution(req, ordinal, requestContext, "shared_tower_reservation", nil, []SelectedAccountResponse{resp})
+	s.traceSelectedAccountResolution(req, ordinal, requestContext, "shared_tower_reservation", []SelectedAccountResponse{resp})
 	return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{resp})
 }
 
@@ -440,7 +415,7 @@ func (a *towerInstance) flushDepartures(ctx context.Context) error {
 		if mask&(1<<slot) == 0 {
 			continue
 		}
-		body, err := towerBubbleSensorSnapshot(24, [8]byte{})
+		body, err := towerBubbleSensorSnapshot(24)
 		if err == nil {
 			body, err = a.playerScene(body, slot)
 		}
@@ -607,44 +582,42 @@ func (a *towerInstance) emitMembership(ctx context.Context, d towerMembership) e
 	return nil
 }
 func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req SelectedAccountRequest) (bool, error) {
-	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureTowerSoloSetup)
-	if err != nil || !ok {
-		return true, fmt.Errorf("tower bootstrap unavailable: %v", err)
+	_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
+	if err != nil {
+		return true, err
 	}
-	live := req.Marshal()
-	s.noteSelectedAccountSetup(fixture.CapturedRequestPayload, live)
-	rows := s.rewriteSelectedAccountResponsesWithSetup(fixture.ResponsesForLiveRequest(live))
-	var local towerGroup
-	var joinResult, allocation []byte
-	for _, r := range rows {
-		switch r.RowKind {
-		case 4:
-			joinResult = r.Body
-		case 0:
-			allocation = r.Body
-		case SAReplicateMembership:
-			if m, ok := decodeTowerMembership(r.Body); ok {
-				local = m.Slots[0]
-			}
-		}
-	}
-	if len(local.Identity) != 40 || local.Authority == nil || len(joinResult) == 0 {
-		return true, fmt.Errorf("incomplete Tower bootstrap")
-	}
-	// C03 carries the same 40-byte identity as the peer reservation, with
-	// its final nonce filled in. The legacy fixture substitutions do not
-	// rewrite every account/character field when a second profile is used.
-	_, joinData, valid := selectedAccountSchemaBody(req)
-	if !valid || len(joinData) < 52 {
-		return true, fmt.Errorf("incomplete Tower join identity")
-	}
-	local.Identity = append([]byte(nil), joinData[12:52]...)
-	none := towerDisconnectNone
-	local.DisconnectReason = &none
+	local := newSelectedAccountGroup(join)
 	a.mu.Lock()
+	if a.scoreboard == nil {
+		a.mu.Unlock()
+		return true, fmt.Errorf("shared Tower has no admitted room scoreboard")
+	}
 	if a.retired || !a.members[s.sharedTowerMain] {
 		a.mu.Unlock()
 		return true, fmt.Errorf("tower join is not admitted by Director")
+	}
+	if admitted, exists := a.admissions[s]; exists {
+		if admitted.Identity != join.Identity || admitted.ServiceToken != join.ServiceToken {
+			a.mu.Unlock()
+			return true, fmt.Errorf("shared Tower stream already has another admitted identity")
+		}
+		membership := a.state.marshal()
+		a.mu.Unlock()
+		s.mu.Lock()
+		epoch := s.towerBubble.epoch
+		s.mu.Unlock()
+		result, err := s.selectedAccountHostState(epoch).JoinResult(join)
+		if err != nil {
+			return true, err
+		}
+		body, err := result.Marshal()
+		if err != nil {
+			return true, err
+		}
+		s.mu.Lock()
+		rows := []SelectedAccountResponse{s.towerBubble.generatedResponse(req.ServiceToken, 4, body), s.towerBubble.generatedResponse(req.ServiceToken, SAReplicateMembership, membership)}
+		s.mu.Unlock()
+		return true, s.sendSelectedAccountResponsesAndWait(ctx, rows)
 	}
 	slot := -1
 	for i, g := range a.state.Slots {
@@ -678,22 +651,24 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 		a.streams = map[*Session]int{a.world: 0}
 	}
 	a.streams[s] = slot
+	if a.admissions == nil {
+		a.admissions = map[*Session]SelectedAccountJoin{}
+	}
+	a.admissions[s] = join
 	a.managed = true
 	snapshot, ok := decodeTowerMembership(a.state.marshal())
 	host := a.world
+	board, boardErr := a.scoreboardRecordLocked()
 	a.mu.Unlock()
+	if boardErr != nil {
+		return true, boardErr
+	}
 	if !ok {
 		return true, fmt.Errorf("invalid shared Tower snapshot")
 	}
 	// Allocate from the shared world pool; the host may already have
 	// hundreds of indices beyond its initial hundred-slot bootstrap grant.
-	counts := [3]int{}
-	for bit := 0; bit < len(allocation)*8; bit++ {
-		if bitAt(allocation, bit) != 0 {
-			counts[bit/4096]++
-		}
-	}
-	shifted, err := a.allocateEntities(counts)
+	shifted, err := a.allocateEntities([3]int{initialPlayerEntityGrant, 0, 0})
 	if err != nil {
 		return true, err
 	}
@@ -703,7 +678,11 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	owners := host.towerBubble.sensorOwners
 	epoch := host.towerBubble.epoch
 	host.mu.Unlock()
-	joinResult, err = towerJoinResultEpoch(joinResult, epoch)
+	result, err := s.selectedAccountHostState(epoch).JoinResult(join)
+	if err != nil {
+		return true, err
+	}
+	joinResult, err := result.Marshal()
 	if err != nil {
 		return true, err
 	}
@@ -728,13 +707,24 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 		w.WriteBit(o.ready)
 	}
 	w.WriteUint(0, 32)
-	w.WriteBit(false)
+	w.WriteBit(true) // a fresh client stream receives the current room scoreboard
+	w.WriteBit(true)
+	w.WriteUint(0x40aebf90, 32)
+	w.WriteUint(16, 7)
+	w.WriteUint(32768, 16)
+	w.WriteUint(uint64(board.Bits), 32)
+	writeOpaqueBits(&w, board.Data, board.Bits)
 	w.WriteBit(false)
 	s.mu.Lock()
 	b := &s.towerBubble
+	s.selectedCoreOwned = true
+	b.generated = true
 	b.revision = snapshot.Revision
 	b.epoch = epoch
 	responses := []SelectedAccountResponse{b.response(req.ServiceToken, 4, joinResult), b.response(req.ServiceToken, 5, w.Bytes()), b.response(req.ServiceToken, 0, shifted), b.response(req.ServiceToken, SAReplicateMembership, snapshot.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
+	for i := 0; i < 4; i++ {
+		responses[i].generated = true
+	}
 	s.mu.Unlock()
 	slog.Info("shared Tower joined existing world", "session", s.id, "host", host.id, "slot", slot)
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
@@ -748,7 +738,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	if err := a.emitMembership(ctx, d); err != nil {
 		return true, err
 	}
-	body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+	body, err := towerBubbleSensorSnapshot(24)
 	if err != nil {
 		return true, err
 	}
@@ -817,11 +807,25 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 			return true, err
 		}
 		s.mu.Lock()
-		needsScene := !isWorld && !s.towerBubble.snapshotSent
-		s.towerBubble.snapshotSent = true
+		b := &s.towerBubble
+		committed := auth.Current != nil && auth.Current.Index >= 0
+		needsScene := !isWorld && (!b.snapshotSent || committed && !b.active)
+		b.snapshotSent = true
+		if committed && !isWorld {
+			// Loading constructs a new local sensor manager (001de590).
+			// Its stream-start gate is independent of the already active
+			// shared world and the guest's pre-load snapshot.
+			b.active = true
+			current := auth.Current.bubbleReference
+			b.current = &current
+		}
+		index := int32(24)
+		if b.current != nil && b.current.Index >= 0 {
+			index = b.current.Index
+		}
 		s.mu.Unlock()
 		if needsScene {
-			body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+			body, err := towerBubbleSensorSnapshot(index)
 			if err == nil {
 				body, err = a.playerScene(body, -1)
 			}
@@ -835,7 +839,13 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		}
 		return true, nil
 	case SAActivityClientRequestRefresh:
-		body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+		s.mu.Lock()
+		index := int32(24)
+		if s.towerBubble.current != nil && s.towerBubble.current.Index >= 0 {
+			index = s.towerBubble.current.Index
+		}
+		s.mu.Unlock()
+		body, err := towerCurrentSensorSnapshot(index, [20]uint64{})
 		if err == nil {
 			body, err = a.playerScene(body, -1)
 		}
@@ -848,18 +858,23 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
 	case SAClientIdentityUpdate, SAMembershipAcknowledgement, SAKind06, SAIncident, SAHighWater:
 		return true, nil
-	case SASendClientHeartbeat:
-		s.mu.Lock()
-		heartbeat := s.selectedKindCounts[SASendClientHeartbeat]
-		s.mu.Unlock()
-		if heartbeat == 2 {
-			return true, s.pushMainActivityPrepResources(ctx)
-		}
+	case SAConnectivityFailure, SAReportLagSwitch, SAConnectionQualityReport:
+		// Native message table 01898168 names these advisory reports.
+		// Preserve solo handling: transport/departure owns peer lifetime,
+		// and the server does not use client quality metrics. This is not
+		// a complete decoding of their telemetry. A joined peer belongs to
+		// this shared world, not the solo selected-account core; consuming
+		// the report here must not fall through to solo admission checks.
 		return true, nil
-	case SAActivityClientKeepaliveRequest:
-		if err := s.applyTowerProbe(ctx, a); err != nil {
-			return true, err
+	case SARefreshInspirations:
+		if len(data) != 4 {
+			return true, fmt.Errorf("invalid inspiration refresh")
 		}
+		// Shared worlds, like solo worlds, currently own no inspirations.
+		return true, nil
+	case SASendClientHeartbeat:
+		return true, s.publishActivityPreparation(ctx)
+	case SAActivityClientKeepaliveRequest:
 		status := newSelectedAccountMinimalStatusResponse(req)
 		s.mu.Lock()
 		r := s.towerBubble.sensorResponse(req.ServiceToken, status.Body)

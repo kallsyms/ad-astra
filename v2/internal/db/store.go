@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -134,19 +135,22 @@ type ActivitySessionInput struct {
 }
 
 type GrantItemInput struct {
-	OwnerAccountID string                      `json:"owner_account_id"`
-	CharacterID    string                      `json:"character_id"`
-	RuntimeKeyHex  string                      `json:"runtime_key_hex"`
-	PublicHash     int64                       `json:"public_hash"`
-	RawBAPKind     int                         `json:"raw_bap_kind"`
-	Name           string                      `json:"name"`
-	Bucket         string                      `json:"bucket"`
-	Container      string                      `json:"container"`
-	PowerLevel     int                         `json:"power_level"`
-	StackCount     int                         `json:"stack_count"`
-	Locked         bool                        `json:"locked"`
-	Plugs          []GrantPlugInput            `json:"plugs"`
-	SelectedRef    *SelectedItemReferenceInput `json:"selected_reference,omitempty"`
+	// Internal prepared mutations must reserve their preview under the write
+	// transaction, rather than treating it as an explicit upsert identity.
+	RuntimeKeyIsPreview bool                        `json:"-"`
+	OwnerAccountID      string                      `json:"owner_account_id"`
+	CharacterID         string                      `json:"character_id"`
+	RuntimeKeyHex       string                      `json:"runtime_key_hex"`
+	PublicHash          int64                       `json:"public_hash"`
+	RawBAPKind          int                         `json:"raw_bap_kind"`
+	Name                string                      `json:"name"`
+	Bucket              string                      `json:"bucket"`
+	Container           string                      `json:"container"`
+	PowerLevel          int                         `json:"power_level"`
+	StackCount          int                         `json:"stack_count"`
+	Locked              bool                        `json:"locked"`
+	Plugs               []GrantPlugInput            `json:"plugs"`
+	SelectedRef         *SelectedItemReferenceInput `json:"selected_reference,omitempty"`
 }
 
 type GrantPlugInput struct {
@@ -225,7 +229,20 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 			return nil, err
 		}
 	}
-	database, err := sql.Open(driver, path)
+	dsn := path
+	if driver == "sqlite" {
+		// Reserve the writer before dependent reads. Deferred transactions can
+		// fail with SQLITE_BUSY_SNAPSHOT when another Store commits meanwhile;
+		// immediate transactions instead wait using the configured busy timeout.
+		base, rawQuery, _ := strings.Cut(path, "?")
+		query, err := url.ParseQuery(rawQuery)
+		if err != nil {
+			return nil, err
+		}
+		query.Set("_txlock", "immediate")
+		dsn = base + "?" + query.Encode()
+	}
+	database, err := sql.Open(driver, dsn)
 	if err != nil {
 		return nil, err
 	}
@@ -244,6 +261,14 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 	if err := store.migrate(ctx); err != nil {
 		_ = database.Close()
 		return nil, err
+	}
+	if err := store.initializeRuntimeKeys(ctx); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("initialize runtime identities: %w", err)
+	}
+	if err := store.repairAccountIdentities(ctx); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("repair account identities: %w", err)
 	}
 	if err := store.repairLegacyStarterBuckets(ctx); err != nil {
 		_ = database.Close()
@@ -385,6 +410,9 @@ INSERT INTO characters (
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		characterID, "local-account", "200000000ef35ec8", "titan", "exo", "masculine", level, light, light,
 		`{"source":"titan-light8"}`, progression, now, now); err != nil {
+		return err
+	}
+	if err := observeRuntimeKeyTx(ctx, tx, characterRuntimeKeys, "200000000ef35ec8"); err != nil {
 		return err
 	}
 	for _, container := range []struct {
@@ -926,16 +954,12 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		}
 	}
 
-	itemKey, err := nextItemRuntimeKeyTx(ctx, tx)
-	if err != nil {
-		return "", err
-	}
-	// Keep locally allocated starter IDs outside captured fixture ranges. A
-	// captured item and another new item must never share an alias key.
-	if itemKey < 0x6001000000000000 {
-		itemKey = 0x6001000000000000
-	}
 	for _, template := range starterLoadoutForClass(input.Class) {
+		// Preserve the established local starter allocation range.
+		itemKey, err := allocateRuntimeKeyTx(ctx, tx, itemRuntimeKeys, 0x6001000000000000)
+		if err != nil {
+			return "", err
+		}
 		item := GrantItemInput{
 			OwnerAccountID: accountID,
 			CharacterID:    characterID,
@@ -962,7 +986,6 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 				return "", err
 			}
 		}
-		itemKey++
 	}
 
 	if _, err := tx.ExecContext(ctx, `
@@ -1023,17 +1046,18 @@ func (s *Store) GrantItem(ctx context.Context, item GrantItemInput) (Item, error
 	return s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
 }
 
+// NextItemRuntimeKey previews an identity without reserving it. Mutation callers
+// must still check/allocate inside their transaction; a preview can become stale.
 func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
+	var last uint64
+	err := s.db.QueryRowContext(ctx, `SELECT last_key FROM runtime_key_high_water WHERE resource_type=?`, itemRuntimeKeys.resourceType).Scan(&last)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return "", err
 	}
-	defer tx.Rollback()
-	key, err := nextItemRuntimeKeyTx(ctx, tx)
-	if err != nil {
-		return "", err
+	if last >= itemRuntimeKeys.last {
+		return "", errors.New("type 6 runtime key space exhausted")
 	}
-	return fmt.Sprintf("%016x", key), nil
+	return fmt.Sprintf("%016x", max(itemRuntimeKeys.first, last+itemRuntimeKeys.step)), nil
 }
 
 // insertItemTx creates a new runtime item without adopting an existing identity.
@@ -1058,6 +1082,18 @@ func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item G
 }
 
 func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool) error {
+	if item.RuntimeKeyIsPreview {
+		key, err := nextItemRuntimeKeyTx(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if item.RuntimeKeyHex != fmt.Sprintf("%016x", key) {
+			return errors.New("runtime item key preview is stale; prepare the mutation again")
+		}
+	}
+	if err := observeRuntimeKeyTx(ctx, tx, itemRuntimeKeys, item.RuntimeKeyHex); err != nil {
+		return err
+	}
 	var existingOwner string
 	var existingKind int
 	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind)
@@ -1255,8 +1291,17 @@ func (s *Store) EquipItem(ctx context.Context, characterID string, runtimeKeyHex
 		return err
 	}
 	defer tx.Rollback()
-	var owner string
-	if err := tx.QueryRowContext(ctx, `SELECT c.account_id FROM characters c JOIN items i ON i.owner_account_id=c.account_id WHERE c.id=? AND i.runtime_key_hex=? AND (?='' OR c.account_id=?)`, characterID, runtimeKeyHex, s.accountID, s.accountID).Scan(&owner); err != nil {
+	var previousCharacter, storedBucket string
+	if err := tx.QueryRowContext(ctx, `SELECT coalesce(i.character_id,''),i.bucket FROM characters c JOIN items i ON i.owner_account_id=c.account_id WHERE c.id=? AND i.runtime_key_hex=? AND (?='' OR c.account_id=?)`, characterID, runtimeKeyHex, s.accountID, s.accountID).Scan(&previousCharacter, &storedBucket); err != nil {
+		return err
+	}
+	if bucket != "" && bucket != storedBucket {
+		return errors.New("equipment bucket differs from item bucket")
+	}
+	bucket = storedBucket
+	// Research equip may transfer between owned characters, but the item can
+	// occupy only one character's equipment and selected references.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=(SELECT id FROM items WHERE runtime_key_hex=?)`, runtimeKeyHex); err != nil {
 		return err
 	}
 
@@ -1279,6 +1324,14 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 	item_id = excluded.item_id,
 	updated_at = excluded.updated_at`,
 		characterID, bucket, runtimeKeyHex, now, now); err != nil {
+		return err
+	}
+	if previousCharacter != "" && previousCharacter != characterID {
+		if err := rebuildCharacterReferencesTx(ctx, tx, previousCharacter, now); err != nil {
+			return err
+		}
+	}
+	if err := rebuildCharacterReferencesTx(ctx, tx, characterID, now); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -1476,57 +1529,6 @@ func nullableIntPtr(value sql.NullInt64) *int {
 	}
 	out := int(value.Int64)
 	return &out
-}
-
-func nextCharacterRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) {
-	const (
-		base uint64 = 0x200000000ef38648
-		step uint64 = 0x100
-	)
-	next := base
-	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM characters`)
-	if err != nil {
-		return 0, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var text string
-		if err := rows.Scan(&text); err != nil {
-			return 0, err
-		}
-		value, err := strconv.ParseUint(text, 16, 64)
-		if err != nil {
-			continue
-		}
-		if value >= next {
-			next = value + step
-		}
-	}
-	return next, rows.Err()
-}
-
-func nextItemRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) {
-	const base uint64 = 0x60000019d457b198
-	next := base
-	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM items UNION SELECT runtime_key_hex FROM bounty_claims`)
-	if err != nil {
-		return 0, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var text string
-		if err := rows.Scan(&text); err != nil {
-			return 0, err
-		}
-		value, err := strconv.ParseUint(text, 16, 64)
-		if err != nil {
-			continue
-		}
-		if value >= next {
-			next = value + 1
-		}
-	}
-	return next, rows.Err()
 }
 
 func normalizeClass(value string) string {

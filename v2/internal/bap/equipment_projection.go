@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 
@@ -72,129 +71,9 @@ func buildSelectedEquipmentBody(keys [20]uint64) []byte {
 	return w.Bytes()
 }
 
-func projectEquippedWeapons(parent *ResourceParent, items []db.Item) error {
-	overrides := map[int]uint64{}
-	for _, item := range items {
-		if item.Container != "equipped" {
-			continue
-		}
-		slot, ok := rosterEquipmentSlots[strings.ToLower(item.Bucket)]
-		if !ok {
-			continue
-		}
-		key, err := parseHexUint64(item.RuntimeKeyHex)
-		if err != nil || key == 0 {
-			return fmt.Errorf("invalid equipped weapon %q", item.RuntimeKeyHex)
-		}
-		if _, exists := overrides[slot]; exists {
-			return fmt.Errorf("multiple equipped weapons in slot%d", slot)
-		}
-		overrides[slot] = key
-	}
-	var keys [20]uint64
-	for slot, key := range overrides {
-		keys[slot] = key
-	}
-	replacement := buildSelectedEquipmentBody(keys)
-	for i := range parent.Children {
-		ch := &parent.Children[i]
-		if ch.Token != selectedCharacterSummaryChildToken || len(ch.Body) == 0 {
-			continue
-		}
-		var err error
-		ch.Body, err = replaceSelectedField(ch.Body, 5, replacement)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// ProjectPersistedEquipment prevents later capture-backed progression updates
-// from reinstalling captured equipment. Sparse updates with no equipment table
-// retain their original initialization order.
-func ProjectPersistedEquipment(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, err
-	}
-	var items []db.Item
-	loaded := false
-	for i := range list.Parents {
-		parent := &list.Parents[i]
-		if parent.Key != defaultAccountParentKey {
-			continue
-		}
-		if parent.Type == ResourceParentWorld {
-			hasCharacter := false
-			for _, child := range parent.Children {
-				hasCharacter = hasCharacter || (child.Token == BAP7BTokenCharacterState && child.Key == selectedCharacterResourceKey && len(child.Body) > 0)
-			}
-			if !hasCharacter {
-				continue
-			}
-			if !loaded {
-				items, err = store.ItemsForCharacter(ctx, cid)
-				if err != nil {
-					return nil, err
-				}
-				loaded = true
-			}
-			character, e := store.Character(ctx, cid)
-			if e != nil {
-				return nil, e
-			}
-			body, e := buildGameplayEquipmentBody(items, character.Class)
-			if e != nil {
-				return nil, e
-			}
-			for ci := range parent.Children {
-				ch := &parent.Children[ci]
-				if ch.Token != BAP7BTokenCharacterState || ch.Key != selectedCharacterResourceKey || len(ch.Body) == 0 {
-					continue
-				}
-				ch.Body, err = replaceSchemaPath(ch.Body, body, SchemaWorldCharacter, 3, 6)
-				if err != nil {
-					return nil, err
-				}
-			}
-			continue
-		}
-		if parent.Type != ResourceParentInvestment {
-			continue
-		}
-		has := false
-		for _, c := range parent.Children {
-			if c.Token != selectedCharacterSummaryChildToken || c.Key != selectedCharacterResourceKey {
-				continue
-			}
-			_, present, e := selectedEquipmentPrefix(c.Body)
-			if e != nil {
-				return nil, e
-			}
-			has = has || present
-		}
-		if !has {
-			continue
-		}
-		if !loaded {
-			items, err = store.ItemsForCharacter(ctx, cid)
-			if err != nil {
-				return nil, err
-			}
-			loaded = true
-		}
-		if err := projectEquippedWeapons(parent, items); err != nil {
-			return nil, err
-		}
-	}
-	return list.MarshalPayload()
-}
-
 // BuildEquippedWeaponUpdate emits only the equipped weapons and their membership
-// and equipment references. Refreshing the full inventory during gameplay also
-// reinstalls captured activity/Director state, so an equipment action must not
-// use that initialization snapshot as its transport delta.
+// and equipment references. Gameplay changes omit participation and activity
+// initialization so that an equipment action preserves the active mission.
 func BuildEquippedWeaponUpdate(ctx context.Context, store *db.Store, cid string, sequence uint32) ([]byte, error) {
 	items, err := store.ItemsForCharacter(ctx, cid)
 	if err != nil {
@@ -221,7 +100,11 @@ func BuildEquippedWeaponUpdate(ctx context.Context, store *db.Store, cid string,
 	if err != nil {
 		return nil, err
 	}
-	parent := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: sequence}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, cid)
+	if err != nil {
+		return nil, err
+	}
+	parent := ResourceParent{Type: ResourceParentInvestment, Key: parentKey, Sequence: sequence}
 	var keys [20]uint64
 	found := false
 	installed := map[uint64]bool{}
@@ -232,7 +115,7 @@ func BuildEquippedWeaponUpdate(ctx context.Context, store *db.Store, cid string,
 				parent.Children = append(parent.Children, child)
 				installed[child.Key] = true
 			}
-			if child.Token == selectedCharacterSummaryChildToken && child.Key == selectedCharacterResourceKey {
+			if child.Token == selectedCharacterSummaryChildToken && child.Key == characterKey {
 				entries, e := selectedReferencePrefix(child.Body)
 				if e != nil {
 					return nil, e
@@ -265,7 +148,7 @@ func BuildEquippedWeaponUpdate(ctx context.Context, store *db.Store, cid string,
 	if err != nil {
 		return nil, err
 	}
-	parent.Children = append(parent.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: body}, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildSelectedEquipmentBody(keys)})
+	parent.Children = append(parent.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: body}, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildSelectedEquipmentBody(keys)})
 	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
 }
 

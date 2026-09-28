@@ -49,13 +49,13 @@ class StoryRouteTests(unittest.TestCase):
         remote = Mock()
         remote.ctl.side_effect = [Mock(stdout='{"status":"running"}'), Mock(stdout='{"uuid":"test"}')]
         with patch('rpcs3_mission_route.latest_selection', return_value=('0801', 100)), \
-             patch('rpcs3_mission_route.analyze', return_value={'sessions': sessions}), \
+             patch('rpcs3_mission_route.read_activity_sessions', return_value=sessions), \
              patch('rpcs3_mission_route.time.time', return_value=123):
             self.assertEqual(live_context(remote, Path('unused'), '0801')[:2], (1, 48))
         sessions[1]['last_client'] = 100
         remote.ctl.side_effect = [Mock(stdout='{"status":"running"}')]
         with patch('rpcs3_mission_route.latest_selection', return_value=('0801', 100)), \
-             patch('rpcs3_mission_route.analyze', return_value={'sessions': sessions}), \
+             patch('rpcs3_mission_route.read_activity_sessions', return_value=sessions), \
              patch('rpcs3_mission_route.time.time', return_value=123):
             with self.assertRaisesRegex(RuntimeError, 'traffic stalled'):
                 live_context(remote, Path('unused'), '0801')

@@ -50,7 +50,6 @@ services:
     environment: {GOMEMLIMIT: 128MiB, GOMAXPROCS: '1'}
     env_file: [./secrets/live.env]
     volumes:
-      - ./runtime/captures:/app/captures:ro
       - ./config/rpcn-public.pem:/config/rpcn-public.pem:ro
       - ./secrets/signon.crt:/config/signon.crt:ro
       - ./secrets/signon.key:/config/signon.key:ro
@@ -77,8 +76,6 @@ services:
       - none
       - -trace-dir
       - ''
-      - -content-manifest-file
-      - /app/captures/ps3/content/cdn-manifest-51273.pb
       - -content-base-url
       - http://live.ad-astra.ghost.enterprises/retail/v1
       - -metrics
@@ -91,13 +88,40 @@ services:
     environment: {GOMEMLIMIT: 128MiB, GOMAXPROCS: '1'}
     env_file: [./secrets/sandbox.env]
     volumes:
-      - ./runtime/captures:/app/captures:ro
       - ./config/rpcn-public.pem:/config/rpcn-public.pem:ro
       - ./secrets/signon.crt:/config/signon.crt:ro
       - ./secrets/signon.key:/config/signon.key:ro
     depends_on:
       postgres: {condition: service_healthy}
-    command: [-http, '127.0.0.1:8081', -https, '${PUBLIC_IP}:8443', -bap-main, '${PUBLIC_IP}:10000', -bap-activity, '${PUBLIC_IP}:30001', -stun, '${PUBLIC_IP}:3478,${PUBLIC_IP}:3074', -stun-alternate-ip, '${STUN_ALTERNATE_IP:-}', -cert, /config/signon.crt, -key, /config/signon.key, -rpcn-public-key, /config/rpcn-public.pem, -seed, none, -trace-dir, '', -content-manifest-file, /app/captures/ps3/content/cdn-manifest-51273.pb, -content-base-url, 'http://sandbox.ad-astra.ghost.enterprises/retail/v1', -metrics, '127.0.0.1:9093', -sandbox, -shared-tower]
+    command:
+      - -http
+      - 127.0.0.1:8081
+      - -https
+      - ${PUBLIC_IP}:8443
+      - -bap-main
+      - ${PUBLIC_IP}:10000
+      - -bap-activity
+      - ${PUBLIC_IP}:30001
+      - -stun
+      - ${PUBLIC_IP}:3478,${PUBLIC_IP}:3074
+      - -stun-alternate-ip
+      - ${STUN_ALTERNATE_IP:-}
+      - -cert
+      - /config/signon.crt
+      - -key
+      - /config/signon.key
+      - -rpcn-public-key
+      - /config/rpcn-public.pem
+      - -seed
+      - none
+      - -trace-dir
+      - ''
+      - -content-base-url
+      - http://sandbox.ad-astra.ghost.enterprises/retail/v1
+      - -metrics
+      - 127.0.0.1:9093
+      - -sandbox
+      - -shared-tower
   caddy:
     image: caddy:2-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
     restart: unless-stopped

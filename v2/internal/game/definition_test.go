@@ -11,12 +11,15 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-type definitionStore struct{ state []byte }
+type definitionStore struct {
+	state    []byte
+	receipts map[string]uint64
+}
 
 func (s *definitionStore) LoadGameState(context.Context, string) ([]byte, error) {
 	return append([]byte(nil), s.state...), nil
 }
-func (s *definitionStore) CommitGameState(_ context.Context, _ string, revision uint64, state, _ []byte) error {
+func (s *definitionStore) CommitGameState(_ context.Context, _ string, revision uint64, state, _ []byte, processedIDs ...string) error {
 	var current game.Snapshot
 	if len(s.state) > 0 {
 		if err := json.Unmarshal(s.state, &current); err != nil {
@@ -25,6 +28,14 @@ func (s *definitionStore) CommitGameState(_ context.Context, _ string, revision 
 	}
 	if current.Revision != revision {
 		return errors.New("revision conflict")
+	}
+	if s.receipts == nil {
+		s.receipts = make(map[string]uint64)
+	}
+	for _, id := range processedIDs {
+		if s.receipts[id] == 0 {
+			s.receipts[id] = revision + 1
+		}
 	}
 	s.state = append([]byte(nil), state...)
 	return nil
@@ -257,4 +268,9 @@ func TestBuiltinLegacySnapshotUpgrade(t *testing.T) {
 			t.Fatalf("%s inherited Restoration authority", activity)
 		}
 	}
+}
+
+func (s *definitionStore) GameEventSeen(_ context.Context, _, eventID string, revision uint64) (bool, error) {
+	seen := s.receipts[eventID]
+	return seen != 0 && seen <= revision, nil
 }

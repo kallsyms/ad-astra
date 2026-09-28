@@ -1,5 +1,43 @@
 # Local Private Server
 
+The default content manifest now serializes embedded typed metadata and verifies
+its retained RSA-PSS signature. It preserves the exact registered PS3 content
+set without reading captures or discovering a local game install. Custom content
+is structurally validated; explicit unsigned synthesis retains its existing
+client compatibility requirement. See [content-manifest.md](content-manifest.md).
+
+September 26: account bootstrap, character inventory, created loadouts and all
+session/activity resource pushes use typed DB/session generators. Resource
+capture readers, destination fixture dispatch and the Mars 526-row schedule are
+retired. Typed live C03 admission supplies service bindings; current selection,
+preparation and readiness drive activation. Remote gameplay verification and
+the remaining serving audit remain tracked in
+[capture-replacement-plan.md](capture-replacement-plan.md).
+
+Patrol and Cosmodrome/Venus public-world admission, travel and entry now use
+shared generated state. Public populations use an explicit bounded local policy;
+retail scheduling and live acceptance remain unproven. Same-selection world
+state survives refresh/reconnect; Warmind Shore incidents route through validated
+primary ownership. Raw Patrol probes and cross-catalog identity overrides are
+retired. See [public-world-generation.md](public-world-generation.md).
+
+Guardian/City admission, scenes, cues and cinematics now generate typed owned
+state. Primary replacement preserves the same in-memory mission; a new selection
+starts fresh. Their capture readers are removed, with remote acceptance still
+pending. See [guardian-intro.md](guardian-intro.md).
+
+Moon/Mars/Venus core now generates startup through the first playable objective,
+using owned readiness/load/incident state and authored sensor names. Cinematic
+timing and Venus's atomic objective presentation remain provisional until the
+planned remote trials. All story and Lair serving capture readers are now removed.
+
+Tower selected-account admission, publication, membership, player/controller
+initialization, refresh and sensor feedback now use typed live state. Shared
+Tower guest admission also uses generated records. C08 uses the native +21
+schema body; C09 remains +17. R8's capture reader is removed. Destination and
+mission admission likewise uses generated state; all these policies still
+require remote gameplay validation.
+
 The 31 researched reward reports now have executable policies: 15 normal story
 XP bonuses, seven once-only Marks steps, and nine package-bound vendor turn-ins.
 See [quest-reward-execution.md](quest-reward-execution.md) for coverage and limits;
@@ -25,7 +63,7 @@ from actual controller input.
 The opt-in initializers replace 33 Restoration or 53 Warmind local sensors.
 Package catalogs supply roster/schema/name bindings; explicit annotations
 supply member demands and object arguments. Global/resident state and later
-encounter effects remain capture-backed. These are solo first-entry results,
+encounter effects now use generated named commands, pending renewed remote acceptance. These are solo first-entry results,
 not general checkpoint, revisit or fireteam replication proof. See
 [mission-initialization-review.md](mission-initialization-review.md) and
 [mission-scripting.md](mission-scripting.md) for the reusable implementation
@@ -240,131 +278,43 @@ Current v2 debug HTTP endpoints:
     -H 'Content-Type: application/json' \
     -d '{"action":"clear","source_slot":70}'
   ```
-- `POST /debug/item_received`: live-verified item grant/feed path. It supports
-  dry-run, persistent DB item creation, selected-reference persistence,
-  deterministic runtime-key generation, and an opt-in `item_received_bundle`
-  dispatch using the embedded June 16 Sterling acquisition p4 `0x7b` bundle.
-  The packet path covers the runtime `0x0eb6ac38` row plus targeted key/kind
-  rewrites inside the `0xeb4b8439` selected-character reference body, without
-  runtime capture reads. It also supports
-  `selected_reference_mode:"typed_sparse"` to replace the embedded
-  `0xeb4b8439` body with the v2 sparse selected-reference builder for A/B
-  tests, but that typed variant is not live-accepted yet. After fixing p4
-  resource sequence observation, the 2026-06-20 live run sent the embedded
-  bundle out-of-band with live p4 sequence `0x3c`, BAP context `83`, payload
-  len `518`, and SHA-256
-  `57fb7b513a3d36767a58fd4806f6a3fb7a45f7fb6ea5116be500423673c5c541`; the
-  client stayed connected, showed the right-side feed containing
-  `Yellow Chroma`, and displayed the item in Materials. A fresh reload against
-  the same SQLite DB still showed the material, while the DB retained
-  `stack_count=3`. The endpoint still lacks proven independent
-  acquisition/history counters and has not separated notification-only behavior
-  from inventory admission. Separately, main BAP now has an in-flow
-  generated `0x0192` package-use handler for the captured Sterling cadence:
-  when the client sends `019200000000000000004af14000000080` (package key
-  `0`, tail `4af14000000080`), v2 persists a new `0x954b` item plus the same
-  selected-reference sidecar used by `/debug/item_received`, sends the
-  item-admission p4 bundle first, then sends the zero-sequence generated
-  completion on the client request context. The durable corpus only has three
-  `0x0192` requests, all keyless Sterling opens with 17-byte payloads. This
-  path is mechanically tested but not yet live-proven to show the transient
-  toast. The current v2 seed also does not expose the Sterling package UI
-  state that makes the client send `0x0192`; the capture shows repeated
-  `0x0195` claim/container requests before the keyless `0x0192` requests, and
-  `0x4af1` appears in the generated request tail rather than as a proven
-  insertable runtime item row. v2 now recognizes that exact zero-key `0x0195`
-  claim/container shape (`operation=0x9495`, tail `96158000000100`) and answers
-  with the embedded p4 `b5df2907`/`eb4b8439` container delta plus generated
-  completion instead of routing it through the generic vault item-move path.
-  `/debug/item_received` also has an experimental
-  `dispatch_generated_completion` flag that appends the captured `0x0192`
-  completion to the out-of-band push; the 2026-06-20 live run still closed
-  main BAP and showed `weasel`, so this does not replace the missing real
-  client request context.
-- `POST /debug/quest_progression`: supports the live-proven
-  `initial_975b_to_98b4` marker. It persists
-  `progression_json.quest_progression_debug` and dispatches the embedded p4
-  BAP `0x7b` bundle from June 16 frame `1280`, with parent sequence defaulted
-  to `0x107` for dry-run/template plans and overrideable through `sequence`;
-  live dispatch with no `sequence` uses the session's next p4 resource
-  sequence. Debug dispatch normally sends the captured p0 companion row before
-  p4, and `skip_companion_state:true` reproduces the earlier p4-only raw push
-  shape. The raw marker is proven by the
-  earlier `.d1/runlogs/quest-push-initial-975b-seq107-20260618/` run, but the
-  current v2 endpoint retests in
-  `.d1/runlogs/v2-debug-live-20260620-quest-progress/` and
-  `.d1/runlogs/v2-debug-live-20260620-quest-p0p4/` both got client `0x00ab`
-  and ended in `porpoise`. The closest v2 retest to the earlier raw push,
-  `.d1/runlogs/v2-debug-live-20260620-quest-p4only-signon8443/`, reached the
-  Quest page, sent p4-only context `41` with live sequence `0x38`, got client
-  `0x00ab` on context `41`, and showed `porpoise` within one second. Later
-  trace comparison showed that run used a stale p4 sequence: replayed fixture
-  resources had already sent p4 sequences `0x39`, `0x3a`, and `0x3b`. v2 now
-  observes outbound p4 `0x7b` fixture sequences and makes resource allocation
-  honor higher seeds, so omitted debug sequences allocate after the latest
-  client-visible p4. The fixed retest in
-  `.d1/runlogs/v2-debug-live-20260620-quest-p4only-seqfix/` is positive:
-  v2 sent p4-only context `51`, sequence `0x3c`, payload len `5630`,
-  SHA-256 `d333dc45c2c33faa0657e3500b61966dda32f4f0b2cab2f3eb5e838db9887d09`;
-  the client sent a normal `0x02be` poll instead of `0x00ab`, stayed
-  connected, and the Quest UI advanced to `Nothing Left but the Fall / Talk to
-  Zavala` with the visible progression notification. Treat the endpoint as
-  live-accepted for this known marker, but still not solved for Black Garden.
-  Separately, main
-  BAP now has a narrow in-flow generated `0x0388` handler for request
-  `038896800180008000004400`: it persists the same progression patch, sends
-  the captured p0 companion row, sends the p4 quest bundle, and finishes with
-  a generated completion sequence derived from the p4 sequence. The debug
-  endpoint can now append the same completion with
-  `dispatch_generated_completion:true` and optional `generated_context`; this
-  is mechanically tested, but the 2026-06-20 live p0+p4+completion A/B run
-  still closed main BAP about `200ms` after dispatch and showed `weasel`.
-- `GET /debug/quests` and `POST /debug/quests`: generic persisted quest-step
-  debug surface. `GET` lists quest rows currently represented in v2 as
-  inventory-like `items` plus `selected_item_references`. `POST` supports
-  `action:"add"`, `action:"delete"`, and `action:"next_step"`. Adds can resolve
-  known quest `public_hash` values through the active `0x80a5f241` kind table,
-  or accept an explicit `wire_id`/`raw_bap_kind` plus optional
-  `tail_selector`; `next_step` finds an existing quest by runtime key, selected
-  slot, public hash, name, or wire kind, then creates a replacement runtime row
-  with `wire_id + 1`. Generic dispatch uses a constructed p4 BAP `0x7b` bundle
-  under `0x4000000007bad13f`: optional old `0x0eb6ac38` tombstone, new
-  155-byte quest runtime row with compact kind and known/overridden tail
-  selector at `0x6b..0x6c`, and a sparse
-  `0xeb4b8439/0x200000000ef35ec8` selected-reference slot update. For the
-  known June 16 `0x98b9 -> 0x98ba` shape, `next_step` now uses an embedded
-  capture-backed p4 template with the real quest runtime row bytes and full
-  4368-byte selected-character body. Deletes persistently remove the item row
-  and send the runtime tombstone; explicit selected-slot clearing is still
-  unproven. The endpoint does not synthesize objective/counter rows except
-  where an embedded template already carries the observed state, so it is a
-  quest-step row debugger rather than a complete progression simulator.
-  Persisted quest rows are also consumed by
-  selected-character inventory projection before login: a 2026-06-25 RPCS3
-  run with SQLite mutated before boot rewrote runtime key
-  `0x60000019d45798ec` from `0x98b9` to `0x98ba`, emitted the initial
-  selected-character `0x7b` with quest tail `0x1b6b` plus selected slot `278`,
-  and the Quest tab loaded as `Nothing Left but the Fall / The Last Array`.
-  The earlier 2026-06-25 live RPCS3 test of generic sparse
-  `next_step` for `0x98b9 -> 0x98ba` sent the constructed p4-only context `58`,
-  sequence `0x3c`, payload len `453`, received client `0x00ab`, then main BAP
-  closed and the client showed `pony`. The capture-backed retest in
-  `.d1/runlogs/v2-runtime-quest-update-capturebacked-20260625-150103/` sent
-  context `46`, sequence `0x3c`, payload len `4596`; the only byte difference
-  from June 16 frame `85521` was the parent sequence, RPCS3 stayed connected,
-  and the Quest tab advanced from `6 Talk to Ikora` to `7 The Last Array`.
-  Treat only that captured `0x98b9 -> 0x98ba` runtime update as live-accepted;
-  other generic `/debug/quests` dispatches still need equivalent templates or
-  more schema coverage.
-- `POST /debug/rahool_decrypt`: supports the proven
-  `rahool_0x0385_engram_to_8149` marker. It persists the decryption state by
-  deleting the engram row, granting the decoded `0x8149` item, recording
-  `progression_json.rahool_decryption_debug`, and dispatching the embedded p4
-  BAP `0x7b` bundle from June 16 frame `78639`. Main BAP also has a narrow
-  in-flow generated `0x0385` handler for request
-  `0385918071800000003518f33e80`; it applies the same state mutation, sends
-  the p4 bundle, then sends generated completion with sequence
-  `p4_sequence << 4`.
+- `POST /debug/item_received`: persists an owned item and optionally dispatches
+  the shared current account/character inventory serializer. Use
+  `selected_reference_mode:"current"` (the default); the old `embedded` and
+  `typed_sparse` trial modes are rejected. References use current DB allocation;
+  no Sterling slot, revision, metadata or historical inventory is injected.
+  Dry-run reports proposed mutations without writing or reserving an item ID.
+  A plan describes state loaded at dispatch, not a precomputed payload hash or
+  fixed body length. Historical June notification evidence does not establish
+  notification behavior for this generated implementation. Optional generated
+  completion remains an explicit diagnostic requiring a corresponding request.
+- `POST /debug/quest_progression`: compatibility markers request publication
+  of owned, persisted quest/resource state. They do not replay a turn-in,
+  synthesize rewards or restore captured objective counters. The optional
+  companion world state is generated from the same character. Historical
+  packet-only quest experiments remain recorded in the progress logs.
+- `GET /debug/quests` and `POST /debug/quests`: list and mutate the target
+  character's persisted quest items. `add`, `delete` and `next_step` publish
+  current resources under the actual owner account key. Advancement follows
+  the declared content successor, not numerical kind increment. Replacement
+  inserts and old-item deletion are atomic; a failed or repeated consumption
+  does not mint another item. The 0x98b9 → 0x98ba special snapshot is gone.
+  Current references, progression, history and equipment are retained, while
+  participation initialization is omitted during gameplay. Explicit
+  `tail_selector` overrides are retired; the owned item/content defines its
+  serialized state. These are diagnostic mutations, not vendor completion or
+  reward claims. The earlier capture-based June acceptance is historical;
+  generated live acceptance is still pending.
+- `POST /debug/rahool_decrypt`: requires `engram_runtime_key_hex` owned by the
+  target character. It atomically consumes that item and grants a fresh output,
+  with an optional explicit unused `decrypted_runtime_key_hex`; otherwise a
+  candidate ID is allocated from DB state. It dispatches the same current
+  resource generator as item and quest diagnostics, including the removed
+  item's tombstone. The default output kind remains the diagnostic 0x8149
+  preset; this is not an inferred retail reward policy. Dry-run neither writes
+  nor consumes an ID. Main BAP's native 0x0385 flow remains unsupported until
+  request semantics and reward policy are implemented; it does not replay a
+  June response. Plans use live sequence allocation and no captured body hash.
 - `POST /debug/last_destination`: persistent state knob for
   `progression_json.last_destination` / `orbit_background`. For `moon`, v2 now
   consumes that state during the next selected-character inventory projection
@@ -1571,13 +1521,10 @@ acknowledgement/replication stream; do not resume raw BAP timing mixtures.
 
 ### Activity-Key Projection Reassessment (2026-08-14)
 
-v2 can now replace the captured Ishtar activity key `0x0385bdb2` in outbound
-selected-account membership bitstreams with an experimental server-selected
-32-bit key via `-activity-key`. The projection scans at bit granularity because
-the key occurs at bit offset 1 in ordinary membership rows and at byte
-boundaries in later authority rows. It is applied after the live peer/token
-projections to both normal and direct sends; omitting the flag preserves the
-previous replay unchanged.
+The former `-activity-key` experiment replaced captured Ishtar membership keys
+at bit granularity. Generated admission now supplies validated current activity
+identity; nonzero overrides are rejected. The following historical result
+explains why changing that metadata alone did not establish a destination.
 
 The `-activity-key 0x07c2bdb2` run did put that value into five late membership
 rows, but it did not change the earlier Director selector, subtype-4 `0x2b`
@@ -1748,14 +1695,11 @@ still useful for historical controls, but the native Mars path is now the
 baseline for testing whether activity authority can change the selected slice.
 
 The exact active Activity-node record for `patrol_plains_com01` uses short ID
-`92` and has `node+0x48 = 17`. v2 can independently project the closest
-coherent shipped progression state through `-character-inventory-fixture
-reef` plus `-roster-level-override 17`. An earlier run appeared to cross the
-access gate with that combination, but it was not a clean post-reauth control.
-The completed follow-up used the forced named target through the Venus carrier,
-finished the required reauthentication, and still ended both activity attempts
-with client peer leave `0x0e` and explicit `urchin`. Reef inventory plus level
-17 is therefore not sufficient admission for the named unindexed target.
+`92` and has `node+0x48 = 17`. Historical admission trials combined a Reef
+capture snapshot with a level override, but completed reauthentication still
+ended in peer leave and `urchin`. The inventory capture override was retired
+on September 26; owned DB progression now supplies these resources. That old
+experiment did not establish sufficient admission for the named target.
 
 Full early Oasis projections likewise end before membership. The unmodified
 locally hosted Mars connection-20 baseline instead emits kind `0x24`
@@ -3095,7 +3039,7 @@ The client chooses a placement and reports placement-like state in C06, so a
 PS3 pickup coordinate alone does not locate the current instance's node.
 
 C12 `[1504,2677]` matches the hardware harvest, but local inventory credit is
-still missing. The scoped probe is reproducible and remains opt-in; it is not
+still missing. The raw probe was retired on September26; the historical trial is not
 an implemented respawn/quest controller. See `notes/collectible-initialization.md`
 and `captures/rpcs3/analysis/20260911-collection/spinmetal-clean-activation.json`.
 

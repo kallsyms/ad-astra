@@ -1,10 +1,5 @@
 package bap
 
-import (
-	"fmt"
-	"sync"
-)
-
 // Blast's reload handshake is captured. Refinery deliberately reuses that
 // lifecycle with its OWN entry baseline, restarting at the console. Lair uses
 // generated guard-entry state and authored phase5/map21. Both entry resets are
@@ -41,60 +36,4 @@ func devilsCheckpointPhase(scene, phase string) bool {
 	}
 }
 
-// Load the existing first-entry fixture directly, without adding a second
-// public fixture alias. The cached baseline is immutable; each call returns its
-// own bytes for final live ownership/identity/epoch projection by the adapter.
-var devilsRefineryCheckpointBaseline = sync.OnceValues(func() ([]byte, error) {
-	fixture, err := loadSelectedAccountBurstFixture(selectedAccountBurstDef{
-		name: "checkpoint-refinery-entry", source: "captures/ps3/analysis/20260918-devils-lair/refinery-transition.jsonl",
-		conn: 2, frameOrder: 2384, context: 73, responseFrameOrder: 2396,
-	})
-	if err != nil {
-		return nil, err
-	}
-	var scene []byte
-	for _, row := range fixture.Responses {
-		if row.RowKind != SASensorAuthUpdate {
-			continue
-		}
-		parsed, err := parseSensorInitializationRecords(row.Body)
-		if err != nil {
-			return nil, err
-		}
-		local := false
-		for _, r := range parsed.Records {
-			if r.Key.Key == 0x4c63792c {
-				local = true
-				break
-			}
-		}
-		if !local {
-			continue
-		}
-		if scene != nil {
-			return nil, fmt.Errorf("multiple refinery checkpoint entry snapshots")
-		}
-		scene, err = guardianBubbleSnapshot(row.Body, 0x4c63792c)
-		if err != nil {
-			return nil, err
-		}
-	}
-	if scene == nil {
-		return nil, fmt.Errorf("refinery checkpoint entry snapshot unavailable")
-	}
-	if _, err = checkpointOwnedScene(scene); err != nil {
-		return nil, err
-	}
-	if _, err = checkpointSceneLifecycle(scene, "refinery", false); err != nil {
-		return nil, err
-	}
-	return scene, nil
-})
-
-func devilsRefineryCheckpointScene() ([]byte, error) {
-	baseline, err := devilsRefineryCheckpointBaseline()
-	if err != nil {
-		return nil, err
-	}
-	return append([]byte(nil), baseline...), nil
-}
+func devilsRefineryCheckpointScene() ([]byte, error) { return generatedDevilsLairScene("aa58dac2") }

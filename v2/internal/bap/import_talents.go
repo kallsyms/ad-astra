@@ -1,15 +1,10 @@
 package bap
 
 import (
-	"bytes"
-	"context"
-
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-// BuildTalentStateDelta sets 80801732.root.4 alone. This must follow full
-// fixture-backed item rows, or their captured talent state replaces the roll.
+// BuildTalentStateDelta sets 80801732.root.4 alone, retaining the other item fields.
 func BuildTalentStateDelta(s investment.TalentState) []byte {
 	var w SchemaBitWriter
 	optional := func(v uint64, n int) { w.WriteBit(true); w.WriteUint(v, n) }
@@ -41,46 +36,6 @@ func BuildTalentStateDelta(s investment.TalentState) []byte {
 	w.WriteBit(false)
 	w.WriteBit(false)
 	return w.Bytes()
-}
-
-func ProjectPersistedItemTalents(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
-	states, err := store.ItemTalentsForCharacter(ctx, cid)
-	if err != nil || len(states) == 0 {
-		return payload, err
-	}
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, err
-	}
-	for n := range list.Parents {
-		p := &list.Parents[n]
-		if p.Type != ResourceParentInvestment || p.Key != defaultAccountParentKey {
-			continue
-		}
-		for _, state := range states {
-			key, err := parseHexUint64(state.RuntimeKeyHex)
-			if err != nil {
-				return nil, err
-			}
-			touched := false
-			delta := buildImportedItemDelta(state.State)
-			kept := p.Children[:0]
-			for _, child := range p.Children {
-				if child.Token == runtimeItemChildToken && child.Key == key && len(child.Body) > 0 {
-					touched = true
-					if bytes.Equal(child.Body, delta) {
-						continue
-					}
-				}
-				kept = append(kept, child)
-			}
-			p.Children = kept
-			if touched {
-				p.Children = append(p.Children, ResourceChild{Token: runtimeItemChildToken, Key: key, Body: delta})
-			}
-		}
-	}
-	return list.MarshalPayload()
 }
 
 // Imported items must not inherit the template's base/required/quality levels

@@ -31,7 +31,7 @@ Marshal `677c28f159a36f2f` moved from pending 163/164 to ordinary 55/99, with ze
 pending rewards after normal Continue to Orbit.
 
 The completed trial generated 53 local records and retained 71 global/resident
-records; later encounter effects remain capture-backed. It used measured
+records; later encounter effects were capture-backed in that trial. It used measured
 player-position/camera assistance, guarded player vitality scaling, owned test
 weapons capped at 335, and real controller interactions and combat. This is
 solo first-visit proof, not a fully generated scene or retail checkpoint,
@@ -83,11 +83,13 @@ accepted either order. The cause of the changed spatial association remains
 unresolved; do not infer a fixed placement from the alias or array index. See
 `progress_logs/warmind-20260917-evidence/n3-amplifier-wire-and-poses.json`.
 
-The adapter preserves capture-backed admission/encounter serializers while
-binding mission events separately; progression is driven by owned events.
-Authored-name binding uses the full 22-scene package catalog. The completed
-local-generation experiment below does not yet replace retained globals or
-later capture-backed effects.
+As of September26, admission, travel and mission effects use typed generated
+state over the full manifest-selected22-scene catalog. Clocks, demand generations,
+player identity and retained progress come from current ownership. Amplifier effects
+follow the actual completed endpoint set, not historical frame order. This complete
+generator awaits remote gameplay acceptance. Cosmodrome public population and
+Shore cross-service incident routing remain required next-stage work; see
+[the generation log](../progress_logs/2026-09-26-story-generation.md).
 
 ## Local initialization experiment
 
@@ -100,9 +102,9 @@ zero AI vectors. `members` adds only pipe-room squads 11/12 desired counts
 capture-derived named annotations, not relationships inferred from names.
 `objects` additionally initializes the named terminal/filter, door and Fallen
 tap using typed authoritative arguments, without captured sensed state.
-The default remains the captured initialization. This is an opt-in diagnostic,
-not a claim of reconstructed encounter or revisit state; use a fresh launch.
-All global/common/resident records and the original header remain unchanged.
+The current generated default is `objects`; the other modes remain diagnostic
+subsets. The earlier trials below used their recorded revisions. Current scene
+refresh overlays retained authority and does not reset a cleared encounter.
 
 The primary's Shore frame56603 has only2 of199 package-local sensors; those
 remaining belong to the public world stream. Applying the complete scene roster

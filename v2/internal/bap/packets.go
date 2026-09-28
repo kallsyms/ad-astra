@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -53,26 +52,7 @@ const (
 
 const (
 	SelectedAccountSetup03BodyLen = 238
-
-	selectedAccountRequestBodyOffset = 17
-
-	selectedAccountSetup03Body04Offset      = 0x04
-	selectedAccountSetup03Body0BOffset      = 0x0b
-	selectedAccountSetup03AccountID10Offset = 0x10
-	selectedAccountSetup03Body18Offset      = 0x18
-	selectedAccountSetup03Body30Offset      = 0x30
-	selectedAccountSetup03BodyD1Offset      = 0xd1
-	selectedAccountSetup03BodyE0Offset      = 0xe0
-	selectedAccountSetup03AccountIDMatchLen = 6
 )
-
-var selectedAccountHeartbeatDynamicSpans = [][2]int{
-	{8, 16},
-	{526, 535},
-	{562, 576},
-	{981, 990},
-	{1279, 1292},
-}
 
 var destinyPrefaceMagic = [7]byte{'D', 'E', 'S', 'T', 'I', 'N', 'Y'}
 
@@ -98,31 +78,28 @@ const (
 	SAIncident                       SelectedAccountKind = 0x12
 	SAClientAuthoritativeDataUpdate  SelectedAccountKind = 0x15
 	SAClientIdentityUpdate           SelectedAccountKind = 0x16
+	SAConnectivityFailure            SelectedAccountKind = 0x23
 	SAMembershipAcknowledgement      SelectedAccountKind = 0x24
 	SASendClientHeartbeat            SelectedAccountKind = 0x25
+	SAReportLagSwitch                SelectedAccountKind = 0x2c
+	SAConnectionQualityReport        SelectedAccountKind = 0x2d
 	SAHighWater                      SelectedAccountKind = 0x2f
 	SARefreshInspirations            SelectedAccountKind = 0x30
 )
 
-type SelectedAccountRequest struct {
-	ServiceToken [8]byte
-	Variant      uint8
-	Kind         SelectedAccountKind
-	Body         []byte
-	Trailer      [4]byte
-}
+type SelectedAccountRequest = SelectedAccountEnvelope
 
 type RetailPrefaceResponse struct {
-	Status               uint16
-	Magic                [7]byte
-	Version              uint8
-	OpaqueServerMaterial [120]byte
+	Status        uint16
+	Magic         [7]byte
+	Version       uint8
+	RandomPadding [60]uint16
 }
 
 type RetailPrefaceRequest struct {
-	Magic                [7]byte
-	Version              uint8
-	OpaqueClientMaterial [120]byte
+	Magic         [7]byte
+	Version       uint8
+	RandomPadding [60]uint16
 }
 
 type ApplicationChallenge struct {
@@ -137,7 +114,7 @@ func NewRetailPrefaceRequest(material []byte) RetailPrefaceRequest {
 	var out RetailPrefaceRequest
 	out.Magic = destinyPrefaceMagic
 	out.Version = 1
-	copy(out.OpaqueClientMaterial[:], material)
+	out.RandomPadding = parsePrefacePadding(material)
 	return out
 }
 
@@ -148,7 +125,7 @@ func ParseRetailPrefaceRequest(payload []byte) (RetailPrefaceRequest, error) {
 	var out RetailPrefaceRequest
 	copy(out.Magic[:], payload[:7])
 	out.Version = payload[7]
-	copy(out.OpaqueClientMaterial[:], payload[8:])
+	out.RandomPadding = parsePrefacePadding(payload[8:])
 	if out.Magic != destinyPrefaceMagic || out.Version != 1 {
 		return RetailPrefaceRequest{}, fmt.Errorf("retail preface request marker = %x/%d", out.Magic, out.Version)
 	}
@@ -159,7 +136,7 @@ func (r RetailPrefaceRequest) Marshal() []byte {
 	out := make([]byte, 128)
 	copy(out[:7], r.Magic[:])
 	out[7] = r.Version
-	copy(out[8:], r.OpaqueClientMaterial[:])
+	putPrefacePadding(out[8:], r.RandomPadding)
 	return out
 }
 
@@ -168,7 +145,7 @@ func NewRetailPrefaceResponse(material []byte) RetailPrefaceResponse {
 	out.Status = StatusOK
 	out.Magic = destinyPrefaceMagic
 	out.Version = 1
-	copy(out.OpaqueServerMaterial[:], material)
+	out.RandomPadding = parsePrefacePadding(material)
 	return out
 }
 
@@ -180,7 +157,7 @@ func ParseRetailPrefaceResponse(payload []byte) (RetailPrefaceResponse, error) {
 	out.Status = binary.BigEndian.Uint16(payload[:2])
 	copy(out.Magic[:], payload[2:9])
 	out.Version = payload[9]
-	copy(out.OpaqueServerMaterial[:], payload[10:])
+	out.RandomPadding = parsePrefacePadding(payload[10:])
 	if out.Status != StatusOK || out.Magic != destinyPrefaceMagic || out.Version != 1 {
 		return RetailPrefaceResponse{}, fmt.Errorf("retail preface response marker = %d/%x/%d", out.Status, out.Magic, out.Version)
 	}
@@ -192,7 +169,7 @@ func (r RetailPrefaceResponse) Marshal() []byte {
 	binary.BigEndian.PutUint16(out[0:2], r.Status)
 	copy(out[2:9], r.Magic[:])
 	out[9] = r.Version
-	copy(out[10:], r.OpaqueServerMaterial[:])
+	putPrefacePadding(out[10:], r.RandomPadding)
 	return out
 }
 
@@ -247,6 +224,7 @@ func marshalLengthPrefixedOpaqueBody(body []byte) []byte {
 }
 
 type SelectedAccountResponse struct {
+	generated    bool // owned state; skip transitional capture projections
 	Context      uint32
 	Variant      uint8
 	ServiceToken [8]byte
@@ -271,17 +249,6 @@ type SelectedAccountUint32PairBody struct {
 	Word1 uint32
 }
 
-type SelectedAccountSetup03Body struct {
-	OpaqueBody          []byte
-	UnkBody04           [4]byte
-	UnkBody0B           [5]byte
-	AccountIdentityAt10 [8]byte
-	UnkBody18           [8]byte
-	UnkBody30           [8]byte
-	UnkBodyD1           [9]byte
-	UnkBodyE0           [8]byte
-}
-
 type SelectedAccountPeerLeaveBody struct {
 	Word0    uint32
 	Word1    uint32
@@ -303,12 +270,6 @@ type SelectedAccountClientIdentityUpdateBody struct {
 	TailWord        uint32
 }
 
-type SelectedAccountHeartbeatBody struct {
-	Word0      uint32
-	Word1      uint32
-	OpaqueBody []byte
-}
-
 type SelectedAccountSensorSenseUpdateBody struct {
 	Word0      uint32
 	OpaqueBody []byte
@@ -319,46 +280,12 @@ type SelectedAccountStatus05Body struct {
 	OpaqueTail       []byte
 }
 
-func NewSelectedAccountRequest(token [8]byte, kind SelectedAccountKind, body []byte, trailer [4]byte) SelectedAccountRequest {
-	return SelectedAccountRequest{
-		ServiceToken: token,
-		Variant:      DefaultSelectedAccountVariant,
-		Kind:         kind,
-		Body:         append([]byte(nil), body...),
-		Trailer:      trailer,
-	}
+func NewSelectedAccountRequest(token [8]byte, kind SelectedAccountKind, body []byte, header uint32) SelectedAccountRequest {
+	return SelectedAccountRequest{ServiceToken: token, Variant: DefaultSelectedAccountVariant, Kind: kind, UnknownHeader: header, Body: append([]byte(nil), body...)}
 }
 
 func ParseSelectedAccountRequest(payload []byte) (SelectedAccountRequest, error) {
-	if len(payload) < 21 {
-		return SelectedAccountRequest{}, fmt.Errorf("selected-account request too short: %d", len(payload))
-	}
-	bodyLen := int(binary.BigEndian.Uint32(payload[13:17]))
-	if len(payload) != 17+bodyLen+4 {
-		return SelectedAccountRequest{}, fmt.Errorf("selected-account request length %d, declared body %d", len(payload), bodyLen)
-	}
-	var out SelectedAccountRequest
-	copy(out.ServiceToken[:], payload[:8])
-	out.Variant = payload[8]
-	out.Kind = SelectedAccountKind(binary.BigEndian.Uint32(payload[9:13]))
-	out.Body = append([]byte(nil), payload[17:17+bodyLen]...)
-	copy(out.Trailer[:], payload[17+bodyLen:])
-	return out, nil
-}
-
-func (r SelectedAccountRequest) Marshal() []byte {
-	variant := r.Variant
-	if variant == 0 {
-		variant = DefaultSelectedAccountVariant
-	}
-	out := make([]byte, 17+len(r.Body)+4)
-	copy(out[0:8], r.ServiceToken[:])
-	out[8] = variant
-	binary.BigEndian.PutUint32(out[9:13], uint32(r.Kind))
-	binary.BigEndian.PutUint32(out[13:17], uint32(len(r.Body)))
-	copy(out[17:], r.Body)
-	copy(out[17+len(r.Body):], r.Trailer[:])
-	return out
+	return ParseSelectedAccountEnvelope(payload)
 }
 
 func NewSelectedAccountResponse(token [8]byte, kind SelectedAccountKind, body []byte) SelectedAccountResponse {
@@ -456,54 +383,6 @@ func (b SelectedAccountUint32PairBody) Marshal() []byte {
 	return out
 }
 
-func ParseSelectedAccountSetup03Request(payload []byte) (SelectedAccountRequest, SelectedAccountSetup03Body, error) {
-	request, err := ParseSelectedAccountRequest(payload)
-	if err != nil {
-		return SelectedAccountRequest{}, SelectedAccountSetup03Body{}, err
-	}
-	if request.Kind != SAJoinRequest {
-		return SelectedAccountRequest{}, SelectedAccountSetup03Body{}, fmt.Errorf("selected-account setup request kind = %#x, want %#x", request.Kind, SAJoinRequest)
-	}
-	body, err := ParseSelectedAccountSetup03Body(request.Body)
-	if err != nil {
-		return SelectedAccountRequest{}, SelectedAccountSetup03Body{}, err
-	}
-	return request, body, nil
-}
-
-func ParseSelectedAccountSetup03Body(body []byte) (SelectedAccountSetup03Body, error) {
-	if len(body) != SelectedAccountSetup03BodyLen {
-		return SelectedAccountSetup03Body{}, fmt.Errorf("selected-account setup 0x03 body len = %d, want %d", len(body), SelectedAccountSetup03BodyLen)
-	}
-	var out SelectedAccountSetup03Body
-	out.OpaqueBody = append([]byte(nil), body...)
-	copy(out.UnkBody04[:], body[selectedAccountSetup03Body04Offset:selectedAccountSetup03Body04Offset+len(out.UnkBody04)])
-	copy(out.UnkBody0B[:], body[selectedAccountSetup03Body0BOffset:selectedAccountSetup03Body0BOffset+len(out.UnkBody0B)])
-	copy(out.AccountIdentityAt10[:], body[selectedAccountSetup03AccountID10Offset:selectedAccountSetup03AccountID10Offset+len(out.AccountIdentityAt10)])
-	copy(out.UnkBody18[:], body[selectedAccountSetup03Body18Offset:selectedAccountSetup03Body18Offset+len(out.UnkBody18)])
-	copy(out.UnkBody30[:], body[selectedAccountSetup03Body30Offset:selectedAccountSetup03Body30Offset+len(out.UnkBody30)])
-	copy(out.UnkBodyD1[:], body[selectedAccountSetup03BodyD1Offset:selectedAccountSetup03BodyD1Offset+len(out.UnkBodyD1)])
-	copy(out.UnkBodyE0[:], body[selectedAccountSetup03BodyE0Offset:selectedAccountSetup03BodyE0Offset+len(out.UnkBodyE0)])
-	return out, nil
-}
-
-func (b SelectedAccountSetup03Body) Marshal() []byte {
-	out := make([]byte, SelectedAccountSetup03BodyLen)
-	copy(out, b.OpaqueBody)
-	copy(out[selectedAccountSetup03Body04Offset:], b.UnkBody04[:])
-	copy(out[selectedAccountSetup03Body0BOffset:], b.UnkBody0B[:])
-	copy(out[selectedAccountSetup03AccountID10Offset:], b.AccountIdentityAt10[:])
-	copy(out[selectedAccountSetup03Body18Offset:], b.UnkBody18[:])
-	copy(out[selectedAccountSetup03Body30Offset:], b.UnkBody30[:])
-	copy(out[selectedAccountSetup03BodyD1Offset:], b.UnkBodyD1[:])
-	copy(out[selectedAccountSetup03BodyE0Offset:], b.UnkBodyE0[:])
-	return out
-}
-
-func (b SelectedAccountSetup03Body) AccountIdentityMatchBytes() []byte {
-	return append([]byte(nil), b.AccountIdentityAt10[:selectedAccountSetup03AccountIDMatchLen]...)
-}
-
 func ParseSelectedAccountPeerLeaveBody(body []byte) (SelectedAccountPeerLeaveBody, error) {
 	if len(body) != 20 {
 		return SelectedAccountPeerLeaveBody{}, fmt.Errorf("selected-account peer-leave body len = %d, want 20", len(body))
@@ -569,45 +448,6 @@ func (b SelectedAccountClientIdentityUpdateBody) Marshal() []byte {
 	copy(out[28:36], b.CharacterKey[:])
 	binary.BigEndian.PutUint32(out[36:40], b.TailWord)
 	return out
-}
-
-func ParseSelectedAccountHeartbeatBody(body []byte) (SelectedAccountHeartbeatBody, error) {
-	if len(body) < 16 {
-		return SelectedAccountHeartbeatBody{}, fmt.Errorf("selected-account heartbeat body len = %d, want >= 16", len(body))
-	}
-	return SelectedAccountHeartbeatBody{
-		Word0:      binary.BigEndian.Uint32(body[0:4]),
-		Word1:      binary.BigEndian.Uint32(body[4:8]),
-		OpaqueBody: append([]byte(nil), body...),
-	}, nil
-}
-
-func (b SelectedAccountHeartbeatBody) Marshal() []byte {
-	out := append([]byte(nil), b.OpaqueBody...)
-	if len(out) >= 8 {
-		binary.BigEndian.PutUint32(out[0:4], b.Word0)
-		binary.BigEndian.PutUint32(out[4:8], b.Word1)
-	}
-	return out
-}
-
-func (b SelectedAccountHeartbeatBody) NormalizedBody() []byte {
-	out := b.Marshal()
-	for _, span := range selectedAccountHeartbeatDynamicSpans {
-		start, end := span[0], span[1]
-		if start >= len(out) {
-			continue
-		}
-		if end > len(out) {
-			end = len(out)
-		}
-		clear(out[start:end])
-	}
-	return out
-}
-
-func (b SelectedAccountHeartbeatBody) StableEqual(other SelectedAccountHeartbeatBody) bool {
-	return bytes.Equal(b.NormalizedBody(), other.NormalizedBody())
 }
 
 func ParseSelectedAccountSensorSenseUpdateRequest(payload []byte) (SelectedAccountRequest, SelectedAccountSensorSenseUpdateBody, error) {
@@ -684,11 +524,31 @@ func (s GeneratedStatus) Marshal() []byte {
 	return out
 }
 
+// The completion header consumes 36 bits, so the full character key starts
+// in the low nibble of byte 8. Do not splice its low 32 bits after a padded
+// standalone status; that loses the character's high identity bits.
+type CreateCharacterResponse struct {
+	Status       uint16
+	Token        uint16
+	Result       int8
+	Sequence     int32
+	CharacterKey uint64
+}
+
+func (r CreateCharacterResponse) Marshal() []byte {
+	var w SchemaBitWriter
+	w.WriteUint(uint64(r.Status), 16)
+	w.WriteUint(uint64(r.Token), 16)
+	w.WriteUint(uint64(r.Result+1), 4)
+	w.WriteUint(uint64(int64(r.Sequence)+0x80000000), 32)
+	w.WriteUint(r.CharacterKey, 64)
+	return w.Bytes()
+}
+
 func NewCreateCharacterStatus(token uint16, sequence uint32, characterKey uint64) []byte {
-	out := make([]byte, 17)
-	copy(out, NewGeneratedStatus(token, sequence).Marshal())
-	binary.BigEndian.PutUint64(out[9:17], (characterKey&0xffffffff)<<4)
-	return out
+	return (CreateCharacterResponse{
+		Status: StatusOK, Token: token, Sequence: int32(sequence >> 4), CharacterKey: characterKey,
+	}).Marshal()
 }
 
 type IdentityLookupStatus struct {
@@ -802,90 +662,20 @@ func (s ActivityHandoffStatus) Marshal() []byte {
 	return out
 }
 
-type ActivityStateReport40 struct {
-	Marker          uint16
-	PrivateEndpoint DemonwareSockAddr
-	EndpointMask    [12]byte
-	PublicEndpoint  DemonwareSockAddr
-	OpaqueTail      [14]byte
-}
+type ActivityStateReport40 = bapwire.ActivityStateReport
+type ActivityStateIPv4 = bapwire.ActivityStateIPv4
 
 func ParseActivityStateReport40(payload []byte) (ActivityStateReport40, error) {
-	if len(payload) != 40 {
-		return ActivityStateReport40{}, fmt.Errorf("activity-state report len = %d, want 40", len(payload))
-	}
-	var out ActivityStateReport40
-	out.Marker = binary.BigEndian.Uint16(payload[0:2])
-	copy(out.PrivateEndpoint.IP[:], payload[2:6])
-	out.PrivateEndpoint.PortLE = binary.LittleEndian.Uint16(payload[6:8])
-	copy(out.EndpointMask[:], payload[8:20])
-	copy(out.PublicEndpoint.IP[:], payload[20:24])
-	out.PublicEndpoint.PortLE = binary.LittleEndian.Uint16(payload[24:26])
-	copy(out.OpaqueTail[:], payload[26:40])
-	return out, nil
+	return bapwire.ParseActivityStateReport(payload)
+}
+func ParseActivityStateIPv4(payload []byte) (ActivityStateIPv4, error) {
+	return bapwire.ParseActivityStateIPv4(payload)
 }
 
-func (r ActivityStateReport40) Marshal() []byte {
-	out := make([]byte, 40)
-	binary.BigEndian.PutUint16(out[0:2], r.Marker)
-	copy(out[2:6], r.PrivateEndpoint.IP[:])
-	binary.LittleEndian.PutUint16(out[6:8], r.PrivateEndpoint.PortLE)
-	copy(out[8:20], r.EndpointMask[:])
-	copy(out[20:24], r.PublicEndpoint.IP[:])
-	binary.LittleEndian.PutUint16(out[24:26], r.PublicEndpoint.PortLE)
-	copy(out[26:40], r.OpaqueTail[:])
-	return out
-}
-
-// Mode 4 carries an IPv4 endpoint; mode 16 carries eight 16-bit values.
 const (
-	ActivityStateModeDirect = 4
-	ActivityStateModeRelay  = 16
+	ActivityStateModeDirect = bapwire.ActivityStateModeIPv4
+	ActivityStateModeRelay  = bapwire.ActivityStateMode16Value
 )
-
-type CapturedActivityState116 struct {
-	OpaquePrefix [0x18]byte
-	Report       ActivityStateReport40
-	OpaqueMiddle [0x28]byte
-	TailMarker   uint32
-	WorldIP      [4]byte
-	WorldToken   uint32
-}
-
-func ParseCapturedActivityState116(payload []byte) (CapturedActivityState116, error) {
-	if len(payload) != 0x74 {
-		return CapturedActivityState116{}, fmt.Errorf("captured activity-state len = %#x, want 0x74", len(payload))
-	}
-	var out CapturedActivityState116
-	copy(out.OpaquePrefix[:], payload[:0x18])
-	report, err := ParseActivityStateReport40(payload[0x18:0x40])
-	if err != nil {
-		return CapturedActivityState116{}, err
-	}
-	out.Report = report
-	copy(out.OpaqueMiddle[:], payload[0x40:0x68])
-	out.TailMarker = binary.BigEndian.Uint32(payload[0x68:0x6c])
-	copy(out.WorldIP[:], payload[0x6c:0x70])
-	out.WorldToken = binary.BigEndian.Uint32(payload[0x70:0x74])
-	return out, nil
-}
-
-func (s CapturedActivityState116) Marshal() []byte {
-	out := make([]byte, 0x74)
-	copy(out[:0x18], s.OpaquePrefix[:])
-	copy(out[0x18:0x40], s.Report.Marshal())
-	copy(out[0x40:0x68], s.OpaqueMiddle[:])
-	binary.BigEndian.PutUint32(out[0x68:0x6c], s.TailMarker)
-	copy(out[0x6c:0x70], s.WorldIP[:])
-	binary.BigEndian.PutUint32(out[0x70:0x74], s.WorldToken)
-	return out
-}
-
-func (s *CapturedActivityState116) RewriteWorldEndpoint(endpoint DemonwareSockAddr) {
-	s.Report.PrivateEndpoint = endpoint
-	s.Report.PublicEndpoint = endpoint
-	copy(s.WorldIP[:], endpoint.IP[:])
-}
 
 func BuildActivityStateMode4() []byte { return bapwire.LocalActivityMode4() }
 
@@ -1089,7 +879,7 @@ func BuildDirectorActivityStatus(req DirectorActivityRequest, body []byte) []byt
 }
 
 func BuildNoPeerDirectorStatus(req DirectorActivityRequest) []byte {
-	return BuildDirectorActivityStatus(req, []byte{0x1a, 0x03, 0x10, 0x90, 0x03})
+	return buildDirectorReservationStatus(req, bapwire.DirectorReservation{UnknownField2: 400})
 }
 
 func BuildLaunchGateDirectorStatus(req DirectorActivityRequest) []byte {
@@ -1121,173 +911,6 @@ func DirectorActivityStatusSubtype(payload []byte) (DirectorActivitySubtype, boo
 		}
 	}
 	return 0, false
-}
-
-func RewriteDirectorActivityStatusToken(payload []byte, tokenRaw []byte) ([]byte, bool) {
-	if len(tokenRaw) == 0 || len(payload) < 2 || binary.BigEndian.Uint16(payload[:2]) != StatusOK {
-		return nil, false
-	}
-	return replaceProtoRawVarintField(payload, 2, 0x10, tokenRaw)
-}
-
-func rewriteDirectorActivityStatusPeerTransport(payload, liveRecord []byte, endpoint DemonwareSockAddr) ([]byte, int) {
-	if len(payload) < 2 || binary.BigEndian.Uint16(payload[:2]) != StatusOK {
-		return payload, 0
-	}
-	if liveRecord != nil && len(liveRecord) != selectedAccountPeerRecordLen {
-		return payload, 0
-	}
-	out := append([]byte(nil), payload...)
-	rewritten := 0
-	for searchStart := 0; searchStart < len(out); {
-		rel := bytes.Index(out[searchStart:], selectedAccountPeerNATMask)
-		if rel < 0 {
-			break
-		}
-		maskStart := searchStart + rel
-		recordStart := maskStart - 14
-		recordEnd := recordStart + selectedAccountPeerRecordLen
-		if recordStart >= 0 && recordEnd <= len(out) {
-			if liveRecord != nil {
-				// Match selected-account membership projection: the session id,
-				// endpoints, and security key identify the live transport, while
-				// bytes 32:44 remain the server-owned account/membership span.
-				copy(out[recordStart:recordStart+32], liveRecord[:32])
-				copy(out[recordStart+44:recordEnd], liveRecord[44:])
-			}
-			wireEndpoint := endpoint.Marshal()
-			copy(out[recordStart+8:recordStart+14], wireEndpoint)
-			copy(out[recordStart+26:recordStart+32], wireEndpoint)
-			rewritten++
-			searchStart = recordEnd
-			continue
-		}
-		searchStart = maskStart + len(selectedAccountPeerNATMask)
-	}
-	if rewritten == 0 {
-		return payload, 0
-	}
-	return out, rewritten
-}
-
-// RewriteDirectorActivityStatusPeerEndpoints replaces both socket addresses in
-// every byte-aligned 60-byte Demonware peer record carried by a Director
-// status. It leaves all other captured peer fields unchanged.
-func RewriteDirectorActivityStatusPeerEndpoints(payload []byte, endpoint DemonwareSockAddr) ([]byte, int) {
-	return rewriteDirectorActivityStatusPeerTransport(payload, nil, endpoint)
-}
-
-// RewriteDirectorActivityStatusPeerTransport projects the live client's
-// transport/session id and security key into each Director peer record and
-// routes both advertised endpoints to the local world listener.
-func RewriteDirectorActivityStatusPeerTransport(payload, liveRecord []byte, endpoint DemonwareSockAddr) ([]byte, int) {
-	return rewriteDirectorActivityStatusPeerTransport(payload, liveRecord, endpoint)
-}
-
-// RewriteDirectorActivityStatusPeerIdentity rebuilds a peer-reservation
-// status with the complete live peer record and name. Rebuilding the nested
-// protobuf fields is required because a live peer name need not have the same
-// byte length as the captured fixture name.
-func RewriteDirectorActivityStatusPeerIdentity(payload, liveRecord []byte, endpoint DemonwareSockAddr, peerName string) ([]byte, int) {
-	if len(payload) < 2 || binary.BigEndian.Uint16(payload[:2]) != StatusOK ||
-		len(liveRecord) != selectedAccountPeerRecordLen || peerName == "" {
-		return payload, 0
-	}
-	statusFields, err := wire.Parse(payload[2:])
-	if err != nil {
-		return payload, 0
-	}
-	rewritten := 0
-	for statusIndex := range statusFields {
-		statusField := &statusFields[statusIndex]
-		if statusField.Number != 3 || statusField.Type != wire.TypeBytes {
-			continue
-		}
-		reservationFields, err := wire.Parse(statusField.Bytes)
-		if err != nil {
-			continue
-		}
-		for reservationIndex := range reservationFields {
-			reservationField := &reservationFields[reservationIndex]
-			if reservationField.Number != 1 || reservationField.Type != wire.TypeBytes {
-				continue
-			}
-			peerFields, err := wire.Parse(reservationField.Bytes)
-			if err != nil {
-				continue
-			}
-			peerRewritten := false
-			for peerIndex := range peerFields {
-				peerField := &peerFields[peerIndex]
-				switch {
-				case peerField.Number == 1 && peerField.Type == wire.TypeBytes:
-					recordFields, err := wire.Parse(peerField.Bytes)
-					if err != nil {
-						continue
-					}
-					for recordIndex := range recordFields {
-						recordField := &recordFields[recordIndex]
-						if recordField.Number != 1 || recordField.Type != wire.TypeBytes || len(recordField.Bytes) != selectedAccountPeerRecordLen {
-							continue
-						}
-						record := append([]byte(nil), liveRecord...)
-						wireEndpoint := endpoint.Marshal()
-						copy(record[8:14], wireEndpoint)
-						copy(record[26:32], wireEndpoint)
-						recordField.Bytes = record
-						peerField.Bytes = marshalWireFields(recordFields)
-						peerRewritten = true
-						break
-					}
-				case peerField.Number == 2 && peerField.Type == wire.TypeBytes:
-					peerField.Bytes = []byte(peerName)
-				}
-			}
-			if !peerRewritten {
-				continue
-			}
-			reservationField.Bytes = marshalWireFields(peerFields)
-			rewritten++
-		}
-		statusField.Bytes = marshalWireFields(reservationFields)
-	}
-	if rewritten == 0 {
-		return payload, 0
-	}
-	out := append([]byte{0x00, 0xc8}, marshalWireFields(statusFields)...)
-	return out, rewritten
-}
-
-func marshalWireFields(fields []wire.Field) []byte {
-	enc := wire.NewEncoder()
-	for _, field := range fields {
-		switch field.Type {
-		case wire.TypeVarint:
-			enc.Varint(field.Number, field.Value)
-		case wire.TypeFixed64:
-			if len(field.Bytes) == 8 {
-				enc.Fixed64(field.Number, binary.LittleEndian.Uint64(field.Bytes))
-			}
-		case wire.TypeBytes:
-			enc.Bytes(field.Number, field.Bytes)
-		case wire.TypeFixed32:
-			if len(field.Bytes) == 4 {
-				enc.Fixed32(field.Number, binary.LittleEndian.Uint32(field.Bytes))
-			}
-		}
-	}
-	return enc.BytesValue()
-}
-
-func BuildTokenStatus13(requestPayload []byte) []byte {
-	out := make([]byte, 0, 16)
-	out = append(out, 0x00, 0xc8)
-	if len(requestPayload) >= 8 {
-		out = append(out, 0x08)
-		out = append(out, encodeProtoVarint(binary.BigEndian.Uint64(requestPayload[:8]))...)
-		out = append(out, 0x10, 0x00)
-	}
-	return out
 }
 
 type DemonwareSockAddr = worldwire.SockAddr
@@ -1327,4 +950,15 @@ func protoRawVarintField(payload []byte, offset int, wantTag byte) ([]byte, bool
 
 func replaceProtoRawVarintField(payload []byte, offset int, wantTag byte, raw []byte) ([]byte, bool) {
 	return wire.ReplaceRawVarintField(payload, offset, wantTag, raw)
+}
+
+func BuildTokenStatus13(requestPayload []byte) []byte {
+	out := make([]byte, 0, 16)
+	out = append(out, 0x00, 0xc8)
+	if len(requestPayload) >= 8 {
+		out = append(out, 0x08)
+		out = append(out, encodeProtoVarint(binary.BigEndian.Uint64(requestPayload[:8]))...)
+		out = append(out, 0x10, 0x00)
+	}
+	return out
 }

@@ -1,5 +1,31 @@
 # V2 Debug API, Tower Item Flows, And Enemy Spawn Research
 
+## Current generated diagnostics (September 26)
+
+The June implementation and live evidence below are historical and superseded
+for serving behavior. `/debug/item_received`, `/debug/quests` and
+`/debug/rahool_decrypt` publish current owned state through
+`BuildInventoryMutationResources`, sharing the login resource codecs. They no
+longer embed Sterling, Rahool or 0x98b9 → 0x98ba snapshots. Plans describe proposed
+mutations and state loaded at dispatch (`embedded_fixture: false`); no fixed
+length/hash is promised before persistence. Gameplay acceptance of these new
+responses is pending.
+
+Item references use `current` mode; `embedded`/`typed_sparse` modes are rejected.
+Rahool requires an explicit owned engram key; an omitted output key comes from
+the DB allocator. Quest `tail_selector` overrides are rejected. Atomic item
+replacement prevents a failed grant from consuming the old item and duplicate
+consumption from minting another. Dry-run does not mutate state or reserve IDs.
+See `notes/private-server.md` and
+`progress_logs/2026-09-26-diagnostic-generation-audit.md` for contracts and checks.
+
+Xander pre-selector, membership "offer materializer", quest-accept and Sterling
+container-claim constructors had only test callers and were retired. No vendor
+state is fabricated from their temporal proximity in the capture. Native
+0x0192/0x0385 vendor behavior is not established by out-of-band API publication.
+The old live passes below do not establish a pass for this implementation.
+
+
 This is the active deliverables tracker for the next Destiny 1 private-server
 RE pass. Keep final claims concise here and put chronological command output,
 failed probes, and capture/run narratives in dated `progress_logs/` entries.
@@ -321,7 +347,7 @@ reward display around `16:38:18` still has no matching new main-BAP item push
 in the tight window, which suggests some visible reward presentation can be
 client-side display of state already pushed earlier.
 
-### Current `/debug/item_received` Implementation (2026-06-20)
+### Historical `/debug/item_received` Implementation (2026-06-20)
 
 `POST /debug/item_received` now exists in `v2/internal/debugapi/server.go` as a
 partial, explicit implementation. It defines these request parameters:
@@ -479,7 +505,7 @@ go test ./v2/internal/bap ./v2/internal/db ./v2/internal/debugapi
 - [x] Build a replayable or constructible decryption response path in v2 using
   typed/embedded packet builders, not runtime pcap reads.
 
-### Current Rahool Findings (2026-06-20)
+### Historical Rahool Findings (2026-06-20)
 
 The primary Rahool window is anchored by the human LOG: `17:12:30` talk to
 Rahool, `17:12:40` accept glimmer, and `17:12:49` decrypt engram.
@@ -1151,22 +1177,12 @@ Durable screenshots are under
 Gatewatch control remains under `captures/rpcs3/armor-stat-rolls/20260728/`,
 but its statless duplicate rows are no longer the strongest evidence.
 
-The schema decoder still consumes only the first `0x1be` bits of the runtime
-row and leaves `0x31a` trailing bits unresolved. The confirmed roll selectors
-are in that unresolved tail. The server database still has no first-class
-armor-roll model and the normal projector does not derive this state from
-`item_plugs`; current DB-backed row rewriting preserves or inherits captured
-tail state rather than intentionally generating a roll.
-
-For targeted RE only, the World's Grave fixture loader supports:
-
-```text
-D1_DEBUG_MOON_WORLDS_GRAVE_ITEM_PATCHES='<runtime-key>@<byte-offset>=<hex-bytes>[;...]'
-```
-
-This overlay is scoped to
-`moon-worldsgrave-selected-character-inventory`, rejects missing keys and
-out-of-range writes, and is not a production armor-roll representation.
+The runtime item schema is now fully serialized through `RuntimeItemState`,
+with talent state and objective counters from the owned database. The previous
+World's Grave byte overlay and capture inventory bisections were retired on
+September 26; they no longer describe a serving path. Historical roll trials
+above remain evidence, while current ownership is documented in
+[server-state-audit.md](server-state-audit.md).
 
 ## Documentation And Check-Off Policy
 

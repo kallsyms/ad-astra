@@ -74,48 +74,6 @@ func TestBuildSelectedReferenceDeltaBodyEncodesQuestProgressionSlot(t *testing.T
 	}
 }
 
-func TestBuildSelectedReferenceResourcePayloadEncodesSterlingSlot(t *testing.T) {
-	kind := uint16(0x954b)
-	key := uint64(0x60000019d5b18807)
-	meta0 := int32(1)
-	meta1 := int32(109)
-
-	payload, list, err := BuildSelectedReferenceResourcePayload(0x18b, 112, []SelectedReferenceEntry{{
-		Slot: 59,
-		Kind: &kind,
-		Key:  &key,
-		Meta: [3]*int32{&meta0, &meta1, nil},
-	}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	parsed, err := ParseResourceListPayload(payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if parsed.ParentCount() != list.ParentCount() || parsed.ChildCount() != list.ChildCount() {
-		t.Fatalf("round-trip counts = %d/%d, want %d/%d", parsed.ParentCount(), parsed.ChildCount(), list.ParentCount(), list.ChildCount())
-	}
-	parent := parsed.Parents[0]
-	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x18b {
-		t.Fatalf("parent = type %#x key %#x seq %#x", parent.Type, parent.Key, parent.Sequence)
-	}
-	if got := len(parent.Children); got != 1 {
-		t.Fatalf("child count = %d, want 1", got)
-	}
-	child := parent.Children[0]
-	if child.Token != selectedCharacterSummaryChildToken || child.Key != selectedCharacterResourceKey {
-		t.Fatalf("child = token %#x key %#x", child.Token, child.Key)
-	}
-
-	bit := selectedReferenceArrayStartBit + 59*5
-	assertSelectedPresentUint(t, child.Body, &bit, 16, 0x954b)
-	assertSelectedPresentUint(t, child.Body, &bit, 64, key)
-	assertSelectedPresentUint(t, child.Body, &bit, 32, selectedReferenceCountBias+1)
-	assertSelectedPresentUint(t, child.Body, &bit, 32, selectedReferenceCountBias+109)
-	assertSelectedAbsent(t, child.Body, &bit)
-}
-
 func TestBuildSelectedReferenceDeltaBodyRejectsInvalidSlots(t *testing.T) {
 	if _, err := BuildSelectedReferenceDeltaBody(0, []SelectedReferenceEntry{{Slot: -1}}); err == nil || !strings.Contains(err.Error(), "out of range") {
 		t.Fatalf("slot -1 err = %v, want out of range", err)

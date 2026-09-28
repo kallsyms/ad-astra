@@ -27,18 +27,22 @@ Hardware evidence is
 `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`:
 ship interaction frame 2637, network interaction 3262, Dock trigger 3664,
 initial encounter clear 4087, Riksis death 5133, final supporting group clear
-5315. The native capture test finishes only at 5315. Commands use bounded
-capture-backed state rows, keyed to actual owned events rather than capture
-elapsed time. The complete scene remains partly capture-backed; the scoped generated-local
-comparison below has completed live combat and delivery.
+5315. The native capture test finishes only at5315. As of September26, commands
+and complete private scene snapshots use typed generated state, live clocks/seeds
+and current player identity. No runtime Restoration capture reads remain.
+Default Dock entry uses the named `members` policy validated in the earlier R
+trial; `constructor`, `triggers` and `bindings` remain diagnostic alternatives.
+Refresh/reentry retains existing state, including cleared squads. This new complete
+generator has not yet had remote gameplay acceptance; earlier live results below
+apply to their recorded revisions. Cosmodrome ambient population is still required
+public-world work. See [the generation log](../progress_logs/2026-09-26-story-generation.md)
+and `notes/mission-initialization-review.md` for annotation provenance.
 
-The opt-in `-restoration-local-initialization` comparison replaces only the
-33 local Dock sensors, preserving the complete native ownership header,
-record order and 67 remaining records. Modes are `constructor`, `triggers`,
-`bindings` and `members`; the latter adds named north/south member-demand
-annotations to the typed AI-objective bindings. Fresh R verified `members` through actual 13-kill completion, results and four-second Continue delivery into ordinary inventory. Constructor/triggers/bindings alone remain untested. The older complete-roster builder is a separate codec
-experiment, not the admission implementation. See
-`notes/mission-initialization-review.md` for field provenance and limits.
+Readiness tracking is now scoped to the requested reference and load-generation
+flags. Explicit0→2→3 and coalesced0→3 are supported; late2 cannot rewind the same
+ready goal, while a changed goal/generation resets tracking. This is reconstructed
+story policy, not a proven universal native rule; Tower retains its independently
+validated shared behavior.
 
 The network terminal's measured player position is
 `[-15.710691, -703.830139, -0.522546]`, yaw4.725824. Its recorded route is

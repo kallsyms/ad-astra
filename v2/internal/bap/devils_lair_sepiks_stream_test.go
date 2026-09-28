@@ -6,12 +6,15 @@ import (
 )
 
 func TestDevilsLairSepiksInitialStartsNativeStream(t *testing.T) {
-	native := nativeDevilsBlastInitial(t)
+	native, err := devilsBlastScene()
+	if err != nil {
+		t.Fatal(err)
+	}
 	initial, err := devilsSepiksScene()
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, body := range map[string][]byte{"native Blast8770": native, "generated Lair": initial} {
+	for name, body := range map[string][]byte{"generated Blast": native, "generated Lair": initial} {
 		parsed, err := parseSensorInitializationRecords(body)
 		if err != nil || parsed.HeaderBits != 42 {
 			t.Fatalf("%s header: %+v, %v", name, parsed, err)

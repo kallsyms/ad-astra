@@ -57,38 +57,50 @@ cuts through its schema; it is generated as one stream before that split.
 ## Peer transport
 
 `internal/worldwire` implements the native codecs; `internal/peerprofile`
-contains historical Tower, Venus, and remote-host values shared by both servers.
-
-| Former payload | Bytes | Recovered structure |
-| --- | ---: | --- |
-| Tower / Venus / remote-host QoS suffix | 88 / 85 / 82 | Length, two u32s, byte, activity probe and peer state |
-| Venus control | 48 | Bungie `connect-request`, kind 4 |
-| Venus state | 196 | Bungie `join-request`, kind 9 |
-| Venus extended state | 242 | Join request followed by connect request |
-| Legacy stage-20 key | 36 | Private/public socket addresses and two metadata fields |
+constructs messages from current host advertisements and per-attempt state.
+Historical Tower/Venus/remote-host profile constructors and the extended third
+packet with its stale endpoint have been removed.
 
 QoS consumer `00b47ed4` reads the outer fields. Publication follows
 `008ac710` → `0093eb5c`, then `0011cdc4` → `0012226c` → `00b3c200` →
 `00b47d24`. Native `0093eb5c` encodes the activity header and kind-2 union;
-`008ab4a8` encodes the shared peer state. `008a9f08` encodes the player-set
+`008ab4a8` encodes shared peer state. `008a9f08` encodes the player-set
 summary, including three biased 11-bit values, a 19-bit difficulty code, and
-counted player entries. The peer-state arrays trim trailing zero entries; its
-final 96-bit field is explicitly raw in the native serializer.
+counted player entries. Unknown names refer to native object offsets.
 
-Registrations `008c8ab4` and `008cbc04` establish the names, kinds, and native
-sizes `0x2c` and `0xb28`. Encoders `008c8be8` and `008cc100` establish field
-boundaries. `009446a0` adds optional 13-bit and 20-bit fields before shared
-peer state. The player name is a native 36-byte field (`00118ec4`). Packet
-headers carry native object size, not encoded byte length. Linked-message
-framing reproduces all three original packets, including the unaligned second
-message; the framing writer itself has not been independently located.
+The former raw 96-bit tail is **three float32 values** at `1ac/1b0/1b4`:
+constructor `008aa468` copies them from configuration `38/3c/40`, and consumer
+`00944e90` separately normalizes them using `008ac0a0/008ac0f8/008ac150`.
+Their individual meanings remain unknown; they are not established coordinates.
+The trimmed arrays at `174/188` are the party-size histogram and join capacity
+by party size. `19c/1a0` are occupied/available player slots. Unpartitioned
+capacity follows `0091b894`: min(remaining groups, free players / party size).
+Partitioned/team branches need separate policy inputs before use.
 
-Only the observed peer-state union variants are implemented. Unknown names
-refer to native object offsets. Local endpoint projection changes address
-fields before serialization. For compatibility, the second connect request
-inside the extended packet retains its historical endpoint, matching the old
-projection's behavior. The stage-20 address is a historical synthetic trial
-value, not a newly established routing policy.
+Native `00903600` constructs join requests with the destination session ID
+from `008f6740`, a separate operation ID, and current joining membership.
+The server initiator now uses the live BAP client record for that destination,
+fresh operation IDs, and its own host address. A headless server contributes no
+locally controlled player rows. `worldhost.Identity.PublishAdvertisement`
+publishes owned activity and population state; unpublished hosts have zero
+capacity. BAP publication/lifecycle integration is still required by R1.
+
+Compatibility checksum/build defaults `be72/c953` are supported 1.24 values.
+`0093e380` computes the checksum using version and string getters;
+`008970e8` takes both build words from `000b99b4` and supplies protocol 5.
+The runtime getter storage is not initialized in the static image, so these
+values are not independently recomputed. `UnknownActivity00=90e7330801f4d000`
+is an unresolved configuration value, not a host ID or transaction ID.
+
+Registrations `008c8ab4` and `008cbc04` establish control kinds and native sizes;
+packet headers contain native object size, not encoded byte length. The parser
+validates complete linked packets, native sizes, bounds, and padding before
+mutating attempt state. Historical compact responses are **connect-refuse**
+(kind 6, reason 2) and **join-refuse** (kind 13, reason 4), not acceptance.
+Matching refusal is terminal for the attempt; packet ordinal is not a response
+trigger. Application replication beyond these controls remains incomplete.
+
+See [transport generation evidence and handoff](../progress_logs/2026-09-26-peer-transport-generation.md).
 
 ## SignOn and application challenges
 
@@ -101,13 +113,26 @@ and content base URL. Other tags retain their IDs as unknown field names in
 `internal/signon/content_config.go`. Configuring a URL/path now updates the
 string field; the old byte patch incorrectly treated its length as BE32.
 
-The 248-byte SignOn session ticket is the unresolved exception. Native
-`0028d9ec` copies authentication material for later C19 submission without
-decoding its internal fields. `SessionTicket` models its observed BE32 length
-and 244-byte opaque value. That unchanged value is explicitly stored in
-`internal/signon/retail_auth_ticket.bin`; moving it does **not** constitute
-reverse-engineering its server-side authentication format. There is no evidence
-for replacing it with invented scalar fields.
+The historical 248-byte SignOn ticket is no longer a runtime dependency.
+September 26 RE followed native `0028d9ec` past its register-save thunk into
+`0028d9f4`: it copies the authentication blob with its supplied length and does
+not decode retail ticket internals. Shared SignOn now transports the supplied
+local bearer unchanged in success field 4, which C19 echoes in field 1.
+Verified RPCN and explicitly insecure local HTTP sessions both issue fresh
+32-byte random bearers; DB ownership/expiry and SHA256 hashes supply local
+authentication semantics. The sealed retail ticket was removed, not assigned
+invented plaintext fields. See `notes/capture-replacement-plan.md` for provenance.
+
+The BAP preface's 120 bytes are sixty PRNG uint16 samples, established by
+`008c75bc–008c75f4`. The response decoder checks its length and copies it into
+temporary storage; the consumer discards it after successful status. Both server
+preface paths now generate fresh typed random padding, without capture reads.
+
+Generated summary/profile responses share native `80801941`. Typed serializers
+now name the account identity, result, sequence and clock, preserve bounded
+parameter vectors with native-offset Unknown names, and use live DB/session
+values. Unknown parameter semantics and the exact RE attempts are in the shared
+ledger; their static defaults are inferred from the hardware corpus.
 
 Both application challenges use `ApplicationMemoryChallenge`: protobuf kind,
 nonce, nested parameters, and memory range. The 29-byte v2 request selects

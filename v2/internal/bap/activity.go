@@ -16,6 +16,7 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
+	storyApplied        map[string]bool
 	mu                  sync.Mutex
 	id, owner           string
 	kind                string
@@ -59,7 +60,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		owner := s.id
 		var store game.Store
 		if s.server != nil && s.server.Store != nil {
-			account, character, err := s.server.selectedAccount(ctx)
+			account, character, err := s.accountProjectionState(ctx)
 			if err != nil {
 				return err
 			}
@@ -124,73 +125,10 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 	s.mu.Unlock()
 	return nil
 }
-func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
-	if a := s.missionInstance(); a != nil {
-		return a, s.restorationSocket, nil
-	}
-	if s.server == nil || s.server.Registry == nil {
-		return nil, 0, nil
-	}
-	var candidate *activityInstance
-	for _, main := range s.server.Registry.sessionsForRole("main") {
-		if !s.matchesActivityAccount(main) {
-			continue
-		}
-		if a := main.missionInstance(); a != nil {
-			if candidate != nil && candidate != a {
-				return nil, 0, fmt.Errorf("ambiguous mission admission")
-			}
-			candidate = a
-		}
-	}
-	if candidate == nil {
-		return nil, 0, nil
-	}
-	a := candidate
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if a.retired {
-		return nil, 0, fmt.Errorf("mission is retired")
-	}
-	for n := range a.sockets {
-		if a.kind == "cosmodrome-patrol" && n >= 3 {
-			return nil, 0, fmt.Errorf("patrol supports initial streams and the first Mothyards host")
-		}
-		// Reconnect requires an explicit role/resume handshake which is not decoded
-		// yet. Do not guess a closed secondary is a new primary or third host.
-		if a.sockets[n] == nil {
-			if n == 2 {
-				primary := a.sockets[0]
-				primary.mu.Lock()
-				prepared := primary.restorationSent["mothyards-primary-prepare"] && primary.mothyardsRequested && !primary.closed.Load()
-				primary.mu.Unlock()
-				if !prepared {
-					return nil, 0, fmt.Errorf("public host admission requires a prepared Mothyards peer")
-				}
-			}
-			if n == 3 {
-				primary := a.sockets[0]
-				primary.mu.Lock()
-				prepared := primary.restorationSent["shore-primary-ready"] && primary.shorePreparation.requested && !primary.closed.Load()
-				primary.mu.Unlock()
-				if !prepared {
-					return nil, 0, fmt.Errorf("public host admission requires a prepared shore peer")
-				}
-			}
-			a.sockets[n] = s
-			s.mu.Lock()
-			s.activity = a
-			s.restorationSocket = n + 1
-			s.mu.Unlock()
-			return a, n + 1, nil
-		}
-	}
-	return nil, 0, fmt.Errorf("restoration mission-host/resume admission not implemented")
-}
 
 // Caller holds Session.mu. Role bindings are immutable once admitted.
 func (s *Session) restorationWire() *towerBubbleState {
-	if s.strikeGuest {
+	if s.strikeGuest || s.selectedCoreOwned {
 		return &s.towerBubble
 	}
 	if s.activity != nil && s.restorationSocket >= 1 && s.restorationSocket <= len(s.activity.streams) {

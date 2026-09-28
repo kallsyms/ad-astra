@@ -1,9 +1,10 @@
 package bap
 
 import (
+	"testing"
+
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
-	"testing"
 )
 
 func TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities(t *testing.T) {

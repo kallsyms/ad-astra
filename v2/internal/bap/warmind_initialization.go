@@ -49,6 +49,14 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 	if err != nil {
 		return nil, 0, err
 	}
+	annotations, err := generatedWarmindTerrestrialInitialAnnotations(scene, mode)
+	if err != nil {
+		return nil, 0, err
+	}
+	return generateLocalSceneInitial(scene, source, annotations)
+}
+
+func generatedWarmindTerrestrialInitialAnnotations(scene packageSceneDefinition, mode string) ([]namedSensorInitialState, error) {
 	var annotations []namedSensorInitialState
 	switch mode {
 	case "constructor":
@@ -57,7 +65,7 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 			annotations = append(annotations, namedSensorInitialState{Registry: "85639451", Name: name, Family: 29, State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}}})
 		}
 	default:
-		return nil, 0, fmt.Errorf("unknown Warmind local initialization mode %q", mode)
+		return nil, fmt.Errorf("unknown Warmind local initialization mode %q", mode)
 	}
 	if mode == "bindings" || mode == "members" || mode == "objects" {
 		// These named bindings are explicit annotations from native58400.
@@ -82,11 +90,11 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 		} {
 			objective, err := scene.sensorNamed("85639451", binding.objective, 3)
 			if err != nil {
-				return nil, 0, err
+				return nil, err
 			}
 			ref, err := objective.sensorKey()
 			if err != nil {
-				return nil, 0, err
+				return nil, err
 			}
 			annotations = append(annotations, namedSensorInitialState{
 				Registry: "85639451", Name: binding.objective, Family: 3,
@@ -121,14 +129,14 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 		// portion of the snapshot; no sensed interaction state is replayed.
 		filter, err := scene.sensorNamed("85639451", "obj_placement_m2_o3a._object_filter", 33)
 		if err != nil {
-			return nil, 0, err
+			return nil, err
 		}
 		if !filter.Global {
-			return nil, 0, fmt.Errorf("warmind terminal filter is not a retained global")
+			return nil, fmt.Errorf("warmind terminal filter is not a retained global")
 		}
 		filterKey, err := filter.sensorKey()
 		if err != nil {
-			return nil, 0, err
+			return nil, err
 		}
 		for _, object := range []struct {
 			name      string
@@ -152,5 +160,5 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 			})
 		}
 	}
-	return generateLocalSceneInitial(scene, source, annotations)
+	return annotations, nil
 }

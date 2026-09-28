@@ -1,5 +1,38 @@
 # 0x2a/0x2b Director Activity
 
+## Current generated implementation (2026-09-26)
+
+Runtime capture lookup is removed. `internal/bapwire/director.go` serializes
+`DirectorSelectionState` (typed policy + candidate rules) and
+`DirectorReservation` (typed peers). `v2/internal/bap/director_policy.go`
+selects the static 1.24 policy using current decoded activity selection;
+Tower and Strike have distinct headers, while all nine supported story,
+Patrol, Guardian and City variants share one header. Candidate rules are
+common to all. Strike timeout uses the server matchmaker's 60-second setting.
+
+Ghidra message getter/decoder `00477d94/00477d9c` identifies protobuf descriptor
+`01306900`; selection child `013067dd` references policy `01306628` and rules
+`013067a4`. Packed descriptor interpretation was checked at `00bfbeac` and
+`00bfb514`; dispatch `005b5358` reaches `00490a30`, which copies the decoded
+policy to the request owner's continuation state. Individual unknown policy
+hashes/enums/floats remain `UnknownFieldN` after these attempts. No generic
+protobuf tree or captured packet body is embedded in production.
+
+Tower/Strike reservations advertise actual live hosts. The experimental local
+Venus world host now uses `worldhost.Identity`, generated once per app lifetime
+and shared by BAP and STUN. Its security ID and key are the same in the
+Director advertisement and DTLS lookup. `worldwire.PeerRecord` provides the
+shared security-ID/address/key structure. Reservation float fields 3/5 remain
+unknown (scoring is only an inference), with local default 1.
+
+Historical capture readers and rewrite helpers are test-only. The remaining
+sections below preserve wire/capture evidence and older proposed models;
+they are not descriptions of current runtime replay. R1's remaining Venus
+membership/join/probe identity reconciliation is required before dynamic
+validation; see `notes/capture-replacement-plan.md` and
+`progress_logs/2026-09-26-director-capture-replacement.md`.
+
+
 ## Scope
 
 `0x2a` is an encrypted client-to-server director/activity request. `0x2b` is

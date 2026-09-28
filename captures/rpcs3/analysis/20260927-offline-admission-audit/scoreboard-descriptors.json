@@ -1,0 +1,146 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "method": "Read-only descriptor extraction with ElfImageClient; no emulator or Ghidra session started.",
+  "schemas": [
+    {
+      "handle": "808008d0",
+      "root": "011fe8b8",
+      "header_words": [
+        "808008d0",
+        "00004470",
+        "00004470",
+        "000004c5",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "3f000000"
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155888908,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889190,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16912,
+          "bit_or_hash": 16912,
+          "tag": 1073
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889204,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17364,
+          "bit_or_hash": 17364,
+          "tag": 1186
+        },
+        {
+          "index": 3,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889365,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17464,
+          "bit_or_hash": 17464,
+          "tag": 1211
+        },
+        {
+          "index": 4,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17500,
+          "bit_or_hash": 17500,
+          "tag": 1218
+        },
+        {
+          "index": 5,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155873627,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17504,
+          "bit_or_hash": 17504,
+          "tag": 1219
+        }
+      ]
+    },
+    {
+      "handle": "8080055b",
+      "root": "011f021c",
+      "header_words": [
+        "8080055b",
+        "00000010",
+        "00000010",
+        "00000001",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "3f000000"
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 2147483648,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 10,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        }
+      ]
+    }
+  ],
+  "conclusion": "Scoreboard+4460 embeds8080055b: required biased signed32 at+00, optional u64 at+08. Descriptor does not establish constructor/default or consumer semantics. No value for the required scalar is inferred from the token correlation."
+}

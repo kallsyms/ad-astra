@@ -45,7 +45,11 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	update, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: sequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history}}}}}).MarshalPayload()
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, primary.server.Store, owner[1])
+	if err != nil {
+		return err
+	}
+	update, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: sequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: history}}}}}).MarshalPayload()
 	if err != nil {
 		return err
 	}

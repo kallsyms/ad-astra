@@ -99,16 +99,11 @@ func (s *Server) owned(ctx context.Context, p identity.Principal, accountID stri
 	return false
 }
 func (s *Server) account(ctx context.Context, membership string) (db.Account, error) {
-	accounts, e := s.Store.ListAccounts(ctx)
-	if e != nil {
-		return db.Account{}, e
+	key, err := strconv.ParseUint(membership, 10, 64)
+	if err != nil {
+		return db.Account{}, errors.New("invalid membership ID")
 	}
-	for _, a := range accounts {
-		if id(a.ParentKeyHex) == membership {
-			return a, nil
-		}
-	}
-	return db.Account{}, errors.New("account not found")
+	return s.Store.AccountByParentKey(ctx, key)
 }
 func character(ctx context.Context, store *db.Store, publicID string) (db.Character, error) {
 	chars, e := store.ListCharacters(ctx)

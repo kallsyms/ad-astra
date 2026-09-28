@@ -85,19 +85,13 @@ Each environment has a separate database and database role. Accounts is a third
 database; provider links and OAuth state are not shared by opening a game DB.
 Live has no sandbox flag. Sandbox has authenticated, account-scoped mutations.
 
-Generate the runtime fixtures on a trusted checkout:
-
-```sh
-python3 tools/build_runtime_fixtures.py .d1/runtime-deploy
-rsync -az .d1/runtime-deploy/ root@ad-astra.ghost.enterprises:/opt/ad-astra/runtime/
-```
-
-The bundle is private and mounted read-only at `/app/captures`. It contains
-capture-derived protocol rows and the content manifest, not full game files,
-raw pcaps, decryption keys, or the repository. Refresh it when runtime fixture
-sources change. It still contains historical payload state and must never be
-served as a web directory. Long-running decrypted BAP traces are disabled;
-Docker retains bounded service logs.
+The game images contain the typed protocol generators, authored catalogs and
+signed content-manifest metadata. They require no capture directory or runtime
+fixture bundle. The default manifest is generated and signature-verified from
+embedded metadata. Optional custom content must use a structurally validated
+`-content-manifest-file` override and, when serving local packages, an explicit
+read-only `-package-dir` mount. Retail game package binaries are not in the image.
+Long-running decrypted BAP traces are disabled; Docker retains bounded logs.
 
 ## Deploying images
 

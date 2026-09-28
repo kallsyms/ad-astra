@@ -1,9 +1,10 @@
 package bap
 
 import (
+	"sort"
+
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
-	"sort"
 )
 
 // Equipment carries resolved material palettes, not just inventory overrides.

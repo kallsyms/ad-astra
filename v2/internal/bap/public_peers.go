@@ -101,9 +101,8 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 	for _, peer := range s.server.Registry.sessionsForRole("main") {
 		// Include self: leaving a fireteam invalidates the caller's public pages,
 		// then C0c resubscribes them. A status-only reply leaves its card at 0/0.
-		// Bootstrap fixtures can also contain public pages for captured peers.
 		// Serve only this authenticated session's own account, and key the cache
-		// by account as well as page type so those rows cannot evict its data.
+		// by account as well as page type so another peer cannot evict its data.
 		if peer.server.Store == nil {
 			continue
 		}

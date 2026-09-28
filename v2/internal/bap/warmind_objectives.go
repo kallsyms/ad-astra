@@ -42,6 +42,9 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 		validOwner := func(key uint64) bool { return c.AccountID == owner[0] && c.RuntimeKeyHex == fmt.Sprintf("%016x", key) }
 		player, key, err := DecodeSensorIncident2665(in)
 		if err == nil && validOwner(player) {
+			if !a.ownsRoutedWorldSensor(s, key, player) {
+				return nil
+			}
 			name := ""
 			for _, candidate := range []string{"shore_arrival", "guards_entrance", "guards_room"} {
 				binding := bindings[candidate]
@@ -99,29 +102,6 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 		}
 	}
 	return a.drain(ctx)
-}
-
-func init() {
-	for name, rows := range warmindScanProjectionRows() {
-		storyObjectiveRows[name] = rows
-	}
-	for name, rows := range warmindDefenseProjectionRows() {
-		storyObjectiveRows[name] = rows
-	}
-	for name, rows := range map[string][]storyProjectionRow{
-		"encounter.activate/warmind_pipe_room02":         {{1, 58536, 80}},
-		"encounter.activate/warmind_pipe_reinforcement":  {{1, 58597, 50}},
-		"encounter.activate/warmind_pipe_room_door":      {{1, 58520, 85}},
-		"objective.activate/warmind_link_sparrow":        {{1, 55224, 56}, {1, 55224, 750}},
-		"objective.activate/warmind_reach_shore":         {{1, 55813, 1030}, {3, 55818, 147}, {1, 55827, 45}, {1, 55869, 135}, {1, 55910, 36}, {1, 55924, 343}},
-		"objective.activate/warmind_scan_amplifiers":     {{1, 56635, 45}, {1, 56681, 364}, {1, 56706, 1139}, {4, 56718, 55}},
-		"objective.activate/warmind_amplifier_ship":      {{1, 57291, 1184}, {4, 57293, 147}, {4, 57303, 67}},
-		"objective.activate/warmind_amplifier_coast":     {{1, 57910, 1097}, {4, 57911, 147}, {4, 57915, 63}},
-		"objective.activate/warmind_infiltrate_skywatch": {{1, 57924, 50}, {1, 57957, 45}, {1, 57962, 464}, {1, 57976, 36}, {1, 57976, 766}, {4, 57983, 67}},
-		"objective.activate/warmind_defend_ghost":        {{1, 59164, 343}, {1, 59164, 702}, {1, 59173, 45}, {1, 59241, 36}},
-	} {
-		storyObjectiveRows[name] = rows
-	}
 }
 
 func warmindDefensePhaseAllows(phase any, r StorySenseRecord) bool {

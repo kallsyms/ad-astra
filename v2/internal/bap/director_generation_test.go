@@ -1,13 +1,8 @@
 package bap
 
 import (
-	"bytes"
-	"context"
 	"encoding/hex"
 	"testing"
-
-	"github.com/kallsyms/ad-astra/internal/wire"
-	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 func TestDirectorSocialPolicyUsesCategoryInsteadOfTowerIdentity(t *testing.T) {
@@ -36,57 +31,5 @@ func TestDirectorSocialPolicyUsesCategoryInsteadOfTowerIdentity(t *testing.T) {
 	}
 	if directorSelectionState(devilsLairActivity).Policy.SearchTimeoutSeconds != uint32(strikeMatchmakingWait.Seconds()) {
 		t.Fatal("social policy changed strike matchmaking deadline")
-	}
-}
-
-func TestDirectorReservationUsesOwnedHostAndCurrentRequest(t *testing.T) {
-	session := newPeerPublicationSession(t, NewRegistry(), nil, "reservation")
-	host, err := session.ownedPeerWorld(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	endpoint := host.Record.Address.Private
-	host.Name = "a local host name with a different encoded length"
-	bytesField := func(p []byte, n int) []byte {
-		t.Helper()
-		fs, err := wire.Parse(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, f := range fs {
-			if f.Number == n && f.Type == wire.TypeBytes {
-				return f.Bytes
-			}
-		}
-		t.Fatalf("missing field %d", n)
-		return nil
-	}
-	for _, token := range []uint64{1, 300, 1<<63 + 77} {
-		payload, ok := session.venusPeerReservationStatus(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation, TokenRaw: encodeProtoVarint(token)})
-		if !ok {
-			t.Fatal("missing owned host")
-		}
-		fields, err := wire.Parse(payload[2:])
-		if err != nil {
-			t.Fatal(err)
-		}
-		if fields[1].Value != token {
-			t.Fatal("stale request token")
-		}
-		peer := bytesField(bytesField(payload[2:], 3), 1)
-		record, err := worldwire.ParsePeerRecord(bytesField(bytesField(peer, 1), 1))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if record != host.Record || record.Address.Private != endpoint || record.Address.Public != endpoint {
-			t.Fatal("reservation did not describe the owned host")
-		}
-		if !bytes.Equal(bytesField(peer, 2), []byte(host.Name)) {
-			t.Fatal("reservation used client or historical host name")
-		}
-	}
-	session.server.WorldHosts = nil
-	if _, ok := session.venusPeerReservationStatus(DirectorActivityRequest{Subtype: 1}); ok {
-		t.Fatal("advertised a nonexistent world host")
 	}
 }

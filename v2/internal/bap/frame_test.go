@@ -265,17 +265,6 @@ func TestActivityStateReportAndCapturedState(t *testing.T) {
 	}
 }
 
-func TestSyntheticActivityStateBuilders(t *testing.T) {
-	mode4 := BuildActivityStateMode4()
-	if len(mode4) != 0x74 || binary.BigEndian.Uint16(mode4[0x18:0x1a]) != 0x24 || binary.BigEndian.Uint16(mode4[0x6a:0x6c]) != 4 {
-		t.Fatalf("mode4 payload malformed")
-	}
-	mode16 := BuildActivityStateMode16()
-	if len(mode16) != 0x80 || binary.BigEndian.Uint16(mode16[0x18:0x1a]) != 0x24 || binary.BigEndian.Uint16(mode16[0x6a:0x6c]) != 0x10 {
-		t.Fatalf("mode16 payload malformed")
-	}
-}
-
 type oneByteReader struct {
 	data []byte
 }

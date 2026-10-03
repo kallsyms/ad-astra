@@ -19,8 +19,6 @@ type InventoryMutation struct {
 	Sequence              uint32 `json:"sequence"`
 	Marker                string `json:"marker"`
 	SelectedReferenceMode string `json:"selected_reference_mode"`
-	GeneratedCompletion   bool   `json:"generated_completion"`
-	GeneratedContext      uint32 `json:"generated_context"`
 }
 
 func BuildInventoryMutationResources(ctx context.Context, store *db.Store, mutation InventoryMutation) ([]byte, ResourceList, error) {
@@ -107,7 +105,7 @@ func BuildInventoryMutationResources(ctx context.Context, store *db.Store, mutat
 	return payload, list, err
 }
 
-func (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryMutation, completionToken uint16) error {
+func (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryMutation) error {
 	if s.server == nil || s.server.Store == nil {
 		return fmt.Errorf("inventory mutation requires a database")
 	}
@@ -132,15 +130,7 @@ func (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryM
 		return err
 	}
 	messages := []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)}
-	if mutation.GeneratedCompletion {
-		if completionToken == 0 {
-			return fmt.Errorf("this inventory event has no generated completion")
-		}
-		if mutation.GeneratedContext == 0 {
-			mutation.GeneratedContext = s.nextAppSeq(ctx)
-		}
-		messages = append(messages, outboundEncryptedMessage(MsgGeneratedResponse, mutation.GeneratedContext, NewGeneratedStatus(completionToken, 0).Marshal()))
-	}
+
 	return s.enqueueBatch(ctx, messages)
 }
 

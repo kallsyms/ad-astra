@@ -115,20 +115,16 @@ generator awaits remote gameplay acceptance. Cosmodrome public population and
 Shore cross-service incident routing remain required next-stage work; see
 [the generation log](../progress_logs/2026-09-26-story-generation.md).
 
-## Local initialization experiment
+## First-entry initialization
 
-`-warmind-local-initialization constructor` replaces all53 package-local
-Terrestrial sensors on the first private-area admission with native constructor
-initialization. `triggers` additionally enables the two authored guard triggers.
-`bindings` also supplies all 27 named squad-to-AI references and both native
-zero AI vectors. `members` adds only pipe-room squads 11/12 desired counts
-[2]/[1] and Field5=1; seed and routing retain constructor values. These are
-capture-derived named annotations, not relationships inferred from names.
-`objects` additionally initializes the named terminal/filter, door and Fallen
-tap using typed authoritative arguments, without captured sensed state.
-The current generated default is `objects`; the other modes remain diagnostic
-subsets. The earlier trials below used their recorded revisions. Current scene
-refresh overlays retained authority and does not reset a cleared encounter.
+Private Terrestrial entry initializes the 53 package-local sensors from typed
+state: two guard triggers, 27 named squad-to-AI references, both zero AI vectors,
+pipe-room desired counts [2]/[1] with Field5=1, and the named terminal/filter,
+door and Fallen tap. Seed and routing retain constructor defaults; sensed
+state is not copied. These relationships are explicit native annotations.
+The former selectable diagnostic subsets have been removed. This is the
+validated `objects` policy from the historical trials below. Scene refresh
+retains authority and does not reset a cleared encounter.
 
 The primary's Shore frame56603 has only2 of199 package-local sensors; those
 remaining belong to the public world stream. Applying the complete scene roster

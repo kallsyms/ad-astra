@@ -11,7 +11,7 @@ import (
 // the lookup request: the client may query a friend before querying itself.
 // Requests may also batch peers (retail Sept11 frame589 has two 36-byte entries).
 func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext) (bool, error) {
-	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
+	if s.server == nil || !s.server.SharedTower || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
 		return false, nil
 	}
 	p := plain.Payload
@@ -59,7 +59,7 @@ type publicResourceKey struct {
 // order; replacing a sparse body would erase fields absent from that delta.
 // Private inventory page4 and roster page3 must never enter this cache.
 func (s *Session) observePublicResources(payload []byte) {
-	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || s.role != "main" {
+	if s.server == nil || !s.server.SharedTower || s.role != "main" {
 		return
 	}
 	list, err := ParseResourceListPayload(payload)
@@ -92,7 +92,7 @@ func (s *Session) observePublicResources(payload []byte) {
 
 func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) (bool, error) {
 	request, err := ParseResourceSubscriptionRequest(plain.Payload)
-	if err != nil || s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || s.role != "main" {
+	if err != nil || s.server == nil || !s.server.SharedTower || s.role != "main" {
 		return false, nil
 	}
 	typ, key := uint32(request.ParentKind), request.ParentKey

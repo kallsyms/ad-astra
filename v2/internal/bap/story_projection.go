@@ -270,8 +270,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		plan.owners[role] = &storyDeliveryOwner{target: p.target, core: p.core, generation: p.generation, baseline: baseline, initial: p.annotations}
 	}
 	for _, publication := range publications {
-		target := publication.stream.target
-		rows := clonePublicationRows(target.projectStrikeWorldRows(publication.responses))
+		rows := clonePublicationRows(publication.responses)
 		owner := plan.owners[publication.role]
 		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock}
 		for i := range rows {

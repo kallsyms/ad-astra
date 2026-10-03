@@ -42,6 +42,12 @@ func (s *Store) AccountOffers(ctx context.Context) ([]uint8, error) {
 // UpdateAccountOffers accepts trusted server facts only. No client settings,
 // generated request, HTTP handler or level-based policy invokes this method.
 func (s *Store) UpdateAccountOffers(ctx context.Context, changes map[int]uint8) ([]uint8, error) {
+	return retryValue(ctx, func(ctx context.Context) ([]uint8, error) {
+		return s.updateAccountOffersAttempt(ctx, changes)
+	})
+}
+
+func (s *Store) updateAccountOffersAttempt(ctx context.Context, changes map[int]uint8) ([]uint8, error) {
 	if s.accountID == "" {
 		return nil, fmt.Errorf("account offers require an account view")
 	}

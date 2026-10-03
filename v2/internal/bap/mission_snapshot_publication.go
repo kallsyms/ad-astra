@@ -98,9 +98,7 @@ func (core *selectedAccountCore) deferMissionSnapshot(index int32, reset, initia
 func (a *activityInstance) flushStorySnapshots(ctx context.Context, owner *storyDeliveryOwner) error {
 	s := owner.target
 	for {
-		if owner.core.ownsPhaseScenePublication() {
-			s.syncGeneratedStrikeHost()
-		}
+
 		s.mu.Lock()
 		if s.selectedCore != owner.core || s.resourceJoinGeneration != owner.generation || s.closed.Load() {
 			s.mu.Unlock()
@@ -299,18 +297,10 @@ func (a *activityInstance) flushStorySnapshots(ctx context.Context, owner *story
 		if batch == nil {
 			return nil
 		}
-		if batch.receipt.scene != nil && !batch.worldProjected {
-			batch.rows = s.projectStrikeWorldRows(batch.rows)
-			batch.worldProjected = true
-		}
+
 		if err := s.sendFrozenStoryBatch(ctx, batch); err != nil {
 			return err
 		}
-		if !batch.published {
-			if err := s.publishStrikeRows(ctx, batch.rows, false); err != nil {
-				return err
-			}
-			batch.published = true
-		}
+
 	}
 }

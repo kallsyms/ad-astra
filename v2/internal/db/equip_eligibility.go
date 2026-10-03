@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
 
 // Bungie EquipFailureReason flags. D1 calls bit16 ItemNotOnCharacter;
@@ -35,7 +36,7 @@ func (e EquipEligibility) Err() error {
 }
 
 type equipQuery interface {
-	QueryRowContext(context.Context, string, ...any) *sql.Row
+	QueryRowContext(context.Context, string, ...any) persistence.Scanner
 	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
 }
 

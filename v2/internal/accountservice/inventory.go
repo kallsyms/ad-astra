@@ -66,6 +66,7 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 	if token := s.Sessions.GetString(ctx, cacheKey); token != "" {
 		var current string
 		err := s.Store.atomic(ctx, func(ctx context.Context) error {
+			current = ""
 			info, err := s.Store.GetByAccess(ctx, token)
 			if err != nil {
 				return err
@@ -81,7 +82,7 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 				return nil
 			}
 			// The manager does not check refresh audience itself; validate above,
-			// and rotate the pair under the same cross-replica lock as /oauth/token.
+			// and rotate the pair in the same serializable transaction as /oauth/token.
 			renewed, err := s.Manager.RefreshAccessToken(ctx, &oauth.TokenGenerateRequest{ClientID: c.ID, ClientSecret: c.Secret, Refresh: info.GetRefresh()})
 			if err == nil {
 				current = renewed.GetAccess()

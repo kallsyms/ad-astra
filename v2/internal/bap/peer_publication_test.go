@@ -45,7 +45,7 @@ func liveTestPeer(id byte) worldwire.PeerRecord {
 	return worldwire.PeerRecord{SecurityID: [8]byte{id}, SecurityKey: [16]byte{id}, Address: worldwire.PeerAddress{Private: worldwire.SockAddr{IP: [4]byte{10, 2, 3, id}, PortLE: 4567}}}
 }
 
-func TestPeerPublicationsSeparateWorldsAndCancelQueuedAdmissions(t *testing.T) {
+func TestPeerPublicationsSeparateWorldsAndCancelAdmissions(t *testing.T) {
 	ctx := context.Background()
 	registry := NewRegistry()
 	directory := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
@@ -53,12 +53,10 @@ func TestPeerPublicationsSeparateWorldsAndCancelQueuedAdmissions(t *testing.T) {
 	b := newPeerPublicationSession(t, registry, directory, "b")
 	var queued []worldhost.PeerAdmission
 	for i, s := range []*Session{a, b} {
-		s.server.VenusPeerDial = func(ad worldhost.PeerAdmission) bool { queued = append(queued, ad); return true }
 		if err := s.publishClientPeer(ctx, liveTestPeer(byte(i+1)).Marshal(), s.id); err != nil {
 			t.Fatal(err)
 		}
-		s.notifyVenusPeerDial()
-		s.notifyVenusPeerDial()
+		queued = append(queued, registry.peerPublications[s.registryAccountID()].Admission)
 	}
 	if len(queued) != 2 || queued[0].Host == queued[1].Host || queued[0].Host.Record.SecurityID == queued[1].Host.Record.SecurityID {
 		t.Fatal("world owners or admission notifications collapsed")
@@ -70,7 +68,7 @@ func TestPeerPublicationsSeparateWorldsAndCancelQueuedAdmissions(t *testing.T) {
 	if err := a.publishClientPeer(ctx, liveTestPeer(3).Marshal(), "new"); err != nil {
 		t.Fatal(err)
 	}
-	a.notifyVenusPeerDial()
+	queued = append(queued, registry.peerPublications[a.registryAccountID()].Admission)
 	if old.Current() || !queued[1].Current() || !queued[2].Current() {
 		t.Fatal("generation cancellation crossed worlds or retained obsolete queue entry")
 	}
@@ -88,7 +86,7 @@ func TestPeerPublicationsSeparateWorldsAndCancelQueuedAdmissions(t *testing.T) {
 	if err := a.publishClientPeer(ctx, peer.Marshal(), "reconnected"); err != nil {
 		t.Fatal(err)
 	}
-	a.notifyVenusPeerDial()
+	queued = append(queued, registry.peerPublications[a.registryAccountID()].Admission)
 	if previous.Current() || len(queued) != 4 || queued[3].PeerRecord != peer {
 		t.Fatal("changed credentials retained old attempt")
 	}
@@ -98,23 +96,7 @@ func TestPeerPublicationsSeparateWorldsAndCancelQueuedAdmissions(t *testing.T) {
 	}
 }
 
-func TestPeerPublicationQueueFailureIsRetryable(t *testing.T) {
-	s := newPeerPublicationSession(t, NewRegistry(), nil, "retry")
-	if err := s.publishClientPeer(context.Background(), liveTestPeer(5).Marshal(), "current"); err != nil {
-		t.Fatal(err)
-	}
-	accepted, calls := false, 0
-	s.server.VenusPeerDial = func(worldhost.PeerAdmission) bool { calls++; return accepted }
-	s.notifyVenusPeerDial()
-	accepted = true
-	s.notifyVenusPeerDial()
-	s.notifyVenusPeerDial()
-	if calls != 2 {
-		t.Fatal("queue failure consumed notification", calls)
-	}
-}
-
-func TestReservationSurvivesFirstAdmissionButRetiresOldDial(t *testing.T) {
+func TestReservationSurvivesFirstAdmissionButRetiresOldClaim(t *testing.T) {
 	ctx := context.Background()
 	s := newPeerPublicationSession(t, NewRegistry(), nil, "reservation-first")
 	host, err := s.ownedPeerWorld(ctx)
@@ -122,11 +104,12 @@ func TestReservationSurvivesFirstAdmissionButRetiresOldDial(t *testing.T) {
 		t.Fatal(err)
 	}
 	var claims []worldhost.PeerAdmission
-	s.server.VenusPeerDial = func(a worldhost.PeerAdmission) bool { claims = append(claims, a); return true }
 	if err := s.publishClientPeer(ctx, liveTestPeer(9).Marshal(), "client"); err != nil {
 		t.Fatal(err)
 	}
-	s.notifyVenusPeerDial()
+	if admission := s.server.Registry.peerPublications[s.registryAccountID()].Admission; admission.Current() {
+		claims = append(claims, admission)
+	}
 	s.resourcePublishMu.Lock()
 	s.mu.Lock()
 	s.resourceActivity.admit(s.resourceActivity.Generation, 777, 888)
@@ -137,7 +120,9 @@ func TestReservationSurvivesFirstAdmissionButRetiresOldDial(t *testing.T) {
 	if err != nil || after != host {
 		t.Fatal("first C03 invalidated already advertised host", err)
 	}
-	s.notifyVenusPeerDial()
+	if admission := s.server.Registry.peerPublications[s.registryAccountID()].Admission; admission.Current() {
+		claims = append(claims, admission)
+	}
 	if len(claims) != 2 || claims[0].Current() || !claims[1].Current() {
 		t.Fatal("old unbound claim survived or current claim missing")
 	}
@@ -151,14 +136,18 @@ func TestReservationSurvivesFirstAdmissionButRetiresOldDial(t *testing.T) {
 	s.mu.Unlock()
 	s.refreshPeerAdmission(ctx)
 	s.resourcePublishMu.Unlock()
-	s.notifyVenusPeerDial()
+	if admission := s.server.Registry.peerPublications[s.registryAccountID()].Admission; admission.Current() {
+		claims = append(claims, admission)
+	}
 	if claims[1].Current() || len(claims) != 2 {
 		t.Fatal("reconnect reused old publication")
 	}
 	if err := s.publishClientPeer(ctx, liveTestPeer(10).Marshal(), "reconnected"); err != nil {
 		t.Fatal(err)
 	}
-	s.notifyVenusPeerDial()
+	if admission := s.server.Registry.peerPublications[s.registryAccountID()].Admission; admission.Current() {
+		claims = append(claims, admission)
+	}
 	if len(claims) != 3 || !claims[2].Current() || claims[2].Host != host {
 		t.Fatal("fresh reconnect publication failed")
 	}

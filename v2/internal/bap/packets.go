@@ -697,10 +697,6 @@ const (
 	ActivityStateModeRelay  = bapwire.ActivityStateMode16Value
 )
 
-func BuildActivityStateMode4() []byte { return bapwire.LocalActivityMode4() }
-
-func BuildActivityStateMode16() []byte { return bapwire.LocalActivityMode16() }
-
 type ApplicationWrapper struct {
 	Variant    uint8
 	AppID      uint32

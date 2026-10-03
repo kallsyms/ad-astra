@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -166,8 +165,6 @@ func (s *Server) validateEvent(ctx context.Context, event *eventRequest) error {
 		payload = new(equipItemRequest)
 	case "move_item":
 		payload = new(moveItemRequest)
-	case "quest_objective_probe":
-		payload = new(bap.QuestObjectiveProbeRequest)
 	default:
 		return invalidRequest("Raw packet/event injection is not an account API")
 	}
@@ -187,8 +184,6 @@ func (s *Server) validateEvent(ctx context.Context, event *eventRequest) error {
 	case *equipItemRequest:
 		err = s.validateIdentities(ctx, "", request.CharacterID, "", request.RuntimeKeyHex)
 	case *moveItemRequest:
-		err = s.validateIdentities(ctx, "", "", "", request.RuntimeKeyHex)
-	case *bap.QuestObjectiveProbeRequest:
 		err = s.validateIdentities(ctx, "", "", "", request.RuntimeKeyHex)
 	}
 	if err != nil {

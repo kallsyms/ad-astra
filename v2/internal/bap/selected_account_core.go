@@ -158,12 +158,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	if err != nil {
 		return nil, err
 	}
-	if selection == venusIshtarActivity || selection == cosmodromePatrolActivity {
-		global, err = s.applyActivityAuthorityPolicy(global, variables)
-		if err != nil {
-			return nil, err
-		}
-	}
+
 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
 	core.Role = s.selectedAccountStreamRole()
 	core.PlayerCharacterKey = join.Identity.CharacterKey
@@ -195,14 +190,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	}
 	if kind := generatedStoryKind(selection); kind != "" {
 		core.Story = &storyMissionState{Kind: kind}
-		if s.server != nil {
-			if kind == "restoration" {
-				core.Story.LocalInitializationMode = s.server.RestorationLocalInitialization
-			}
-			if kind == "warmind" {
-				core.Story.LocalInitializationMode = s.server.WarmindLocalInitialization
-			}
-		}
+
 	}
 	core.Startup, err = newDestinationStartup(core)
 	if err != nil {
@@ -244,11 +232,11 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 			return nil, fmt.Errorf("activity selection changed during admission")
 		}
 		s.bindPublicWorldLifetime(main, core)
-		if !s.strikeGuest {
-			if err := s.resumeGeneratedMission(main, core); err != nil {
-				return nil, err
-			}
+
+		if err := s.resumeGeneratedMission(main, core); err != nil {
+			return nil, err
 		}
+
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

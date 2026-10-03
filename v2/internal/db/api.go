@@ -21,6 +21,12 @@ type APIMutation struct {
 }
 
 func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.aPIMutateAttempt(ctx, in)
+	})
+}
+
+func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 	if s.accountID == "" {
 		return errors.New("authenticated account required")
 	}

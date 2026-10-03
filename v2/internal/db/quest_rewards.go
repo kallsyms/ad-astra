@@ -33,6 +33,12 @@ type QuestRewardClaim struct {
 // complete. Rewards, successor, costs and the once-per-character receipt commit
 // together. Reacquiring a quest cannot farm its one-time rewards.
 func (s *Store) ClaimQuestReward(ctx context.Context, accountID, characterID, key string, kind uint16, choice uint32, vendorTurnIn bool) (QuestRewardClaim, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (QuestRewardClaim, bool, error) {
+		return s.claimQuestRewardAttempt(ctx, accountID, characterID, key, kind, choice, vendorTurnIn)
+	})
+}
+
+func (s *Store) claimQuestRewardAttempt(ctx context.Context, accountID, characterID, key string, kind uint16, choice uint32, vendorTurnIn bool) (QuestRewardClaim, bool, error) {
 	fail := func(e error) (QuestRewardClaim, bool, error) { return QuestRewardClaim{}, false, e }
 	if s.accountID != "" && s.accountID != accountID {
 		return fail(fmt.Errorf("quest account ownership mismatch"))
@@ -274,6 +280,12 @@ func (s *Store) ListQuestRewardClaims(ctx context.Context, cid string) ([]QuestR
 // Talking to the named vendor IS the final objective; it is completed here,
 // atomically with its reward, rather than trusting a client-supplied counter.
 func (s *Store) CompleteVendorQuestReward(ctx context.Context, account, cid string, vendor, event, action, sale int) (QuestRewardClaim, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (QuestRewardClaim, bool, error) {
+		return s.completeVendorQuestRewardAttempt(ctx, account, cid, vendor, event, action, sale)
+	})
+}
+
+func (s *Store) completeVendorQuestRewardAttempt(ctx context.Context, account, cid string, vendor, event, action, sale int) (QuestRewardClaim, bool, error) {
 	fail := func(e error) (QuestRewardClaim, bool, error) { return QuestRewardClaim{}, false, e }
 	policy, binding, ok := investment.QuestRewardByVendorEvent(vendor, event, action, sale)
 	if !ok || (s.accountID != "" && s.accountID != account) {

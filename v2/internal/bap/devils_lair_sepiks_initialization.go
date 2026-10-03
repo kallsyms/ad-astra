@@ -6,7 +6,7 @@ const devilsLairSepiksScene = "9c04bad4"
 const devilsLairSepiksRegistry = "fe8501fa"
 
 // No complete retail Sepiks initialization is available. These are deliberately
-// opt-in experiment annotations, not recovered retail population or routing.
+// explicit initial-state policy, not recovered retail population or routing.
 // One member per authored slot gives ten guards; the package proves the vector
 // arities (3,3,2,2), not these counts or their activation predicate.
 var devilsLairSepiksGuardCounts = []struct {

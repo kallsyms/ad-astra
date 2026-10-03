@@ -88,7 +88,7 @@ func TestCrossConnectionSequenceAllocation(t *testing.T) {
 		t.Fatal(err)
 	}
 	// SQLite intentionally serializes per connection; PostgreSQL transactions
-	// coordinate across independent Store pools/server processes via advisory lock.
+	// allocate atomically across independent Store pools/server processes.
 	if !a.db.postgres {
 		return
 	}

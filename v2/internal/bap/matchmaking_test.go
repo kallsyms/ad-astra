@@ -9,41 +9,9 @@ import (
 	"time"
 )
 
-func TestStrikeSearchFIFOAndTimeout(t *testing.T) {
-	m := new(strikeMatchmaker)
-	now := time.Unix(1000, 0)
-	var sessions []*Session
-	for i := 0; i < 7; i++ {
-		s := &Session{id: fmt.Sprint(i), authenticatedAccountID: fmt.Sprint(i)}
-		sessions = append(sessions, s)
-		m.enter(s, devilsLairSelection, now.Add(time.Duration(i)*time.Second))
-		m.publish(s, bytes.Repeat([]byte{byte(i + 1)}, 60), s.id)
-	}
-	for i, s := range sessions {
-		_, name := m.candidate(s, now.Add(20*time.Second), true)
-		if want := fmt.Sprint(i / 3 * 3); name != want {
-			t.Fatalf("%d matched %s, want %s", i, name, want)
-		}
-		if _, own := m.candidate(s, now.Add(20*time.Second), false); own != s.id {
-			t.Fatalf("ordinary launch exposed an unsupported shared mission: %s -> %s", s.id, own)
-		}
-	}
-	// Retrying the selection doesn't reset its deadline, and an unsuccessful
-	// peer join falls back to self instead of retrying the host forever.
-	m.enter(sessions[1], devilsLairSelection, now.Add(59*time.Second))
-	_, name := m.candidate(sessions[1], now.Add(60*time.Second), true)
-	if name != "1" {
-		t.Fatal("timeout did not release peer", name)
-	}
-	m.launching(sessions[0])
-	if p, _ := m.candidate(sessions[0], now, true); len(p) != 0 {
-		t.Fatal("launched client still searching")
-	}
-}
-
-func TestStrikeFullGroupAllowsLaunchBeforeDeadline(t *testing.T) {
+func TestStrikeSoloSearchAllowsClientLaunch(t *testing.T) {
 	r := NewRegistry()
-	srv := &Server{Registry: r, ExperimentalStrikePeers: true}
+	srv := &Server{Registry: r}
 	now := time.Now()
 	var sessions []*Session
 	for i := range strikeFireteamSize {
@@ -55,11 +23,10 @@ func TestStrikeFullGroupAllowsLaunchBeforeDeadline(t *testing.T) {
 		r.matchmaker.enter(s, devilsLairSelection, now)
 		r.matchmaker.publish(s, bytes.Repeat([]byte{byte(i + 1)}, 60), s.id)
 	}
-	// Filling reservations must not expire discovery: guests still need to
-	// negotiate their actual membership with the host over P2P.
+	// Concurrent searches remain independent until shared strike replication is supported.
 	for _, guest := range sessions[1:] {
-		if _, name := r.matchmaker.candidate(guest, now.Add(time.Second), true); name != sessions[0].id {
-			t.Fatal("full queue stopped offering the host before the join completed")
+		if _, name := r.matchmaker.candidate(guest); name != guest.id {
+			t.Fatal("solo search offered another account")
 		}
 	}
 	// The native client requests launch when ready. The server must acknowledge
@@ -99,7 +66,7 @@ func TestStrikeConcurrentSearchCleanup(t *testing.T) {
 				now := time.Now()
 				m.enter(s, devilsLairSelection, now)
 				m.publish(s, make([]byte, 60), s.id)
-				m.candidate(s, now, true)
+				m.candidate(s)
 				m.count(now)
 				m.launching(s)
 				m.remove(s)
@@ -123,7 +90,7 @@ func TestStrikeSearchCompatibilityAndCancellation(t *testing.T) {
 	variant[1]++
 	m.enter(b, variant, now)
 	m.publish(b, make([]byte, 60), "b")
-	if _, name := m.candidate(b, now, true); name != "b" {
+	if _, name := m.candidate(b); name != "b" {
 		t.Fatal("different difficulty/activity matched")
 	}
 	m.enter(duplicate, devilsLairSelection, now)
@@ -139,7 +106,7 @@ func TestStrikeSearchCompatibilityAndCancellation(t *testing.T) {
 	a.closed.Store(true)
 	m.enter(a, devilsLairSelection, now)
 	m.remove(a)
-	if _, name := m.candidate(b, now, true); name != "b" {
+	if _, name := m.candidate(b); name != "b" {
 		t.Fatal("departure lost survivor")
 	}
 }

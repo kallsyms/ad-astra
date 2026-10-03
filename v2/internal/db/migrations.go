@@ -7,7 +7,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
 
-const gameWriteLock int64 = 1144083249
+const gameMigrationLock int64 = 1144083249
 
 func (s *Store) migrate(ctx context.Context) error {
 	step := func(name string, apply func(context.Context, *transaction) error) persistence.Migration {
@@ -15,7 +15,7 @@ func (s *Store) migrate(ctx context.Context) error {
 			return apply(ctx, &transaction{Tx: tx, postgres: s.db.postgres})
 		}}
 	}
-	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameWriteLock, "schema_migrations", []persistence.Migration{
+	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "schema_migrations", []persistence.Migration{
 		step("adopt-game-schema", adoptGameSchemaTx),
 		step("recover-runtime-key-watermarks", initializeRuntimeKeysTx),
 		step("unique-account-identities", repairAccountIdentitiesTx),

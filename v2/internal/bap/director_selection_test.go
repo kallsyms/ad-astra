@@ -59,7 +59,7 @@ func TestDirectorStructuralSelectionRoutesAndMatches(t *testing.T) {
 	registry.matchmaker.publish(host, make([]byte, 60), "host")
 	registry.matchmaker.enter(guest, reversedDirectorSelection(devilsLairActivity), now)
 	registry.matchmaker.publish(guest, make([]byte, 60), "guest")
-	if _, name := registry.matchmaker.candidate(guest, now, true); name != "host" {
+	if _, name := registry.matchmaker.candidate(guest); name != "guest" {
 		t.Fatalf("reordered selection formed separate queue: %s", name)
 	}
 }

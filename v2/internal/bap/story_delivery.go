@@ -86,15 +86,13 @@ type storyDeliveryOwner struct {
 }
 
 type storyDeliveryBatch struct {
-	role           int
-	stages         []missionPublicationStage
-	rows           []SelectedAccountResponse
-	after          map[StorySensorKey]missionSensorState
-	receipt        *missionPublicationReceipt
-	published      bool
-	pending        chan error
-	prepared       bool
-	worldProjected bool
+	role     int
+	stages   []missionPublicationStage
+	rows     []SelectedAccountResponse
+	after    map[StorySensorKey]missionSensorState
+	receipt  *missionPublicationReceipt
+	pending  chan error
+	prepared bool
 }
 
 // A successful snapshot is part of the published baseline even if its waiter
@@ -184,12 +182,7 @@ func (a *activityInstance) deliverStoryPlan(ctx context.Context, id string, plan
 				return err
 			}
 		}
-		if !batch.published {
-			if err := owner.target.publishStrikeRows(ctx, batch.rows, false); err != nil {
-				return err
-			}
-			batch.published = true
-		}
+
 		maps.Copy(owner.baseline, batch.after)
 		if owner.recovery != nil {
 			owner.target.mu.Lock()
@@ -391,7 +384,7 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 	}
 	s.restorationWire().sensorSequence, s.restorationWire().responseContext = wire.sensorSequence, wire.responseContext
 	s.mu.Unlock()
-	batch.rows, batch.receipt, batch.pending = clonePublicationRows(s.projectStrikeWorldRows(rows)), receipt, nil
+	batch.rows, batch.receipt, batch.pending = clonePublicationRows(rows), receipt, nil
 	batch.after = after
 	batch.prepared = false
 	return nil

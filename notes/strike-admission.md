@@ -1,11 +1,15 @@
 # Strike host reservation and admission
 
-Two-player Devils' Lair admission is verified live under
-`-experimental-strike-peers`: native 2/3 search, shared private/public worlds,
-mutual named avatars, movement and firing. The September 14 trial used two
-headless custom RPCS3 clients on A7950X with separate RPCN accounts. Evidence is
-under `captures/rpcs3/20260914-strike-pair/`; run history is in
-`progress_logs/2026-09-14-strike-pair-live.md`.
+Shared strike admission is not available in the production server. The
+experimental adapter and its flag were removed on October 3 because reliable
+peer application replication and shared wipe semantics remain incomplete.
+Solo Devils' Lair uses generated mission state; shared Tower remains separate.
+
+The September 14 two-client trial verified initial insertion, named avatars,
+movement and firing, but did not establish complete strike replication.
+Historical evidence: `captures/rpcs3/20260914-strike-pair/` and
+`progress_logs/2026-09-14-strike-pair-live.md`. The native findings below remain
+useful for a future complete implementation.
 
 ## Native evidence (PS3 1.24)
 
@@ -32,108 +36,3 @@ state, or goal state. The existing authority decoder already decodes this
 shape. The missing part was applying it to the host's membership and retaining
 it across later capture-derived deltas. The opaque peer array remains opaque;
 there is no new claim that every byte of it is understood.
-
-## Implemented state rules
-
-Each strike's private and public activity stream has a separate membership
-state, protected by the activity mutex. Reservation batches are atomic, limited
-to three slots including the host, idempotent for a repeated peer, and checked
-against the current generation. The reserved bit does not set connected or
-entity-recipient bits. C0d clears only an unconnected reservation and restores
-the empty-slot authority fields used by the existing retail Tower codec.
-
-The host's identity-only C15 updates produce live S0b deltas. Generated
-membership preserves identity, reservations and connected guests across world
-changes. Revisions increase monotonically. C24 acknowledges only sent live
-revisions; duplicate/reordered acknowledgements cannot regress the retained
-value. Startup follows decoded peer/load/readiness state, not the old captured
-revision mapping. Extra reservation or identity updates therefore cannot skip a
-peer-publication step.
-
-September 26 replaces the captured admission path with generated service/core
-state. The earlier two-client trial is historical acceptance of the behavior;
-the rewritten implementation still awaits the scheduled remote trials.
-
-## Shared guest admission and limits
-
-Guest C03 binds to a matching reserved identity in the authenticated account's
-matchmaking cohort. The shared launch retains separate private strike and
-public Rocketyard memberships. Each guest receives the host's global/world
-state and sensor topology, its own disjoint entity allocation and transport
-sequence state, and player sensors projected from connected character keys.
-C15 updates merge the guest's requested/current world references. Host commands
-reach guests; C11 regenerates a full scene from current retained host authority
-with a fresh transport sequence. Repeated C03 does not allocate again. Guests
-reuse the host's ambient world lifetime rather than constructing another
-population controller.
-
-The private player sensor layout is key `4786c0e0`, family 12, first slot 5;
-the public layout is `eaaf16e2`, family 12, first slot 0. These reuse the common
-player codec with activity-specific layouts, not a Tower scene. The initial
-ownership topology contains 22 entries. The host remains authoritative; the
-guest does not receive fabricated sensor ownership.
-
-The live result establishes initial two-player admission and replication in
-level-8/Normal Devils' Lair. Three-player insertion, shared strike bubble
-crossings, strike host migration/rejoining, and completing the strike are not
-verified. The experimental flag remains opt-in.
-
-## Reproduction
-
-```sh
-/opt/homebrew/opt/ghidra/libexec/support/analyzeHeadless . destiny \
-  -readOnly -noanalysis -process EBOOT.1.24.elf -scriptPath tools \
-  -postScript GhidraForceDisasmDump.java \
-    0x273ffc 0x80 0x13db80 0xc 0x1dac78 0xe0 0x33bc44 0xa0 \
-  -log /dev/null -scriptlog /dev/null
-
-go test ./v2/internal/bap -run 'TestStrike.*(Reservation|Membership|Admission|Ack)'
-```
-
-The script forces analysis instructions in the read-only project and Ghidra
-discards those analysis changes. It does not patch an ELF or a running client.
-
-## Shared-world trial findings (September 14)
-
-The guest C03 now binds to a reservation in the same matchmaking cohort. Each
-private/public world retains its host membership, disjoint entity allocation,
-22-entry sensor topology and activity-specific player layout. Guest transport
-sequences remain separate from the host's, and C11 refresh requests receive a
-full scene. These changes remain under the experimental flag; the two-player live
-insertion and mutual-visibility trial passed.
-
-Two additional admission failures have concrete native/wire explanations:
-
-- Membership contains bit-packed references to the other activity service.
-  Byte-only token rewriting and caching before that rewrite preserved the
-  captured public service ID in private `Current.Peer.Owner`. Native `350cd8`
-  compared that with the live target service, set phase 16 at `351014`, and
-  failed with cockatoo through predicate 36 in `35eadc`. The old repair rewrote complete 64-bit references before caching. The generated
-  path now serializes admitted service references directly.
-  The reduced comparison is in
-  `progress_logs/evidence/20260914-strike-pair-live/identity-mismatch.json`.
-- Peer identity/public-resource helpers were enabled only by `SharedTower`.
-  A strike lookup of the other online name consequently returned the caller's
-  own account key. The subsequent olive predicate 21 calls `35cdec`, whose
-  continuation checks failed character/data loads through `4885c8`. Enabling
-  these helpers for experimental strikes resolves names to the correct account
-  and serves public pages 0/2, preserving the existing exclusion of private
-  inventory page 4. Public snapshots must also be cached by (page type, account key): later
-  fixture rows for unrelated captured accounts otherwise evict the live
-  profile. Run 16 verifies the corrected lookup and snapshot path through
-  fly-in and mutual in-world visibility.
-
-Live-trial stability limit: after over three minutes in-world the guest RPCS3
-frame and BAP traffic stalled, with concurrent RSX illegal-fragment-opcode
-errors; the host continued. The cause remains unresolved. The recorded mutual
-visibility/movement precedes that stall; see the evidence README and progress
-log for the exact boundary.
-
-The generated guest peer exception is bounded by the admitted Strike cohort.
-The host ambient service must be exactly `strikeAdmission[1].host` and
-`mission.sockets[1]`, with a current lease and mission binding. Private primary
-streams derive the ambient lifetime from that host; they do not normally own
-one themselves. Named peer owners must be admitted auxiliary participants in
-that same lifetime. Another account in the admitted experimental pair is
-allowed; an unrelated same-destination service is not. Ordinary solo
-same-account/character validation remains unchanged.

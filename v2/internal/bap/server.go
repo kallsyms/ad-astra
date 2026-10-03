@@ -15,8 +15,6 @@ import (
 	"log/slog"
 	"math"
 	"net"
-	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -32,13 +30,6 @@ import (
 )
 
 const (
-	ActivityLaunchOverrideMarsExclusion    = "mars-exclusion"
-	ActivityLaunchOverrideCosmodromePatrol = "cosmodrome-patrol"
-)
-
-func IsKnownActivityAuthorityOverride(value string) bool { return value == "" }
-
-const (
 	defaultGeneratedSequenceStart uint32 = 0x370
 	defaultGeneratedSequenceStep  uint32 = 0x10
 	defaultResourceSequenceStart  uint32 = 0x37
@@ -48,46 +39,24 @@ const (
 
 type Server struct {
 	// WorldPopulationBudget bounds local ambient demand; zero uses16 actors per scene.
-	WorldPopulationBudget          int
-	Changelog                      *changelog.History
-	Sandbox                        bool // Environment label in login notices, from -sandbox.
-	Metrics                        *observability.Metrics
-	RequireAuthentication          bool
-	SharedTower                    bool
-	ExperimentalStrikePeers        bool   // initial two-player Devils Lair admission; see notes/strike-admission.md for limits
-	WarmindLocalInitialization     string // opt-in first-entry package-default experiment
-	RestorationLocalInitialization string // opt-in first-entry package-default experiment
-	Addr                           string
-	Role                           string
-	ActivityEndpoint               string
-	WorldHost                      *worldhost.Identity
-	WorldHosts                     *worldhost.Directory
-	WorldEndpoint                  string
-	ServiceLocator                 string
-	// These transport policies use current generated service resources and
-	// reservation credentials; the Venus names remain for CLI compatibility.
-	VenusActivityPrepResourcesReady   bool
-	VenusPeerReservationSequenceReady bool
-	// RemoteHostJoinSequenceReady selects client-originated transport admission.
-	RemoteHostJoinSequenceReady bool
-	// ActivityLaunchOverride selects a supported authored generated destination.
-	ActivityLaunchOverride string
-	// Retained only to reject retired modes at the internal admission boundary.
-	ActivityAuthorityOverride string
-
-	// ActivityPrepGateFile admits an external activity service after its live
-	// C03 has been written to <path>.setup and readiness signalled at <path>.
-	ActivityPrepGateFile string
-	// VenusPeerDial notifies the advertised world UDP listener when the
-	// Director has accepted the live client's peer-setup record and reaches
-	// the first Venus reservation poll. Retail's successful Venus path is
-	// inbound: another peer probes and opens bdDTLS toward this record.
-	VenusPeerDial        func(worldhost.PeerAdmission) bool
-	Store                *db.Store
-	LocalAccountBindings map[string]string // explicit local harness IP -> DB account; not authentication
-	Registry             *Registry
-	Tracer               *FrameTracer
-	MaxFrameBody         int
+	WorldPopulationBudget int
+	Changelog             *changelog.History
+	Sandbox               bool // Environment label in login notices, from -sandbox.
+	Metrics               *observability.Metrics
+	RequireAuthentication bool
+	SharedTower           bool
+	Addr                  string
+	Role                  string
+	ActivityEndpoint      string
+	WorldHost             *worldhost.Identity
+	WorldHosts            *worldhost.Directory
+	WorldEndpoint         string
+	ServiceLocator        string
+	Store                 *db.Store
+	LocalAccountBindings  map[string]string // explicit local harness IP -> DB account; not authentication
+	Registry              *Registry
+	Tracer                *FrameTracer
+	MaxFrameBody          int
 }
 
 type outboundMessage struct {
@@ -176,45 +145,39 @@ type Session struct {
 
 	selectedAccountLatePollStatus bool
 
-	towerBubble                       towerBubbleState
-	bootstrapResourcePushed           bool
-	ackGateResourcePending            bool
-	ackGateSeen                       int
-	ackGateResourcesSent              bool
-	directorResourcePushed            bool
-	directorPeerSetupSeen             bool
-	directorPeerName                  string
-	directorPeerHandle                uint64
-	activity                          *activityInstance
-	activityLaunchContext             uint32
-	towerSelected                     bool
-	restorationSelected               bool
-	restorationProfileBound           bool
-	restorationSocket                 int
-	restorationSent                   map[string]bool
-	strikeGuest                       bool
-	strikeSceneReady, strikeSceneSent bool // activity mutex
-	guardianSceneStarted              time.Time
-	guardianLightsStarted             time.Time
-	guardianDockStarted               time.Time
-	guardianShipContentOrdinal        *int32
-	guardianDropships                 map[int]*guardianDropshipState
-	guardianShipGoalReady             bool
-	lastSenseStatus                   time.Time
-	worldMissionSelected              bool
-	moonMissionSelected               bool
-	marsMissionSelected               bool
-	cosmodromePatrolSelected          bool
-	activityHandoffAt                 time.Time
-	pendingDirectorStatus20           bool
-	pendingDirectorStatus20Context    uint32
-	pendingDirector0068               bool
-	pendingDirector0068Context        uint32
-	createFlowActive                  bool
-	pendingCreateRoster               bool
-	createdCharacterID                string
-	clientIDs                         []uint16
-	serverIDs                         []uint16
+	towerBubble                    towerBubbleState
+	bootstrapResourcePushed        bool
+	ackGateResourcePending         bool
+	ackGateSeen                    int
+	ackGateResourcesSent           bool
+	directorResourcePushed         bool
+	directorPeerName               string
+	activity                       *activityInstance
+	activityLaunchContext          uint32
+	towerSelected                  bool
+	restorationSelected            bool
+	restorationSocket              int
+	restorationSent                map[string]bool
+	guardianSceneStarted           time.Time
+	guardianLightsStarted          time.Time
+	guardianDockStarted            time.Time
+	guardianShipContentOrdinal     *int32
+	guardianDropships              map[int]*guardianDropshipState
+	guardianShipGoalReady          bool
+	lastSenseStatus                time.Time
+	worldMissionSelected           bool
+	moonMissionSelected            bool
+	marsMissionSelected            bool
+	cosmodromePatrolSelected       bool
+	pendingDirectorStatus20        bool
+	pendingDirectorStatus20Context uint32
+	pendingDirector0068            bool
+	pendingDirector0068Context     uint32
+	createFlowActive               bool
+	pendingCreateRoster            bool
+	createdCharacterID             string
+	clientIDs                      []uint16
+	serverIDs                      []uint16
 }
 
 type SessionInfo struct {
@@ -1043,30 +1006,6 @@ func (s *Session) serviceSelectLocator() string {
 	return "ad-astra@" + s.id + "@tiger.service"
 }
 
-func (s *Session) worldMissionSelectionActive() bool {
-	s.mu.Lock()
-	selected := s.worldMissionSelected
-	s.mu.Unlock()
-	if selected {
-		return true
-	}
-	return s.server != nil &&
-		s.server.Registry != nil &&
-		s.server.Registry.hasWorldMissionSelection(s.registryAccountID())
-}
-
-func (s *Session) cosmodromePatrolSelectionActive() bool {
-	s.mu.Lock()
-	selected := s.cosmodromePatrolSelected
-	s.mu.Unlock()
-	if selected {
-		return true
-	}
-	return s.server != nil &&
-		s.server.Registry != nil &&
-		s.server.Registry.hasCosmodromePatrolSelection(s.registryAccountID())
-}
-
 func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plaintext) error {
 	if err := s.sendEncryptedStatus(ctx, 0x0d, plain.Context, StatusOK); err != nil {
 		return err
@@ -1168,7 +1107,6 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 					return err
 				}
 			}
-
 		}
 	}
 	if token == GeneratedTokenActivityParticipation {
@@ -1265,27 +1203,6 @@ func (s *Session) handleCreateFlowGenerated(ctx context.Context, token uint16, _
 		return true, s.sendGeneratedCompletion(ctx, token, responseContext)
 	}
 	return false, nil
-}
-
-func waitForActivityPostDirectorGate(ctx context.Context, path string, timeout time.Duration) error {
-	deadline := time.NewTimer(timeout)
-	defer deadline.Stop()
-	ticker := time.NewTicker(5 * time.Millisecond)
-	defer ticker.Stop()
-	for {
-		if _, err := os.Stat(path); err == nil {
-			return nil
-		} else if !errors.Is(err, os.ErrNotExist) {
-			return err
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-deadline.C:
-			return fmt.Errorf("timed out waiting for %s", path)
-		case <-ticker.C:
-		}
-	}
 }
 
 func (s *Session) sendGeneratedCompletion(ctx context.Context, token uint16, context uint32) error {
@@ -1468,7 +1385,6 @@ func (s *Session) markDirectorSelection(worldMission bool, launchSelection bool)
 		s.directorResourcePushed = true
 	}
 	s.mu.Unlock()
-
 }
 
 func (s *Session) markMoonMissionSelection(selected bool) {
@@ -1540,9 +1456,6 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	ordinal := s.noteSelectedAccountKind(req.Kind)
 	if req.Kind == SAJoinRequest {
 		if err := s.bindTowerFireteamGuest(ctx, req); err != nil {
-			return err
-		}
-		if err := s.bindStrikeGuest(req); err != nil {
 			return err
 		}
 	}
@@ -1681,39 +1594,6 @@ func (s *Session) traceSelectedAccountResolution(req SelectedAccountRequest, ord
 	s.server.Tracer.RecordEvent("state_event", "selected_account_resolution", s.id, s.connIndex, attrs)
 }
 
-// External activity services can publish their current C03 and readiness through
-// the explicit diagnostic gate. No capture, historical delay or row schedule is
-// involved. The generation guard rejects a gate arriving after reselection.
-func (s *Session) scheduleExternalActivityPreparation(ctx context.Context) {
-	if s.server == nil || s.server.ActivityPrepGateFile == "" {
-		return
-	}
-	gate := s.server.ActivityPrepGateFile
-	_, generation := s.currentResourceActivity()
-	go func() {
-		if err := waitForActivityPostDirectorGate(ctx, gate, 30*time.Second); err != nil {
-			if ctx.Err() == nil {
-				slog.Warn("activity preparation gate failed", "err", err)
-			}
-			return
-		}
-		payload, err := os.ReadFile(gate + ".setup")
-		if err != nil {
-			slog.Warn("activity preparation requires live setup", "err", err)
-			return
-		}
-		_, join, err := ParseSelectedAccountJoinRequest(payload)
-		if err != nil {
-			slog.Warn("invalid activity setup", "err", err)
-			return
-		}
-		err = s.publishResourcePreparation(ctx, join, generation, true)
-		if err != nil && ctx.Err() == nil {
-			slog.Warn("activity preparation failed", "err", err)
-		}
-	}()
-}
-
 func (s *Session) noteSelectedAccountKind(kind SelectedAccountKind) int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -1756,25 +1636,19 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	if match := s.matchmakingDirector(req); len(match) != 0 {
 		sharedPayload = match
 	}
-	peerDialCandidate := false
 	switch req.Subtype {
 	case DirectorActivitySubtypePeerReservation:
 		if len(sharedPayload) != 0 {
 			payload = sharedPayload
 			break
 		}
-		if s.canReturnVenusPeerReservation() {
-			if peerPayload, ok := s.venusPeerReservationStatus(req); ok {
-				payload = peerPayload
-				peerDialCandidate = true
-			}
-		}
+
 		if len(payload) == 0 {
 			payload = BuildNoPeerDirectorStatus(req)
 		}
 	case DirectorActivitySubtypePeerSetup:
 		handle := s.directorPeerSetupStatusHandle(req)
-		s.noteDirectorPeerSetup(req, handle)
+		s.noteDirectorPeerSetup(req)
 		payload = BuildHandleDirectorStatus(req, handle)
 	case DirectorActivitySubtypeLaunchGate:
 		// The client decides when its negotiated fireteam is ready. The search
@@ -1783,21 +1657,12 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	case DirectorActivitySubtypeDirectorSelection:
 		launchSelection := len(req.SelectionRaw) > 0
 		moonMission := launchSelection && directorSelectionMatches(req.SelectionRaw, moonDarkBeyondActivity)
-		marsCarrierOverride := launchSelection &&
-			s.server != nil &&
-			s.server.ActivityLaunchOverride == ActivityLaunchOverrideMarsExclusion &&
-			directorSelectionMatches(req.SelectionRaw, towerActivity)
-		cosmodromePatrolCarrierOverride := launchSelection && s.server != nil &&
-			s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrol &&
-			directorSelectionMatches(req.SelectionRaw, towerActivity)
-		marsMission := launchSelection && (directorSelectionMatches(req.SelectionRaw, marsExclusionZoneActivity) || marsCarrierOverride)
-		cosmodromePatrol := launchSelection && (directorSelectionMatches(req.SelectionRaw, cosmodromePatrolActivity) || cosmodromePatrolCarrierOverride)
+		marsMission := launchSelection && directorSelectionMatches(req.SelectionRaw, marsExclusionZoneActivity)
+		cosmodromePatrol := launchSelection && directorSelectionMatches(req.SelectionRaw, cosmodromePatrolActivity)
 		darkWithin := directorSelectionMatches(req.SelectionRaw, darkWithinActivity)
 		warmind := directorSelectionMatches(req.SelectionRaw, warmindActivity)
 		strike := directorSelectionMatches(req.SelectionRaw, devilsLairActivity)
 		restoration := directorSelectionMatches(req.SelectionRaw, restorationActivity) || darkWithin || warmind || strike
-		// Ordinary launches must never implicitly opt into the Venus research
-		// carrier. Explicit carrier overrides above remain available.
 		worldMission := launchSelection && directorSelectionMatches(req.SelectionRaw, venusIshtarActivity)
 		s.mu.Lock()
 		s.restorationSelected = restoration
@@ -1830,49 +1695,23 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		} else if marsMission {
 			activityKind = "mars"
 		}
-		if err := s.selectStoryInstance(ctx, city || guardian || restoration || worldMission || moonMission || marsMission || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
+		if err := s.selectStoryInstance(ctx, city || guardian || restoration || worldMission || moonMission || marsMission || cosmodromePatrol, plain.Context, activityKind); err != nil {
 			return err
 		}
-		if marsCarrierOverride {
-			slog.Info("v2 applying server-selected activity launch override",
-				"session_id", s.id,
-				"carrier", "tower",
-				"target", ActivityLaunchOverrideMarsExclusion,
-				"selection", hex.EncodeToString(req.SelectionRaw),
-			)
-		}
-		if cosmodromePatrolCarrierOverride {
-			carrier := "tower"
-			if directorSelectionMatches(req.SelectionRaw, venusIshtarActivity) {
-				carrier = "venus-ishtar"
-			}
-			slog.Info("v2 applying server-selected activity launch override",
-				"session_id", s.id,
-				"carrier", carrier,
-				"target", ActivityLaunchOverrideCosmodromePatrol,
-				"selection", hex.EncodeToString(req.SelectionRaw),
-			)
-		}
+
 		s.mu.Lock()
-		s.towerSelected = directorSelectionMatches(req.SelectionRaw, towerActivity) && !marsCarrierOverride && !cosmodromePatrolCarrierOverride
+		s.towerSelected = directorSelectionMatches(req.SelectionRaw, towerActivity)
 		s.mu.Unlock()
 		s.markDirectorSelection(worldMission, launchSelection)
 		s.markMoonMissionSelection(moonMission)
 		s.markMarsMissionSelection(marsMission)
 		s.markCosmodromePatrolSelection(cosmodromePatrol)
 		selection, _ := ParseDirectorSelection(req.SelectionRaw)
-		if marsCarrierOverride {
-			selection = marsExclusionZoneActivity
-		}
-		if cosmodromePatrolCarrierOverride {
-			selection = cosmodromePatrolActivity
-		}
+
 		if err := s.publishResourceSelection(ctx, selection); err != nil {
 			return err
 		}
-		if launchSelection {
-			s.scheduleExternalActivityPreparation(ctx)
-		}
+
 		payload = BuildDirectorSelectionStatus(req, selection)
 
 	default:
@@ -1884,18 +1723,8 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	if err := s.sendEncrypted(ctx, MsgDirectorActivityResp, plain.Context, payload); err != nil {
 		return err
 	}
-	if peerDialCandidate {
-		s.notifyVenusPeerDial()
-	}
 
 	return nil
-}
-
-func (s *Session) canReturnVenusPeerReservation() bool {
-	return s.server != nil &&
-		s.server.VenusPeerReservationSequenceReady &&
-		s.worldMissionSelectionActive() &&
-		(s.hasDirectorPeerSetup() || s.server.RemoteHostJoinSequenceReady)
 }
 
 func (s *Session) directorPeerSetupStatusHandle(req DirectorActivityRequest) uint64 {
@@ -1908,10 +1737,8 @@ func (s *Session) directorPeerSetupStatusHandle(req DirectorActivityRequest) uin
 	return directorPeerHandleSeed
 }
 
-func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest, handle uint64) {
+func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest) {
 	s.mu.Lock()
-	s.directorPeerSetupSeen = true
-	s.directorPeerHandle = handle
 	if req.PeerName != "" {
 		s.directorPeerName = req.PeerName
 	}
@@ -1920,35 +1747,13 @@ func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest, handle uint
 		if err := s.publishClientPeer(context.Background(), req.PeerRecord, s.directorPeerNameSnapshot()); err != nil {
 			slog.Debug("Director peer publication rejected", "err", err)
 		}
-		if s.server.RemoteHostJoinSequenceReady {
-			s.notifyVenusPeerDial()
-		}
 	}
-}
-
-func (s *Session) hasDirectorPeerSetup() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.directorPeerSetupSeen
 }
 
 func (s *Session) directorPeerNameSnapshot() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.directorPeerName
-}
-
-// venusPeerReservationStatus advertises the local world listener's current
-// identity. Peer-to-peer Tower and strike reservations use their actual hosts.
-func (s *Session) venusPeerReservationStatus(req DirectorActivityRequest) ([]byte, bool) {
-	host, err := s.ownedPeerWorld(context.Background())
-	if err != nil {
-		return nil, false
-	}
-	return buildDirectorReservationStatus(req, bapwire.DirectorReservation{
-		Peers:         []bapwire.DirectorPeer{{Record: host.Record, Name: host.Name, UnknownField3: 1, UnknownField5: 1}},
-		UnknownField2: 400,
-	}), true
 }
 
 func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) error {
@@ -1967,9 +1772,6 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	if s.server != nil && s.server.Store != nil {
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, "", "activity-handoff", endpoint)
 	}
-	s.mu.Lock()
-	s.activityHandoffAt = time.Now()
-	s.mu.Unlock()
 	messages := []outboundMessage{
 		outboundEncryptedMessage(MsgActivityHandoffStatus, plain.Context, status.Marshal()),
 	}
@@ -1977,13 +1779,7 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	if err := s.enqueueBatch(ctx, messages); err != nil {
 		return err
 	}
-	if s.role == "main" && s.cosmodromePatrolSelectionActive() && s.missionInstance() == nil {
-		// The Director-selection-relative timer varied by more than a second in
-		// otherwise identical RPCS3 runs, sometimes publishing prep before the
-		// external activity socket had even logged in. The handoff request is a
-		// stable semantic anchor immediately before that socket opens.
-		s.scheduleExternalActivityPreparation(ctx)
-	}
+
 	return nil
 }
 
@@ -2341,108 +2137,6 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 		return s.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), worldPayload), outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)})
 	case "quest_progress_sync":
 		return s.pushPersistedQuestProgress(ctx, event.Payload)
-	case "quest_objective_probe":
-		return s.pushQuestObjectiveProbe(ctx, event.Payload)
-	case "raw_bap":
-		var req struct {
-			ID         any    `json:"id"`
-			Context    uint32 `json:"context"`
-			PayloadHex string `json:"payload_hex"`
-		}
-		if err := json.Unmarshal(event.Payload, &req); err != nil {
-			return err
-		}
-		msgID, err := parseDebugMsgID(req.ID)
-		if err != nil {
-			return err
-		}
-		payload, err := hex.DecodeString(strings.TrimSpace(req.PayloadHex))
-		if err != nil {
-			return err
-		}
-		if req.Context == 0 {
-			req.Context = s.nextAppSeq(ctx)
-		}
-		return s.sendEncrypted(ctx, msgID, req.Context, payload)
-	case "selected_account_response":
-		var req struct {
-			RowKind uint32 `json:"row_kind"`
-			BodyHex string `json:"body_hex"`
-			Context uint32 `json:"context"`
-		}
-		if err := json.Unmarshal(event.Payload, &req); err != nil {
-			return err
-		}
-		body, err := hex.DecodeString(strings.TrimSpace(req.BodyHex))
-		if err != nil {
-			return err
-		}
-		resp := SelectedAccountResponse{
-			Variant:      DefaultSelectedAccountVariant,
-			ServiceToken: s.currentServiceToken(),
-			RowKind:      SelectedAccountKind(req.RowKind),
-			Body:         body,
-		}
-		if req.Context == 0 {
-			req.Context = s.nextAppSeq(ctx)
-		}
-		return s.sendEncrypted(ctx, MsgSelectedAccountResp, req.Context, resp.Marshal())
-	case "app_wrapper":
-		var req struct {
-			AppID      uint32 `json:"app_id"`
-			PayloadHex string `json:"payload_hex"`
-			Context    uint32 `json:"context"`
-		}
-		if err := json.Unmarshal(event.Payload, &req); err != nil {
-			return err
-		}
-		payload, err := hex.DecodeString(strings.TrimSpace(req.PayloadHex))
-		if err != nil {
-			return err
-		}
-		seq := s.nextAppSeq(ctx)
-		wrapped := ApplicationWrapper{AppID: req.AppID, Sequence: seq, AppPayload: payload}
-		if req.Context == 0 {
-			req.Context = seq
-		}
-		return s.sendEncrypted(ctx, MsgActivityHandoffStatus, req.Context, wrapped.Marshal())
-	case "set_activity_state":
-		var req struct {
-			PayloadHex string `json:"payload_hex"`
-			Context    uint32 `json:"context"`
-		}
-		if err := json.Unmarshal(event.Payload, &req); err != nil {
-			return err
-		}
-		payload, err := hex.DecodeString(strings.TrimSpace(req.PayloadHex))
-		if err != nil {
-			return err
-		}
-		if req.Context == 0 {
-			req.Context = s.nextAppSeq(ctx)
-		}
-		return s.sendEncrypted(ctx, MsgActivityState, req.Context, payload)
-	case "template_event", "template":
-		var req struct {
-			Name    string `json:"name"`
-			Context uint32 `json:"context"`
-		}
-		if err := json.Unmarshal(event.Payload, &req); err != nil {
-			return err
-		}
-		if req.Context == 0 {
-			req.Context = s.nextAppSeq(ctx)
-		}
-		switch strings.TrimSpace(req.Name) {
-		case "activity_state_mode4":
-			return s.sendEncrypted(ctx, MsgActivityState, req.Context, BuildActivityStateMode4())
-		case "activity_state_mode16":
-			return s.sendEncrypted(ctx, MsgActivityState, req.Context, BuildActivityStateMode16())
-		case "inventory_resource":
-			return s.pushCharacterInventory(ctx)
-		default:
-			return fmt.Errorf("unknown template event %q", req.Name)
-		}
 	case "inventory_resource_constructed":
 		var req struct {
 			CharacterID string `json:"character_id"`
@@ -2456,18 +2150,13 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 		if err := json.Unmarshal(event.Payload, &mutation); err != nil {
 			return err
 		}
-		var token uint16
-		if event.Type == "item_received_bundle" {
-			token = GeneratedTokenUseRewardPackage
-		}
-		return s.pushInventoryMutation(ctx, mutation, token)
+
+		return s.pushInventoryMutation(ctx, mutation)
 	case "quest_progression_bundle":
 		var req struct {
-			Marker              string `json:"marker"`
-			Sequence            uint32 `json:"sequence"`
-			SkipCompanionState  bool   `json:"skip_companion_state"`
-			GeneratedCompletion bool   `json:"generated_completion"`
-			GeneratedContext    uint32 `json:"generated_context"`
+			Marker             string `json:"marker"`
+			Sequence           uint32 `json:"sequence"`
+			SkipCompanionState bool   `json:"skip_companion_state"`
 		}
 		if err := json.Unmarshal(event.Payload, &req); err != nil {
 			return err
@@ -2486,11 +2175,9 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 }
 
 func (s *Session) pushQuestProgressionBundle(ctx context.Context, req struct {
-	Marker              string `json:"marker"`
-	Sequence            uint32 `json:"sequence"`
-	SkipCompanionState  bool   `json:"skip_companion_state"`
-	GeneratedCompletion bool   `json:"generated_completion"`
-	GeneratedContext    uint32 `json:"generated_context"`
+	Marker             string `json:"marker"`
+	Sequence           uint32 `json:"sequence"`
+	SkipCompanionState bool   `json:"skip_companion_state"`
 }) error {
 	_, character, err := s.server.selectedAccount(ctx)
 	if err != nil {
@@ -2504,35 +2191,7 @@ func (s *Session) pushQuestProgressionBundle(ctx context.Context, req struct {
 	if err != nil {
 		return err
 	}
-	for _, message := range messages {
-		sent, err := ParseResourceListPayload(message.payload)
-		if err != nil {
-			return err
-		}
-		for _, parent := range sent.Parents {
-			if parent.Type == ResourceParentInvestment {
-				req.Sequence = parent.Sequence
-			}
-		}
-	}
-	if req.GeneratedCompletion {
-		generatedContext := req.GeneratedContext
-		if generatedContext == 0 {
-			generatedContext = s.nextAppSeq(ctx)
-		}
-		completionSequence := req.Sequence << 4
-		completion := NewGeneratedStatus(GeneratedTokenQuestProgression, completionSequence).Marshal()
-		completionSum := sha256.Sum256(completion)
-		slog.Info("v2 bap sending quest progression generated completion",
-			"session_id", s.id,
-			"generated_context", generatedContext,
-			"bap_id", "0x0b",
-			"token", "0x0388",
-			"sequence_ref", fmt.Sprintf("0x%x", completionSequence),
-			"payload_len", len(completion),
-			"payload_sha256", hex.EncodeToString(completionSum[:]))
-		messages = append(messages, outboundEncryptedMessage(MsgGeneratedResponse, generatedContext, completion))
-	}
+
 	return s.enqueueBatch(ctx, messages)
 }
 
@@ -2546,30 +2205,12 @@ func resourceChildLogSummaries(list ResourceList) []string {
 	return out
 }
 
-func parseDebugMsgID(value any) (uint16, error) {
-	switch v := value.(type) {
-	case float64:
-		if v < 0 || v > 0xffff {
-			return 0, fmt.Errorf("debug BAP id out of range: %v", v)
-		}
-		return uint16(v), nil
-	case string:
-		parsed, err := strconv.ParseUint(strings.TrimSpace(v), 0, 16)
-		return uint16(parsed), err
-	default:
-		return 0, fmt.Errorf("debug BAP id has unsupported type %T", value)
-	}
-}
-
 // DispatchAccountEvent never broadcasts an API user's changes to another
 // account, including parallel main/activity connections on the same IP.
 func (r *Registry) DispatchAccountEvent(ctx context.Context, account string, event DebugEvent) (map[string]any, error) {
 	r.mu.RLock()
 	var targets []*Session
 	for _, s := range r.sessions {
-		if event.Type == "quest_objective_probe" && s.role != "main" {
-			continue
-		}
 		if s.authenticatedAccountID == account && !s.closed.Load() && (event.SessionID == "" || event.SessionID == s.id) {
 			targets = append(targets, s)
 		}

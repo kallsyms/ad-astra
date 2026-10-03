@@ -53,14 +53,14 @@ func TestCommittedInventoryMutationUsesOwnedStateAfterEnqueue(t *testing.T) {
 		t.Fatal(err)
 	}
 	session := &Session{id: "mutation", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2), nextAppSequence: 10}
-	mutation := InventoryMutation{CharacterID: c.ID, ParentKeyHex: account.ParentKeyHex, OldRuntimeKeyHex: consumed, RuntimeKeyHex: replacement, RawBAPKind: 0x8149, Sequence: 17, GeneratedCompletion: true, GeneratedContext: 25}
+	mutation := InventoryMutation{CharacterID: c.ID, ParentKeyHex: account.ParentKeyHex, OldRuntimeKeyHex: consumed, RuntimeKeyHex: replacement, RawBAPKind: 0x8149, Sequence: 17}
 	raw, _ := json.Marshal(mutation)
 	if err = session.dispatchDebugEvent(ctx, DebugEvent{Type: "item_received_bundle", Payload: raw}); err != nil {
 		t.Fatal(err)
 	}
 	batch := <-session.outbound
-	if len(batch.messages) != 2 || batch.messages[1].context != 25 || batch.messages[1].msgID != MsgGeneratedResponse {
-		t.Fatal("missing requested completion")
+	if len(batch.messages) != 1 || batch.messages[0].msgID != MsgResourceList {
+		t.Fatal("admin mutation must publish owned state without an unsolicited request completion")
 	}
 	list, err := ParseResourceListPayload(batch.messages[0].payload)
 	if err != nil {

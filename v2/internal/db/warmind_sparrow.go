@@ -15,6 +15,12 @@ import (
 // The character-level receipt survives replay and dismantling. Existing vehicle
 // ownership/equipment is preserved; a first vehicle is equipped only if empty.
 func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, characterID string) (bool, error) {
+	return retryValue(ctx, func(ctx context.Context) (bool, error) {
+		return s.grantWarmindSparrowAttempt(ctx, instanceID, accountID, characterID)
+	})
+}
+
+func (s *Store) grantWarmindSparrowAttempt(ctx context.Context, instanceID, accountID, characterID string) (bool, error) {
 	if s.accountID != "" && s.accountID != accountID {
 		return false, fmt.Errorf("sparrow account scope mismatch")
 	}

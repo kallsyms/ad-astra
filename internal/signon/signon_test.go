@@ -226,7 +226,7 @@ func TestResponseForRequestSuppressesRetailRootFlagsOnOptOut(t *testing.T) {
 		BAPPort:          10000,
 		RetailKeys:       true,
 		RetailRoot:       true,
-	}, 1, req.BytesValue())
+	}, req.BytesValue())
 
 	root, err := wire.Parse(resp)
 	if err != nil {
@@ -274,54 +274,6 @@ func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
 		t.Fatalf("parse root: %v", err)
 	}
 	assertVarint(t, root[4], 8, 0)
-}
-
-func TestAccountDetailResponseShape(t *testing.T) {
-	resp := AccountDetailResponse(Options{
-		ObservedClientIP: net.IPv4(107, 130, 99, 10),
-		ServerTime:       time.Unix(1779866995, 0),
-		SiloID:           6,
-		ContentVersion:   "test-version",
-		RefreshSeconds:   99,
-	})
-
-	root, err := wire.Parse(resp)
-	if err != nil {
-		t.Fatalf("parse root: %v", err)
-	}
-	assertFieldCount(t, root, 5)
-	assertVarint(t, root[0], 1, 1)
-	assertBytesField(t, root[1], 3)
-	assertVarint(t, root[2], 5, 6)
-	assertBytesEqual(t, root[3], 6, []byte("test-version"))
-	assertVarint(t, root[4], 8, 0x10)
-
-	detail, err := wire.Parse(root[1].Bytes)
-	if err != nil {
-		t.Fatalf("parse detail: %v", err)
-	}
-	assertFieldCount(t, detail, 5)
-	assertVarint(t, detail[0], 1, 0)
-	assertVarint(t, detail[1], 2, 0)
-	assertVarint(t, detail[2], 3, 99)
-	assertVarint(t, detail[3], 5, 1)
-	assertBytesField(t, detail[4], 4)
-}
-
-func TestResponseAccountDetailOnce(t *testing.T) {
-	opts := Options{Mode: ModeAccountDetailOnce}
-
-	first, err := wire.Parse(Response(opts, 1))
-	if err != nil {
-		t.Fatalf("parse first response: %v", err)
-	}
-	assertVarint(t, first[0], 1, 1)
-
-	second, err := wire.Parse(Response(opts, 2))
-	if err != nil {
-		t.Fatalf("parse second response: %v", err)
-	}
-	assertVarint(t, second[0], 1, 0)
 }
 
 func assertFieldCount(t *testing.T, fields []wire.Field, want int) {

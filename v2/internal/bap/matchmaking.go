@@ -11,9 +11,9 @@ import (
 const strikeMatchmakingWait = 60 * time.Second
 const strikeFireteamSize = 3
 
-// The Director discovers peers; the clients negotiate their session over
-// Demonware/P2P. A reservation is not proof of a joined fireteam. In particular,
-// never publish a fabricated player count just because three searches matched.
+// Strike discovery currently returns the searching client for a solo launch.
+// Shared admission requires reliable peer application replication before peers
+// can be offered. Search state remains separate for each account.
 // Queue state belongs to this server registry and is discarded on disconnect.
 type strikeMatchmaker struct {
 	mu     sync.Mutex
@@ -86,17 +86,8 @@ func (m *strikeMatchmaker) enter(s *Session, raw []byte, now time.Time) {
 			}
 		}
 	}
-	var group *strikeSearchGroup
-	for _, g := range m.groups {
-		if len(g.members) < strikeFireteamSize && now.Before(g.deadline) && g.selection == selection && !g.members[0].launched {
-			group = g
-			break
-		}
-	}
-	if group == nil {
-		group = &strikeSearchGroup{selection: selection, deadline: now.Add(strikeMatchmakingWait)}
-		m.groups = append(m.groups, group)
-	}
+	group := &strikeSearchGroup{selection: selection, deadline: now.Add(strikeMatchmakingWait)}
+	m.groups = append(m.groups, group)
 	group.members = append(group.members, &strikeSearch{session: s, account: account})
 	hash := selection.ActivityHash
 	slog.Info("strike matchmaking queued", "session_id", s.id, "activity_hash", hash, "reserved_slots", len(group.members), "capacity", strikeFireteamSize, "deadline", group.deadline)
@@ -119,20 +110,14 @@ func (m *strikeMatchmaker) launching(s *Session) {
 		p.launched = true
 	}
 }
-func (m *strikeMatchmaker) candidate(s *Session, now time.Time, allowPeers bool) ([]byte, string) {
+func (m *strikeMatchmaker) candidate(s *Session) ([]byte, string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	g, p := m.findLocked(s)
 	if g == nil || p.launched {
 		return nil, ""
 	}
-	host := g.members[0]
-	// A failed peer negotiation must not keep retrying that peer indefinitely.
-	// Retail includes self in the search result, which permits the solo launch.
-	if !allowPeers || !now.Before(g.deadline) || host.session.closed.Load() {
-		host = p
-	}
-	return append([]byte(nil), host.peer...), host.name
+	return append([]byte(nil), p.peer...), p.name
 }
 
 func directorActivityHash(raw []byte) (uint32, uint32, bool) {
@@ -167,7 +152,7 @@ func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
 		}
 		m.publish(s, req.PeerRecord, name)
 	case DirectorActivitySubtypePeerReservation:
-		peer, name := m.candidate(s, time.Now(), s.server.ExperimentalStrikePeers)
+		peer, name := m.candidate(s)
 		if len(peer) == 60 {
 			return buildPeerDirectorStatus(req, peer, name, 300)
 		}

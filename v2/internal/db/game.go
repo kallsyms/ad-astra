@@ -17,6 +17,12 @@ func (s *Store) LoadGameState(ctx context.Context, id string) ([]byte, error) {
 	return data, err
 }
 func (s *Store) CommitGameState(ctx context.Context, id string, revision uint64, state, event []byte, processedIDs ...string) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.commitGameStateAttempt(ctx, id, revision, state, event, processedIDs...)
+	})
+}
+
+func (s *Store) commitGameStateAttempt(ctx context.Context, id string, revision uint64, state, event []byte, processedIDs ...string) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err

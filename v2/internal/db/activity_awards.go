@@ -56,6 +56,12 @@ func (s *Store) ActivityAwardReceipt(ctx context.Context, instanceID, eventID, c
 // together. On retry the stored decision wins, including its original loot roll.
 // Callers must project the returned receipt, not their newly proposed award.
 func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (ActivityAward, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (ActivityAward, bool, error) {
+		return s.applyActivityAwardAttempt(ctx, award)
+	})
+}
+
+func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAward) (ActivityAward, bool, error) {
 	fail := func(err error) (ActivityAward, bool, error) { return ActivityAward{}, false, err }
 	if award.InstanceID == "" || award.EventID == "" || len(award.EventID) > 256 {
 		return fail(fmt.Errorf("activity award identity required"))
@@ -244,6 +250,12 @@ func (s *Store) PendingActivityAwards(ctx context.Context, characterID string) (
 // rerolls items or XP. Destination slots come from current stored references;
 // DB collisions are checked here atomically.
 func (s *Store) DeliverActivityAward(ctx context.Context, instanceID, eventID, characterID string, destinations []SelectedItemReferenceInput) (bool, error) {
+	return retryValue(ctx, func(ctx context.Context) (bool, error) {
+		return s.deliverActivityAwardAttempt(ctx, instanceID, eventID, characterID, destinations)
+	})
+}
+
+func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eventID, characterID string, destinations []SelectedItemReferenceInput) (bool, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return false, err

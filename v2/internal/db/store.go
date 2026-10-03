@@ -258,7 +258,12 @@ func (s *Store) SeedDefault(ctx context.Context) error {
 }
 
 func (s *Store) seedDefault(ctx context.Context, intro bool) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.seedDefaultAttempt(ctx, intro)
+	})
+}
 
+func (s *Store) seedDefaultAttempt(ctx context.Context, intro bool) error {
 	characterID, level, light := "titan-light8", 2, 8
 	progression := `{"first_run_cinematics_played":true}`
 	if intro {
@@ -282,7 +287,7 @@ func (s *Store) seedDefault(ctx context.Context, intro bool) error {
 
 	if _, err := tx.ExecContext(ctx, `
 INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)`,
+VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
 		"local-account", "User_1", "4000000007bad13f", characterID, "0000f1376a2dc728", now, now); err != nil {
 		return err
 	}
@@ -423,6 +428,12 @@ var showcaseSeedItems = []showcaseSeedItem{
 // on top of tower-solo-gold. A persisted marker prevents reopening the DB
 // from regranting, moving or resetting a player's items.
 func (s *Store) SeedShowcase(ctx context.Context) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.seedShowcaseAttempt(ctx)
+	})
+}
+
+func (s *Store) seedShowcaseAttempt(ctx context.Context) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -629,6 +640,12 @@ WHERE id = ? AND (? = '' OR account_id = ?)`, id, s.accountID, s.accountID).Scan
 }
 
 func (s *Store) UpdateCharacterProgression(ctx context.Context, characterID string, patch map[string]any) (Character, error) {
+	return retryValue(ctx, func(ctx context.Context) (Character, error) {
+		return s.updateCharacterProgressionAttempt(ctx, characterID, patch)
+	})
+}
+
+func (s *Store) updateCharacterProgressionAttempt(ctx context.Context, characterID string, patch map[string]any) (Character, error) {
 	if characterID == "" {
 		return Character{}, errors.New("character id is required")
 	}
@@ -722,6 +739,12 @@ UPDATE accounts SET selected_character_id = ?, updated_at = ? WHERE id = ?`,
 }
 
 func (s *Store) CreateCharacter(ctx context.Context, input CreateCharacterInput) (CreatedCharacter, error) {
+	return retryValue(ctx, func(ctx context.Context) (CreatedCharacter, error) {
+		return s.createCharacterAttempt(ctx, input)
+	})
+}
+
+func (s *Store) createCharacterAttempt(ctx context.Context, input CreateCharacterInput) (CreatedCharacter, error) {
 	input.Class = normalizeClass(input.Class)
 	input.Race = normalizeRace(input.Race)
 	input.Gender = normalizeGender(input.Gender)
@@ -890,6 +913,12 @@ ON CONFLICT(id) DO NOTHING`,
 }
 
 func (s *Store) GrantItem(ctx context.Context, item GrantItemInput) (Item, error) {
+	return retryValue(ctx, func(ctx context.Context) (Item, error) {
+		return s.grantItemAttempt(ctx, item)
+	})
+}
+
+func (s *Store) grantItemAttempt(ctx context.Context, item GrantItemInput) (Item, error) {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -1174,6 +1203,12 @@ ORDER BY slot`, characterID, s.accountID, s.accountID)
 }
 
 func (s *Store) EquipItem(ctx context.Context, characterID string, runtimeKeyHex string, bucket string) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.equipItemAttempt(ctx, characterID, runtimeKeyHex, bucket)
+	})
+}
+
+func (s *Store) equipItemAttempt(ctx context.Context, characterID string, runtimeKeyHex string, bucket string) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -1227,6 +1262,12 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 }
 
 func (s *Store) MoveItem(ctx context.Context, runtimeKeyHex string, container string) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.moveItemAttempt(ctx, runtimeKeyHex, container)
+	})
+}
+
+func (s *Store) moveItemAttempt(ctx context.Context, runtimeKeyHex string, container string) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -1332,6 +1373,12 @@ WHERE id = ?`, tokenHex, towerPhase, endpoint, now, id)
 }
 
 func (s *Store) NextAppSequence(ctx context.Context, sessionID string, seed uint32) (uint32, error) {
+	return retryValue(ctx, func(ctx context.Context) (uint32, error) {
+		return s.nextAppSequenceAttempt(ctx, sessionID, seed)
+	})
+}
+
+func (s *Store) nextAppSequenceAttempt(ctx context.Context, sessionID string, seed uint32) (uint32, error) {
 	if seed == 0 {
 		seed = 1
 	}

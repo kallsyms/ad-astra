@@ -28,7 +28,6 @@ type Options struct {
 	FeatureFlags      uint32
 	FeatureFlagsSet   bool
 	SuppressRootFlags bool
-	Mode              string
 	BAPIP             net.IP
 	// ObservedClientIP is root field 14, in network byte order. Unlike the
 	// advertised BAP endpoint, it has no default and is omitted unless IPv4.
@@ -42,17 +41,11 @@ type Options struct {
 	RetailContentPath    string
 }
 
-const (
-	ModeSuccess           = "success"
-	ModeAccountDetail     = "account-detail"
-	ModeAccountDetailOnce = "account-detail-once"
-)
-
-func ResponseForRequest(opts Options, attempt uint64, requestBody []byte) []byte {
+func ResponseForRequest(opts Options, requestBody []byte) []byte {
 	if SignOnOptOutRequest(requestBody) {
 		opts.SuppressRootFlags = true
 	}
-	return Response(opts, attempt)
+	return SuccessResponse(opts)
 }
 
 func SignOnOptOutRequest(body []byte) bool {
@@ -66,56 +59,6 @@ func SignOnOptOutRequest(body []byte) bool {
 		}
 	}
 	return false
-}
-
-func Response(opts Options, attempt uint64) []byte {
-	switch opts.Mode {
-	case ModeAccountDetail:
-		return AccountDetailResponse(opts)
-	case ModeAccountDetailOnce:
-		if attempt == 1 {
-			return AccountDetailResponse(opts)
-		}
-
-	}
-	return SuccessResponse(opts)
-}
-
-func AccountDetailResponse(opts Options) []byte {
-	opts = NormalizeOptions(opts)
-	opts.FeatureFlags = normalizedFeatureFlags(opts)
-
-	detail := wire.NewEncoder()
-	detail.Varint(1, 0)
-	detail.Varint(2, 0)
-	detail.Varint(3, opts.RefreshSeconds)
-	detail.Varint(5, 1)
-	// Diagnostic compatibility only: native field 4 uses a nonstandard blob
-	// codec that is not recovered. This mode is not used by live authentication.
-	detail.Bytes(4, fixedBytes("d1-local-account-ready", 0x100))
-
-	return accountDetailRoot(opts, detail.BytesValue())
-}
-
-func accountDetailRoot(opts Options, detail []byte) []byte {
-	if opts.SiloID == 0 {
-		opts.SiloID = 1
-	}
-	if opts.ContentVersion == "" {
-		opts.ContentVersion = "d1-local"
-	}
-	opts.FeatureFlags = normalizedFeatureFlags(opts)
-
-	root := wire.NewEncoder()
-	root.Varint(1, 1)
-	root.Bytes(3, detail)
-	if opts.RetailContent {
-		root.Bytes(4, retailContentConfig(opts))
-	}
-	root.Varint(5, opts.SiloID)
-	root.Bytes(6, []byte(opts.ContentVersion))
-	root.Varint(8, uint64(opts.FeatureFlags))
-	return root.BytesValue()
 }
 
 func SuccessResponse(opts Options) []byte {

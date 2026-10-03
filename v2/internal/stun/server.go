@@ -45,26 +45,16 @@ const (
 )
 
 type Server struct {
-	WorldHost             *worldhost.Identity
-	WorldHosts            *worldhost.Directory
-	Metrics               *observability.Metrics
-	SignonAlternateIP     net.IP
-	Addr                  string
-	Role                  string
-	VenusPeerProbeProfile bool
-	RemoteHostJoinProfile bool
-	VenusPeerSetups       <-chan VenusPeerSetup
+	WorldHost         *worldhost.Identity
+	WorldHosts        *worldhost.Directory
+	Metrics           *observability.Metrics
+	SignonAlternateIP net.IP
+	Addr              string
+	Role              string
 
 	bddtlsMu        sync.Mutex
 	bddtlsSessions  map[string]*demonwareBDDTLSSession
 	peerConnections peerprofile.ConnectionAllocator
-}
-
-// VenusPeerSetup is the live client transport advertised to the Director.
-// The successful retail Venus branch has another peer initiate traversal and
-// bdDTLS toward this record, so the world UDP listener consumes it directly.
-type VenusPeerSetup struct {
-	worldhost.PeerAdmission
 }
 
 type demonwareBDDTLSSession struct {
@@ -85,10 +75,9 @@ type demonwareBDDTLSSession struct {
 	handshakeProgress     chan struct{}
 	transportEpoch        uint64
 	sendSeq               uint32
-	venusInit             bool
+	initiator             bool
 	peerAttempt           *peerConnectionAttempt
 	peerGenerationCounter uint32
-	remoteHost            bool
 	retired               bool
 	admissionContext      context.Context
 	remote                *net.UDPAddr
@@ -119,9 +108,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		<-ctx.Done()
 		_ = conn.SetDeadline(time.Now())
 	}()
-	if s.VenusPeerSetups != nil {
-		go s.serveVenusPeerSetups(ctx, conn)
-	}
+
 	go s.servePeerPump(ctx, conn)
 
 	buf := make([]byte, 1500)
@@ -151,88 +138,6 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			)
 		}
 	}
-}
-
-func (s *Server) serveVenusPeerSetups(ctx context.Context, conn *net.UDPConn) {
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case setup, ok := <-s.VenusPeerSetups:
-			if !ok {
-				return
-			}
-			if !setup.Current() {
-				continue
-			}
-			if s.RemoteHostJoinProfile {
-				// The advertised peer is the remote activity host, while this
-				// record describes the local joining client. Drain the notification
-				// but do not dial the client: retail waits for the joiner to initiate
-				// bdDTLS with the host identity published by Director subtype 1.
-				slog.Info("remote-host join awaiting client-initiated bddtls",
-					"local", conn.LocalAddr().String(),
-					"peer_name", setup.PeerName,
-				)
-				continue
-			}
-			if err := s.dialVenusPeer(ctx, conn, setup); err != nil && ctx.Err() == nil {
-				slog.Warn("demonware Venus inbound peer dial failed",
-					"local", conn.LocalAddr().String(),
-					"peer_name", setup.PeerName,
-					"err", err,
-				)
-			}
-		}
-	}
-}
-
-func (s *Server) dialVenusPeer(ctx context.Context, conn *net.UDPConn, setup VenusPeerSetup) error {
-	if !setup.Current() {
-		return context.Canceled
-	}
-	ctx, cancel := context.WithCancel(ctx)
-	stop := context.AfterFunc(setup.Context, cancel)
-	defer stop()
-	defer cancel()
-	destination := setup.PeerRecord
-	var err error
-	endpoint := destination.Address.Private
-	if endpoint.IP == ([4]byte{}) || endpoint.PortLE == 0 {
-		endpoint = destination.Address.Public
-	}
-	if endpoint.IP == ([4]byte{}) || endpoint.PortLE == 0 {
-		return fmt.Errorf("live peer record has no destination endpoint")
-	}
-	remote := &net.UDPAddr{IP: net.IP(endpoint.IP[:]), Port: int(endpoint.PortLE)}
-	securityID := destination.SecurityID[:]
-	session := s.ensureBDDTLSSessionWithKey(remote, securityID, destination.SecurityKey[:], setup.Context)
-	if session == nil {
-		return fmt.Errorf("bdDTLS session tag space exhausted")
-	}
-	session.mu.Lock()
-	if session.peerAttempt == nil {
-		session.peerAttempt, err = newPeerConnectionAttempt(setup.Host, destination, &s.peerConnections, &session.peerGenerationCounter)
-		if err != nil {
-			session.mu.Unlock()
-			return err
-		}
-	}
-	session.venusInit = true
-	initiatorTag := append([]byte(nil), session.serverTag...)
-	attempt := session.peerAttempt
-	session.mu.Unlock()
-
-	// Introduction is current endpoint discovery. QoS probes (0x28) measure
-	// quality independently; their captured spacing is not a DTLS prerequisite.
-	introduction := stunwire.PeerIntroduction{Private: attempt.connection.Address.Private, Public: attempt.connection.Address.Public}
-	if _, err := rand.Read(introduction.Unknown03[:]); err != nil {
-		return err
-	}
-	if _, err := s.writePacket(conn, introduction.Marshal(), remote); err != nil {
-		return err
-	}
-	return s.runBDDTLSHandshake(ctx, conn, remote, session, demonwareBDDTLSInitRequest(initiatorTag, securityID))
 }
 
 func (s *Server) listenerScheme() string {
@@ -486,14 +391,14 @@ func (s *Server) handleDemonwareBDDTLSInitAck(conn *net.UDPConn, remote *net.UDP
 	securityID := ack.SecurityID[:]
 	session := s.findBDDTLSSessionForSecurityID(remote, securityID)
 	if session == nil {
-		return true, fmt.Errorf("bdDTLS init ack before Venus initiator session for %s", hex.EncodeToString(securityID))
+		return true, fmt.Errorf("bdDTLS init ack before initiator session for %s", hex.EncodeToString(securityID))
 	}
 	session.mu.Lock()
 	defer session.mu.Unlock()
 	if !session.currentAdmission() {
 		return true, nil
 	}
-	if !session.venusInit || !bytes.Equal(ack.ReplyTag[:], session.serverTag) {
+	if !session.initiator || !bytes.Equal(ack.ReplyTag[:], session.serverTag) {
 		return true, fmt.Errorf("bdDTLS init ack for wrong initiator tag %x", packet[2:4])
 	}
 	if session.handshakeState != bddtlsInitSent {
@@ -520,7 +425,7 @@ func (s *Server) handleDemonwareBDDTLSInitAck(conn *net.UDPConn, remote *net.UDP
 	if _, err := s.writePacket(conn, echo, remote); err != nil {
 		return true, err
 	}
-	slog.Info("demonware Venus inbound bddtls cookie echo sent",
+	slog.Info("demonware initiator bddtls cookie echo sent",
 		"local", conn.LocalAddr().String(),
 		"remote", remote.String(),
 		"security_id", hex.EncodeToString(securityID),
@@ -538,7 +443,7 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 	securityID := ack.SecurityID[:]
 	session := s.findBDDTLSSessionForSecurityID(remote, securityID)
 	if session == nil {
-		return true, fmt.Errorf("bdDTLS cookie ack before Venus initiator session for %s", hex.EncodeToString(securityID))
+		return true, fmt.Errorf("bdDTLS cookie ack before initiator session for %s", hex.EncodeToString(securityID))
 	}
 	session.mu.Lock()
 	defer session.mu.Unlock()
@@ -561,15 +466,7 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 	}
 	session.handshakeState = bddtlsEstablished
 	session.notifyHandshakeProgress()
-	if session.remoteHost {
-		slog.Info("experimental remote-host bddtls cookie ack received",
-			"local", conn.LocalAddr().String(),
-			"remote", remote.String(),
-			"security_id", hex.EncodeToString(securityID),
-			"tag", hex.EncodeToString(ack.ReplyTag[:]),
-		)
-		return true, nil
-	}
+
 	plaintexts, err := session.peerAttempt.initialPayloads(int64(s.peerConnections.NowMillis()))
 	if err != nil {
 		return true, err

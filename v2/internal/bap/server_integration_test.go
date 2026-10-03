@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -301,24 +300,6 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		t.Fatalf("activity-state world IP = %s", got)
 	}
 
-	payload := json.RawMessage(`{"id":"0x12d","payload_hex":"aa"}`)
-	if _, err := server.Registry.DispatchDebugEvent(ctx, DebugEvent{Type: "raw_bap", Payload: payload}); err != nil {
-		t.Fatal(err)
-	}
-	debugPush := readEncrypted(t, clientConn, &clientCrypto)
-	if debugPush.ID != MsgActivityState || debugPush.Context == 0 || hex.EncodeToString(debugPush.Payload) != "aa" {
-		t.Fatalf("debug push = id %#x context %d payload %x", debugPush.ID, debugPush.Context, debugPush.Payload)
-	}
-
-	templatePayload := json.RawMessage(`{"name":"activity_state_mode4"}`)
-	if _, err := server.Registry.DispatchDebugEvent(ctx, DebugEvent{Type: "template_event", Payload: templatePayload}); err != nil {
-		t.Fatal(err)
-	}
-	templatePush := readEncrypted(t, clientConn, &clientCrypto)
-	if templatePush.ID != MsgActivityState || len(templatePush.Payload) != 0x74 {
-		t.Fatalf("template push = id %#x len %d", templatePush.ID, len(templatePush.Payload))
-	}
-
 	cancel()
 	_ = clientConn.Close()
 	select {
@@ -414,7 +395,7 @@ func TestGeneratedCreateCharacterPersistsAndRespondsWithNewKey(t *testing.T) {
 	}
 }
 
-func TestDebugQuestProgressionBundleCanIncludeGeneratedCompletion(t *testing.T) {
+func TestAdminQuestProgressionPublishesOwnedWorldAndInventory(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "quest.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -430,16 +411,14 @@ func TestDebugQuestProgressionBundleCanIncludeGeneratedCompletion(t *testing.T) 
 	}
 	payload := json.RawMessage(`{
 		"marker":"initial_975b_to_98b4",
-		"sequence":263,
-		"generated_completion":true,
-		"generated_context":85
+		"sequence":263
 	}`)
 	if err := session.dispatchDebugEvent(ctx, DebugEvent{Type: "quest_progression_bundle", Payload: payload}); err != nil {
 		t.Fatal(err)
 	}
 	batch := <-session.outbound
-	if len(batch.messages) != 3 {
-		t.Fatalf("debug quest-progression batch len = %d, want 3", len(batch.messages))
+	if len(batch.messages) != 2 {
+		t.Fatalf("debug quest-progression batch len = %d, want 2", len(batch.messages))
 	}
 	p0 := batch.messages[0]
 	if p0.msgID != MsgResourceList || p0.context != 20 {
@@ -455,12 +434,6 @@ func TestDebugQuestProgressionBundleCanIncludeGeneratedCompletion(t *testing.T) 
 	}
 	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x107 {
 		t.Fatalf("debug quest p4 list = %+v", list)
-	}
-	completion := batch.messages[2]
-	wantCompletion := NewGeneratedStatus(GeneratedTokenQuestProgression, 0x1070).Marshal()
-	if completion.msgID != MsgGeneratedResponse || completion.context != 85 || !bytes.Equal(completion.payload, wantCompletion) {
-		t.Fatalf("debug quest completion = id %#x ctx %d payload %x, want id %#x ctx 85 payload %x",
-			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
 	}
 }
 
@@ -694,21 +667,6 @@ func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
 	case <-done:
 	case <-time.After(time.Second):
 		t.Fatal("server connection did not close")
-	}
-}
-
-func TestWaitForActivityPostDirectorGate(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "activity-join.ready")
-	done := make(chan error, 1)
-	go func() {
-		time.Sleep(20 * time.Millisecond)
-		done <- os.WriteFile(path, nil, 0o600)
-	}()
-	if err := waitForActivityPostDirectorGate(context.Background(), path, time.Second); err != nil {
-		t.Fatal(err)
-	}
-	if err := <-done; err != nil {
-		t.Fatal(err)
 	}
 }
 
@@ -983,88 +941,6 @@ func TestMarsDirectorSelectionUsesMarsFixtureWithoutVenusTopology(t *testing.T) 
 	}
 	if !session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
 		t.Fatalf("Mars selection flags = mars:%v moon:%v world:%v", session.marsMissionSelected, session.moonMissionSelected, session.worldMissionSelected)
-	}
-}
-
-func TestTowerDirectorSelectionCanRouteThroughMarsCarrierOverride(t *testing.T) {
-	ctx := context.Background()
-	session := &Session{
-		id:       "main-1",
-		role:     "main",
-		server:   &Server{Registry: NewRegistry(), ActivityLaunchOverride: ActivityLaunchOverrideMarsExclusion},
-		outbound: make(chan outboundBatch, 1),
-	}
-	request := wire.NewEncoder()
-	request.Varint(1, 2)
-	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
-	request.Varint(3, 0x1234)
-	request.Bytes(11, towerDirectorSelectionRaw)
-	if err := session.handleDirector(ctx, Plaintext{
-		ID:      MsgDirectorActivityReq,
-		Context: 44,
-		Payload: request.BytesValue(),
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	batch := <-session.outbound
-	if len(batch.messages) != 1 {
-		t.Fatalf("Mars carrier Director response batch len = %d, want 1", len(batch.messages))
-	}
-	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureMarsExclusionZoneSubtype4)
-	if err != nil || !ok {
-		t.Fatalf("load Mars Director fixture: ok=%v err=%v", ok, err)
-	}
-	expected, ok := RewriteDirectorActivityStatusToken(fixture.Payload, encodeProtoVarint(0x1234))
-	if !ok {
-		t.Fatal("rewrite expected Mars Director token")
-	}
-	got := batch.messages[0]
-	if got.msgID != MsgDirectorActivityResp || got.context != 44 || !bytes.Equal(got.payload, expected) {
-		t.Fatalf("Mars carrier Director response = id %#x ctx %d len %d", got.msgID, got.context, len(got.payload))
-	}
-	if !session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
-		t.Fatalf("Mars carrier selection flags = mars:%v moon:%v world:%v", session.marsMissionSelected, session.moonMissionSelected, session.worldMissionSelected)
-	}
-}
-
-func TestTowerDirectorSelectionCanRouteThroughCosmodromePatrolCarrierOverride(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	session := &Session{
-		id:       "main-1",
-		role:     "main",
-		server:   &Server{Registry: NewRegistry(), ActivityLaunchOverride: ActivityLaunchOverrideCosmodromePatrol},
-		outbound: make(chan outboundBatch, 1),
-	}
-	request := wire.NewEncoder()
-	request.Varint(1, 2)
-	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
-	request.Varint(3, 0x1234)
-	request.Bytes(11, towerDirectorSelectionRaw)
-	if err := session.handleDirector(ctx, Plaintext{
-		ID:      MsgDirectorActivityReq,
-		Context: 44,
-		Payload: request.BytesValue(),
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	batch := <-session.outbound
-	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureCosmodromePatrolSubtype4)
-	if err != nil || !ok {
-		t.Fatalf("load Cosmodrome patrol Director fixture: ok=%v err=%v", ok, err)
-	}
-	expected, ok := RewriteDirectorActivityStatusToken(fixture.Payload, encodeProtoVarint(0x1234))
-	if !ok {
-		t.Fatal("rewrite expected Cosmodrome patrol Director token")
-	}
-	if len(batch.messages) != 1 || !bytes.Equal(batch.messages[0].payload, expected) {
-		t.Fatalf("Cosmodrome patrol Director response batch len = %d", len(batch.messages))
-	}
-	if !session.cosmodromePatrolSelected || session.marsMissionSelected || session.worldMissionSelected {
-		t.Fatalf("Cosmodrome patrol selection flags = patrol:%v mars:%v world:%v",
-			session.cosmodromePatrolSelected, session.marsMissionSelected, session.worldMissionSelected)
 	}
 }
 

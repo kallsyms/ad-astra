@@ -22,22 +22,17 @@ func TestDevilsCheckpointRequiresKnownIsolatedSolo(t *testing.T) {
 	}
 	peer := &Session{id: "peer", role: "main", server: server, authenticatedAccountID: "other"}
 	r.matchmaker.enter(peer, devilsLairSelection, time.Now())
-	if a.devilsCheckpointSolo(primary) {
-		t.Fatal("second participant ignored")
+	if !a.devilsCheckpointSolo(primary) {
+		t.Fatal("unrelated solo search blocked checkpoint")
 	}
 	r.matchmaker.remove(peer)
-	for _, flag := range []*bool{&server.ExperimentalStrikePeers, &server.SharedTower, &primary.strikeGuest} {
+	for _, flag := range []*bool{&server.SharedTower} {
 		*flag = true
 		if a.devilsCheckpointSolo(primary) {
 			t.Fatal("shared mode admitted solo wipe")
 		}
 		*flag = false
 	}
-	a.strikeAdmission[1].reserved[1] = []byte{1}
-	if a.devilsCheckpointSolo(primary) {
-		t.Fatal("pending reservation ignored")
-	}
-	a.strikeAdmission[1].reserved[1] = nil
 	primary.closed.Store(true)
 	if a.devilsCheckpointSolo(primary) {
 		t.Fatal("closed primary admitted")

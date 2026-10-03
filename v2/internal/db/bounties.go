@@ -67,6 +67,12 @@ func (s *Store) ListRewardProgressions(ctx context.Context, characterID string) 
 // Explicit import/admin initialization. Redemption uses the stored character
 // baseline for missing counters. Existing counters cannot be overwritten here.
 func (s *Store) InitializeRewardProgression(ctx context.Context, characterID string, p RewardProgression) error {
+	return retryWrite(ctx, func(ctx context.Context) error {
+		return s.initializeRewardProgressionAttempt(ctx, characterID, p)
+	})
+}
+
+func (s *Store) initializeRewardProgressionAttempt(ctx context.Context, characterID string, p RewardProgression) error {
 	if p.EntryCount <= p.Slot || p.EntryCount > 127 || p.Slot < 0 {
 		return fmt.Errorf("invalid progression slot")
 	}
@@ -101,6 +107,12 @@ func (s *Store) InitializeRewardProgression(ctx context.Context, characterID str
 // all reward balances commit together. The receipt survives item deletion and
 // exact retries after reconnect; it is also the replay-resurrection tombstone.
 func (s *Store) ClaimBounty(ctx context.Context, accountID, characterID, key string, rawKind uint16) (BountyClaim, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (BountyClaim, bool, error) {
+		return s.claimBountyAttempt(ctx, accountID, characterID, key, rawKind)
+	})
+}
+
+func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, key string, rawKind uint16) (BountyClaim, bool, error) {
 	fail := func(e error) (BountyClaim, bool, error) { return BountyClaim{}, false, e }
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {

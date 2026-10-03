@@ -1,5 +1,5 @@
 // Package persistence provides connection and migration mechanics shared by the
-// game and account stores. Domain schemas, credentials and write-lock identities
+// game and account stores. Domain schemas, credentials and migration-lock identities
 // remain with their respective stores.
 package persistence
 
@@ -89,19 +89,17 @@ func Bind(query string, postgres bool) string {
 	return query
 }
 
-// BeginTx retains the domain's global PostgreSQL write serialization. Multi-step
-// identity, allocation and receipt operations depend on it across processes;
-// replacing it requires a separate concurrency design, not a migration cleanup.
-func BeginTx(ctx context.Context, db *sql.DB, postgres bool, lockID int64, options *sql.TxOptions) (*sql.Tx, error) {
-	tx, err := db.BeginTx(ctx, options)
-	if err != nil {
-		return nil, err
-	}
+// BeginTx uses PostgreSQL predicate conflict detection instead of a domain-wide
+// mutex. Callers must retry the complete mutation with Retry, including reads
+// and commit. SQLite retains its native immediate single-writer transaction.
+func BeginTx(ctx context.Context, db *sql.DB, postgres bool, options *sql.TxOptions) (*sql.Tx, error) {
 	if postgres {
-		if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", lockID); err != nil {
-			tx.Rollback()
-			return nil, err
+		copied := sql.TxOptions{}
+		if options != nil {
+			copied = *options
 		}
+		copied.Isolation = sql.LevelSerializable
+		options = &copied
 	}
-	return tx, nil
+	return db.BeginTx(ctx, options)
 }

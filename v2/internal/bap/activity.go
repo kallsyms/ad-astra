@@ -27,8 +27,7 @@ type activityInstance struct {
 	resultsScheduled          bool
 	lastSenseStatus           [4]time.Time // activity lock; bounded liveness during active simulation
 	sockets                   [4]*Session
-	streams                   [4]towerBubbleState     // accessed with the corresponding Session.mu held
-	strikeAdmission           [2]strikeAdmissionState // activity mutex; separate private/public generations
+	streams                   [4]towerBubbleState // accessed with the corresponding Session.mu held
 	warmindScanTimer          *time.Timer
 	warmindScanTimerID        string
 	devilsInteraction         devilsInteractionEvidence
@@ -130,7 +129,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 
 // Caller holds Session.mu. Role bindings are immutable once admitted.
 func (s *Session) restorationWire() *towerBubbleState {
-	if s.strikeGuest || s.selectedCoreOwned {
+	if s.selectedCoreOwned {
 		return &s.towerBubble
 	}
 	if s.activity != nil && s.restorationSocket >= 1 && s.restorationSocket <= len(s.activity.streams) {
@@ -256,16 +255,4 @@ func restorationGhostSense(r StorySenseRecord) bool {
 		}
 	}
 	return y.Reals[0] == 1 && y.Reals[1] == 0 && y.Reals[2] == 0
-}
-
-// Account binding is independent of source port, so authenticated clients behind
-// one NAT cannot accidentally attach to another player's mission.
-func (s *Session) matchesActivityAccount(main *Session) bool {
-	if s.server != nil && s.server.RequireAuthentication {
-		return s.authenticatedAccountID != "" && s.authenticatedAccountID == main.authenticatedAccountID
-	}
-	if host := connectionHost(s.remote); host != "" {
-		return host == connectionHost(main.remote)
-	}
-	return true // transport-free unit harnesses still detect ambiguous selection
 }

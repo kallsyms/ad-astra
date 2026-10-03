@@ -13,6 +13,12 @@ var durableTables = []string{"runtime_key_high_water", "accounts", "characters",
 // CopyTo copies an offline source into an empty destination transactionally.
 // Callers must stop source writers for the duration of the copy.
 func (s *Store) CopyTo(ctx context.Context, destination *Store) (map[string]int, error) {
+	return retryValue(ctx, func(ctx context.Context) (map[string]int, error) {
+		return s.copyToAttempt(ctx, destination)
+	})
+}
+
+func (s *Store) copyToAttempt(ctx context.Context, destination *Store) (map[string]int, error) {
 	tx, err := destination.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err

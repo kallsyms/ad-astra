@@ -40,6 +40,12 @@ type MissionQuestResult struct {
 // once-per-character-step receipts. The bool reports a newly stored decision;
 // callers must project current DB state even on a retry after delivery failure.
 func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, instanceID string) (MissionQuestResult, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (MissionQuestResult, bool, error) {
+		return s.applyMissionQuestProgressAttempt(ctx, accountID, cid, instanceID)
+	})
+}
+
+func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID, cid, instanceID string) (MissionQuestResult, bool, error) {
 	fail := func(e error) (MissionQuestResult, bool, error) { return MissionQuestResult{}, false, e }
 	if accountID == "" || cid == "" || instanceID == "" || len(instanceID) > 160 || s.accountID != "" && s.accountID != accountID {
 		return fail(fmt.Errorf("invalid mission quest identity"))

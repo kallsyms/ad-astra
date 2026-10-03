@@ -256,35 +256,6 @@ func TestDebugAPISessions(t *testing.T) {
 	}
 }
 
-func TestDebugAPICutscenePlayUnsupported(t *testing.T) {
-	store, err := db.Open(context.Background(), filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
-	rec := httptest.NewRecorder()
-	body := bytes.NewBufferString(`{"cutscene":"moon_fly_in","dry_run":true}`)
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/cutscene_play", body))
-	if rec.Code != http.StatusUnprocessableEntity {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["status"] != "unsupported" || got["supported"] != false || got["cutscene"] != "moon_fly_in" {
-		t.Fatalf("cutscene response = %#v", got)
-	}
-	required, ok := got["required_state"].([]any)
-	if !ok || len(required) == 0 {
-		t.Fatalf("required_state = %#v", got["required_state"])
-	}
-	if len(server.Dispatcher.(*fakeDispatcher).events) != 0 {
-		t.Fatalf("cutscene endpoint dispatched events = %+v", server.Dispatcher.(*fakeDispatcher).events)
-	}
-}
-
 func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
@@ -388,9 +359,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		"bucket":"materials",
 		"container":"backpack",
 		"stack_count":2,
-		"dispatch_constructed_inventory":true,
-		"dispatch_generated_completion":true,
-		"generated_context":1161
+		"dispatch_constructed_inventory":true
 	}`)
 	rec := httptest.NewRecorder()
 	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/item_received", body))
@@ -444,9 +413,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		payload["runtime_key_hex"] != expectedKey ||
 		payload["raw_bap_kind"] != float64(0x954b) ||
 		payload["marker"] != "sterling_0x0192_954b" ||
-		payload["sequence"] != float64(0) ||
-		payload["generated_completion"] != true ||
-		payload["generated_context"] != float64(1161) {
+		payload["sequence"] != float64(0) {
 		t.Fatalf("dispatch payload = %#v", payload)
 	}
 	var count int
@@ -885,9 +852,7 @@ func TestDebugAPIQuestProgressionPersistsMarker(t *testing.T) {
 
 	body := bytes.NewBufferString(`{
 		"quest":"A Titan Rises",
-		"step":"975b to 98b4",
-		"dispatch_generated_completion":true,
-		"generated_context":85
+		"step":"975b to 98b4"
 	}`)
 	rec := httptest.NewRecorder()
 	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quest_progression", body))
@@ -925,15 +890,10 @@ func TestDebugAPIQuestProgressionPersistsMarker(t *testing.T) {
 	}
 	if payload["marker"] != "initial_975b_to_98b4" ||
 		payload["sequence"] != float64(0) ||
-		payload["skip_companion_state"] != false ||
-		payload["generated_completion"] != true ||
-		payload["generated_context"] != float64(85) {
+		payload["skip_companion_state"] != false {
 		t.Fatalf("dispatch payload = %#v", payload)
 	}
-	dispatch := got["dispatch"].(map[string]any)
-	if dispatch["generated_completion"] != true || dispatch["generated_context"] != float64(85) {
-		t.Fatalf("dispatch response = %#v", dispatch)
-	}
+
 }
 
 func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T) {
@@ -960,8 +920,7 @@ func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T)
 	}
 	if payload["marker"] != "initial_975b_to_98b4" ||
 		payload["sequence"] != float64(0) ||
-		payload["skip_companion_state"] != true ||
-		payload["generated_completion"] != false {
+		payload["skip_companion_state"] != true {
 		t.Fatalf("dispatch payload = %#v", payload)
 	}
 	var got map[string]any

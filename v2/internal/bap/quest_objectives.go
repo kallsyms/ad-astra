@@ -1,8 +1,6 @@
 package bap
 
 import (
-	"context"
-	"encoding/json"
 	"fmt"
 )
 
@@ -48,65 +46,4 @@ func DecodeQuestObjectiveDelta(body []byte) ([8]int32, error) {
 		return [8]int32{}, err
 	}
 	return values, nil
-}
-
-// QuestObjectiveProbeRequest is the diagnostic payload consumed by BAP and
-// validated by the account-facing Sandbox boundary.
-type QuestObjectiveProbeRequest struct {
-	RuntimeKeyHex string `json:"runtime_key_hex"`
-	Materials     *int32 `json:"materials"`
-	ArcKills      *int32 `json:"arc_kills"`
-}
-
-// Explicit diagnostic, deliberately not a harvest handler or persistent award.
-// It isolates the UI projection from the still-unimplemented rare-drop policy.
-func (s *Session) pushQuestObjectiveProbe(ctx context.Context, payload json.RawMessage) error {
-	var req QuestObjectiveProbeRequest
-	if err := json.Unmarshal(payload, &req); err != nil {
-		return err
-	}
-	if s.role != "main" || req.Materials == nil || req.ArcKills == nil ||
-		*req.Materials < 0 || *req.Materials > 10 || *req.ArcKills < 0 || *req.ArcKills > 500 {
-		return fmt.Errorf("main session and explicit materials 0..10 / arc_kills 0..500 required")
-	}
-	key, err := parseHexUint64(req.RuntimeKeyHex)
-	if err != nil {
-		return err
-	}
-	characterID, err := s.selectedCharacterID(ctx)
-	if err != nil {
-		return err
-	}
-	item, err := s.server.Store.ItemByRuntimeKey(ctx, fmt.Sprintf("%016x", key))
-	if err != nil {
-		return err
-	}
-	if item.CharacterID != characterID || item.RawBAPKind != 0x9738 || item.Bucket != "quest" {
-		return fmt.Errorf("probe requires selected character's Essential Elements (Arc) quest")
-	}
-	states, err := s.server.Store.ListQuestProgress(ctx, characterID)
-	if err != nil {
-		return err
-	}
-	for _, state := range states {
-		if state.RuntimeKeyHex == item.RuntimeKeyHex {
-			return fmt.Errorf("quest has persisted progress; use /Sandbox/quests/progress")
-		}
-	}
-	body, err := BuildQuestObjectiveDelta([]int32{*req.Materials, *req.ArcKills})
-	if err != nil {
-		return err
-	}
-	parentKey, _, err := ownedInvestmentKeys(ctx, s.server.Store, characterID)
-	if err != nil {
-		return err
-	}
-	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey,
-		Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: runtimeItemChildToken, Key: key, Body: body}}}}}
-	wire, err := list.MarshalPayload()
-	if err != nil {
-		return err
-	}
-	message := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), wire)
-	return s.enqueueBatch(ctx, []outboundMessage{message})
 }

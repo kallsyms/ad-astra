@@ -26,7 +26,7 @@ type Store struct {
 	seal cipher.AEAD
 }
 
-const authWriteLock int64 = 1144083250
+const authMigrationLock int64 = 1144083250
 
 type txKey struct{}
 type queryer interface {
@@ -53,7 +53,7 @@ func Open(path string, key []byte) (*Store, error) {
 		d.Close()
 		return nil, e
 	}
-	if e = persistence.Migrate(context.Background(), d.DB, d.DriverName() == "pgx", authWriteLock, "aa_schema_migrations", []persistence.Migration{
+	if e = persistence.Migrate(context.Background(), d.DB, d.DriverName() == "pgx", authMigrationLock, "aa_schema_migrations", []persistence.Migration{
 		{Name: "account-schema", Apply: func(ctx context.Context, tx *sql.Tx) error {
 			for _, statement := range schema {
 				if _, err := tx.ExecContext(ctx, statement); err != nil {
@@ -86,22 +86,30 @@ func (s *Store) q(ctx context.Context) queryer {
 	return s.SQL.DB
 }
 func (s *Store) exec(ctx context.Context, q string, a ...any) (sql.Result, error) {
-	return s.q(ctx).ExecContext(ctx, persistence.Bind(q, s.SQL.DriverName() == "pgx"), a...)
+	result, err := s.q(ctx).ExecContext(ctx, persistence.Bind(q, s.SQL.DriverName() == "pgx"), a...)
+	persistence.ObserveError(ctx, err)
+	return result, err
 }
-func (s *Store) row(ctx context.Context, q string, a ...any) *sql.Row {
-	return s.q(ctx).QueryRowContext(ctx, persistence.Bind(q, s.SQL.DriverName() == "pgx"), a...)
+func (s *Store) row(ctx context.Context, q string, a ...any) persistence.Scanner {
+	return persistence.ObserveRow(ctx, s.q(ctx).QueryRowContext(ctx, persistence.Bind(q, s.SQL.DriverName() == "pgx"), a...))
 }
+
+// atomic retries database-only work. Callbacks must replace attempt-local
+// outputs and defer HTTP/session publication until this function succeeds.
 func (s *Store) atomic(ctx context.Context, f func(context.Context) error) error {
-	tx, e := persistence.BeginTx(ctx, s.SQL.DB, s.SQL.DriverName() == "pgx", authWriteLock, nil)
-	if e != nil {
-		return e
-	}
-	defer tx.Rollback()
-	if e = f(context.WithValue(ctx, txKey{}, tx)); e != nil {
-		return e
-	}
-	return tx.Commit()
+	return persistence.Retry(ctx, func(ctx context.Context) error {
+		tx, e := persistence.BeginTx(ctx, s.SQL.DB, s.SQL.DriverName() == "pgx", nil)
+		if e != nil {
+			return e
+		}
+		defer tx.Rollback()
+		if e = f(context.WithValue(ctx, txKey{}, tx)); e != nil {
+			return e
+		}
+		return tx.Commit()
+	})
 }
+
 func digest(v string) string { h := sha256.Sum256([]byte(v)); return hex.EncodeToString(h[:]) }
 func (s *Store) encrypt(b []byte) string {
 	n := make([]byte, s.seal.NonceSize())

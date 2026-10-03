@@ -6,7 +6,7 @@ import "context"
 // admission mode may start this lifecycle. Unknown matchmaking is not solo.
 // Caller holds a.mu; this does not acquire another activity lock.
 func (a *activityInstance) devilsCheckpointSolo(s *Session) bool {
-	if s == nil || s.server == nil || s.server.Registry == nil || s.server.ExperimentalStrikePeers || s.server.SharedTower || s.strikeGuest || a.sockets[0] != s || s.closed.Load() {
+	if s == nil || s.server == nil || s.server.Registry == nil || s.server.SharedTower || a.sockets[0] != s || s.closed.Load() {
 		return false
 	}
 	main := s.associatedMain()
@@ -17,16 +17,7 @@ func (a *activityInstance) devilsCheckpointSolo(s *Session) bool {
 	if len(participants) != 1 || participants[0] != main {
 		return false
 	}
-	for _, world := range a.strikeAdmission {
-		if len(world.guests) != 0 {
-			return false
-		}
-		for _, reservation := range world.reserved {
-			if len(reservation) != 0 {
-				return false
-			}
-		}
-	}
+
 	return true
 }
 
@@ -53,8 +44,7 @@ func (s *Session) cancelDevilsCheckpoint() {
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	// Losing any owned stream invalidates a pending reload. A guest is not
-	// entitled to cancel the host's lifecycle.
+	// Losing any owned stream invalidates a pending reload.
 	for _, owned := range a.sockets {
 		if owned == s {
 			a.devilsCheckpoint.cancel()

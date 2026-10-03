@@ -30,9 +30,13 @@ For Prometheus endpoints, service metrics, and deployment examples, see
   Only preconfigured confidential environment clients can exchange tokens.
   Password, implicit and client-credentials grants are disabled.
 - SQL transactions cover the library's entire code/refresh exchange. PostgreSQL
-  uses an advisory transaction lock across replicas. Refresh redemption
+  uses serializable transactions and bounded whole-exchange retries across replicas.
+  Only committed-attempt responses are published. Refresh redemption
   explicitly checks the requesting client ID; the library manager alone does
   not enforce that binding. Failed exchanges roll back consumption.
+  When upgrading from the former global-lock implementation, drain old writer
+  replicas before allowing the new transaction policy to serve writes; mixed
+  isolation policies do not provide the same serializable guarantee.
 - The account UI can issue an OAuth access token for the selected environment,
   and revoke all the user's tokens. Alternatively, visit the game's
   `/AdAstra/Authorize/` for the normal login/consent/callback flow. Tokens are
@@ -135,8 +139,8 @@ failed availability reads leave import disabled. This read does not provision
 missing game accounts. Imports into different environments remain independent.
 
 In-game creation and import now share a three-character limit inside the common
-creation transaction. Existing PostgreSQL advisory transaction locking and
-SQLite write serialization prevent concurrent create/import requests taking the
+creation transaction. PostgreSQL serializable transactions with whole-operation retries and
+SQLite immediate transactions prevent concurrent create/import requests taking the
 same final slot. A stale form receives a readable rejection if its target fills.
 Character deletion has no implemented game handler yet; the limit change does
 not add that protocol flow. Existing characters are never automatically removed.

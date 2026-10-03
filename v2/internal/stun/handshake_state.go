@@ -78,9 +78,7 @@ func (s *Server) issueBDDTLSChallenge(session *demonwareBDDTLSSession, remote *n
 		return nil, false
 	}
 	session.challenge = &bddtlsChallenge{ack: ack, issued: now}
-	if s.RemoteHostJoinProfile {
-		session.remoteHost = true
-	}
+
 	return ack.Marshal(), true
 }
 

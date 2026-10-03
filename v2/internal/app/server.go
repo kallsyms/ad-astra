@@ -1,7 +1,6 @@
 package app
 
 import (
-	"bufio"
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
@@ -38,60 +37,42 @@ import (
 )
 
 type Config struct {
-	WorldPopulationBudget          int
-	ChangelogGitDir                string
-	MetricsAddr                    string
-	metrics                        *observability.Metrics
-	APIOrigin                      string
-	Sandbox                        bool
-	IdentityURL                    string
-	IdentityClientID               string
-	IdentityClientSecret           string
-	RPCNPublicKeyFile              string
-	RPCNServiceID                  string
-	InsecureLocalAuth              bool
-	STUNAlternateIP                string
-	SharedTower                    bool
-	ExperimentalStrikePeers        bool
-	LocalAccountBindingsFile       string
-	DBPath                         string
-	HTTPAddr                       string
-	HTTPSAddr                      string
-	CertFile                       string
-	KeyFile                        string
-	BAPMainAddr                    string
-	BAPActivityAddr                string
-	STUNAddrs                      string
-	WorldUDPAddrs                  string
-	TraceDir                       string
-	Seed                           string
-	ServiceLocator                 string
-	ContentManifest                string
-	ContentBaseURL                 string
-	ContentPath                    string
-	PackageDir                     string
-	PackageNamespace               uint32
-	ContentVersion                 string
-	HTTPSCleartextOK               bool
-	VenusPeerReservationSequence   bool // transport/control diagnostic, never a fabricated participant join
-	RemoteHostJoinSequence         bool // diagnostic transport direction; not world-host readiness
-	ActivityKeyOverride            uint64
-	ActivityLaunchOverride         string
-	ActivityAuthorityOverride      string
-	RosterLevelOverride            uint64
-	ActivityPrepGateFile           string
-	WarmindLocalInitialization     string
-	RestorationLocalInitialization string
+	WorldPopulationBudget    int
+	ChangelogGitDir          string
+	MetricsAddr              string
+	metrics                  *observability.Metrics
+	APIOrigin                string
+	Sandbox                  bool
+	IdentityURL              string
+	IdentityClientID         string
+	IdentityClientSecret     string
+	RPCNPublicKeyFile        string
+	RPCNServiceID            string
+	InsecureLocalAuth        bool
+	STUNAlternateIP          string
+	SharedTower              bool
+	LocalAccountBindingsFile string
+	DBPath                   string
+	HTTPAddr                 string
+	HTTPSAddr                string
+	CertFile                 string
+	KeyFile                  string
+	BAPMainAddr              string
+	BAPActivityAddr          string
+	STUNAddrs                string
+	WorldUDPAddrs            string
+	TraceDir                 string
+	Seed                     string
+	ServiceLocator           string
+	ContentManifest          string
+	ContentBaseURL           string
+	ContentPath              string
+	PackageDir               string
+	PackageNamespace         uint32
+	ContentVersion           string
 }
 
 func Run(ctx context.Context, cfg Config) error {
-	if mode := cfg.WarmindLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" && mode != "bindings" && mode != "members" && mode != "objects" {
-		return fmt.Errorf("invalid Warmind local initialization mode %q", mode)
-	}
-	if mode := cfg.RestorationLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" && mode != "bindings" && mode != "members" {
-		return fmt.Errorf("invalid Restoration local initialization mode %q", mode)
-	}
-
 	ctx, cancelRun := context.WithCancel(ctx)
 	defer cancelRun()
 	if cfg.STUNAlternateIP != "" && net.ParseIP(cfg.STUNAlternateIP).To4() == nil {
@@ -100,35 +81,12 @@ func Run(ctx context.Context, cfg Config) error {
 	if !cfg.InsecureLocalAuth && cfg.RPCNPublicKeyFile == "" {
 		return fmt.Errorf("RPCN authentication requires -rpcn-public-key (use -insecure-local-auth only for offline research)")
 	}
-	if cfg.RPCNPublicKeyFile != "" && (cfg.InsecureLocalAuth || cfg.LocalAccountBindingsFile != "" || cfg.HTTPSCleartextOK) {
-		return fmt.Errorf("RPCN authentication cannot be combined with insecure login, IP account bindings, or cleartext HTTPS")
+	if cfg.RPCNPublicKeyFile != "" && (cfg.InsecureLocalAuth || cfg.LocalAccountBindingsFile != "") {
+		return fmt.Errorf("RPCN authentication cannot be combined with insecure login or IP account bindings")
 	}
 
 	cfg = cfg.withDefaults()
-	if cfg.RemoteHostJoinSequence {
-		// Client-originated transport uses the generated reservation owner;
-		// it does not queue an outbound server dial.
-		cfg.VenusPeerReservationSequence = true
-		slog.Info("v2 enabling client-originated remote-host join sequence")
-	}
-
-	if cfg.ActivityKeyOverride != 0 {
-		return fmt.Errorf("activity-key override is retired; generated admission supplies current identity")
-	}
-	if err := validateRosterLevelOverride(cfg.RosterLevelOverride); err != nil {
-		return err
-	}
 	var err error
-	cfg.ActivityLaunchOverride = strings.ToLower(strings.TrimSpace(cfg.ActivityLaunchOverride))
-	if cfg.ActivityLaunchOverride != "" &&
-		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideMarsExclusion &&
-		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideCosmodromePatrol {
-		return fmt.Errorf("unknown activity launch override %q", cfg.ActivityLaunchOverride)
-	}
-	cfg.ActivityAuthorityOverride = strings.ToLower(strings.TrimSpace(cfg.ActivityAuthorityOverride))
-	if !bap.IsKnownActivityAuthorityOverride(cfg.ActivityAuthorityOverride) {
-		return fmt.Errorf("activity authority override %q is retired; select an authored destination", cfg.ActivityAuthorityOverride)
-	}
 
 	if cfg.WorldPopulationBudget < 0 || cfg.WorldPopulationBudget > 256 {
 		return fmt.Errorf("world population budget must be between 0 and 256")
@@ -245,23 +203,6 @@ func Run(ctx context.Context, cfg Config) error {
 			return err
 		}
 	}
-	var venusPeerSetups chan stun.VenusPeerSetup
-	var venusPeerDial func(worldhost.PeerAdmission) bool
-	if cfg.VenusPeerReservationSequence && worldEndpoint != "" {
-		venusPeerSetups = make(chan stun.VenusPeerSetup, 4)
-		venusPeerDial = func(admission worldhost.PeerAdmission) bool {
-			if !admission.Current() {
-				return false
-			}
-			select {
-			case venusPeerSetups <- stun.VenusPeerSetup{PeerAdmission: admission}:
-				return true
-			default:
-				slog.Warn("peer admission queue is full", "peer_name", admission.PeerName)
-				return false
-			}
-		}
-	}
 
 	if cfg.HTTPAddr != "" {
 		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ConnState: metrics.HTTPConnState("http"), ReadHeaderTimeout: 10 * time.Second}
@@ -287,15 +228,13 @@ func Run(ctx context.Context, cfg Config) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			ln, err := listenHTTPWithOptionalCleartext(cfg.HTTPSAddr, tlsConfig, cfg.HTTPSCleartextOK)
+			ln, err := tls.Listen("tcp", cfg.HTTPSAddr, tlsConfig)
 			if err != nil {
 				errs <- fmt.Errorf("https listener: %w", err)
 				return
 			}
 			scheme := "https"
-			if cfg.HTTPSCleartextOK {
-				scheme = "https+http"
-			}
+
 			slog.Info("v2 listening", "scheme", scheme, "addr", cfg.HTTPSAddr)
 			if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 				errs <- fmt.Errorf("%s listener: %w", scheme, err)
@@ -315,24 +254,18 @@ func Run(ctx context.Context, cfg Config) error {
 		}()
 	}
 
-	for i, addr := range splitCSV(cfg.WorldUDPAddrs) {
+	for _, addr := range splitCSV(cfg.WorldUDPAddrs) {
 		addr := addr
-		var peerSetups <-chan stun.VenusPeerSetup
-		if i == 0 {
-			peerSetups = venusPeerSetups
-		}
+
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			if err := (&stun.Server{
-				Metrics:               metrics,
-				Addr:                  addr,
-				Role:                  "world",
-				WorldHost:             localWorldHost,
-				WorldHosts:            worldHosts,
-				VenusPeerProbeProfile: cfg.VenusPeerReservationSequence,
-				RemoteHostJoinProfile: cfg.RemoteHostJoinSequence,
-				VenusPeerSetups:       peerSetups,
+				Metrics:    metrics,
+				Addr:       addr,
+				Role:       "world",
+				WorldHost:  localWorldHost,
+				WorldHosts: worldHosts,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("world udp listener %s: %w", addr, err)
 			}
@@ -350,33 +283,23 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
-				Changelog:                         history,
-				Sandbox:                           cfg.Sandbox,
-				Metrics:                           metrics,
-				RequireAuthentication:             !cfg.InsecureLocalAuth,
-				Addr:                              listener.addr,
-				Role:                              listener.role,
-				ActivityEndpoint:                  cfg.BAPActivityAddr,
-				WorldEndpoint:                     worldEndpoint,
-				WorldHost:                         localWorldHost,
-				WorldHosts:                        worldHosts,
-				ServiceLocator:                    cfg.ServiceLocator,
-				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
-				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
-				RemoteHostJoinSequenceReady:       cfg.RemoteHostJoinSequence,
-				ActivityLaunchOverride:            cfg.ActivityLaunchOverride,
-				ActivityAuthorityOverride:         cfg.ActivityAuthorityOverride,
-				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
-				WorldPopulationBudget:             cfg.WorldPopulationBudget,
-				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
-				RestorationLocalInitialization:    cfg.RestorationLocalInitialization,
-				VenusPeerDial:                     venusPeerDial,
-				Store:                             store,
-				LocalAccountBindings:              accountBindings,
-				Registry:                          registry,
-				SharedTower:                       cfg.SharedTower,
-				ExperimentalStrikePeers:           cfg.ExperimentalStrikePeers,
-				Tracer:                            tracer,
+				Changelog:             history,
+				Sandbox:               cfg.Sandbox,
+				Metrics:               metrics,
+				RequireAuthentication: !cfg.InsecureLocalAuth,
+				Addr:                  listener.addr,
+				Role:                  listener.role,
+				ActivityEndpoint:      cfg.BAPActivityAddr,
+				WorldEndpoint:         worldEndpoint,
+				WorldHost:             localWorldHost,
+				WorldHosts:            worldHosts,
+				ServiceLocator:        cfg.ServiceLocator,
+				WorldPopulationBudget: cfg.WorldPopulationBudget,
+				Store:                 store,
+				LocalAccountBindings:  accountBindings,
+				Registry:              registry,
+				SharedTower:           cfg.SharedTower,
+				Tracer:                tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap %s listener %s: %w", listener.role, listener.addr, err)
 			}
@@ -398,13 +321,6 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	wg.Wait()
 	return runErr
-}
-
-func validateRosterLevelOverride(level uint64) error {
-	if level != 0 {
-		return fmt.Errorf("roster-level-override is retired; update the owned character level")
-	}
-	return nil
 }
 
 func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error) {
@@ -442,7 +358,6 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 			RefreshSeconds:       uint64((4 * time.Hour).Seconds()),
 			FeatureFlags:         0x10,
 			FeatureFlagsSet:      true,
-			Mode:                 signon.ModeSuccess,
 			BAPIP:                bapIP,
 			BAPPort:              bapPort,
 			RetailContent:        true,
@@ -573,139 +488,4 @@ func loadOrGenerateCertificate(certFile, keyFile string) (tls.Certificate, error
 	}
 	cert.Leaf, _ = x509.ParseCertificate(der)
 	return cert, nil
-}
-
-func listenHTTPWithOptionalCleartext(addr string, tlsConfig *tls.Config, allowCleartext bool) (net.Listener, error) {
-	if !allowCleartext {
-		return tls.Listen("tcp", addr, tlsConfig)
-	}
-	ln, err := net.Listen("tcp", addr)
-	if err != nil {
-		return nil, err
-	}
-	return newMixedHTTPListener(ln, tlsConfig), nil
-}
-
-type mixedAcceptResult struct {
-	raw  net.Conn
-	conn net.Conn
-	err  error
-}
-
-type mixedHTTPListener struct {
-	net.Listener
-	tlsConfig *tls.Config
-	ready     chan mixedAcceptResult
-	done      chan struct{}
-	closeOnce sync.Once
-	mu        sync.Mutex
-	pending   map[net.Conn]bool
-}
-
-func newMixedHTTPListener(ln net.Listener, config *tls.Config) *mixedHTTPListener {
-	l := &mixedHTTPListener{
-		Listener:  ln,
-		tlsConfig: config,
-		ready:     make(chan mixedAcceptResult),
-		done:      make(chan struct{}),
-		pending:   make(map[net.Conn]bool),
-	}
-	go l.acceptConnections()
-	return l
-}
-
-func (l *mixedHTTPListener) acceptConnections() {
-	for {
-		conn, err := l.Listener.Accept()
-		if err != nil {
-			select {
-			case l.ready <- mixedAcceptResult{err: err}:
-			case <-l.done:
-				return
-			}
-			// Let the HTTP server decide whether this accept error is fatal
-			// or retryable, just as it would with the underlying listener.
-			continue
-		}
-		l.mu.Lock()
-		select {
-		case <-l.done:
-			l.mu.Unlock()
-			_ = conn.Close()
-			return
-		default:
-		}
-		l.pending[conn] = true
-		l.mu.Unlock()
-		go l.classify(conn)
-	}
-}
-
-func (l *mixedHTTPListener) classify(conn net.Conn) {
-	defer func() {
-		l.mu.Lock()
-		delete(l.pending, conn)
-		l.mu.Unlock()
-	}()
-	// Sniff in a connection worker: an idle peer must not hold up Accept.
-	if err := conn.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
-		_ = conn.Close()
-		return
-	}
-	reader := bufio.NewReader(conn)
-	first, err := reader.Peek(1)
-	if err != nil {
-		_ = conn.Close()
-		return
-	}
-	if err := conn.SetReadDeadline(time.Time{}); err != nil {
-		_ = conn.Close()
-		return
-	}
-	var classified net.Conn = &bufferedConn{Conn: conn, reader: reader}
-	if first[0] == 0x16 {
-		classified = tls.Server(classified, l.tlsConfig)
-	} else {
-		slog.Warn("accepted cleartext HTTP on HTTPS listener", "remote", conn.RemoteAddr().String())
-	}
-	select {
-	case l.ready <- mixedAcceptResult{conn: classified, raw: conn}:
-	case <-l.done:
-		_ = conn.Close()
-	}
-}
-
-func (l *mixedHTTPListener) Accept() (net.Conn, error) {
-	select {
-	case result := <-l.ready:
-		l.mu.Lock()
-		delete(l.pending, result.raw)
-		l.mu.Unlock()
-		return result.conn, result.err
-	case <-l.done:
-		return nil, net.ErrClosed
-	}
-}
-
-func (l *mixedHTTPListener) Close() error {
-	var err error
-	l.closeOnce.Do(func() {
-		close(l.done)
-		err = l.Listener.Close()
-		l.mu.Lock()
-		defer l.mu.Unlock()
-		for conn := range l.pending {
-			_ = conn.Close()
-		}
-	})
-	return err
-}
-
-type bufferedConn struct {
-	net.Conn
-	reader *bufio.Reader
-}
-
-func (c *bufferedConn) Read(p []byte) (int, error) {
-	return c.reader.Read(p)
 }

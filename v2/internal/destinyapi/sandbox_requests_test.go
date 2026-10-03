@@ -24,7 +24,7 @@ func TestSandboxTypedIdentityBoundaryBeforeSideEffects(t *testing.T) {
 		route, body string
 		status      int
 	}{
-		{"events", fmt.Sprintf(`{"type":"quest_objective_probe","payload":{"runtime_key_hex":%q,"materials":1,"arc_kills":0}}`, foreign[0].RuntimeKeyHex), 403},
+		{"events", fmt.Sprintf(`{"type":"quest_objective_probe","payload":{"runtime_key_hex":%q,"materials":1,"arc_kills":0}}`, foreign[0].RuntimeKeyHex), 400},
 		{"events", `{"type":"quest_objective_probe","session_id":"chosen-session","payload":{}}`, 403},
 		{"events", fmt.Sprintf(`{"type":"grant_item","payload":{"character_id":%q,"selected_reference":{"character_id":%q},"SELECTED_REFERENCE":{"runtime_key_hex":"60000020fffffff1"}}}`, alice.ID, bob.ID), 403},
 		{"events", fmt.Sprintf(`{"type":"grant_item","payload":{"character_id":%q,"runtime_key_hex":%q}}`, alice.ID, foreign[0].RuntimeKeyHex), 403},

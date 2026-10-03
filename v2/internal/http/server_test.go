@@ -86,36 +86,6 @@ func TestSignOnHandlerOptOutSuppressesRootFlags(t *testing.T) {
 	}
 }
 
-func TestSignOnHandlerAccountDetailOnce(t *testing.T) {
-	srv := New(Config{
-		SignOn: signon.Options{
-			Mode: signon.ModeAccountDetailOnce,
-		},
-	})
-	req := httptest.NewRequest(nethttp.MethodPost, "https://www6.signon.deadorbit.net/SignOn", nil)
-	req.Host = "www6.signon.deadorbit.net"
-
-	first := httptest.NewRecorder()
-	srv.ServeHTTP(first, req)
-	fields, err := wire.Parse(first.Body.Bytes())
-	if err != nil {
-		t.Fatalf("parse first response: %v", err)
-	}
-	if fields[0].Number != 1 || fields[0].Value != 1 {
-		t.Fatalf("first result field = %+v", fields[0])
-	}
-
-	second := httptest.NewRecorder()
-	srv.ServeHTTP(second, req)
-	fields, err = wire.Parse(second.Body.Bytes())
-	if err != nil {
-		t.Fatalf("parse second response: %v", err)
-	}
-	if fields[0].Number != 1 || fields[0].Value != 0 {
-		t.Fatalf("second result field = %+v", fields[0])
-	}
-}
-
 func TestContentManifestHandlerOnSignOnHost(t *testing.T) {
 	t.Chdir(t.TempDir())
 	srv := New(Config{})

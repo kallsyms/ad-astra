@@ -64,13 +64,5 @@ func TestSharedBuildersResolveCurrentLease(t *testing.T) {
 			t.Fatal("retail root clock and expiry disagree")
 		}
 	}
-	root, err := wire.Parse(AccountDetailResponse(Options{}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	detail, err := wire.Parse(root[1].Bytes)
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertVarint(t, detail[2], 3, DefaultRefreshSeconds)
+
 }

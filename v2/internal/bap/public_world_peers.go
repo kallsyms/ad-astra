@@ -152,5 +152,4 @@ func (s *Session) retirePublicPeerSource(main *Session, generation, token uint64
 		p.cancel = nil
 	}
 	p.Admission = worldhost.PeerAdmission{}
-	p.Notified = false
 }

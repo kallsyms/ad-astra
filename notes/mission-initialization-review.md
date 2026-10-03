@@ -170,15 +170,16 @@ native Warmind squad references and both AI-objective authoritative prefixes;
 no recorded sensed state is copied. These are building blocks for named
 annotations, not a complete enemy initialization policy.
 
-Restoration now has an opt-in `-restoration-local-initialization` experiment
-(`constructor`, `triggers`, `bindings`) on the actual Dock admission path.
+Restoration uses the validated typed `members` initialization policy on Dock
+admission. Earlier constructor/trigger/binding subsets were diagnostic trials;
+their command-line selector has been removed.
 Unlike the earlier standalone96-record helper, this replaces only33 local
 records and preserves the exact live-rebased ownership header, record order
 and67 other records. The bindings mode initializes all17 squad references,
 both AI-objective vectors, and the entry trigger. Native tests compare every
 reference and both complete authoritative AI prefixes, including the ambient
 nonzero vector. It still omits the squad-member and activation arguments noted
-above. Default mission admission is unchanged. Only the full `members` mode has
+above. Only the full `members` policy has
 the successful live comparison above; the smaller modes were not isolated.
 
 The additional `members` mode supplies north2's desired counts `[3,2]` and
@@ -260,7 +261,7 @@ empty vector. The four guard deltas deliberately preserve this distinction;
 its exact effect on spawning is not established. Do not interpret omitted
 field3 as permission to invent a nonzero count.
 
-The opt-in `-warmind-local-initialization bindings` experiment layers on the
+The Warmind typed initialization policy includes the
 existing two enabled triggers, all 27 named squad references, and both
 AI-objective vectors (24 zeros, Field1=0). `members` adds only pipe11[2]/12[1]
 and Field5=1. Neither mode supplies later guard vector arities or wave routing.
@@ -269,8 +270,8 @@ guards22/24/26/28. The generated `objects` trial nevertheless spawned and cleare
 all upper guards without restoring those vectors, so the differences are not
 established missing requirements. The native values remain capture-derived
 annotations until an authored source is recovered; package names alone do not
-supply them. The captured baseline remains the default; these modes require a
-fresh launch.
+supply them. The validated `objects` policy is now the ordinary generated
+first-entry path; selectable diagnostic subsets and capture replay are removed.
 
 The generated `objects` trial passed the first endpoint:11/12 became active,
 three visible Dregs were killed, and door0 opened. Bindings-only lacks their

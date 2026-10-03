@@ -810,28 +810,6 @@ func TestLoadAndRewriteVenusPeerReservationDirectorActivityStatusFixture(t *test
 	}
 }
 
-func TestRemoteHostJoinCanReserveBeforeClientPeerSetup(t *testing.T) {
-	session := &Session{
-		server: &Server{
-			Registry:                          NewRegistry(),
-			VenusPeerReservationSequenceReady: true,
-			RemoteHostJoinSequenceReady:       true,
-		},
-		worldMissionSelected: true,
-	}
-	if !session.canReturnVenusPeerReservation() {
-		t.Fatal("remote-host join did not permit an immediate peer reservation")
-	}
-	session.server.RemoteHostJoinSequenceReady = false
-	if session.canReturnVenusPeerReservation() {
-		t.Fatal("local-host replay permitted reservation before client peer setup")
-	}
-	session.noteDirectorPeerSetup(DirectorActivityRequest{}, directorPeerHandleSeed)
-	if !session.canReturnVenusPeerReservation() {
-		t.Fatal("local-host replay did not permit reservation after peer setup")
-	}
-}
-
 func TestDirectorPeerSetupStatusHandleAllocatesAndEchoes(t *testing.T) {
 	session := &Session{server: &Server{Registry: NewRegistry()}}
 	first := session.directorPeerSetupStatusHandle(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerSetup})

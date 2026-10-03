@@ -439,6 +439,7 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 	}
 	var buf responseBuffer
 	e := s.Store.atomic(r.Context(), func(ctx context.Context) error {
+		buf = responseBuffer{}
 		if r.FormValue("grant_type") == "refresh_token" {
 			t, e := s.Manager.LoadRefreshToken(ctx, r.FormValue("refresh_token"))
 			client, _, _ := oauthBasic(r)
@@ -561,6 +562,7 @@ func (s *Server) issueForUI(ctx context.Context, uid string, c Consumer) (string
 	}
 	var token string
 	e = s.Store.atomic(ctx, func(ctx context.Context) error {
+		token = ""
 		t, e := s.Manager.GenerateAccessToken(ctx, oauth.AuthorizationCode, &oauth.TokenGenerateRequest{ClientID: c.ID, ClientSecret: c.Secret, RedirectURI: c.RedirectURI, Code: code.GetCode(), CodeVerifier: verifier})
 		if e == nil {
 			token = t.GetAccess()

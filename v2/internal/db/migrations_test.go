@@ -41,7 +41,7 @@ func TestMigrationFailureRollsBackSchemaDataAndHistory(t *testing.T) {
 		return err
 	}}
 	run := func(steps ...persistence.Migration) error {
-		return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameWriteLock, "probe_migrations", steps)
+		return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "probe_migrations", steps)
 	}
 	if err := run(first); err != nil {
 		t.Fatal(err)
@@ -139,7 +139,7 @@ func TestConcurrentStartupMigratesLegacyStateOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			failures[i] = persistence.Migrate(ctx, store.db.DB, store.db.postgres, gameWriteLock, "once_migrations", []persistence.Migration{
+			failures[i] = persistence.Migrate(ctx, store.db.DB, store.db.postgres, gameMigrationLock, "once_migrations", []persistence.Migration{
 				{Name: "insert-once", Apply: func(ctx context.Context, tx *sql.Tx) error {
 					if _, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS once_probe(id BIGINT PRIMARY KEY)`); err != nil {
 						return err

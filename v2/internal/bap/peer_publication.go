@@ -24,7 +24,6 @@ type peerPublication struct {
 	Owner     *worldhost.Owner
 	Admission worldhost.PeerAdmission
 	cancel    context.CancelFunc
-	Notified  bool
 }
 
 func (p *peerPublication) retire() {
@@ -107,7 +106,7 @@ func (r *Registry) peerPublicationLocked(scope peerPublicationScope, directory *
 				p.cancel()
 			}
 			initialBinding := p.Scope.ServiceToken == 0 && p.Scope.ConnectionID == 0
-			p.Scope, p.Notified = scope, false
+			p.Scope = scope
 			p.Admission = worldhost.PeerAdmission{}
 			if initialBinding && old.Context != nil {
 				admissionContext, cancel := context.WithCancel(p.Owner.Context)
@@ -208,36 +207,8 @@ func (s *Session) publishOwnedClientPeer(scope peerPublicationScope, peer worldw
 	}
 	admissionContext, cancel := context.WithCancel(p.Owner.Context)
 	p.Admission = worldhost.PeerAdmission{Context: admissionContext, Host: p.Owner.Identity, PeerRecord: peer, PeerName: name}
-	p.cancel, p.Notified = cancel, false
+	p.cancel = cancel
 	return nil
-}
-
-func (s *Session) notifyVenusPeerDial() {
-	if s == nil || s.server == nil || s.server.Registry == nil || s.server.VenusPeerDial == nil {
-		return
-	}
-	main := s.associatedMain()
-	if main == nil {
-		return
-	}
-	main.resourcePublishMu.Lock()
-	defer main.resourcePublishMu.Unlock()
-	scope, err := s.peerScope(context.Background(), main)
-	if err != nil {
-		return
-	}
-	r := s.server.Registry
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	p := r.peerPublications[scope.AccountID]
-	if p == nil || p.Scope != scope || p.Notified || !p.Admission.Current() {
-		return
-	}
-	// The callback only queues; a full queue leaves the same admission retryable.
-	p.Notified = s.server.VenusPeerDial(p.Admission)
-	if p.Notified {
-		slog.Info("published current peer dial", "session_id", s.id, "generation", scope.Generation, "security_id", fmt.Sprintf("%x", p.Admission.PeerRecord.SecurityID))
-	}
 }
 
 func (s *Session) ownedPeerWorld(ctx context.Context) (*worldhost.Identity, error) {
@@ -353,7 +324,6 @@ func (s *Session) retireOwnedPeerPublicationIfOwned(expected *selectedAccountCor
 func (s *Session) publishAuthorityPeer(ctx context.Context, authority worldAuthority) error {
 	if handled, err := s.publishGeneratedWorldPeer(ctx, authority); handled || err != nil {
 		if err == nil {
-			s.notifyVenusPeerDial()
 		}
 		return err
 	}
@@ -381,6 +351,5 @@ func (s *Session) publishAuthorityPeer(ctx context.Context, authority worldAutho
 	if err := s.publishClientPeer(ctx, record, s.directorPeerNameSnapshot()); err != nil {
 		return err
 	}
-	s.notifyVenusPeerDial()
 	return nil
 }

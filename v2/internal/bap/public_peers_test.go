@@ -13,7 +13,7 @@ import (
 )
 
 func TestPublicPeerCacheKeepsSnapshotAndSparseUpdates(t *testing.T) {
-	for name, server := range map[string]*Server{"tower": {SharedTower: true}, "strike": {ExperimentalStrikePeers: true}} {
+	for name, server := range map[string]*Server{"tower": {SharedTower: true}} {
 		t.Run(name, func(t *testing.T) {
 			s := &Session{role: "main", server: server}
 			put := func(parents ...ResourceParent) {
@@ -67,8 +67,8 @@ func TestStrikePublicPeerLookupAndResources(t *testing.T) {
 		t.Fatal(err)
 	}
 	registry := NewRegistry()
-	caller := &Session{id: "caller", role: "main", localOnlineName: "Caller", server: &Server{Store: root, Registry: registry, ExperimentalStrikePeers: true, RequireAuthentication: true}, outbound: make(chan outboundBatch, 1)}
-	peer := &Session{id: "peer", role: "main", localOnlineName: "Remote", server: &Server{Store: view, Registry: registry, ExperimentalStrikePeers: true}}
+	caller := &Session{id: "caller", role: "main", localOnlineName: "Caller", server: &Server{Store: root, Registry: registry, SharedTower: true, RequireAuthentication: true}, outbound: make(chan outboundBatch, 1)}
+	peer := &Session{id: "peer", role: "main", localOnlineName: "Remote", server: &Server{Store: view, Registry: registry, SharedTower: true}}
 	registry.register(caller)
 	registry.register(peer)
 	request := make([]byte, 40)

@@ -114,6 +114,12 @@ func (s *Store) ListQuestProgress(ctx context.Context, characterID string) ([]Qu
 // Success is durable even if later network delivery fails. A repeated event
 // returns CURRENT state, so retries cannot roll the client back to an old value.
 func (s *Store) ApplyQuestProgress(ctx context.Context, input QuestProgressMutation) (QuestProgress, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (QuestProgress, bool, error) {
+		return s.applyQuestProgressAttempt(ctx, input)
+	})
+}
+
+func (s *Store) applyQuestProgressAttempt(ctx context.Context, input QuestProgressMutation) (QuestProgress, bool, error) {
 	fail := func(err error) (QuestProgress, bool, error) { return QuestProgress{}, false, err }
 	key, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(input.RuntimeKeyHex), "0x"), 16, 64)
 	if err != nil || key == 0 {

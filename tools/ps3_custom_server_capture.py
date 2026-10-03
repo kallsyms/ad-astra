@@ -198,9 +198,8 @@ def server_command(args: argparse.Namespace, out_dir: Path, cert_path: Path, key
         cmd.extend(["-rpcn-public-key", str(args.rpcn_public_key)])
     else:
         # A physical PS3 signs in through PSN, not RPCN, so it has no ticket
-        # the server can verify. Cleartext on the HTTPS port is only permitted
-        # together with unauthenticated local logins.
-        cmd.extend(["-insecure-local-auth", "-https-accept-cleartext"])
+        # the server can verify. TLS still protects the HTTPS listener.
+        cmd.extend(["-insecure-local-auth"])
     for extra in args.server_arg or []:
         cmd.append(extra)
     return cmd

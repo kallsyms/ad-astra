@@ -35,16 +35,13 @@ A lack of current server references does not make an offline tool obsolete:
   remote/local paths; neither tool is part of offline CI.
 
 
-## Peer transport diagnostics
+## Server peer policy
 
-`d1-v2-server serve -venus-peer-reservation-sequence` advertises the owned server
-peer and initiates transport/control startup only. Adding
-`-remote-host-join-sequence` waits for client-originated transport instead. These
-flags do not originate a world JoinRequest or supply a playable server world.
-The former playerless kind9 constructor was removed after native validation
-proved its reason21 rejection. Normal solo destination acceptance uses the
-default no-peer path and current membership state; shared Tower client peers
-remain a distinct working path. See `notes/peer-connection.md`.
+Solo destinations use generated no-peer admission. Shared Tower uses actual
+client peers. The former server-peer transport switches and experimental
+shared-strike adapter have been removed; reliable server-originated world
+replication remains incomplete. Offline transport codecs and causal audits
+remain available. See `notes/peer-connection.md`.
 
 ## Read-only mission sensor inspection
 
@@ -483,7 +480,7 @@ Each capture directory gets its own `server.sqlite` (seeded with `--seed`,
 default `tower-solo-gold`; override the path with `--db`), the decrypted BAP
 trace at `decrypted/decrypted_bap.jsonl`, `d1-server.log`, `dns.jsonl`,
 `traffic.pcap` and `capture_metadata.json`. A PS3 signs in through PSN rather
-than RPCN, so the default adds `-insecure-local-auth -https-accept-cleartext`;
+than RPCN, so the default adds `-insecure-local-auth`;
 pass `--rpcn-public-key` only for RPCN clients. The login changelog notice is
 disabled unless `--changelog-git-dir` names a repository. Use
 `--stun-alternate-ip` for alternate-source SignOn NAT replies on a LAN address,
@@ -1328,13 +1325,9 @@ In the June 16 captures, the Moon launches share subtype-4 selection
 share the same paired `0x2b` response-state hash, so the request selection body
 is the cleaner destination discriminator.
 
-Main-session resources now come from current DB and admission state. Historical
-Moon/Plains capture replayers and their capture-delay flags are retired. An
-external diagnostic activity service may use `-activity-prep-gate-file <path>`:
-write its current, complete C08/C03 request to `<path>.setup`, then create `<path>`
-to signal readiness. The main session structurally validates ownership and token
-consistency and ignores a gate for a retired selection. Use a fresh path per
-trial; this is a live service handoff, not a capture replay interface.
+Main-session resources come from current DB and validated admission state.
+Capture replayers, capture-delay options and external file readiness gates have
+been removed. Activity readiness follows the owned service protocol.
 
 `go run ./v2/cmd/d1-fixture-catalog -output <path>` remains an offline preservation
 helper. Run it from the repository root: the command explicitly reads the two
@@ -4010,30 +4003,10 @@ controller. Use the typed owned-world command layer for future implementation.
 clean H node's verified player landing and Square hold. It is an observed
 placement example, not a guarantee of the same spawn on another activation;
 confirm the matching live node before replaying it.
-# Essential Elements counter probe
+## Essential Elements progress
 
-`quest_objective_probe.py` isolates quest UI projection from harvest/loot
-policy. Load and verify **Essential Elements (Arc)** on the selected character
-first. The checked-in spec sets Materials Gathered to 1 and Arc kills to 0.
-Use the runtime key returned by `/debug/quests`, not a key copied from another
-run. Captured launch updates can replace a pre-login quest reference; verify
-the quest in the live menu after launch.
-
-```sh
-python3 tools/quest_objective_probe.py \
-  tools/input_examples/quests/essential_elements_arc_progress.json \
-  --runtime-key <current-quest-runtime-key> --session main-1 \
-  --base-url http://192.168.1.196:8080 \
-  --output .d1/runlogs/<run>/quest-probe.json --send
-```
-
-Without `--send`, it prints and records the proposed event. The v2 server
-validates the selected character's quest and allocates live app/resource
-sequences. This is an explicit **non-persistent diagnostic**, not a loot
-grant or automatic collection handler. It replaces the eight positional
-objective values (unused slots zero), leaving other item fields unchanged.
-Materials accept 0..10; Arc kills accept 0..500 (50 displays 10%). A spec with
-both zero resets the UI. Reload also restores the server's baseline state.
+The transient counter probe and its server event have been removed. Use
+`quest_progress.py` with the persisted quest-progress API described below.
 
 `cosmodrome_spinmetal_quest_observed_a.json` under `input_examples/routes/`
 records the September 11 successful six-second Square harvest approach.
@@ -4066,8 +4039,7 @@ client. The API separates persistence from delivery failures.
 
 Examples under `input_examples/quests/`: `essential_elements_arc_persist.json`,
 `essential_elements_arc_credit.json`, and `eliksni_hunting_persist.json`. These
-are generic persistence specs, distinct from the older transient
-`quest_objective_probe.py` format. That diagnostic now rejects managed quests.
+are persistence specs; the older transient probe format is no longer supported.
 See `notes/quest-progress-persistence.md` for commands and implementation scope.
 
 `generate_quest_objectives.py --manifest <public SQLite manifest>
@@ -4448,10 +4420,10 @@ it no longer exposes unauthenticated management routes.
   JSON POST. Supply an account-UI OAuth token in `AD_ASTRA_ACCESS_TOKEN` for
   mutations and `/Sandbox/` routes. The tool refuses to forward credentials
   across redirects or non-TLS URLs other than loopback development/tunnels.
-- `quest_progress.py`, `quest_objective_probe.py`, and RPCS3's
+- `quest_progress.py` and RPCS3's
   `set_destination` flow action now use `/Sandbox/` and the same token
-  environment variable. `quest_objective_probe.py --session` is no longer
-  needed: the server selects only the authenticated account's main stream.
+  environment variable. The server selects only the authenticated account's
+  main stream.
 - To regenerate the item identity, eligibility, and preview-visual catalog:
 
   ```sh
@@ -4863,40 +4835,12 @@ Use a dedicated database, trace directory and network namespace/ports for each
 trial. The server can start from an empty working directory with its binary and
 explicit configuration; capture files are offline analysis/test inputs only.
 
-For a fresh Warmind launch, the server's optional
-`-warmind-local-initialization constructor|triggers|bindings|members|objects` flag
-substitutes the 53 package-local records only at private Terrestrial entry.
-`triggers` enables its two named guard triggers. `bindings` also supplies all
-27 named squad-to-AI references and both zero AI vectors. `members` adds only
-pipe-room squads 11/12 desired counts [2]/[1] and Field5=1, leaving seed and
-routing at constructor values. `objects` layers on `members` and initializes
-only the named terminal47, basement door0, and array48 with their audited typed
-authority, including the terminal's retained global filter reference. It copies
-no sensed state or captured seed. The header and 71 other records stay intact.
-Use a fresh launch and measure first-room actors, door traversal, and terminal
-interaction separately. The a7950x `objects` trial completed all encounters,
-array destruction, results, owned quest advancement and reward delivery after
-Continue. Some initial guard arities and routing still differ from the capture;
-the successful run did not require copying them. The retained globals and later
-encounter effects remain capture-backed, so this is not a fully generated
-mission or a checkpoint restore. Omit the flag for the captured baseline; see
-`notes/warmind-mission.md` and the receipts in
-`progress_logs/2026-09-18-warmind-objects-comparison.md`.
-
-Restoration has the analogous first-entry flag
-`-restoration-local-initialization constructor|triggers|bindings|members` for Dock13.
-It substitutes only the33 package-local records, retaining the original
-ownership header and all global/resident state. `triggers` enables the named
-entry trigger; `bindings` also supplies named squad AI-objective references
-and explicit AI vectors derived from the native initial state. `members` adds
-the native desired member counts and field5 reset value for the two initially
-active ambient groups. Fresh trial R verified `members` through all nine ambient
-kills, Riksis and his first three supports, results, rewards and Continue. The
-other modes were not isolated. Opaque captured activation IDs are omitted;
-global/resident state and later encounter effects remain capture-backed. Use a
-fresh launch and record loading, trigger, enemy and interaction outcomes
-separately; omit the flag for the normal baseline. See
-`notes/mission-initialization-review.md`.
+Warmind and Restoration first-entry state is generated from typed native
+annotations. The validated Warmind object/trigger/squad policy and Restoration
+ambient-member policy are unconditional; earlier diagnostic subset switches
+have been removed. Scene refresh and checkpoint reconstruction use retained
+mission state. See `notes/warmind-mission.md`,
+`notes/mission-initialization-review.md` and the historical trial receipts.
 
 Warmind live navigation preparation uses
 `input_examples/routes/warmind_mothyards_entry.json` and
@@ -5285,11 +5229,9 @@ local ambient actor budget per scene (default16, maximum256). This reconstructed
 solo policy is not retail encounter scheduling. Demand, cleared state and seeds
 survive scene refresh and socket replacement within the selected world.
 
-All nonzero `-activity-key` values, nonempty `-activity-authority-override` values and the old
-`cosmodrome-patrol-venus-carrier` launch value are rejected. Generated direct
-`-activity-launch-override` selectors remain `mars-exclusion` and
-`cosmodrome-patrol`. Peer reservation/remote-host transport switches remain live
-transport policy backed by current owned credentials, not capture responses.
+Capture-era activity identity and launch overrides, peer transport experiments,
+and file-based preparation gates are removed. Select an authored destination
+through the Director and change character level through owned persistent state.
 
 ### Offline Guardian dispatch differential audit
 

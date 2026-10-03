@@ -14,6 +14,12 @@ import (
 // IssueLogin binds a verified issuer/user pair, never an online-name or remote
 // address, to an account. Only a hash of the random bearer is persisted.
 func (s *Store) IssueLogin(ctx context.Context, issuer, user, name string, expires time.Time) ([]byte, error) {
+	return retryValue(ctx, func(ctx context.Context) ([]byte, error) {
+		return s.issueLoginAttempt(ctx, issuer, user, name, expires)
+	})
+}
+
+func (s *Store) issueLoginAttempt(ctx context.Context, issuer, user, name string, expires time.Time) ([]byte, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -34,6 +40,12 @@ func (s *Store) IssueLogin(ctx context.Context, issuer, user, name string, expir
 // account that the unscoped local BAP service uses, including an empty roster.
 // It never manufactures an RPCN identity or seeds a character.
 func (s *Store) IssueLocalLogin(ctx context.Context, expires time.Time) ([]byte, error) {
+	return retryValue(ctx, func(ctx context.Context) ([]byte, error) {
+		return s.issueLocalLoginAttempt(ctx, expires)
+	})
+}
+
+func (s *Store) issueLocalLoginAttempt(ctx context.Context, expires time.Time) ([]byte, error) {
 	accounts, err := s.ListAccounts(ctx)
 	if err != nil {
 		return nil, err
@@ -97,11 +109,14 @@ func rpcnAccountTx(ctx context.Context, tx *transaction, issuer, user, name stri
 			return "", err
 		}
 		keys[0] = (keys[0] & 15) | 0x40
-		_, err = tx.ExecContext(ctx, `INSERT INTO accounts(id,display_name,parent_key_hex,service_token_hex,created_at,updated_at) VALUES(?,?,?,?,?,?)`, account, name, hex.EncodeToString(keys[:8]), hex.EncodeToString(keys[8:]), now, now)
+		_, err = tx.ExecContext(ctx, `INSERT INTO accounts(id,display_name,parent_key_hex,service_token_hex,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`, account, name, hex.EncodeToString(keys[:8]), hex.EncodeToString(keys[8:]), now, now)
 		if err != nil {
 			return "", err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO rpcn_identities(issuer,user_id,account_id) VALUES(?,?,?)`, issuer, user, account)
+		_, err = tx.ExecContext(ctx, `INSERT INTO rpcn_identities(issuer,user_id,account_id) VALUES(?,?,?) ON CONFLICT(issuer,user_id) DO NOTHING`, issuer, user, account)
+		if err == nil {
+			err = tx.QueryRowContext(ctx, `SELECT account_id FROM rpcn_identities WHERE issuer=? AND user_id=?`, issuer, user).Scan(&account)
+		}
 	}
 	if err != nil {
 		return "", err
@@ -116,6 +131,12 @@ func rpcnAccountTx(ctx context.Context, tx *transaction, issuer, user, name stri
 // ResolveRPCNAccount accepts only a cryptographically verified provider identity.
 // It shares the exact mapping used by game SignOn, including older accounts.
 func (s *Store) ResolveRPCNAccount(ctx context.Context, issuer, user, name string) (Account, error) {
+	return retryValue(ctx, func(ctx context.Context) (Account, error) {
+		return s.resolveRPCNAccountAttempt(ctx, issuer, user, name)
+	})
+}
+
+func (s *Store) resolveRPCNAccountAttempt(ctx context.Context, issuer, user, name string) (Account, error) {
 	tx, e := s.db.BeginTx(ctx, nil)
 	if e != nil {
 		return Account{}, e

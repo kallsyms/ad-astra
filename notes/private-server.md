@@ -221,14 +221,21 @@ common and per-worktree storage settings are validated without rewriting Git
 configuration. Unknown extensions, unsupported object/ref storage, and future
 repository formats fail startup rather than being silently ignored.
 
-Peer-reservation, remote-host join and strike-peer flags remain explicit
-transport/admission diagnostics; reliable peer application replication remains
-unsupported. Launch overrides support only the authored Mars/Patrol choices.
-The activity-prep gate delays generated prep until a validated external service
-signals readiness. Warmind/Restoration local initialization modes retain their
-bounded first-entry diagnostic role. The retired `activity-key`,
-`activity-authority-override` and `roster-level-override` flags accept only their
-neutral values and report clear errors otherwise.
+The server exposes supported deployment, authentication, tracing and
+administration controls. Capture-era identity/launch overrides, file-based
+activity-preparation gates, peer transport experiments, shared-strike admission
+and selectable first-entry initialization subsets have been removed. Ordinary
+solo admission and shared Tower remain supported. Warmind and Restoration use
+their validated typed initial-state policy directly. HTTPS accepts TLS only.
+Raw packet injection, nonpersistent quest probes, synthetic SignOn account-detail
+modes, unsupported cutscene commands and unsolicited generated completions are
+also removed; account administration changes persisted state and publishes it.
+
+PostgreSQL mutations use serializable transactions with bounded whole-operation
+retry for serialization conflicts/deadlocks. Unrelated accounts can write
+concurrently; SQLite retains immediate single-writer transactions. Advisory
+locks protect schema migration only. Retry callbacks must not publish external
+side effects before commit; OAuth response buffers are reset per attempt.
 
 ## Historical v1 Surfaces
 

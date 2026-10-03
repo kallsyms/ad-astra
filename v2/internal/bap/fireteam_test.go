@@ -211,7 +211,7 @@ func TestTowerFireteamAdmissionRequiresLiveReservationAndOwnCharacter(t *testing
 			data := make([]byte, 52)
 			copy(data[12:], id)
 			data[51]++
-			err := guest.bindTowerFireteamGuest(ctx, strikeSchemaRequest(SAJoinRequest, data))
+			err := guest.bindTowerFireteamGuest(ctx, fireteamSchemaRequest(SAJoinRequest, data))
 			if name == "admitted" {
 				if err != nil || guest.sharedTower != room || main.sharedTower != room || !room.members[main] {
 					t.Fatal("reserved follower was not admitted", err)
@@ -275,4 +275,11 @@ func TestPublicJoinStateMirrorsLiveFlagsAndMergesSparseReports(t *testing.T) {
 	if err != nil || !bytes.Equal(unchanged, got) {
 		t.Fatal("absent state erased snapshot", err)
 	}
+}
+
+func fireteamSchemaRequest(kind SelectedAccountKind, data []byte) SelectedAccountRequest {
+	b := append(make([]byte, 4), data...)
+	var trailer [4]byte
+	copy(trailer[:], b[len(b)-4:])
+	return requestFromHistoricalCaptureParts([8]byte{1, 2, 3}, kind, b[:len(b)-4], trailer)
 }

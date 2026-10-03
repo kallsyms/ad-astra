@@ -12,7 +12,6 @@ import (
 	"net"
 	nethttp "net/http"
 	"strconv"
-	"sync/atomic"
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/demonware"
@@ -35,8 +34,7 @@ type Config struct {
 }
 
 type Server struct {
-	cfg            Config
-	signOnRequests atomic.Uint64
+	cfg Config
 }
 
 func New(cfg Config) *Server {
@@ -172,8 +170,7 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 	}
-	attempt := s.signOnRequests.Add(1)
-	response := signon.ResponseForRequest(opts, attempt, body)
+	response := signon.ResponseForRequest(opts, body)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
 	w.Header().Set("Cache-Control", "no-store")

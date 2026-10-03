@@ -16,18 +16,25 @@ type Migration struct {
 var identifier = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
 // Migrate adopts an empty legacy version table and applies pending versions in
-// one transaction under the normal domain write lock. Neither schema/data nor
+// one transaction under a schema-adoption lock. Neither schema/data nor
 // history advances on failure. Names make an unrelated or edited history fail
 // closed instead of silently treating its version numbers as our own.
 func Migrate(ctx context.Context, db *sql.DB, postgres bool, lockID int64, table string, migrations []Migration) error {
 	if !identifier.MatchString(table) {
 		return fmt.Errorf("invalid migration table %q", table)
 	}
-	tx, err := BeginTx(ctx, db, postgres, lockID, nil)
+	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
+	// DDL adoption is infrequent and must remain exclusive between processes.
+	// Ordinary mutations do not acquire this lock.
+	if postgres {
+		if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", lockID); err != nil {
+			return err
+		}
+	}
 	if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS "+table+" (version BIGINT PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)"); err != nil {
 		return err
 	}

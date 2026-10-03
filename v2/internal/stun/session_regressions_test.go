@@ -91,7 +91,7 @@ func TestConcurrentSTUNHandshakeAndLiveKeyUpdates(t *testing.T) {
 			for range 100 {
 				session := s.ensureBDDTLSSessionWithKey(remote, id, key, nil)
 				session.mu.Lock()
-				session.venusInit = true
+				session.initiator = true
 				session.mu.Unlock()
 				ack, ok := s.demonwareBDDTLSInitAckResponse(remote, request)
 				if !ok || s.findBDDTLSSession(remote, ack[28:30]) != session {

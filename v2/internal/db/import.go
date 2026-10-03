@@ -27,6 +27,12 @@ type ImportResult struct {
 }
 
 func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Snapshot) (ImportResult, error) {
+	return retryValue(ctx, func(ctx context.Context) (ImportResult, error) {
+		return s.importBungieCharacterAttempt(ctx, snapshot)
+	})
+}
+
+func (s *Store) importBungieCharacterAttempt(ctx context.Context, snapshot identity.Snapshot) (ImportResult, error) {
 	var result ImportResult
 	if s.accountID == "" {
 		return result, errors.New("authenticated account required")

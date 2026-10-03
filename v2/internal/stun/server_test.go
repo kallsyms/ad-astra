@@ -225,22 +225,6 @@ func TestDemonwareVenusBDDTLSCookieEchoProjectsLocalTransport(t *testing.T) {
 	}
 }
 
-func TestDemonwareRemoteHostBDDTLSWaitsForClientJoinMessages(t *testing.T) {
-	request := mustDecodeHex(t, "0102000000000000c96436e86051aba87a95")
-	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074}
-	server := &Server{RemoteHostJoinProfile: true}
-	if _, ok := server.demonwareBDDTLSInitAckResponse(remote, request); !ok {
-		t.Fatal("expected bdDTLS init ack")
-	}
-	session := server.findBDDTLSSessionForSecurityID(remote, mustDecodeHex(t, "36e86051aba87a95"))
-	if session == nil || !session.remoteHost {
-		t.Fatalf("remote-host session = %+v, want client-initiated join role", session)
-	}
-	if responses, err := server.receivePeerData(session, mustDecodeHex(t, "c4002c"), 0); err == nil && len(responses) != 0 {
-		t.Fatalf("remote-host responses = %d, want no synthetic join response", len(responses))
-	}
-}
-
 func TestDemonwareObservedKeyHashMatchesClientOverwriteSemantics(t *testing.T) {
 	securityKey := mustDecodeHex(t, "000102030405060708090a0b0c0d0e0f")
 	sharedSecret := mustDecodeHex(t, "101112131415161718191a1b1c1d1e1f202122232425262728292a2b")
@@ -292,14 +276,14 @@ func TestBDDTLSSessionUsesEstablishedKeysForOpaqueData(t *testing.T) {
 	}
 }
 
-func TestDemonwareRemoteHostWaitsForClientSessionMessages(t *testing.T) {
-	session := &demonwareBDDTLSSession{remoteHost: true}
+func TestPeerTransportDoesNotInventSessionMessages(t *testing.T) {
+	session := &demonwareBDDTLSSession{}
 	responses, err := (&Server{}).receivePeerData(session, mustDecodeHex(t, "c4002c"), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(responses) != 0 {
-		t.Fatalf("remote-host responses = %d, want 0", len(responses))
+		t.Fatalf("unsolicited session responses = %d, want 0", len(responses))
 	}
 }
 

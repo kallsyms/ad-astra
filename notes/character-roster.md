@@ -41,8 +41,8 @@ The resource has one type-3 account parent, flag 1:
 invalid/duplicate keys, and generates resource lengths and child counts.
 The server uses the authenticated session's account-scoped store.
 Missing/failed database access is an error, never a replay fallback. The
-legacy `roster-level-override` diagnostic is retired: nonzero values are
-rejected. Change the owned character level in storage for a level experiment.
+roster derives level directly from the owned character. The former
+`roster-level-override` option has been removed.
 
 Creation saves the exact fixed 234-bit `8080181a` appearance in
 `appearance_json.schema_8080181a_hex` (30 bytes, six zero padding bits), retaining

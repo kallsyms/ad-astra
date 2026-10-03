@@ -27,7 +27,16 @@ func (s *Store) AccountPreferences(ctx context.Context) ([]byte, error) {
 	return hex.DecodeString(raw)
 }
 
+// UpdateAccountPreferences atomically transforms the account settings. The
+// callback must be pure: a concurrent PostgreSQL mutation can cause it to run
+// again with the latest committed settings.
 func (s *Store) UpdateAccountPreferences(ctx context.Context, update func([]byte) ([]byte, error), helmetMode ...uint8) ([]byte, error) {
+	return retryValue(ctx, func(ctx context.Context) ([]byte, error) {
+		return s.updateAccountPreferencesAttempt(ctx, update, helmetMode...)
+	})
+}
+
+func (s *Store) updateAccountPreferencesAttempt(ctx context.Context, update func([]byte) ([]byte, error), helmetMode ...uint8) ([]byte, error) {
 	if s.accountID == "" {
 		return nil, fmt.Errorf("preferences require an account view")
 	}

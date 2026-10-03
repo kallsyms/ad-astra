@@ -11,6 +11,12 @@ import (
 // Retried mission events cannot duplicate the item or re-equip it after the
 // player has subsequently changed equipment. The caller validates the event.
 func (s *Store) GrantMissionWeaponOnce(ctx context.Context, item GrantItemInput) (bool, error) {
+	return retryValue(ctx, func(ctx context.Context) (bool, error) {
+		return s.grantMissionWeaponOnceAttempt(ctx, item)
+	})
+}
+
+func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantItemInput) (bool, error) {
 	if (s.accountID != "" && s.accountID != item.OwnerAccountID) || item.CharacterID == "" || item.RuntimeKeyHex == "" || item.Bucket != "primary" {
 		return false, fmt.Errorf("invalid mission weapon")
 	}

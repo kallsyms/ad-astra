@@ -43,6 +43,12 @@ func (s *Store) AccountHistory(ctx context.Context) ([]uint8, error) {
 // UpdateAccountHistory applies only trusted server facts in the scoped
 // account's source array. It is not a client-writable settings operation.
 func (s *Store) UpdateAccountHistory(ctx context.Context, changes map[int]uint8) ([]uint8, error) {
+	return retryValue(ctx, func(ctx context.Context) ([]uint8, error) {
+		return s.updateAccountHistoryAttempt(ctx, changes)
+	})
+}
+
+func (s *Store) updateAccountHistoryAttempt(ctx context.Context, changes map[int]uint8) ([]uint8, error) {
 	if s.accountID == "" {
 		return nil, fmt.Errorf("account history requires an account view")
 	}

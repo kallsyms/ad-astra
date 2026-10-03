@@ -12,6 +12,12 @@ import (
 // the old item or adopting an unrelated item. Ordinary grant semantics remain
 // separate from this destructive replacement operation.
 func (s *Store) ReplaceDebugItem(ctx context.Context, cid, oldKey string, next *GrantItemInput) (Item, error) {
+	return retryValue(ctx, func(ctx context.Context) (Item, error) {
+		return s.replaceDebugItemAttempt(ctx, cid, oldKey, next)
+	})
+}
+
+func (s *Store) replaceDebugItemAttempt(ctx context.Context, cid, oldKey string, next *GrantItemInput) (Item, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return Item{}, err

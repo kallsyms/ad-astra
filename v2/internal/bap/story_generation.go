@@ -10,13 +10,12 @@ import (
 )
 
 type storyMissionState struct {
-	LocalInitializationMode string
-	Kind                    string
-	Ready                   bool
-	Started                 bool
-	Request                 *bubbleReference
-	RequestGeneration       byte
-	RequestState            int8
+	Kind              string
+	Ready             bool
+	Started           bool
+	Request           *bubbleReference
+	RequestGeneration byte
+	RequestState      int8
 }
 
 func generatedStoryKind(selection DirectorSelection) string {
@@ -50,9 +49,7 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		}
 	}()
 	if req.Kind == SAJoinRequest {
-		if s.strikeGuest {
-			return s.admitGeneratedStrikeGuest(ctx, req)
-		}
+
 		if _, err := s.handleSelectedAccountCore(ctx, req); err != nil {
 			return err
 		}
@@ -66,7 +63,7 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 			if err := s.attachGeneratedMission(core.Story.Kind); err != nil {
 				return err
 			}
-			return s.registerGeneratedStrikeHost()
+			return nil
 		}
 		return nil
 	}
@@ -331,9 +328,7 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 	s.activity, s.restorationSocket = a, role
 	s.mu.Unlock()
 	a.sockets[role-1] = s
-	if a.kind == "devils-lair" && role == 2 {
-		a.strikeAdmission[1].host = s
-	}
+
 	return nil
 }
 

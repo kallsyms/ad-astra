@@ -1,10 +1,12 @@
 # Native peer connection and reliable channel
 
-Server peer diagnostics authenticate bdDTLS and now generate the bounded native
+The retained peer transport implementation authenticates bdDTLS and generates bounded native
 connection startup: control recovery, first reliable establishment, ACK history,
 timeout close and same-admission reopen. Attached world modules and role-correct
 world admission remain incomplete. This is separate from working client-to-client
-shared Tower behavior.
+shared Tower behavior. The former server-dial/remote-host diagnostic switches
+and synthetic reservation advertisement were removed on October 3; transport
+codecs and offline causal checks remain.
 
 `worldwire.ConnectRequest` contains a **Generation** and **InitialSequence**,
 not a pair of random transaction IDs. Native `008a0924` allocates generation as

@@ -16,22 +16,14 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 	var err error
 	switch {
 	case core.Story.Kind == "restoration" && scene.MapBubble == 13:
-		mode := core.Story.LocalInitializationMode
-		if mode == "" {
-			mode = "members"
-		}
-		annotations, err = generatedRestorationDockInitialAnnotations(scene, mode)
+		annotations, err = generatedRestorationDockInitialAnnotations(scene)
 	case core.Story.Kind == "warmind" && scene.MapBubble == 11:
 		// The primary owns this authored Shore placement even though the
 		// public-world companion transports its arrival incident. Scene entry
 		// enables observation; the mission's reach_shore phase gates progression.
 		annotations = []namedSensorInitialState{{Registry: "79d97fdd", Name: "cosmo_m2_phase01_dry_sea.obj_m2_o2a._player_trigger", Family: 29, State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}}}}
 	case core.Story.Kind == "warmind" && scene.MapBubble == 9:
-		mode := core.Story.LocalInitializationMode
-		if mode == "" {
-			mode = "objects"
-		}
-		annotations, err = generatedWarmindTerrestrialInitialAnnotations(scene, mode)
+		annotations, err = generatedWarmindTerrestrialInitialAnnotations(scene)
 	case core.Story.Kind == "dark-within" && scene.MapBubble == 8:
 		annotations, err = darkWithinLunarAnnotations(scene)
 	}

@@ -55,7 +55,7 @@ func TestBDDTLSUDPExchangeAndDuplicateCookieAck(t *testing.T) {
 		t.Fatal(err)
 	}
 	session.peerAttempt = attempt
-	session.venusInit = true
+	session.initiator = true
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)
@@ -222,7 +222,7 @@ func TestBDDTLSOldDeadlineDoesNotImmediatelyRetryEcho(t *testing.T) {
 	server := &Server{}
 	addr := remote.LocalAddr().(*net.UDPAddr)
 	session := server.ensureBDDTLSSession(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8})
-	session.venusInit = true
+	session.initiator = true
 	init := demonwareBDDTLSInitRequest(session.serverTag, session.securityID)
 	var echo []byte
 	synctest.Test(t, func(t *testing.T) {

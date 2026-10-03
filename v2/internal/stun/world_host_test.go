@@ -2,8 +2,6 @@ package stun
 
 import (
 	"bytes"
-	"context"
-	"errors"
 	"net"
 	"testing"
 
@@ -64,24 +62,5 @@ func TestDistinctWorldCredentialsAndRetirement(t *testing.T) {
 	second.mu.Unlock()
 	if current || !otherCurrent {
 		t.Fatal("world lifetime did not retire only its own session")
-	}
-}
-
-func TestCancelledQueuedPeerSetupDoesNotCreateTransport(t *testing.T) {
-	directory := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
-	owner, err := directory.NewOwner()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer owner.Retire()
-	ctx, cancel := context.WithCancel(context.Background())
-	setup := VenusPeerSetup{PeerAdmission: worldhost.PeerAdmission{Context: ctx, Host: owner.Identity, PeerRecord: worldwire.PeerRecord{SecurityID: [8]byte{5}, SecurityKey: [16]byte{6}, Address: worldwire.PeerAddress{Private: worldwire.SockAddr{IP: [4]byte{10, 1, 2, 3}, PortLE: 4567}}}}}
-	cancel()
-	server := &Server{WorldHosts: directory}
-	if err := server.dialVenusPeer(context.Background(), nil, setup); !errors.Is(err, context.Canceled) {
-		t.Fatal(err)
-	}
-	if len(server.bddtlsSessions) != 0 {
-		t.Fatal("stale queued callback created a transport")
 	}
 }

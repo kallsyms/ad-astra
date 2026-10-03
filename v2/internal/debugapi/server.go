@@ -33,12 +33,6 @@ type eventRequest struct {
 	Payload   json.RawMessage `json:"payload"`
 }
 
-type cutscenePlayRequest struct {
-	Cutscene  string `json:"cutscene"`
-	SessionID string `json:"session_id"`
-	DryRun    bool   `json:"dry_run"`
-}
-
 type itemReceivedRequest struct {
 	CharacterID                  string              `json:"character_id"`
 	OwnerAccountID               string              `json:"owner_account_id"`
@@ -59,8 +53,6 @@ type itemReceivedRequest struct {
 	SelectedReferenceMode        string              `json:"selected_reference_mode"`
 	SelectedReferenceCount       debugUint32Param    `json:"selected_reference_count"`
 	SelectedSlot                 *int                `json:"selected_slot"`
-	DispatchGeneratedCompletion  bool                `json:"dispatch_generated_completion"`
-	GeneratedContext             debugUint32Param    `json:"generated_context"`
 	SessionID                    string              `json:"session_id"`
 	DryRun                       bool                `json:"dry_run"`
 	DispatchConstructedInventory bool                `json:"dispatch_constructed_inventory"`
@@ -112,16 +104,14 @@ type characterUnlockFlagView struct {
 }
 
 type questProgressionRequest struct {
-	CharacterID                 string           `json:"character_id"`
-	Quest                       string           `json:"quest"`
-	Marker                      string           `json:"marker"`
-	Step                        string           `json:"step"`
-	Sequence                    debugUint32Param `json:"sequence"`
-	SkipCompanionState          bool             `json:"skip_companion_state"`
-	DispatchGeneratedCompletion bool             `json:"dispatch_generated_completion"`
-	GeneratedContext            debugUint32Param `json:"generated_context"`
-	SessionID                   string           `json:"session_id"`
-	DryRun                      bool             `json:"dry_run"`
+	CharacterID        string           `json:"character_id"`
+	Quest              string           `json:"quest"`
+	Marker             string           `json:"marker"`
+	Step               string           `json:"step"`
+	Sequence           debugUint32Param `json:"sequence"`
+	SkipCompanionState bool             `json:"skip_companion_state"`
+	SessionID          string           `json:"session_id"`
+	DryRun             bool             `json:"dry_run"`
 }
 
 type questDebugRequest struct {
@@ -264,8 +254,6 @@ func (s *Server) ServeOperation(w http.ResponseWriter, r *http.Request, operatio
 		s.handleCharacterUnlockFlags(w, r)
 	case r.Method == http.MethodPost && operation == "events":
 		s.handleEvent(w, r)
-	case r.Method == http.MethodPost && operation == "cutscene_play":
-		s.handleCutscenePlay(w, r)
 	case r.Method == http.MethodPost && operation == "item_received":
 		s.handleItemReceived(w, r)
 	case r.Method == http.MethodPost && operation == "last_destination":
@@ -900,50 +888,6 @@ func (s *Server) handleEvent(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusAccepted, map[string]any{"id": eventID, "status": status, "result": result})
 }
 
-func (s *Server) handleCutscenePlay(w http.ResponseWriter, r *http.Request) {
-	var req cutscenePlayRequest
-	if err := s.decodeRequest(r, &req, false); err != nil {
-		s.writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	cutscene := strings.TrimSpace(req.Cutscene)
-	if cutscene == "" {
-		cutscene = "moon_fly_in"
-	}
-	result := unsupportedCutscenePlan(cutscene)
-	result["dry_run"] = req.DryRun
-	result["session_id"] = strings.TrimSpace(req.SessionID)
-	result["packets"] = []any{}
-	result["state_mutations"] = []any{}
-	slog.Info("debug cutscene_play unsupported",
-		"cutscene", cutscene,
-		"dry_run", req.DryRun,
-		"reason", result["reason"])
-	s.writeJSON(w, http.StatusUnprocessableEntity, result)
-}
-
-func unsupportedCutscenePlan(cutscene string) map[string]any {
-	return map[string]any{
-		"status":    "unsupported",
-		"supported": false,
-		"cutscene":  cutscene,
-		"reason": "standalone cutscene-time packet injection was live-tested and did not start a fly-in or arbitrary cutscene; " +
-			"current evidence points to Director/activity launch state, not a dedicated server play-cutscene packet",
-		"evidence": []string{
-			"notes/quests-cutscenes-inventory-npc-deliverables.md: packet-only Moon cutscene negative on Tower baseline",
-			"progress_logs/2026-06-18-cutscene-launch-correlation.md: cutscene-packet-only-towerbase-20260618",
-			"captures/ps3/traffic/20260616-161919 LOG 17:18:54 launch / 17:19:25 cutscene",
-			"captures/ps3/traffic/20260616-172247 LOG 17:24:37 launch / 17:25:10 cutscene",
-		},
-		"required_state": []string{
-			"Moon Director subtype-4 request selection tuple",
-			"matching 0x2a/0x2b launch response cluster",
-			"0x10/0x11 activity handoff",
-			"activity selected-account setup/state stream for the Moon activity",
-		},
-	}
-}
-
 func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 	var req itemReceivedRequest
 	if err := s.decodeRequest(r, &req, false); err != nil {
@@ -983,17 +927,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	if req.DispatchGeneratedCompletion {
-		packetPlan["generated_completion"] = map[string]any{
-			"transport":                 "bap",
-			"packet_id":                 "0x0b",
-			"context":                   debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
-			"token":                     "0x0192",
-			"payload_hex":               "00c801921800000000",
-			"captured_request_required": true,
-			"experimental_out_of_band":  true,
-		}
-	}
+
 	if !req.DryRun && !req.Sequence.Set {
 		markResourcePacketPlanLiveAllocated(packetPlan, sequence)
 	}
@@ -1009,12 +943,6 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 			"requested": req.DispatchConstructedInventory,
 			"sent":      false,
 			"sequence":  dispatchSequenceValue,
-			"generated_completion": map[string]any{
-				"requested": req.DispatchGeneratedCompletion,
-				"context":   debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
-				"token":     "0x0192",
-				"payload":   "00c801921800000000",
-			},
 		},
 	}
 	if req.DryRun {
@@ -1053,11 +981,8 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 			"sequence":                 dispatchSequence,
 			"selected_reference_mode":  bundleInput.SelectedReferenceMode,
 			"selected_reference_count": bundleInput.SelectedReferenceCount,
-			"generated_completion":     req.DispatchGeneratedCompletion,
 		}
-		if req.GeneratedContext.Set {
-			payload["generated_context"] = req.GeneratedContext.Value
-		}
+
 		if bundleInput.SelectedReferenceSlot != nil {
 			payload["selected_slot"] = *bundleInput.SelectedReferenceSlot
 		}
@@ -1265,7 +1190,6 @@ func itemReceivedSelectedReferenceStateMutation(ref db.SelectedItemReferenceInpu
 func itemReceivedKnownIncomplete() []string {
 	return []string{
 		"out-of-band inventory publication is not proof of a vendor UI notification",
-		"optional generated completion is a diagnostic operation requiring a corresponding live request",
 	}
 }
 
@@ -2074,13 +1998,6 @@ func debugDispatchSequenceValue(explicit bool, sequence uint32) any {
 	return "live_next_resource_sequence"
 }
 
-func debugDispatchContextValue(explicit bool, context uint32) any {
-	if explicit {
-		return context
-	}
-	return "live_next_app_context"
-}
-
 func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
 	var req lastDestinationRequest
 	if err := s.decodeRequest(r, &req, false); err != nil {
@@ -2245,20 +2162,7 @@ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) 
 			debugState["p4_sequence"] = "live_next_resource_sequence"
 		}
 	}
-	if req.DispatchGeneratedCompletion {
-		completion := bap.NewGeneratedStatus(bap.GeneratedTokenQuestProgression, sequence<<4).Marshal()
-		completionSum := sha256.Sum256(completion)
-		packetPlan["generated_completion"] = map[string]any{
-			"packet_id":      "0x0b",
-			"token":          "0x0388",
-			"sequence_ref":   fmt.Sprintf("0x%x", sequence<<4),
-			"context":        debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
-			"payload_hex":    hex.EncodeToString(completion),
-			"payload_len":    len(completion),
-			"payload_sha256": hex.EncodeToString(completionSum[:]),
-			"experimental":   true,
-		}
-	}
+
 	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, sequence)
 	result := map[string]any{
 		"status":       "dry_run",
@@ -2273,12 +2177,9 @@ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) 
 			"patch":        patch,
 		}},
 		"dispatch": map[string]any{
-			"requested":                    !req.DryRun,
-			"sent":                         false,
-			"sequence":                     dispatchSequenceValue,
-			"generated_completion":         req.DispatchGeneratedCompletion,
-			"generated_context":            debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
-			"generated_completion_warning": "experimental out-of-band completion; live endpoint acceptance is not proven",
+			"requested": !req.DryRun,
+			"sent":      false,
+			"sequence":  dispatchSequenceValue,
 			"companion_state": map[string]any{
 				"included": includeCompanionState,
 				"warning":  "world state is projected from the same persisted character",
@@ -2306,14 +2207,9 @@ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) 
 		"marker":               marker,
 		"sequence":             dispatchSequence,
 		"skip_companion_state": req.SkipCompanionState,
-		"generated_completion": req.DispatchGeneratedCompletion,
 	}
-	if req.GeneratedContext.Set {
-		eventPayload["generated_context"] = req.GeneratedContext.Value
-	}
+
 	dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "quest_progression_bundle", req.SessionID, eventPayload)
-	dispatch["generated_completion"] = req.DispatchGeneratedCompletion
-	dispatch["generated_context"] = debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value)
 	dispatch["sequence"] = dispatchSequenceValue
 	dispatch["companion_state"] = map[string]any{"included": includeCompanionState}
 	result["dispatch"] = dispatch

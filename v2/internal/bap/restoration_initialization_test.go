@@ -31,96 +31,75 @@ func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T
 			locals[key] = true
 		}
 	}
-	bindings, _, err := generatedRestorationDockInitial(source, "bindings")
+	annotations, err := generatedRestorationDockInitialAnnotations(scene)
 	if err != nil {
 		t.Fatal(err)
 	}
-	bindingRecords, err := parseSensorInitializationRecords(bindings)
-	if err != nil {
-		t.Fatal(err)
+	body, count, err := generateLocalSceneInitial(scene, source, annotations)
+	if err != nil || count != 33 {
+		t.Fatal("generated locals", count, err)
 	}
-	for _, mode := range []string{"constructor", "triggers", "bindings", "members"} {
-		t.Run(mode, func(t *testing.T) {
-			body, count, err := generatedRestorationDockInitial(source, mode)
-			if err != nil || count != 33 {
-				t.Fatal("generated locals", count, err)
-			}
-			got, err := parseSensorInitializationRecords(body)
-			if err != nil || got.HeaderBits != original.HeaderBits || len(got.Records) != len(original.Records) {
-				t.Fatal("ownership or residency changed", err)
-			}
-			for bit := range original.HeaderBits {
-				if bitAt(source, bit) != bitAt(body, bit) {
-					t.Fatalf("ownership header changed at bit%d", bit)
-				}
-			}
-			var squads, objectives, triggers, memberOverrides int
-			bound := mode == "bindings" || mode == "members"
-			for i, want := range original.Records {
-				record := got.Records[i]
-				if record.Key != want.Key {
-					t.Fatal("record order changed")
-				}
-				if !locals[want.Key] {
-					if record.Bits != want.Bits || !bytes.Equal(record.Data, want.Data) {
-						t.Fatal("global/resident state changed", want.Key)
-					}
-					continue
-				}
-				memberOverride := mode == "members" && want.Key.Key == 0x7556a7bb && want.Key.Variant == 1 && (want.Key.Index == 5 || want.Key.Index == 6)
-				if mode == "members" {
-					base := bindingRecords.Records[i]
-					equal := record.Bits == base.Bits && bytes.Equal(record.Data, base.Data)
-					if memberOverride {
-						memberOverrides++
-						if equal || record.Bits <= base.Bits {
-							t.Fatal("missing desired population annotation", want.Key)
-						}
-					} else if !equal {
-						t.Fatal("members mode changed an unrelated sensor", want.Key)
-					}
-				}
-				if bound && want.Key.Variant == 1 {
-					squads++
-					if !memberOverride && record.Bits != 79 {
-						t.Fatal("missing squad reference", want.Key)
-					}
-					for bit := range 58 {
-						if bitAt(record.Data, bit) != bitAt(want.Data, bit) {
-							t.Fatal("squad reference differs from native", want.Key)
-						}
-					}
-				} else if bound && want.Key.Variant == 3 {
-					objectives++
-					if record.Bits != 228 {
-						t.Fatal("missing AI objective", want.Key)
-					}
-					for bit := range 227 {
-						if bitAt(record.Data, bit) != bitAt(want.Data, bit) {
-							t.Fatal("AI objective differs from native", want.Key, bit)
-						}
-					}
-				} else if mode != "constructor" && want.Key == (StorySensorKey{0x7556a7bb, 29, 9}) {
-					triggers++
-					if record.Bits != 35 {
-						t.Fatal("entry trigger not annotated")
-					}
-				} else if record.Bits > 3 {
-					t.Fatal("unannotated local state was not reset", want.Key)
-				}
-			}
-			if bound && (squads != 17 || objectives != 2) {
-				t.Fatal("incomplete named bindings", squads, objectives)
-			}
-			if mode == "members" && memberOverrides != 2 {
-				t.Fatal("incomplete ambient population annotation", memberOverrides)
-			}
-			if mode != "constructor" && triggers != 1 {
-				t.Fatal("missing entry trigger")
-			}
-		})
+	got, err := parseSensorInitializationRecords(body)
+	if err != nil || got.HeaderBits != original.HeaderBits || len(got.Records) != len(original.Records) {
+		t.Fatal("ownership or residency changed", err)
 	}
-	if _, _, err := generatedRestorationDockInitial(source, "unknown"); err == nil {
-		t.Fatal("unknown diagnostic mode accepted")
+	for bit := range original.HeaderBits {
+		if bitAt(source, bit) != bitAt(body, bit) {
+			t.Fatalf("ownership header changed at bit%d", bit)
+		}
+	}
+	var squads, objectives, triggers, memberOverrides int
+	for i, want := range original.Records {
+		record := got.Records[i]
+		if record.Key != want.Key {
+			t.Fatal("record order changed")
+		}
+		if !locals[want.Key] {
+			if record.Bits != want.Bits || !bytes.Equal(record.Data, want.Data) {
+				t.Fatal("global/resident state changed", want.Key)
+			}
+			continue
+		}
+		memberOverride := want.Key.Key == 0x7556a7bb && want.Key.Variant == 1 && (want.Key.Index == 5 || want.Key.Index == 6)
+		if memberOverride {
+			memberOverrides++
+		}
+		if want.Key.Variant == 1 {
+			squads++
+			if !memberOverride && record.Bits != 79 {
+				t.Fatal("missing squad reference", want.Key)
+			}
+			for bit := range 58 {
+				if bitAt(record.Data, bit) != bitAt(want.Data, bit) {
+					t.Fatal("squad reference differs from native", want.Key)
+				}
+			}
+		} else if want.Key.Variant == 3 {
+			objectives++
+			if record.Bits != 228 {
+				t.Fatal("missing AI objective", want.Key)
+			}
+			for bit := range 227 {
+				if bitAt(record.Data, bit) != bitAt(want.Data, bit) {
+					t.Fatal("AI objective differs from native", want.Key, bit)
+				}
+			}
+		} else if want.Key == (StorySensorKey{0x7556a7bb, 29, 9}) {
+			triggers++
+			if record.Bits != 35 {
+				t.Fatal("entry trigger not annotated")
+			}
+		} else if record.Bits > 3 {
+			t.Fatal("unannotated local state was not reset", want.Key)
+		}
+	}
+	if squads != 17 || objectives != 2 {
+		t.Fatal("incomplete named bindings", squads, objectives)
+	}
+	if memberOverrides != 2 {
+		t.Fatal("incomplete ambient population annotation", memberOverrides)
+	}
+	if triggers != 1 {
+		t.Fatal("missing entry trigger")
 	}
 }

@@ -24,7 +24,6 @@ func TestPublicPeerStagingRetainsTargetAgainstLateSource(t *testing.T) {
 				t.Fatal(err)
 			}
 			var queued []worldhost.PeerAdmission
-			main.server.VenusPeerDial = func(ad worldhost.PeerAdmission) bool { queued = append(queued, ad); return true }
 			makeRef := func(index int32, session *Session, seed byte) *worldReference {
 				descriptor := worldwire.JoinDescriptor{Peer: liveTestPeer(seed), Unknown3C: [18]byte{seed, 13, 37}}
 				return &worldReference{bubbleReference: bubbleReference{Index: index, Ordinal: index, Kind: 1}, Peer: &worldPeer{Owner: binary.BigEndian.Uint64(session.serviceToken[:]), Record: descriptor.Marshal()}}
@@ -34,6 +33,10 @@ func TestPublicPeerStagingRetainsTargetAgainstLateSource(t *testing.T) {
 				t.Helper()
 				if err := session.publishAuthorityPeer(ctx, authority); err != nil {
 					t.Fatal(err)
+				}
+				admission := registry.peerPublications[main.registryAccountID()].Admission
+				if admission.Current() && (len(queued) == 0 || queued[len(queued)-1].Context != admission.Context) {
+					queued = append(queued, admission)
 				}
 			}
 			publish(primary, worldAuthority{Current: current})
@@ -69,7 +72,7 @@ func TestPublicPeerStagingRetainsTargetAgainstLateSource(t *testing.T) {
 			target.closed.Store(true)
 			target.retireOwnedPeerPublication()
 			if queued[1].Current() {
-				t.Fatal("closed target retained queued dial")
+				t.Fatal("closed target retained admission")
 			}
 			replacement, _ := admitGeneratedMissionForTest(t, main, "target-replacement", cosmodromePatrolActivity)
 			publish(replacement, worldAuthority{Requested: makeRef(48, replacement, 91)})

@@ -25,25 +25,27 @@ func (d *database) ExecContext(c context.Context, q string, a ...any) (sql.Resul
 func (d *database) QueryContext(c context.Context, q string, a ...any) (*sql.Rows, error) {
 	return d.DB.QueryContext(c, persistence.Bind(q, d.postgres), sqlArgs(a, d.postgres)...)
 }
-func (d *database) QueryRowContext(c context.Context, q string, a ...any) *sql.Row {
+func (d *database) QueryRowContext(c context.Context, q string, a ...any) persistence.Scanner {
 	return d.DB.QueryRowContext(c, persistence.Bind(q, d.postgres), sqlArgs(a, d.postgres)...)
 }
 func (t *transaction) ExecContext(c context.Context, q string, a ...any) (sql.Result, error) {
-	return t.Tx.ExecContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...)
+	result, err := t.Tx.ExecContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...)
+	persistence.ObserveError(c, err)
+	return result, err
 }
 func (t *transaction) QueryContext(c context.Context, q string, a ...any) (*sql.Rows, error) {
-	return t.Tx.QueryContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...)
+	rows, err := t.Tx.QueryContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...)
+	persistence.ObserveError(c, err)
+	return rows, err
 }
-func (t *transaction) QueryRowContext(c context.Context, q string, a ...any) *sql.Row {
-	return t.Tx.QueryRowContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...)
+func (t *transaction) QueryRowContext(c context.Context, q string, a ...any) persistence.Scanner {
+	return persistence.ObserveRow(c, t.Tx.QueryRowContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...))
 }
 
-// Existing mutations perform several dependent reads/writes, including runtime
-// key allocation and reward deduplication. Serialize these transactions across
-// server processes until those operations have narrower per-account locks.
-// Read-only queries remain concurrent. The lock releases on commit/rollback.
+// Mutations run at serializable isolation and retry as a whole. PostgreSQL
+// only blocks conflicting rows; there is no domain-wide application mutex.
 func (d *database) BeginTx(c context.Context, o *sql.TxOptions) (*transaction, error) {
-	tx, err := persistence.BeginTx(c, d.DB, d.postgres, gameWriteLock, o)
+	tx, err := persistence.BeginTx(c, d.DB, d.postgres, o)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +68,7 @@ var postgresTriggers = []string{
 func (d *database) Exec(q string, a ...any) (sql.Result, error) {
 	return d.ExecContext(context.Background(), q, a...)
 }
-func (d *database) QueryRow(q string, a ...any) *sql.Row {
+func (d *database) QueryRow(q string, a ...any) persistence.Scanner {
 	return d.QueryRowContext(context.Background(), q, a...)
 }
 

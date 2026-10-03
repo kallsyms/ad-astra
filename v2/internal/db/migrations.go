@@ -10,9 +10,19 @@ import (
 const gameMigrationLock int64 = 1144083249
 
 func (s *Store) migrate(ctx context.Context) error {
+	ordersPrepared := false
 	step := func(name string, apply func(context.Context, *transaction) error) persistence.Migration {
 		return persistence.Migration{Name: name, Apply: func(ctx context.Context, tx *sql.Tx) error {
-			return apply(ctx, &transaction{Tx: tx, postgres: s.db.postgres})
+			wrapped := &transaction{Tx: tx, postgres: s.db.postgres}
+			// Older pending data repairs call today's inventory helpers. Recover
+			// the counter before any of those repairs can rebuild legacy rows.
+			if name != "adopt-game-schema" && !ordersPrepared {
+				if err := initializeReferenceOrdersTx(ctx, wrapped); err != nil {
+					return err
+				}
+				ordersPrepared = true
+			}
+			return apply(ctx, wrapped)
 		}}
 	}
 	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "schema_migrations", []persistence.Migration{
@@ -35,6 +45,7 @@ func (s *Store) migrate(ctx context.Context) error {
 		step("legacy-demo-inventory", materializeLegacyDemoInventoriesTx),
 		step("missing-created-character-history", initializeMissingCharacterHistoryTx),
 		step("missing-legacy-demo-baselines", initializeLegacyDemoBaselinesTx),
+		step("recover-inventory-order-counter", initializeReferenceOrdersTx),
 	})
 }
 

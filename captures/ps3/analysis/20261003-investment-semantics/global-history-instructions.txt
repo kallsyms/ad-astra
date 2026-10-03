@@ -1,0 +1,89 @@
+Read-only Ghidra instruction evidence, EBOOT.1.24.elf
+SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Manifest: progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json
+
+Runtime flag truth is exactly native byte2 (wire biased history value3).
+001d1f38 resolves activity-global export table through investment root+224.
+No retail server exporter/dispatch loop is present in this evidence;
+admission lifetime comes independently from the capture comparison.
+
+function FUN_00c5be34 @ 00c5be34
+   00c5be34  extsh r4,r4
+=> 00c5be38  li r5,0x0
+   00c5be3c  cmplwi r4,0x2000
+   00c5be40  bge 0x00c5be64
+   00c5be44  addc r3,r3,r4
+   00c5be48  rldicl r3,r3,0x0,0x20
+   00c5be4c  lbz r3,0x0(r3)
+   00c5be50  extsb r3,r3
+   00c5be54  subic r3,r3,0x2
+   00c5be58  cmpwi r3,0x0
+   00c5be5c  bne 0x00c5be64
+   00c5be60  li r5,0x1
+   00c5be64  ori r3,r5,0x0
+   00c5be68  blr
+   00c5be6c  mfspr r0,LR
+   00c5be70  bl 0x00d98a24
+   00c5be74  stdu r1,-0x80(r1)
+   00c5be78  std r0,0x90(r1)
+   00c5be7c  ori r31,r4,0x0
+   00c5be80  bl 0x00c3467c
+   00c5be84  extsh r4,r31
+   00c5be88  ori r5,r3,0x0
+   00c5be8c  li r3,0x0
+   00c5be90  cmplwi r4,0x2000
+   00c5be94  bge 0x00c5beb8
+   00c5be98  addc r4,r5,r4
+   00c5be9c  rldicl r4,r4,0x0,0x20
+   00c5bea0  lbz r4,0x4(r4)
+   00c5bea4  extsb r4,r4
+   00c5bea8  subic r4,r4,0x2
+   00c5beac  cmpwi r4,0x0
+   00c5beb0  bne 0x00c5beb8
+   00c5beb4  li r3,0x1
+   00c5beb8  addi r1,r1,0x80
+function .opd.FUN_001d1f38 @ 001d1f38
+=> 001d1f38  stdu r1,-0x70(r1)
+   001d1f3c  mfspr r0,LR
+   001d1f40  std r0,0x80(r1)
+   001d1f44  lwz r4,0x0(r3)
+   001d1f48  lwz r4,0x4(r4)
+   001d1f4c  lwz r4,0x0(r4)
+   001d1f50  mtspr CTR,r4
+   001d1f54  bctrl
+   001d1f58  lis r5,0x1a2
+   001d1f5c  addic r5,r5,0x81c
+   001d1f60  lwz r4,0x100(r5)
+   001d1f64  cmpwi r4,0x0
+   001d1f68  bne 0x001d1fc8
+   001d1f6c  lis r4,0x189
+   001d1f70  lwz r3,0x224(r3)
+   001d1f74  srawi r6,r3,0xd
+   001d1f78  rlwinm r3,r3,0x0,0x13,0x1f
+   001d1f7c  rlwinm r7,r6,0xe,0x12,0x1f
+   001d1f80  lwz r4,0x6d50(r4)
+   001d1f84  ori r7,r7,0x3ff
+   001d1f88  and r6,r7,r6
+   001d1f8c  lwz r4,0x0(r4)
+   001d1f90  rlwinm r6,r6,0x6,0x0,0x19
+   001d1f94  addc r4,r4,r6
+   001d1f98  rldicl r4,r4,0x0,0x20
+   001d1f9c  lwz r6,0x30(r4)
+   001d1fa0  mullw r3,r3,r6
+   001d1fa4  lwz r6,0x10(r4)
+   001d1fa8  lwz r4,0x34(r4)
+   001d1fac  addc r3,r6,r3
+   001d1fb0  rldicl r6,r3,0x0,0x20
+   001d1fb4  lwz r6,0x8(r6)
+   001d1fb8  and r4,r6,r4
+   001d1fbc  subfc r4,r4,r3
+   001d1fc0  rldicl r4,r4,0x0,0x20
+   001d1fc4  stw r4,0x100(r5)
+   001d1fc8  li r3,0x0
+   001d1fcc  cmpwi r4,0x0
+   001d1fd0  beq 0x001d1fd8
+   001d1fd4  addic r3,r4,0x4
+   001d1fd8  ld r0,0x80(r1)
+   001d1fdc  mtspr LR,r0
+   001d1fe0  addi r1,r1,0x70
+   001d1fe4  blr

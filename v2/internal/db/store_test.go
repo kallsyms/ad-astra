@@ -332,7 +332,7 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 		}},
 		SelectedRef: &SelectedItemReferenceInput{
 			Slot:          59,
-			SelectedCount: 112,
+			NextItemOrder: 112,
 			RawBAPKind:    0x8e0e,
 			Source:        "test-grant",
 		},
@@ -354,7 +354,7 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 95 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x8e0e || ref.Source != "test-grant" {
+	if ref.Slot != 95 || ref.NextItemOrder != 113 || ref.ItemOrder == nil || *ref.ItemOrder != 112 || ref.RawBAPKind != 0x8e0e || ref.Source != "test-grant" {
 		t.Fatalf("selected item reference = %+v", ref)
 	}
 	refs, err := store.ListSelectedItemReferences(ctx, "titan-light8")

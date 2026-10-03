@@ -97,7 +97,7 @@ func TestAnnouncementDeliveryAcknowledgementAndReconnect(t *testing.T) {
 			if len(s.outbound) != 0 {
 				t.Fatal("notice bypassed Director resource gate")
 			}
-			if err := s.handleStatus12(ctx, Plaintext{ID: 0x12, Context: 56}); err != nil {
+			if err := s.handleClientConfig12(ctx, Plaintext{ID: 0x12, Context: 56}); err != nil {
 				t.Fatal(err)
 			}
 		}

@@ -155,25 +155,27 @@ func retailContentConfig(opts Options) []byte {
 		config.ManifestPath = value
 	}
 	return configurationEnvelope{
-		UnknownField1: 0x004c5486fb7e3c00,
+		RequestToken:  0x004c5486fb7e3c00,
 		UnknownField2: 0,
 		Configuration: config,
 	}.Marshal()
 }
 
 // configurationEnvelope owns the protobuf wrapper around the tagged stream.
-// The two header values are stable in independent May/September hardware runs;
-// their native consumers and semantic names remain unresolved.
+// RequestToken is copied to session +0x4460 and sent as the eight-byte client
+// configuration request (BAP 0x12) by native 0x0053506c/0x00535290. Field 2
+// is a uint32 at +0x4468, used when invalidating network-profile state; its
+// full meaning remains unresolved. Neither field is established as a clock.
 type configurationEnvelope struct {
-	UnknownField1 uint64
-	UnknownField2 uint64
+	RequestToken  uint64
+	UnknownField2 uint32
 	Configuration clientConfiguration
 }
 
 func (e configurationEnvelope) Marshal() []byte {
 	out := wire.NewEncoder()
-	out.Varint(1, e.UnknownField1)
-	out.Varint(2, e.UnknownField2)
+	out.Varint(1, e.RequestToken)
+	out.Varint(2, uint64(e.UnknownField2))
 	out.Bytes(3, e.Configuration.Marshal())
 	return out.BytesValue()
 }

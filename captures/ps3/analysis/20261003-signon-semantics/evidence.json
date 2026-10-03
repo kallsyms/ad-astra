@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-03",
+  "baseline_revision": "b4d663e",
+  "binary_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "ghidra": {
+    "image": "netbugz/ghidra-mcp:7.0.0",
+    "project": "destiny",
+    "program": "EBOOT.1.24.elf",
+    "mode": "-readOnly -noanalysis",
+    "native_instruction_script": "ReadSignOnEvidence.java",
+    "decompiler_method": "Discarded in-memory replacement of ABI register-save prologue call; original instructions separately preserved."
+  },
+  "findings": [
+    {
+      "field": "success.9",
+      "native_type": "three float32 values",
+      "copy": "0028d9ec",
+      "getter": "00340f08",
+      "profile_consumer": "0048fe18",
+      "telemetry_consumer": "00344730",
+      "default": "omit; 0028ce0c zero-initializes a fresh native session and absent optional field skips overwrite",
+      "limit": "Coordinate system and units not established."
+    },
+    {
+      "field": "root.4.1",
+      "name": "RequestToken",
+      "native_storage": "session+4460",
+      "initial_request": "0053506c",
+      "refresh_request": "00535290",
+      "packet_name_switch": "008c7f48",
+      "limit": "Opaque token; clock/revision/hash interpretation not established."
+    },
+    {
+      "field": "root.4.2",
+      "native_type": "uint32",
+      "native_storage": "session+4468",
+      "getter": "0035af6c",
+      "consumer": "00490474",
+      "limit": "Used for profile-cache invalidation; full semantics not established."
+    },
+    {
+      "field": "root.5",
+      "consumer": "00340ed8",
+      "finding": "Runtime composition ORs low 12 bits of client configuration+80 into silo ID.",
+      "limit": "Other retail bit allocations and platform interface contribution unresolved."
+    },
+    {
+      "field": "root.10",
+      "getter": "0028e4a8",
+      "consumer": "00c61520",
+      "destination": "authentication-manager array at 01c18dd4; count at 01c18ed4",
+      "limit": "Individual ID meanings not recovered."
+    },
+    {
+      "field": "root.13",
+      "finding": "Copied to session+47cc.",
+      "limit": "No additional downstream meaning established."
+    },
+    {
+      "field": "account-detail diagnostic blob",
+      "finding": "Removed entirely by b4d663e; no replacement or live dependency."
+    }
+  ],
+  "validation": {
+    "focused": "go test ./internal/signon ./v2/internal/http ./v2/internal/app",
+    "race": "go test -race ./internal/signon ./v2/internal/http",
+    "bap": "go test ./v2/internal/bap -run TestLocalSignOn|TestAuthenticatedBAPRejectsBypassAndBindsAccount",
+    "wire_audit": "Eight deterministic retail-mode combinations: explicit original float components preserve the entire baseline reply; default differs only by omitted success.9 and enclosing length. Temporary audit source removed from packages.",
+    "native": "Not performed in this RE lane; root agent owns live acceptance."
+  },
+  "artifacts": [
+    {
+      "path": "ReadSignOnEvidence.java",
+      "sha256": "8b2a0ae822dce08915e16540dbe5bf2fcf4f014f7da8b0b8ab0d5d37b8c84011",
+      "bytes": 1804
+    },
+    {
+      "path": "native-consumers.txt",
+      "sha256": "97973f288c44b1b107a8d3a01e855c9d29ab8ba538450e6f42f6b8f6188ee57f",
+      "bytes": 7647
+    },
+    {
+      "path": "native-instructions.txt",
+      "sha256": "5dd76ff68aa7e13ace4a37d3f62117871ebb5f4afe0a2634c5dc968fb661b699",
+      "bytes": 5792
+    },
+    {
+      "path": "wire-audit.txt",
+      "sha256": "838b14918d6fb2a9883a40d234cf9f8373b161a0987887c570c13e4a23c57ec9",
+      "bytes": 1056
+    }
+  ]
+}

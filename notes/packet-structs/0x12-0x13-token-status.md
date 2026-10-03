@@ -1,4 +1,4 @@
-# 0x12/0x13 Token Status
+# 0x12/0x13 Client Configuration
 
 ## Observed Shape
 
@@ -28,17 +28,24 @@ id `0x12` and has OPD slot `0x01858c28` referenced from descriptor
 proves the packet ids; the eight-byte request and protobuf-like response field
 split comes from captures and the packet map.
 
-## Go Skeleton
+October 3 native follow-up: the packet-name switch at `0x008c7f48` labels
+`0x12` as `c->b_client_config_request` and `0x13` as
+`c->b_client_config_response`. SignOn content-envelope field 1 supplies the
+request token through session `+0x4460`; `0x0053506c` sends the initial request
+and `0x00535290` repeats it on a timer. The token's internal interpretation and
+response field 2 remain unknown. See [SignOn ownership](../signon.md).
+
+## Observed layout
 
 ```go
-type TokenStatusRequest12 struct {
+type ClientConfigRequest12 struct {
     Token uint64 // offset 0x00, varint-encoded into 0x13.
 }
 
-type TokenStatus13 struct {
+type ClientConfigResponse13 struct {
     Status uint16 // offset 0x00, observed 0x00c8.
     Token  uint64 // protobuf field 1, varint.
-    Value2 uint64 // protobuf field 2, observed 0.
+    Value2 uint32 // protobuf field 2, observed 0.
 }
 ```
 
@@ -50,4 +57,5 @@ Field evidence:
 | `Token` response | `notes/bap-packet-map.md` records `0x13` as `00c8` plus protobuf-like `field 1 = token`; sample `08 80 f8 f8 db ef 90 95 26` is the varint encoding of `0x004c5486fb7e3c00`. |
 | `Value2` | The response tail `10 00` is protobuf field 2 varint zero in all scanned examples. |
 
-Structification status: ready with a small protobuf-varint helper.
+The serving builder is `BuildClientConfigResponse13`; it preserves the observed
+status/token/zero response. This is not a general configuration-update service.

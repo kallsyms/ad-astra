@@ -68,7 +68,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	}
 	// Match the live character's existing high quest/reference overlay.
 	key := "60000019f0000282"
-	_, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Bucket: "heavy", Container: "backpack", StackCount: 1, SelectedRef: &db.SelectedItemReferenceInput{CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Slot: 282, SelectedCount: 112}})
+	_, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Bucket: "heavy", Container: "backpack", StackCount: 1, SelectedRef: &db.SelectedItemReferenceInput{CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Slot: 282, NextItemOrder: 112}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,9 +173,18 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		t.Fatalf("intro must award the native jumpship: %+v", receipt.Items[0])
 	}
 	for _, reward := range receipt.Items {
-		if reward.SelectedRef.SelectedCount != *receipt.Items[0].SelectedRef.Meta1+rewardCount {
+		if reward.SelectedRef.NextItemOrder != *receipt.Items[0].SelectedRef.ItemOrder+rewardCount {
 			t.Fatalf("reward count includes ungranted items: %+v", reward.SelectedRef)
 		}
+	}
+	// Another acquisition may commit before an old completion is republished.
+	// Its immutable reward receipt must not rewind the shared inventory order.
+	if _, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Bucket: "heavy", Container: "backpack", StackCount: 2}); err != nil {
+		t.Fatal(err)
+	}
+	nextOrder, err := store.NextItemOrder(ctx, character.ID)
+	if err != nil {
+		t.Fatal(err)
 	}
 	if err = a.completeMission(ctx); err != nil {
 		t.Fatal(err)
@@ -198,6 +207,31 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		list, err := ParseResourceListPayload(messages[n].payload)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if n == 2 {
+			found := false
+			for _, parent := range list.Parents {
+				for _, child := range parent.Children {
+					if child.Token != selectedCharacterSummaryChildToken {
+						continue
+					}
+					fields, err := selectedFieldSpans(child.Body)
+					if err != nil {
+						t.Fatal(err)
+					}
+					start := fields[3].Start
+					if readMSBUintBits(child.Body, start, 1) == 0 {
+						continue
+					}
+					found = true
+					if got := readMSBUintBits(child.Body, start+2, 32); got != uint64(0x80000000+nextOrder) {
+						t.Fatalf("completion retry rewound current order %d: wire %#x", nextOrder, got)
+					}
+				}
+			}
+			if !found {
+				t.Fatal("completion retry omitted reward membership")
+			}
 		}
 		for _, item := range receipt.Items {
 			key, _ := parseHexUint64(item.RuntimeKeyHex)
@@ -398,23 +432,15 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 }
 
 func TestMissionRewardBucketCapacity(t *testing.T) {
-	kind := uint16(0x87ee)
-	var entries []SelectedReferenceEntry
+	var refs []db.SelectedItemReference
 	for slot := 93; slot < 103; slot++ {
-		key := uint64(1000 + slot)
-		entries = append(entries, SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key})
+		refs = append(refs, db.SelectedItemReference{Slot: slot})
 	}
-	body, err := BuildSelectedReferenceDeltaBody(100, entries)
-	if err != nil {
-		t.Fatal(err)
-	}
-	list := ResourceList{Parents: []ResourceParent{{Type: 4, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Body: body}}}}}
-	if _, _, err = missionRewardReferenceSlotsInRange(list, nil, 1, 93, 103); err == nil {
+	if _, err := missionRewardReferenceSlotsInRange(refs, 1, 93, 103); err == nil {
 		t.Fatal("full weapon bucket spilled into another selected bucket")
 	}
-	// The overlay must also reserve slots absent from the capture baseline.
-	refs := []db.SelectedItemReference{{Slot: 163}, {Slot: 164}}
-	if _, _, err = missionRewardReferenceSlotsInRange(list, refs, 2, 163, 165); err == nil {
+	refs = append(refs, db.SelectedItemReference{Slot: 163}, db.SelectedItemReference{Slot: 164})
+	if _, err := missionRewardReferenceSlotsInRange(refs, 2, 163, 165); err == nil {
 		t.Fatal("pending reward collision")
 	}
 }

@@ -48,7 +48,7 @@ func TestLegacyDemoBaselineUpgradePreservesOwnedState(t *testing.T) {
 					if _, err := s.db.Exec(`DELETE FROM items WHERE runtime_key_hex=?`, key); err != nil {
 						t.Fatal(err)
 					}
-					if _, err := s.db.Exec(`DELETE FROM schema_migrations WHERE version=8`); err != nil {
+					if _, err := s.db.Exec(`DELETE FROM schema_migrations WHERE version>=8`); err != nil {
 						t.Fatal(err)
 					}
 					profile["large_custom_value"] = json.RawMessage(`18446744073709551615`)
@@ -162,7 +162,7 @@ func TestLegacyDemoBaselinePreservesExplicitValues(t *testing.T) {
 			history, offers := strings.Repeat("00", investment.AccountHistoryEntryCount), strings.Repeat("03", investment.AccountOfferEntryCount)
 			execDemoFixture(t, s, `UPDATE account_history SET state_hex=?`, history)
 			execDemoFixture(t, s, `UPDATE account_offers SET state_hex=?`, offers)
-			execDemoFixture(t, s, `DELETE FROM schema_migrations WHERE version=8`)
+			execDemoFixture(t, s, `DELETE FROM schema_migrations WHERE version>=8`)
 			s.Close()
 			s, err = openBackendStore(t, ctx, path, "none")
 			if err != nil {
@@ -195,7 +195,7 @@ func TestLegacyDemoBaselineRespectsProvenanceAndAccountScope(t *testing.T) {
 			execDemoFixture(t, s, `UPDATE characters SET progression_json='{"inventory_state_version":1}'`)
 			execDemoFixture(t, s, `DELETE FROM account_history`)
 			execDemoFixture(t, s, `DELETE FROM account_offers`)
-			execDemoFixture(t, s, `DELETE FROM schema_migrations WHERE version=8`)
+			execDemoFixture(t, s, `DELETE FROM schema_migrations WHERE version>=8`)
 			switch mode {
 			case "new_character", "imported_character", "unmarked":
 				execDemoFixture(t, s, `UPDATE characters SET appearance_json=?`, `{"source":"`+mode+`"}`)

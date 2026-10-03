@@ -1,21 +1,29 @@
 package signon
 
-import "github.com/kallsyms/ad-astra/internal/wire"
+import (
+	"math"
 
-// sessionParameters is success field 9. Native 0x0028d9ec copies these words
-// from success +0x254/+0x258/+0x25c to session +0x41d8/+0x41dc/+0x41e0.
-// Their downstream meanings remain unresolved; offsets are hexadecimal.
-type sessionParameters struct {
-	Unknown254 uint32
-	Unknown258 uint32
-	Unknown25C uint32
+	"github.com/kallsyms/ad-astra/internal/wire"
+)
+
+// NetworkProfileVector is the optional success field 9. Native 0x0028d9ec
+// reads three float32 components; 0x00340f08 forwards them to network profiles
+// and session telemetry. A geographic position is plausible, but its coordinate
+// system and units remain unproven.
+// A nil Options.NetworkProfileVector omits the field, leaving the client's
+// existing vector unchanged (zero on initial construction) instead of
+// advertising capture-specific player data.
+type NetworkProfileVector struct {
+	X float32
+	Y float32
+	Z float32
 }
 
-func (p sessionParameters) Marshal() []byte {
+func (v NetworkProfileVector) marshal() []byte {
 	out := wire.NewEncoder()
-	out.Fixed32(1, p.Unknown254)
-	out.Fixed32(2, p.Unknown258)
-	out.Fixed32(3, p.Unknown25C)
+	out.Fixed32(1, math.Float32bits(v.X))
+	out.Fixed32(2, math.Float32bits(v.Y))
+	out.Fixed32(3, math.Float32bits(v.Z))
 	return out.BytesValue()
 }
 
@@ -32,12 +40,6 @@ func (p rootParameters) Marshal() []byte {
 		out.Varint(1, uint64(value))
 	}
 	return out.BytesValue()
-}
-
-var retailSessionParameters = sessionParameters{
-	Unknown254: 0xc4d3de97,
-	Unknown258: 0xc527a0ba,
-	Unknown25C: 0x45183ee3,
 }
 
 var retailRootParameters = rootParameters{

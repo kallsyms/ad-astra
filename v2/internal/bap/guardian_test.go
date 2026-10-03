@@ -234,7 +234,7 @@ func TestGuardianStatus20DoesNotInjectOrbitPreparation(t *testing.T) {
 		if len(b.messages) != 1 || b.messages[0].msgID != 0x21 || !bytes.Equal(b.messages[0].payload, []byte{0, 200, 32, 0}) {
 			t.Fatal("unexpected intro status response")
 		}
-		if err := s.handleStatus12(ctx, Plaintext{ID: 0x12, Context: 46, Payload: []byte{0, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0}}); err != nil {
+		if err := s.handleClientConfig12(ctx, Plaintext{ID: 0x12, Context: 46, Payload: []byte{0, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0}}); err != nil {
 			t.Fatal(err)
 		}
 		b = <-s.outbound

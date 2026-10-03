@@ -18,6 +18,7 @@ type CharacterInvestmentState struct {
 	Character               db.Character
 	Items                   []db.Item
 	References              []db.SelectedItemReference
+	NextItemOrder           uint32
 	Progressions            []CharacterProgression
 	History                 []uint8
 	NativeValues            []int32
@@ -53,7 +54,7 @@ func (s CharacterInvestmentState) Marshal() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	refBody, err := BuildSelectedReferenceDeltaBody(investment.LegacyReferenceSnapshotHeader, refs)
+	refBody, err := BuildSelectedReferenceDeltaBody(s.NextItemOrder, refs)
 	if err != nil {
 		return nil, err
 	}
@@ -223,7 +224,7 @@ func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference) ([
 		}
 		kind := uint16(ref.RawBAPKind)
 		entry := SelectedReferenceEntry{Slot: ref.Slot, Kind: &kind, Key: &key}
-		for n, p := range []*int{ref.Meta0, ref.Meta1, ref.Meta2} {
+		for n, p := range []*int{ref.Meta0, ref.ItemOrder, ref.Meta2} {
 			v := int32(0)
 			if p != nil {
 				v = int32(*p)
@@ -252,6 +253,11 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 	if err != nil {
 		return s, err
 	}
+	nextItemOrder, err := store.NextItemOrder(ctx, cid)
+	if err != nil {
+		return s, err
+	}
+	s.NextItemOrder = uint32(nextItemOrder)
 	raw, err := db.CharacterAppearance(c.AppearanceJSON)
 	if err != nil {
 		return s, err
@@ -265,7 +271,6 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 	}
 	var profile struct {
 		Initial [][3]int32 `json:"initial_progressions"`
-		History []uint8    `json:"native_history"`
 	}
 	if err = json.Unmarshal([]byte(c.ProgressionJSON), &profile); err != nil {
 		return s, err
@@ -300,28 +305,9 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 		}
 		s.Progressions[p.Slot].Values = p.Values
 	}
-	s.History = make([]uint8, investment.HistoryEntryCount)
-	copy(s.History, profile.History)
-	flags, err := investment.CharacterUnlockFlags(c.ProgressionJSON)
+	s.History, err = loadCharacterHistory(ctx, store, c)
 	if err != nil {
 		return s, err
-	}
-	for slot, v := range flags {
-		if slot < 0 || slot >= len(s.History) {
-			return s, fmt.Errorf("invalid history slot")
-		}
-		s.History[slot] = investment.NativeHistoryFromLegacyProbe(v)
-	}
-	claims, err := store.ListBountyClaims(ctx, cid)
-	if err != nil {
-		return s, err
-	}
-	for _, claim := range claims {
-		slot := claim.Definition.HistoryIndex
-		if slot < 0 || slot >= len(s.History) {
-			return s, fmt.Errorf("invalid bounty history slot")
-		}
-		s.History[slot] = investment.HistoryTrue
 	}
 	s.NativeValues, err = investment.CharacterNativeValues(c.ProgressionJSON)
 	return s, err

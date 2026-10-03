@@ -20,7 +20,7 @@ func TestBountyClaimAtomicOwnedCompleteAndDurable(t *testing.T) {
 		t.Fatal(err)
 	}
 	key := "60000019f0001234"
-	_, err = s.GrantItem(ctx, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x96fe, Bucket: "bounty", Container: "inventory", SelectedRef: &SelectedItemReferenceInput{Slot: 256, SelectedCount: 294}})
+	_, err = s.GrantItem(ctx, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x96fe, Bucket: "bounty", Container: "inventory", SelectedRef: &SelectedItemReferenceInput{Slot: 256, NextItemOrder: 294}})
 	if err != nil {
 		t.Fatal(err)
 	}

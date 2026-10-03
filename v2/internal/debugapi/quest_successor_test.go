@@ -38,10 +38,6 @@ func TestQuestNextStepChainBoundary(t *testing.T) {
 				OwnerAccountID: "local-account", CharacterID: "titan-light8",
 				RuntimeKeyHex: key, RawBAPKind: tc.kind, PublicHash: tc.hash,
 				Bucket: "quest", Container: "inventory", StackCount: 1,
-				SelectedRef: &db.SelectedItemReferenceInput{
-					CharacterID: "titan-light8", RuntimeKeyHex: key,
-					RawBAPKind: tc.kind, Slot: 278, SelectedCount: 99,
-				},
 			})
 			if err != nil {
 				t.Fatal(err)

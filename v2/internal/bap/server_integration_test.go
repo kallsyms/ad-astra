@@ -979,7 +979,7 @@ func TestVenusInitializationCompletesDirectorResource(t *testing.T) {
 	if !session.pendingDirector0068 {
 		t.Fatal("Venus initialization did not defer generated 0x0068")
 	}
-	if err := session.handleStatus12(ctx, Plaintext{ID: 0x12, Context: 46, Payload: []byte{0x00, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0x00}}); err != nil {
+	if err := session.handleClientConfig12(ctx, Plaintext{ID: 0x12, Context: 46, Payload: []byte{0x00, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0x00}}); err != nil {
 		t.Fatal(err)
 	}
 	batch := <-session.outbound
@@ -1000,7 +1000,7 @@ func TestVenusInitializationCompletesDirectorResource(t *testing.T) {
 		t.Fatalf("Venus generated completion = %+v", got)
 	}
 	if got := batch.messages[3]; got.msgID != 0x13 || got.context != 46 {
-		t.Fatalf("Venus token status = %+v", got)
+		t.Fatalf("Venus client configuration response = %+v", got)
 	}
 }
 

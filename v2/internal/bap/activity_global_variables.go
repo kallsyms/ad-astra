@@ -2,14 +2,17 @@ package bap
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-// CharacterActivityGlobals retains the twelve common script inputs without
-// inventing backend progression predicates. Four hashes track progression in
-// hardware runs, but their exact quest/unlock conditions remain unresolved.
+// CharacterActivityGlobals retains the twelve common script inputs. The last
+// four are exports of selected-character history, joined through active package
+// table 80a60da7 and the investment unlock registry. The first eight have
+// source-kind zero and do not belong to selected-character history.
 // nil means no owned assignment; explicit false is distinct from omission.
 type CharacterActivityGlobals struct {
 	Unknown13BDE3AE, Unknown13BDE3AF, Unknown13BDE3AC                  *bool
@@ -37,13 +40,24 @@ func (s CharacterActivityGlobals) Variables() []ActivityVariable {
 	return out
 }
 
-// CharacterActivityGlobalInputs reads only explicit per-character assignments.
-// No destination, level or another character's captured progress implies one.
+// CharacterActivityGlobalInputs projects the four character-history exports.
+// Separate activity_global_* edits cannot override these persisted flags. The
+// other eight still require explicit input until their source is understood.
+// Sample at activity admission: June 16 Warmind and July 30 Mars retain their
+// prior exports after history changes, then refresh on the next activity. Same
+// activity recovery retains core.Globals; shared guests consume the host map.
 // The complete native global snapshot replaces the prior map (001da7b0), so
 // omitted inputs cannot retain another activity's old authoritative entries.
 func CharacterActivityGlobalInputs(ctx context.Context, store *db.Store, characterID string) (CharacterActivityGlobals, error) {
 	var out CharacterActivityGlobals
-	progression := characterProgressionMap(ctx, store, characterID)
+	character, err := store.Character(ctx, characterID)
+	if err != nil {
+		return out, err
+	}
+	var progression map[string]any
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+		return out, err
+	}
 	fields := []struct {
 		key string
 		dst **bool
@@ -51,7 +65,6 @@ func CharacterActivityGlobalInputs(ctx context.Context, store *db.Store, charact
 		{"activity_global_13bde3ae", &out.Unknown13BDE3AE}, {"activity_global_13bde3af", &out.Unknown13BDE3AF}, {"activity_global_13bde3ac", &out.Unknown13BDE3AC},
 		{"activity_global_78c87fdd", &out.Unknown78C87FDD}, {"activity_global_cad58de0", &out.UnknownCAD58DE0}, {"activity_global_cad58de3", &out.UnknownCAD58DE3},
 		{"activity_global_4bf49688", &out.Unknown4BF49688}, {"activity_global_d97716a8", &out.UnknownD97716A8},
-		{"activity_global_42cf25b4", &out.Unknown42CF25B4}, {"activity_global_039c3505", &out.Unknown039C3505}, {"activity_global_8d2661a5", &out.Unknown8D2661A5}, {"activity_global_3f6557c9", &out.Unknown3F6557C9},
 	}
 	for _, field := range fields {
 		raw, present := progression[field.key]
@@ -63,6 +76,32 @@ func CharacterActivityGlobalInputs(ctx context.Context, store *db.Store, charact
 			return out, fmt.Errorf("character global %s must be boolean", field.key)
 		}
 		*field.dst = &value
+	}
+	history, err := loadCharacterHistory(ctx, store, character)
+	if err != nil {
+		return out, err
+	}
+	// 80a60da7 entries 80801739 pair script keys with runtime IDs 09cb..09ce.
+	// Resolve their public unlock hashes through the same active source registry
+	// as investment resources instead of duplicating selected-history indices.
+	exports := []struct {
+		unlock uint32
+		dst    **bool
+	}{
+		{0x3241576f, &out.Unknown42CF25B4},
+		{0xfaea536a, &out.Unknown039C3505},
+		{0xe935c14e, &out.Unknown8D2661A5},
+		{0x26d484f0, &out.Unknown3F6557C9},
+	}
+	for _, export := range exports {
+		definition, ok := investment.DefinitionByPublicHash(export.unlock)
+		if !ok {
+			return out, fmt.Errorf("activity global unlock %08x missing from investment registry", export.unlock)
+		}
+		// c5be38/c5be74 require native enum 2, encoded as the biased wire value 3.
+		// Unknown/false and the other representable enum are all false.
+		value := history[definition.SourceSlot] == investment.HistoryTrue
+		*export.dst = &value
 	}
 	return out, nil
 }

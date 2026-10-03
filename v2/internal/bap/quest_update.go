@@ -105,7 +105,7 @@ type QuestUpdateBundleInput struct {
 	RuntimeKeyHex            string
 	RawBAPKind               uint16
 	TailSelector             uint16
-	SelectedReferenceCount   uint32
+	NextItemOrder            uint32
 	SelectedSlot             int
 	SelectedMeta             [3]*int32
 	IncludeSelectedReference bool

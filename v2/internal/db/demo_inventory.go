@@ -100,7 +100,7 @@ func materializeDemoInventoryTx(ctx context.Context, tx *transaction, c Characte
 				container = "backpack"
 			}
 			zero := 0
-			grant := GrantItemInput{OwnerAccountID: c.AccountID, CharacterID: c.ID, RuntimeKeyHex: key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
+			grant := GrantItemInput{OwnerAccountID: c.AccountID, CharacterID: c.ID, RuntimeKeyHex: key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, Meta0: &i.Count, ItemOrder: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
 			if err = grantItemTx(ctx, tx, grant, now); err != nil {
 				return err
 			}

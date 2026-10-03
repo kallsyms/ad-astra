@@ -7,14 +7,14 @@ import (
 const ItemReceivedSterling954B = "sterling_0x0192_954b"
 
 type ItemReceivedBundleInput struct {
-	ParentKeyHex           string
-	Sequence               uint32
-	RuntimeKeyHex          string
-	RawBAPKind             uint16
-	Marker                 string
-	SelectedReferenceMode  string
-	SelectedReferenceCount uint32
-	SelectedReferenceSlot  *int
+	ParentKeyHex          string
+	Sequence              uint32
+	RuntimeKeyHex         string
+	RawBAPKind            uint16
+	Marker                string
+	SelectedReferenceMode string
+	NextItemOrder         uint32
+	SelectedReferenceSlot *int
 }
 
 func normalizeItemReceivedSelectedReferenceMode(mode string) string {

@@ -258,6 +258,38 @@ are not local activity defaults embedded in these package rows.
 
 ### The Shared 12-Boolean Block
 
+The October 3 package pass located the complete hash-to-runtime-flag mapping
+in active 80a60da7 (80801843, entries 80801739). In particular, 42cf25b4 links
+to runtime09cb / selected history617, and the final three hashes link to
+history618–620. Runtime flag checks at 00c5be38/00c5be74 accept only native
+byte2 (biased wire-history value3), not every nonzero value. The server now
+projects these four keys from the same selected-character history used by
+investment resources; obsolete independent `activity_global_*` values cannot
+override them. Human names and retail conditions that write these flags remain
+unknown. The first eight flags have source-kind0/indexffff in80a5f24a, are absent
+from the selected-character source table, and retain explicit input policy.
+
+The export is an **activity-lifetime snapshot**, not a continuously evaluated
+view of character history. In June16 Warmind, history617 changes at frame55865,
+but 27 later same-admission global rows retain0000; the next cinematic at61499
+uses1000. In July30 Mars, history618 changes at40168, but 59 later global rows
+retain1011; the next Tower admission at45212 uses1111. Repeated joins and
+transport recovery preserve the old map; a new activity samples current state.
+
+Ownership also matters: 86 June16 Tower rows carry1111 while the local history
+is0000/1000, but their S06 world-owner hardware identity differs from the local
+C00 identity. They cannot serve as an oracle for that visitor's history. Shared
+Tower guests consume the host's existing globals. This is not evidence for an
+OR/AND merge of all room members' history; that broader retail policy remains
+unrecovered.
+
+A one-off audit projected the four values from persisted native history through
+production generation and reserialized all756 locally owned S01 bodies across
+June8, June16, July28 and July30 byte-identically. It sampled history at admission
+and excluded the86 foreign-owner rows; no permanent full-payload mirror tests
+remain. See `investment-policy.md` and
+`captures/ps3/analysis/20261003-investment-semantics/global-history-capture-parity.txt`.
+
 Tower, Venus, Highway, and `cine_reveal` all carry the same 12 anonymous bool
 keys in the same order. Their observed values are:
 

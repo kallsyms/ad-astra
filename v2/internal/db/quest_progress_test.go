@@ -24,7 +24,7 @@ func questStore(t *testing.T) (*Store, string, string) {
 	for i, kind := range []int{0x9738, 0x96f3, 0x97c2} {
 		key := fmt.Sprintf("60000019f000000%d", i)
 		_, err := s.GrantItem(context.Background(), GrantItemInput{RuntimeKeyHex: key, CharacterID: c.ID, OwnerAccountID: c.AccountID,
-			RawBAPKind: kind, Bucket: "quest", Container: "inventory", SelectedRef: &SelectedItemReferenceInput{Slot: 280 + i, SelectedCount: 300}})
+			RawBAPKind: kind, Bucket: "quest", Container: "inventory", SelectedRef: &SelectedItemReferenceInput{Slot: 280 + i, NextItemOrder: 300}})
 		if err != nil {
 			t.Fatal(err)
 		}

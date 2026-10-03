@@ -76,15 +76,14 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse success: %v", err)
 	}
-	assertFieldCount(t, success, 9)
+	assertFieldCount(t, success, 8)
 	assertBytesEqual(t, success[1], 2, decodeRetailB64(retailBAPTokenKeyB64))
 	assertBytesEqual(t, success[2], 3, decodeRetailB64(retailBAPTokenMACKeyB64))
 	assertBytesEqual(t, success[3], 4, []byte("authority"))
 	assertVarint(t, success[4], 5, 1779866995+DefaultRefreshSeconds)
 	assertVarint(t, success[5], 6, 0x0100007f)
 	assertVarint(t, success[6], 7, 10000)
-	assertBytesField(t, success[7], 9)
-	assertVarint(t, success[8], 11, DefaultRefreshSeconds)
+	assertVarint(t, success[7], 11, DefaultRefreshSeconds)
 }
 
 func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {

@@ -45,7 +45,7 @@ The tracked decrypted BAP corpus currently shows these outer IDs:
 0x00c/0x00d  generated completion ack/status
 0x00e/0x00f  small unknown status pair
 0x010/0x011  eight-byte request/status, plus server app-wrapper use of 0x11
-0x012/0x013  small token status pair
+0x012/0x013  client-configuration request/response
 0x015/0x016  identity/capability status pair
 0x017/0x018  identity/key lookup
 0x019/0x01a  clear session login

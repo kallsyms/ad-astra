@@ -89,7 +89,7 @@ func TestActivityAwardReceiptAndRollback(t *testing.T) {
 	if err = s.InitializeRewardProgression(ctx, c.ID, RewardProgression{EntryCount: 8, Slot: 3, Values: [3]int32{10, 100, 1000}}); err != nil {
 		t.Fatal(err)
 	}
-	award := ActivityAward{InstanceID: "mission", EventID: "complete", AccountID: a.ID, CharacterID: c.ID, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 35}}, Items: []GrantItemInput{{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: "60000019f0000001", RawBAPKind: 0x87ee, PublicHash: 0x592fb552, Bucket: "primary", Container: "backpack", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: "60000019f0000001", RawBAPKind: 0x87ee, Slot: 1, SelectedCount: 112}}}}
+	award := ActivityAward{InstanceID: "mission", EventID: "complete", AccountID: a.ID, CharacterID: c.ID, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 35}}, Items: []GrantItemInput{{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: "60000019f0000001", RawBAPKind: 0x87ee, PublicHash: 0x592fb552, Bucket: "primary", Container: "backpack", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: "60000019f0000001", RawBAPKind: 0x87ee, Slot: 1, NextItemOrder: 112}}}}
 	// A late inventory failure must roll back the preceding XP update.
 	bad := award
 	bad.Items = append([]GrantItemInput(nil), award.Items...)
@@ -158,7 +158,7 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 	}
 	award := ActivityAward{InstanceID: "pending", EventID: "complete", AccountID: a.ID, CharacterID: c.ID, DeferItemsUntilReturn: true, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 35}}}
 	for i, key := range []string{"60000019f0000163", "60000019f0000164"} {
-		award.Items = append(award.Items, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x87ee, Bucket: "primary", Container: "inventory", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x87ee, Slot: 163 + i, SelectedCount: 112}})
+		award.Items = append(award.Items, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x87ee, Bucket: "primary", Container: "inventory", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x87ee, Slot: 163 + i, NextItemOrder: 112}})
 	}
 	if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
 		t.Fatal(err)
@@ -198,7 +198,7 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 	}
 	var refs []SelectedItemReferenceInput
 	for i, item := range award.Items {
-		refs = append(refs, SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind, Slot: 95 + i, SelectedCount: 114})
+		refs = append(refs, SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind, Slot: 95 + i, NextItemOrder: 114})
 	}
 	// A collision on the second item must roll back the first transfer, too.
 	bad := append([]SelectedItemReferenceInput(nil), refs...)

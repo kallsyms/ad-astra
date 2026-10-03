@@ -10,7 +10,7 @@ const (
 	selectedReferenceArrayStartBit  = 0x26
 	selectedReferenceTopFieldCount  = 18
 	selectedReferenceFirstTailField = 4
-	selectedReferenceCountBias      = 0x80000000
+	selectedReferenceInt32Bias      = 0x80000000
 	selectedCharacterResourceKey    = 0x200000000ef35ec8
 )
 
@@ -18,20 +18,22 @@ type SelectedReferenceEntry struct {
 	Slot int
 	Kind *uint16
 	Key  *uint64
+	// Meta[1] is the item order at native entry +0x14. The other fields
+	// retain their existing representation.
 	Meta [3]*int32
 }
 
-func BuildSelectedReferenceDeltaBody(count uint32, entries []SelectedReferenceEntry) ([]byte, error) {
-	return buildSelectedReferenceDeltaBody(&count, entries)
+func BuildSelectedReferenceDeltaBody(nextItemOrder uint32, entries []SelectedReferenceEntry) ([]byte, error) {
+	return buildSelectedReferenceDeltaBody(&nextItemOrder, entries)
 }
 
 // Removal changes membership without publishing the independent +0x30 header.
 func BuildSelectedReferenceEntriesBody(entries []SelectedReferenceEntry) ([]byte, error) {
 	return buildSelectedReferenceDeltaBody(nil, entries)
 }
-func buildSelectedReferenceDeltaBody(count *uint32, entries []SelectedReferenceEntry) ([]byte, error) {
-	if count != nil && *count > 0x7fffffff {
-		return nil, fmt.Errorf("selected reference count %d exceeds biased i32 max", *count)
+func buildSelectedReferenceDeltaBody(nextItemOrder *uint32, entries []SelectedReferenceEntry) ([]byte, error) {
+	if nextItemOrder != nil && *nextItemOrder > 0x7fffffff {
+		return nil, fmt.Errorf("selected reference next item order %d exceeds biased i32 max", *nextItemOrder)
 	}
 	slotEntries := make(map[int]SelectedReferenceEntry, len(entries))
 	for _, entry := range entries {
@@ -51,9 +53,9 @@ func buildSelectedReferenceDeltaBody(count *uint32, entries []SelectedReferenceE
 	w.WriteBit(false) // root.0.2 absent
 	w.WriteBit(true)  // root.0.3 present
 
-	w.WriteBit(count != nil) // root.0.3.0 optional compatibility header (+0x30; consumer unknown)
-	if count != nil {
-		w.WriteUint(uint64(selectedReferenceCountBias+*count), 32)
+	w.WriteBit(nextItemOrder != nil) // root.0.3.0 optional next item order (+0x30)
+	if nextItemOrder != nil {
+		w.WriteUint(uint64(selectedReferenceInt32Bias+*nextItemOrder), 32)
 	}
 	w.WriteBit(true) // root.0.3.1 array present
 
@@ -102,5 +104,5 @@ func writeOptionalSelectedBiasedInt32(w *SchemaBitWriter, value *int32) {
 		return
 	}
 	w.WriteBit(true)
-	w.WriteUint(uint64(uint32(int64(*value)+selectedReferenceCountBias)), 32)
+	w.WriteUint(uint64(uint32(int64(*value)+selectedReferenceInt32Bias)), 32)
 }

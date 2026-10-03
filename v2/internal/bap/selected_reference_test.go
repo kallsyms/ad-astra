@@ -9,13 +9,13 @@ func TestBuildSelectedReferenceDeltaBodyEncodesXanderQuestSlot(t *testing.T) {
 	kind := uint16(0x972c)
 	key := uint64(0x60000019d5b18973)
 	meta0 := int32(1)
-	meta1 := int32(92)
+	itemOrder := int32(92)
 
 	body, err := BuildSelectedReferenceDeltaBody(93, []SelectedReferenceEntry{{
 		Slot: 282,
 		Kind: &kind,
 		Key:  &key,
-		Meta: [3]*int32{&meta0, &meta1, nil},
+		Meta: [3]*int32{&meta0, &itemOrder, nil},
 	}})
 	if err != nil {
 		t.Fatal(err)
@@ -28,8 +28,8 @@ func TestBuildSelectedReferenceDeltaBodyEncodesXanderQuestSlot(t *testing.T) {
 	bit := selectedReferenceArrayStartBit + 282*5
 	assertSelectedPresentUint(t, body, &bit, 16, 0x972c)
 	assertSelectedPresentUint(t, body, &bit, 64, key)
-	assertSelectedPresentUint(t, body, &bit, 32, selectedReferenceCountBias+1)
-	assertSelectedPresentUint(t, body, &bit, 32, selectedReferenceCountBias+92)
+	assertSelectedPresentUint(t, body, &bit, 32, selectedReferenceInt32Bias+1)
+	assertSelectedPresentUint(t, body, &bit, 32, selectedReferenceInt32Bias+92)
 	assertSelectedAbsent(t, body, &bit)
 
 	if got, want := bit, 0x63d; got != want {
@@ -43,13 +43,13 @@ func TestBuildSelectedReferenceDeltaBodyEncodesXanderQuestSlot(t *testing.T) {
 func TestBuildSelectedReferenceDeltaBodyEncodesQuestProgressionSlot(t *testing.T) {
 	kind := uint16(0x98b5)
 	key := uint64(0x60000019d5a40af6)
-	meta1 := int32(61)
+	itemOrder := int32(61)
 
 	body, err := BuildSelectedReferenceDeltaBody(62, []SelectedReferenceEntry{{
 		Slot: 278,
 		Kind: &kind,
 		Key:  &key,
-		Meta: [3]*int32{nil, &meta1, nil},
+		Meta: [3]*int32{nil, &itemOrder, nil},
 	}})
 	if err != nil {
 		t.Fatal(err)
@@ -63,7 +63,7 @@ func TestBuildSelectedReferenceDeltaBodyEncodesQuestProgressionSlot(t *testing.T
 	assertSelectedPresentUint(t, body, &bit, 16, 0x98b5)
 	assertSelectedPresentUint(t, body, &bit, 64, key)
 	assertSelectedAbsent(t, body, &bit)
-	assertSelectedPresentUint(t, body, &bit, 32, selectedReferenceCountBias+61)
+	assertSelectedPresentUint(t, body, &bit, 32, selectedReferenceInt32Bias+61)
 	assertSelectedAbsent(t, body, &bit)
 
 	if got, want := bit, 0x609; got != want {
@@ -100,8 +100,8 @@ func assertSelectedReferenceHeader(t *testing.T, body []byte, count uint32) {
 	if got := readMSBUintBits(body, 4, 1); got != 1 {
 		t.Fatalf("root.0.3.0 presence = %d, want present", got)
 	}
-	if got := readMSBUintBits(body, 5, 32); got != uint64(selectedReferenceCountBias+count) {
-		t.Fatalf("root.0.3.0 count raw = %#x, want %#x", got, selectedReferenceCountBias+count)
+	if got := readMSBUintBits(body, 5, 32); got != uint64(selectedReferenceInt32Bias+count) {
+		t.Fatalf("root.0.3.0 count raw = %#x, want %#x", got, selectedReferenceInt32Bias+count)
 	}
 	if got := readMSBUintBits(body, 37, 1); got != 1 {
 		t.Fatalf("root.0.3.1 presence = %d, want present", got)

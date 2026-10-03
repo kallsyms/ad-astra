@@ -22,7 +22,7 @@ type BountyClaim struct {
 	CharacterID   string                      `json:"character_id"`
 	RuntimeKeyHex string                      `json:"runtime_key_hex"`
 	Slot          int                         `json:"slot"`
-	SelectedCount int                         `json:"selected_count"`
+	NextItemOrder int                         `json:"selected_count"`
 	Definition    investment.BountyDefinition `json:"definition"`
 	ClaimedAt     string                      `json:"claimed_at"`
 }
@@ -141,7 +141,7 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 	var kind int
 	var hash uint32
 	var c BountyClaim
-	err = tx.QueryRowContext(ctx, `SELECT i.raw_bap_kind,i.public_hash,r.slot,r.selected_count FROM items i JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE i.runtime_key_hex=? AND i.character_id=? AND i.owner_account_id=? AND i.bucket='bounty'`, key, characterID, accountID).Scan(&kind, &hash, &c.Slot, &c.SelectedCount)
+	err = tx.QueryRowContext(ctx, `SELECT i.raw_bap_kind,i.public_hash,r.slot,(SELECT next_item_order FROM character_inventory_state WHERE character_id=i.character_id) FROM items i JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE i.runtime_key_hex=? AND i.character_id=? AND i.owner_account_id=? AND i.bucket='bounty'`, key, characterID, accountID).Scan(&kind, &hash, &c.Slot, &c.NextItemOrder)
 	if err != nil {
 		return fail(fmt.Errorf("active owned bounty required: %w", err))
 	}

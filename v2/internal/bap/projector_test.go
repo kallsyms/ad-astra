@@ -11,6 +11,55 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
+func TestProjectCharacterInventoryRetainsOrderBeyondReferenceCapacity(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	order := 5000
+	item, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account", CharacterID: "titan-light8",
+		RawBAPKind: 0x8e0e, Bucket: "primary", Container: "backpack", StackCount: 1,
+		SelectedRef: &db.SelectedItemReferenceInput{Slot: 95, ItemOrder: &order},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, removed := range []bool{false, true} {
+		if removed {
+			if _, err := store.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err != nil {
+				t.Fatal(err)
+			}
+		}
+		payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list, err := ParseResourceListPayload(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		child, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+		if !ok {
+			t.Fatal("selected-character snapshot missing")
+		}
+		fields, err := selectedFieldSpans(child.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Native +0x30 is a biased signed order, independent of the 320 slots.
+		start := fields[3].Start
+		if readMSBUintBits(child.Body, start, 2) != 3 {
+			t.Fatal("snapshot omitted the shared order")
+		}
+		if got := readMSBUintBits(child.Body, start+2, 32); got != 0x80000000+5001 {
+			t.Fatalf("removed=%v: wire next order = %#x, want biased 5001", removed, got)
+		}
+	}
+}
+
 func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
@@ -274,7 +323,7 @@ func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
 	}
 	defer store.Close()
 
-	meta1 := 100
+	itemOrder := 100
 	meta2 := 0
 	if _, err := store.GrantItem(ctx, db.GrantItemInput{
 		OwnerAccountID: "local-account",
@@ -291,8 +340,8 @@ func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
 			RuntimeKeyHex: "60000019d45798ec",
 			RawBAPKind:    0x98ba,
 			Slot:          278,
-			SelectedCount: 101,
-			Meta1:         &meta1,
+			NextItemOrder: 101,
+			ItemOrder:     &itemOrder,
 			Meta2:         &meta2,
 			Source:        "projector-test",
 		},

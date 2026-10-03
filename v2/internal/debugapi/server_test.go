@@ -384,7 +384,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 0 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x954b || ref.Source != "stored-inventory" {
+	if ref.Slot != 0 || ref.ItemOrder == nil || ref.NextItemOrder <= *ref.ItemOrder || ref.RawBAPKind != 0x954b || ref.Source != "stored-inventory" {
 		t.Fatalf("selected reference = %+v", ref)
 	}
 	responseRef, ok := got["selected_reference"].(map[string]any)
@@ -436,6 +436,11 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	nextOrder, err := store.NextItemOrder(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantOrder := max(nextOrder, 101)
 	dispatcher := &fakeDispatcher{}
 	server := &Server{Store: store, Dispatcher: dispatcher}
 
@@ -468,7 +473,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 278 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x98ba || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
+	if ref.Slot != 278 || ref.ItemOrder == nil || ref.NextItemOrder != wantOrder+1 || ref.RawBAPKind != 0x98ba || *ref.ItemOrder != wantOrder || ref.Meta2 == nil || *ref.Meta2 != 0 {
 		t.Fatalf("selected quest ref = %+v", ref)
 	}
 	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "quest_update_bundle" {
@@ -495,8 +500,6 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	meta1 := 97
-	meta2 := 0
 	if _, err := store.GrantItem(ctx, db.GrantItemInput{
 		OwnerAccountID: "local-account",
 		CharacterID:    "titan-light8",
@@ -507,19 +510,18 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 		Bucket:         "quest",
 		Container:      "inventory",
 		StackCount:     1,
-		SelectedRef: &db.SelectedItemReferenceInput{
-			CharacterID:   "titan-light8",
-			RuntimeKeyHex: "60000019d5aaacaf",
-			RawBAPKind:    0x98b9,
-			Slot:          278,
-			SelectedCount: 99,
-			Meta1:         &meta1,
-			Meta2:         &meta2,
-			Source:        "test",
-		},
 	}); err != nil {
 		t.Fatal(err)
 	}
+	priorRef, err := store.SelectedItemReference(ctx, "titan-light8", "60000019d5aaacaf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	nextOrder, err := store.NextItemOrder(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantOrder := max(nextOrder, 101)
 	dispatcher := &fakeDispatcher{}
 	server := &Server{Store: store, Dispatcher: dispatcher}
 
@@ -548,7 +550,7 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 278 || ref.SelectedCount != 320 || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
+	if ref.Slot != priorRef.Slot || ref.ItemOrder == nil || ref.NextItemOrder != wantOrder+1 || *ref.ItemOrder != wantOrder || ref.Meta2 == nil || *ref.Meta2 != 0 {
 		t.Fatalf("next-step selected ref = %+v", ref)
 	}
 	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "quest_update_bundle" {
@@ -573,7 +575,7 @@ func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
 	}
 	defer store.Close()
 	meta0 := 1
-	meta1 := 92
+	itemOrder := 92
 	if _, err := store.GrantItem(ctx, db.GrantItemInput{
 		OwnerAccountID: "local-account",
 		CharacterID:    "titan-light8",
@@ -589,9 +591,9 @@ func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
 			RuntimeKeyHex: "60000019d5b18973",
 			RawBAPKind:    0x972c,
 			Slot:          282,
-			SelectedCount: 93,
+			NextItemOrder: 93,
 			Meta0:         &meta0,
-			Meta1:         &meta1,
+			ItemOrder:     &itemOrder,
 			Source:        "test",
 		},
 	}); err != nil {

@@ -131,6 +131,7 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		}
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
+	award.Items = append([]GrantItemInput(nil), award.Items...)
 	for _, item := range award.Items {
 		if item.CharacterID != award.CharacterID || item.OwnerAccountID != award.AccountID || item.RuntimeKeyHex == "" || item.RawBAPKind == 0 || (item.Container != "backpack" && !(award.DeferItemsUntilReturn && item.Container == "inventory")) || item.StackCount <= 0 || item.SelectedRef == nil {
 			return fail(fmt.Errorf("invalid activity inventory award"))
@@ -155,6 +156,16 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, !award.DeferItemsUntilReturn); err != nil {
 			return fail(err)
 		}
+	}
+	// Receipts carry committed orders, never a caller's pre-transaction guess.
+	for index, item := range award.Items {
+		ref, err := selectedItemReferenceTx(ctx, tx, item.CharacterID, item.RuntimeKeyHex)
+		if err != nil {
+			return fail(err)
+		}
+		input := *item.SelectedRef
+		input.Slot, input.NextItemOrder, input.ItemOrder = ref.Slot, ref.NextItemOrder, ref.ItemOrder
+		award.Items[index].SelectedRef = &input
 	}
 	if err = syncCharacterLevelTx(ctx, tx, award.CharacterID); err != nil {
 		return fail(err)

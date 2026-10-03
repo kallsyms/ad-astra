@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-03",
+  "baseline_commit": "b4d663e",
+  "go_source_file_count": 757,
+  "source_hash_map_sha256": "65545bff5da49b9fb2f30945380fbcc10511cc20b74f4f40725a0f59230d74ce",
+  "remote_source_matches_local": true,
+  "commands": [
+    {
+      "command": "go test ./...",
+      "database": "SQLite",
+      "exit_code": 0
+    },
+    {
+      "command": "go test ./...",
+      "database": "PostgreSQL 17 via D1_TEST_POSTGRES",
+      "exit_code": 0
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...",
+      "exit_code": 0
+    }
+  ],
+  "scope": "Combined SignOn changes and investment semantic renames; no investment runtime policy changes. SignOn native acceptance is recorded separately.",
+  "logs": {
+    "validation-sqlite.txt": "242414e204e2aedc6c38b8671ac1c9090df96a5d6483a474c9911ee258902f29",
+    "validation-staticcheck.txt": "c874d151f98fc794aad587ac2f7ee751e4f7120de5cf894660a848966d27f9b5",
+    "validation-postgres.txt": "5515bb9dbb204c7adf9dd609ff6d06458e096ac0e3e8c0639134222b179e4b75"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "host": "a3950x",
+  "base_commit": "b4d663e5d4d1c0f982449099f0f3bc2219165092",
+  "source_manifest_sha256": "ab1443b2d0ddf80d7de33119ff4a83e1ec182778e2f0ca2a1b8368373be59d8f",
+  "source_verification": {
+    "files": 1287,
+    "mismatches": []
+  },
+  "checks": [
+    {
+      "command": "go test ./...",
+      "status": "passed",
+      "output": "validation-sqlite.txt",
+      "sha256": "fb89b3b58c1dba757b8c1440bfd53f47cb0c5cdea86afd37cb9d2d983708022f"
+    },
+    {
+      "command": "D1_TEST_POSTGRES=<disposable PostgreSQL17 DSN> go test ./...",
+      "status": "passed",
+      "output": "validation-postgres.txt",
+      "sha256": "249d85c0b27e5db74217fff3341feeaa2a88bc7662c0b1169d2f036f2cc41d7b"
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...",
+      "status": "passed",
+      "output": "validation-staticcheck.txt",
+      "sha256": "c874d151f98fc794aad587ac2f7ee751e4f7120de5cf894660a848966d27f9b5"
+    },
+    {
+      "command": "go test -race ./v2/internal/db ./v2/internal/bap ./v2/internal/debugapi",
+      "status": "passed",
+      "output": "validation-race.txt",
+      "sha256": "d5cc5d6b82f254193a22af2d203446f223145bfdb840af4b1363220c796dec36"
+    },
+    {
+      "command": "python tools/tests/inventory_browser.py --offline-icons --output-dir <disposable directory>",
+      "status": "passed",
+      "output": "validation-browser.txt",
+      "sha256": "529fb58c912634e43c1a9d8208eb2999177985cba626619293500a5e17c52b87"
+    }
+  ],
+  "other_checks": [
+    "gofmt of all tracked and new Go files: passed",
+    "git diff --check: passed",
+    "node --test tools/tests/inventory_model.test.mjs: 11 passed"
+  ],
+  "cleanup": "Owned PostgreSQL container stopped; native trial cleanup is in acceptance.json."
+}

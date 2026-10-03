@@ -51,7 +51,7 @@ type itemReceivedRequest struct {
 	Marker                       string              `json:"marker"`
 	Sequence                     debugUint32Param    `json:"sequence"`
 	SelectedReferenceMode        string              `json:"selected_reference_mode"`
-	SelectedReferenceCount       debugUint32Param    `json:"selected_reference_count"`
+	NextItemOrder                debugUint32Param    `json:"selected_reference_count"`
 	SelectedSlot                 *int                `json:"selected_slot"`
 	SessionID                    string              `json:"session_id"`
 	DryRun                       bool                `json:"dry_run"`
@@ -115,27 +115,27 @@ type questProgressionRequest struct {
 }
 
 type questDebugRequest struct {
-	Action                 string           `json:"action"`
-	CharacterID            string           `json:"character_id"`
-	OwnerAccountID         string           `json:"owner_account_id"`
-	RuntimeKeyHex          string           `json:"runtime_key_hex"`
-	NewRuntimeKeyHex       string           `json:"new_runtime_key_hex"`
-	Quest                  string           `json:"quest"`
-	PublicHash             debugUint32Param `json:"public_hash"`
-	RawBAPKind             debugUint16Param `json:"raw_bap_kind"`
-	CompactItemKind        debugUint16Param `json:"compact_item_kind"`
-	WireID                 debugUint16Param `json:"wire_id"`
-	TailSelector           debugUint16Param `json:"tail_selector"`
-	Name                   string           `json:"name"`
-	SelectedReferenceCount debugUint32Param `json:"selected_reference_count"`
-	SelectedSlot           *int             `json:"selected_slot"`
-	Meta0                  *int             `json:"meta0"`
-	Meta1                  *int             `json:"meta1"`
-	Meta2                  *int             `json:"meta2"`
-	Sequence               debugUint32Param `json:"sequence"`
-	SessionID              string           `json:"session_id"`
-	DryRun                 bool             `json:"dry_run"`
-	Dispatch               *bool            `json:"dispatch"`
+	Action           string           `json:"action"`
+	CharacterID      string           `json:"character_id"`
+	OwnerAccountID   string           `json:"owner_account_id"`
+	RuntimeKeyHex    string           `json:"runtime_key_hex"`
+	NewRuntimeKeyHex string           `json:"new_runtime_key_hex"`
+	Quest            string           `json:"quest"`
+	PublicHash       debugUint32Param `json:"public_hash"`
+	RawBAPKind       debugUint16Param `json:"raw_bap_kind"`
+	CompactItemKind  debugUint16Param `json:"compact_item_kind"`
+	WireID           debugUint16Param `json:"wire_id"`
+	TailSelector     debugUint16Param `json:"tail_selector"`
+	Name             string           `json:"name"`
+	NextItemOrder    debugUint32Param `json:"selected_reference_count"`
+	SelectedSlot     *int             `json:"selected_slot"`
+	Meta0            *int             `json:"meta0"`
+	ItemOrder        *int             `json:"meta1"`
+	Meta2            *int             `json:"meta2"`
+	Sequence         debugUint32Param `json:"sequence"`
+	SessionID        string           `json:"session_id"`
+	DryRun           bool             `json:"dry_run"`
+	Dispatch         *bool            `json:"dispatch"`
 }
 
 type rahoolDecryptRequest struct {
@@ -689,19 +689,19 @@ type questDebugDefinition struct {
 }
 
 type questDebugRecord struct {
-	CharacterID            string                    `json:"character_id"`
-	RuntimeKeyHex          string                    `json:"runtime_key_hex"`
-	PublicHash             int64                     `json:"public_hash"`
-	PublicHashHex          string                    `json:"public_hash_hex,omitempty"`
-	RawBAPKind             int                       `json:"raw_bap_kind"`
-	RawBAPKindHex          string                    `json:"raw_bap_kind_hex"`
-	Name                   string                    `json:"name"`
-	Bucket                 string                    `json:"bucket,omitempty"`
-	Container              string                    `json:"container,omitempty"`
-	SelectedSlot           *int                      `json:"selected_slot,omitempty"`
-	SelectedReferenceCount *int                      `json:"selected_reference_count,omitempty"`
-	SelectedReference      *db.SelectedItemReference `json:"selected_reference,omitempty"`
-	Definition             *questDebugDefinition     `json:"definition,omitempty"`
+	CharacterID       string                    `json:"character_id"`
+	RuntimeKeyHex     string                    `json:"runtime_key_hex"`
+	PublicHash        int64                     `json:"public_hash"`
+	PublicHashHex     string                    `json:"public_hash_hex,omitempty"`
+	RawBAPKind        int                       `json:"raw_bap_kind"`
+	RawBAPKindHex     string                    `json:"raw_bap_kind_hex"`
+	Name              string                    `json:"name"`
+	Bucket            string                    `json:"bucket,omitempty"`
+	Container         string                    `json:"container,omitempty"`
+	SelectedSlot      *int                      `json:"selected_slot,omitempty"`
+	NextItemOrder     *int                      `json:"selected_reference_count,omitempty"`
+	SelectedReference *db.SelectedItemReference `json:"selected_reference,omitempty"`
+	Definition        *questDebugDefinition     `json:"definition,omitempty"`
 }
 
 type preparedQuestDebugMutation struct {
@@ -913,8 +913,8 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_slot must be in 0..319"))
 		return
 	}
-	if req.SelectedReferenceCount.Set && req.SelectedReferenceCount.Value != 320 {
-		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_reference_count must be 320 for current owned state"))
+	if req.NextItemOrder.Set && req.NextItemOrder.Value > 0x7fffffff {
+		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_reference_count exceeds the native signed counter limit"))
 		return
 	}
 	selectedReferenceInput := itemReceivedSelectedReferenceInput(itemInput, marker, req)
@@ -980,7 +980,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 			"marker":                   marker,
 			"sequence":                 dispatchSequence,
 			"selected_reference_mode":  bundleInput.SelectedReferenceMode,
-			"selected_reference_count": bundleInput.SelectedReferenceCount,
+			"selected_reference_count": bundleInput.NextItemOrder,
 		}
 
 		if bundleInput.SelectedReferenceSlot != nil {
@@ -1099,8 +1099,8 @@ func itemReceivedBundleInput(parentKeyHex string, item db.GrantItemInput, marker
 		SelectedReferenceMode: req.SelectedReferenceMode,
 		SelectedReferenceSlot: req.SelectedSlot,
 	}
-	if req.SelectedReferenceCount.Set {
-		input.SelectedReferenceCount = req.SelectedReferenceCount.Value
+	if req.NextItemOrder.Set {
+		input.NextItemOrder = req.NextItemOrder.Value
 	}
 	return input
 }
@@ -1110,20 +1110,18 @@ func itemReceivedSelectedReferenceInput(item db.GrantItemInput, marker string, r
 	if req.SelectedSlot != nil {
 		selectedSlot = *req.SelectedSlot
 	}
-	selectedCount := 320
-	if req.SelectedReferenceCount.Set {
-		selectedCount = int(req.SelectedReferenceCount.Value)
+	nextItemOrder := 0
+	if req.NextItemOrder.Set {
+		nextItemOrder = int(req.NextItemOrder.Value)
 	}
 	meta0 := 1
-	meta1 := 0
 	return db.SelectedItemReferenceInput{
 		CharacterID:   item.CharacterID,
 		RuntimeKeyHex: item.RuntimeKeyHex,
 		RawBAPKind:    item.RawBAPKind,
 		Slot:          selectedSlot,
-		SelectedCount: selectedCount,
+		NextItemOrder: nextItemOrder,
 		Meta0:         &meta0,
-		Meta1:         &meta1,
 		Source:        marker,
 	}
 }
@@ -1172,14 +1170,14 @@ func itemReceivedSelectedReferenceStateMutation(ref db.SelectedItemReferenceInpu
 		"runtime_key_hex": ref.RuntimeKeyHex,
 		"raw_bap_kind":    fmt.Sprintf("0x%04x", ref.RawBAPKind),
 		"slot":            ref.Slot,
-		"selected_count":  ref.SelectedCount,
+		"selected_count":  ref.NextItemOrder,
 		"source":          ref.Source,
 	}
 	if ref.Meta0 != nil {
 		mutation["meta0"] = *ref.Meta0
 	}
-	if ref.Meta1 != nil {
-		mutation["meta1"] = *ref.Meta1
+	if ref.ItemOrder != nil {
+		mutation["meta1"] = *ref.ItemOrder
 	}
 	if ref.Meta2 != nil {
 		mutation["meta2"] = *ref.Meta2
@@ -1217,10 +1215,6 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 	if req.OwnerAccountID != "" && req.OwnerAccountID != account.ID {
 		return preparedQuestDebugMutation{}, fmt.Errorf("owner_account_id must match the character owner")
 	}
-	refs, err := s.Store.ListSelectedItemReferences(ctx, character.ID)
-	if err != nil {
-		return preparedQuestDebugMutation{}, err
-	}
 	records, err := s.listQuestDebugRecords(ctx, character.ID)
 	if err != nil {
 		return preparedQuestDebugMutation{}, err
@@ -1255,8 +1249,8 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 				return preparedQuestDebugMutation{}, err
 			}
 		}
-		selectedCount := questDebugSelectedCount(req, refs)
-		meta, meta32, err := questDebugSelectedMeta(req, action, selectedCount, existing)
+		nextItemOrder := questDebugNextItemOrder(req)
+		meta, meta32, err := questDebugSelectedMeta(req, action, existing)
 		if err != nil {
 			return preparedQuestDebugMutation{}, err
 		}
@@ -1267,9 +1261,9 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			RuntimeKeyHex: runtimeKeyHex,
 			RawBAPKind:    int(rawKind),
 			Slot:          slot,
-			SelectedCount: selectedCount,
+			NextItemOrder: nextItemOrder,
 			Meta0:         meta[0],
-			Meta1:         meta[1],
+			ItemOrder:     meta[1],
 			Meta2:         meta[2],
 			Source:        "debug_quest_update:add",
 		}
@@ -1288,7 +1282,7 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			RuntimeKeyHex:            runtimeKeyHex,
 			RawBAPKind:               rawKind,
 			TailSelector:             tailSelector,
-			SelectedReferenceCount:   uint32(selectedCount),
+			NextItemOrder:            uint32(nextItemOrder),
 			SelectedSlot:             slot,
 			SelectedMeta:             meta32,
 			IncludeSelectedReference: true,
@@ -1345,8 +1339,8 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			}
 		}
 		slot := questDebugExistingSlot(existing, req, def, hasDef)
-		selectedCount := questDebugSelectedCount(req, refs)
-		meta, meta32, err := questDebugSelectedMeta(req, action, selectedCount, existing)
+		nextItemOrder := questDebugNextItemOrder(req)
+		meta, meta32, err := questDebugSelectedMeta(req, action, existing)
 		if err != nil {
 			return preparedQuestDebugMutation{}, err
 		}
@@ -1357,9 +1351,9 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			RuntimeKeyHex: runtimeKeyHex,
 			RawBAPKind:    int(rawKind),
 			Slot:          slot,
-			SelectedCount: selectedCount,
+			NextItemOrder: nextItemOrder,
 			Meta0:         meta[0],
-			Meta1:         meta[1],
+			ItemOrder:     meta[1],
 			Meta2:         meta[2],
 			Source:        "debug_quest_update:next_step",
 		}
@@ -1378,7 +1372,7 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			RuntimeKeyHex:            runtimeKeyHex,
 			RawBAPKind:               rawKind,
 			TailSelector:             tailSelector,
-			SelectedReferenceCount:   uint32(selectedCount),
+			NextItemOrder:            uint32(nextItemOrder),
 			SelectedSlot:             slot,
 			SelectedMeta:             meta32,
 			IncludeSelectedReference: true,
@@ -1519,10 +1513,10 @@ func questDebugRecordFromItemAndRef(characterID string, item *db.Item, ref *db.S
 		}
 		rawKind = ref.RawBAPKind
 		slot := ref.Slot
-		count := ref.SelectedCount
+		count := ref.NextItemOrder
 		refCopy := *ref
 		record.SelectedSlot = &slot
-		record.SelectedReferenceCount = &count
+		record.NextItemOrder = &count
 		record.SelectedReference = &refCopy
 	}
 	record.RawBAPKind = rawKind
@@ -1698,34 +1692,18 @@ func questDebugExistingSlot(existing *questDebugRecord, req questDebugRequest, d
 	return 278
 }
 
-func questDebugSelectedCount(req questDebugRequest, refs []db.SelectedItemReference) int {
-	if req.SelectedReferenceCount.Set {
-		return int(req.SelectedReferenceCount.Value)
+func questDebugNextItemOrder(req questDebugRequest) int {
+	if req.NextItemOrder.Set {
+		return int(req.NextItemOrder.Value)
 	}
-	maxCount := 0
-	for _, ref := range refs {
-		if ref.SelectedCount > maxCount {
-			maxCount = ref.SelectedCount
-		}
-	}
-	if maxCount == 0 {
-		return 1
-	}
-	return maxCount + 1
+	return 0 // Allocate with the inventory mutation, not its dry-run preview.
 }
 
-func questDebugSelectedMeta(req questDebugRequest, action string, selectedCount int, existing *questDebugRecord) ([3]*int, [3]*int32, error) {
-	meta := [3]*int{req.Meta0, req.Meta1, req.Meta2}
+func questDebugSelectedMeta(req questDebugRequest, action string, existing *questDebugRecord) ([3]*int, [3]*int32, error) {
+	meta := [3]*int{req.Meta0, req.ItemOrder, req.Meta2}
 	if meta[0] == nil && action == "add" && existing == nil {
 		value := 1
 		meta[0] = &value
-	}
-	if meta[1] == nil {
-		value := selectedCount - 1
-		if value < 0 {
-			value = 0
-		}
-		meta[1] = &value
 	}
 	if meta[2] == nil && action == "next_step" && existing != nil && existing.SelectedReference != nil && existing.SelectedReference.Meta2 != nil {
 		value := *existing.SelectedReference.Meta2
@@ -1893,7 +1871,7 @@ func questUpdateEventPayload(input bap.QuestUpdateBundleInput, sequence uint32) 
 		"runtime_key_hex":             input.RuntimeKeyHex,
 		"raw_bap_kind":                input.RawBAPKind,
 		"tail_selector":               input.TailSelector,
-		"selected_reference_count":    input.SelectedReferenceCount,
+		"selected_reference_count":    input.NextItemOrder,
 		"selected_slot":               input.SelectedSlot,
 		"include_selected_reference":  input.IncludeSelectedReference,
 		"constructed_from_debug_http": true,

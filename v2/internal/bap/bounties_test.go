@@ -139,7 +139,7 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x96fe, Bucket: "bounty", Container: "inventory", SelectedRef: &db.SelectedItemReferenceInput{Slot: 256, SelectedCount: 21}})
+	_, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x96fe, Bucket: "bounty", Container: "inventory", SelectedRef: &db.SelectedItemReferenceInput{Slot: 256, NextItemOrder: 21}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -130,19 +130,21 @@ The selected-character row uses this pattern for `root.0.3.1`:
 
 ```text
 0x80801743 -> 0x80801714 root.0.3
-  root.0.3.0: biased signed32 compatibility header; consumer unknown
+  root.0.3.0: biased signed32 next item-order counter
   root.0.3.1: 0x8080547d array wrapper, capacity 0x140
     child 0x808016e0, stride 0x20, fields=5
       entry.0: optional s16-ish compact kind
       entry.1: optional u64 runtime key
       entry.2: optional u32-ish metadata/counter
-      entry.3: optional u32-ish metadata/counter
+      entry.3: optional biased signed32 item order
       entry.4: optional u32-ish metadata/counter
 ```
 
-The header is native selected +0x30; array storage begins +0x38. A proposed
-ordering-counter interpretation remains unproved; named 112/320 compatibility
-defaults are separate from the fixed 320 capacity. See
+The header is native selected +0x30; array storage begins +0x38. Native
+0109ccac copies the shared counter to entry +0x14 and increments it on item
+insertion or stack touches; full-bucket eviction uses the smallest order.
+The shared counter is now persisted independently of the fixed 320-slot
+capacity; new membership and stack growth allocate within the item transaction. See
 [investment-policy.md](investment-policy.md).
 
 This replaces the older raw bit-scan-only model for item/quest references.
@@ -357,7 +359,7 @@ wrappers and confirms these raw offsets are `root.0.3.1` entries. In
 `20260616-161919`, Sterling-created item rows appear as `root.0.3.1[45]`
 (`0x954f`), `root.0.3.1[58]` (`0x954b`), and `root.0.3.1[59]` (`0x954b`).
 Use `tools/summarize_selected_refs.py` for concise diffs of this specific
-block; it parses the `root.0.3.0` count and all 320 `root.0.3.1` slots without
+block; it parses the `root.0.3.0` next item order and all 320 `root.0.3.1` slots without
 dumping the full schema tree.
 `internal/bap/selected_refs.go` has the matching minimal Go encoder for
 selected-character `root.0.3` deltas. It emits `root.0.3.0`, the fixed

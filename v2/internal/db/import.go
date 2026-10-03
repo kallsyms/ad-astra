@@ -274,7 +274,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					}
 					gearSlot := layout.Start + used[layoutHash]
 					zero := 0
-					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.Stack, Meta1: &gearSlot, Meta2: &zero, Source: "bungie-import"}
+					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, Meta0: &i.Stack, Meta2: &zero, Source: "bungie-import"}
 					used[layoutHash]++
 				}
 				if e = grantItemTx(ctx, tx, item, now); e != nil {

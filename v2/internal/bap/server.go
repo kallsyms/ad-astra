@@ -985,7 +985,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		s.unsubscribePublicPeer(plain.Payload)
 		return s.sendEncryptedStatus(ctx, 0x0f, plain.Context, StatusOK)
 	case 0x12:
-		return s.handleStatus12(ctx, plain)
+		return s.handleClientConfig12(ctx, plain)
 	case MsgIdentityCapabilityReq:
 		return s.sendEncryptedStatus(ctx, MsgIdentityCapability, plain.Context, StatusOK)
 	case MsgAnnouncementRequest:
@@ -1273,7 +1273,7 @@ func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
 	return s.sendResourceClock(ctx)
 }
 
-func (s *Session) handleStatus12(ctx context.Context, plain Plaintext) error {
+func (s *Session) handleClientConfig12(ctx context.Context, plain Plaintext) error {
 	if context20, ok := s.consumePendingDirectorStatus20(); ok {
 		resourceMessages, err := s.selectedSessionResourceMessages(ctx, s.resourceClockDelta(time.Now()), false)
 		if err != nil {
@@ -1288,10 +1288,10 @@ func (s *Session) handleStatus12(ctx context.Context, plain Plaintext) error {
 			}
 			batch = append(batch, msg)
 		}
-		batch = append(batch, outboundEncryptedMessage(0x13, plain.Context, BuildTokenStatus13(plain.Payload)))
+		batch = append(batch, outboundEncryptedMessage(0x13, plain.Context, BuildClientConfigResponse13(plain.Payload)))
 		return s.enqueueBatch(ctx, batch)
 	}
-	return s.sendEncrypted(ctx, 0x13, plain.Context, BuildTokenStatus13(plain.Payload))
+	return s.sendEncrypted(ctx, 0x13, plain.Context, BuildClientConfigResponse13(plain.Payload))
 }
 
 func (s *Session) deferDirectorStatus20(context uint32) bool {

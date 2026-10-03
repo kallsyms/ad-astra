@@ -150,7 +150,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	if err != nil {
 		return nil, err
 	}
-	variables, err := s.ownedActivityGlobalVariables(ctx)
+	variables, err := s.ownedActivityGlobalVariables(ctx, join.Identity.CharacterKey)
 	if err != nil {
 		return nil, err
 	}

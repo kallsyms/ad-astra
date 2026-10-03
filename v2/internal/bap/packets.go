@@ -968,7 +968,7 @@ func replaceProtoRawVarintField(payload []byte, offset int, wantTag byte, raw []
 	return wire.ReplaceRawVarintField(payload, offset, wantTag, raw)
 }
 
-func BuildTokenStatus13(requestPayload []byte) []byte {
+func BuildClientConfigResponse13(requestPayload []byte) []byte {
 	out := make([]byte, 0, 16)
 	out = append(out, 0x00, 0xc8)
 	if len(requestPayload) >= 8 {

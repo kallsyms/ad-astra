@@ -20,6 +20,7 @@ type Options struct {
 	SessionExpires       time.Time
 	RetailRefreshSeconds uint64
 	RootFeatureFlags     *uint32
+	NetworkProfileVector *NetworkProfileVector
 
 	SiloID            uint64
 	ContentVersion    string
@@ -133,7 +134,9 @@ func successPayload(opts Options) []byte {
 			success.Varint(6, uint64(signOnIPv4(opts.BAPIP)))
 			success.Varint(7, uint64(opts.BAPPort))
 		}
-		success.Bytes(9, retailSessionParameters.Marshal())
+		if opts.NetworkProfileVector != nil {
+			success.Bytes(9, opts.NetworkProfileVector.marshal())
+		}
 		success.Varint(11, opts.RetailRefreshSeconds)
 		return success.BytesValue()
 	}
@@ -153,6 +156,9 @@ func successPayload(opts Options) []byte {
 	} else {
 		success.Varint(6, uint64(signOnIPv4(opts.BAPIP)))
 		success.Varint(7, uint64(opts.BAPPort))
+	}
+	if opts.NetworkProfileVector != nil {
+		success.Bytes(9, opts.NetworkProfileVector.marshal())
 	}
 	success.Varint(11, opts.RefreshSeconds)
 	return success.BytesValue()

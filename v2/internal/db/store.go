@@ -82,14 +82,17 @@ type ItemPlug struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
+// SelectedItemReference retains historical SQL/JSON keys selected_count and
+// meta1 for compatibility. Their Go names describe the native inventory-wide
+// next-order counter and this entry's assigned order (0109ccac).
 type SelectedItemReference struct {
 	CharacterID   string `json:"character_id"`
 	RuntimeKeyHex string `json:"runtime_key_hex"`
 	RawBAPKind    int    `json:"raw_bap_kind"`
 	Slot          int    `json:"slot"`
-	SelectedCount int    `json:"selected_count"`
+	NextItemOrder int    `json:"selected_count"`
 	Meta0         *int   `json:"meta0,omitempty"`
-	Meta1         *int   `json:"meta1,omitempty"`
+	ItemOrder     *int   `json:"meta1,omitempty"`
 	Meta2         *int   `json:"meta2,omitempty"`
 	Source        string `json:"source"`
 	CreatedAt     string `json:"created_at"`
@@ -156,14 +159,16 @@ type GrantPlugInput struct {
 	Enabled  bool  `json:"enabled"`
 }
 
+// SelectedItemReferenceInput uses the same legacy JSON keys as persisted
+// references; renaming the Go members does not migrate stored receipts.
 type SelectedItemReferenceInput struct {
 	CharacterID   string `json:"character_id"`
 	RuntimeKeyHex string `json:"runtime_key_hex"`
 	RawBAPKind    int    `json:"raw_bap_kind"`
 	Slot          int    `json:"slot"`
-	SelectedCount int    `json:"selected_count"`
+	NextItemOrder int    `json:"selected_count"`
 	Meta0         *int   `json:"meta0,omitempty"`
-	Meta1         *int   `json:"meta1,omitempty"`
+	ItemOrder     *int   `json:"meta1,omitempty"`
 	Meta2         *int   `json:"meta2,omitempty"`
 	Source        string `json:"source"`
 }
@@ -335,7 +340,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			container = "equipped"
 		}
 		zero := 0
-		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
+		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, Meta0: &i.Count, ItemOrder: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return err
 		}
@@ -388,8 +393,7 @@ type showcaseSeedItem struct {
 	name          string
 	bucket        string
 	selectedSlot  int
-	selectedCount int
-	meta1         int
+	itemOrder     int
 }
 
 var showcaseSeedItems = []showcaseSeedItem{
@@ -399,29 +403,29 @@ var showcaseSeedItems = []showcaseSeedItem{
 	// eight free captured primary slots.
 	{runtimeKeyHex: "60000019d4579372", publicHash: 0xe7fb8eef, rawBAPKind: 0x88ad, name: "Fatebringer", bucket: "primary", selectedSlot: -1},
 	{runtimeKeyHex: "60000019d4484597", publicHash: 0x14a65049, rawBAPKind: 0x881d, name: "Vex Mythoclast", bucket: "primary", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000003", publicHash: 0xbca036d4, rawBAPKind: 0x881f, name: "Thorn", bucket: "primary", selectedSlot: 95, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 99},
-	{runtimeKeyHex: "60000019d6000004", publicHash: 0xbca036d5, rawBAPKind: 0x881e, name: "The Last Word", bucket: "primary", selectedSlot: 96, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 100},
-	{runtimeKeyHex: "60000019d6000005", publicHash: 0xbca036d7, rawBAPKind: 0x8820, name: "Hawkmoon", bucket: "primary", selectedSlot: 97, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 101},
-	{runtimeKeyHex: "60000019d6000006", publicHash: 0x071f2861, rawBAPKind: 0x8819, name: "SUROS Regime", bucket: "primary", selectedSlot: 98, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 102},
-	{runtimeKeyHex: "60000019d6000007", publicHash: 0x0819179b, rawBAPKind: 0x8824, name: "Red Death", bucket: "primary", selectedSlot: 99, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 103},
-	{runtimeKeyHex: "60000019d6000008", publicHash: 0xdbdb7b0d, rawBAPKind: 0x93ce, name: "Touch of Malice", bucket: "primary", selectedSlot: 100, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 104},
-	{runtimeKeyHex: "60000019d6000009", publicHash: 0xf433a99f, rawBAPKind: 0x93cc, name: "No Time to Explain", bucket: "primary", selectedSlot: 101, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 105},
-	{runtimeKeyHex: "60000019d600000a", publicHash: 0x8017554b, rawBAPKind: 0x88b3, name: "Vision of Confluence", bucket: "primary", selectedSlot: 102, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 106},
-	{runtimeKeyHex: "60000019d600000b", publicHash: 0xb9e3450c, rawBAPKind: 0x882b, name: "Ice Breaker", bucket: "special", selectedSlot: 103, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 107},
-	{runtimeKeyHex: "60000019d600000c", publicHash: 0x216a1adf, rawBAPKind: 0x8b28, name: "Black Hammer", bucket: "special", selectedSlot: 104, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 108},
-	{runtimeKeyHex: "60000019d600000d", publicHash: 0x4bf4be3f, rawBAPKind: 0x8825, name: "Gjallarhorn", bucket: "heavy", selectedSlot: 113, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 109},
-	{runtimeKeyHex: "60000019d600000e", publicHash: 0xb38d8c45, rawBAPKind: 0x93d2, name: "Sleeper Simulant", bucket: "heavy", selectedSlot: 114, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 110},
+	{runtimeKeyHex: "60000019d6000003", publicHash: 0xbca036d4, rawBAPKind: 0x881f, name: "Thorn", bucket: "primary", selectedSlot: 95, itemOrder: 99},
+	{runtimeKeyHex: "60000019d6000004", publicHash: 0xbca036d5, rawBAPKind: 0x881e, name: "The Last Word", bucket: "primary", selectedSlot: 96, itemOrder: 100},
+	{runtimeKeyHex: "60000019d6000005", publicHash: 0xbca036d7, rawBAPKind: 0x8820, name: "Hawkmoon", bucket: "primary", selectedSlot: 97, itemOrder: 101},
+	{runtimeKeyHex: "60000019d6000006", publicHash: 0x071f2861, rawBAPKind: 0x8819, name: "SUROS Regime", bucket: "primary", selectedSlot: 98, itemOrder: 102},
+	{runtimeKeyHex: "60000019d6000007", publicHash: 0x0819179b, rawBAPKind: 0x8824, name: "Red Death", bucket: "primary", selectedSlot: 99, itemOrder: 103},
+	{runtimeKeyHex: "60000019d6000008", publicHash: 0xdbdb7b0d, rawBAPKind: 0x93ce, name: "Touch of Malice", bucket: "primary", selectedSlot: 100, itemOrder: 104},
+	{runtimeKeyHex: "60000019d6000009", publicHash: 0xf433a99f, rawBAPKind: 0x93cc, name: "No Time to Explain", bucket: "primary", selectedSlot: 101, itemOrder: 105},
+	{runtimeKeyHex: "60000019d600000a", publicHash: 0x8017554b, rawBAPKind: 0x88b3, name: "Vision of Confluence", bucket: "primary", selectedSlot: 102, itemOrder: 106},
+	{runtimeKeyHex: "60000019d600000b", publicHash: 0xb9e3450c, rawBAPKind: 0x882b, name: "Ice Breaker", bucket: "special", selectedSlot: 103, itemOrder: 107},
+	{runtimeKeyHex: "60000019d600000c", publicHash: 0x216a1adf, rawBAPKind: 0x8b28, name: "Black Hammer", bucket: "special", selectedSlot: 104, itemOrder: 108},
+	{runtimeKeyHex: "60000019d600000d", publicHash: 0x4bf4be3f, rawBAPKind: 0x8825, name: "Gjallarhorn", bucket: "heavy", selectedSlot: 113, itemOrder: 109},
+	{runtimeKeyHex: "60000019d600000e", publicHash: 0xb38d8c45, rawBAPKind: 0x93d2, name: "Sleeper Simulant", bucket: "heavy", selectedSlot: 114, itemOrder: 110},
 
 	// This seven-row quest page mixes destination introductions with major D1
 	// campaign/expansion finales. Every identity below has rendered in prior
 	// live quest-list probes; zero tails remain explicitly unknown.
-	{runtimeKeyHex: "60000019d6000010", publicHash: 0x986ee4a3, rawBAPKind: 0x98c1, name: "Against the Hive / The Dark Beyond", bucket: "quest", selectedSlot: 278, selectedCount: 97, meta1: 96},
-	{runtimeKeyHex: "60000019d6000011", publicHash: 0x077b61aa, rawBAPKind: 0x98dc, name: "Fruit of the Garden / A Stranger's Call", bucket: "quest", selectedSlot: 279, selectedCount: 97, meta1: 96},
-	{runtimeKeyHex: "60000019d6000012", publicHash: 0xaaf54adb, rawBAPKind: 0x98e5, name: "Fruit of the Garden / Talk to Ikora", bucket: "quest", selectedSlot: 280, selectedCount: 97, meta1: 96},
-	{runtimeKeyHex: "60000019d6000013", publicHash: 0x12d665fe, rawBAPKind: 0x98af, name: "The Dark Below / The Wakening", bucket: "quest", selectedSlot: 281, selectedCount: 97, meta1: 96},
-	{runtimeKeyHex: "60000019d6000014", publicHash: 0xfc66feb3, rawBAPKind: 0x98d8, name: "House of Wolves / Queen's Ransom", bucket: "quest", selectedSlot: 282, selectedCount: 97, meta1: 96},
-	{runtimeKeyHex: "60000019d6000015", publicHash: 0x46a22710, rawBAPKind: 0x98e6, name: "Fruit of the Garden / The Black Garden", bucket: "quest", selectedSlot: 283, selectedCount: 97, meta1: 96},
-	{runtimeKeyHex: "60000019d6000016", publicHash: 0x3b110443, rawBAPKind: 0x980e, name: "The Taken King / Regicide", bucket: "quest", selectedSlot: 284, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000010", publicHash: 0x986ee4a3, rawBAPKind: 0x98c1, name: "Against the Hive / The Dark Beyond", bucket: "quest", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000011", publicHash: 0x077b61aa, rawBAPKind: 0x98dc, name: "Fruit of the Garden / A Stranger's Call", bucket: "quest", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000012", publicHash: 0xaaf54adb, rawBAPKind: 0x98e5, name: "Fruit of the Garden / Talk to Ikora", bucket: "quest", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000013", publicHash: 0x12d665fe, rawBAPKind: 0x98af, name: "The Dark Below / The Wakening", bucket: "quest", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000014", publicHash: 0xfc66feb3, rawBAPKind: 0x98d8, name: "House of Wolves / Queen's Ransom", bucket: "quest", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000015", publicHash: 0x46a22710, rawBAPKind: 0x98e6, name: "Fruit of the Garden / The Black Garden", bucket: "quest", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000016", publicHash: 0x3b110443, rawBAPKind: 0x980e, name: "The Taken King / Regicide", bucket: "quest", selectedSlot: -1},
 }
 
 // SeedShowcase adds a deliberately separate, idempotent demonstration loadout
@@ -476,9 +480,8 @@ func (s *Store) seedShowcaseAttempt(ctx context.Context) error {
 				RuntimeKeyHex: spec.runtimeKeyHex,
 				RawBAPKind:    spec.rawBAPKind,
 				Slot:          spec.selectedSlot,
-				SelectedCount: spec.selectedCount,
 				Meta0:         &meta0,
-				Meta1:         &spec.meta1,
+				ItemOrder:     &spec.itemOrder,
 				Meta2:         &meta2,
 				Source:        "d1-showcase",
 			}
@@ -1012,8 +1015,8 @@ func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantIte
 		return err
 	}
 	var existingOwner string
-	var existingKind int
-	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind)
+	var existingKind, existingCount int
+	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind,stack_count FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind, &existingCount)
 	if err == nil && existingOwner != item.OwnerAccountID {
 		return errors.New("runtime item belongs to another account")
 	}
@@ -1083,6 +1086,20 @@ VALUES (?, ?, ?, ?, ?, ?)`,
 		if ref.RawBAPKind == 0 {
 			ref.RawBAPKind = item.RawBAPKind
 		}
+		// Quantity comes from the granted item. A stale explicit reference
+		// quantity must not make the following rebuild touch its order twice.
+		ref.Meta0 = &item.StackCount
+		// Supplying a destination slot does not turn an absolute-state retry
+		// into another acquisition. Stack growth still receives a fresh order.
+		if ref.ItemOrder == nil && existingKind == item.RawBAPKind && item.StackCount <= existingCount {
+			var order sql.NullInt64
+			err := tx.QueryRowContext(ctx, `SELECT meta1 FROM selected_item_references
+WHERE character_id=? AND runtime_key_hex=?`, ref.CharacterID, ref.RuntimeKeyHex).Scan(&order)
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+			ref.ItemOrder = nullableIntPtr(order)
+		}
 		if err := upsertSelectedItemReferenceTx(ctx, tx, ref, now); err != nil {
 			return err
 		}
@@ -1119,13 +1136,30 @@ func upsertSelectedItemReferenceTx(ctx context.Context, tx *transaction, ref Sel
 	if ref.RawBAPKind == 0 {
 		return errors.New("selected reference raw BAP kind is required")
 	}
-	if ref.SelectedCount == 0 {
-		ref.SelectedCount = investment.LegacyReferenceDefaultHeader
+	if ref.Slot < 0 || ref.Slot >= investment.SelectedReferenceCapacity {
+		return errors.New("selected reference slot out of range")
+	}
+	next := ref.NextItemOrder
+	if ref.ItemOrder != nil {
+		if *ref.ItemOrder < -maxItemOrder-1 || *ref.ItemOrder >= maxItemOrder {
+			return errors.New("item order cannot be followed by a representable counter")
+		}
+		next = max(next, *ref.ItemOrder+1)
+	}
+	if err := observeItemOrderTx(ctx, tx, ref.CharacterID, next); err != nil {
+		return err
+	}
+	if ref.ItemOrder == nil {
+		order, err := allocateItemOrderTx(ctx, tx, ref.CharacterID)
+		if err != nil {
+			return err
+		}
+		ref.ItemOrder = &order
 	}
 	if _, err := tx.ExecContext(ctx, `
 DELETE FROM selected_item_references
-WHERE character_id = ? AND (runtime_key_hex = ? OR slot = ?)`,
-		ref.CharacterID, ref.RuntimeKeyHex, ref.Slot); err != nil {
+WHERE character_id = ? AND runtime_key_hex = ?`,
+		ref.CharacterID, ref.RuntimeKeyHex); err != nil {
 		return err
 	}
 	_, err := tx.ExecContext(ctx, `
@@ -1133,8 +1167,8 @@ INSERT INTO selected_item_references (
 	character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
 	meta0, meta1, meta2, source, created_at, updated_at
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		ref.CharacterID, ref.RuntimeKeyHex, ref.RawBAPKind, ref.Slot, ref.SelectedCount,
-		nullableInt(ref.Meta0), nullableInt(ref.Meta1), nullableInt(ref.Meta2), ref.Source, now, now)
+		ref.CharacterID, ref.RuntimeKeyHex, ref.RawBAPKind, ref.Slot, 0,
+		nullableInt(ref.Meta0), nullableInt(ref.ItemOrder), nullableInt(ref.Meta2), ref.Source, now, now)
 	return err
 }
 
@@ -1154,28 +1188,30 @@ WHERE runtime_key_hex = ? AND (?='' OR owner_account_id=?)`, runtimeKeyHex, s.ac
 
 func (s *Store) SelectedItemReference(ctx context.Context, characterID string, runtimeKeyHex string) (SelectedItemReference, error) {
 	var ref SelectedItemReference
-	var meta0, meta1, meta2 sql.NullInt64
+	var meta0, itemOrder, meta2 sql.NullInt64
 	err := s.db.QueryRowContext(ctx, `
-SELECT character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
+SELECT character_id, runtime_key_hex, raw_bap_kind, slot,
+       (SELECT next_item_order FROM character_inventory_state s WHERE s.character_id=selected_item_references.character_id),
        meta0, meta1, meta2, source, created_at, updated_at
 FROM selected_item_references
 WHERE character_id = ? AND runtime_key_hex = ?
 AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?))`, characterID, runtimeKeyHex, s.accountID, s.accountID).Scan(
-		&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.SelectedCount,
-		&meta0, &meta1, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
+		&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.NextItemOrder,
+		&meta0, &itemOrder, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
 	)
 	if err != nil {
 		return SelectedItemReference{}, err
 	}
 	ref.Meta0 = nullableIntPtr(meta0)
-	ref.Meta1 = nullableIntPtr(meta1)
+	ref.ItemOrder = nullableIntPtr(itemOrder)
 	ref.Meta2 = nullableIntPtr(meta2)
 	return ref, nil
 }
 
 func (s *Store) ListSelectedItemReferences(ctx context.Context, characterID string) ([]SelectedItemReference, error) {
 	rows, err := s.db.QueryContext(ctx, `
-SELECT character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
+SELECT character_id, runtime_key_hex, raw_bap_kind, slot,
+       (SELECT next_item_order FROM character_inventory_state s WHERE s.character_id=selected_item_references.character_id),
        meta0, meta1, meta2, source, created_at, updated_at
 FROM selected_item_references
 WHERE character_id = ? AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?))
@@ -1187,15 +1223,15 @@ ORDER BY slot`, characterID, s.accountID, s.accountID)
 	var out []SelectedItemReference
 	for rows.Next() {
 		var ref SelectedItemReference
-		var meta0, meta1, meta2 sql.NullInt64
+		var meta0, itemOrder, meta2 sql.NullInt64
 		if err := rows.Scan(
-			&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.SelectedCount,
-			&meta0, &meta1, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
+			&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.NextItemOrder,
+			&meta0, &itemOrder, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
 		ref.Meta0 = nullableIntPtr(meta0)
-		ref.Meta1 = nullableIntPtr(meta1)
+		ref.ItemOrder = nullableIntPtr(itemOrder)
 		ref.Meta2 = nullableIntPtr(meta2)
 		out = append(out, ref)
 	}

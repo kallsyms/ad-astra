@@ -1,0 +1,90 @@
+Original PPC excerpts (omitted ranges are non-contiguous).
+
+Caller: context vtable+0x44 yields the mutable selected-character row in r31.
+00c3eb8c sets r27 = selected+0x30, passed as r3 to0109ccac.
+Callee:010a2158 is a register-save trampoline;0109ccc8 copies input r3 to r25.
+Bucket bounds are metadata+4 and metadata+8. r28 = r25 + slot*0x20;
+entry begins at r28+8. Thus header-relative +0x1c is entry-relative +0x14.
+Counter loads/stores use r25 without the slot or bucket offset.
+
+00c3e9d4  lwz r8,0x0(r24)
+00c3e9d8  ori r21,r6,0x0
+00c3e9dc  lwz r4,0x44(r8)
+00c3e9e0  lwz r4,0x0(r4)
+00c3e9e4  mtspr CTR,r4
+00c3e9e8  bctrl
+00c3e9ec  ori r31,r3,0x0
+00c3eb88  lbz r3,0x10(r29)
+00c3eb8c  addic r27,r31,0x30
+00c3eb90  extsb r3,r3
+00c3ed28  addic r8,r31,0x2838
+00c3ed2c  ori r3,r27,0x0
+00c3ed30  ori r4,r22,0x0
+00c3ed34  ori r5,r19,0x0
+00c3ed38  ori r6,r30,0x0
+00c3ed3c  ori r7,r29,0x0
+00c3ed40  ori r9,r20,0x0
+00c3ed44  bl 0x0109ccac
+0109ccb0  bl 0x010a2158
+0109ccb4  stdu r1,-0x150(r1)
+0109ccb8  std r0,0x160(r1)
+0109ccbc  ori r24,r4,0x0
+0109ccc0  ori r21,r7,0x0
+0109ccc4  ori r22,r6,0x0
+0109ccc8  ori r25,r3,0x0
+0109cccc  ori r19,r9,0x0
+0109ccd0  lhz r3,0x0(r24)
+0109cce8  lwz r14,0x4(r21)
+0109ccec  li r16,0x0
+0109ccf0  lwz r31,0x8(r21)
+0109ccf4  li r15,0x1
+0109ccf8  lbz r3,0x43(r22)
+0109ccfc  addc r31,r14,r31
+0109cd14  rlwinm r3,r30,0x5,0x0,0x1a
+0109cd18  addc r28,r25,r3
+0109cd1c  rldicl r28,r28,0x0,0x20
+0109cd20  lhz r3,0x8(r28)
+0109cd24  addic r4,r28,0x8
+0109cd68  lwz r6,0x0(r25)
+0109cd6c  ori r3,r20,0x0
+0109cd70  lwz r7,0x20(r28)
+0109cd74  ori r5,r19,0x0
+0109cd78  stw r6,0x1c(r28)
+0109cd7c  lwz r6,0x18(r24)
+0109cd80  or r6,r7,r6
+0109cd84  stw r6,0x20(r28)
+0109cd88  bl 0x00c3e5a8
+0109cd8c  lwz r3,0x0(r25)
+0109cd90  cmpwi r29,0x0
+0109cd94  addic r3,r3,0x1
+0109cd98  stw r3,0x0(r25)
+0109cee0  ori r10,r14,0x0
+0109cee4  li r29,-0x1
+0109cee8  cmpw r31,r10
+0109ceec  ble 0x0109cf24
+0109cef0  addc r11,r25,r18
+0109cef4  rldicl r11,r11,0x0,0x20
+0109cef8  cmpwi r29,-0x1
+0109cefc  beq 0x0109cf0c
+0109cf00  lwz r3,0x1c(r11)
+0109cf04  cmpw r3,r30
+0109cf08  bge 0x0109cf14
+0109cf0c  ori r29,r10,0x0
+0109cf10  lwz r30,0x1c(r11)
+0109cf14  addic r10,r10,0x1
+0109cf18  addic r11,r11,0x20
+0109cf1c  cmpw r10,r31
+0109cf20  blt 0x0109cef8
+010a2158  std r14,-0x90(r1)
+010a215c  std r15,-0x88(r1)
+010a2160  std r16,-0x80(r1)
+010a2164  std r17,-0x78(r1)
+010a2168  std r18,-0x70(r1)
+010a216c  std r19,-0x68(r1)
+010a2170  std r20,-0x60(r1)
+010a2174  std r21,-0x58(r1)
+010a2178  std r22,-0x50(r1)
+010a217c  std r23,-0x48(r1)
+010a2180  std r24,-0x40(r1)
+010a2184  std r25,-0x38(r1)
+010a2188  std r26,-0x30(r1)

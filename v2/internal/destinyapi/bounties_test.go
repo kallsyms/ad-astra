@@ -18,7 +18,6 @@ func TestSandboxBountyManagement(t *testing.T) {
 		OwnerAccountID: alice.AccountID, CharacterID: alice.ID,
 		RuntimeKeyHex: key, RawBAPKind: 0x96fe, PublicHash: 1005944510,
 		Bucket: "bounty", Container: "inventory", StackCount: 1,
-		SelectedRef: &db.SelectedItemReferenceInput{Slot: 256},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -28,7 +27,6 @@ func TestSandboxBountyManagement(t *testing.T) {
 		OwnerAccountID: alice.AccountID, CharacterID: alice.ID,
 		RuntimeKeyHex: questKey, RawBAPKind: 0x98b9, PublicHash: 0x05965e79,
 		Bucket: "quest", Container: "inventory", StackCount: 1,
-		SelectedRef: &db.SelectedItemReferenceInput{Slot: 278},
 	})
 	if err != nil {
 		t.Fatal(err)

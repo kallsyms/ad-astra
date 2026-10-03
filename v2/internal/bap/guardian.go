@@ -120,11 +120,11 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 	if old, e := s.server.Store.ItemByRuntimeKey(ctx, "60000019d4579372"); e == nil && old.CharacterID == character.ID && old.OwnerAccountID == account.ID {
 		key = old.RuntimeKeyHex
 	}
-	meta0, meta1 := 1, 14
+	meta0 := 1
 	granted, err := s.server.Store.GrantMissionWeaponOnce(ctx, db.GrantItemInput{
 		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
 		PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Name: "KHVOSTOV 7G-02", Bucket: "primary", PowerLevel: 5, StackCount: 1,
-		SelectedRef: &db.SelectedItemReferenceInput{Slot: 93, SelectedCount: 15, Meta0: &meta0, Meta1: &meta1, Source: "guardian-intro/first-weapon"},
+		SelectedRef: &db.SelectedItemReferenceInput{Slot: 93, Meta0: &meta0, Source: "guardian-intro/first-weapon"},
 	})
 	if err != nil {
 		return err

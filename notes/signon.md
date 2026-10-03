@@ -34,11 +34,11 @@ The remaining stable metadata has typed serialization, with these limits:
 
 | Field | Established structure / remaining limit |
 | --- | --- |
-| Success 9 | Three fixed32 values at native success `+0x254/+0x258/+0x25c`, copied to session `+0x41d8/+0x41dc/+0x41e0`; downstream meaning unresolved. |
-| Root 10 | Ordered repeated uint32 values; native root count `+0x634`, values `+0x638`, copied to session `+0x4578`; meaning unresolved. |
-| Root 5 | Existing SiloID representation, copied then combined with a platform/activity interface value; retail bit decomposition unresolved. |
+| Success 9 | Optional `NetworkProfileVector`: three float32 components copied from success `+0x254/+0x258/+0x25c` to session `+0x41d8/+0x41dc/+0x41e0`, then into network profiles and telemetry. Omitted by default; no captured player vector is advertised. Coordinate system and units remain unproven. |
+| Root 10 | Ordered repeated uint32 values; native root count `+0x634`, values `+0x638`, copied to session `+0x4578`, then authentication-manager array `0x01c18dd4`. Individual ID meanings remain unresolved. |
+| Root 5 | SiloID, copied then ORed with a platform/activity interface value. Native `0x00340ed8` also ORs the low 12 bits of client configuration `+0x80` into the runtime value. Other retail bit allocations remain unresolved. |
 | Root 13 | `ProdRetail:500`, copied into session `+0x47cc`; do not infer root 5 bit allocations from the shared decimal 500. |
-| Content wrapper 1/2 | Typed uint64 header values around the understood tagged client configuration; semantic names remain unresolved. |
+| Content wrapper 1/2 | Field 1 is the uint64 `RequestToken` sent in BAP client-configuration requests `0x12`. Field 2 occupies a uint32 at session `+0x4468` and participates in network-profile cache invalidation; its meaning remains unresolved. |
 
 Six retail-forwarded hardware runs (nine responses) agree on these metadata
 values. Their common household does not establish environment independence.
@@ -46,9 +46,41 @@ The provenance basis, native calls, exact source and compact corpus are in
 `progress_logs/2026-09-28-signon-cleanup.md` and
 `captures/ps3/analysis/20260928-signon-cleanup/corpus.json`.
 
-The unused account-detail matrix probe was removed. The retained account-detail
-mode is diagnostic: field 5 is a byte status, while field 4's nonstandard blob
-codec remains unrecovered. It is not a supported live authentication path.
+All synthetic account-detail modes and their blob generator were removed in
+`b4d663e`. No diagnostic account blob or capture-derived account detail remains
+in the response builder. Ordinary authentication uses the server-issued opaque
+`SessionBlob` bearer in success field 4; this is a different field and remains
+required for BAP credential authentication.
+
+## October 3 semantic follow-up
+
+Read-only Ghidra consumers establish float32 semantics for success 9:
+`0x0028d9ec` uses `lfs/stfs`, `0x00340f08` retrieves the vector,
+`0x0048fe18` puts it at network-profile `+0x38`, and `0x00344730` copies it into
+session telemetry. A geographic position is a plausible interpretation of the
+captured vector, not a recovered native semantic name. The constructor at
+`0x0028ce0c` initializes the three components to zero, and absent success 9
+skips their overwrite. The builder now omits this optional value unless a
+caller explicitly supplies `Options.NetworkProfileVector`. October 3 native
+acceptance on custom RPCS3 passed signed RPCN login, character selection and
+populated Orbit with all three session components still zero. The ordinary
+`0x12/0x13` configuration exchange also completed. This validates login, not
+geographic matchmaking behavior. Evidence:
+`captures/rpcs3/analysis/20261003-signon-semantics/native.json`.
+
+Content header 1 is copied to session `+0x4460`; `0x0053506c` and
+`0x00535290` send it unchanged in an eight-byte initial/refresh request. Native
+`0x008c7f48` names packets `0x12/0x13` as client-config request/response.
+`RequestToken` records this established role without guessing that it is a
+clock, content hash or revision counter. Header 2's getter `0x0035af6c` feeds
+change detection in `0x00490474`; its full semantics remain unknown.
+
+Compact instruction evidence, binary hash and reproducible extraction script:
+`captures/ps3/analysis/20261003-signon-semantics/`. The bounded search also
+followed root 10 through the authentication manager and root 5 through runtime
+silo composition. It did not recover root 10 IDs, root 13's downstream role,
+or the remaining silo bit allocations. Unknown fields remain unknown rather
+than receiving names based only on their captured constants.
 
 ## Native acceptance (September 28)
 

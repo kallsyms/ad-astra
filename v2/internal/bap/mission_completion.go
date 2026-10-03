@@ -94,14 +94,6 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		if err != nil {
 			return err
 		}
-		baseline, err := ProjectCharacterInventory(ctx, store, owner[1], 0)
-		if err != nil {
-			return err
-		}
-		baseList, err := ParseResourceListPayload(baseline)
-		if err != nil {
-			return err
-		}
 		itemKinds := policy.items
 		if a.kind == "devils-lair" {
 			character, e := store.Character(ctx, owner[1])
@@ -122,9 +114,8 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 			rewardItems = append(rewardItems, d)
 		}
 		var slots []int
-		count := 0
 		if len(rewardItems) != 0 {
-			slots, count, err = missionRewardReferenceSlotsInRange(baseList, refs, len(rewardItems), 163, 165)
+			slots, err = missionRewardReferenceSlotsInRange(refs, len(rewardItems), 163, 165)
 			if err != nil {
 				return err
 			}
@@ -147,9 +138,9 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		for i, reward := range rewardItems {
 			hash := sha256.Sum256([]byte(fmt.Sprintf("%s/reward/%d", a.id, i)))
 			key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
-			meta0, meta1 := 1, count+i
+			meta0 := 1
 			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: owner[0], CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), PublicHash: int64(reward.Hash), Name: reward.Name, Bucket: investment.BucketName(reward.BucketHash), Container: "inventory", StackCount: 1,
-				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), Slot: slots[i], SelectedCount: count + len(rewardItems), Meta0: &meta0, Meta1: &meta1, Source: a.kind + "-mission-reward"}})
+				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), Slot: slots[i], Meta0: &meta0, Source: a.kind + "-mission-reward"}})
 		}
 		receipt, applied, err = store.ApplyActivityAward(ctx, award)
 		if err != nil {
@@ -204,7 +195,6 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	var rewards []missionRewardItem
 	admission := ResourceParent{Type: ResourceParentInvestment, Key: parentKey, Sequence: list.Parents[0].Sequence}
 	var memberships []SelectedReferenceEntry
-	nextOrder := 0
 	for _, item := range receipt.Items {
 		key, err := parseHexUint64(item.RuntimeKeyHex)
 		if err != nil {
@@ -229,23 +219,27 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		}
 		kind := uint16(item.RawBAPKind)
 		entry := SelectedReferenceEntry{Slot: ref.Slot, Key: &key, Kind: &kind}
-		for i, v := range []*int{ref.Meta0, ref.Meta1, ref.Meta2} {
+		for i, v := range []*int{ref.Meta0, ref.ItemOrder, ref.Meta2} {
 			if v != nil {
 				n := int32(*v)
 				entry.Meta[i] = &n
 			}
 		}
 		memberships = append(memberships, entry)
-		nextOrder = max(nextOrder, ref.SelectedCount)
-
 	}
 	if len(memberships) != 0 {
+		// A receipt retains each reward's assigned order, but its old header
+		// must not rewind later grants when completion publication is retried.
+		nextOrder, err := store.NextItemOrder(ctx, owner[1])
+		if err != nil {
+			return err
+		}
 		admissionBody, err := BuildSelectedReferenceDeltaBody(uint32(nextOrder), memberships)
 		if err != nil {
 			return err
 		}
 		admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: admissionBody})
-	} // XP-only completion must not reset selected membership count to zero.
+	} // XP-only completion does not change inventory membership or order.
 	progress, err := store.ListRewardProgressions(ctx, owner[1])
 	if err != nil {
 		return err
@@ -453,37 +447,12 @@ func buildMissionRecordBody(key StorySensorKey, record []byte, n int) ([]byte, e
 	return w.Bytes(), nil
 }
 
-// Both inputs are derived from stored membership. Pending rewards reserve their
-// dedicated slots until the player continues past the results page.
-func missionRewardReferenceSlotsInRange(list ResourceList, refs []db.SelectedItemReference, n, start, end int) ([]int, int, error) {
+// Pending rewards reserve their dedicated slots until the player continues
+// past the results page. Order allocation belongs to the DB transaction.
+func missionRewardReferenceSlotsInRange(refs []db.SelectedItemReference, n, start, end int) ([]int, error) {
 	used := map[int]bool{}
-	next := 0
-	for _, p := range list.Parents {
-		if p.Type != ResourceParentInvestment {
-			continue
-		}
-		for _, c := range p.Children {
-			if c.Token != selectedCharacterSummaryChildToken {
-				continue
-			}
-			entries, err := selectedReferencePrefix(c.Body)
-			if err != nil {
-				return nil, 0, err
-			}
-			for _, e := range entries {
-				used[e.Slot] = true
-				if e.Meta[1] != nil {
-					next = max(next, int(*e.Meta[1])+1)
-				}
-			}
-		}
-	}
-	for _, r := range refs {
-		used[r.Slot] = true
-		next = max(next, r.SelectedCount)
-		if r.Meta1 != nil {
-			next = max(next, *r.Meta1+1)
-		}
+	for _, ref := range refs {
+		used[ref.Slot] = true
 	}
 	var slots []int
 	for slot := start; slot < end && len(slots) < n; slot++ {
@@ -492,7 +461,7 @@ func missionRewardReferenceSlotsInRange(list ResourceList, refs []db.SelectedIte
 		}
 	}
 	if n < 1 || len(slots) != n {
-		return nil, 0, fmt.Errorf("mission reward references full")
+		return nil, fmt.Errorf("mission reward references full")
 	}
-	return slots, next, nil
+	return slots, nil
 }

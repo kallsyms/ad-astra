@@ -40,21 +40,11 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		return err
 	}
 	for _, award := range awards {
-		payload, err := ProjectCharacterInventory(ctx, s.server.Store, cid, 0)
-		if err != nil {
-			return err
-		}
-		list, err := ParseResourceListPayload(payload)
-		if err != nil {
-			return err
-		}
 		refs, err := s.server.Store.ListSelectedItemReferences(ctx, cid)
 		if err != nil {
 			return err
 		}
 		var destinations []db.SelectedItemReferenceInput
-		var entries []SelectedReferenceEntry
-		nextOrder := 0
 		for _, item := range award.Items {
 			// The package layout owns inventory ranges (ships123, special
 			// weapons103). Never infer a bucket from a captured slot number.
@@ -63,28 +53,15 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 				return fmt.Errorf("unsupported activity reward bucket %q", item.Bucket)
 			}
 			start, end := layout.Start, layout.Start+layout.Capacity
-			slots, count, err := missionRewardReferenceSlotsInRange(list, refs, 1, start, end)
+			slots, err := missionRewardReferenceSlotsInRange(refs, 1, start, end)
 			if err != nil {
 				slog.Warn("mission reward remains pending", "instance_id", award.InstanceID, "error", err)
 				return nil
 			}
-			meta0, meta1 := 1, count
-			ref := db.SelectedItemReferenceInput{CharacterID: cid, RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind, Slot: slots[0], SelectedCount: count + 1, Meta0: &meta0, Meta1: &meta1, Source: "mission-reward-delivery"}
+			meta0 := 1
+			ref := db.SelectedItemReferenceInput{CharacterID: cid, RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind, Slot: slots[0], Meta0: &meta0, Source: "mission-reward-delivery"}
 			destinations = append(destinations, ref)
-			refs = append(refs, db.SelectedItemReference{Slot: ref.Slot, SelectedCount: ref.SelectedCount})
-			nextOrder = max(nextOrder, count+1)
-			key, err := parseHexUint64(item.RuntimeKeyHex)
-			if err != nil {
-				return err
-			}
-			kind, m0, m1 := uint16(item.RawBAPKind), int32(meta0), int32(meta1)
-			entries = append(entries, SelectedReferenceEntry{Slot: ref.Slot, Key: &key, Kind: &kind, Meta: [3]*int32{&m0, &m1, nil}})
-			zeroKey, noKind, zero := uint64(0), uint16(0x7fff), int32(0)
-			entries = append(entries, SelectedReferenceEntry{Slot: item.SelectedRef.Slot, Key: &zeroKey, Kind: &noKind, Meta: [3]*int32{&zero, &zero, nil}})
-		}
-		body, err := BuildSelectedReferenceDeltaBody(uint32(nextOrder), entries)
-		if err != nil {
-			return err
+			refs = append(refs, db.SelectedItemReference{Slot: ref.Slot})
 		}
 		delivered, err := s.server.Store.DeliverActivityAward(ctx, award.InstanceID, award.EventID, cid, destinations)
 		if err != nil {
@@ -118,13 +95,19 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		if metadata == nil {
 			return fmt.Errorf("delivered character metadata unavailable")
 		}
-		for _, field := range []int{5, 11} {
+		body, err := BuildSelectedReferenceEntriesBody(nil)
+		if err != nil {
+			return err
+		}
+		// Publish the committed shared counter and membership, including cleared
+		// results slots, rather than orders guessed before the delivery transaction.
+		for _, field := range []int{3, 5, 11} {
 			body, err = setSchemaPath(body, metadata, SchemaSelectedCharacter, field)
 			if err != nil {
 				return err
 			}
 		}
-		payload, err = (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: body}}}}}).MarshalPayload()
+		payload, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: body}}}}}).MarshalPayload()
 		if err != nil {
 			return err
 		}

@@ -52,16 +52,20 @@ func (s *Store) replaceDebugItemAttempt(ctx context.Context, cid, oldKey string,
 		if next.OwnerAccountID != owner || next.CharacterID != cid || next.RuntimeKeyHex == "" || next.RuntimeKeyHex == oldKey {
 			return Item{}, fmt.Errorf("replacement must have a fresh key and matching owner")
 		}
-		if err = insertItemTx(ctx, tx, *next, now); err != nil {
-			return Item{}, err
-		}
 	}
 	if oldKey != "" {
 		if _, err = tx.ExecContext(ctx, "DELETE FROM items WHERE runtime_key_hex=?", oldKey); err != nil {
 			return Item{}, err
 		}
 	}
-	if err = rebuildCharacterReferencesTx(ctx, tx, cid, now); err != nil {
+	// Remove the predecessor before rebuilding membership for its successor.
+	// Otherwise its displaced reference looks like a fresh acquisition and
+	// consumes a second order while temporarily competing for the same slot.
+	if next != nil {
+		if err = insertItemTx(ctx, tx, *next, now); err != nil {
+			return Item{}, err
+		}
+	} else if err = rebuildCharacterReferencesTx(ctx, tx, cid, now); err != nil {
 		return Item{}, err
 	}
 	if err = tx.Commit(); err != nil {

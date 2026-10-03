@@ -35,11 +35,11 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 	}
 	old := map[string]int{}
 	type metadata struct {
-		order, extra sql.NullInt64
-		source       string
+		count, order, extra sql.NullInt64
+		source              string
 	}
 	prior := map[string]metadata{}
-	oldRows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex,slot,meta1,meta2,source FROM selected_item_references WHERE character_id=?`, cid)
+	oldRows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex,slot,meta0,meta1,meta2,source FROM selected_item_references WHERE character_id=?`, cid)
 	if err != nil {
 		return err
 	}
@@ -47,7 +47,7 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 		var key string
 		var slot int
 		var m metadata
-		if err = oldRows.Scan(&key, &slot, &m.order, &m.extra, &m.source); err != nil {
+		if err = oldRows.Scan(&key, &slot, &m.count, &m.order, &m.extra, &m.source); err != nil {
 			oldRows.Close()
 			return err
 		}
@@ -120,11 +120,11 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 		reserved[slot] = i.key
 		used[hash]++
 		zero := 0
-		ref := SelectedItemReferenceInput{CharacterID: cid, RuntimeKeyHex: i.key, RawBAPKind: i.kind, Slot: slot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.count, Meta1: &slot, Meta2: &zero, Source: "stored-inventory"}
+		ref := SelectedItemReferenceInput{CharacterID: cid, RuntimeKeyHex: i.key, RawBAPKind: i.kind, Slot: slot, Meta0: &i.count, Meta2: &zero, Source: "stored-inventory"}
 		if m, exists := prior[i.key]; exists {
-			if m.order.Valid {
+			if m.order.Valid && (!m.count.Valid || i.count <= int(m.count.Int64)) {
 				v := int(m.order.Int64)
-				ref.Meta1 = &v
+				ref.ItemOrder = &v
 			}
 			if m.extra.Valid {
 				v := int(m.extra.Int64)

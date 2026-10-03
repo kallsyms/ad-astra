@@ -1,6 +1,7 @@
 package signon
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
@@ -65,4 +66,41 @@ func TestSharedBuildersResolveCurrentLease(t *testing.T) {
 		}
 	}
 
+}
+
+// Native initialization permits an absent vector. A caller-supplied value is
+// independent of the retail-compatible key/configuration options.
+func TestNetworkProfileVectorIsExplicit(t *testing.T) {
+	for _, retail := range []bool{false, true} {
+		opts := Options{RetailKeys: retail, SessionBlob: []byte("owned bearer")}
+		for _, vector := range []*NetworkProfileVector{nil, {X: 1.5, Y: -2.25, Z: 0}} {
+			opts.NetworkProfileVector = vector
+			root, err := wire.Parse(SuccessResponse(opts))
+			if err != nil {
+				t.Fatal(err)
+			}
+			success, err := wire.Parse(root[1].Bytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var payload []byte
+			var present bool
+			for _, field := range success {
+				if field.Number == 9 {
+					payload, present = field.Bytes, true
+				}
+			}
+			if vector == nil {
+				if present {
+					t.Fatal("default response advertises a network-profile vector")
+				}
+				continue
+			}
+			// Independent fixed32 encoding of (1.5, -2.25, 0), not retail data.
+			want := []byte{0x0d, 0, 0, 0xc0, 0x3f, 0x15, 0, 0, 0x10, 0xc0, 0x1d, 0, 0, 0, 0}
+			if !bytes.Equal(payload, want) {
+				t.Fatalf("explicit network-profile vector = %x, want %x", payload, want)
+			}
+		}
+	}
 }

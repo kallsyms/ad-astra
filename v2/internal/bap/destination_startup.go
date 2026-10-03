@@ -21,12 +21,18 @@ type destinationStartup struct {
 	PlayableRequested   bool
 	Complete            bool
 	LastIncident        *uint32
+	observed            map[StorySensorKey]observedCinematicState
+	nextObservation     uint64
 }
 
 func authoredPhaseHash(name string) uint32 {
 	phase, _, _ := strings.Cut(name, ".")
+	return authoredNameHash(phase)
+}
+
+func authoredNameHash(name string) uint32 {
 	h := fnv.New32()
-	_, _ = h.Write([]byte(phase))
+	_, _ = h.Write([]byte(name))
 	return h.Sum32()
 }
 func newDestinationStartup(core *selectedAccountCore) (*destinationStartup, error) {
@@ -91,17 +97,24 @@ func newDestinationStartup(core *selectedAccountCore) (*destinationStartup, erro
 		startup.Lifetime.PhaseIndex = 1
 		startup.Lifetime.MapBubble = 21
 	}
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = make(map[StorySensorKey]missionSensorState)
+	}
+	core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}] = startup.Lifetime
+	if startup.CinematicKey != nil {
+		core.MissionAuthority[*startup.CinematicKey] = startup.Cinematic
+	}
 	return startup, nil
 }
 func (s *destinationStartup) records(reset bool) (map[StorySensorKey]initialSensorRecord, error) {
 	records := map[StorySensorKey]initialSensorRecord{}
-	life, err := s.Lifetime.record(reset)
+	life, err := missionCommandRecord(s.Lifetime, reset)
 	if err != nil {
 		return nil, err
 	}
 	records[StorySensorKey{0x4786c0e0, 16, 3}] = life
 	if s.CinematicKey != nil {
-		record, err := s.Cinematic.record(reset)
+		record, err := missionCommandRecord(s.Cinematic, reset)
 		if err != nil {
 			return nil, err
 		}
@@ -144,11 +157,11 @@ func (core *selectedAccountCore) activateDestinationObjective() {
 // requests, infer silence, or advance from auxiliary-world observations.
 func (core *selectedAccountCore) advanceDestinationStartup(clock uint32) (bool, error) {
 	startup := core.Startup
-	if startup == nil || startup.Complete || !core.Published || !startup.InitialLoadComplete {
+	if startup == nil || startup.Complete || !core.Published {
 		return false, nil
 	}
 	if startup.PlayableRequested {
-		if core.Load.GoalPhase == 0 && core.Load.Goal == startup.Playable {
+		if core.Load.GoalPhase == 0 && core.Load.Goal == startup.Playable && !core.Publication.loadPending() {
 			core.activateDestinationObjective()
 			return true, nil
 		}
@@ -167,7 +180,7 @@ func (core *selectedAccountCore) advanceDestinationStartup(clock uint32) (bool, 
 		startup.Lifetime.Phase = ActivityLifetimeReady
 		changed = true
 	}
-	if metadata.Started() && startup.Lifetime.Phase == ActivityLifetimeReady {
+	if metadata.Started() && startup.Lifetime.Phase == ActivityLifetimeReady && startup.InitialLoadComplete && !core.Publication.loadPending() {
 		if startup.CinematicKey == nil {
 			core.activateDestinationObjective()
 		} else {
@@ -214,16 +227,22 @@ func (core *selectedAccountCore) observeDestinationCinematic(event uint16, in Ci
 	case IncidentCinematicRetired:
 		// Skip can retire directly without a preceding ended event.
 		startup.Cinematic = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}
-		startup.PlayableRequested = true
-		core.Load.GoalPhase = 2
-		core.Load.Goal = startup.Playable
-		core.Membership.Load = core.Load.Marshal()
-		core.Globals.InsertionPoint = startup.Playable.Index
-		core.Globals.SpawnHash = startup.Playable.Hash
+
 	default:
 		return false, nil
 	}
 	startup.LastIncident = resourcePointer(in.Header.Serial)
+	// Client feedback records intent. The shared whole-write receipt commits
+	// the movie and its dependent playable load together.
+	if startup.observed == nil {
+		startup.observed = make(map[StorySensorKey]observedCinematicState)
+	}
+	startup.nextObservation++
+	observed := observedCinematicState{state: startup.Cinematic, revision: startup.nextObservation}
+	if startup.Cinematic.Phase == CinematicStopping {
+		observed.activationKnown, observed.activation = true, startup.Cinematic.Unknown00
+	}
+	startup.observed[key] = observed
 	return true, nil
 }
 
@@ -266,55 +285,101 @@ func (s *Session) lockDestinationAdmission(req SelectedAccountRequest) (func(), 
 		}
 	}, nil
 }
-func (s *Session) destinationCoreIncident(req SelectedAccountRequest) ([]SelectedAccountResponse, error) {
+func (s *Session) destinationCoreIncident(req SelectedAccountRequest) (bool, error) {
 	incident, err := DecodeStoryIncident(req.Body)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
 	if len(incident.Events) != 1 {
-		return nil, nil
+		return false, nil
 	}
 	switch incident.Events[0] {
 	case IncidentCinematicStarted, IncidentCinematicEnded, IncidentCinematicRetired:
 	default:
-		return nil, nil
+		return false, nil
 	}
 	event, err := DecodeCinematicIncident(incident)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
 	unlock, err := s.lockDestinationAdmission(req)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
 	defer unlock()
 	core := s.selectedCore
 	if core == nil || !core.Published {
-		return nil, fmt.Errorf("cinematic event before destination publication")
+		return false, fmt.Errorf("cinematic event before destination publication")
 	}
 	changed, err := core.observeDestinationCinematic(incident.Events[0], event)
 	if err != nil || !changed {
-		return nil, err
+		return false, err
 	}
-	records, err := core.Startup.records(false)
+	return true, nil
+}
+
+// A destination movie and its playable load share one frozen publication.
+// No request counters or contexts are consumed by observing its incident.
+func (s *Session) prepareDestinationStatePublication(token [8]byte, loadChanged bool) (*cinematicStatePublication, error) {
+	core := s.selectedCore
+	startup := core.Startup
+	publication, err := prepareCinematicStatePublication(core, *s.restorationWire(), token, startup.observed, []StorySensorKey{*startup.CinematicKey}, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	body, err := marshalSensorUpdates(records)
-	if err != nil {
-		return nil, err
-	}
-	b := &s.towerBubble
-	rows := []SelectedAccountResponse{b.sensorResponse(req.ServiceToken, body)}
-	if core.Startup.PlayableRequested {
-		globals, err := core.Globals.Marshal()
+	observed, pending := startup.observed[*startup.CinematicKey]
+	movie, valid := observed.state.(CinematicSensorState)
+	if loadChanged && pending && valid && movie.Phase == CinematicRetired && !startup.PlayableRequested {
+		load := core.Load
+		load.GoalPhase, load.Goal = 2, startup.Playable
+		globals := core.Globals
+		globals.InsertionPoint, globals.SpawnHash = startup.Playable.Index, startup.Playable.Hash
+		body, err := globals.Marshal()
 		if err != nil {
 			return nil, err
 		}
-		b.global = globals
-		core.Membership.Revision++
-		b.revision = core.Membership.Revision
-		rows = append(rows, b.generatedResponse(req.ServiceToken, SAGlobalActivityState, globals), b.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal()))
+		membership := core.Membership
+		membership.Load = load.Marshal()
+		membership.Revision++
+		publication.wire.global, publication.wire.revision = body, membership.Revision
+		publication.rows = append(publication.rows,
+			publication.wire.generatedResponse(token, SAGlobalActivityState, body),
+			publication.wire.generatedResponse(token, SAReplicateMembership, membership.marshal()))
+		publication.destinationLoad = &destinationPlayablePublication{before: core.Load, load: load, insertion: globals.InsertionPoint, spawn: globals.SpawnHash, priorInsertion: core.Globals.InsertionPoint, priorSpawn: core.Globals.SpawnHash, revision: membership.Revision}
+		// Reserve the outgoing revision so a client acknowledgment arriving
+		// before the writer callback can be retained by the ordinary C24 path.
+		core.Membership.Revision = membership.Revision
 	}
-	return rows, nil
+	return publication, nil
+}
+
+type destinationPlayablePublication struct {
+	before, load              MembershipLoadState
+	insertion, priorInsertion int32
+	spawn, priorSpawn         uint32
+	revision                  uint32
+}
+
+func (core *selectedAccountCore) acknowledgeDestinationObservations(revisions map[StorySensorKey]uint64, load *destinationPlayablePublication) {
+	if core.Startup == nil {
+		return
+	}
+	for key, revision := range revisions {
+		if core.Startup.observed[key].revision == revision {
+			delete(core.Startup.observed, key)
+		}
+	}
+	if load != nil {
+		// Commit only this publication's owned fields. C15 can have retained
+		// a newer Current or roster while the transport write was in flight.
+		if core.Load.Goal == load.before.Goal && core.Load.GoalPhase == load.before.GoalPhase {
+			core.Load.GoalPhase, core.Load.Goal = load.load.GoalPhase, load.load.Goal
+		}
+		if core.Globals.InsertionPoint == load.priorInsertion && core.Globals.SpawnHash == load.priorSpawn {
+			core.Globals.InsertionPoint, core.Globals.SpawnHash = load.insertion, load.spawn
+		}
+		core.Membership.Load = core.Load.Marshal()
+		core.Membership.Revision = max(core.Membership.Revision, load.revision)
+		core.Startup.PlayableRequested = true
+	}
 }

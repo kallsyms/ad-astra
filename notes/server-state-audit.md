@@ -59,7 +59,7 @@ remote acceptance/deployment checks.
   `v2/internal/bap/activity_participation.go`, `guardian.go`, `guardian_scene.go`,
   `account_projection.go`, `server.go` and `resource.go`.
 - Clocks and authentication prototype:
-  `v2/internal/bap/generated_clock.go`, `v2/internal/signon/signon.go`,
+  `v2/internal/bap/generated_clock.go`, `internal/signon/options.go`,
   `v2/internal/http/server.go`.
 - Public API state: `v2/internal/destinyapi/projection.go`, `item_state.go`;
   import reference rebuilding in `v2/internal/db/import_references.go`.

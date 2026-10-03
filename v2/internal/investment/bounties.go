@@ -1,7 +1,7 @@
 package investment
 
 // Reward amounts come from the package catalog. Claim-history indices and
-// wire progression slots below are separately capture-validated mappings.
+// reward-to-progression identities below are separately validated mappings.
 const (
 	BountyKindInvincible     uint16 = 0x96fe
 	BountyKindEliksniHunting uint16 = 0x96f3
@@ -33,14 +33,20 @@ func supportedBountyDefinition(declaration BountyRewardDeclaration) (BountyDefin
 	// These are history-array indices, not reward policies. Having a reward
 	// declaration alone does not establish correct redemption for a new kind.
 	kind := declaration.RawKind
+	var historyHash uint32
 	switch kind {
 	case BountyKindInvincible: // Invincible!
-		d.HistoryIndex = 1491
+		historyHash = 0xd50251e1
 	case BountyKindEliksniHunting: // Eliksni Hunting
-		d.HistoryIndex = 1480
+		historyHash = 0xfab528d3
 	default:
 		return d, false
 	}
+	flag, ok := DefinitionByPublicHash(historyHash)
+	if !ok {
+		return BountyDefinition{}, false
+	}
+	d.HistoryIndex = flag.SourceSlot
 	quest, ok := QuestByRawKind(kind)
 	if !ok || quest.PublicHash != declaration.PublicHash || len(declaration.Rewards) == 0 {
 		return BountyDefinition{}, false
@@ -49,16 +55,20 @@ func supportedBountyDefinition(declaration BountyRewardDeclaration) (BountyDefin
 		if reward.Amount <= 0 {
 			return BountyDefinition{}, false
 		}
-		var slot int
+		var progressionHash uint32
 		switch reward.Hash {
 		case RewardExperience: // Experience
-			slot = 3
+			progressionHash = ProgressionDisplayXP
 		case RewardVanguardReputation: // Vanguard Reputation
-			slot = 17
+			progressionHash = ProgressionVanguardReputation
 		default:
 			return BountyDefinition{}, false // Never partially grant a reward list.
 		}
-		d.Rewards = append(d.Rewards, BountyReward{reward.Hash, reward.Amount, slot})
+		progression, ok := ProgressionByHash(progressionHash)
+		if !ok {
+			return BountyDefinition{}, false
+		}
+		d.Rewards = append(d.Rewards, BountyReward{reward.Hash, reward.Amount, progression.Slot})
 	}
 	return d, true
 }

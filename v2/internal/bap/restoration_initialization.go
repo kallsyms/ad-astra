@@ -44,12 +44,12 @@ func generatedRestorationDockInitialAnnotations(scene packageSceneDefinition, mo
 			if err != nil {
 				return nil, err
 			}
-			state := &AIObjectiveInitialState{}
+			state := zeroAIObjectiveInitialState()
 			if binding.ambient {
 				// Explicit annotation from native Dock entry3640. These are
 				// not inferred from the objective's human-readable name.
 				for i := range 10 {
-					state.Values[i] = 1
+					state.Values[i] = resourcePointer(uint8(1))
 				}
 				state.Field1 = 1
 			}

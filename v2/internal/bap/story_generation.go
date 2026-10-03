@@ -153,15 +153,44 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		}
 		return s.handlePatrolBountyIncident(ctx, a, req)
 	}
-	if req.Kind == SAKind06 && core.Role == SelectedAccountPrimaryStream {
+	if err := a.advanceStoryStartup(ctx, s, req, core); err != nil {
+		return err
+	}
+
+	if req.Kind == SAKind06 {
+		if response, ok, err := a.senseStatus(s, req, time.Now()); err != nil {
+			return err
+		} else if ok {
+			return s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response})
+		}
+	}
+	return a.drain(ctx)
+}
+
+// Caller holds the launch's activity mutex after admission and sensed-state
+// validation. Readiness owns a phase transition; investment/resource traffic
+// and ordinary sensor feedback retain their separate publication demands.
+func (a *activityInstance) advanceStoryStartup(ctx context.Context, s *Session, _ SelectedAccountRequest, core *selectedAccountCore) error {
+	// Validated manager observations remain demand after a projection, dispatch
+	// or outbox failure. Ordinary owned traffic may retry them without another
+	// C06; a manager that never reported readiness remains ineligible below.
+	return a.advanceRetainedStoryStartup(ctx, s, core)
+}
+
+func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *Session, core *selectedAccountCore) error {
+	if core != nil && core.Role == SelectedAccountPrimaryStream {
 		s.mu.Lock()
+		if a.retired || a.sockets[0] != s || s.selectedCore != core || core.Story == nil || core.Story.Kind != a.kind || s.closed.Load() {
+			s.mu.Unlock()
+			return errStoryStreamPending
+		}
 		sensed, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
 		current := s.towerBubble.current
 		ready := core.Published && current != nil && current.Index == core.Definition.InitialInsertion && ok && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == core.Definition.InitialInsertion>>3 && sensed.PlayerState.Core.Ready()
-		started := ready && sensed.PlayerState.Core.Started()
+		started := ready && sensed.PlayerState.Core.Started() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
 		acknowledged, opened := core.Story.Ready, core.Story.Started
 		s.mu.Unlock()
-		if ready && !acknowledged {
+		if ready && !started && !acknowledged {
 			life := initialActivityLifetimeState(ActivityLifetimeReady)
 			if a.kind == "devils-lair" {
 				s.mu.Lock()
@@ -185,20 +214,21 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 				}
 			}
 			s.mu.Lock()
-			core.Story.Started = true
+			core.Story.Ready = true
 			s.mu.Unlock()
 			if err := a.ready(ctx); err != nil {
 				return err
 			}
+			s.mu.Lock()
+			if s.selectedCore != core || a.sockets[0] != s || s.closed.Load() {
+				s.mu.Unlock()
+				return errStoryStreamPending
+			}
+			core.Story.Started = true
+			s.mu.Unlock()
 		}
 	}
-
-	if req.Kind == SAKind06 {
-		if response, ok := a.senseStatus(s, req, time.Now()); ok {
-			return s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response})
-		}
-	}
-	return a.drain(ctx)
+	return nil
 }
 
 // Bind ambient mission services by their first live authored world reference.
@@ -208,6 +238,10 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 	s.mu.Lock()
 	core := s.selectedCore
 	already := s.activity != nil
+	var reference *worldReference
+	if core != nil && core.Role != SelectedAccountPrimaryStream {
+		reference, _ = core.auxiliarySceneReference(&authority)
+	}
 	s.mu.Unlock()
 	if core == nil || core.Story == nil || core.Role == SelectedAccountPrimaryStream {
 		return nil
@@ -241,10 +275,6 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 			return fmt.Errorf("story world belongs to a retired mission")
 		}
 		return nil
-	}
-	reference := authority.Current
-	if reference == nil {
-		reference = authority.Requested
 	}
 	if reference == nil || reference.Index < 0 {
 		return nil
@@ -282,6 +312,11 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 			core.Globals, core.World, core.Load = old.Globals, old.World, old.Load
 			core.Membership.Load = core.Load.Marshal()
 			core.MissionClock = old.MissionClock
+			if err := a.resumeStoryDelivery(previous, s, core, role, reference.Index); err != nil {
+				s.mu.Unlock()
+				previous.mu.Unlock()
+				return err
+			}
 			s.towerBubble.sensorSequence = previous.towerBubble.sensorSequence
 			s.towerBubble.sensorClockAt = previous.towerBubble.sensorClockAt
 			s.towerBubble.sensorClockFrame = previous.towerBubble.sensorClockFrame

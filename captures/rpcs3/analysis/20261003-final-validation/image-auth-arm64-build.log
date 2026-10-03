@@ -1,0 +1,77 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.03kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.3s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/golang:1.26.3-bookworm
+#4 DONE 0.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 482B done
+#5 DONE 0.2s
+
+#6 [build 1/7] FROM docker.io/library/golang:1.26.3-bookworm@sha256:386d475a660466863d9f8c766fec64d7fdad3edac2c6a05020c09534d71edb4b
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 28.76MB 0.9s done
+#7 DONE 1.0s
+
+#8 [build 6/7] COPY internal/ internal/
+#8 CACHED
+
+#9 [build 7/7] COPY v2/ v2/
+#9 DONE 0.4s
+
+#10 [build 4/7] RUN go mod download
+#10 CACHED
+
+#11 [build 5/7] RUN mkdir -p /runtime/data /runtime/tmp && chmod 1777 /runtime/tmp
+#11 CACHED
+
+#12 [build 6/7] COPY internal/ internal/
+#12 CACHED
+
+#13 [build 7/7] COPY v2/ v2/
+#13 CACHED
+
+#14 [build 2/7] WORKDIR /src
+#14 CACHED
+
+#15 [build 3/7] COPY go.mod go.sum ./
+#15 CACHED
+
+#16 [build-auth 1/1] RUN --mount=type=cache,target=/root/.cache/go-build     GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o /out/auth ./v2/cmd/ad-astra-auth
+#16 ...
+
+#17 [runtime 3/3] WORKDIR /app
+#17 CACHED
+
+#16 [build-auth 1/1] RUN --mount=type=cache,target=/root/.cache/go-build     GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o /out/auth ./v2/cmd/ad-astra-auth
+#16 DONE 38.4s
+
+#18 [runtime 3/3] WORKDIR /app
+#18 CACHED
+
+#19 [runtime 1/3] COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#19 CACHED
+
+#20 [runtime 2/3] COPY --from=build --chown=65532:65532 /runtime/ /
+#20 CACHED
+
+#21 [auth 1/1] COPY --from=build-auth /out/auth /usr/local/bin/ad-astra-auth
+#21 DONE 0.6s
+
+#22 exporting to image
+#22 exporting layers
+#22 exporting layers 0.6s done
+#22 writing image sha256:13c3b521d2f924c613ca8312892fff3c11c115ef6c35d0f4b525c5c75cdb34e9 done
+#22 naming to docker.io/library/d1-final-20261003:auth-arm64 done
+#22 DONE 0.6s

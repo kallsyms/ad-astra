@@ -1,0 +1,173 @@
+INFO  PeerDecompile.java> range 00199414-001994a4 (GhidraScript)  
+INFO  PeerDecompile.java> 
+void FUN_00199414(void)
+
+{
+  ulonglong uVar1;
+  ulonglong uVar2;
+  ulonglong uVar3;
+  ulonglong uVar4;
+  
+  uVar2 = (ulonglong)DAT_01a1f370;
+  uVar3 = uVar2 + 0x7f & 0xffffff80;
+  uVar1 = uVar2 + 0x6a0 & 0xffffff80;
+  dataCacheBlockTouch(uVar2);
+  dataCacheBlockTouch(uVar1);
+  for (uVar4 = uVar3; uVar4 < uVar1; uVar4 = uVar4 + 0x80 & 0xffffffff) {
+    dataCacheBlockClearToZero(uVar4);
+  }
+  uVar3 = uVar3 - uVar2;
+  uVar4 = (uVar2 + 0x6a0) - uVar1;
+  if (0 < (int)uVar3) {
+    FUN_009a746c(uVar2,0,uVar3 & 0xffffffff);
+  }
+  if (0 < (int)uVar4) {
+    FUN_009a746c(uVar1,0,uVar4 & 0xffffffff);
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  PeerDecompile.java> range 00199678-001999a0 (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee188 (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee110 (GhidraScript)  
+INFO  PeerDecompile.java> 
+/* WARNING: Removing unreachable block (ram,0x001998ac) */
+
+void FUN_00199678(void)
+
+{
+  int iVar1;
+  bool bVar2;
+  undefined4 *puVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  undefined4 uVar7;
+  undefined8 uVar8;
+  int iVar9;
+  uint uVar10;
+  uint uVar11;
+  int iVar12;
+  uint uVar13;
+  int iVar14;
+  int iStack_80;
+  undefined4 uStack_7c;
+  undefined4 uStack_78;
+  uint uStack_74;
+  int iStack_70;
+  undefined1 auStack_68 [4];
+  short sStack_64;
+  undefined2 uStack_58;
+  ushort auStack_56 [43];
+  
+  puVar3 = DAT_01a1f370;
+  FUN_00155760(&uStack_58,0);
+  FUN_00bee188(&iStack_80,puVar3);
+  uVar13 = 0xffffffff;
+  iVar6 = 0;
+  if (iStack_80 != -1) {
+    uVar13 = puVar3[1];
+    iVar6 = puVar3[2];
+  }
+  FUN_00155760(auStack_56,0);
+  iVar4 = 0;
+  if (auStack_56[0] != 0) {
+    iVar4 = *(int *)(DAT_01917100 + (uint)auStack_56[0] * DAT_01917108 + 0x1917130);
+  }
+  sStack_64 = 0;
+  if (0 < *(short *)(iVar4 + 0x16d1e)) {
+    iVar14 = -1;
+    uVar10 = 0xffffffff;
+    iVar12 = 0;
+    do {
+      iVar5 = FUN_00e237d0(auStack_68,0,&uStack_74);
+      uVar11 = uVar10;
+      iVar9 = iVar12;
+      if (iVar5 != 0) {
+        uVar11 = uStack_74;
+        iVar9 = iStack_70;
+        if (uStack_74 == uVar13 && iStack_70 == iVar6) break;
+        iVar9 = *DAT_01896d50 +
+                (((uint)((int)uStack_74 >> 0xd) >> 0x12 | 0x3ff) & (int)uStack_74 >> 0xd) * 0x40;
+        iVar5 = *(int *)(iVar9 + 0x10) + (uStack_74 & 0x1fff) * *(int *)(iVar9 + 0x30);
+        iVar5 = (iVar5 - (*(uint *)(iVar5 + 8) & *(uint *)(iVar9 + 0x34))) + iStack_70;
+        if ((((uVar10 == 0xffffffff) || (iVar1 = *(int *)(iVar5 + 0x108), iVar1 == -1)) ||
+            (uVar11 = uVar10, iVar9 = iVar12, iVar1 < iVar14)) &&
+           (iVar14 = *(int *)(iVar5 + 0x108), uVar11 = uStack_74, iVar9 = iStack_70, iVar14 == -1))
+        break;
+      }
+      bVar2 = false;
+      sStack_64 = sStack_64 + 1;
+      if ((-1 < sStack_64) && (bVar2 = false, sStack_64 < *(short *)(iVar4 + 0x16d1e))) {
+        bVar2 = true;
+      }
+      uVar10 = uVar11;
+      iVar12 = iVar9;
+    } while (bVar2);
+    if (uVar11 != 0xffffffff) {
+      iVar4 = *DAT_01896d50 +
+              (((uint)((int)uVar11 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar11 >> 0xd) * 0x40;
+      iVar14 = *(int *)(iVar4 + 0x10) + (uVar11 & 0x1fff) * *(int *)(iVar4 + 0x30);
+      iVar4 = (iVar14 - (*(uint *)(iVar14 + 8) & *(uint *)(iVar4 + 0x34))) + iVar9;
+      if ((uVar11 != uVar13) || (uVar8 = 0, iVar9 != iVar6)) {
+        uVar8 = 1;
+      }
+      iVar6 = func_0x00242a78(iVar4,uVar8,puVar3 + 4);
+      if (iVar6 == 0) {
+        FUN_00bee110(&uStack_7c,uVar11);
+        *puVar3 = uStack_7c;
+      }
+      else {
+        uStack_78 = 0xffffffff;
+        *puVar3 = 0xffffffff;
+        iVar9 = 0;
+      }
+      puVar3[1] = uStack_78;
+      puVar3[2] = iVar9;
+      uVar7 = _opd_FUN_0012fc8c();
+      *(undefined4 *)(iVar4 + 0x108) = uVar7;
+    }
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  PeerDecompile.java> range 00199a4c-00199c20 (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee188 (GhidraScript)  
+INFO  PeerDecompile.java> 
+void FUN_00199a4c(undefined8 param_1)
+
+{
+  uint uVar1;
+  uint uVar2;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  int iVar6;
+  uint uStack_30;
+  int aiStack_2c [11];
+  
+  iVar3 = DAT_01a1f370;
+  FUN_0020f468(&uStack_30,param_1);
+  iVar5 = *DAT_01896d50 +
+          (((uint)((int)uStack_30 >> 0xd) >> 0x12 | 0x3ff) & (int)uStack_30 >> 0xd) * 0x40;
+  uVar1 = *(uint *)(iVar5 + 0x34);
+  iVar6 = *(int *)(iVar5 + 0x10) + (uStack_30 & 0x1fff) * *(int *)(iVar5 + 0x30);
+  uVar2 = *(uint *)(iVar6 + 8);
+  FUN_00bee188(aiStack_2c,iVar3);
+  iVar5 = 0;
+  uVar4 = 0xffffffff;
+  if (aiStack_2c[0] != -1) {
+    uVar4 = *(uint *)(iVar3 + 4);
+    iVar5 = *(int *)(iVar3 + 8);
+  }
+  if (((uVar4 == uStack_30) && (iVar5 == (int)param_1 - (iVar6 - (uVar2 & uVar1)))) &&
+     (*(int *)(iVar3 + 0x10) == 4)) {
+    *(undefined4 *)(iVar3 + 0x14) = 0;
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)  

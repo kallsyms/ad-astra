@@ -15,7 +15,10 @@ const (
 	bapNonceSize  = 12
 )
 
-func SessionPlaintextFromLoginPayload(payload []byte, key []byte, macKey []byte) ([]byte, bool, error) {
+// DecodeCapturedSessionLogin decodes historical session envelopes for offline
+// capture fixtures. MAC compatibility accepts either captured key length; live
+// serving does not use this decoder to authenticate login credentials.
+func DecodeCapturedSessionLogin(payload []byte, key []byte, macKey []byte) ([]byte, bool, error) {
 	if len(key) < aes.BlockSize || len(macKey) < aes.BlockSize {
 		return nil, false, nil
 	}

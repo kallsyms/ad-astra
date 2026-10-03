@@ -260,7 +260,7 @@ func runOfflineSelectedAccountDispatchAudit(t *testing.T) {
 		// baseline observer. Crypto is diagnostic-only; plaintext is the oracle.
 		session.conn = &missionLevelWriteConn{}
 		session.connIndex = -1
-		session.crypto = newSessionCrypto()
+		session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
 		session.cryptoReady = true
 	}
 	out, err := os.Create(output)

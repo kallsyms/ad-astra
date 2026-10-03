@@ -40,7 +40,7 @@ func TestTowerAdmissionUsesOwnedPlayersWithoutCaptureFiles(t *testing.T) {
 	if board.Players == nil || len(*board.Players) != 2 || *(*board.Players)[0].CharacterKey != characters[0] || *(*board.Players)[1].CharacterKey != characters[2] {
 		t.Fatal("scoreboard did not use owned roster")
 	}
-	if board.Unknown4460 != nil {
+	if board.ClockReference != nil {
 		t.Fatal("unowned captured reference was initialized")
 	}
 }
@@ -114,16 +114,16 @@ func TestScoreboardTeamVectorsKeepAllEntries(t *testing.T) {
 }
 
 func TestAdmissionControllerBounds(t *testing.T) {
-	if _, err := (CinematicSensorState{Unknown18: make([]uint64, 17)}).initialRecord(); err == nil {
+	if _, err := (CinematicSensorState{Unknown18: make([]uint64, 17)}).record(true); err == nil {
 		t.Fatal("cinematic participant overflow")
 	}
-	if _, err := (ActivityLifetimeState{Unknown4C8: 1023}).initialRecord(); err == nil {
+	if _, err := (ActivityLifetimeState{Unknown4C8: 1023}).record(true); err == nil {
 		t.Fatal("lifetime index overflow")
 	}
-	if _, err := (NewUserExperienceState{Entries: make([]*NewUserExperienceEntry, 33)}).initialRecord(); err == nil {
+	if _, err := (NewUserExperienceState{Entries: make([]*NewUserExperienceEntry, 33)}).record(true); err == nil {
 		t.Fatal("NUX entry overflow")
 	}
-	if _, err := (NewUserExperienceState{Unknown284: make([]*uint32, 17)}).initialRecord(); err == nil {
+	if _, err := (NewUserExperienceState{Unknown284: make([]*uint32, 17)}).record(true); err == nil {
 		t.Fatal("NUX scalar overflow")
 	}
 	// Exercise later sparse entries and the independent sensed framing against
@@ -132,7 +132,7 @@ func TestAdmissionControllerBounds(t *testing.T) {
 	nux.Entries[31] = &NewUserExperienceEntry{Unknown00: 2, Unknown01: 3, DefinitionHash: 123, Unknown10: 1}
 	value := uint32(math.MaxUint32)
 	nux.Unknown284[15] = &value
-	record, err := nux.initialRecord()
+	record, err := nux.record(true)
 	if err != nil {
 		t.Fatal(err)
 	}

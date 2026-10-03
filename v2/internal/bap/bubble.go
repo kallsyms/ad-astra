@@ -6,9 +6,9 @@ package bap
 // See notes/bubble-transitions.md for wire boundaries and scope.
 
 import (
+	"bytes"
 	"context"
 	"fmt"
-	"log/slog"
 	"sort"
 	"time"
 )
@@ -194,6 +194,8 @@ func writeBubbleMember(w *SchemaBitWriter, m bubbleMember) {
 }
 
 type towerBubbleState struct {
+	admittedGroup             bool // Core-bound cache; legacy shared-room observers retain their solo guard.
+	localGroup                int  // Admitted membership slot; legacy solo construction owns slot zero.
 	generated                 bool
 	tower, active             bool
 	membersDirty              bool
@@ -209,22 +211,15 @@ type towerBubbleState struct {
 	sensorClockAt             time.Time
 	sensorClockFrame          uint32
 	sensorOwners              [65]bubbleSensorOwner
-	sensorReleased            int // Slot plus one; zero means no pending reacquisition.
+	sensorReleased            [65]bool // Source maps awaiting reacquisition before scene publication.
 	sensorOwner               uint64
 	purgeReceived             bool // C1a request received and the server S18 purge queued.
 	pendingScene              []byte
 	current, requested        *bubbleReference
 	members                   []bubbleMember
 	global, world             []byte
-	pending                   *bubbleRelease
-}
-
-type bubbleRelease struct {
-	masks  [entityMaskBytes]byte
-	timer  *time.Timer
-	source *bubbleReference
-	// Preserve separate ownership namespaces when releases coalesce.
-	sourceMasks map[byte]*[entityMaskBytes]byte
+	entityReleases            map[byte]*entityAuthorityRelease
+	claimEpochStarted         bool
 }
 
 // observe is called only with Session.mu held, on the final outbound rows.
@@ -262,7 +257,7 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 	case SAReplicateMembership:
 		// Admission references can carry identity and peer optionals, even
 		// for a solo player. The legacy bubble delta subset rejects those.
-		// Decode the complete row before updating this group0-only cache.
+		// Decode the complete row before updating the admitted group cache.
 		m, ok := decodeTowerMembership(resp.Body)
 		if !ok {
 			return
@@ -270,18 +265,23 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 		if m.Revision > b.revision {
 			b.revision = m.Revision
 		}
-		if m.Groups != 1 {
-			return
-		}
-		for _, g := range m.Slots[1:] {
-			if g.Identity != nil || g.Authority != nil || g.DisconnectReason != nil {
+		if !b.admittedGroup {
+			if m.Groups != 1 {
 				return
 			}
+			for _, group := range m.Slots[1:] {
+				if group.Identity != nil || group.Authority != nil || group.DisconnectReason != nil {
+					return
+				}
+			}
 		}
-		if d := m.Slots[0].Authority; d != nil {
+		if b.localGroup < 0 || b.localGroup >= len(m.Slots) {
+			return
+		}
+		if d := m.Slots[b.localGroup].Authority; d != nil {
 			if d.Current != nil {
 				v := d.Current.bubbleReference
-				b.current = &v
+				b.setCurrent(&v)
 			}
 			if d.Requested != nil {
 				v := d.Requested.bubbleReference
@@ -291,8 +291,8 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 		if m.Members != nil {
 			b.members = m.Members
 			for _, member := range m.Members {
-				if member.Index >= 0 {
-					b.memberVersion = member.GroupStates[0]
+				if member.Index >= 0 && member.Count&(1<<b.localGroup) != 0 {
+					b.memberVersion = member.GroupStates[b.localGroup]
 					break
 				}
 			}
@@ -325,24 +325,46 @@ func (b *towerBubbleState) membership(d bubbleDelta, full bool) []byte {
 	return w.Bytes()
 }
 
-func (b *towerBubbleState) reconcileMembers(state int8) {
+// Stages 3 and 4 both permit the requested member to become ready. Stage 4
+// can follow 3 or arrive directly for a private scene (retail July30 frame27878).
+// The native symbolic stage names are unresolved; higher values are not assumed
+// to imply readiness. An omitted stage leaves existing readiness unchanged.
+const (
+	worldMemberReadyStage3 int8 = 3
+	worldMemberReadyStage4 int8 = 4
+)
+
+func (b *towerBubbleState) reconcileMembers(state *int8) {
+	if b.localGroup < 0 || b.localGroup >= 20 {
+		return
+	}
+	groupMask := uint32(1) << b.localGroup
 	retained := make(map[int32]bubbleMember)
 	for _, m := range b.members {
 		if m.Index >= 0 {
 			retained[m.Index] = m
 		}
 	}
-	// The solo peer retains only the current and requested bubble. In the
-	// capture, requesting Hangar replaces an earlier pending index 0.
+	// This group retains its current/requested bubbles. Other groups keep
+	// their participation when this admission moves to another scene.
 	byIndex := make(map[int32]bubbleMember)
+	for index, member := range retained {
+		member.Count &^= groupMask
+		if member.Count != 0 {
+			byIndex[index] = member
+		}
+	}
+	used := make(map[int32]bool)
 	for _, ref := range []*bubbleReference{b.current, b.requested} {
 		if ref == nil || ref.Index < 0 {
 			continue
 		}
+		used[ref.Index] = true
 		if m, ok := retained[ref.Index]; ok {
+			m.Count |= groupMask
 			byIndex[ref.Index] = m
 		} else {
-			byIndex[ref.Index] = bubbleMember{Index: ref.Index, Flags: 1, Owner: 1, Group: 0, Count: 1}
+			byIndex[ref.Index] = bubbleMember{Index: ref.Index, Flags: 1, Owner: 1, Group: int8(b.localGroup), Count: groupMask}
 		}
 	}
 	indices := make([]int, 0, len(byIndex))
@@ -353,13 +375,38 @@ func (b *towerBubbleState) reconcileMembers(state int8) {
 	b.members = nil
 	for _, index := range indices {
 		m := byIndex[int32(index)]
-		m.Ready = state == 3 || (b.current != nil && m.Index == b.current.Index)
-		m.GroupStates[0] = b.memberVersion
+		if used[m.Index] && m.Group == int8(b.localGroup) && state != nil {
+			m.Ready = *state == worldMemberReadyStage3 || *state == worldMemberReadyStage4
+		}
+		if m.Group == int8(b.localGroup) && b.current != nil && m.Index == b.current.Index {
+			m.Ready = true
+		}
+		if used[m.Index] {
+			m.GroupStates[b.localGroup] = b.memberVersion
+		}
 		b.members = append(b.members, m)
 	}
 	for len(b.members) < 40 {
 		b.members = append(b.members, bubbleMember{Index: -1, Group: -1})
 	}
+}
+
+// Compare all encoded member state. Nil and empty descriptor bytes have the
+// same wire representation; no other presence or generation is discarded.
+func sameBubbleMembers(a, b []bubbleMember) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i, left := range a {
+		right := b[i]
+		if left.Index != right.Index || left.Kind != right.Kind || left.Flags != right.Flags ||
+			left.Owner != right.Owner || left.Group != right.Group || left.Ready != right.Ready ||
+			left.Count != right.Count || left.Status != right.Status || left.Counter != right.Counter ||
+			left.GroupStates != right.GroupStates || left.Tail != right.Tail || !bytes.Equal(left.Name, right.Name) {
+			return false
+		}
+	}
+	return true
 }
 
 func (b *towerBubbleState) referencedMembersReady() bool {
@@ -424,16 +471,9 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 		if !valid {
 			break
 		}
-		if d.Current != nil && b.pending != nil && b.pending.source != nil && d.Current.Index != b.pending.source.Index {
-			// A committed destination closes the source release batch even if
-			// its aggregation timer has not fired. Withdraw the saved source
-			// before advancing Current, then retain the destination snapshot
-			// until the client requests its entity purge and receives S18.
-			responses = append(responses, b.releaseResponses(req.ServiceToken, b.pending)...)
-		}
 		// Observe bootstrap references without replacing its existing join path.
 		if d.Current != nil {
-			b.current = d.Current
+			b.setCurrent(d.Current)
 			b.membersDirty = true
 		}
 		if d.Requested != nil {
@@ -457,6 +497,7 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 			break
 		}
 		full := d.Requested != nil && d.Current == nil || d.State != nil && (*d.State == 3 || *d.State == 2 && b.membersDirty)
+		reconcileState := d.State
 		state := int8(2)
 		if d.State != nil {
 			state = *d.State
@@ -496,36 +537,22 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 			b.handoff = false
 		}
 		if full {
-			b.reconcileMembers(state)
+			b.reconcileMembers(reconcileState)
 			b.membersDirty = state == 3
 		}
 		responses = append(responses, b.updates(req.ServiceToken, d, full)...)
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
 		handled = true
-	case 0x20:
-		mask, err := parseEntityAuthorityMask(data, false)
-		if !b.active || err != nil || b.current == nil {
+	case 0x20, 0x19:
+		mask, err := parseEntityAuthorityMask(data, req.Kind == 0x19)
+		if !b.active || err != nil {
 			break
 		}
-		if b.pending == nil {
-			source := *b.current
-			p := &bubbleRelease{source: &source}
-			b.pending = p
-			p.timer = time.AfterFunc(100*time.Millisecond, func() {
-				if err := s.flushTowerBubbleRelease(ctx, p); err != nil && ctx.Err() == nil {
-					slog.Warn("Tower bubble authority release", "error", err)
-				}
-			})
-		}
-		b.pending.addEntityAuthorityMask(mask)
-		handled = true
-	case 0x19:
-		mask, err := parseEntityAuthorityMask(data, true)
-		if !b.active || err != nil || b.pending == nil {
-			break
-		}
-		b.pending.addEntityAuthorityMask(mask)
-		handled = true
+		next, rows := b.prepareEntityAuthority(req.ServiceToken, mask, req.Kind == 0x20)
+		core := s.selectedCore
+		s.mu.Unlock()
+		s.traceSelectedAccountResolution(req, ordinal, requestContext, "tower_bubble", rows)
+		return true, s.publishEntityAuthority(ctx, b, core, next, rows)
 	case 0x1a:
 		purge, err := parseEntityAuthorityPurge(data)
 		if !b.active || err != nil {
@@ -533,13 +560,15 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 		}
 		b.epoch++
 		responses = []SelectedAccountResponse{b.response(req.ServiceToken, 0x18, purge.acknowledgement(b.epoch))}
-		b.purgeReceived = true
+		b.acknowledgeEntityPurge(purge)
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
 		handled = true
 	case SAActivityClientRequestRefresh, SAMembershipAcknowledgement:
 		handled = b.active
 	case SAActivityClientKeepaliveRequest:
-		if b.active {
+		if b.active && s.ownsSensorIdle(s.sensorIdle) {
+			handled = true
+		} else if b.active {
 			status := newSelectedAccountMinimalStatusResponse(req)
 			responses = []SelectedAccountResponse{b.sensorResponse(req.ServiceToken, status.Body)}
 			handled = true
@@ -547,9 +576,7 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 	case SASendClientHeartbeat, SAIncident, SAHighWater:
 		handled = b.active
 	case SAPeerLeaveRequest:
-		if b.pending != nil {
-			b.pending.timer.Stop()
-		}
+		s.stopSensorIdle()
 		*b = towerBubbleState{responseContext: b.responseContext}
 	}
 	s.mu.Unlock()
@@ -561,55 +588,4 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 		return true, nil
 	}
 	return true, s.sendSelectedAccountResponsesAndWait(ctx, responses)
-}
-
-func (s *Session) flushTowerBubbleRelease(ctx context.Context, p *bubbleRelease) error {
-	s.bubbleMu.Lock()
-	defer s.bubbleMu.Unlock()
-	s.mu.Lock()
-	b := &s.towerBubble
-	if ctx.Err() != nil || s.closed.Load() || b.pending != p {
-		s.mu.Unlock()
-		return nil
-	}
-	responses := b.releaseResponses(s.serviceToken, p)
-	s.mu.Unlock()
-	return s.sendSelectedAccountResponsesAndWait(ctx, responses)
-}
-
-// releaseResponses requires the session and bubble locks. The pending pointer
-// scopes timer callbacks to this release, while source survives a newer client
-// reference. Claim publication and destination initialization remain separate.
-func (b *towerBubbleState) releaseResponses(token [8]byte, p *bubbleRelease) []SelectedAccountResponse {
-	if p.timer != nil {
-		p.timer.Stop()
-	}
-	b.pending = nil
-	if p.masks == ([entityMaskBytes]byte{}) {
-		// C20 can report an empty abdication during a load handshake. With
-		// no entities to claim, the client does not request a C1a purge.
-		// Keep C15 scene/load handling independent of this empty aggregate.
-		return nil
-	}
-	b.handoff = true
-	b.purgeReceived = false
-	b.pendingScene = nil
-	b.crossed = true
-	ref := *p.source
-	ref.Ordinal = -1
-	b.current = &ref
-	var responses []SelectedAccountResponse
-	if b.sensorOwner != 0 {
-		if slot, ok := sensorSlotForBubble(ref.Index); ok {
-			// Withdraw the source bubble owner before the entity claim.
-			responses = append(responses, b.sensorMapResponse(token, slot, false))
-			b.sensorReleased = slot + 1
-		}
-	}
-	responses = append(responses, b.response(token, SAReplicateMembership, b.membership(bubbleDelta{Current: &ref}, false)))
-	b.epoch++
-	for _, body := range p.entityAuthorityClaims(b.epoch) {
-		responses = append(responses, b.response(token, 0x17, body))
-	}
-	return responses
 }

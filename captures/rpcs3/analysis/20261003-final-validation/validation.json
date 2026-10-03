@@ -1,0 +1,285 @@
+{
+  "date": "2026-10-03",
+  "result": "PASS with six explicitly optional proprietary-ELF Python checks skipped",
+  "source": {
+    "source_sha256": "d1c7a4a48161d3680a89a1d8eb28e98c1b3e4360a68bc01a2c1c395afe1b14d4",
+    "native_production_reference": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+    "changed_files": [
+      {
+        "path": "v2/internal/bap/devils_lair_entry_phase_test.go",
+        "before_sha256": "b33bb65616387095357054e5805e5257df62df1bffabf67c682adff23fb20db0",
+        "after_sha256": "7facdc1269544b3bb846768aa1d965b824017a530c81e70ae4dfb767b2dfbc8e"
+      },
+      {
+        "path": "v2/internal/bap/offline_startup_feedback_test.go",
+        "before_sha256": "9c840dec1fa94ec70dd48becfcac8a0fa655797a53ca94377110f18c0fa771e0",
+        "after_sha256": "bf687dcc0b5b21e5fbbdab395b333b85a9a131710c5d79d50ae58e8a7a9ab32f"
+      },
+      {
+        "path": "v2/internal/bap/squad_initialization_test.go",
+        "before_sha256": "de7a9d8bd43a7b17ebf782cba255a639729cb9eb79a7d0837936714342865276",
+        "after_sha256": "9ef6f2f60a4ad2a9750671beab4d79f7c6b9504c148600a4c47effaf5206b303"
+      }
+    ],
+    "production_changed": false,
+    "notes_and_evidence": "Reviewed and bound separately in progress_logs/2026-10-03-final-validation.md"
+  },
+  "source_index": {
+    "path": "captures/rpcs3/analysis/source-manifests/index.json",
+    "sha256": "1c73d1b154989643f0c056d1d65663c575a8169b0f625eb4deeeb9d9dffe4113",
+    "size": 6385
+  },
+  "scope": "Full current source/test/tool/packaging matrix plus separately reviewed notes/evidence; not a complete worktree hash or new native gameplay proof.",
+  "checks": {
+    "formatting": {
+      "result": "PASS",
+      "intended_go_files": 760
+    },
+    "staticcheck": {
+      "result": "PASS",
+      "version": "v0.8.1",
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./..."
+    },
+    "sqlite": {
+      "result": "PASS",
+      "command": "go test -count=1 ./...",
+      "packages": 34
+    },
+    "postgres": {
+      "result": "PASS",
+      "command": "go test -count=1 ./...",
+      "environment": "D1_TEST_POSTGRES with CI ad_astra database credentials; isolated localhost:15439",
+      "image": "postgres:17-alpine",
+      "packages": 34
+    },
+    "python": {
+      "result": "PASS",
+      "command": "python -m unittest discover -v -s tools/tests",
+      "tests": 289,
+      "skipped": 6,
+      "skip_reason": "Optional local v1.24 schema ELF not copied. Hardware fixtures present. Exact six test names/reasons are in python-tests-complete.log."
+    },
+    "node": {
+      "result": "PASS",
+      "command": "node --test tools/tests/inventory_model.test.mjs",
+      "tests": 11
+    },
+    "browser": {
+      "result": "PASS",
+      "command": "python tools/tests/inventory_browser.py --offline-icons --output-dir <owned-output>",
+      "playwright": "1.63.0",
+      "browser": "Chromium headless shell"
+    },
+    "images": {
+      "result": "PASS",
+      "builds": 4,
+      "smokes": 4,
+      "targets": [
+        "d1-server",
+        "auth"
+      ],
+      "architectures": [
+        "amd64",
+        "arm64"
+      ],
+      "arm64_method": "Explicit static userspace QEMU, no host binfmt modifications",
+      "content": "Only service binary, CA bundle; game additionally has701 commit-only history objects plus minimal HEAD/config. Every exported regular file and history object checked.",
+      "effective_build_context_unchanged": "First game AMD64 build preceded two test assertion readability edits; Docker context excludes *_test.go, so its complete effective build inputs equal final source.",
+      "published": false
+    }
+  },
+  "images": [
+    {
+      "image": "d1-final-20261003:d1-server-amd64",
+      "image_id": "sha256:cfc93a9d6b4da0d8a4a58fd87aa4df17aed887a11cc5526bc2146985119d6711",
+      "architecture": "amd64",
+      "user": "65532:65532",
+      "binary_sha256": "5f002de44dd0cb7d18f5e629507e2d0f0d2b78a647311bacb6f5d86a343fb656",
+      "history_commits": 701,
+      "history_head": "a0a50198bef1f778ee9e912e5012039cd5f6a6c3",
+      "file_count": 710
+    },
+    {
+      "image": "d1-final-20261003:d1-server-arm64",
+      "image_id": "sha256:5602ceff7485316e5a9e0d792aee42f510c3e25574a9c3cd0c99eb9e199c42dd",
+      "architecture": "arm64",
+      "user": "65532:65532",
+      "binary_sha256": "db471999c5c9942a3097212d692adb073ac0d4a90648822e5a8060bc3d2cf8fe",
+      "history_commits": 701,
+      "history_head": "a0a50198bef1f778ee9e912e5012039cd5f6a6c3",
+      "file_count": 710
+    },
+    {
+      "image": "d1-final-20261003:auth-amd64",
+      "image_id": "sha256:44600c75fbec38afc4d730ed9418464d81e4c4c36515ff4378d83b079eded826",
+      "architecture": "amd64",
+      "user": "65532:65532",
+      "binary_sha256": "82c87f98e2f595e42a1bf91543a7356eb28822caf831e8226f4c6be7f3e32dd8",
+      "history_commits": 0,
+      "history_head": null,
+      "file_count": 7
+    },
+    {
+      "image": "d1-final-20261003:auth-arm64",
+      "image_id": "sha256:13c3b521d2f924c613ca8312892fff3c11c115ef6c35d0f4b525c5c75cdb34e9",
+      "architecture": "arm64",
+      "user": "65532:65532",
+      "binary_sha256": "35d7dd0287b10a2a4665642966b3a23fe9be289e2e02e29f79b85e20934d0074",
+      "history_commits": 0,
+      "history_head": null,
+      "file_count": 7
+    }
+  ],
+  "production_changed": false,
+  "native_runtime_started": false,
+  "cleanup": {
+    "owned_postgres_removed": true,
+    "owned_postgres_anonymous_volume_removed": true,
+    "smoke_containers_removed": true,
+    "browser_fixture_cleaned": true,
+    "native_runtime_touched": false,
+    "running_container_baseline_preserved": [
+      "tf2-archive-steam-client-ipc",
+      "keen_zhukovsky",
+      "d1-tower-pair-2-20260913",
+      "d1-tower-pair-1-20260913",
+      "palworld_tasks_1",
+      "buildx_buildkit_mybuilder0"
+    ],
+    "built_images_retained_locally_for_review": true
+  },
+  "reviewed_documents": [
+    {
+      "path": "notes/private-server.md",
+      "sha256": "e13220b40709c8696fcf7f076a592d665e4ab7fae2e3d877744b7d8c5b38c4f1",
+      "size": 194641
+    },
+    {
+      "path": "notes/guardian-intro.md",
+      "sha256": "84656d85276b18db90e475823026f5a99288fd81382ce7240de3d047d230b306",
+      "size": 38397
+    },
+    {
+      "path": "notes/public-world-generation.md",
+      "sha256": "a32080626f80b03c142bab6ee7b0236366bcbcf6078d2da8be731eaeda8e5855",
+      "size": 6384
+    },
+    {
+      "path": "notes/mission-initialization-review.md",
+      "sha256": "7114226e857ad9d42dfebb2b92455ddb4c35e48ee2832772a7b629fc19d2ab3d",
+      "size": 20287
+    },
+    {
+      "path": "captures/rpcs3/analysis/source-manifests/README.md",
+      "sha256": "299b9a8becb7f8373055e7bbb8ac7dc2dce35f0ebeeee24a38a43a136eed6513",
+      "size": 1800
+    },
+    {
+      "path": "progress_logs/2026-10-03-final-validation.md",
+      "sha256": "43d14eb23e5a9b20e8c06c694dcf5e8399d2216c2ec203011ba0cbe764ec6895",
+      "size": 6357
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/audit-images.py",
+      "sha256": "2a6fc92ff118e8ca8d56db32bf8ef3e3cf491804f4981c85a89812e432e7d7dd",
+      "size": 2171
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/browser-final.log",
+      "sha256": "5d7e035fb56b7314b14f6ecbacec8ebbeba169ce3acf01e4d6cbba402d5f9d1a",
+      "size": 99
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/cleanup.log",
+      "sha256": "1d97b30754696410ff43212a4d2e0f28731cfe53ecbeb238f9a6728c10b9b34f",
+      "size": 21
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/go-postgres-verified.log",
+      "sha256": "a8bf3512b72895044f13007a14bcfc47580441acae4e8605901ff160ffd25bc3",
+      "size": 2151
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/go-sqlite-verified.log",
+      "sha256": "19c51d96a9e6ca4d4c839ba1ed1eed8eaf03b9c11cc0956b6b056cba706dcfba",
+      "size": 2150
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-auth-amd64-build.log",
+      "sha256": "23b82dfecb8b26b1c7d5c3ab27cedca6501c1883d829d40f34726040a0d100f7",
+      "size": 1912
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-auth-amd64-smoke.log",
+      "sha256": "f3586f038f1fa9fd550485594a880d370634ac34ab14be1804c3c9f8e0622452",
+      "size": 70
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-auth-arm64-build.log",
+      "sha256": "fde5bac60dbdadacb5dba8d8338bce71a0211ae36ebca78507d3c4706c21d16d",
+      "size": 2205
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-auth-arm64-smoke.log",
+      "sha256": "8f9019730112493cc7fd06fb62becee553e979aa9fa656ab8ada0cc6db74c911",
+      "size": 146
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-contents.json",
+      "sha256": "baabb7750e55353a6aca7aebbb7deb099b162fbd873bd3f9c4a7c6a3119c2409",
+      "size": 298353
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-contents.log",
+      "sha256": "f45ceaaad217a3b2072c8998b7365c0a89e2793ea7436b3268d90f458eb905ee",
+      "size": 1386
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-d1-amd64-build.log",
+      "sha256": "14479de58fae89a0c7c6da352f486dd608d0713d4925118c414eb4cec48c2620",
+      "size": 8126
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-d1-amd64-smoke.log",
+      "sha256": "abd0cc5122a15030b4435d711f8a566424e53a8acdfc60e68cb2d8b57cf4841c",
+      "size": 75
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-d1-arm64-build.log",
+      "sha256": "b813715e06d009a19f328ea78cd68fd36bcf62bf222715e22bfeac91036a0e44",
+      "size": 2245
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/image-d1-arm64-smoke.log",
+      "sha256": "8ef6eb62b26775f673e37badcc3f5bec9a17cfa0ef477876a928984a1c7424e4",
+      "size": 151
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/node-tests-final.log",
+      "sha256": "27f6d1307d2d90b899f5c96959b337b58c9007fcb18f735f4adebe82b3dd1e6b",
+      "size": 2240
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/python-tests-complete.log",
+      "sha256": "b444df679474a118a8fa930a74b54f01514f3cc4b1b93497dffcf6b9a5feb11a",
+      "size": 43593
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/source-verification.json",
+      "sha256": "e6f54d63c1d32e7ce96a255fff14f2ed29e77fa19a47d52a59ef054e95093134",
+      "size": 2245
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/staticcheck-final.log",
+      "sha256": "c874d151f98fc794aad587ac2f7ee751e4f7120de5cf894660a848966d27f9b5",
+      "size": 75
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-final-validation/test-fixtures-manifest.json",
+      "sha256": "0bec95bdefd9ccb7723303809137298e2d8457fdaf81d963d581342487d6f4ed",
+      "size": 458261
+    }
+  ]
+}

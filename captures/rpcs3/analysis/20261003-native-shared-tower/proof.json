@@ -1,0 +1,40 @@
+{
+  "result": "pass",
+  "date": "2026-10-03",
+  "source": {
+    "source_manifest": "source-lair-filter-reset-verified-20261003-manifest.json",
+    "source_sha256": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+    "binary": "d1-v2-server-lair-native",
+    "binary_sha256": "6f2b392c6594524adc60cfc949ecc359e57b11e4a0ec97af8a22cf04185473f8",
+    "build": "CGO_ENABLED=0 go build ./v2/cmd/d1-v2-server",
+    "go": "go version go1.26.3 linux/amd64",
+    "checks": {
+      "focused": "PASS0.838s",
+      "full_bap": "PASS22.522s",
+      "focused_race": "PASS10.831s"
+    }
+  },
+  "artifacts": {
+    "README.md": "7946b3b6d7abb139ae1e594e815bda9f7227e50ed10e85781367b5c149b50d00",
+    "audit_trace.py": "476bd3abc92ba48b31f9f7d8012f32f150ca8f3f9aed6d7ced844afd64292cca",
+    "cleanup.json": "d184989645323798ba607abba7575c3b4d30f1b5095f053e9b504b2589da9fba",
+    "controller-provenance.json": "eba113b066cd8d789ddc09f629bef3a4012d83e047b19164bc5699bbd5c44dcd",
+    "effective-modes.json": "28df2c3dcb14c5dfb66a51123b0c87099a2c109fca3a4c39a4ad8abae7d8a0f5",
+    "initial-guest-sees-host.png": "c00bfbe16c1d7bd749b708216335bc558cffb123424062c43c3a3c70dee981a9",
+    "initial-host-sees-guest.png": "6c6150fc41495c5b3fd35c16f3afccca665f68d37d47f2b49eb8293f75a6ae0e",
+    "migrated-host-sees-returned.png": "1d200c76e29c88fd8151f90a80b8c8a3f49da64a77aff881d62997c2fb2a6ac3",
+    "native-views.json": "541d30d825fabd9b378ab2d7bc2d7e56117753a12221159f1b7c55205059548c",
+    "outcome.json": "d3eceb781fffc281e3e56b241cebec7b626c28ae652c7f48a52fe4ecf4b8fb35",
+    "owned_launch_preflight.py": "313a3ee16524ced124de4169ee1f7bc58c92e314ab3708ae03475b506b1166db",
+    "preflight.json": "a08b8f2e309b688cd80292408bc2aa0821283f66250da0f932eb44f2561613de",
+    "profile-summary.json": "76c539485deb9461bb8eaf66af3be0baea9fe6304e767949f4429ad4496ef5d5",
+    "rejoin-guest-sees-host.png": "3d4aa45ac2687f3691ad5ef919fcbafc0a1f2f828e078bb4118b07d8cdfbbe87",
+    "rejoin-host-sees-guest.png": "5ec40c20aa6f2e60de025bb4ef667efa1b0cd1c731bfbd1590ef48249c936e08",
+    "returned-sees-migrated-host.png": "4cb72d5af9cb9863bd27f4d3674ef838cf734956791bbed7d902c892da5c9600",
+    "setup_with_survivor.py": "22f85ed701e969f74a9eeaca25f6accba3da3bec30bb8e9c82c42c358d3882d5",
+    "shared-lifecycle.log": "35083289211f0fc3cce3a8ea5c995038688a7044f8fbacbf3d6e736412ebfce9",
+    "survivor-movement.png": "305ec7f04fef8e0afaaae72825ecaed44a142720fb7e6f3b3cf29e441bc63149",
+    "trace-audit.json": "2e2d81e93b7c104cc39b32fb2156f96a39068cd2068d3bf479efee58903c06ec"
+  },
+  "bulk_ignored": ".d1/runlogs/native-shared-tower-20261003; a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-shared-tower-20261003"
+}

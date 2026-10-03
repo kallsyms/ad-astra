@@ -94,7 +94,7 @@ const questProgressColumns = `character_id, runtime_key_hex, definition_json, va
 func (s *Store) ListQuestProgress(ctx context.Context, characterID string) ([]QuestProgress, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT p.character_id, p.runtime_key_hex, p.definition_json, p.values_json, p.revision, p.updated_at
       FROM quest_progress p JOIN selected_item_references r ON r.character_id=p.character_id AND r.runtime_key_hex=p.runtime_key_hex
-      WHERE p.character_id=? ORDER BY r.slot`, characterID)
+      WHERE p.character_id=? AND (?='' OR p.character_id IN (SELECT id FROM characters WHERE account_id=?)) ORDER BY r.slot`, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -142,6 +142,12 @@ func (s *Store) ApplyQuestProgress(ctx context.Context, input QuestProgressMutat
 		return fail(err)
 	}
 	defer tx.Rollback()
+	// Check the scoped owner before either the active item or a redeemed-event
+	// retry can expose another character's receipt or update its progress.
+	var owned int
+	if err := tx.QueryRowContext(ctx, `SELECT 1 FROM characters WHERE id=? AND (?='' OR account_id=?)`, input.CharacterID, s.accountID, s.accountID).Scan(&owned); err != nil {
+		return fail(fmt.Errorf("quest character is not owned: %w", err))
+	}
 	// An automatic step award retires its old runtime row. Preserve exact
 	// final-event retry semantics using the durable claim instead of resurrecting it.
 	var claimJSON string

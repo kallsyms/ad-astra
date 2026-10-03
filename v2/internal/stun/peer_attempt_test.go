@@ -3,6 +3,7 @@ package stun
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"net"
 	"testing"
 
@@ -12,7 +13,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
 
-func TestPeerAttemptSeparatesSenderDestinationAndTransaction(t *testing.T) {
+func TestPeerAttemptUsesCurrentSenderAndDoesNotInventWorldJoin(t *testing.T) {
 	host, err := worldhost.NewIdentity(worldwire.SockAddr{IP: [4]byte{10, 0, 0, 1}, PortLE: 30000})
 	if err != nil {
 		t.Fatal(err)
@@ -22,71 +23,108 @@ func TestPeerAttemptSeparatesSenderDestinationAndTransaction(t *testing.T) {
 		t.Fatal(err)
 	}
 	var previous *peerConnectionAttempt
+	var allocator peerprofile.ConnectionAllocator
 	for n := byte(1); n <= 2; n++ {
+		var slotCounter uint32
 		destination := worldwire.PeerRecord{SecurityID: [8]byte{n, 2, 3, 4, 5, 6, 7, 8}, SecurityKey: [16]byte{n}, Address: worldwire.PeerAddress{Private: worldwire.SockAddr{IP: [4]byte{10, 0, 0, 2}, PortLE: 30001}}}
-		attempt, err := newPeerConnectionAttempt(host, destination)
+		attempt, err := newPeerConnectionAttempt(host, destination, &allocator, &slotCounter)
 		if err != nil {
 			t.Fatal(err)
 		}
-		payloads, err := attempt.initialPayloads()
-		if err != nil || len(payloads) != 2 {
+		payloads, err := attempt.initialPayloads(0)
+		if err != nil || len(payloads) != 1 {
 			t.Fatalf("initial packets: %v", err)
 		}
 		connect, err := worldwire.ParsePeerControlPacket(payloads[0])
 		if err != nil {
 			t.Fatal(err)
 		}
-		join, err := worldwire.ParsePeerControlPacket(payloads[1])
-		if err != nil {
-			t.Fatal(err)
-		}
 		control := connect[0].(worldwire.ConnectRequest)
-		request := join[0].(worldwire.JoinRequest)
-		if control.Address != host.Record.Address || request.JoiningPeers[0].Address != host.Record.Address {
-			t.Fatal("sender endpoint inherited destination/captured endpoint")
+		if control.Address != host.Record.Address || *attempt.admittedDestination != destination.Address {
+			t.Fatal("sender or admission target inherited the other endpoint")
 		}
-		if request.SessionID != binary.BigEndian.Uint64(destination.SecurityID[:]) || request.SessionID == binary.BigEndian.Uint64(host.Record.SecurityID[:]) {
-			t.Fatal("join targets wrong session owner")
+		if control.InitialSequence > 0x3fffffff {
+			t.Fatal("initial sequence exceeds native clock-derived range")
 		}
-		if len(request.Players) != 0 || len(request.State.State.Players.Entries) != 0 || request.State.State.Unknown08 != 1234 {
-			t.Fatal("headless host inherited historical player/activity")
-		}
-		if previous != nil && (previous.connection.ID == attempt.connection.ID || previous.join.ID == attempt.join.ID) {
-			t.Fatal("separate peers share attempt IDs")
+		if previous != nil && previous.connection.Generation == attempt.connection.Generation {
+			t.Fatal("separate peers share generation")
 		}
 		previous = attempt
 	}
 }
 
 func TestPeerControlRepliesRequireCurrentTransactionAndNeverReplayOrdinal(t *testing.T) {
-	a := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{ID: 17}, join: peerprofile.JoinAttempt{SessionID: 100, ID: 200}}
-	s := &demonwareBDDTLSSession{venusInit: true, peerAttempt: a}
-	other := worldwire.MarshalPeerPacket(true, worldwire.ConnectRefuse{Unknown04: 18, Reason: 2}, worldwire.JoinRefuse{SessionID: 101, JoinID: 200, Reason: 4})
-	if responses := s.responsesForClientData(2, other); len(responses) != 0 || a.connectRefused != nil || a.joinRefused != nil {
+	a := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{InitialSequence: 17}}
+	other := worldwire.MarshalPeerControlPacket(worldwire.ConnectRefuse{InitialSequence: 18, Reason: 2}, worldwire.JoinRefuse{SessionID: 101, JoinID: 200, Reason: 4})
+	if responses := a.handleControl(other, 0); len(responses) != 0 || a.connectRefused != nil {
 		t.Fatal("another attempt changed current handshake")
 	}
-	valid := worldwire.MarshalPeerPacket(true, worldwire.ConnectRefuse{Unknown04: 17, Reason: 2}, worldwire.JoinRefuse{SessionID: 100, JoinID: 200, Reason: 4})
+	valid := worldwire.MarshalPeerControlPacket(worldwire.ConnectRefuse{InitialSequence: 17, Reason: 4}, worldwire.JoinRefuse{SessionID: 100, JoinID: 200, Reason: 4})
 	for _, sequence := range []uint32{25, 2, 1, 2} {
-		if len(s.responsesForClientData(sequence, valid)) != 0 || a.connectRefused == nil || *a.connectRefused != 2 || a.joinRefused == nil || *a.joinRefused != 4 {
+		if len(a.handleControl(valid, int64(sequence))) != 0 || a.connectRefused == nil || *a.connectRefused != 4 {
 			t.Fatal("refusal was not terminal and idempotent")
 		}
 	}
-	late := worldwire.MarshalPeerPacket(true, worldwire.ConnectResponse{Unknown04: 17}, worldwire.JoinComplete{SessionID: 100, JoinID: 200})
-	s.responsesForClientData(30, late)
-	if a.connectAccepted || a.joinAccepted {
+	late := worldwire.MarshalPeerControlPacket(worldwire.ConnectResponse{RecipientInitialSequence: 17}, worldwire.JoinComplete{SessionID: 100, JoinID: 200})
+	a.handleControl(late, 30)
+	if a.accepted() {
 		t.Fatal("late completion resurrected refused attempt")
 	}
-	fresh := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{ID: 17}, join: peerprofile.JoinAttempt{SessionID: 100, ID: 200}}
-	foreignCompletion := worldwire.MarshalPeerPacket(true, worldwire.ConnectResponse{Unknown04: 18}, worldwire.JoinComplete{SessionID: 100, JoinID: 201})
-	fresh.handleControl(foreignCompletion)
-	if fresh.connectAccepted || fresh.joinAccepted {
+	fresh := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{InitialSequence: 17}}
+	foreignCompletion := worldwire.MarshalPeerControlPacket(worldwire.ConnectResponse{RecipientInitialSequence: 18}, worldwire.JoinComplete{SessionID: 100, JoinID: 201})
+	fresh.handleControl(foreignCompletion, 0)
+	if fresh.accepted() {
 		t.Fatal("foreign completion accepted current attempt")
 	}
 	malformed := append([]byte(nil), valid...)
 	malformed[len(malformed)-1] |= 1
-	fresh.handleControl(malformed)
-	if fresh.connectRefused != nil || fresh.joinRefused != nil {
+	fresh.handleControl(malformed, 0)
+	if fresh.connectRefused != nil {
 		t.Fatal("partially parsed packet mutated attempt")
+	}
+	wrongEnvelope := bytes.Clone(valid)
+	wrongEnvelope[0] &^= 0x80
+	fresh.handleControl(wrongEnvelope, 0)
+	if fresh.connectRefused != nil {
+		t.Fatal("connected-channel discriminator entered control state machine")
+	}
+}
+
+func TestPeerConnectionRefusalRecovery(t *testing.T) {
+	for reason := uint8(0); reason <= 6; reason++ {
+		t.Run(fmt.Sprint(reason), func(t *testing.T) {
+			a := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{Generation: 136, InitialSequence: 29112}}
+			refuse := worldwire.ConnectRefuse{Generation: 136, InitialSequence: 29112, Reason: reason}
+			for range 2 {
+				if got := a.handleControl(worldwire.MarshalPeerControlPacket(refuse), 0); len(got) != 0 {
+					t.Fatal("refusal triggered an immediate retransmission")
+				}
+			}
+			a.handleControl(worldwire.MarshalPeerControlPacket(worldwire.ConnectResponse{
+				RecipientGeneration: 136, RecipientInitialSequence: 29112, SenderGeneration: 148, SenderInitialSequence: 144748,
+			}), 0)
+			wantAccepted := reason == 1 || reason == 2 || reason == 3 || reason == 6
+			if a.accepted() != wantAccepted {
+				t.Fatalf("accepted=%t after native refusal reason %d", a.accepted(), reason)
+			}
+			// A recoverable notification cannot revive a transaction already
+			// closed by a terminal reason.
+			refuse.Reason = 2
+			a.handleControl(worldwire.MarshalPeerControlPacket(refuse), 0)
+			if a.accepted() != wantAccepted {
+				t.Fatal("duplicate recovery changed terminal/established state")
+			}
+			remote := worldwire.ConnectRequest{Generation: 148, InitialSequence: 144748}
+			replies := a.handleControl(worldwire.MarshalPeerControlPacket(remote), 0)
+			if !wantAccepted && len(replies) != 0 {
+				t.Fatal("closed attempt answered with its retired channel generation")
+			}
+		})
+	}
+	a := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{InitialSequence: 17}}
+	a.handleControl(worldwire.MarshalPeerControlPacket(worldwire.ConnectRefuse{InitialSequence: 17, Reason: 7}), 0)
+	if a.connectRefused != nil || a.accepted() {
+		t.Fatal("unused refusal enum changed connection state")
 	}
 }
 
@@ -136,17 +174,78 @@ func TestPeerReconnectRetiresOldCredentialAndPendingPackets(t *testing.T) {
 	server := &Server{}
 	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074}
 	id := []byte{1, 2, 3, 4, 5, 6, 7, 8}
-	old := server.ensureBDDTLSSessionWithKey(remote, id, bytes.Repeat([]byte{1}, 16))
-	old.pendingData = [][]byte{{1, 2, 3}}
+	old := server.ensureBDDTLSSessionWithKey(remote, id, bytes.Repeat([]byte{1}, 16), nil)
+	old.handshakePacket = []byte{1, 2, 3}
 	old.peerAttempt = &peerConnectionAttempt{}
-	current := server.ensureBDDTLSSessionWithKey(remote, id, bytes.Repeat([]byte{2}, 16))
-	if current == old || !old.retired || len(old.pendingData) != 0 || current.peerAttempt != nil || bytes.Equal(old.serverTag, current.serverTag) {
+	current := server.ensureBDDTLSSessionWithKey(remote, id, bytes.Repeat([]byte{2}, 16), nil)
+	if current == old || !old.retired || current.peerAttempt != nil || bytes.Equal(old.serverTag, current.serverTag) {
 		t.Fatal("new credential reused retired peer state")
 	}
 	if server.findBDDTLSSession(remote, old.serverTag) != nil || server.findBDDTLSSession(remote, current.serverTag) != current {
 		t.Fatal("retired tag still resolves")
 	}
-	if server.ensureBDDTLSSessionWithKey(remote, id, bytes.Repeat([]byte{2}, 16)) != current {
+	if server.ensureBDDTLSSessionWithKey(remote, id, bytes.Repeat([]byte{2}, 16), nil) != current {
 		t.Fatal("duplicate current admission reset transport")
+	}
+}
+
+func TestPeerConnectResponseUsesBothOwnedTransactions(t *testing.T) {
+	local := worldwire.PeerAddress{Private: worldwire.SockAddr{IP: [4]byte{10, 0, 0, 1}, PortLE: 3074}}
+	remote := worldwire.ConnectRequest{Generation: 148, InitialSequence: 144748, Address: worldwire.PeerAddress{Private: worldwire.SockAddr{IP: [4]byte{10, 0, 0, 2}, PortLE: 3075}}}
+	for _, responseFirst := range []bool{false, true} {
+		a := &peerConnectionAttempt{connection: peerprofile.ConnectionAttempt{Generation: 136, InitialSequence: 29112, Address: local}}
+		response := worldwire.ConnectResponse{RecipientGeneration: 136, RecipientInitialSequence: 29112, SenderGeneration: remote.Generation, SenderInitialSequence: remote.InitialSequence, Address: remote.Address}
+		if responseFirst {
+			a.requestPublished = true
+			a.handleControl(worldwire.MarshalPeerControlPacket(response), 0)
+		}
+		first := a.handleControl(worldwire.MarshalPeerControlPacket(remote), 0)
+		want := 2
+		if responseFirst {
+			want = 1
+		}
+		if len(first) != want {
+			t.Fatal("wrong connection exchange", len(first))
+		}
+		parsed, err := worldwire.ParsePeerControlPacket(first[len(first)-1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := parsed[0].(worldwire.ConnectResponse)
+		if len(first[len(first)-1]) != 56 || got.RecipientGeneration != 148 || got.RecipientInitialSequence != 144748 || got.SenderGeneration != 136 || got.SenderInitialSequence != 29112 || got.Address != local {
+			t.Fatal("incorrect typed response", got)
+		}
+		duplicate := a.handleControl(worldwire.MarshalPeerControlPacket(remote), 0)
+		if len(duplicate) != 1 || !bytes.Equal(duplicate[0], first[len(first)-1]) {
+			t.Fatal("duplicate request changed response/resent local request")
+		}
+		foreign := response
+		foreign.SenderInitialSequence++
+		a.phase = peerOpening
+		a.handleControl(worldwire.MarshalPeerControlPacket(foreign), 0)
+		if a.accepted() {
+			t.Fatal("foreign sender transaction accepted")
+		}
+		foreign = response
+		foreign.RecipientInitialSequence++
+		a.handleControl(worldwire.MarshalPeerControlPacket(foreign), 0)
+		if a.accepted() {
+			t.Fatal("foreign recipient transaction accepted")
+		}
+		foreign = response
+		foreign.Address.Private.PortLE++
+		a.handleControl(worldwire.MarshalPeerControlPacket(foreign), 0)
+		if a.accepted() {
+			t.Fatal("foreign sender address accepted")
+		}
+		a.handleControl(worldwire.MarshalPeerControlPacket(response), 0)
+		if !a.accepted() {
+			t.Fatal("matching response rejected")
+		}
+		remote.InitialSequence++
+		if len(a.handleControl(worldwire.MarshalPeerControlPacket(remote), 0)) != 0 {
+			t.Fatal("old association accepted replacement application identity")
+		}
+		remote.InitialSequence--
 	}
 }

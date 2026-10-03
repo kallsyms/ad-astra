@@ -147,14 +147,27 @@ func TestFreshAdmissionDrivesCinematicLoadWithoutRestarting(t *testing.T) {
 			}
 			req := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
 			s := &Session{role: "activity", outbound: make(chan outboundBatch, 8)}
+			s.conn = &missionLevelWriteConn{}
+			s.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+			s.cryptoReady = true
+			var emitted []SelectedAccountResponse
 			go func() {
 				for {
 					select {
 					case <-ctx.Done():
 						return
 					case batch := <-s.outbound:
+						decodeErr := s.writeMessages(batch.messages)
+						for _, message := range batch.messages {
+							response, err := ParseSelectedAccountResponse(message.payload)
+							if err != nil {
+								decodeErr = err
+								break
+							}
+							emitted = append(emitted, response)
+						}
 						if batch.done != nil {
-							batch.done <- nil
+							batch.done <- decodeErr
 						}
 					}
 				}
@@ -186,6 +199,8 @@ func TestFreshAdmissionDrivesCinematicLoadWithoutRestarting(t *testing.T) {
 			}
 			send := func(phase int8, reference WorldLoadReference, want int8) {
 				t.Helper()
+				previousPhase := s.selectedCore.Load.GoalPhase
+				emitted = nil
 				var w SchemaBitWriter
 				w.WriteBit(true)
 				writeWorldDelta(&w, worldAuthority{GoalState: (WorldAuthorityGoal{Phase: phase, Reference: reference, Counter: 791}).Marshal()})
@@ -193,8 +208,37 @@ func TestFreshAdmissionDrivesCinematicLoadWithoutRestarting(t *testing.T) {
 				if err != nil || !handled {
 					t.Fatal("load acknowledgment", err)
 				}
+				if s.selectedCore.Load.GoalPhase != previousPhase {
+					t.Fatal("client report applied load before coordinator publication")
+				}
+				if err := s.flushSelectedAccountPublication(ctx, s.selectedCore); err != nil {
+					t.Fatal(err)
+				}
 				if s.selectedCore.Load.GoalPhase != want {
 					t.Fatalf("goal phase=%d want%d", s.selectedCore.Load.GoalPhase, want)
+				}
+				if previousPhase != want {
+					var published bool
+					for _, response := range emitted {
+						if response.RowKind != SAReplicateMembership {
+							continue
+						}
+						membership, ok := decodeTowerMembership(response.Body)
+						if !ok {
+							t.Fatal("invalid membership")
+						}
+						if membership.Members == nil {
+							continue
+						}
+						load, err := ParseMembershipLoadState(membership.Load)
+						if err != nil || load.GoalPhase != want {
+							t.Fatalf("published load phase: %+v, %v", load, err)
+						}
+						published = true
+					}
+					if !published {
+						t.Fatal("load change had no membership publication")
+					}
 				}
 			}
 			wrong := initial.Goal
@@ -251,9 +295,13 @@ func TestAuxiliaryScenesUseAmbientCatalogAndOwnedPlayer(t *testing.T) {
 					continue
 				}
 				s.towerBubble.current = &bubbleReference{Index: scene.MapBubble<<3 | scene.StateIndex}
+				s.selectedCore.Membership.Slots[0].Authority = &worldAuthority{Current: &worldReference{
+					bubbleReference: *s.towerBubble.current,
+					Peer:            &worldPeer{Owner: s.selectedCore.Join.ServiceToken},
+				}}
 				rows, err = s.destinationCoreSensorSnapshot(req)
-				if err != nil {
-					t.Fatal(err)
+				if err != nil || len(rows) != 1 {
+					t.Fatalf("owned auxiliary snapshot: rows=%d err=%v", len(rows), err)
 				}
 				records, err := readInitialSensorRecords(rows[0].Body)
 				if err != nil {

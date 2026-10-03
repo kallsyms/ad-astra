@@ -196,3 +196,16 @@ func TestImportedTowerAccessRepairsMissingIntroHistory(t *testing.T) {
 		t.Fatal("rewrote provider completion")
 	}
 }
+
+// Exercise the repair independently; production runs it only as a migration.
+func (s *Store) repairImportedHistory(ctx context.Context) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = repairAllImportedHistoryTx(ctx, tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}

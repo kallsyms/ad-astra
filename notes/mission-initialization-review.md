@@ -1,6 +1,19 @@
 # Restoration and Warmind initialization review
 
-Static review began September17,2026; live findings are updated September18.
+Current status, October3: all initial/global/encounter records in these serving
+paths are generated typed state. Restoration W and Warmind X passed supported
+solo combat, rewards and normal Orbit departure after capture removal. See
+[Restoration](restoration-mission.md) and [Warmind](warmind-mission.md) for exact
+scope and assistance. The four extra globals are first-registration authored
+private dependencies, not evidence of a prior visit; see
+[authored initialization](../progress_logs/2026-10-02-authored-initialization.md).
+Revisits and general fireteam completion remain unproven.
+
+## Historical September17–18 initializer comparison
+
+The comparison below records the former opt-in migration experiment. Its
+capture-baseline instructions and flags describe that experiment, not current
+serving configuration. Static review began September17,2026.
 Both candidates have a complete package
 roster for their selected private scene, but reset/default initialization is
 not a reconstructed encounter state. Evidence uses hardware June16 frames3640
@@ -276,3 +289,31 @@ member annotations.
 
 Decoded changes and initial mapping:
 [`warmind-initial-versus-effects.json`](../progress_logs/mission-initialization-20260917-evidence/warmind-initial-versus-effects.json).
+
+## Generated mission delivery and replacement
+
+Story command authority commits once; an activity-owned frozen delivery plan
+now tracks complete role-batch local write receipts separately. Failed or
+canceled writes no longer mark the effect delivered. Same-admission retries
+preserve application stages while allocating fresh transport encryption nonces.
+Validated primary/auxiliary replacement resets affected state to its preceding
+published baseline before replay; incomplete local preload cannot receipt that
+reset. See `progress_logs/2026-09-29-frozen-story-delivery.md` and the compact
+`captures/ps3/analysis/peer-parity-20260929/frozen-story-delivery-proof.json`.
+
+Guardian effects now use the same retained delivery plan, including a separately
+receipted ship-load continuation. Ordinary admitted traffic resumes pending
+one-shot incidents after replacement. Initial publication, C11 refresh, C15
+scene initialization and Guardian full-state requests retain typed demand while
+effect stages are pending, then build snapshots from final state after delivery.
+Mixed scene/Guardian obligations survive failed writes and replacement; new
+admissions still require their own Current before being marked committed.
+See `progress_logs/2026-09-29-guardian-delivery-refresh.md` and
+`captures/ps3/analysis/peer-parity-20260929/guardian-delivery-refresh-proof.json`.
+
+This does not establish all-peer delivery: strike guest fanout remains best
+effort with its existing independent snapshot policy. Historical results
+payload/header comparisons passed three cases despite different complete packet
+grouping/contexts. Exact captured counters and dispatch boundaries are not
+acceptance requirements; owned state, ordering, delivery and the native outcomes
+above are the relevant checks. Full retail mission coverage remains unclaimed.

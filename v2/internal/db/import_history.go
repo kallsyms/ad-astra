@@ -130,12 +130,7 @@ func repairImportedHistoryTx(ctx context.Context, tx *transaction, cid string, r
 	return err
 }
 
-func (s *Store) repairImportedHistory(ctx context.Context) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
+func repairAllImportedHistoryTx(ctx context.Context, tx *transaction) error {
 	rows, err := tx.QueryContext(ctx, `SELECT c.id FROM characters c JOIN bungie_imports b ON b.character_id=c.id ORDER BY c.id`)
 	if err != nil {
 		return err
@@ -159,5 +154,5 @@ func (s *Store) repairImportedHistory(ctx context.Context) error {
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }

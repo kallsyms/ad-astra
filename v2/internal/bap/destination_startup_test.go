@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"testing"
@@ -9,23 +10,38 @@ import (
 
 func startupSession(t *testing.T, selection DirectorSelection, character uint64) (*Session, SelectedAccountRequest, context.Context) {
 	t.Helper()
-	ctx, cancel := context.WithCancel(context.Background())
-	t.Cleanup(cancel)
 	token := [8]byte{7: 9}
 	join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: character, ConnectionIdentity: 33}}
+	return startupSessionWithJoin(t, selection, token, join)
+}
+
+func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]byte, join SelectedAccountJoin, observe ...func(outboundBatch)) (*Session, SelectedAccountRequest, context.Context) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
 	body, err := join.Marshal()
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Session{role: "activity", outbound: make(chan outboundBatch, 16)}
+	s := &Session{role: "activity", serviceToken: token, conn: &missionLevelWriteConn{}, outbound: make(chan outboundBatch, 16)}
+	s.crypto, s.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+	writerDone := make(chan struct{})
+	t.Cleanup(func() { cancel(); <-writerDone })
 	go func() {
+		defer close(writerDone)
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case batch := <-s.outbound:
+				err := s.writeMessages(batch.messages)
+				if err == nil {
+					for _, observer := range observe {
+						observer(batch)
+					}
+				}
 				if batch.done != nil {
-					batch.done <- nil
+					batch.done <- err
 				}
 			}
 		}
@@ -39,13 +55,22 @@ func startupSession(t *testing.T, selection DirectorSelection, character uint64)
 	}
 	return s, req, ctx
 }
-func startupLoad(t *testing.T, s *Session, req SelectedAccountRequest, ctx context.Context, phase int8, goal WorldLoadReference) {
-	t.Helper()
+func startupLoadRequest(req SelectedAccountRequest, phase int8, goal WorldLoadReference) SelectedAccountRequest {
 	var w SchemaBitWriter
 	w.WriteBit(true)
 	writeWorldDelta(&w, worldAuthority{GoalState: (WorldAuthorityGoal{Phase: phase, Reference: goal, Counter: 915}).Marshal()})
-	if handled, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(req.ServiceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0)); !handled || err != nil {
+	return NewSelectedAccountRequest(req.ServiceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0)
+}
+
+func startupLoad(t *testing.T, s *Session, req SelectedAccountRequest, ctx context.Context, phase int8, goal WorldLoadReference) {
+	t.Helper()
+	if handled, err := s.handleSelectedAccountCore(ctx, startupLoadRequest(req, phase, goal)); !handled || err != nil {
 		t.Fatal("load report", err)
+	}
+	// The load coordinator applies the reported goal at its own publication
+	// boundary, after the client observation has been replicated.
+	if err := s.flushSelectedAccountPublication(ctx, s.selectedCore); err != nil {
+		t.Fatal("load application", err)
 	}
 }
 func startupPlayerRequest(t *testing.T, req SelectedAccountRequest, ordinal int32, sequence uint32, ready, started bool) SelectedAccountRequest {
@@ -107,7 +132,11 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
-			s, req, ctx := startupSession(t, selection, 0x2000000123456789)
+			written := make(chan outboundBatch, 64)
+			token := [8]byte{7: 9}
+			join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: 0x2000000123456789, ConnectionIdentity: 33}}
+			s, req, ctx := startupSessionWithJoin(t, selection, token, join, func(batch outboundBatch) { written <- batch })
+			attachStartupPublisherForTest(s)
 			clockAnchor := s.towerBubble.sensorClockAt
 			if clockAnchor.IsZero() {
 				t.Fatal("fresh admission has no running sensor clock")
@@ -127,8 +156,8 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 			initialGoal := core.Load.Goal
 			if startup.CinematicKey != nil {
 				startupPlayer(t, s, req, 1, true, true)
-				if startup.Lifetime.Phase != ActivityLifetimeInitial {
-					t.Fatal("player report bypassed pending initial load")
+				if startup.Lifetime.Phase != ActivityLifetimeReady || startup.Cinematic.Phase != CinematicIdle {
+					t.Fatal("readiness did not preserve the pending cinematic load")
 				}
 				startupLoad(t, s, req, ctx, 0, initialGoal)
 				if startup.InitialLoadComplete {
@@ -159,23 +188,23 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 				wrong := key
 				wrong.Index++
 				for _, request := range []SelectedAccountRequest{cinematicRequest(t, req, IncidentCinematicRetired, 7, 22, key), cinematicRequest(t, req, IncidentCinematicRetired, 8, core.Join.Identity.CharacterKey, wrong)} {
-					if rows, err := s.destinationCoreIncident(request); err != nil || len(rows) != 0 {
+					if changed, err := s.destinationCoreIncident(request); err != nil || changed {
 						t.Fatal("foreign participant/sensor advanced startup", err)
 					}
 				}
 				ended := cinematicRequest(t, req, IncidentCinematicEnded, 10, core.Join.Identity.CharacterKey, key)
-				if _, err := s.destinationCoreIncident(ended); err != nil {
+				if _, err := s.handleSelectedAccountCore(ctx, ended); err != nil {
 					t.Fatal(err)
 				}
 				if len(startup.Cinematic.Unknown18) != 1 || startup.Cinematic.Unknown18[0] != core.Join.Identity.CharacterKey {
 					t.Fatal("completion lost live participant")
 				}
-				if rows, err := s.destinationCoreIncident(cinematicRequest(t, req, IncidentCinematicRetired, 9, core.Join.Identity.CharacterKey, key)); err != nil || len(rows) != 0 {
+				if changed, err := s.destinationCoreIncident(cinematicRequest(t, req, IncidentCinematicRetired, 9, core.Join.Identity.CharacterKey, key)); err != nil || changed {
 					t.Fatal("reordered event retired cinematic")
 				}
 				retired := cinematicRequest(t, req, IncidentCinematicRetired, 11, core.Join.Identity.CharacterKey, key)
-				rows, err := s.destinationCoreIncident(retired)
-				if err != nil || len(rows) != 3 {
+				_, err := s.handleSelectedAccountCore(ctx, retired)
+				if err != nil {
 					t.Fatal("retirement did not publish playable load", err)
 				}
 				if core.Load.GoalPhase != 2 || core.Globals.InsertionPoint != startup.Playable.Index {
@@ -186,8 +215,27 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 					t.Fatal("old load completed new insertion")
 				}
 				startupLoad(t, s, req, ctx, 3, startup.Playable)
+				for len(written) != 0 {
+					<-written
+				}
+				wantGlobal := bytes.Clone(s.towerBubble.global)
+				s.mu.Lock()
+				core.Publication.pending.globals = []SelectedAccountResponse{NewSelectedAccountResponse(req.ServiceToken, SAGlobalActivityState, append([]byte(nil), s.towerBubble.global...))}
+				s.mu.Unlock()
 				startupLoad(t, s, req, ctx, 0, startup.Playable)
-				if rows, err := s.destinationCoreIncident(retired); err != nil || len(rows) != 0 {
+				s.mu.Lock()
+				retainedGlobalDemand := len(core.Publication.pending.globals) != 0
+				s.mu.Unlock()
+				var publishedGlobal bool
+				for len(written) != 0 {
+					for _, row := range feedbackBatchRows(t, <-written) {
+						publishedGlobal = publishedGlobal || row.RowKind == SAGlobalActivityState && bytes.Equal(row.Body, wantGlobal)
+					}
+				}
+				if retainedGlobalDemand || !publishedGlobal {
+					t.Fatal("goal completion did not deliver its pending global publication")
+				}
+				if changed, err := s.destinationCoreIncident(retired); err != nil || changed {
 					t.Fatal("duplicate retirement restarted loading")
 				}
 			}
@@ -218,6 +266,7 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 }
 func TestDestinationCinematicSkipAndWrongService(t *testing.T) {
 	s, req, ctx := startupSession(t, moonDarkBeyondActivity, 12345)
+	attachStartupPublisherForTest(s)
 	core := s.selectedCore
 	startupLoad(t, s, req, ctx, 3, core.Load.Goal)
 	startupLoad(t, s, req, ctx, 0, core.Load.Goal)
@@ -228,7 +277,7 @@ func TestDestinationCinematicSkipAndWrongService(t *testing.T) {
 	if _, err := s.destinationCoreIncident(wrong); err == nil {
 		t.Fatal("accepted another service token")
 	}
-	if _, err := s.destinationCoreIncident(request); err != nil {
+	if _, err := s.handleSelectedAccountCore(ctx, request); err != nil {
 		t.Fatal(err)
 	}
 	if !core.Startup.PlayableRequested {

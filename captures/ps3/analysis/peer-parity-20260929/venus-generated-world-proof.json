@@ -1,0 +1,146 @@
+{
+  "source": {
+    "starting_db_sha256": "3b36b5dd008736b065584aa53c7b00def2f2d3f4633c0f6818c64920b53faa86",
+    "source_manifest": "64a05dcb6a2bf7ea69526a957bfb2b03b300865094dd781437c50cf6501dcbd8",
+    "candidate_sha256": "c005c76778807f4a7d5d0940e50c8f60ecd4f591eb363104b78a3cd5b4425800"
+  },
+  "runtime": {
+    "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "peer_flags": [],
+    "assists": [],
+    "decoder_policy": "PPU and SPU LLVM",
+    "setup_events": [
+      "Rejected provisioning DB hash before changing runtime; actual destination.sqlite backup matches prior baseline",
+      "First RPCS3 process exited before boot: docker exec lacked Qt plugin path. Existing /usr/plugins/platforms supplied for next startup",
+      "Menu helper startup wait expired during LLVM compilation; resumed helper against same running game, no game restart"
+    ]
+  },
+  "pose_before": {
+    "address": 812553232,
+    "director": 812551024,
+    "player_index": 0,
+    "camera_mode": 4,
+    "position": [
+      -79.66891479492188,
+      -677.9973754882812,
+      11.026928901672363
+    ],
+    "velocity": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "forward": [
+      6.085760560381459e-06,
+      1.0,
+      0.0
+    ],
+    "up": [
+      -0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "pose_after": {
+    "address": 812553232,
+    "director": 812551024,
+    "player_index": 0,
+    "camera_mode": 4,
+    "position": [
+      -79.66873931884766,
+      -674.7772216796875,
+      10.625177383422852
+    ],
+    "velocity": [
+      0.00022888182138558477,
+      4.028319835662842,
+      -0.4699515998363495
+    ],
+    "forward": [
+      6.085760560381459e-06,
+      1.0,
+      0.0
+    ],
+    "up": [
+      -0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "controller_move": {
+    "stick": "left",
+    "x": 0,
+    "y": -1,
+    "seconds": 1.2
+  },
+  "measured_distance": 3.245118620976508,
+  "world_rendering": true,
+  "movement_verified": true,
+  "current224": "unexercised; own Requested224 while remaining at Current80 spawn is not established failure",
+  "native_sensor_count": 350,
+  "initial_pending_count": 0,
+  "evidence_files": [
+    "first-world.png",
+    "after-measured-move.png",
+    "pose-before.json",
+    "pose-after.json",
+    "native-sensors.json",
+    "native-goal-member2.json"
+  ],
+  "captured_at": 1790698035.3571346,
+  "trace_sha256": "cb1a501650fc2fe4695459582bc460474b8c33235774d63b625f045b2dfbe12a",
+  "transitions": {
+    "0": [],
+    "1": [
+      {
+        "index": 80,
+        "time": 1790697666.7618766,
+        "frame": 309
+      }
+    ],
+    "2": [
+      {
+        "index": 80,
+        "time": 1790697666.7033138,
+        "frame": 301
+      }
+    ],
+    "3": [
+      {
+        "index": 80,
+        "time": 1790697688.6680803,
+        "frame": 473
+      }
+    ]
+  },
+  "C06_counts": {
+    "2": 94,
+    "1": 2
+  },
+  "last_frame_time": 1790698036.4678054,
+  "seconds_after_launch": 397.4887194633484,
+  "cleanup_verified": true,
+  "selected_activity": 3399843403,
+  "selected_type": 1686739444,
+  "selection_frame": 175,
+  "restored_baseline_files": {
+    "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+    "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+    "client1/config.yml": "7f1043b3119cd940821a67f1aa3e221c18898ecf131c6595b89ac3453a8f5645",
+    "client1/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+  },
+  "durable_images": [
+    {
+      "path": "captures/rpcs3/analysis/20260929-generated-venus/venus-first-world.jpg",
+      "original_png_sha256": "7e87003ab0d02b243aee7a0834d108ddc780966757e25d41781172b279154155",
+      "derivative_jpeg_sha256": "a0e2d4151fa451ac9884df3d460b8ca314d5c9cb1d595915f351d082fc48c603"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260929-generated-venus/venus-after-move.jpg",
+      "original_png_sha256": "69bbe9caf665bd552537c1b11958426fc157014a1973b20118d6e0ea52978d07",
+      "derivative_jpeg_sha256": "810e4f80494adc05cf6c2875d652699b3afc94de2b91517583e662a58c4e554b"
+    }
+  ]
+}

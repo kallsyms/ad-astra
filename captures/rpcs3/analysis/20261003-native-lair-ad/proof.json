@@ -1,0 +1,48 @@
+{
+  "trial": "AD",
+  "date": "2026-10-03",
+  "result": "pass: isolated solo Refinery countdown/reload, retained real kill, fresh owner and post-reset Ghost/enemies",
+  "source": {
+    "manifest": ".d1/runlogs/generated-acceptance-20260926/source-lair-filter-reset-verified-20261003-manifest.json",
+    "sha256": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+    "files": 1288,
+    "binary_sha256": "6f2b392c6594524adc60cfc949ecc359e57b11e4a0ec97af8a22cf04185473f8",
+    "checks": {
+      "focused_seconds": 0.838,
+      "race_seconds": 10.831,
+      "full_seconds": 22.522
+    }
+  },
+  "runtime": {
+    "host": "a3950x",
+    "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "bulk_evidence": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-lair-ad-20261003",
+    "cleaned": true
+  },
+  "limits": [
+    "One complete native Refinery checkpoint; no second-reset claim.",
+    "No new native Blast/Lair checkpoint run; existing static audits and behavioral tests remain scoped."
+  ],
+  "artifacts": {
+    "README.md": "0c2da802d65ebc8b26e8d99f06bbc26bef64171b8652831dacc6305b95a947a1",
+    "ad-after-reset-player.json": "a26151a37dd99db35a807464c73309e9cab5ebb3a58a1c150a3e01f84b532e42",
+    "ad-cleanup.json": "5522377d6e037d92267418457e7c0f758da75f746def985a819d0885af9f6de8",
+    "ad-launch-preflight.json": "da50d30650cc4c872f9d66a9112b91954d752b68e27d1bc9b36983f2472d03ef",
+    "ad-preflight.json": "b89864d7f5efbb9d5267be9321bcec777c5ce8a4da687a6e12edaf11cfa4067d",
+    "ad-restore.json": "becbcbb699e4961f5211c0734237e36b94b5ff470b7589b515b3f61e953d6eb1",
+    "ad-start.sh": "7e0ad4d140116d1af84df541205ca1f0c7d0f4f94d0339745b7aa0f3bf847fdd",
+    "checkpoint-restart.png": "6d6e424cfe48db2da036fcabbd8eaaca98965c13e2347ee8973462f330daf42e",
+    "checkpoint-wire.json": "ffc0586cf11ec74d7fc5c22054f32fd66e6133e01d9ebe91760fac03ef87c275",
+    "countdown.png": "f298affd2510cbe14e498fb3312931f52bff67257d92dabf93ae6ea96977fffc",
+    "first-hud.png": "7bf446e209e41f9fd6cbf94013141eb63ceb9376fb3f67c99fb0c4d707385342",
+    "first-kill.png": "1ab211dc69de33ce300e502e5a504dabe381b8cdea241e92642d2088e42f5f75",
+    "fresh-enemies.png": "b74084345ff424eb18409dfee9076a04018bab991ebe346c620677e327ef7e5b",
+    "inputs-assistance.json": "cbe5d9cab9540ea71a569658b8bf0795d35e4b40b94cea33dd9904039d863d29",
+    "outcome.json": "b0f66544f4a79a06dc9e47f3d8fbaa0e20e4328c074b719ed719b71693cfc013",
+    "recovered-entry.png": "55ef926b34176a68ead6561de13268036464cb766a8c7c8a7bf6f8b8c36e3ecf"
+  }
+}

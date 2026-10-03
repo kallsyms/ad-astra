@@ -1,0 +1,91 @@
+{
+  "scope": "Behavioral owned-role local-write recovery; no new retail payload or encrypted-wire parity claim",
+  "source_manifest": {
+    "files": 1216,
+    "sha256": "f2a127a2c05d0f19a09c98b01cd92ca9f2961cb2b5fa4088d7a48057624822bd"
+  },
+  "focused_source": [
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "ec4b58141e013256cf57f5fbda2e2451973b4b21e8dc275fec68e9d99f3e174a"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "sha256": "aee1f963453b73d44fb79cc0749f8ba032ab69539ff53316fcf2d6ce5b2829ef"
+    },
+    {
+      "path": "v2/internal/bap/generated_mission_binding.go",
+      "sha256": "74f5bef08627ce999eea8532188c1afc95fd10b5643588fff3ab6430fc4780ed"
+    },
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "sha256": "d6a7faab1cf8214d86128f2cc504a788535688396fe003cbd9c9fdb590e4d74d"
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "sha256": "d560d70764b4b96a994542872201b5419acf82340563f085aa89b788ac7d6f52"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "26b4f6f076ad4dcd0b1f0d267764ca25bb94d03ea09452792808a7776a544292"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission.go",
+      "sha256": "87202daa66fc860490698c44de1c2906da7667fb50b2f25b01c4fe72d102a39c"
+    },
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "5cd939f20bc2286fe83c135af13b31efcb948f1b92ff933325d989b9c17ec03d"
+    },
+    {
+      "path": "v2/internal/bap/packets.go",
+      "sha256": "7a323597a0cd4027774ca40349af95b0a6afbdfdb32b772e882ff76d81fd79d3"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "911869863ac97ed83dff711a2f74ecc84191362fd380cfb5cb4ca5d0d30dff54"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery_test.go",
+      "sha256": "ebec2c3fde14ee53f741c3c4472941d8ba89f161bd5fbd4aa602eaa89246ef18"
+    }
+  ],
+  "checks": [
+    {
+      "name": "full BAP",
+      "seconds": 17.872,
+      "log": "story-frozen-final-full.log",
+      "sha256": "71386913c0e4f9ce44ba47d6ebd55195049c129335772b07956ffccc5cf16e58"
+    },
+    {
+      "name": "affected race including shared Tower/strike/entity and recovery",
+      "seconds": 16.669,
+      "log": "story-frozen-final-race.log",
+      "sha256": "947618962c863624f09cf529e4226f415e45a30697e97f50174cbe4f22c58535"
+    },
+    {
+      "name": "staticcheck v0.8.1 offlineaudit BAP",
+      "log": "story-frozen-final-staticcheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "earlier results causal audit",
+      "seconds": 0.925,
+      "log": "story-frozen-results-audit.log",
+      "sha256": "7c1120bdd6058dbb207fc932d471734a82366210921770ecf4ddac2a97f327ca"
+    }
+  ],
+  "remote_log_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "behavioral_tests": [
+    "TestStoryDeliveryRetriesFailedRoleBatchWithoutReapplying",
+    "TestStoryDeliveryLateReceiptAndSameTokenReplacement",
+    "TestStoryReplacementResetPrecedesFrozenIntermediateStages",
+    "TestStoryAuxiliaryRecoveryWaitsForLocalRegistration"
+  ],
+  "open": [
+    "ordinary concurrent refresh may expose final authority before pending intermediate stages",
+    "Guardian early delivery latch and post-write ship-load action",
+    "strike guest fanout is best effort, not all-peer receipted",
+    "existing whole-window/context/status/framing and full native baseline acceptance queue"
+  ]
+}

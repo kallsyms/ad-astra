@@ -14,6 +14,7 @@ const (
 	PeerConnectResponse  PeerMessageKind = 5
 	PeerConnectRefuse    PeerMessageKind = 6
 	PeerConnectEstablish PeerMessageKind = 7
+	PeerConnectClosed    PeerMessageKind = 8
 	PeerJoinComplete     PeerMessageKind = 11
 	PeerJoinRefuse       PeerMessageKind = 13
 )
@@ -21,28 +22,85 @@ const (
 // ConnectRefuse is the native 12-byte object at 008c8f08. The first two
 // values identify the connection attempt; the final enum is three bits.
 type ConnectRefuse struct {
-	Unknown00, Unknown04 uint32
-	Reason               uint8
+	Generation, InitialSequence uint32
+	Reason                      uint8
 }
 
 func (ConnectRefuse) peerKind() PeerMessageKind { return PeerConnectRefuse }
 func (ConnectRefuse) nativeSize() uint16        { return 12 }
 func (m ConnectRefuse) WriteTo(w *bitstream.SchemaBitWriter) {
-	w.WriteUint(uint64(m.Unknown00), 32)
-	w.WriteUint(uint64(m.Unknown04), 32)
+	w.WriteUint(uint64(m.Generation), 32)
+	w.WriteUint(uint64(m.InitialSequence), 32)
 	bounded(w, uint64(m.Reason), 3)
+}
+
+// ConnectClosed is constructed by 00941624 and written by 008c9180.
+// The receiver's generation precedes the sender's generation and a five-bit reason.
+type ConnectClosed struct {
+	RecipientGeneration uint32
+	SenderGeneration    uint32
+	Reason              uint8
+}
+
+func (ConnectClosed) peerKind() PeerMessageKind { return PeerConnectClosed }
+func (ConnectClosed) nativeSize() uint16        { return 12 }
+func (m ConnectClosed) WriteTo(w *bitstream.SchemaBitWriter) {
+	w.WriteUint(uint64(m.RecipientGeneration), 32)
+	w.WriteUint(uint64(m.SenderGeneration), 32)
+	bounded(w, uint64(m.Reason), 5)
 }
 
 // ConnectResponse is the native 52-byte object encoded by 008c8d18.
 type ConnectResponse struct {
-	Unknown00, Unknown04, Unknown08, Unknown0C uint32
-	Address                                    PeerAddress
+	RecipientGeneration      uint32
+	RecipientInitialSequence uint32
+	SenderGeneration         uint32
+	SenderInitialSequence    uint32
+	Address                  PeerAddress
+}
+
+// ConnectEstablish travels in a reliable stream. Its native object is eight
+// bytes, but the reliable message includes a six-bit kind and 16-bit native
+// size, giving an 86-bit payload. Native handler0089a5b0 validates both channel
+// generations; no transport sequence or player identity is part of this object.
+type ConnectEstablish struct {
+	RecipientGeneration uint32
+	SenderGeneration    uint32
+}
+
+func (ConnectEstablish) peerKind() PeerMessageKind { return PeerConnectEstablish }
+func (ConnectEstablish) nativeSize() uint16        { return 8 }
+func (m ConnectEstablish) WriteTo(w *bitstream.SchemaBitWriter) {
+	w.WriteUint(uint64(m.RecipientGeneration), 32)
+	w.WriteUint(uint64(m.SenderGeneration), 32)
+}
+
+func MarshalReliablePeerMessage(message PeerMessage) ChannelBits {
+	var w bitstream.SchemaBitWriter
+	w.WriteUint(uint64(message.peerKind()), 6)
+	w.WriteUint(uint64(message.nativeSize()), 16)
+	message.WriteTo(&w)
+	return ChannelBits{Data: w.Bytes(), Bits: w.BitLen()}
+}
+
+func ParseReliableEstablishment(payload ChannelBits) (ConnectEstablish, error) {
+	var message ConnectEstablish
+	if payload.Bits != 86 || len(payload.Data) != 11 || payload.Data[10]&3 != 0 {
+		return message, fmt.Errorf("invalid reliable establishment extent")
+	}
+	r := &peerControlReader{SchemaBitReader: bitstream.NewSchemaBitReader(payload.Data)}
+	if r.uint(6) != uint64(PeerConnectEstablish) || r.uint(16) != 8 {
+		return message, fmt.Errorf("not a reliable establishment message")
+	}
+	message.RecipientGeneration = uint32(r.uint(32))
+	message.SenderGeneration = uint32(r.uint(32))
+	return message, r.err
 }
 
 func (ConnectResponse) peerKind() PeerMessageKind { return PeerConnectResponse }
 func (ConnectResponse) nativeSize() uint16        { return 52 }
 func (m ConnectResponse) WriteTo(w *bitstream.SchemaBitWriter) {
-	for _, value := range []uint32{m.Unknown00, m.Unknown04, m.Unknown08, m.Unknown0C} {
+	for _, value := range []uint32{m.RecipientGeneration, m.RecipientInitialSequence, m.SenderGeneration, m.SenderInitialSequence} {
 		w.WriteUint(uint64(value), 32)
 	}
 	m.Address.WriteTo(w)
@@ -83,20 +141,24 @@ func (m JoinComplete) WriteTo(w *bitstream.SchemaBitWriter) {
 // object size cannot be used to skip an unknown variable-length wire object.
 func ParsePeerControlPacket(body []byte) ([]PeerMessage, error) {
 	r := &peerControlReader{SchemaBitReader: bitstream.NewSchemaBitReader(body)}
-	r.uint(1) // Packet flag; both values occur on native transports.
+	if r.uint(1) != 1 {
+		return nil, fmt.Errorf("connected channel packet is not a control packet")
+	}
 	var messages []PeerMessage
 	for r.uint(1) != 0 && r.err == nil {
 		kind, size := PeerMessageKind(r.uint(6)), uint16(r.uint(16))
 		var message PeerMessage
 		switch kind {
 		case PeerConnectRequest:
-			message = ConnectRequest{Unknown00: uint32(r.uint(32)), Unknown04: uint32(r.uint(32)), Address: r.address()}
+			message = ConnectRequest{Generation: uint32(r.uint(32)), InitialSequence: uint32(r.uint(32)), Address: r.address()}
 		case PeerJoinRequest:
 			message = r.joinRequest()
 		case PeerConnectResponse:
-			message = ConnectResponse{Unknown00: uint32(r.uint(32)), Unknown04: uint32(r.uint(32)), Unknown08: uint32(r.uint(32)), Unknown0C: uint32(r.uint(32)), Address: r.address()}
+			message = ConnectResponse{RecipientGeneration: uint32(r.uint(32)), RecipientInitialSequence: uint32(r.uint(32)), SenderGeneration: uint32(r.uint(32)), SenderInitialSequence: uint32(r.uint(32)), Address: r.address()}
 		case PeerConnectRefuse:
-			message = ConnectRefuse{Unknown00: uint32(r.uint(32)), Unknown04: uint32(r.uint(32)), Reason: uint8(r.uint(3))}
+			message = ConnectRefuse{Generation: uint32(r.uint(32)), InitialSequence: uint32(r.uint(32)), Reason: uint8(r.uint(3))}
+		case PeerConnectClosed:
+			message = ConnectClosed{RecipientGeneration: uint32(r.uint(32)), SenderGeneration: uint32(r.uint(32)), Reason: uint8(r.uint(5))}
 		case PeerJoinRefuse:
 			message = JoinRefuse{SessionID: r.uint(64), JoinID: r.uint(64), Reason: uint8(r.uint(6))}
 		case PeerJoinComplete:

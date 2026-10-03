@@ -1,0 +1,141 @@
+Native activity edge review, 2026-09-29
+Program /EBOOT.1.24.elf in existing read-only Ghidra project.
+RE ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Patch provenance: progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json
+No executable/gameplay patch: PeerDecompile analysis changes discarded.
+Native+0x29b8 false-to-true gate in0047f8b8 requires local activity short equality.
+Authored definition+0x54 relative link supplies descriptor typebyte+0x5c/short+0x5e.
+004801c0 is a callsite, not a separate manager function or numeric state52.
+0048269c copies a52-byte descriptor into the manager returned by00482708.
+This establishes the consumer edge; completion timing is corroborated by captures.
+
+      if ((*(char *)(param_1 + 0x29b8) == '\0' && *(char *)(param_2 + 0x537) != '\0') &&
+         (sVar8 = *(short *)(param_2 + 0x534), sVar8 != -1)) {
+        lVar4 = FUN_0034b9e0(0);
+        uVar3 = FUN_002a2930();
+        FUN_002a2fc8(&iStack_dc,uVar3,sVar8);
+        if ((*(int *)(iStack_d8 + 0xc) == -0x7ee3623b) && ((int)lVar4 != 0)) {
+          iVar5 = _opd_FUN_00ff9b44(lVar4 + 0x858);
+          if (((iVar5 != 0) &&
+              (iVar5 = _opd_FUN_01048074(lVar4 + 0x858), *(short *)(iVar5 + 2) == sVar8)) &&
+             (*(int *)(iStack_dc + 0x54) != 0)) {
+            iVar10 = iStack_dc + *(int *)(iStack_dc + 0x54);
+            iVar7 = iVar10 + 0x54;
+            uVar3 = FUN_002a8080(4);
+            iVar5 = FUN_00c5d4fc(iVar7);
+            if ((iVar5 == 0) || (iVar5 = FUN_00c5cfd0(uVar3,iVar7), iVar5 != 0)) {
+              uVar1 = *(undefined2 *)(iVar10 + 0x5e);
+              if (((int)uVar3 != 0) && (iVar5 = FUN_00c3d614(uVar3,uVar1), iVar5 != 0)) {
+                FUN_00c3d6fc(&uStack_88,uVar3,uVar1);
+              }
+              uVar3 = FUN_00482708();
+              FUN_0048269c(uVar3,auStack_bc);
+            }
+          }
+        }
+        FUN_002b1cb0(&DAT_01ad600c);
+        FUN_00481ee4();
+      }
+      uVar3 = _opd_FUN_0001290c(&DAT_01ad60a8);
+
+Descriptor construction assembly:
+INFO  GhidraDumpInstructions.java>    00480100  lwz r5,0xc4(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480104  lwz r31,0x54(r5) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480108  cmpwi r31,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048010c  beq 0x004801c4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480110  addc r29,r5,r31 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480114  li r3,0x4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480118  addic r31,r29,0x54 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048011c  rldicl r31,r31,0x0,0x20 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480120  bl 0x002a8080 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480124  ori r30,r3,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480128  ori r3,r31,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048012c  bl 0x00c5d4fc (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480130  cmpwi r3,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480134  beq 0x0048014c (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480138  ori r3,r30,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048013c  ori r4,r31,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java> => 00480140  bl 0x00c5cfd0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480144  cmpwi r3,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480148  beq 0x004801c4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048014c  li r3,-0x1 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480150  stb r25,0xe4(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480154  lis r5,-0x7ee4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480158  rldicl r4,r29,0x0,0x20 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048015c  ori r5,r5,0x9dc5 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480160  sth r3,0xe6(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480164  stb r3,0xe8(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480168  cmpwi r30,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048016c  stb r25,0xe9(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480170  stw r5,0x114(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480174  lbz r3,0x5c(r4) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480178  stb r3,0xe4(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048017c  lhz r25,0x5e(r4) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480180  sth r25,0xe6(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480184  beq 0x004801b8 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480188  ori r3,r30,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048018c  extsh r4,r25 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480190  bl 0x00c3d614 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480194  cmpwi r3,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    00480198  beq 0x004801b8 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    0048019c  lhz r5,0xe6(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801a0  addic r3,r1,0x118 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801a4  ori r4,r30,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801a8  extsh r5,r5 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801ac  bl 0x00c3d6fc (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801b0  lbz r3,0x118(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801b4  stb r3,0xe8(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801b8  bl 0x00482708 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801bc  addic r4,r1,0xe4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801c0  bl 0x0048269c (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801c4  ori r3,r26,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801c8  bl 0x002b1cb0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801cc  bl 0x00481ee4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801d0  lis r3,0x1ad (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801d4  addic r3,r3,0x60a8 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801d8  bl 0x0001290c (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801dc  cmpwi r3,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801e0  beq 0x004801ec (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801e4  ld r4,0x0(r27) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801e8  bl 0x00486100 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801ec  lbz r3,0x119(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801f0  stb r3,0x30(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801f4  lbz r3,0x11a(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801f8  lbz r4,0x11b(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    004801fc  lbz r5,0x11c(r1) (GhidraScript)  
+
+Descriptor copy:
+void FUN_0048269c(undefined1 *param_1,undefined1 *param_2)
+
+{
+  undefined1 uVar1;
+  int iVar2;
+  longlong lVar3;
+  
+  *param_1 = *param_2;
+  lVar3 = 0x14;
+  *(undefined2 *)(param_1 + 2) = *(undefined2 *)(param_2 + 2);
+  param_1[4] = param_2[4];
+  iVar2 = 0;
+  do {
+    uVar1 = param_2[iVar2 + 6];
+    param_1[iVar2 + 5] = param_2[iVar2 + 5];
+    param_1[iVar2 + 6] = uVar1;
+    lVar3 = lVar3 + -1;
+    iVar2 = iVar2 + 2;
+  } while (lVar3 != 0);
+  *(undefined4 *)(param_1 + 0x30) = *(undefined4 *)(param_2 + 0x30);
+  return;
+}
+
+ (GhidraScript)  
+INFO  PeerDecompile.java> range 00482708-0048271c (GhidraScript)  
+INFO  PeerDecompile.java> 
+undefined4 FUN_00482708(void)
+
+{
+  return DAT_01ad6050;
+}
+
+ (GhidraScript)  
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)  

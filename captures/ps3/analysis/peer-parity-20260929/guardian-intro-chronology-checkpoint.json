@@ -1,0 +1,68 @@
+{
+  "scope": "Two conditional prior-state plus explicit simulation-dispatch output comparisons; exact selected-response bytes/context and distinct receipt-ordered movie stages. No retail scheduling, cipher/TCP or native gameplay claim.",
+  "july_processing_qualification": "July C0f is queued for concurrent full-handler dispatch between the retirement receipt and release of its waiting publisher. Its processing completes before comparison, but exact handler processing order relative to the successor write is unconstrained. This proves inclusion/no extra output under owned idle publication, not complete chronological request processing or a keepalive activation trigger.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-guardian-intro-chronology-v2-manifest.json",
+    "manifest_sha256": "1bb183f6ea4a22867a29746525e6bdcb004e21f35b6205e3a4288e9d44be0c25",
+    "files": 1249,
+    "preceding_accepted_manifest": "3ba545dccd4ef007f0d64c960c277c10a0961f6434d9c5508a64e6aa534efb07",
+    "changed_files": {
+      "v2/internal/bap/guardian_generation.go": "b3009ac7f5dcf34c1d2bdf449eacc4393dafc80c8306f43d0f5c8f43e1d7a768",
+      "v2/internal/bap/guardian_generation_test.go": "f33e2ec9b126c031dfb121ff3201175ca4279bb899d155ba6377c83a42b72e9b",
+      "v2/internal/bap/guardian_startup_publication_test.go": "7c80cc1124b71d5b441fa6a60fbf79cd152ffee8e0788adf19b0c0555759160a",
+      "v2/internal/bap/offline_guardian_intro_chronology_test.go": "40ac41c2b9c2920a2ade07cbf9b87eff390381f0675a3a2e140b07a109425c77",
+      "v2/internal/bap/offline_startup_feedback_test.go": "524ffa09f87762d5f7d5f4db56fe22eae6767581eb93a4725fe767f4a4b0bd97"
+    },
+    "local_verification": "all1249 local source files matched exact checked manifest"
+  },
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/guardian-intro-chronology-evidence.json",
+    "sha256": "0ba4d4d46976332ea477c57ae3386690d420103c2b0604e2e0894d0fa882b299"
+  },
+  "implementation": [
+    "Observing first intro Retired no longer eagerly activates the second movie. Exact matching successful retirement revision acknowledges its authority and retains typed next-movie demand.",
+    "Writer callback performs no encoding and takes no activity lock. The existing owned drain produces a separate frozen next stage with shared cinematic late binding, preserving same-lifetime retry/replacement. Intro does not start gameplay clock."
+  ],
+  "behavior": {
+    "TestGuardianSuccessorWaitsForRetirementReceipt": "Actual C12 Retired with failed write and canceled-waiter late success: no successor eligibility before receipt, ordinary pending drain resumes without repeated C12; separate decoded retirement/Playing batches and no duplicate transitions.",
+    "TestGuardianIntroRetirementWaitsForMovieWrite": "Blocked initial movie plus one-shot Started/Retired; first Retired batch precedes distinct second Playing batch, then owned playable load/Playing boundary.",
+    "TestGuardianObservedMoviesSurviveReplacement": "Failed or late initial activation with Retired or Ended observations retains activation lineage; Retired successor is a separate batch after replacement retirement receipt. Ended does not create successor.",
+    "TestOfflineGuardianIntroSuccessorChronology": "Two captures, four complete55-byte selected responses including context/token/body; explicit simulation dispatch samples and actual July keepalive with concurrent-processing qualification above."
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "commands": {
+      "guardian-intro-chronology-final-focused.log": "GOTOOLCHAIN=go1.26.8 go test ./v2/internal/bap -run \"Test(Guardian|StartupWaitsForLoad|StartupLoadReplacement)\" -count=1 -timeout=90s",
+      "guardian-intro-chronology-final-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "guardian-intro-chronology-final-race.log": "GOTOOLCHAIN=go1.26.8 go test -race -tags offlineaudit ./v2/internal/bap -run \"Test(Guardian|StartupWaitsForLoad|StartupLoadReplacement|OfflineGuardianIntroSuccessorChronology)\" -count=2 -timeout=180s",
+      "guardian-intro-chronology-final-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "guardian-intro-chronology-final-causal.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(GuardianIntroSuccessorChronology|GuardianOrderedReadyWindow|GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s"
+    },
+    "log_sha256": {
+      "guardian-intro-chronology-final-focused.log": "d33876b420afadec4aa556411f62b095f16e08d8aa05a18661c37406221fdc91",
+      "guardian-intro-chronology-final-full.log": "2585715fe246db2819fa4a2048577797f826fef9702179d676c231770d1647d5",
+      "guardian-intro-chronology-final-race.log": "e231ef3b5cf5bd5f673e89e65e54a4d99e0acc79e560be6e7d8365a42a59a7b6",
+      "guardian-intro-chronology-final-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guardian-intro-chronology-final-causal.log": "38a3bb1d0bb7aed5b19e7380f603505b3c5fa908f06d9a886a3fff9db26ca672"
+    },
+    "exit_status": "all five exited0",
+    "focused_seconds": 2.84,
+    "full_seconds": [
+      0.004,
+      12.022,
+      20.103
+    ],
+    "race_seconds": 54.755,
+    "race_repeats": 2,
+    "causal_seconds": 5.826,
+    "staticcheck": "v0.8.1 empty output",
+    "diff_check": "clean",
+    "scope": "Bounded exact-source checks; full final-tree repository CI including PostgreSQL/UI/Python/image remains required before push."
+  },
+  "remaining": [
+    "Original Guardian encounter membership/global four-row complete ordered-input window and later Playing boundary.",
+    "City failed direct-movie publication retry, scripted Started-before-ready latch, direct Lair/shared stage integration.",
+    "Full Dark Started/timer/objective, Venus Phase3 and remaining retained cross-stream/resource/companion/dependency/crypto/framing windows, Mars exit.",
+    "Full historical native Guardian\u2192City\u2192Tower, Restoration/Dark/Warmind, full Lair both reinforcement rounds and shared Tower smoke. No runtime launched."
+  ]
+}

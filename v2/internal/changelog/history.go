@@ -30,7 +30,7 @@ type History struct {
 }
 
 func Load(path string) (*History, error) {
-	r, err := git.PlainOpenWithOptions(path, &git.PlainOpenOptions{EnableDotGitCommonDir: true})
+	r, err := openRepository(path)
 	if err != nil {
 		return nil, err
 	}

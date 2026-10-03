@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"reflect"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -302,198 +303,202 @@ func TestInitialSceneCommitStartsStreamOnce(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, selection := range []DirectorSelection{towerActivity, moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity, guardianActivity, cityArrivalActivity, restorationActivity, darkWithinActivity, warmindActivity, devilsLairActivity, cosmodromePatrolActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
-			for _, coalesced := range []bool{false, true} {
-				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-				t.Cleanup(cancel)
-				s := &Session{role: "activity", outbound: make(chan outboundBatch, 8)}
-				published := make(chan []outboundMessage, 8)
-				go func() {
-					for {
-						select {
-						case <-ctx.Done():
-							return
-						case batch := <-s.outbound:
-							published <- batch.messages
-							if batch.done != nil {
-								batch.done <- nil
-							}
-						}
-					}
-				}()
-				for _, character := range []uint64{22, 22, 73} {
-					token := [8]byte{7: 9}
-					join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: character, ConnectionIdentity: 33}}
-					body, err := join.Marshal()
-					if err != nil {
-						t.Fatal(err)
-					}
-					req := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
-					if _, err := s.admitSelectedAccountCore(ctx, req, selection); err != nil {
-						t.Fatal(err)
-					}
-					if _, err := s.publishSelectedAccountCore(req); err != nil {
-						t.Fatal(err)
-					}
-					var retainedBoard ActivityScoreboard
-					if s.selectedCore.Catalog != "" {
-						observed := initialPlayerSensorState(character)
-						observed.Core.ContentOrdinal, observed.Level = 7, 31
-						playerKey := StorySensorKey{0x4786c0e0, 12, 5}
-						s.selectedCore.Senses = map[StorySensorKey]StorySenseRecord{playerKey: {Sensor: playerKey, PlayerState: &observed, Sequence: 81}}
-						rewards := []missionRewardItem{{State: BuildRuntimeItemState(RuntimeItemState{Key: 99, RawKind: 1}), Quantity: 2, Kind: 1}}
-						statistics := []*float32{resourcePointer(float32(17))}
-						retainedBoard = ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: &character, Statistics: &statistics, Rewards: &rewards}})}
-						if s.selectedCore.MissionAuthority == nil {
-							s.selectedCore.MissionAuthority = map[StorySensorKey]missionSensorState{}
-						}
-						s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}] = retainedBoard
-					}
-					index := s.selectedCore.Definition.InitialInsertion
-					current := &worldReference{bubbleReference: bubbleReference{Ordinal: index, Hash: s.selectedCore.Definition.InitialSpawnHash, Index: index, Kind: 0, Mode: 1}}
-					delta := worldAuthority{Current: current, State: resourcePointer(int8(0))}
-					if coalesced {
-						delta.Requested = &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Hash: EmptyDefinitionHash, Index: -1}}
-						delta.Flags = resourcePointer(byte(1))
-					}
-					type sceneCommit struct {
-						name   string
-						delta  worldAuthority
-						starts int
-					}
-					commits := []sceneCommit{{"initial", delta, 1}, {"duplicate", delta, 0}}
-					if s.selectedCore.Catalog != "" {
-						cleared := &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Hash: EmptyDefinitionHash, Index: -1}}
-						commits = append(commits,
-							sceneCommit{"omitted-current", worldAuthority{State: resourcePointer(int8(0))}, 0},
-							sceneCommit{"retire", worldAuthority{Current: cleared, Requested: current}, 0},
-							sceneCommit{"retired-sparse", worldAuthority{State: resourcePointer(int8(0))}, 0},
-							sceneCommit{"recommit-same-scene", delta, 1},
-							sceneCommit{"duplicate-recommit", delta, 0},
-						)
-					}
-					for _, commit := range commits {
-						var initialRelease *bubbleRelease
-						if s.selectedCore.Catalog != "" && (commit.name == "initial" || commit.name == "retire") {
-							// Retail Moon releases an empty entity set before clearing
-							// Current. It never requests an entity purge for that set.
-							body := make([]byte, 1+entityMaskBytes)
-							body[0] = 1
-							ok, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, 0x20, body, 0))
-							if !ok || err != nil {
-								t.Fatal("empty release was not accepted", err)
-							}
-							if commit.name == "initial" {
-								s.mu.Lock()
-								initialRelease = s.towerBubble.pending
-								initialRelease.timer.Stop()
-								s.mu.Unlock()
-							}
-						}
-						var w SchemaBitWriter
-						w.WriteBit(true)
-						writeWorldDelta(&w, commit.delta)
-						handled, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, w.Bytes(), 0))
-						if !handled || err != nil {
-							t.Fatal("committed scene was not handled", err)
-						}
-						starts := 0
-						for _, message := range <-published {
-							if message.msgID != 9 {
-								continue
-							}
-							row, err := ParseSelectedAccountResponse(message.payload)
-							if err != nil {
-								t.Fatal(err)
-							}
-							if row.RowKind == 0x17 || row.RowKind == 0x18 {
-								t.Fatal("empty entity release started an entity handoff")
-							}
-							if row.RowKind != SASensorAuthUpdate || len(row.Body) < 6 || bitAt(row.Body, 41) == 0 {
-								continue
-							}
-							starts++
-							records, err := readInitialSensorRecords(row.Body)
-							if err != nil {
-								t.Fatal(err)
-							}
-							playerKey := StorySensorKey{0x40aebf90, 12, 4}
-							if s.selectedCore.Catalog != "" {
-								playerKey = StorySensorKey{0x4786c0e0, 12, 5}
-							}
-							player, err := parsePlayerSensorRecord(records[playerKey])
-							if err != nil || player.Authority == nil || player.Authority.CharacterKey != character {
-								t.Fatal("new scene lost its admitted player", err)
-							}
-							if s.selectedCore.Catalog != "" {
-								scene, err := destinationPackageScene(s.selectedCore.Catalog, index)
-								if err != nil {
-									t.Fatal(err)
-								}
-								for _, definition := range scene.Sensors {
-									key, _ := definition.sensorKey()
-									if record, present := records[key]; present && definition.AuthSchema != nil && bitAt(record.Data, 0) == 0 {
-										t.Fatalf("new manager cannot initialize authority %v", key)
-									}
-								}
-								if !player.Reset || player.Sense != nil || player.Authority.Level != 31 || player.Authority.Core.ContentOrdinal != 7 {
-									t.Fatal("new manager lacks current player authority or overwrites observations")
-								}
-								board, _, err := parseActivityScoreboard(records[StorySensorKey{0x4786c0e0, 15, 0}])
-								if err != nil || !reflect.DeepEqual(board, retainedBoard) {
-									t.Fatal("commit lost statistics or committed rewards", err)
+			synctest.Test(t, func(t *testing.T) {
+				for _, coalesced := range []bool{false, true} {
+					ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+					t.Cleanup(cancel)
+					s := &Session{role: "activity", conn: &missionLevelWriteConn{}, outbound: make(chan outboundBatch, 8)}
+					s.crypto, s.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+					published := make(chan []outboundMessage, 8)
+					go func() {
+						for {
+							select {
+							case <-ctx.Done():
+								return
+							case batch := <-s.outbound:
+								err := s.writeMessages(batch.messages)
+								published <- batch.messages
+								if batch.done != nil {
+									batch.done <- err
 								}
 							}
 						}
-						if commit.name == "retire" {
-							// Ownership traffic remains accepted after the scene is cleared.
-							body := make([]byte, 1+entityMaskBytes)
-							body[0] = 1
-							ok, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, 0x20, body, 0))
-							if !ok || err != nil {
-								t.Fatal("scene retirement rejected entity ownership", err)
-							}
-						}
-						if initialRelease != nil {
-							// A later contribution cannot acquire the newly committed
-							// destination as the source of an earlier empty batch.
-							for _, kind := range []SelectedAccountKind{0x20, 0x19} {
-								body := make([]byte, 1+entityMaskBytes)
-								body[0], body[1] = 1, 0x80
-								if kind == 0x19 {
-									body = append(body, 0x20)
-								}
-								ok, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, kind, body, 0))
-								if !ok || err == nil {
-									t.Fatal("source-less batch claimed newly committed scene")
-								}
-							}
-							if err := s.flushGuardianBubbleRelease(ctx, token, initialRelease); err != nil {
-								t.Fatal(err)
-							}
-						}
-						if starts != commit.starts {
-							t.Fatalf("scene %s emitted %d stream starts, want %d", commit.name, starts, commit.starts)
-						}
-					}
-					if s.selectedCore.Catalog != "" {
-						rows, err := s.destinationCoreSensorSnapshot(req)
-						if err != nil || len(rows) != 1 || bitAt(rows[0].Body, 41) != 0 {
-							t.Fatal("active refresh restarted stream", err)
-						}
-						records, err := readInitialSensorRecords(rows[0].Body)
+					}()
+					for _, character := range []uint64{22, 22, 73} {
+						token := [8]byte{7: 9}
+						join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: character, ConnectionIdentity: 33}}
+						body, err := join.Marshal()
 						if err != nil {
 							t.Fatal(err)
 						}
-						board, reset, err := parseActivityScoreboard(records[StorySensorKey{0x4786c0e0, 15, 0}])
-						if err != nil || reset || !reflect.DeepEqual(board, retainedBoard) {
-							t.Fatal("refresh lost statistics or rewards", err)
+						req := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+						if _, err := s.admitSelectedAccountCore(ctx, req, selection); err != nil {
+							t.Fatal(err)
 						}
-					}
-					s.retireSelectedAccountCore()
-				}
-				cancel()
-			}
+						if _, err := s.publishSelectedAccountCore(req); err != nil {
+							t.Fatal(err)
+						}
+						var retainedBoard ActivityScoreboard
+						if s.selectedCore.Catalog != "" {
+							observed := initialPlayerSensorState(character)
+							observed.Core.ContentOrdinal, observed.Level = 7, 31
+							playerKey := StorySensorKey{0x4786c0e0, 12, 5}
+							s.selectedCore.Senses = map[StorySensorKey]StorySenseRecord{playerKey: {Sensor: playerKey, PlayerState: &observed, Sequence: 81}}
+							rewards := []missionRewardItem{{State: BuildRuntimeItemState(RuntimeItemState{Key: 99, RawKind: 1}), Quantity: 2, Kind: 1}}
+							statistics := []*float32{resourcePointer(float32(17))}
+							retainedBoard = ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: &character, Statistics: &statistics, Rewards: &rewards}})}
+							if s.selectedCore.MissionAuthority == nil {
+								s.selectedCore.MissionAuthority = map[StorySensorKey]missionSensorState{}
+							}
+							s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}] = retainedBoard
+						}
+						index := s.selectedCore.Definition.InitialInsertion
+						current := &worldReference{bubbleReference: bubbleReference{Ordinal: index, Hash: s.selectedCore.Definition.InitialSpawnHash, Index: index, Kind: 0, Mode: 1}}
+						delta := worldAuthority{Current: current, State: resourcePointer(int8(0))}
+						if coalesced {
+							delta.Requested = &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Hash: EmptyDefinitionHash, Index: -1}}
+							delta.Flags = resourcePointer(byte(1))
+						}
+						type sceneCommit struct {
+							name   string
+							delta  worldAuthority
+							starts int
+						}
+						commits := []sceneCommit{{"initial", delta, 1}, {"duplicate", delta, 0}}
+						if s.selectedCore.Catalog != "" {
+							cleared := &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Hash: EmptyDefinitionHash, Index: -1}}
+							commits = append(commits,
+								sceneCommit{"omitted-current", worldAuthority{State: resourcePointer(int8(0))}, 0},
+								sceneCommit{"retire", worldAuthority{Current: cleared, Requested: current}, 0},
+								sceneCommit{"retired-sparse", worldAuthority{State: resourcePointer(int8(0))}, 0},
+								sceneCommit{"recommit-same-scene", delta, 1},
+								sceneCommit{"duplicate-recommit", delta, 0},
+							)
+						}
+						for _, commit := range commits {
+							if s.selectedCore.Catalog != "" && (commit.name == "initial" || commit.name == "retire") {
+								// Retail Moon releases an empty entity set before clearing
+								// Current. It never requests an entity purge for that set.
+								body := make([]byte, 1+entityMaskBytes)
+								body[0] = 1
+								ok, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, 0x20, body, 0))
+								if !ok || err != nil {
+									t.Fatal("empty release was not accepted", err)
+								}
+								// A matching owned source withdraws immediately even with no
+								// entities. Unmatched admission reports remain silent.
+								select {
+								case messages := <-published:
+									for _, message := range messages {
+										row, err := ParseSelectedAccountResponse(message.payload)
+										if err != nil || row.RowKind != SASensorAuthUpdate && row.RowKind != SAReplicateMembership {
+											t.Fatal("empty abdication emitted an entity claim or unexpected response", err)
+										}
+										if row.RowKind == SASensorAuthUpdate && row.Body[1]&0x80 == 0 {
+											t.Fatal("empty abdication initialized a scene before Current")
+										}
+									}
+								default:
+								}
 
+							}
+							var w SchemaBitWriter
+							w.WriteBit(true)
+							writeWorldDelta(&w, commit.delta)
+							handled, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, w.Bytes(), 0))
+							if !handled || err != nil {
+								t.Fatal("committed scene was not handled", err)
+							}
+							// Flush pending normal rows explicitly; stream lifetime does not
+							// depend on whether a C15 required an urgent membership row.
+							if err := s.flushSelectedAccountPublication(ctx, s.selectedCore); err != nil {
+								t.Fatal(err)
+							}
+							var messages []outboundMessage
+							for len(published) > 0 {
+								messages = append(messages, (<-published)...)
+							}
+							starts := 0
+							for _, message := range messages {
+								if message.msgID != 9 {
+									continue
+								}
+								row, err := ParseSelectedAccountResponse(message.payload)
+								if err != nil {
+									t.Fatal(err)
+								}
+								if row.RowKind == 0x17 || row.RowKind == 0x18 {
+									t.Fatal("empty entity release started an entity handoff")
+								}
+								if row.RowKind != SASensorAuthUpdate || len(row.Body) < 6 || bitAt(row.Body, 41) == 0 {
+									continue
+								}
+								starts++
+								records, err := readInitialSensorRecords(row.Body)
+								if err != nil {
+									t.Fatal(err)
+								}
+								playerKey := StorySensorKey{0x40aebf90, 12, 4}
+								if s.selectedCore.Catalog != "" {
+									playerKey = StorySensorKey{0x4786c0e0, 12, 5}
+								}
+								player, err := parsePlayerSensorRecord(records[playerKey])
+								if err != nil || player.Authority == nil || player.Authority.CharacterKey != character {
+									t.Fatal("new scene lost its admitted player", err)
+								}
+								if s.selectedCore.Catalog != "" {
+									scene, err := destinationPackageScene(s.selectedCore.Catalog, index)
+									if err != nil {
+										t.Fatal(err)
+									}
+									for _, definition := range scene.Sensors {
+										key, _ := definition.sensorKey()
+										if record, present := records[key]; present && definition.AuthSchema != nil && bitAt(record.Data, 0) == 0 {
+											t.Fatalf("new manager cannot initialize authority %v", key)
+										}
+									}
+									if !player.Reset || player.Sense != nil || player.Authority.Level != 31 || player.Authority.Core.ContentOrdinal != 7 {
+										t.Fatal("new manager lacks current player authority or overwrites observations")
+									}
+									board, _, err := parseActivityScoreboard(records[StorySensorKey{0x4786c0e0, 15, 0}])
+									if err != nil || !reflect.DeepEqual(board, retainedBoard) {
+										t.Fatal("commit lost statistics or committed rewards", err)
+									}
+								}
+							}
+							if commit.name == "retire" {
+								// Ownership traffic remains accepted after the scene is cleared.
+								body := make([]byte, 1+entityMaskBytes)
+								body[0] = 1
+								ok, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, 0x20, body, 0))
+								if !ok || err != nil {
+									t.Fatal("scene retirement rejected entity ownership", err)
+								}
+							}
+							if starts != commit.starts {
+								t.Fatalf("scene %s emitted %d stream starts, want %d", commit.name, starts, commit.starts)
+							}
+						}
+						if s.selectedCore.Catalog != "" {
+							rows, err := s.destinationCoreSensorSnapshot(req)
+							if err != nil || len(rows) != 1 || bitAt(rows[0].Body, 41) != 0 {
+								t.Fatal("active refresh restarted stream", err)
+							}
+							records, err := readInitialSensorRecords(rows[0].Body)
+							if err != nil {
+								t.Fatal(err)
+							}
+							board, reset, err := parseActivityScoreboard(records[StorySensorKey{0x4786c0e0, 15, 0}])
+							if err != nil || reset || !reflect.DeepEqual(board, retainedBoard) {
+								t.Fatal("refresh lost statistics or rewards", err)
+							}
+						}
+						s.retireSelectedAccountCore()
+					}
+					cancel()
+				}
+
+			})
 		})
 	}
 }

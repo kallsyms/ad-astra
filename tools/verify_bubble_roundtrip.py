@@ -180,11 +180,25 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
                     c["transitions"].append(
                         {"index": cur["index"], "time": ts, "frame": row["frame_order"]}
                     )
-        if not client and k in (0x17, 0x18):
-            b = Bits(p[17:])
-            if k == 0x18:
-                b.u(3)
-            event["epoch"] = b.u(8)
+        if k in ((0x19, 0x1A, 0x20) if client else (0x17, 0x18)):
+            b = Bits(p[21:] if client else p[17:])
+            try:
+                if client:
+                    event["selector"] = int.from_bytes(p[17:21], "big")
+                if k in (0x19, 0x20):
+                    event["source_slot"] = b.u(8)
+                if k in (0x1A, 0x18):
+                    event["mask_kind"] = b.u(3)
+                if not client:
+                    event["epoch"] = b.u(8)
+                event["entity_mask"] = bytes(b.u(8) for _ in range(1536)).hex()
+                if k in (0x19, 0x17):
+                    event["mask_kind"] = b.u(3)
+                remaining = len(b.data) * 8 - b.pos
+                if remaining > 7 or b.u(remaining):
+                    raise ValueError("invalid entity mask padding")
+            except ValueError as exc:
+                event["entity_error"] = str(exc)
         if decode_sensor_state and not client and k == 5:
             try:
                 entries = sensor_map(p[17:])
@@ -206,6 +220,79 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
         ):
             c["events"].append(event)
     return sessions
+
+
+def verify_entity_exchange(events):
+    """Correlate source lifetimes and masks, then apply native epoch rules.
+
+    Native 008e674c accepts current/current+1 for S17. Distinct contributions
+    can share an epoch; C1a/S18 advances it. Requests may be coalesced, but
+    claims cannot invent bits, consume a different source, or replay old bits.
+    This oracle is scoped to Tower map indices (index // 8). Overlapping
+    pending sources are ambiguous and fail closed, not proof of a server bug.
+    C19's unknown enum is retained but not equated to S17's authority kind;
+    C1a/S18's directly echoed enum is checked.
+    """
+    pending, claimed = {}, {}
+    current_slot = None
+    selector = None
+    issued = 0
+    purge_requests = []
+    epoch = None
+    claims = purges = 0
+    for event in events:
+        kind, client = event["kind"], event["client"]
+        current = event.get("authority", {}).get("current")
+        if client and kind == 0x15 and current:
+            selector = event.get("selector")
+            if current["ordinal"] < 0 or current["index"] < 0:
+                current_slot = None
+                continue
+            slot = current["index"] // 8
+            if slot != current_slot:
+                if pending.get(slot, 0):
+                    return False
+                claimed.pop(slot, None)
+                current_slot = slot
+        if kind not in ((0x19, 0x1A, 0x20) if client else (0x17, 0x18)):
+            continue
+        if event.get("entity_error") or "entity_mask" not in event:
+            return False
+        mask = int(event["entity_mask"], 16)
+        if client and event.get("selector") != selector:
+            return False
+        if client and kind in (0x19, 0x20):
+            slot = event["source_slot"]
+            if slot != current_slot and slot not in claimed:
+                return False
+            new_bits = mask & ~claimed.get(slot, 0)
+            pending[slot] = pending.get(slot, 0) | new_bits
+            continue
+        if client:
+            if mask & ~issued:
+                return False
+            purge_requests.append((mask, event["mask_kind"]))
+            continue
+        received_epoch = event["epoch"]
+        if kind == 0x17:
+            sources = [slot for slot, bits in pending.items() if mask and mask & bits == mask]
+            if len(sources) != 1:
+                return False
+            if epoch is not None and received_epoch not in (epoch, (epoch + 1) % 256):
+                return False
+            slot = sources[0]
+            pending[slot] &= ~mask
+            claimed[slot] = claimed.get(slot, 0) | mask
+            issued |= mask
+            claims += 1
+        else:
+            if not purge_requests or purge_requests.pop(0) != (mask, event["mask_kind"]):
+                return False
+            if epoch is None or received_epoch != (epoch + 1) % 256:
+                return False
+            purges += 1
+        epoch = received_epoch
+    return claims >= 2 and purges >= 2 and not any(pending.values()) and not purge_requests
 
 
 def analyze(path, dwell=60, since=0, via=16):
@@ -233,14 +320,12 @@ def analyze(path, dwell=60, since=0, via=16):
                 and e.get("scene_initialization")
                 and b["time"] <= e["time"] <= max(finish, end["time"] + 1)
             ]
-            epochs = [e["epoch"] for e in events if "epoch" in e]
             checks = {
                 ("hangar_dwell" if via == 16 else "north_dwell"): end["time"] - b["time"] >= dwell,
                 "plaza_dwell": c["last_client"] - end["time"] >= dwell
                 and (i + 3 >= len(t) or t[i + 3]["time"] >= finish),
                 "authority_replies": len(claims) >= 2 and len(purges) >= 2,
-                "fresh_epochs": len(epochs) >= 4
-                and all(y == (x + 1) % 256 for x, y in zip(epochs, epochs[1:])),
+                "fresh_epochs": verify_entity_exchange(events),
                 "destination_snapshots": any(e["time"] < end["time"] for e in snapshots)
                 and any(end["time"] <= e["time"] <= finish for e in snapshots),
                 "sensor_reacquisition": all(

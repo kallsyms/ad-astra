@@ -111,7 +111,7 @@ func TestMissionCombatHardwareCounts(t *testing.T) {
 }
 
 func TestMissionStatsWireCounters(t *testing.T) {
-	raw, err := buildMissionStatsSensor(missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27})
+	raw, err := buildMissionStatsSensorState(missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestMissionStatsWireCounters(t *testing.T) {
 	if !r.padding() {
 		t.Fatal("invalid record tail")
 	}
-	if _, e := buildMissionStatsSensor(missionStats{Kills: 1, Precision: 2}); e == nil {
+	if _, e := buildMissionStatsSensorState(missionStats{Kills: 1, Precision: 2}, false); e == nil {
 		t.Fatal("accepted impossible precision total")
 	}
 }

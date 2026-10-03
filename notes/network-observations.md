@@ -1,14 +1,13 @@
 # Network Observations
 
-## Current v2 SignOn clock ownership (2026-09-15)
+## Current SignOn ownership (2026-09-28)
 
-SignOn success field5 is the absolute session expiry, success11 its lifetime
-in seconds, and root12 the server Unix clock. May29 and September12 hardware
-responses show expiry exactly two days after root12 (172800 seconds); they are
-not stable content/configuration identifiers. V2 now uses the live clock and
-configured lifetime (default four hours), with the same expiry passed to the
-DB credential issuer. Root14 remains an opaque configuration value: unlike
-root12, it was identical across those capture dates.
+The shared builder owns current clock/default refresh and explicit option
+precedence. HTTP credential expiry and serialized expiry agree at whole-second
+precision. Root 14 is the observed client IPv4 address, confirmed by the native
+address consumer; its stability across household captures was not evidence of a
+configuration constant. See `notes/signon.md` for the field model, typed unknowns,
+credential boundaries and unsupported diagnostic account-detail blob.
 
 
 For private-server operation, redirect all Destiny STUN names to the local
@@ -286,16 +285,14 @@ security-ID prefix at offsets 13–16. InitAck frames 1196 and 3904 place the
 requester's observed IPv4 address and little-endian UDP port at offsets 38–43.
 The server now constructs these fields rather than retaining a captured endpoint.
 Distinct security IDs sharing an endpoint receive distinct local packet tags;
-transport data lookup matches the endpoint and tag together. These fixes do
-not establish the meaning of the remaining unknown handshake words.
+transport data lookup matches the endpoint and tag together. The remaining handshake layout and current implementation are described below.
 
 The 1.24 ELF includes strings for `bdDTLSInit`, `bdDTLSData`,
 `bdSecurityID`, `bdSecurityKey`, `Shared key`, `SuffixForHMACKey`,
 `HMac Verification failed.`, and `pk\ecc\ecc_shared_secret.c`. Treat the
 encrypted `0x06` payloads as Demonware bdDTLS data, not as BAP/Demonware 210
 TCP crypto. The HTTPS/BAP token-pair decryptor is not enough to decrypt these
-UDP payloads; the next target is the bdDTLS key schedule and `bdSecurityKey`
-source.
+UDP payloads; the key schedule and `bdSecurityKey` source are now recovered below.
 
 Follow-up RE confirmed that bdDTLS uses an ECC exchange, not only a captured
 symmetric key. `0x03` carries a 100-byte client ECC public key and `0x04`
@@ -312,7 +309,8 @@ layout. The optional [local disk logger](ps3-p2p-keylog.md) records successful
 sessions' actual cipher/HMAC keys alongside their security IDs. It has passed
 exact-image synthetic execution and SELF round-trip checks. Live handshakes
 showed that its first HDD0 paths were not title-writable; the corrected
-HDD1-syscache build is installed and awaits a post-relaunch peer session.
+HDD1-syscache build produced the September 11 session log: all 13,659 data
+packets authenticate across four directional streams.
 
 Static recovery of the world-controller join-goal codec confirms the decoded
 BAP `0x2b` endpoint/security record's native shape: `BdSecurityId8`, a 36-byte
@@ -341,8 +339,8 @@ it reached a visible Venus HUD but later disconnected with `baboon`. That is
 baseline refusal evidence, not a successful peer handshake or persistent world
 replication. The current initiator generates current endpoint/session/operation
 fields and parses control replies by kind and transaction. It no longer repeats
-a captured connect request on incoming sequence 2. Existing transport pacing
-is retained pending dynamic validation. Full application replication remains
+a captured connect request on incoming sequence 2. Native state-driven retry
+timing now replaces capture-spacing delays (see below). Full application replication remains
 unimplemented; remote trials must distinguish the old rejected handshake from
 new regressions. Historical visual evidence remains
 `captures/rpcs3/venus/20260810-ishtar-venus-world-hud.png`.
@@ -455,3 +453,64 @@ Current capture action correlation is mostly negative:
 - The Tower/director run has heavy UDP after launch, but it lacks clean
   per-action movement/fire/jump timestamps after landing. Use a focused Tower
   stand-still/move/jump/shoot/emote capture to map action packets.
+
+## Current strict bdDTLS and control contract (September 27 review)
+
+Live and offline decoding share `internal/stunwire.DecodeBDDTLSData`. The
+established Tiger/ECDH-derived keys, Murmur authentication input
+`packet[:8] + packet[16:]` (including routing tag), Tiger sequence/tag IV,
+and native byte-1 CBC padding are mandatory. There is no live research-key,
+IV, MAC, plaintext-shape, or zero-score fallback. Endpoint/security-ID/tag
+ownership remains checked separately. The whole September 11 hardware corpus
+both authenticates and re-encodes byte exactly; it includes opaque full blocks.
+
+InitAck is 52 bytes: header 8, timestamp seconds 4, opaque cookie 16, five
+uint16 tag/tie-tag fields, observed endpoint 6, security ID 8. CookieEcho is
+199 bytes: header 8 + complete InitAck 52 + common address 31 + security ID 8
++ public key 100. The common address has three local endpoints, one public
+endpoint, six unresolved bytes and one unresolved byte. Its 31 bytes match
+PeerAddress's first 31 bytes in three independent exchanges; conversion
+preserves current profile metadata. Native empty constructor defaults for its
+last seven bytes are zero-six/type-value 1; these are not per-session random
+bytes or a recovered machine identifier. The remaining five PeerAddress bytes
+are preserved by that separate 36-byte codec, with meaning still unresolved.
+
+Each association now has fresh P224 key material and a fresh nonzero routing
+tag. The responder uses a stateful random 16-byte cookie challenge, validates
+its complete issued envelope, endpoint, tags, security ID and age below 60s,
+and compares the challenge in constant time. This implements opaque client
+reflection and binding; it does **not** claim to reproduce the native stateless
+cookie-HMAC algorithm. A validated restart replaces transport keys/tag/sequence
+as one epoch; an unvalidated Init cannot replace established keys. Duplicate
+CookieEcho/CookieAck is idempotent. Application transaction identities survive
+transport rekey, while old initiator loops cannot send into the new epoch.
+
+Native send/pump (`0x00b56048`, `0x00b5686c`, `0x00b56d7c`) gives Init and
+Echo separate one-second retry intervals and six total sends each. Responses
+advance state immediately. An old Init deadline cannot retransmit a newly sent
+Echo. Captured probe spacings and the 33ms initial-data gap are removed; passive
+QoS responses remain. No native reliable-channel timing is inferred from these
+handshake timers.
+
+The old synthetic 48-byte Open and ordinal ACK/Ready replies are removed.
+The actual 56-byte control reply is `ConnectResponse` (kind 5/native size 52):
+first transaction pair from the recipient request, second pair and address from
+the sender's current request. Reordered/duplicate requests are matched without
+inventing acceptance. Four independent packets re-encode exactly. Full native
+reliable-channel state, compact six-byte data-plane acknowledgements, and world
+replication are **not implemented**; control acceptance is not world readiness.
+The September 28 custom RPCS3 trial confirmed server-initiated bdDTLS and
+strictly authenticated native control replies, correlated to the current
+connection/session/join IDs. Native application admission returned ConnectRefuse
+2 and JoinRefuse 21; the meaning of 21 remains unresolved. This does not establish
+reliable/world replication. The optional client-initiated trial reached PeerIntro,
+QoS and repeated registration, but emitted no Init within the bounded capture;
+native responder acceptance therefore remains unverified, with no cause assigned
+to that pre-initiation gap. The outbound pcap missed the handshake; retained
+server datagrams/logs establish the authenticated replies, while CookieAck was
+not individually retained. See
+`captures/rpcs3/analysis/20260928-remaining-review/transport-outbound-proof.json`
+and `transport-inbound-proof.json` in that directory. Native function anchors
+and implementation evidence remain in
+`progress_logs/2026-09-27-strict-transport-handshake.md`; runtime scope and source
+are in `progress_logs/2026-09-28-final-review-acceptance.md`.

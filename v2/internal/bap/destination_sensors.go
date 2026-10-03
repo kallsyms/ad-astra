@@ -84,12 +84,31 @@ func (core *selectedAccountCore) destinationSensorSnapshot(index int32, reset bo
 // authority for an initial_pending sensor, independently of the stream-start
 // gate. Observations have a separate reset bit and must not be rewound here.
 func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, reset, initializeClient bool) ([]byte, error) {
+	if core.deferMissionSnapshot(index, reset, initializeClient) {
+		return nil, nil
+	}
 	initializeActivity := !core.Published || initializeClient
 	resetCommon := reset && initializeActivity
 	resetSensor := func(key StorySensorKey) bool {
 		return reset && (initializeClient || !core.VisitedSensors[key])
 	}
 	scene, err := destinationPackageScene(core.Catalog, index)
+	if err != nil {
+		return nil, err
+	}
+	if core.Catalog == "devils-lair" && core.Role == SelectedAccountPrimaryStream {
+		scene, err = devilsLairSceneWithGlobals(scene)
+		if err != nil {
+			return nil, err
+		}
+	}
+	privateGlobals, err := core.initializeStoryPrivateGlobals()
+	if err != nil {
+		return nil, err
+	}
+	// Private-area globals belong to the admitted primary even when their
+	// authored object table is in resource group1. Preserve that source scope.
+	scene, err = sceneWithGlobalDefinitions(scene, privateGlobals)
 	if err != nil {
 		return nil, err
 	}
@@ -102,6 +121,9 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 	if err := core.initializeStoryScene(scene); err != nil {
 		return nil, err
 	}
+	// Construct retained world authority once, including resident global
+	// controllers. The registered-placement gate below controls publication;
+	// constructing local commands does not mark them visited or emit effects.
 	if err := core.initializePublicWorldScene(scene); err != nil {
 		return nil, err
 	}
@@ -120,6 +142,10 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		return nil, err
 	}
 	if core.Role != SelectedAccountPrimaryStream {
+		characters, err = core.ambientPlayerCharacters(layout.PlayerSlots)
+		if err != nil {
+			return nil, err
+		}
 		records = map[StorySensorKey]initialSensorRecord{}
 		layout.Registry, layout.FirstPlayer = 0xeaaf16e2, 0
 		for slot := range layout.PlayerSlots {
@@ -130,8 +156,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 				continue
 			}
 			key, _ := def.sensorKey()
-			state := initialPlayerSensorState(characters[slot])
-			player, err := (PlayerSensorRecord{Reset: resetSensor(key), Authority: &state}).marshal()
+			player, err := core.ambientPlayerRecord(key, characters[slot], resetSensor(key), reset && (initializeClient || !core.VisitedSensors[key])).marshal()
 			if err != nil {
 				return nil, err
 			}
@@ -149,12 +174,12 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		if len(def.ResourceGroups) == 0 {
 			return nil, fmt.Errorf("%s sensor %s lacks authored resource scope", core.Catalog, def.Name)
 		}
-		if !sensorResourceScopeAllows(def, core.Role) {
-			continue
-		}
 		key, err := def.sensorKey()
 		if err != nil {
 			return nil, err
+		}
+		if !core.ownsSensorResource(def) || !core.registeredScenePlacement(def, index) {
+			continue
 		}
 		if core.Role != SelectedAccountPrimaryStream && key.Key == 0x4786c0e0 || core.Role == SelectedAccountPrimaryStream && key.Key == 0xeaaf16e2 {
 			continue
@@ -178,16 +203,24 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		}
 	}
 	for key, state := range core.MissionAuthority {
+		state = core.preservePassengerSenseLifetime(key, state)
 		// A retained controller only belongs in scenes that declare its sensor.
 		if _, exists := records[key]; !exists {
 			continue
 		}
+		if core.Role != SelectedAccountPrimaryStream && key.Key == 0xeaaf16e2 && key.Variant == 12 {
+			continue // Ambient player authority and sensed initialization were composed together above.
+		}
 		var record initialSensorRecord
 		var err error
-		if experience, ok := state.(NewUserExperienceState); ok && initializeClient {
+		if passenger, ok := state.(PassengerSensorState); ok {
+			record, err = passenger.recordWithInitialSense(resetSensor(key), resetSensor(key))
+		} else if monitor, ok := state.(PlayerMonitorState); ok && resetSensor(key) {
+			record, err = monitor.recordWithInitialSense(true, core.initialPublicMonitorSense(index, key))
+		} else if experience, ok := state.(NewUserExperienceState); ok && initializeClient {
 			record, err = experience.recordWithSenseReset(resetSensor(key), false)
 		} else {
-			record, err = state.record(resetSensor(key))
+			record, err = missionCommandRecord(state, resetSensor(key))
 		}
 		if err != nil {
 			return nil, err
@@ -203,7 +236,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 			records[key] = record
 		}
 	}
-	if live, ok := core.Senses[StorySensorKey{layout.Registry, 12, layout.FirstPlayer}]; ok && live.PlayerState != nil {
+	if live, ok := core.Senses[StorySensorKey{layout.Registry, 12, layout.FirstPlayer}]; core.Role == SelectedAccountPrimaryStream && ok && live.PlayerState != nil {
 		authority := core.currentMissionPlayer(live.Sensor)
 		authority.Core, authority.Adjustments, authority.Level = live.PlayerState.Core, live.PlayerState.Adjustments, live.PlayerState.Level
 		authority.Unknown38, authority.Unknown39, authority.Unknown3A = live.PlayerState.Unknown38, live.PlayerState.Unknown39, live.PlayerState.Unknown3A
@@ -214,6 +247,9 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 			return nil, err
 		}
 		records[live.Sensor] = player
+	}
+	if err := core.restoreStoryBaselineRecords(records); err != nil {
+		return nil, err
 	}
 	body, err := marshalSensorRecords(records, reset)
 	if err == nil && reset {
@@ -233,25 +269,31 @@ func (s *Session) destinationCoreSensorSnapshot(req SelectedAccountRequest) ([]S
 		return nil, err
 	}
 	defer unlock()
+	return s.destinationCoreSensorSnapshotLocked(req.ServiceToken)
+}
+
+// The caller holds the admission/session lock. Startup transitions retain the
+// existing complete publication until their independent application stages
+// and companion records are reconstructed; ordinary observations do not.
+func (s *Session) destinationCoreSensorSnapshotLocked(token [8]byte) ([]SelectedAccountResponse, error) {
 	core := s.selectedCore
 	if core == nil || !core.Published {
 		return nil, nil
 	}
 	index := core.Definition.InitialInsertion
-	if current := s.towerBubble.current; current != nil && current.Index >= 0 {
-		index = current.Index
+	if reference, _ := core.sceneReference(&s.towerBubble); reference != nil && reference.Index >= 0 {
+		index = reference.Index
 	} else if core.Role != SelectedAccountPrimaryStream {
-		if requested := s.towerBubble.requested; requested != nil && requested.Index >= 0 {
-			index = requested.Index
-		} else {
-			return nil, nil
-		}
+		return nil, nil
 	}
 	body, err := core.destinationSensorSnapshot(index, false)
 	if err != nil {
 		return nil, err
 	}
-	return []SelectedAccountResponse{s.towerBubble.sensorResponse(req.ServiceToken, body)}, nil
+	if body == nil {
+		return nil, nil
+	}
+	return []SelectedAccountResponse{s.towerBubble.sensorResponse(token, body)}, nil
 }
 
 func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]SelectedAccountResponse, error) {
@@ -270,11 +312,21 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	}
 	playerRegistry, firstPlayer := uint32(0x4786c0e0), 5
 	if core.Role != SelectedAccountPrimaryStream {
-		playerRegistry, firstPlayer = 0xeaaf16e2, 0
+		playerRegistry = 0xeaaf16e2
+		firstPlayer, err = core.localAmbientPlayerIndex()
+		if err != nil {
+			unlock()
+			return nil, err
+		}
 	}
 	// Validate ownership for the whole report before committing any observations.
 	authored := map[StorySensorKey]int32{}
-	for _, reference := range []*bubbleReference{s.towerBubble.current, s.towerBubble.requested} {
+	references := []*bubbleReference{s.towerBubble.current, s.towerBubble.requested}
+	if core.Role != SelectedAccountPrimaryStream {
+		reference, _ := core.sceneReference(&s.towerBubble)
+		references = []*bubbleReference{reference}
+	}
+	for _, reference := range references {
 		if reference == nil || reference.Index < 0 {
 			continue
 		}
@@ -282,7 +334,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 			core.PublicWorld.mu.Lock()
 			owner := core.PublicWorld.Owners[reference.Index]
 			core.PublicWorld.mu.Unlock()
-			if owner != s {
+			if !owner.matches(s, core) {
 				continue
 			}
 		}
@@ -293,7 +345,10 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		}
 		for _, def := range scene.Sensors {
 			key, err := def.sensorKey()
-			if err == nil && sensorResourceScopeAllows(def, core.Role) {
+			// Inbound reports may have been queued before departure. The
+			// retained scene owner authorizes feedback; current publication
+			// eligibility does not revoke that ownership.
+			if err == nil && core.ownsSensorResource(def) {
 				authored[key] = reference.Index
 			}
 		}
@@ -311,27 +366,50 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	if core.Senses == nil {
 		core.Senses = map[StorySensorKey]StorySenseRecord{}
 	}
-	changed := false
+	changedAuthority := map[StorySensorKey]int32{}
 	for _, record := range update.Records {
 		if old, exists := core.Senses[record.Sensor]; exists && record.Sequence <= old.Sequence {
 			continue
 		}
 		core.Senses[record.Sensor] = record
-		if index, owns := authored[record.Sensor]; owns {
-			core.observePublicPopulation(s, index, record)
+		if record.Sensor.Variant == 37 {
+			if core.passengerSenseRetired == nil {
+				core.passengerSenseRetired = map[StorySensorKey]bool{}
+			}
+			core.passengerSenseRetired[record.Sensor] = true
 		}
-		changed = true
+		if passenger, ok := core.MissionAuthority[record.Sensor].(PassengerSensorState); ok {
+			passenger.initialSense = nil
+			core.retainMissionSensorState(record.Sensor, passenger)
+		}
+		if record.Sensor.Variant == 12 && core.Role != SelectedAccountPrimaryStream {
+			if core.PlayerSenseOwners == nil {
+				core.PlayerSenseOwners = map[StorySensorKey]uint64{}
+			}
+			core.PlayerSenseOwners[record.Sensor] = core.Join.Identity.CharacterKey
+		}
+		if index, owns := authored[record.Sensor]; owns {
+			if core.observePublicPopulation(s, index, record) {
+				changedAuthority[record.Sensor] = index
+			}
+			core.observePublicMonitor(s, index, record)
+		}
 	}
 	s.towerBubble.advanceSensorClock(time.Now())
-	if _, err := core.advanceDestinationStartup(s.towerBubble.sensorSequence); err != nil {
+	startupChanged, err := core.advanceDestinationStartup(s.towerBubble.sensorSequence)
+	if err != nil {
 		unlock()
 		return nil, err
 	}
-	unlock()
-	if !changed {
+	defer unlock()
+	if len(changedAuthority) == 0 && !startupChanged {
 		return nil, nil
 	}
-	return s.destinationCoreSensorSnapshot(req)
+	if demand := core.pendingMissionSnapshot(); demand != nil {
+		demand.addFeedback(changedAuthority, startupChanged)
+		return nil, nil
+	}
+	return s.destinationFeedbackRowsLocked(req.ServiceToken, changedAuthority, startupChanged)
 }
 
 // The authored resource list has three separate arrays at +04/+0c/+14.
@@ -347,4 +425,29 @@ func sensorResourceScopeAllows(def SensorInitialDefinition, role SelectedAccount
 		}
 	}
 	return false
+}
+
+// Caller holds Session.mu. Immediate C15 and deferred publication share the
+// same ownership handoff and scene-registration boundary.
+func (s *Session) destinationSceneRowsLocked(token [8]byte, index int32, committed bool, scene []byte) []SelectedAccountResponse {
+	core, b := s.selectedCore, s.restorationWire()
+	return destinationSceneRows(core, b, token, index, committed, scene)
+}
+
+func destinationSceneRows(core *selectedAccountCore, b *towerBubbleState, token [8]byte, index int32, committed bool, scene []byte) []SelectedAccountResponse {
+	core.VisitedScenes[index] = true
+	ready := core.Role == SelectedAccountPrimaryStream || committed
+	var rows []SelectedAccountResponse
+	if b.handoff && ready {
+		b.pendingScene, b.handoff = scene, false
+	} else if b.handoff {
+		// Preload does not reacquire a released source's map.
+		rows = append(rows, b.sensorResponse(token, scene))
+	} else {
+		rows = append(rows, b.sceneResponses(token, scene)...)
+	}
+	if ready {
+		rows = append(rows, b.readySceneResponses(token)...)
+	}
+	return rows
 }

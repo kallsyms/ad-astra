@@ -23,3 +23,10 @@ the BAP world-owner change and continuing connection establish migration.
 
 `v2/internal/bap/tower_retail_recovery_test.go` validates the minimized rows,
 authority clear, ownership/claim relationships, and join epoch bit offset.
+
+Reproducing the keyed decode requires the private ignored prerequisite
+`.d1/runlogs/strict-transport-20260927/retail-20260911-session-keys.bin`
+(SHA256 `f22b7d65cb7559a1710270661fbe0e53700b835c1992676bc4ac273b1f3d9170`).
+It is not capture data to include in builds or version control. The strict
+codec audit is recorded in
+`progress_logs/2026-09-27-strict-transport-handshake.md`.

@@ -13,6 +13,7 @@ type SensorInitialDefinition struct {
 	Global         bool    `json:"global_placement"`
 	AuthSchema     *string `json:"auth_schema"`
 	SenseSchema    *string `json:"sense_schema"`
+	ObjectToken    *string `json:"object_token,omitempty"` // Authored family4 descriptor token, used by hash-filter predicates.
 }
 
 type ActorInitialState struct {
@@ -57,11 +58,23 @@ type SquadInitialState struct {
 	Field13 *int32 `json:"field13,omitempty"`
 }
 
-// AIObjectiveInitialState describes schema808004fa's fixed signed-byte vector
-// and second field. Their mission-specific interpretation is not yet proven.
+// AIObjectiveInitialState describes schema808004fa. The fixed24 scalar entries
+// in808040b9 each have a presence bit and a seven-bit wire value. Nil retains
+// that entry's constructor/live value; it is not a signed-byte sentinel.
+// The entries' mission-specific interpretation and second field remain unnamed.
 type AIObjectiveInitialState struct {
-	Values [24]int8 `json:"values"`
-	Field1 uint32   `json:"field1"`
+	Values [24]*uint8 `json:"values"`
+	Field1 uint32     `json:"field1"`
+}
+
+// zeroAIObjectiveInitialState publishes the complete present-zero startup
+// vector observed in authored encounter initialization, without sensed state.
+func zeroAIObjectiveInitialState() *AIObjectiveInitialState {
+	state := &AIObjectiveInitialState{}
+	for i := range state.Values {
+		state.Values[i] = resourcePointer(uint8(0))
+	}
+	return state
 }
 
 // These are explicit activity defaults. Mission scripts must instead supply
@@ -211,9 +224,15 @@ func encodeSensorState(def SensorInitialDefinition, state SensorInitialState, re
 			if *def.AuthSchema != "808004fa" || state.AIObjective.Field1 > 0x7fffffff {
 				return nil, 0, fmt.Errorf("invalid AI-objective initialization for %s", def.Name)
 			}
-			w.WriteBit(true) // field0: fixed24 values, no per-entry presence
+			w.WriteBit(true) // field0: fixed24 optional scalar entries
 			for _, value := range state.AIObjective.Values {
-				w.WriteUint(uint64(int(value)+128), 8)
+				w.WriteBit(value != nil)
+				if value != nil {
+					if *value > 127 {
+						return nil, 0, fmt.Errorf("invalid AI-objective entry for %s", def.Name)
+					}
+					w.WriteUint(uint64(*value), 7)
+				}
 			}
 			w.WriteBit(true)
 			w.WriteUint(uint64(state.AIObjective.Field1), 31)

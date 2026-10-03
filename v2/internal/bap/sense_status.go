@@ -2,8 +2,9 @@ package bap
 
 import "time"
 
-// Preserve the established intro and admitted-scene cadences. The native
-// watchdog deadline has not been recovered; neither interval is a wire value.
+// Legacy pre-publication fallback. Once the common writer owns the admitted
+// stream, sensorIdlePublication supplies liveness independent of client traffic.
+// These historical watchdog intervals are local policy, not wire values.
 const (
 	introStatusInterval           = 2 * time.Second
 	admittedMissionStatusInterval = time.Second
@@ -13,7 +14,7 @@ const (
 // stream. Callers hold Session.mu and the lock protecting last, and establish
 // ownership/admission using their lifecycle model before calling.
 func (s *Session) claimSenseStatus(req SelectedAccountRequest, now time.Time, interval time.Duration, last *time.Time, admitted bool) bool {
-	if !admitted || s.closed.Load() || req.Kind != SAKind06 || now.Sub(*last) < interval {
+	if s.ownsSensorIdle(s.sensorIdle) || !admitted || s.closed.Load() || req.Kind != SAKind06 || now.Sub(*last) < interval {
 		return false
 	}
 	*last = now

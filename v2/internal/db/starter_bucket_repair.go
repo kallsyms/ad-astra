@@ -10,14 +10,10 @@ import (
 // Repair only that prototype's exact pairs, preserving the item instances and
 // ownership. Imported/seeded characters and subsequent valid equipment are
 // unaffected. The predicates make the repair repeatable on either backend.
-func (s *Store) repairLegacyStarterBuckets(ctx context.Context) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
+
+func repairLegacyStarterBucketsTx(ctx context.Context, tx *transaction) error {
 	query := `SELECT i.id,i.character_id,i.bucket,i.raw_bap_kind,i.container,c.progression_json FROM items i JOIN characters c ON c.id=i.character_id WHERE (i.bucket='ship' AND i.raw_bap_kind=33597) OR (i.bucket='emblem' AND i.raw_bap_kind=36208) OR (i.bucket='shader' AND i.raw_bap_kind=37238) OR (i.bucket='emote' AND i.raw_bap_kind=38749)`
-	if s.db.postgres {
+	if tx.postgres {
 		query += " FOR UPDATE OF i"
 	}
 	rows, err := tx.QueryContext(ctx, query)
@@ -75,5 +71,5 @@ func (s *Store) repairLegacyStarterBuckets(ctx context.Context) error {
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }

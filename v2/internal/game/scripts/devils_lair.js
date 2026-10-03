@@ -16,6 +16,8 @@
     };
     var sepiksGuards = ["sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04"];
     var sepiksAdds = ["sq_bossbattle_reinf01", "sq_bossbattle_reinf02"];
+    // Supported server combat policy, not thresholds recovered from the client.
+    var sepiksReinforcementHealthThresholds = [10, 6];
     function integer(n) { return Number.isSafeInteger(n) && n > 0; }
     function finished() { return ctx.state.phase === "mission_complete" || ctx.state.phase === "postgame"; }
     function activeGroups() {
@@ -49,7 +51,8 @@
     function maybeSepiksReinforcements() {
         var r = ctx.state.sepiksReinforcements;
         if (ctx.state.phase !== "sepiks" || ctx.state.interrupted || !r ||
-            r.round >= 2 || !integer(r.healthRaw) || r.healthRaw > [10, 6][r.round]) return;
+            r.round >= sepiksReinforcementHealthThresholds.length || !integer(r.healthRaw) ||
+            r.healthRaw > sepiksReinforcementHealthThresholds[r.round]) return;
         var boss = ctx.state.squads.sq_bossbattle_boss01;
         if (boss && boss.cleared) return;
         if (r.round > 0 && !sepiksAdds.every(function(name) {

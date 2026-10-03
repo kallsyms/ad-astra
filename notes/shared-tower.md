@@ -1,5 +1,17 @@
 # Shared Tower instances
 
+October3 generated-state native acceptance now covers two distinct authenticated
+clients with mutual named rendered avatars, guest departure/rejoin, loaded-guest
+host migration and original-host rejoin. The same survivor stream remained
+playable through migration; final native views were ready with entity sending
+enabled. Both clients and their restarted games used effective PPU/SPU LLVM.
+The live allocation/recovery audit confirms disjoint new grants and claims that
+exclude reported survivor ownership. No memory assists or new client patches
+were used. See `captures/rpcs3/analysis/20261003-native-shared-tower/proof.json`
+and `progress_logs/2026-10-03-shared-tower-native-parity.md` for exact source,
+fixture, screenshots and restoration hashes. This closes the bounded Plaza
+publication/rejoin path; it does not add shared crossing or vendor-loop scope.
+
 The opt-in v2 `-shared-tower` path admits authenticated profiles to one Tower.
 Signed RPCN sessions bind main/activity streams by verified account, including
 clients behind the same NAT. See `notes/server-auth-and-storage.md`.

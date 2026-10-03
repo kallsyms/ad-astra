@@ -1,0 +1,149 @@
+{
+  "build": {
+    "source_manifest": "source-lair-filter-reset-verified-20261003-manifest.json",
+    "source_sha256": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+    "binary": "d1-v2-server-lair-native",
+    "binary_sha256": "6f2b392c6594524adc60cfc949ecc359e57b11e4a0ec97af8a22cf04185473f8",
+    "build": "CGO_ENABLED=0 go build ./v2/cmd/d1-v2-server",
+    "go": "go version go1.26.3 linux/amd64",
+    "checks": {
+      "focused": "PASS0.838s",
+      "full_bap": "PASS22.522s",
+      "focused_race": "PASS10.831s"
+    }
+  },
+  "trace_sha256": "6c2bafbef4e38ee8eef404a591e6dc3816fd3dc5f8265d46d6a7ed18ef05e79c",
+  "runtime": "One custom RPCS3 session; Moon, Mars and Ishtar selected normally in that order. No selector overlay, peer flags, assists or visual-driver thread.",
+  "destinations": {
+    "moon": {
+      "first_playable": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -437.1224365234375,
+          -449.1495666503906,
+          -19.12554168701172
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.4966449737548828,
+          0.8679537773132324,
+          0.0
+        ],
+        "up": [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      },
+      "movement_metres": 3.641969909535187,
+      "return_orbit": {
+        "checkpoint": "orbit",
+        "time": 1791048992.438226,
+        "text": "}) set destination |\n"
+      },
+      "initial_sensor_count": 151,
+      "initial_pending": 0,
+      "cinematic": {
+        "started_frame": 234,
+        "retired_frame": 276,
+        "natural_seconds": 31.11431646347046,
+        "skip": false
+      }
+    },
+    "mars": {
+      "first_playable": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          738.5409545898438,
+          -390.6427307128906,
+          25.837059020996094
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.6981285810470581,
+          -0.715972363948822,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "movement_metres": 2.7768280351574943,
+      "return_orbit": {
+        "checkpoint": "orbit",
+        "time": 1791049302.127419,
+        "text": "\u00bb set destination\n"
+      },
+      "initial_sensor_count": 105,
+      "initial_pending": 0,
+      "cinematic": {
+        "started_frame": 665,
+        "retired_frame": 704,
+        "natural_seconds": 29.137409210205078,
+        "skip": false
+      }
+    },
+    "ishtar": {
+      "first_playable": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -79.66913604736328,
+          -681.4159545898438,
+          11.888352394104004
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          6.085760560381459e-06,
+          1.0,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "movement_metres": 3.3620810980103477,
+      "return_orbit": {
+        "checkpoint": "orbit",
+        "time": 1791050154.358492,
+        "text": ">) set destination 4\n"
+      },
+      "initial_sensor_count": 350,
+      "initial_pending": 0,
+      "objective": "FIND THE RESEARCH SITE",
+      "preload_music_record_frame": 1362,
+      "scope": "Current80 first HUD, ordinary movement/jump, continued connection through ordinary departure, Requested224 authority delivery; no target runtime/music-audio claim."
+    }
+  },
+  "limits": [
+    "Moon/Mars show weapon/location HUD but no tracked objective or waypoint; no campaign-completion claim. This preserves the bounded historical presentation limitation.",
+    "Moon/Mars sky has a visible rendering artifact; no graphics correction claimed.",
+    "Present Mars departure passes; September26 stall remains historically unclassified, no causal fix attributed.",
+    "Ishtar map28 sequence authority is delivered on Requested224 preload; native Current80 catalog has no target resource. Running component and audible music are not established. No Current224 traversal required or attempted.",
+    "No full mission, reward or combat validation in this destination slice; prior complementary native evidence remains separate."
+  ]
+}

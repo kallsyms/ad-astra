@@ -1,0 +1,99 @@
+{
+  "source_manifest": "a8d7cdfad96dc0e555eecb9c196bc0bf0f96f12f5d9f33d4124a32b0f73acd68",
+  "binary_sha256": "94b27525ae75b915e0c1a334d5f8f01b7d37b6cd5f51bdc0efe7549e1d6fff1f",
+  "starting_db_sha256": "0e9dc0af1c3217b29733c22a2d2847d93dcefda956c38d13ec8596fd915dd99d",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "runtime": "custom RPCS3; PPU LLVM and SPU LLVM",
+  "assists": "Guarded saved travel;100x player vitality after rifle, renewed on validated owner; actual controller attacks; no enemy health, completion or sensor writes",
+  "overall_result": "NOT A GUARDIAN PARITY PASS",
+  "observed": [
+    "playable outside after cinematic retirement and encounter-loaded",
+    "24 first-weapon route hops, rifle25\u219224 loaded rounds",
+    "Current96 after additional2s forward",
+    "Divide trigger9243dffb:29:30 after additional2s right strafe",
+    "Dock104 and required ship-room entry trigger",
+    "visible Vandal attacking; real firing and melee/grenade inputs",
+    "ship cinematic started3898 retired4014 naturally",
+    "results1kill/0precision/0deaths and ship reward",
+    "one4sTriangle Continue then Orbit; no City selection/movies or Tower"
+  ],
+  "game_state": {
+    "groups": {
+      "10": "cleared",
+      "11": "cleared",
+      "12": "cleared",
+      "8": "cleared",
+      "9": "cleared"
+    },
+    "phase": "postgame",
+    "stats": {
+      "deaths": 0,
+      "kills": 1,
+      "precision": 0
+    }
+  },
+  "ship_equipped": "60c821d424f48586",
+  "pending_rewards": 0,
+  "guardian_intro": false,
+  "unlock_flags": {
+    "40": 7,
+    "610": 7,
+    "673": 3
+  },
+  "departure": {
+    "movie_events": {
+      "2120": {
+        "frame": 3898,
+        "time": 1790713018.4136071
+      },
+      "734": {
+        "frame": 4014,
+        "time": 1790713103.5136213
+      }
+    },
+    "driver_stop": "vitality refresh failed; inspect health-error.txt",
+    "reward_delivery_verified": false
+  },
+  "continue_controls": [
+    {
+      "time": 1790713122.266347,
+      "control": "triangle",
+      "seconds": 4
+    }
+  ],
+  "open_findings": [
+    "C06-correlated full scene refreshes; family40 lighting impact unproved",
+    "only1kill with groups8\u201312 cleared: missing statistics vs premature clear unresolved",
+    "Continue delivered/equipped ship in DB but no automatic City handoff"
+  ],
+  "remote_evidence": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-guardian-b-20260929",
+  "cleanup": {
+    "time": "2026-09-29T20:21:59.005007+00:00",
+    "containers_running": {
+      "d1-generated-client2-20260926": "false",
+      "d1-generated-server-20260926": "false"
+    },
+    "restored_baseline": {
+      "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+      "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+      "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+      "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+    },
+    "evidence_sha256": {
+      "guardian-b-first-world.png": "b66bd0208a16d39b26d143b82b12e60f8eca604d5c46d573205e59ff81d3be86",
+      "post-continue-db-state.json": "8b1f123a8cb4762be01509d06329d6558210d6db0be88050d308c5e21c4a8879",
+      "guardian-b-after-continue.png": "c85579a2716d0ba7e0968f2a7cf53b38d0939e5a47a22d79f2bb78d16f305e90",
+      "guardian-b-boundary-forward.png": "67c6c5bf0bcb4ce78dc4b0e80fe27e84194a319e15aad74df80a8f84c214a70f",
+      "preflight.json": "b6b1da9f0b0e6edfa7c9370d5c76b985f765c7e92200009516f1bfc244112706",
+      "trial.sqlite": "9adbc7a907460c7d8a2bec7b7d392e8ad75a7a131705d896356a9b331b8ae3fd",
+      "RPCS3.log": "a12b018df0941bf9fdb2ffa1305f7978572845315c35c4b5db706869150edbf7",
+      "tested-start.sh": "702d39b185dbbdab8e6f24b256448d14505195f9ddb4959fb9c997d1104e83f1",
+      "trial.jsonl": "1b96b087da98f2086f5b10c280eebfbeac6f2b9daf1afe07b44a4ea09d330890",
+      "guardian-b-combat-stop.png": "acae3ebe52d80452cba5a3b4fdb63b34e4111898179d4edfabc7dec9092f7131",
+      "guardian-b-divide-strafe.png": "2765b923fcebd33eea4915b5aa5f6d96cf5a034b0dee60bf1054aec901e732de",
+      "server.log": "9e6840a583816d8bee3396fc7a526af1eced0d3f13998006a21ea8daaaaefe46",
+      "guardian-b-route-stop.png": "d3fa27ef4f598cdf50742fd5d633e400d5934c69ca3d98876c65f8877aacd612"
+    },
+    "runtime_assists": "emulator stopped; temporary memory state discarded"
+  }
+}

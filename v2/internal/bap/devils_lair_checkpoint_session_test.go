@@ -54,6 +54,12 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
 	s.selectedCoreOwned = true
 	s.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Role: SelectedAccountPrimaryStream, PlayerCharacterKey: characterKey, Published: true, Story: &storyMissionState{Kind: "devils-lair"}, MissionAuthority: map[StorySensorKey]missionSensorState{}, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}}
+	clock, err := newGameplayClock(700, 14000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.selectedCore.MissionAuthority[activityScoreboardKey] = ActivityScoreboard{ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}}
+	s.selectedCore.commitGameplayClock(clock)
 	_, live := checkpointTestContext(t)
 	wire := s.restorationWire()
 	wire.members = live.Membership.Members
@@ -71,6 +77,8 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	wire.sensorOwners[30] = bubbleSensorOwner{owner: 999, enabled: true, generation: 7}
 	wire.sensorSequence = 14842
 	wire.epoch = 2
+	wire.entityReleases = map[byte]*entityAuthorityRelease{byte(slot): {entered: true, withdrawn: true, membershipWithdrawn: true}}
+	wire.entityReleases[byte(slot)].claimed[0] = 1
 	var fail atomic.Bool
 	var mu sync.Mutex
 	var batches [][]outboundMessage
@@ -128,8 +136,18 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	if err = c.beginNow(ctx, a, s); err == nil || c.pending == nil || c.state.step != 0 {
 		t.Fatalf("failed delivery state: error=%v pending=%t step=%d", err, c.pending != nil, c.state.step)
 	}
+	if retained, _ := s.selectedCore.publicationGameplayClock(); retained != clock {
+		t.Fatal("failed Initial write changed the committed clock", retained)
+	}
 	if err = c.beginNow(ctx, a, s); err != nil || c.pending != nil || c.state.step != 1 {
 		t.Fatal("delivery retry failed", err)
+	}
+	paused, world := s.selectedCore.publicationGameplayClock()
+	if !paused.paused || paused.stopped || paused.ticks <= 0 || paused.origin != clock.origin || world != clock.worldID {
+		t.Fatal("actual checkpoint Initial lost same-world paused time", paused, world)
+	}
+	if wire.entityReleases != nil {
+		t.Fatal("checkpoint scene reconstruction retained old source entity identities")
 	}
 	mu.Lock()
 	same := reflect.DeepEqual(batches[1], batches[2])
@@ -236,6 +254,10 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	if c.state.step != 7 {
 		t.Fatal(c.state.step)
 	}
+	resumed, world := s.selectedCore.publicationGameplayClock()
+	if resumed.paused || resumed.stopped || resumed.ticks != paused.ticks || resumed.origin != clock.origin || resumed.revision != paused.revision+1 || world != clock.worldID {
+		t.Fatal("actual checkpoint resume lost cumulative time or transitioned twice", resumed, world)
+	}
 	state := g.Snapshot().State
 	if state["retries"] != float64(1) || state["sceneEpoch"] != float64(4) {
 		t.Fatal(state)
@@ -297,6 +319,23 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 						t.Fatal(err)
 					}
 					for _, record := range want {
+						if record.Key == activityScoreboardKey {
+							got, _, err := parseActivityScoreboard(parsed[record.Key])
+							if err != nil || got.ClockReference == nil || got.ClockReference.WorldID == nil || *got.ClockReference.WorldID != clock.worldID || got.ClockReference.Ticks != paused.ticks {
+								t.Fatal("checkpoint supplement replaced world/cumulative clock", got.ClockReference, err)
+							}
+							// The existing independently declared owned statistics
+							// remain identical apart from the retained clock.
+							wantBoard, reset, err := parseActivityScoreboard(record.initialSensorRecord)
+							if err != nil {
+								t.Fatal(err)
+							}
+							wantBoard.ClockReference = got.ClockReference
+							record.initialSensorRecord, err = wantBoard.marshal(reset)
+							if err != nil {
+								t.Fatal(err)
+							}
+						}
 						if !reflect.DeepEqual(parsed[record.Key], record.initialSensorRecord) {
 							t.Fatalf("checkpoint initialization missing/wrong %+v", record.Key)
 						}
@@ -354,7 +393,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	}
 
 	solo = false
-	if handled, err := c.handle(ctx, a, s, SelectedAccountRequest{}); err != nil || handled || c.state != nil {
+	if handled, err := c.handle(ctx, a, s, SelectedAccountRequest{Kind: SAIncident}); err != nil || handled || c.state != nil {
 		t.Fatal("lost solo proof continued checkpoint", err)
 	}
 }
@@ -390,11 +429,11 @@ func TestDevilsCheckpointSessionCancellationAndScope(t *testing.T) {
 		}
 	}
 	loading := devilsCheckpointSession{state: &p.Next}
-	if consumed, err := loading.respawn(context.Background(), nil, nil); err != nil || !consumed {
+	if consumed, err := loading.respawn(context.Background(), nil, nil, game.Event{}); err != nil || !consumed {
 		t.Fatal("same-epoch respawn bypassed reload readiness", err)
 	}
 	loading.cancel()
-	if consumed, err := loading.respawn(context.Background(), nil, nil); err != nil || consumed {
+	if consumed, err := loading.respawn(context.Background(), nil, nil, game.Event{}); err != nil || consumed {
 		t.Fatal("ordinary respawn consumed without checkpoint", err)
 	}
 	controller := devilsCheckpointSession{state: &c, timer: time.NewTimer(time.Hour)}

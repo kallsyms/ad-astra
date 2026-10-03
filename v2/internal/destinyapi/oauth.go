@@ -2,23 +2,15 @@ package destinyapi
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"html/template"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"golang.org/x/oauth2"
 )
 
-func oauthRandom() string {
-	b := make([]byte, 32)
-	if _, e := rand.Read(b); e != nil {
-		panic(e)
-	}
-	return base64.RawURLEncoding.EncodeToString(b)
-}
 func (s *Server) oauthConfig() *oauth2.Config {
 	return &oauth2.Config{ClientID: s.Identity.ID, ClientSecret: s.Identity.Secret, RedirectURL: strings.TrimRight(s.APIOrigin, "/") + "/AdAstra/Callback/", Scopes: []string{"destiny"}, Endpoint: oauth2.Endpoint{AuthURL: strings.TrimRight(s.Identity.URL, "/") + "/oauth/authorize", TokenURL: strings.TrimRight(s.Identity.URL, "/") + "/oauth/token", AuthStyle: oauth2.AuthStyleInHeader}}
 }
@@ -33,7 +25,7 @@ func (s *Server) browserAuthorization(w http.ResponseWriter, r *http.Request) {
 	}
 	cfg := s.oauthConfig()
 	if r.URL.Path == "/AdAstra/Authorize/" {
-		state, cookie, verifier := oauthRandom(), oauthRandom(), oauth2.GenerateVerifier()
+		state, cookie, verifier := securetoken.New(), securetoken.New(), oauth2.GenerateVerifier()
 		if e := s.Store.SaveAPIAuthorization(r.Context(), state, cookie, verifier); e != nil {
 			fail(w, 500, "Authorization unavailable")
 			return

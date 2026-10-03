@@ -1,0 +1,59 @@
+{
+  "scope": "catalog/history/starter and explicit bounded investment policy cleanup; no new runtime",
+  "baseline_manifest": "1f8522909c31b78e39bce2549925e33d2e35316b7590fb8201258bdb2cc923de",
+  "archived_provisional_manifest": "342131d9ff307d550611d905876b6ac2a2786ce4a3a877007268598bccb10087",
+  "final_manifest": "3ec75b9949d0c55b025d314f7b7361bdb1a3a340a38640679cf40b6d7fb241e3",
+  "source_files": 1165,
+  "remote_base": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/",
+  "checkout": "check-investment-cleanup",
+  "manifest_file": "source-investment-final-manifest.json",
+  "archive_sha256": "30ef734a79eaba2fe0bde5cb04353b96cc9ca0351c4d4d2905ab48ab1f7283c8",
+  "checks": {
+    "focused_sqlite": "pass on673e3ede; final delta only lowercases two error messages",
+    "focused_postgres17": "pass on673e3ede; same limited final delta",
+    "focused_race": "pass on final exact source",
+    "staticcheck_v0_8_1_affected_packages": "pass on final exact source",
+    "all_present_gofmt": "pass",
+    "git_diff_check": "pass",
+    "full_suite_browser": "deferred to final whole-cleanup lane"
+  },
+  "log_sha256": {
+    "investment-conservative-focused.log": "90185536517482bb65ab4f3b37c68ee0f6d336dd3eaeac16a9308847e5baccf9",
+    "investment-conservative-postgres.log": "9457571a1e47d4644619f2544dda3812af95c65794f005ad5c60f850661ac9b6",
+    "investment-final-staticcheck.log": "c874d151f98fc794aad587ac2f7ee751e4f7120de5cf894660a848966d27f9b5",
+    "investment-final-race.log": "11950707f0a0026fd850d9d830cf2459a203fadc725c540501e395c7156bd4e4"
+  },
+  "representative_wire_parity": {
+    "cases": 32,
+    "sha256": "b6ed1ff54ee8ddda5f719cabac9145604969307cdf468613070f9fd6c96af01e",
+    "scope": "27 full snapshots,4 deltas,1 removal against common baseline",
+    "temporary_tests_removed": true
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "header_schema": "80804a18",
+    "header_root": "0115a5b4",
+    "header_offset": "0x30",
+    "header_encoding": "biased signed32",
+    "array_offset": "0x38",
+    "array_capacity": 320,
+    "array_stride": "0x20",
+    "header_consumer": "unresolved; speculative allocator removed",
+    "stdout_archive": "investment-audit/native-stdout.tar.gz",
+    "stdout_archive_sha256": "8389dcad985cb511b8cbdbc6f9ff9dcf16c3842153ba359211508ba515257a3f"
+  },
+  "warmind_reference": "progress_logs/warmind-20260917-evidence/sparrow-award.json",
+  "limits": [
+    "Header112/320 are compatibility policy, not proven next-order semantics",
+    "Only three supported mission event bindings and two bounty redemption histories",
+    "Warmind530 precedes613/617/708+grant; causal retail predicates and617/708 meanings unresolved; July26 is Venus"
+  ],
+  "cleanup": {
+    "postgres_container_removed": true,
+    "owned_ghidra_container_absent": true,
+    "no_runtime_or_host_changes": true,
+    "no_commit_push_deploy": true,
+    "no_local_archive_build_or_database": true
+  }
+}

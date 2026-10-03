@@ -1,0 +1,39 @@
+{
+  "source_manifest_sha256": "a08534d334b986ac20534bfba626b1df2b6fc2f12d11db67bd153ededf0a371e",
+  "source_manifest_entries": 1281,
+  "affected_source_files": [
+    {
+      "path": "v2/internal/bap/devils_lair_entry_commands.go",
+      "sha256": "e86f8cdc8b2489679bcd45d0e51d99b854dfee982f5af2cf4e5e99801e2e9970",
+      "size": 33507
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_scene_generation.go",
+      "sha256": "3a9640043a8e0d50531f78e19fb597716cf29838448ed72c5628213908af940a",
+      "size": 8700
+    },
+    {
+      "path": "v2/internal/bap/mission_entry_gates_test.go",
+      "sha256": "d8e49013d57598b91925e4d8f299c42607a1e143b6d15854a7e00f99fee8564a",
+      "size": 4366
+    },
+    {
+      "path": "v2/internal/bap/public_world_state_test.go",
+      "sha256": "122a26723269a4f43976439f7f450bef597bda513032fa70eb18941daf86f972",
+      "size": 30092
+    },
+    {
+      "path": "v2/internal/bap/story_scene_commands.go",
+      "sha256": "f920637d68b45372befbb9f5aa04c048cfcd9af9e4064df61fc6ab2b2b774d79",
+      "size": 8570
+    }
+  ],
+  "behavior_checks_source_manifest_sha256": "d83f6348f4367d2b4b57f8beaa8909f24537b5ed5f06be4af935f858b25cf9b1",
+  "checks": {
+    "focused": "PASS 0.795s",
+    "full_bap": "PASS 23.389s",
+    "focused_race": "PASS 10.699s",
+    "final_typed_fixture_routing": "PASS 0.539s"
+  },
+  "final_test_only_change": "Use decoded TriggerIncident with typed Header/Player/Sensor writers preserving Unknown48 instead of identity bit-offset edits. Production unchanged."
+}

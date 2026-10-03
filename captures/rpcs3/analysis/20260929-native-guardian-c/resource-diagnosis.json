@@ -1,0 +1,548 @@
+{
+  "scope": "P vs C retained resource diagnosis; no generated-output parity claim",
+  "prior_traces": {
+    "p": "6348565a9da2a8022668331c289cd1b7def8190569fc44488879112bc9deb03f",
+    "c": "3a8e04b9219ac6e04f64728f40a414e18a73097c0c896f8826222c98d8d58312"
+  },
+  "cutoffs": {
+    "p": 4318,
+    "c": 4134
+  },
+  "history": {
+    "all2048_equal": true,
+    "canonical_array_sha256": "83786a1ea8a33f1984eb1cbcfb1b528a013f9ec96e0155e77638adb050656783",
+    "entries": {
+      "40": 3,
+      "41": 1,
+      "610": 3,
+      "673": 1
+    }
+  },
+  "inventory": {
+    "ship_slot": 123,
+    "equipped_slot": 9,
+    "pending_slot": 163,
+    "p_slot": [
+      36285,
+      7362677360070777255,
+      2147483649,
+      2147483969,
+      2147483648
+    ],
+    "c_slot": [
+      36285,
+      6979807619411386668,
+      2147483649,
+      2147483969,
+      2147483648
+    ],
+    "pending_cleared_both": true,
+    "header_p": 320,
+    "header_c": 322,
+    "header_semantics": "unknown independent native+30 scalar, not fixed array capacity"
+  },
+  "transform_equal": true,
+  "ship": {
+    "all_fields_except_runtime_key_equal": true,
+    "publications": {
+      "p": [
+        {
+          "frame": 4136,
+          "sequence": 89,
+          "bytes": 155,
+          "fields": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "changed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "frame": 4136,
+          "sequence": 89,
+          "bytes": 88,
+          "fields": [
+            2,
+            4
+          ],
+          "changed": []
+        },
+        {
+          "frame": 4317,
+          "sequence": 92,
+          "bytes": 155,
+          "fields": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "changed": []
+        },
+        {
+          "frame": 4317,
+          "sequence": 92,
+          "bytes": 88,
+          "fields": [
+            2,
+            4
+          ],
+          "changed": []
+        }
+      ],
+      "c": [
+        {
+          "frame": 3965,
+          "sequence": 71,
+          "bytes": 155,
+          "fields": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "changed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    "p_extra_88byte_deltas": "fields2/4 repeated; no changed typed value"
+  },
+  "readiness": {
+    "p_first_true_input": 94,
+    "c_first_true_input": 98,
+    "p_next_input": {
+      "frame": 161,
+      "ready": 1
+    },
+    "c_next_input": {
+      "frame": 152,
+      "ready": 0
+    },
+    "conclusion": "C output0 reflects client input before combat/death, not lost merge"
+  },
+  "activity_flag": {
+    "p": {
+      "prepared_false": 88,
+      "first_true": 4137,
+      "cause": "mission completion"
+    },
+    "c": {
+      "prepared_false": 86,
+      "first_true": 102,
+      "cause": "first ready participation",
+      "completion_true_again": 3966
+    },
+    "hardware_guardian": {
+      "prepared_false": 520,
+      "first_true": 3369,
+      "cause": "mission completion"
+    },
+    "other_capture_survey": {
+      "20260616-161919": [
+        {
+          "frame": 703,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 855,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 1813,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 1943,
+          "index": 163,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 2,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 5341,
+          "index": 163,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 2,
+          "has_token": true,
+          "flag": 1
+        },
+        {
+          "frame": 5713,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 6572,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 12287,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 12851,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 18308,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 19006,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 26593,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 27449,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 44700,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 44778,
+          "index": 165,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 3,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 51408,
+          "index": 165,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 3,
+          "has_token": true,
+          "flag": 1
+        },
+        {
+          "frame": 54781,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 54904,
+          "index": 167,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 4,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 60772,
+          "index": 167,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 4,
+          "has_token": true,
+          "flag": 1
+        },
+        {
+          "frame": 61417,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 61509,
+          "index": 164,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 2,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 61601,
+          "index": 164,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 2,
+          "has_token": true,
+          "flag": 1
+        },
+        {
+          "frame": 61680,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 62187,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 67465,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 67825,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 71794,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 72245,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 84776,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 84878,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 85900,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 85991,
+          "index": 171,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 7,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 86335,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        }
+      ],
+      "20260728-122404": [
+        {
+          "frame": 603,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 864,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 13755,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 13842,
+          "index": 184,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 11,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 20496,
+          "index": 184,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 11,
+          "has_token": true,
+          "flag": 1
+        },
+        {
+          "frame": 20572,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        },
+        {
+          "frame": 20688,
+          "index": 1,
+          "unknown02": -1,
+          "unknown04": -1,
+          "level": 0,
+          "has_token": true,
+          "flag": 0
+        },
+        {
+          "frame": 25829,
+          "index": -1,
+          "unknown02": -1,
+          "unknown04": 0,
+          "level": 0,
+          "has_token": false,
+          "flag": 0
+        }
+      ]
+    },
+    "conclusion": "Readiness trigger was documented inference; candidate premature edge, causal native handoff validation pending"
+  },
+  "limits": [
+    "C explicit death differs from P successful combat.",
+    "Semantic retention comparison does not establish full resource or wire equality.",
+    "Participation, optional clocks/display metadata and subscription boundaries remain under analysis."
+  ]
+}

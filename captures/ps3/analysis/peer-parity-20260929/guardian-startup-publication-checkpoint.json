@@ -1,0 +1,93 @@
+{
+  "scope": "Bounded Guardian observed-versus-published startup, shared cinematic sampling/reset, named intro phase-entry initialization and exact-admission recovery. Not full startup-window parity or native gameplay acceptance.",
+  "source": {
+    "manifest_sha256": "d3668f2bfaee5e01be7329fae223d28b7a7af740a2a265fa66e9d8fbd020dcc6",
+    "files": 1244,
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-guardian-final-checkpoint-manifest.json",
+    "preceding_accepted_manifest": "77aae9c661b1748a488cbb7992c54b7da8c46a0233b81c5c3e42857b9b856923",
+    "changed_files": {
+      "v2/internal/bap/activity_admission_state.go": "ed4ef7f0546a4d7a97fb842a9689e5fe8b59d255652c04eb7da1539158ee07ca",
+      "v2/internal/bap/activity_startup_publication.go": "7d12271e66bc725a225e6f3006c49074306b50fc75253bac1da5610b61ba3e33",
+      "v2/internal/bap/city_arrival.go": "f1b57a092f60f94134af1d2859da5a048550fb2c0804cebe1671ea49358944eb",
+      "v2/internal/bap/destination_startup.go": "c496e906c4a7b5a5ef1096efd37151827e25012155d1f56897798e4650d7016c",
+      "v2/internal/bap/generated_mission_binding.go": "808c76a7e3411bc9f5ce79e574c648c615d337407726ce8b5398fd1338c2bfd4",
+      "v2/internal/bap/guardian_generation.go": "e57d4a8ca8eef0b0c7f893b4fcbcf775b3e5413fa388e00aceea733cb06bb116",
+      "v2/internal/bap/guardian_projection.go": "c9bf90084f1ecf11b9b5df8775a200a13acf61642f9c4b5f8af72da42548c6d8",
+      "v2/internal/bap/guardian_scene_commands.go": "5b41d3fea4973467cf0635bba576a6113fe6ad43474c557e4bbff099ca759a65",
+      "v2/internal/bap/guardian_startup_publication.go": "96a293a5cb57695e374bb69a2a8eee6298764c99ae43811712d5cd8465adeeb9",
+      "v2/internal/bap/guardian_startup_publication_test.go": "e6be794b2a21db8a185bd968af5ba45b153aaa132f36f413841257b674fea464",
+      "v2/internal/bap/mission_publication_stages.go": "1b9a4a3fd5eee9d8fecb1d7a1a6d6a20b4d384c56eef5923bc6dfa6972a9fa8c",
+      "v2/internal/bap/mission_sensor_state.go": "f683295464532f53ebfdd6181f132972c7dba5076ed98cc1cce35fd18d1999e3",
+      "v2/internal/bap/mission_snapshot_publication.go": "f76583f48ab428694009018a67f66e8f61ad56c2b6115607fd66a3358d8311ce",
+      "v2/internal/bap/mission_world_publication.go": "2f60bbfba12ac51e26a5d3a9c49fe5a38c4ec4a8f63bb5b8622de450f85df00a",
+      "v2/internal/bap/offline_gameplay_clock_lifecycle_test.go": "dedeba0dbbc227670a666ac2ee63901f8128b41479353cbf0eecbf4816e157c5",
+      "v2/internal/bap/offline_guardian_startup_audit_test.go": "7e6a4b0d76e40c6c6ff33e0b6b50b5bf64e14d19157bf09c4d586e174dad8970",
+      "v2/internal/bap/offline_lifetime_reset_test.go": "6920666bd6b15346876672faaa8aa3a1fec3f1e7c982fc36024f8883c4912efc",
+      "v2/internal/bap/offline_startup_feedback_test.go": "fc65bc07d376d72c45fcdd2c17339eb2bd337468fd8d1d95718f616122dc8df9",
+      "v2/internal/bap/story_delivery.go": "82e58dbb79c5f7af712e47272303b3c742ea80c34b539cd7e3b86f8d1d175171",
+      "v2/internal/bap/story_projection.go": "043d7508f0db071734e777815df5b69f73614026bf8c1e852a47880feb1653df"
+    }
+  },
+  "implementation": [
+    "Guardian observations and published authority are separate. Shared configured-roster startup stages handle combined/separate Ready/Started; only intro Playing starts the world clock on exact successful whole-write receipt.",
+    "Shared deferred-demand drain retains latest one-shot cinematic intent during blocked writes, sends only changed controller state, and publishes load/global obligations. Matching receipt acknowledges only its revision.",
+    "Late successful snapshot receipts advance the recovery baseline before replacement; failed snapshots merge all independent pending flags without replacing newer scene/key demand. Replacement requires its own successful baseline before pending publication.",
+    "Shared cinematic stage binding is independent of gameplay-start state. New Playing uses final header minus one; Stopping preserves the prior activation; Retired0. Typed observations, retained authority, frozen after-state and replacement baseline agree. Validated Ended after partial activation retains explicit frozen sample lineage, not an arbitrary command timestamp.",
+    "Full CinematicSensorState uses shared full-authority reset policy, supported by294/294 full records over five sources. Destination and City direct full record paths use the same reset helper; their broader movie timing integration is not claimed.",
+    "Named intro phase-entry skeleton activation uses catalog identity and existing object generation with full initialization reset and an ordered boundary before the movie. Direct skeleton-to-movie dependency remains an inference; two source comments overstate it and will be corrected in the next source patch.",
+    "Guardian effect stage projection now shares sequence/world-clock binding and respects an existing publication gate. Snapshot/replacement authority receives the same bound values as emitted bytes."
+  ],
+  "behavior_tests": [
+    "TestGuardianStartupCombinedAndSeparateFeedback: real C06 direct versus separate transition, configured authority-only roster, no gameplay start for movies, duplicate Started emits nothing and retains object gen1.",
+    "TestGuardianIntroRetirementWaitsForMovieWrite: actual blocked writer plus owned Started/Retired events, second movie, load/global output, real owned Current112 and Playing clock receipt.",
+    "TestGuardianObservedMoviesSurviveReplacement: failed or late-successful activation after caller cancellation; Ended/Retired cases; failed replacement baseline then retry; actual writer output preserves activation sample and object gen1.",
+    "Existing Guardian lifecycle death fixture, frozen effect/continuation, shared mixed demand, destination cinematic and scripted/replacement clock tests remain passing."
+  ],
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/guardian-startup-publication-evidence.json",
+    "sha256": "68cd3d720e2ef8216028ac0cabb17f170d8ea366665baee5e39e88ac09eae1bb",
+    "scope": "19 exact ordered handshake records across Ready/Cinematic cases; one complete93-bit object record; complete55-byte SelectedAccountResponse+context for isolated pending movie stage. Complete handler windows remain0/2 under independently declared immediate prior-clock floor. No target values seed generation."
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "commands": {
+      "guardian-final-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "guardian-final-race.log": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(Guardian|GeneratedGuardian|StoryStages|StoryDelivery|StoryReplacement|FailedDeferredSnapshot|DestinationCinematic|GameplayClock|TerminalGameplay|MissionCommand|SensorIdle)\" -count=1 -timeout=180s",
+      "guardian-final-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "guardian-final-preserved.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(GameplayClockManagerReinitialization|GuardianOutroClockSurvey|GuardianCinematicSampleSurvey|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s",
+      "guardian-final-reset-survey.log": "D1_CINEMATIC_CORPUS=/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl D1_LIFETIME_CORPUS=/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(CinematicFullResetSurvey|LifetimeFullResetSurvey)\" -count=1 -v -timeout=120s"
+    },
+    "log_sha256": {
+      "guardian-final-full.log": "d9e624f1bb46ae7d0e72dd92fa688620c249fb7d46a25b9e86e76659beab2242",
+      "guardian-final-race.log": "30f440821f246891dd85729029d795aa74d6ccfb4f27701ac51a93f5e09721d1",
+      "guardian-final-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guardian-final-preserved.log": "e27a0dd2ddc885a4579b741eaca3b8f4b18bd03c3e9506422258874efd6e7b41",
+      "guardian-final-reset-survey.log": "00d95a52815b84416f84455d5e88e4d77fae5e0c76a5d116bb07cfa0c8f103c5"
+    },
+    "exit_status": "all five commands exited0",
+    "full_seconds": [
+      0.004,
+      13.494,
+      18.17
+    ],
+    "race_seconds": 11.998,
+    "staticcheck": "v0.8.1 empty output",
+    "preserved_seconds": 3.389,
+    "reset_survey_seconds": 1.539,
+    "diff_check": "clean"
+  },
+  "development_failure": {
+    "source_manifest": "63d90de06f1cd94ae3ab02db764b95abc4868d88821ca90adb35258b190adc71",
+    "log": "guardian-checkpoint-static.log",
+    "sha256": "03a59ac3332d3a0511edd3f9fc5e5dedd93f987a0b52b50ec2af0fbfd85f1679",
+    "cause": "Three capitalized new error strings and obsolete unused stage.response wrapper; corrected, then all checks repeated on final exact source."
+  },
+  "remaining": [
+    "Ready and encounter-loaded membership/global coordinator windows; later intro chronology remains different: May Retired622/header133 and second Playing624/header144 are separate rows, while current pending composer can combine the two movie changes. No arbitrary11-tick delay is introduced.",
+    "Destination/City direct movie timing and broader full-window producer audit; shared full cinematic reset is applied there, but this checkpoint does not claim their late-bound startup rollout.",
+    "Final Guardian outro completion continuation after Retired failure/late receipt/replacement is the next concrete lifecycle fix.",
+    "Full historical native matrix and all previously queued converted-site windows remain required.",
+    "Existing complete Dark Started window and timer/objective trigger gaps, Venus objective Phase3, Ishtar cross-stream membership, retained resource/dependency windows, full framing/crypto and Mars exit classification.",
+    "Historical full Guardian\u2192City\u2192Tower, Restoration/Dark/Warmind results\u2192Orbit, full Lair two reinforcement rounds\u2192Continue, and short shared Tower lifecycle smoke."
+  ]
+}

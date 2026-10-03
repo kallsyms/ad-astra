@@ -75,6 +75,10 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	if main == nil {
 		return fmt.Errorf("mission investment stream unavailable")
 	}
+	completionReceipt, err := main.captureActivityCompletion(primary, a)
+	if err != nil {
+		return err
+	}
 	owner := strings.SplitN(a.owner, "/", 2)
 	if len(owner) != 2 {
 		return fmt.Errorf("invalid mission owner")
@@ -181,14 +185,8 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		primary.server.Metrics.WorldEvent(a.kind, "completed")
 	}
 	a.gameplayCompletedAt = time.UnixMilli(receipt.CompletedAtUnixMilli)
-	if !a.gameplayStartedAt.IsZero() {
-		record, n, e := buildMissionClockRecord(int32(max(time.Duration(0), a.gameplayCompletedAt.Sub(a.gameplayStartedAt)) / (100 * time.Millisecond)))
-		if e != nil {
-			return e
-		}
-		if e = a.sendMissionRecord(ctx, StorySensorKey{0x4786c0e0, 15, 0}, record, n); e != nil {
-			return e
-		}
+	if err := a.publishTerminalGameplayClock(ctx); err != nil {
+		return err
 	}
 	// Build both presentations from the exact same projected inventory state.
 	inventory, err := ProjectCharacterInventory(ctx, store, owner[1], main.nextResourceSeq(ctx))
@@ -295,7 +293,11 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	if err != nil {
 		return err
 	}
-	if err = main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), inventory), outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), statusPayload)}); err != nil {
+	completionMessages := []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), inventory), outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), statusPayload)}
+	for i := range completionMessages {
+		completionMessages[i].activityCompletion = completionReceipt
+	}
+	if err = main.enqueueBatchAndWait(ctx, completionMessages); err != nil {
 		return err
 	}
 	// Each adapter can supply its native results preparation. Guardian uses

@@ -1,0 +1,79 @@
+{
+  "historical_trace": ".d1/runlogs/native-lair-20261003/historical-ac.jsonl",
+  "historical_selected_frame": 575,
+  "historical_selection_frame": 614,
+  "native_field_equal": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "different_fields": [
+    6,
+    12
+  ],
+  "items_preserved": 33,
+  "item_talent_state_preserved": 25,
+  "activity_awards_preserved": 128,
+  "reward_progressions_preserved": 2,
+  "quest_progress_preserved": 3,
+  "character_equipment_preserved": 3,
+  "selected_item_references_preserved": 33,
+  "account_history_preserved": 1,
+  "account_offers_preserved": 1,
+  "account_preferences_preserved": 1,
+  "full_item_records_equal": true,
+  "equipment_count": 15,
+  "character_before": [
+    [
+      40,
+      335
+    ]
+  ],
+  "progressions": [
+    [
+      3,
+      18695,
+      40145,
+      48764
+    ],
+    [
+      5,
+      352765,
+      40145,
+      48764
+    ]
+  ],
+  "quest_items": [
+    [
+      39096,
+      "64fefe5bcd8935b6"
+    ]
+  ],
+  "pending_rewards": 0,
+  "account_fields_equal": [
+    0
+  ],
+  "account_fields_different": [],
+  "differences_scope": {
+    "character6": "Session-owned current activity tuple (+29a0), intentionally outside investment snapshot; supplied by normal session activity producer. No historical participant restored.",
+    "character12": "Earlier AC omitted native_values; current explicit legacy-demo migration8 fills absent authored baseline. This declared behavior change receives native validation; not an exact resource equality claim."
+  },
+  "source_manifest_sha256": "fb5369fdec473632912ec54a054f3792c8eb239e16345d9ef985e7c979dcce0e",
+  "source_fixture_sha256": "0d1eef11a66f592c0d750b1a065a30b754c38f6cb5edbd2c24bb06aea205db69",
+  "prepared_fixture_sha256": "38deaaad9fc6dc56f3b2bc20585f763fab942b77c694ec03969960ff1488db1b",
+  "historical_trace_sha256": "fa063a1aabeb943bee5bd8abcbc4006659fab58aaa733eac12f0eb6b62ac036a",
+  "declared_historical_preparation": "Pre-AC server-after-ab snapshot, with previously prepared native Striker unlock and light335 equipment. No new talent/progression edit; preserves every owned row and 128 awards. Failed prior Lair instance remains history; normal Director admission must create fresh instance."
+}

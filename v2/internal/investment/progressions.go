@@ -7,8 +7,9 @@ import (
 
 // Public progression hashes, resolved to native slots through the package catalog.
 const (
-	ProgressionCharacterLevel uint32 = 1716568313
-	ProgressionDisplayXP      uint32 = 3298204156
+	ProgressionCharacterLevel     uint32 = 1716568313
+	ProgressionDisplayXP          uint32 = 3298204156
+	ProgressionVanguardReputation uint32 = 3233510749
 )
 
 type ProgressionDefinition struct {
@@ -31,15 +32,38 @@ var progressionDefinitions = func() []ProgressionDefinition {
 }()
 
 func ProgressionDefinitions() []ProgressionDefinition {
-	return append([]ProgressionDefinition(nil), progressionDefinitions...)
+	out := make([]ProgressionDefinition, len(progressionDefinitions))
+	for i, d := range progressionDefinitions {
+		out[i] = cloneProgressionDefinition(d)
+	}
+	return out
 }
 func ProgressionByHash(hash uint32) (ProgressionDefinition, bool) {
 	for _, d := range progressionDefinitions {
 		if d.Hash == hash {
-			return d, true
+			return cloneProgressionDefinition(d), true
 		}
 	}
 	return ProgressionDefinition{}, false
+}
+
+func cloneProgressionDefinition(d ProgressionDefinition) ProgressionDefinition {
+	d.Steps = append([]int64(nil), d.Steps...)
+	return d
+}
+
+// CharacterXPProgressions are the two character counters credited by the
+// supported mission XP policy. Equipment and subclass XP are separate state.
+func CharacterXPProgressions() [2]ProgressionDefinition {
+	var out [2]ProgressionDefinition
+	for i, hash := range [...]uint32{ProgressionDisplayXP, ProgressionCharacterLevel} {
+		d, ok := ProgressionByHash(hash)
+		if !ok {
+			panic("character XP progression missing from embedded catalog")
+		}
+		out[i] = d
+	}
+	return out
 }
 func (d ProgressionDefinition) Rank(total int64) (level int, progress, next int64) {
 	for _, n := range d.Steps {

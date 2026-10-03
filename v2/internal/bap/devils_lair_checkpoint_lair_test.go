@@ -121,7 +121,7 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 
 func TestDevilsCheckpointLairPolicyScope(t *testing.T) {
 	p, ok := devilsCheckpointPolicy("lair")
-	if !ok || p.Index != 168 || p.Hash != 0x37565730 || p.Registry != 0xfe8501fa || p.ControllerField3 != 5 {
+	if !ok || p.Index != 168 || p.Hash != 0x37565730 || p.Registry != 0xfe8501fa || p.EntryPhaseIndex != 5 {
 		t.Fatal("Lair binding")
 	}
 	for _, phase := range []string{"sepiks_guards", "sepiks"} {

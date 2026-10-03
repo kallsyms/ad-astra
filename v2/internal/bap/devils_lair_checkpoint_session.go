@@ -6,6 +6,15 @@ import (
 	"log/slog"
 	"math"
 	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Delivery failures retry the same prepared batch. These operational bounds
+// are independent of the visible wipe countdown and native load-ready reports.
+const (
+	checkpointRetryInitial = time.Second
+	checkpointRetryMaximum = 30 * time.Second
 )
 
 // Owned by activityInstance under a.mu. The root integration needs one field,
@@ -13,32 +22,64 @@ import (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type devilsCheckpointSession struct {
-	state       *devilsLairCheckpoint
-	sourceOwner uint64 // Validated current slot owner, retained across withdrawal.
-	timer       *time.Timer
-	serial      uint64
-	release     devilsCheckpointRelease
-	generate    devilsCheckpointSceneBuilder
-	verifySolo  func() bool // Called under a.mu, including countdown expiry.
-	pending     *devilsCheckpointDelivery
-	player      devilsCheckpointPlayerAdmission
+	state              *devilsLairCheckpoint
+	sourceOwner        uint64 // Validated current slot owner, retained across withdrawal.
+	timer              *time.Timer
+	serial             uint64
+	release            devilsCheckpointRelease
+	generate           devilsCheckpointSceneBuilder
+	verifySolo         func() bool // Called under a.mu, including countdown expiry.
+	pending            *devilsCheckpointDelivery
+	player             devilsCheckpointPlayerAdmission
+	countdownPublished bool
+	respawnEvent       *game.Event
 }
 type devilsCheckpointDelivery struct {
+	wipe         checkpointWipePublication
 	plan         devilsCheckpointPlan
 	rows         []SelectedAccountResponse
 	wireDone     bool
+	batch        *storyDeliveryBatch
+	owner        *storyDeliveryOwner
 	resumePlayer *initialSensorRecord // Immutable owned admission used by this retry batch.
 }
 
-// cancel must be called for an owned respawn, launch retirement or close while
-// holding a.mu. A completed checkpoint can subsequently arm a new death.
+type checkpointWipePublication uint8
+
+const (
+	checkpointWipeNone checkpointWipePublication = iota
+	checkpointWipeCountdown
+	checkpointWipeClear
+)
+
+// cancel retires a completed respawn, launch or closed admission under a.mu.
+// A completed checkpoint can subsequently arm a new death.
 func (c *devilsCheckpointSession) cancel() {
 	if c.timer != nil {
 		c.timer.Stop()
 	}
 	c.timer = nil
 	c.state = nil
+	c.countdownPublished = false
+	c.respawnEvent = nil
 	c.sourceOwner = 0
+	if c.pending != nil && c.pending.owner != nil {
+		owner := c.pending.owner
+		owner.target.mu.Lock()
+		if c.pending.batch != nil && !c.pending.batch.receipt.written.Load() {
+			c.pending.batch.receipt.retired.Store(true)
+		}
+		if owner.snapshot != nil && !owner.snapshot.receipt.written.Load() {
+			owner.snapshot.receipt.retired.Store(true)
+		}
+		if owner.target.selectedCore == owner.core && owner.target.resourceJoinGeneration == owner.generation {
+			owner.core.MissionPublishing = false
+			if owner.target.ownsSensorIdle(owner.target.sensorIdle) {
+				owner.target.scheduleSensorIdle(owner.target.sensorIdle)
+			}
+		}
+		owner.target.mu.Unlock()
+	}
 	c.pending = nil
 	c.player = devilsCheckpointPlayerAdmission{}
 	c.release = devilsCheckpointRelease{}
@@ -105,58 +146,54 @@ func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, 
 	c.sourceOwner = owner
 	c.generate = generate
 	c.verifySolo = verifySolo
+	return c.publishWipe(ctx, a, s, checkpointWipeCountdown)
+}
+
+// Countdown and clear use the checkpoint's existing frozen batch and exact
+// admission receipt. Only the complete write starts the visible countdown or
+// releases the retained one-shot respawn continuation.
+func (c *devilsCheckpointSession) publishWipe(ctx context.Context, a *activityInstance, s *Session, kind checkpointWipePublication) error {
+	if c.pending != nil {
+		return c.flush(ctx, a, s)
+	}
 	s.mu.Lock()
-	b = s.restorationWire()
-	b.advanceSensorClock(time.Now())
-	clock := uint64(b.sensorSequence) + 1
-	if clock > math.MaxInt32 {
+	core := s.selectedCore
+	if core == nil || core.Role != SelectedAccountPrimaryStream || core.MissionPublishing {
 		s.mu.Unlock()
-		c.cancel()
-		return fmt.Errorf("checkpoint clock overflow")
+		return errStoryStreamPending
 	}
-	record, err := buildDevilsLairWipeCountdown(int32(clock))
+	state := devilsLairIdleWipe(true)
+	if kind == checkpointWipeCountdown {
+		var err error
+		state, err = devilsLairWipeCountdown(1)
+		if err != nil {
+			s.mu.Unlock()
+			return err
+		}
+	}
+	record, err := state.record(true)
 	if err != nil {
 		s.mu.Unlock()
-		c.cancel()
 		return err
 	}
-	body, err = buildMissionRecordBody(StorySensorKey{0x4786c0e0, 34, 1}, record.Data, record.Bits)
+	key := StorySensorKey{0x4786c0e0, 34, 1}
+	stage := missionPublicationStage{commands: 1, records: []orderedInitialSensorRecord{{Key: key, initialSensorRecord: record}}, wipeTimer: &state}
+	clock, worldID := core.publicationGameplayClock()
+	wire := *s.restorationWire()
+	row, clock, changed, err := stage.responseWithWorldState(&wire, s.serviceToken, clock, worldID, core.MissionAuthority)
 	if err != nil {
 		s.mu.Unlock()
-		c.cancel()
 		return err
 	}
-	response := b.sensorResponse(s.serviceToken, body)
-	// sensorResponse may advance across another100ms boundary. Build the sample
-	// from its FINAL outer clock, not the earlier scheduling observation.
-	actual := uint32(readMSBUintBits(response.Body, 9, 32))
-	if actual > math.MaxInt32 {
-		s.mu.Unlock()
-		c.cancel()
-		return fmt.Errorf("checkpoint final clock overflow")
-	}
-	record, err = buildDevilsLairWipeCountdown(int32(actual))
-	if err != nil {
-		s.mu.Unlock()
-		c.cancel()
-		return err
-	}
-	body, err = buildMissionRecordBody(StorySensorKey{0x4786c0e0, 34, 1}, record.Data, record.Bits)
-	if err != nil {
-		s.mu.Unlock()
-		c.cancel()
-		return err
-	}
-	body[0] = response.Body[0]
-	writeMSBUintBits(body, 9, 32, uint64(actual))
-	response.Body = body
+	owner := &storyDeliveryOwner{target: s, core: core, generation: s.resourceJoinGeneration}
+	receipt := &missionPublicationReceipt{core: core, generation: owner.generation, clock: clock, commitStates: changed}
+	row.missionPublication = receipt
+	rows := []SelectedAccountResponse{row}
+	core.MissionPublishing = true
+	*s.restorationWire() = wire
+	c.pending = &devilsCheckpointDelivery{wipe: kind, plan: devilsCheckpointPlan{Next: *c.state}, rows: rows, owner: owner, batch: &storyDeliveryBatch{rows: rows, receipt: receipt}}
 	s.mu.Unlock()
-	if err = s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response}); err != nil {
-		c.cancel()
-		return err
-	}
-	c.schedule(ctx, a, s, 4*time.Second, time.Second)
-	return nil
+	return c.flush(ctx, a, s)
 }
 
 func (c *devilsCheckpointSession) schedule(ctx context.Context, a *activityInstance, s *Session, delay, retry time.Duration) {
@@ -174,7 +211,7 @@ func (c *devilsCheckpointSession) schedule(ctx context.Context, a *activityInsta
 		}
 		if err := c.beginNow(ctx, a, s); err != nil && ctx.Err() == nil {
 			slog.Warn("Devils Lair checkpoint begin", "instance_id", a.id, "error", err)
-			c.schedule(ctx, a, s, retry, min(30*time.Second, 2*retry))
+			c.schedule(ctx, a, s, retry, min(checkpointRetryMaximum, 2*retry))
 		}
 	})
 }
@@ -184,6 +221,12 @@ func (c *devilsCheckpointSession) beginNow(ctx context.Context, a *activityInsta
 	}
 	if c.pending != nil {
 		return c.flush(ctx, a, s)
+	}
+	if c.respawnEvent != nil {
+		return c.publishWipe(ctx, a, s, checkpointWipeClear)
+	}
+	if !c.countdownPublished {
+		return c.publishWipe(ctx, a, s, checkpointWipeCountdown)
 	}
 	live, err := c.live(a, s)
 	if err != nil {
@@ -244,7 +287,7 @@ func (c *devilsCheckpointSession) alive(ctx context.Context, a *activityInstance
 	if epoch != float64(expected) {
 		return false
 	}
-	if c.state.step < 5 {
+	if c.state.step < 5 && c.respawnEvent == nil {
 		interrupted, _ := state["interrupted"].(bool)
 		if !interrupted {
 			return false
@@ -281,8 +324,25 @@ func (c *devilsCheckpointSession) handle(ctx context.Context, a *activityInstanc
 		c.cancel()
 		return false, nil
 	}
+	if req.Kind == SAIncident {
+		// The mission input path validates/classifies one-shot combat and
+		// respawn reports. Retrying a failed countdown here would consume that
+		// input before the respawn observer can retain its clear continuation.
+		return false, nil
+	}
 	if c.pending != nil {
 		if err := c.flush(ctx, a, s); err != nil {
+			return true, err
+		}
+	}
+	if c.state == nil {
+		return false, nil
+	}
+	if c.respawnEvent != nil {
+		return true, c.publishWipe(ctx, a, s, checkpointWipeClear)
+	}
+	if c.state.step == 0 && !c.countdownPublished {
+		if err := c.publishWipe(ctx, a, s, checkpointWipeCountdown); err != nil {
 			return true, err
 		}
 	}
@@ -412,8 +472,23 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 		}
 	}
 	s.mu.Lock()
+	core := s.selectedCore
+	if core == nil || core.Role != SelectedAccountPrimaryStream || core.MissionPublishing {
+		s.mu.Unlock()
+		return errStoryStreamPending
+	}
+	owner := &storyDeliveryOwner{target: s, core: core, generation: s.resourceJoinGeneration}
+	clock, worldID := core.publicationGameplayClock()
 	b := s.restorationWire()
 	copyWire := *b
+	if copyWire.sensorEpoch != plan.Next.epoch {
+		// This checkpoint explicitly unloads/reconstructs the source scene.
+		// Its entity slots may be reused even though Current stays in the same
+		// map. Ordinary source-owner reacquisition does not end that lifetime.
+		copyWire.entityReleases = nil
+		copyWire.claimEpochStarted = false
+		copyWire.sensorReleased = [65]bool{}
+	}
 	copyWire.sensorEpoch = plan.Next.epoch
 	var rows []SelectedAccountResponse
 	releaseAck := false
@@ -452,12 +527,26 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 				releaseAck = false
 				copyWire.purgeReceived = true
 			}
-		case "retry":
-			if resume != nil {
-				rows = append(rows, copyWire.sensorResponse(s.serviceToken, resume))
+		case "retry", "scene":
+			body := action.Scene
+			if action.Kind == "retry" {
+				body = resume
 			}
-		case "scene":
-			rows = append(rows, copyWire.sensorResponse(s.serviceToken, action.Scene))
+			if body == nil {
+				continue
+			}
+			stage, err := checkpointGameplayStage(body, clock)
+			if err != nil {
+				s.mu.Unlock()
+				return err
+			}
+			row, next, err := stage.responseWithGameplayClock(&copyWire, s.serviceToken, clock, worldID)
+			if err != nil {
+				s.mu.Unlock()
+				return err
+			}
+			clock = next
+			rows = append(rows, row)
 		case "withdraw":
 			if c.sourceOwner == 0 {
 				s.mu.Unlock()
@@ -483,12 +572,21 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 			// slot's owner. Reacquire with the owner validated at Arm.
 			copyWire.sensorOwner = c.sourceOwner
 			rows = append(rows, copyWire.sensorMapResponse(s.serviceToken, action.SensorSlot, true))
-			copyWire.sensorReleased = 0
+			copyWire.sensorReleased = [65]bool{}
 		}
+	}
+	var batch *storyDeliveryBatch
+	if len(rows) != 0 {
+		receipt := &missionPublicationReceipt{core: core, generation: owner.generation, clock: clock}
+		for i := range rows {
+			rows[i].missionPublication = receipt
+		}
+		batch = &storyDeliveryBatch{rows: rows, receipt: receipt}
+		core.MissionPublishing = true
 	}
 	*b = copyWire
 	s.mu.Unlock()
-	c.pending = &devilsCheckpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer}
+	c.pending = &devilsCheckpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer, batch: batch, owner: owner}
 	return c.flush(ctx, a, s)
 }
 
@@ -498,16 +596,21 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 		return nil
 	}
 	if !p.wireDone {
-		if err := s.sendSelectedAccountResponsesAndWait(ctx, p.rows); err != nil {
-			return err
+		if p.batch != nil {
+			if err := s.sendFrozenStoryBatch(ctx, p.batch); err != nil {
+				return err
+			}
 		}
-		p.wireDone = true
 		s.mu.Lock()
-		core := s.selectedCore
+		if s.selectedCore != p.owner.core || s.resourceJoinGeneration != p.owner.generation || s.closed.Load() {
+			s.mu.Unlock()
+			return errStoryStreamPending
+		}
+		core := p.owner.core
 		if core != nil {
 			for _, action := range p.plan.Actions {
 				if action.Kind == "membership" {
-					mergeTowerMembership(&core.Membership, *action.Membership)
+					core.mergeMembership(*action.Membership)
 					if len(core.Membership.Load) > 0 {
 						load, err := ParseMembershipLoadState(core.Membership.Load)
 						if err != nil {
@@ -549,11 +652,13 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 							s.mu.Unlock()
 							return err
 						}
-						core.MissionAuthority[record.Key] = board
+						core.retainMissionSensorState(record.Key, board)
 					case 17:
 						core.MissionAuthority[record.Key] = missionTimerState{inactiveActivityTimer()}
 					case 34:
-						core.MissionAuthority[record.Key] = devilsLairIdleWipe(p.resumePlayer != nil)
+						if p.wipe == checkpointWipeNone {
+							core.MissionAuthority[record.Key] = devilsLairIdleWipe(p.resumePlayer != nil)
+						}
 					}
 					if record.Key.Variant == 12 {
 						player, err := parsePlayerSensorRecord(record.initialSensorRecord)
@@ -568,6 +673,7 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 				}
 			}
 		}
+		p.wireDone = true
 		s.mu.Unlock()
 		for _, action := range p.plan.Actions {
 			if action.Kind == "scene" {
@@ -577,6 +683,9 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 				c.player.sequence = 0
 			}
 		}
+	}
+	if err := a.flushStorySnapshots(ctx, p.owner); err != nil {
+		return err
 	}
 	for _, action := range p.plan.Actions {
 		if action.Retry == nil {
@@ -589,9 +698,27 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 			return err
 		}
 	}
+	if p.wipe == checkpointWipeClear {
+		if c.respawnEvent != nil {
+			if err := a.game.Dispatch(ctx, *c.respawnEvent); err != nil {
+				return err
+			}
+			if err := a.drain(ctx); err != nil {
+				return err
+			}
+		}
+		c.cancel()
+		return nil
+	}
 	next := p.plan.Next
 	c.state = &next
 	c.pending = nil
+	if p.wipe == checkpointWipeCountdown {
+		c.countdownPublished = true
+		if c.respawnEvent == nil {
+			c.schedule(ctx, a, s, game.DevilsLairSoloWipeCountdown, checkpointRetryInitial)
+		}
+	}
 	return nil
 }
 
@@ -600,25 +727,33 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 // ordinary same-epoch game resume to bypass the ready/new-epoch retry gate.
 // Returns true when that ordinary respawn should be consumed by the checkpoint.
 // Caller holds a.mu.
-func (c *devilsCheckpointSession) respawn(ctx context.Context, a *activityInstance, s *Session) (bool, error) {
+func (c *devilsCheckpointSession) respawn(ctx context.Context, a *activityInstance, s *Session, event game.Event) (bool, error) {
 	if c.state == nil {
 		return false, nil
 	}
-	if c.state.step > 0 && c.state.step < 7 {
+	if c.state.step > 0 && c.state.step < 7 || c.pending != nil && c.pending.wipe == checkpointWipeNone {
+		// A frozen reload already owns this respawn, even before its waiter
+		// sees a receipt. It must finish the fresh-admission lifecycle.
 		return true, nil
 	}
-	clear := c.state.step == 0
-	c.cancel()
-	if !clear || a.retired || s.closed.Load() || ctx.Err() != nil {
+	if c.state.step == 7 {
+		c.cancel()
 		return false, nil
 	}
-	record := buildDevilsLairWipeIdle(true)
-	body, err := buildMissionRecordBody(StorySensorKey{0x4786c0e0, 34, 1}, record.Data, record.Bits)
-	if err != nil {
-		return false, err
+	if c.respawnEvent == nil {
+		c.respawnEvent = &event
 	}
-	s.mu.Lock()
-	row := s.restorationWire().sensorResponse(s.serviceToken, body)
-	s.mu.Unlock()
-	return false, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row})
+	if c.timer != nil {
+		c.timer.Stop()
+		c.timer = nil
+	}
+	if c.pending != nil {
+		if err := c.flush(ctx, a, s); err != nil {
+			return true, err
+		}
+		if c.state == nil {
+			return true, nil
+		}
+	}
+	return true, c.publishWipe(ctx, a, s, checkpointWipeClear)
 }

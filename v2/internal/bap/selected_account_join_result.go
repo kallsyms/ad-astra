@@ -13,7 +13,7 @@ type SelectedAccountJoinResult struct {
 	Unknown184             uint32
 	Unknown188             int32
 	Unknown18C             uint32
-	Unknown190             int32
+	ClockAnchorTicks       int32 // native+190, world simulation-clock anchor; see001da358/001da410
 	ReplicationEpoch       uint8 // native+194
 	Unknown196, Unknown198 uint16
 	Unknown19C, Unknown1A0 uint32
@@ -35,7 +35,7 @@ func (s SelectedAccountJoinResult) Marshal() ([]byte, error) {
 	w.WriteUint(uint64(s.Unknown184), 32)
 	w.WriteUint(uint64(uint32(s.Unknown188)^0x80000000), 32)
 	w.WriteUint(uint64(s.Unknown18C), 32)
-	w.WriteUint(uint64(uint32(s.Unknown190)^0x80000000), 32)
+	w.WriteUint(uint64(uint32(s.ClockAnchorTicks)^0x80000000), 32)
 	w.WriteUint(uint64(s.ReplicationEpoch), 8)
 	w.WriteUint(uint64(s.Unknown196), 16)
 	w.WriteUint(uint64(s.Unknown198), 16)
@@ -59,7 +59,7 @@ func ParseSelectedAccountJoinResult(body []byte) (SelectedAccountJoinResult, err
 	out.Unknown184 = uint32(r.u(32))
 	out.Unknown188 = int32(uint32(r.u(32)) ^ 0x80000000)
 	out.Unknown18C = uint32(r.u(32))
-	out.Unknown190 = int32(uint32(r.u(32)) ^ 0x80000000)
+	out.ClockAnchorTicks = int32(uint32(r.u(32)) ^ 0x80000000)
 	out.ReplicationEpoch = uint8(r.u(8))
 	out.Unknown196 = uint16(r.u(16))
 	out.Unknown198 = uint16(r.u(16))

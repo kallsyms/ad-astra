@@ -29,6 +29,7 @@ type ActivityGlobalDefinition struct {
 	InitialVariables               []ActivityVariable
 	ResolverControl                int8
 	HasGameplayStatistics          bool
+	GameplayClockInitiallyPaused   bool
 }
 
 type ActivityGlobalInputs struct {
@@ -118,5 +119,11 @@ func activityGlobalDefinition(selection DirectorSelection) (ActivityGlobalDefini
 	// Cinematic-only activities have explicitly empty statistic vectors.
 	// A story that starts by loading a cinematic still owns gameplay statistics.
 	d.HasGameplayStatistics = selection.ActivityType != directorActivityTypeCinematic
+	// Story/strike gameplay and cinematic-only admissions begin at zero. Social
+	// and patrol clocks are already running and require a publication-time sample.
+	switch selection.ActivityType {
+	case directorActivityTypeStory, directorActivityTypeStrike, directorActivityTypeCinematic:
+		d.GameplayClockInitiallyPaused = true
+	}
 	return d, nil
 }

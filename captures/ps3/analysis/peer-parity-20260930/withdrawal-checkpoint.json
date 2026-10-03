@@ -1,0 +1,118 @@
+{
+  "date": "2026-09-30 America/Los_Angeles",
+  "scope": "Shared source-qualified membership/entity withdrawal, existing publication receipts, pending replication drain on peer leave and same-world semantic recovery. Full original City unload selected-response envelope/body/context equality is conditional on explicit simulation dispatch; encryption/TCP/native gameplay are not compared.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-withdrawal-final-v3-manifest.json",
+    "manifest_sha256": "a24f8fa139347f9ddfdc52d5728ef52a31b444d606471864f9185efc04ec3035",
+    "files": 1272,
+    "preceding_accepted_manifest": "f75564ccdbc7a7332304b630ce506ad8773515d81578180780e0143c18f10201",
+    "changed_files": {
+      "v2/internal/bap/entity_authority.go": "8fd18a12f89d5d82e17d264a561b00ff1ac4beccdbfaeb6939a6d01c80fef0b2",
+      "v2/internal/bap/generated_mission_binding.go": "c0b666e25fa45258c806c5bf82b1fc79757ec7affb7946743c6035e21c08ace3",
+      "v2/internal/bap/guardian_bubble.go": "2105e4e6e7a51520d02dac45a310deb2e9b282776cc1939802dae3245e2603a9",
+      "v2/internal/bap/offline_city_unload_test.go": "ae13744fb6c1f93a8418cb79ab7a42eb4f0526a64e030e7f6ef08586ae78ba34",
+      "v2/internal/bap/peer_publication.go": "c51a0d76a43a8a498ecb8fbf5aa959aa799067a02759787a4452b132e6ac13b4",
+      "v2/internal/bap/selected_account_core.go": "fc58ec4fe2ee11b41ecf63cc2c2a0cfa6329af103275e20dc9b28327fd15a3e3",
+      "v2/internal/bap/selected_account_leave.go": "692a6752b186363dccbd0c7d08ab9247cfff610a8f7c6a0068105f94c4d9d7fa",
+      "v2/internal/bap/selected_account_leave_test.go": "1a77edbffb0db7b77172fac4b6db12392dba20725281b7cf9d6ab37b85f48f90",
+      "v2/internal/bap/selected_account_publication.go": "2c00736ae27337a89b16cc5702c35a721125114dedfb03ce1a44bff38fb1f5a8",
+      "v2/internal/bap/selected_account_telemetry.go": "8efe69b8e6362d02c534f27d02dfd728bff8dabb38bd3a8716c4f20d8798da8a",
+      "v2/internal/bap/selected_account_withdrawal.go": "eafb1cdc614e2d29f7a67d30a65d6572899573dd608ad40d5e34f610b7912a56",
+      "v2/internal/bap/selected_account_withdrawal_test.go": "5fe4287e3e7a34b32713479994ce1068f5f8284b7bcf24df25129e06bcd15441",
+      "v2/internal/bap/server.go": "f168b4a6fbc9b6da8fe0e194bf0fee77551d8f08e615bddeed6756900a118f97"
+    },
+    "local_verification": "All1272 local source hashes match the uploaded manifest."
+  },
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260930/withdrawal-evidence.json",
+    "sha256": "390e7e3f8bbcd5f6388711d9eaa5f1798f7674bb333ccbdf9873b3a72c66da2a"
+  },
+  "captures": [
+    {
+      "path": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+      "sha256": "852f19af680ff706366af5c1e6b222fd3bdf876653cbc326c4a798ec147659be"
+    },
+    {
+      "path": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+      "sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12"
+    },
+    {
+      "path": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae"
+    }
+  ],
+  "checks": {
+    "commands": {
+      "full": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "race": "GOTOOLCHAIN=go1.26.8 go test -race -tags offlineaudit ./v2/internal/bap -run \"Test(Leave|CompoundWithdrawal|Withdrawal|EntityAuthority|SelectedAccountPublication|City|CompoundLoad|StartupLoadReplacement)\" -count=1 -timeout=180s",
+      "static": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "causal": "D1_CITY_HISTORICAL_TRACE=/home/nickgregory/d1-generated-acceptance-20260926/historical-p-city-trace.jsonl D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(AuxiliaryHandoff|WithdrawalInputInventory|City|ActivityPlayerEventPrecursors|GuardianEncounterFromPriorState|GuardianIntroSuccessorChronology|GuardianOrderedReadyWindow|GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s",
+      "focused": "GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"Test(Leave|CompoundWithdrawal|Withdrawal|EntityAuthority|SelectedAccountPublication|OfflineCityFinalRetirementFromPriorState|OfflineAuxiliaryHandoff|OfflineWithdrawalInputInventory)\" -count=1 -v -timeout=90s"
+    },
+    "logs": {
+      "full": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/withdrawal-final-v3-full.log",
+        "sha256": "7e0f1df9a069336fa21239256a126224292b862b14f7a8e342a4d176b37fe02b",
+        "tail": [
+          "ok  \tgithub.com/kallsyms/ad-astra/internal/bapwire\t0.005s",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t18.994s",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t24.545s"
+        ]
+      },
+      "race": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/withdrawal-final-v3-race.log",
+        "sha256": "4b3999b358bc086dcf6a4e84af729db9fd9703ea4315a0ea1ed1f695ce99055b",
+        "tail": [
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t13.318s"
+        ]
+      },
+      "static": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/withdrawal-final-v3-static.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail": []
+      },
+      "causal": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/withdrawal-final-v3-causal.log",
+        "sha256": "5f20685cc1643e6aa0db95e89855632e80f895ff9043757b28f729dd08ffd365",
+        "tail": [
+          "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/dark-within (0.21s)",
+          "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/warmind (0.21s)",
+          "PASS",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t10.484s"
+        ]
+      },
+      "focused": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/withdrawal-final-v3-focused.log",
+        "sha256": "c9c8300c5ac1841055b63723c791ea616a34dc0867709f94378ba22bbd21e0b2",
+        "tail": [
+          "    --- PASS: TestWithdrawalReplacementRebuildsAfterOwnedBaseline/ordinary_coordinator (0.03s)",
+          "    --- PASS: TestWithdrawalReplacementRebuildsAfterOwnedBaseline/second_replacement_then_leave (0.04s)",
+          "PASS",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.267s"
+        ]
+      }
+    },
+    "result": "All five commands exited0; see individual output tails for durations.",
+    "format_diff": "gofmt on existing tracked Go files (preexisting deleted paths excluded) and git diff --check clean.",
+    "limit": "Affected package checks and preserved opt-in oracles; not final whole-repository CI."
+  },
+  "behavior": [
+    "Failed whole withdrawal write retains source/mask state; frozen retry preserves payload; later urgent member emits its actual newer revision.",
+    "Canceled waiter followed by second-source release serializes both actual handler outputs and preserves both processed masks/owners.",
+    "Actual fresh C03 nonce/baseline replacement restores release without repeated C15/C20; repeated replacement then immediate leave drains release/globals. No extra C15 profile-binding claim.",
+    "Actual write failure/retry and canceled-wait/late-write leave cases preserve owner until delivery; blocked enqueue owner replacement wakes all waiters without retiring new owner.",
+    "Arranged coordinator interleaving uses actual writeMessages; completed operation between leave prepare and queue is recognized without false failure.",
+    "Existing empty abdication, nonmatching-source, processed-mask/claim-purge lifecycle and ordinary coordinator behavior remain covered."
+  ],
+  "iterations": [
+    "New coordinator test initially used synctest.Wait around a mutex block; mutex waits are not durable synctest waits. Replaced with bounded lock-protected polling in that test, serving unchanged.",
+    "Expanded focused run exposed a synthetic urgent member delta missing its required Load bytes. Replaced with valid admitted membership fixture, serving unchanged.",
+    "First grouped race run found a test read racing legitimate urgent coordinator progress after receipt. Replaced incidental pending-queue assertion with decoding the eventual newer member output plus locked release-state observation; serving unchanged. Final exact-source commands rerun."
+  ],
+  "remaining": [
+    "Shared entry/phase S12 producers at remaining original replay sites and direct minimized projection loader inventory.",
+    "Initial City Ready/initial Cinematic complete-window scheduling and unknown initial event serial; Ishtar broader handoff/identity/scene parity.",
+    "Direct destination cinematic, scripted Started-before-ready retry, direct Lair one-shot delivery and other documented Dark/Venus/resource windows.",
+    "Native gameplay matrix and final whole-repository CI remain required."
+  ]
+}

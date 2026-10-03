@@ -1,0 +1,67 @@
+{
+  "scope": "Audit-only follow-on to accepted serving source6af63f. No serving changes. Conditional generator equality includes explicitly declared prior queued-global state and dispatch clock; historical cause of queued refresh is not recovered.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-globals-current-conditional-manifest.json",
+    "manifest_sha256": "966f5f871d344393fd31eec357c6d92a786bd98503bc153b26366416493598e2",
+    "files": 1252,
+    "changed_files": {
+      "v2/internal/bap/offline_global_current_audit_test.go": "03bb2df83b515e8a5a8afbf97dfd0d7cbbca7c64ae96a133671368f1b8c3d00f",
+      "v2/internal/bap/offline_guardian_encounter_test.go": "305e6c01928d9d3b2245dd107a73ed10d667dcd5e8e8f0ef916d9a1f8bb2027e"
+    }
+  },
+  "capture_sha256": {
+    "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac",
+    "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae",
+    "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+    "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099"
+  },
+  "observation": [
+    "May730 S01/S02 equal earlier706/717 complete selected payloads, with S01 insertion113/spawn eaec2335. Only732 changes S01 to112 (one byte at selected-payload offset94); S02 remains unchanged through739.",
+    "May728 reports Current112, state5 and clientGoal3 against serverGoal2. July30 Current3124 reports the same typed state, but next S01 at3136 already has112; no intervening old113 global. May wall1001, July wall3273 and Venus14294 also next publish their new Current. This rejects a universal old-global echo rule.",
+    "Original69fe05b guardian.go maps Current112 to guardian-gameplay-current fixture728\u2192730. Thus the wider boundary remains within converted-site scope. Earlier C11/C24 has not established the reason a second old-state global refresh was pending."
+  ],
+  "survey": {
+    "Current_reports": {
+      "guardian_may": 4,
+      "guardian_july30": 4,
+      "venus_july28": 2,
+      "dark_june16": 1
+    },
+    "global_publications": {
+      "guardian_may": 20,
+      "guardian_july30": 19,
+      "venus_july28": 19,
+      "dark_june16": 12
+    },
+    "interpretation": "Observed chronology, not independent proof of a client trigger or native dispatch policy."
+  },
+  "conditional_oracle": {
+    "input": "Earlier717 typed globals/world state plus declared queued refresh prepared before728, explicit simulation dispatch388, actual requests728/731/736/737. Existing prepare freezes old globals before new Current is observed; existing flush sends it after728. Expected730 and later server bodies remain unopened until generation ends.",
+    "result": "11/11 complete ordered selected-response Marshal bytes and contexts; existing production engine suffices, no new retransmission policy.",
+    "diagnostics_retained": "Without declared prior queued state cutoff728 remains9generated/11expected and0complete ordered matches. Cutoff731 remains8/9 immediate and9/9 with explicit dispatch.",
+    "limitation": "Does not prove C11/C24/Current caused the earlier queued refresh or recover retail scheduling. No ciphertext/TCP/native-gameplay claim."
+  },
+  "checks": {
+    "commands": {
+      "focused": "GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run 'TestOffline(GlobalsAroundCurrentObservation|GuardianEncounterFromPriorState)' -count=1 -v -timeout=90s",
+      "static": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 -tags offlineaudit ./v2/internal/bap"
+    },
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "logs": {
+      "globals-current-conditional-focused.log": "e1f88cc6048d3779e05c1b6a8057465e4256b85e366ce7de927cb52a7e2f7c9a",
+      "globals-current-conditional-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": "Focused1.587s, tagged staticcheck empty, formatting/diff clean. No broad unchanged-serving rerun.",
+    "selected_lines": [
+      "offline_global_current_audit_test.go:108: decoded Current reports4 global publications20",
+      "offline_global_current_audit_test.go:108: decoded Current reports4 global publications19",
+      "offline_global_current_audit_test.go:108: decoded Current reports2 global publications19",
+      "offline_global_current_audit_test.go:108: decoded Current reports1 global publications12",
+      "offline_guardian_encounter_test.go:328: encounter window diagnostic generated9 expected11 complete ordered matches0; supplied simulation dispatch0 (zero means immediate prior floor), declared queued globalsfalse",
+      "offline_guardian_encounter_test.go:328: encounter window diagnostic generated9 expected9 complete ordered matches8; supplied simulation dispatch0 (zero means immediate prior floor), declared queued globalsfalse",
+      "offline_guardian_encounter_test.go:328: encounter window diagnostic generated9 expected9 complete ordered matches9; supplied simulation dispatch388 (zero means immediate prior floor), declared queued globalsfalse",
+      "offline_guardian_encounter_test.go:328: encounter window diagnostic generated11 expected11 complete ordered matches11; supplied simulation dispatch388 (zero means immediate prior floor), declared queued globalstrue"
+    ]
+  },
+  "next": "City/direct destination cinematic typed-stage delivery, scripted startup continuation and direct Lair adapters. Historical queued refresh cause remains explicit; no new serving rule inferred."
+}

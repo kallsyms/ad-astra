@@ -5,9 +5,9 @@ package bap
 // generated guard-entry state and authored phase5/map21. Both entry resets are
 // reconstruction policies, not recovered retail checkpoint selection.
 type devilsCheckpointScenePolicy struct {
-	Index            int32
-	Hash, Registry   uint32
-	ControllerField3 int32
+	Index           int32
+	Hash, Registry  uint32
+	EntryPhaseIndex int32
 }
 
 func devilsCheckpointPolicy(scene string) (devilsCheckpointScenePolicy, bool) {

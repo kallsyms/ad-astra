@@ -1,0 +1,273 @@
+{
+  "method": "Independent MSB-first framing/mask decode. Whole 1536-byte source masks and independently computed disjoint deltas compared; source groups retained. These runs are independent hardware captures, not newly held out. No runtime trace replay used.",
+  "runs": [
+    {
+      "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+      "sequences": [
+        {
+          "requests": [
+            {
+              "frame": 1094,
+              "timestamp": 1781652319.691579,
+              "kind": "0x20",
+              "source": 3,
+              "mask_bits": 43,
+              "delta_bits": 43,
+              "mask_sha256": "de534e3d1bb22b0db43e9ecedd7396f133939e1fee5ba0bd2a229d38dbc00a0b",
+              "delta_sha256": "de534e3d1bb22b0db43e9ecedd7396f133939e1fee5ba0bd2a229d38dbc00a0b"
+            },
+            {
+              "frame": 1096,
+              "timestamp": 1781652319.691664,
+              "kind": "0x19",
+              "source": 3,
+              "mask_bits": 6,
+              "delta_bits": 6,
+              "mask_sha256": "9fc8f6855be874b300c4cd75b705b81537454e7228d5f40f6bc232f68dbdce50",
+              "delta_sha256": "9fc8f6855be874b300c4cd75b705b81537454e7228d5f40f6bc232f68dbdce50"
+            }
+          ],
+          "source_comparisons": [
+            {
+              "source": 3,
+              "union_bits": 49,
+              "union_sha256": "e8d5a08ba71ab962207d1a35640dc2bdbee019cf73c07fdd2e595a566804ba26",
+              "retail_claim_matches": [
+                [
+                  1099,
+                  1
+                ]
+              ],
+              "purge_participation": [
+                {
+                  "frame": 1103,
+                  "kind_raw": 5,
+                  "intersection_bits": 49,
+                  "purge_bits": 49
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "frame": 1399,
+              "timestamp": 1781652399.525349,
+              "kind": "0x20",
+              "source": 2,
+              "mask_bits": 39,
+              "delta_bits": 39,
+              "mask_sha256": "9906fc5c6f80bd1adf52f1ab7fe12556c3b9175c771c8660c96d5a7d88ba6482",
+              "delta_sha256": "9906fc5c6f80bd1adf52f1ab7fe12556c3b9175c771c8660c96d5a7d88ba6482"
+            }
+          ],
+          "source_comparisons": [
+            {
+              "source": 2,
+              "union_bits": 39,
+              "union_sha256": "9906fc5c6f80bd1adf52f1ab7fe12556c3b9175c771c8660c96d5a7d88ba6482",
+              "retail_claim_matches": [
+                [
+                  1402,
+                  3
+                ]
+              ],
+              "purge_participation": [
+                {
+                  "frame": 1406,
+                  "kind_raw": 5,
+                  "intersection_bits": 39,
+                  "purge_bits": 39
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "capture": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae",
+      "sequences": [
+        {
+          "requests": [
+            {
+              "frame": 4371,
+              "timestamp": 1785476446.728751,
+              "kind": "0x20",
+              "source": 3,
+              "mask_bits": 34,
+              "delta_bits": 34,
+              "mask_sha256": "81c449f9ae0252f404da6e8f7d0989cd8cb3c91a7d754ab528db27bf10b4a073",
+              "delta_sha256": "81c449f9ae0252f404da6e8f7d0989cd8cb3c91a7d754ab528db27bf10b4a073"
+            },
+            {
+              "frame": 4373,
+              "timestamp": 1785476446.728983,
+              "kind": "0x19",
+              "source": 3,
+              "mask_bits": 52,
+              "delta_bits": 52,
+              "mask_sha256": "0f4292c17987b411c612ffb573a644eb5a072bb2125e3b1d265793e6fc9a0949",
+              "delta_sha256": "0f4292c17987b411c612ffb573a644eb5a072bb2125e3b1d265793e6fc9a0949"
+            },
+            {
+              "frame": 4376,
+              "timestamp": 1785476446.749737,
+              "kind": "0x19",
+              "source": 3,
+              "mask_bits": 2,
+              "delta_bits": 2,
+              "mask_sha256": "f75fac967b1cb99c04e3c65f13b408106c3b7ffc7ae85479e66fbfb5b9c13bb9",
+              "delta_sha256": "f75fac967b1cb99c04e3c65f13b408106c3b7ffc7ae85479e66fbfb5b9c13bb9"
+            }
+          ],
+          "source_comparisons": [
+            {
+              "source": 3,
+              "union_bits": 88,
+              "union_sha256": "4e4c989710d8f7e6f62e5bd570568f8a76656a634cf51a6b93a8f96b39c85d17",
+              "retail_claim_matches": [
+                [
+                  4381,
+                  5
+                ]
+              ],
+              "purge_participation": [
+                {
+                  "frame": 4385,
+                  "kind_raw": 5,
+                  "intersection_bits": 88,
+                  "purge_bits": 88
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "frame": 4932,
+              "timestamp": 1785476526.302393,
+              "kind": "0x20",
+              "source": 12,
+              "mask_bits": 14,
+              "delta_bits": 14,
+              "mask_sha256": "918c1d9d2a0ab6f7378a2cbea17710c30cf5a7a2851d3be4c678032d41786361",
+              "delta_sha256": "918c1d9d2a0ab6f7378a2cbea17710c30cf5a7a2851d3be4c678032d41786361"
+            }
+          ],
+          "source_comparisons": [
+            {
+              "source": 12,
+              "union_bits": 14,
+              "union_sha256": "918c1d9d2a0ab6f7378a2cbea17710c30cf5a7a2851d3be4c678032d41786361",
+              "retail_claim_matches": [
+                [
+                  4935,
+                  7
+                ]
+              ],
+              "purge_participation": [
+                {
+                  "frame": 4940,
+                  "kind_raw": 5,
+                  "intersection_bits": 13,
+                  "purge_bits": 13
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "frame": 5381,
+              "timestamp": 1785476593.951313,
+              "kind": "0x20",
+              "source": 13,
+              "mask_bits": 15,
+              "delta_bits": 15,
+              "mask_sha256": "cac20144e1efb2db99e252ea515283a3876d92ccc763f676140788c00b888b90",
+              "delta_sha256": "cac20144e1efb2db99e252ea515283a3876d92ccc763f676140788c00b888b90"
+            },
+            {
+              "frame": 5383,
+              "timestamp": 1785476593.951614,
+              "kind": "0x19",
+              "source": 12,
+              "mask_bits": 1,
+              "delta_bits": 1,
+              "mask_sha256": "62563ca2c63e3f105dd5c77b4082798bfa970221b2da9949b394cff5b496cfcc",
+              "delta_sha256": "62563ca2c63e3f105dd5c77b4082798bfa970221b2da9949b394cff5b496cfcc"
+            },
+            {
+              "frame": 5385,
+              "timestamp": 1785476593.951892,
+              "kind": "0x19",
+              "source": 13,
+              "mask_bits": 8,
+              "delta_bits": 8,
+              "mask_sha256": "26b7040766d96ba7a314c6f8191914c48083e174acb805c4c0a1a0f90cf65702",
+              "delta_sha256": "26b7040766d96ba7a314c6f8191914c48083e174acb805c4c0a1a0f90cf65702"
+            }
+          ],
+          "source_comparisons": [
+            {
+              "source": 13,
+              "union_bits": 23,
+              "union_sha256": "e59bc3c40e9f88764814614b6c271856c22ed4317c16936f0298e978db55ffdf",
+              "retail_claim_matches": [
+                [
+                  5392,
+                  9
+                ]
+              ],
+              "purge_participation": [
+                {
+                  "frame": 5398,
+                  "kind_raw": 5,
+                  "intersection_bits": 0,
+                  "purge_bits": 1
+                },
+                {
+                  "frame": 5400,
+                  "kind_raw": 5,
+                  "intersection_bits": 23,
+                  "purge_bits": 23
+                }
+              ]
+            },
+            {
+              "source": 12,
+              "union_bits": 1,
+              "union_sha256": "62563ca2c63e3f105dd5c77b4082798bfa970221b2da9949b394cff5b496cfcc",
+              "retail_claim_matches": [
+                [
+                  5390,
+                  9
+                ]
+              ],
+              "purge_participation": [
+                {
+                  "frame": 5398,
+                  "kind_raw": 5,
+                  "intersection_bits": 1,
+                  "purge_bits": 1
+                },
+                {
+                  "frame": 5400,
+                  "kind_raw": 5,
+                  "intersection_bits": 0,
+                  "purge_bits": 23
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/stunwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 func TestDemonwareNATDiscoveryResponseUsesMappedAndServerSockAddrs(t *testing.T) {
@@ -195,7 +196,14 @@ func TestDemonwareVenusBDDTLSCookieEchoProjectsLocalTransport(t *testing.T) {
 	initAck := mustDecodeHex(t, "0202cf4b0000000000000000fbbc24944b1567d55f1897d53b083600a32da32dcf4b00000000b5d0b727315003d0d1e44a172260")
 	publicKey := mustDecodeHex(t, "30450302070002011c021d00a05d404a18a0733d30bec886de0869972980cb023076dd0905d2bea9021d00929a4cefacd3942715a3c17d51249d3425b4af615e219f27c9ca25430000000000000000000000000000000000000000000000000000000000")
 	local := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074}
-	got := demonwareBDDTLSCookieEcho(initAck, publicKey, local)
+	ack, err := stunwire.ParseInitAck(initAck)
+	if err != nil {
+		t.Fatal(err)
+	}
+	address := stunwire.CommonAddress{Unknown1E: 1}
+	address.Local[0] = worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: uint16(local.Port)}
+	address.Public = address.Local[0]
+	got := stunwire.MarshalCookieEcho(ack, address, publicKey)
 	if len(got) != 199 {
 		t.Fatalf("cookie echo length = %d, want 199", len(got))
 	}
@@ -217,19 +225,6 @@ func TestDemonwareVenusBDDTLSCookieEchoProjectsLocalTransport(t *testing.T) {
 	}
 }
 
-func TestDemonwareBDDTLSInitAckResponse(t *testing.T) {
-	request := mustDecodeHex(t, "0102000000000000c964cb270b4d732282da")
-	server := &Server{}
-	got, ok := server.demonwareBDDTLSInitAckResponse(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074}, request)
-	if !ok {
-		t.Fatal("expected bdDTLS init ack")
-	}
-	want := mustDecodeHex(t, "0202c96400000000030000005efcdd918652d8009c639200fce4a03c12251225c964000000007f000002020ccb270b4d732282da")
-	if string(got) != string(want) {
-		t.Fatalf("response = %x, want %x", got, want)
-	}
-}
-
 func TestDemonwareRemoteHostBDDTLSWaitsForClientJoinMessages(t *testing.T) {
 	request := mustDecodeHex(t, "0102000000000000c96436e86051aba87a95")
 	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074}
@@ -241,36 +236,8 @@ func TestDemonwareRemoteHostBDDTLSWaitsForClientJoinMessages(t *testing.T) {
 	if session == nil || !session.remoteHost {
 		t.Fatalf("remote-host session = %+v, want client-initiated join role", session)
 	}
-	if responses := session.responsesForClientData(1, mustDecodeHex(t, "c4002c")); len(responses) != 0 {
+	if responses, err := server.receivePeerData(session, mustDecodeHex(t, "c4002c"), 0); err == nil && len(responses) != 0 {
 		t.Fatalf("remote-host responses = %d, want no synthetic join response", len(responses))
-	}
-}
-
-func TestDemonwareBDDTLSCookieAckResponse(t *testing.T) {
-	request := mustDecodeHex(t, "03021225000000000202c96400000000030000005efcdd918652d8009c639200fce4a03c1225c964000000006b82630a1728cb270b4d732282dac0a801c3020c00ff00ff000000ff00ff00006b82630afb7e00248d7586d403cb270b4d732282da30440302070002011c021d0086276839d9f60ff9c38e0d5989a8aa08c758f7928dab5909eae332fd021c4ddd4aca689dadae5586143d57422441e5d6d0c7805f5f3a1b6f6386000000000000000000000000000000000000000000000000000000000000")
-	server := &Server{}
-	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074}
-	init := demonwareBDDTLSInitRequest([]byte{0xc9, 0x64}, mustDecodeHex(t, "cb270b4d732282da"))
-	if _, ok := server.demonwareBDDTLSInitAckResponse(remote, init); !ok {
-		t.Fatal("init rejected")
-	}
-	got, ok := server.demonwareBDDTLSCookieAckResponse(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074}, request)
-	if !ok {
-		t.Fatal("expected bdDTLS cookie ack")
-	}
-	if len(got) != 116 {
-		t.Fatalf("response length = %d, want 116", len(got))
-	}
-	wantPrefix := mustDecodeHex(t, "0402c96400000000")
-	if string(got[:8]) != string(wantPrefix) {
-		t.Fatalf("response prefix = %x, want %x", got[:8], wantPrefix)
-	}
-	if _, _, err := stunwire.DecodeBDDTLSP224PublicKey(got[8:108]); err != nil {
-		t.Fatalf("response public key did not decode: %v", err)
-	}
-	wantSecurityID := mustDecodeHex(t, "cb270b4d732282da")
-	if string(got[108:116]) != string(wantSecurityID) {
-		t.Fatalf("security id = %x, want %x", got[108:116], wantSecurityID)
 	}
 }
 
@@ -291,210 +258,49 @@ func TestDemonwareObservedKeyHashMatchesClientOverwriteSemantics(t *testing.T) {
 	}
 }
 
-func TestDemonwareBDDTLSCanonicalCandidate(t *testing.T) {
-	securityID := mustDecodeHex(t, "cb270b4d732282da")
-	securityKey := mustDecodeHex(t, "41f4a260cc5968903ed83ec371bcc00f")
-	session := newBDDTLSSessionWithKey(securityID, securityKey)
-	if err := session.deriveCandidates(session.publicKey); err != nil {
-		t.Fatalf("derive candidates: %v", err)
+func TestBDDTLSSessionUsesEstablishedKeysForOpaqueData(t *testing.T) {
+	securityID := []byte{1, 2, 3, 4, 5, 6, 7, 8}
+	securityKey := bytes.Repeat([]byte{0x61}, 16)
+	first := newBDDTLSSessionWithKey(securityID, securityKey)
+	second := newBDDTLSSessionWithKey(securityID, securityKey)
+	first.clientTag = append([]byte(nil), second.serverTag...)
+	if _, err := first.decryptData(nil); err == nil {
+		t.Fatal("accepted data before key derivation")
 	}
-	if len(session.candidates) == 0 {
-		t.Fatal("no candidates derived")
+	if err := first.deriveKeys(second.publicKey); err != nil {
+		t.Fatal(err)
 	}
-	canonical := session.candidates[0]
-	if canonical.Name != "shared28/nul-suffix/observed-overwrite/tiger/tiger/hmac-murmur-beblocks-letail-beout" {
-		t.Fatalf("first candidate = %q", canonical.Name)
+	if err := second.deriveKeys(first.publicKey); err != nil {
+		t.Fatal(err)
 	}
-	if canonical.HMACKind != stunwire.HMACMurmurBEBlocksLETailBEOut {
-		t.Fatalf("HMAC kind = %d, want Demonware Murmur", canonical.HMACKind)
-	}
-	if canonical.IVKind != stunwire.IVTigerSeqLETagBE {
-		t.Fatalf("IV kind = %s, want tiger-seq-le/tag-be", canonical.IVKind.String())
-	}
-	if len(canonical.CipherKey) != 16 || len(canonical.HMACKey) != 24 {
-		t.Fatalf("key lengths = %d/%d, want 16/24", len(canonical.CipherKey), len(canonical.HMACKey))
-	}
-}
-
-func TestDemonwareBDDTLSEncryptDataRoundTrip(t *testing.T) {
-	session := newBDDTLSSession(mustDecodeHex(t, "cb270b4d732282da"))
-	session.clientTag = mustDecodeHex(t, "c964")
-	session.candidates = []demonwareBDDTLSKeyCandidate{{
-		Name:      "test",
-		CipherKey: mustDecodeHex(t, "00112233445566778899aabbccddeeff"),
-		HMACKey:   mustDecodeHex(t, "ffeeddccbbaa99887766554433221100"),
-		HMACKind:  stunwire.HMACMurmurBEBlocksLETailBEOut,
-	}}
-	session.active = &session.candidates[0]
-
-	plaintext := mustDecodeHex(t, "010000000200000003000000")
-	packet, err := session.encryptData(plaintext)
-	if err != nil {
-		t.Fatalf("encryptData failed: %v", err)
-	}
-	if string(packet[:4]) != string(mustDecodeHex(t, "0602c964")) {
-		t.Fatalf("packet prefix = %x, want 0602c964", packet[:4])
-	}
-	if got := packet[4:8]; string(got) != string(mustDecodeHex(t, "01000000")) {
-		t.Fatalf("packet seq = %x, want 01000000", got)
-	}
-
-	got, candidate, err := session.decryptData(packet)
-	if err != nil {
-		t.Fatalf("decryptData failed: %v", err)
-	}
-	if candidate.Name != "test" {
-		t.Fatalf("candidate name = %q, want test", candidate.Name)
-	}
-	if string(got) != string(plaintext) {
-		t.Fatalf("plaintext = %x, want %x", got, plaintext)
-	}
-}
-
-func TestDemonwareBDDTLSDecryptDataFallsBackToLegacyIV(t *testing.T) {
-	session := newBDDTLSSession(mustDecodeHex(t, "cb270b4d732282da"))
-	session.clientTag = mustDecodeHex(t, "c964")
-	session.candidates = []demonwareBDDTLSKeyCandidate{{
-		Name:      "test",
-		CipherKey: mustDecodeHex(t, "00112233445566778899aabbccddeeff"),
-		HMACKey:   mustDecodeHex(t, "ffeeddccbbaa99887766554433221100"),
-		HMACKind:  stunwire.HMACMurmurBEBlocksLETailBEOut,
-		IVKind:    stunwire.IVLegacyFNV,
-	}}
-	session.active = &session.candidates[0]
-
-	plaintext := mustDecodeHex(t, "0a4d402f80f9b1a951584f5b6a0749500c00ff00ff000000ff00ff00006b82630a6f1f00000000000003000000000000")
-	packet, err := session.encryptData(plaintext)
-	if err != nil {
-		t.Fatalf("encryptData failed: %v", err)
-	}
-
-	got, candidate, err := session.decryptData(packet)
-	if err != nil {
-		t.Fatalf("decryptData failed: %v", err)
-	}
-	if candidate.IVKind != stunwire.IVLegacyFNV {
-		t.Fatalf("candidate IV = %s, want legacy-fnv", candidate.IVKind.String())
-	}
-	if string(got) != string(plaintext) {
-		t.Fatalf("plaintext = %x, want %x", got, plaintext)
-	}
-}
-
-func TestDemonwareBDDTLSDecryptDataPrefersSequenceIV(t *testing.T) {
-	session := newBDDTLSSession(mustDecodeHex(t, "cb270b4d732282da"))
-	session.clientTag = mustDecodeHex(t, "c964")
-	session.candidates = []demonwareBDDTLSKeyCandidate{{
-		Name:      "test",
-		CipherKey: mustDecodeHex(t, "00112233445566778899aabbccddeeff"),
-		HMACKey:   mustDecodeHex(t, "ffeeddccbbaa99887766554433221100"),
-		HMACKind:  stunwire.HMACMurmurBEBlocksLETailBEOut,
-		IVKind:    stunwire.IVSeqLETagLE,
-	}}
-	session.active = &session.candidates[0]
-
-	plaintext := mustDecodeHex(t, "300000000000030000000000000000000c00ff00ff000000ff00ff00006b82630a5a6b00000000000003000000000000")
-	packet, err := session.encryptData(plaintext)
-	if err != nil {
-		t.Fatalf("encryptData failed: %v", err)
-	}
-
-	got, candidate, err := session.decryptData(packet)
-	if err != nil {
-		t.Fatalf("decryptData failed: %v", err)
-	}
-	if candidate.IVKind != stunwire.IVSeqLETagLE {
-		t.Fatalf("candidate IV = %s, want seq-le/tag-le", candidate.IVKind.String())
-	}
-	if string(got) != string(plaintext) {
-		t.Fatalf("plaintext = %x, want %x", got, plaintext)
-	}
-}
-
-func TestDemonwareBDDTLSDecryptDataPrefersMurmurIV(t *testing.T) {
-	session := newBDDTLSSession(mustDecodeHex(t, "cb270b4d732282da"))
-	session.clientTag = mustDecodeHex(t, "c964")
-	session.candidates = []demonwareBDDTLSKeyCandidate{{
-		Name:      "test",
-		CipherKey: mustDecodeHex(t, "00112233445566778899aabbccddeeff"),
-		HMACKey:   mustDecodeHex(t, "ffeeddccbbaa99887766554433221100"),
-		HMACKind:  stunwire.HMACMurmurBEBlocksLETailBEOut,
-		IVKind:    stunwire.IVMurmurBEBlocksLETailBEOutSeqLETagLE,
-	}}
-	session.active = &session.candidates[0]
-
-	plaintext := mustDecodeHex(t, "300000000000030000000000000000000c00ff00ff000000ff00ff00006b82630a5a6b00000000000003000000000000")
-	packet, err := session.encryptData(plaintext)
-	if err != nil {
-		t.Fatalf("encryptData failed: %v", err)
-	}
-
-	got, candidate, err := session.decryptData(packet)
-	if err != nil {
-		t.Fatalf("decryptData failed: %v", err)
-	}
-	if candidate.IVKind != stunwire.IVMurmurBEBlocksLETailBEOutSeqLETagLE {
-		t.Fatalf("candidate IV = %s, want murmur-beblocks-letail-beout-seq-le/tag-le", candidate.IVKind.String())
-	}
-	if string(got) != string(plaintext) {
-		t.Fatalf("plaintext = %x, want %x", got, plaintext)
-	}
-}
-
-func TestDemonwareBDDTLSPacketScorePrefersCompactControlPayloads(t *testing.T) {
-	control := mustDecodeHex(t, "c4002c0000000000000bdcc0a801c4040c00ff00ff000000ff00ff00006b82630af41000000000000003000000000000")
-	oldGuess := mustDecodeHex(t, "2100c89f9c6000414c9d3c06c5b2a3c033054681fe37cd75f80c3af2c50a1a5c3ab239ccf7d656ed21b7c305e1fb7f5e69610d50ee2c1b3cf0ef729fecfd1b98141f208984b7bc19dee63c81fc2b97e42f03d4c45b77e8449166ed004d289b416ff21c825de515217caf10af5a207ec4a3a236b0aa3fa387ae3118c82609db78c2607982e8af941cec17884ad24c2ddc352590361acab9d3406de8f5fbbf0d57d0465bf3bb6ed954080474be6998d68cab11b35a01125aa5d6b82779eb391c95dd84f243")
-
-	if stunwire.DemonwareBDDTLSPacketScore(control) == 0 {
-		t.Fatal("expected compact control payload to look like bdConnection data")
-	}
-	if stunwire.DemonwareBDDTLSPacketScore(control) <= stunwire.DemonwareBDDTLSPacketScore(oldGuess) {
-		t.Fatalf("control score %d <= old guess score %d", stunwire.DemonwareBDDTLSPacketScore(control), stunwire.DemonwareBDDTLSPacketScore(oldGuess))
-	}
-}
-
-func TestDemonwareBDDTLSInitialResponseSchedule(t *testing.T) {
-	session := newBDDTLSSession(mustDecodeHex(t, "cb270b4d732282da"))
-	if responses := session.responsesForClientData(1, []byte{0xaa}); len(responses) != 0 {
-		t.Fatalf("seq1 responses = %d, want 0", len(responses))
-	}
-
-	responses := session.responsesForClientData(2, []byte{0xaa, 0xbb})
-	if len(responses) != 2 {
-		t.Fatalf("seq2 responses = %d, want 2", len(responses))
-	}
-	wantLens := []int{12, 48}
-	for i, response := range responses {
-		if len(response) != wantLens[i] {
-			t.Fatalf("response %d len = %d, want %d", i, len(response), wantLens[i])
+	// Authentication does not depend on a recognized application message or
+	// printable/nonzero plaintext. Equal keys must also work across block edges.
+	for _, size := range []int{1, 15, 16, 17, 48} {
+		plain := make([]byte, size)
+		packet, err := first.encryptData(plain)
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-
-	responses = session.responsesForClientData(3, []byte{0xcc})
-	if len(responses) != 2 || len(responses[0]) != 20 || len(responses[1]) != 6 {
-		t.Fatalf("seq3 responses = %d lens=%v, want 20-byte ready plus 6-byte ack", len(responses), responseLens(responses))
-	}
-
-	responses = session.responsesForClientData(4, []byte{0xdd})
-	if len(responses) != 1 || len(responses[0]) != 6 {
-		t.Fatalf("post-open responses = %d len0=%d, want one 6-byte ack", len(responses), len(responses[0]))
+		got, err := second.decryptData(packet)
+		if err != nil || !bytes.Equal(got, plain) {
+			t.Fatalf("opaque payload of %d bytes: %x %v", size, got, err)
+		}
+		packet[len(packet)-1] ^= 1
+		if _, err := second.decryptData(packet); err == nil {
+			t.Fatal("accepted unauthenticated data")
+		}
 	}
 }
 
 func TestDemonwareRemoteHostWaitsForClientSessionMessages(t *testing.T) {
 	session := &demonwareBDDTLSSession{remoteHost: true}
-	responses := session.responsesForClientData(1, mustDecodeHex(t, "c4002c"))
+	responses, err := (&Server{}).receivePeerData(session, mustDecodeHex(t, "c4002c"), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(responses) != 0 {
 		t.Fatalf("remote-host responses = %d, want 0", len(responses))
 	}
-}
-
-func responseLens(responses [][]byte) []int {
-	lens := make([]int, len(responses))
-	for i, response := range responses {
-		lens[i] = len(response)
-	}
-	return lens
 }
 
 func TestDemonwareNATTraversalKeepAliveDetection(t *testing.T) {
@@ -592,11 +398,4 @@ func TestPrivateNATOverUDP(t *testing.T) {
 			t.Fatalf("wrong source: %s", source)
 		}
 	}
-}
-
-// Independent legacy crypto fixtures retain their captured credential in tests
-// only. No serving lookup imports a historical peer key.
-func newBDDTLSSession(securityID []byte) *demonwareBDDTLSSession {
-	key, _ := hex.DecodeString("41f4a260cc5968903ed83ec371bcc00f")
-	return newBDDTLSSessionWithKey(securityID, key)
 }

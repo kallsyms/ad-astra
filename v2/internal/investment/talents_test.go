@@ -35,3 +35,25 @@ func TestActiveNativePassivePerks(t *testing.T) {
 		t.Fatal("inactive node kept its passive perk")
 	}
 }
+
+func TestPassivePerksSkipStepsWithoutProperties(t *testing.T) {
+	const hash = uint32(1)
+	previous, existed := talentGrids[hash]
+	talentGrids[hash] = TalentGrid{Index: 99999, Nodes: []TalentNode{{Variable: 0, Steps: []TalentStep{
+		{Step: 0, Property: -1, PropertyCount: 0, PassivePerks: []int16{101}},
+		{Step: 0, Property: -2, PropertyCount: -1, PassivePerks: []int16{102}},
+		{Step: 0, Property: 1, PropertyCount: 2, PassivePerks: []int16{103}},
+	}}}}
+	t.Cleanup(func() {
+		if existed {
+			talentGrids[hash] = previous
+		} else {
+			delete(talentGrids, hash)
+		}
+	})
+	state := TalentState{Grid: 99999, Nodes: [36]byte{1}, Rolls: [8]byte{3}}
+	got := ActivePassivePerks(state)
+	if len(got) != 1 || got[0] != 103 {
+		t.Fatalf("invalid property counts emitted perks or hid valid roll: %v", got)
+	}
+}

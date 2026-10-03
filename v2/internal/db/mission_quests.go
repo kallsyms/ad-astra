@@ -34,20 +34,6 @@ type MissionQuestResult struct {
 	XP          int32             `json:"quest_xp,omitempty"`
 }
 
-type missionQuestBinding struct {
-	kind      uint16
-	objective uint32
-}
-
-// These are evidenced mission events, not permission to complete every quest
-// objective. June16: Dark Within51399 sets Secrets[0]; Warmind60760 retires the
-// two-objective step. Step replacements5332/60760 each grant a separate500XP.
-var missionQuestBindings = map[string]missionQuestBinding{
-	"restoration": {0x98b5, 726714903},
-	"dark-within": {0x98b7, 2024917207},
-	"warmind":     {0x98b7, 2024917204},
-}
-
 // ApplyMissionQuestProgress requires an owned, persisted mission-complete award.
 // It atomically credits only the matching active quest, replaces a completed
 // step using its package successor, awards500XP, and stores both mission and
@@ -87,7 +73,7 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 		return fail(fmt.Errorf("invalid mission completion receipt"))
 	}
 	result := MissionQuestResult{InstanceID: instanceID, EventID: missionQuestEvent, AccountID: accountID, CharacterID: cid, Activity: instance.Activity}
-	binding, supported := missionQuestBindings[instance.Activity]
+	binding, supported := investment.SupportedMissionQuestObjective(instance.Activity)
 	if !supported {
 		result.Outcome = "not-applicable"
 		return result, false, nil
@@ -116,9 +102,9 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 		}
 		return result, true, nil
 	}
-	step, ok := investment.StoryQuestStepByRawKind(binding.kind)
-	itemDefinition, itemDefined := investment.APIItemByRawKind(binding.kind)
-	definition, defined := investment.QuestByRawKind(binding.kind)
+	step, ok := investment.StoryQuestStepByRawKind(binding.RawKind)
+	itemDefinition, itemDefined := investment.APIItemByRawKind(binding.RawKind)
+	definition, defined := investment.QuestByRawKind(binding.RawKind)
 	if !ok || !defined || !itemDefined || step.Item.Hash != definition.PublicHash || step.SuccessorHash == 0 {
 		return fail(fmt.Errorf("mission quest package definition unavailable"))
 	}
@@ -141,7 +127,7 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 	} else if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT i.runtime_key_hex,i.public_hash FROM items i JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE i.owner_account_id=? AND i.character_id=? AND i.bucket='quest' AND i.raw_bap_kind=?`, accountID, cid, binding.kind)
+	rows, err := tx.QueryContext(ctx, `SELECT i.runtime_key_hex,i.public_hash FROM items i JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE i.owner_account_id=? AND i.character_id=? AND i.bucket='quest' AND i.raw_bap_kind=?`, accountID, cid, binding.RawKind)
 	if err != nil {
 		return fail(err)
 	}
@@ -185,7 +171,7 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 	}
 	found := false
 	for i, objective := range definition.Objectives {
-		if objective.Hash == binding.objective {
+		if objective.Hash == binding.ObjectiveHash {
 			progress.Values[i], found = objective.Target, true
 		}
 	}
@@ -201,7 +187,7 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress(runtime_key_hex,character_id,definition_json,values_json,revision,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(runtime_key_hex) DO UPDATE SET values_json=excluded.values_json,revision=excluded.revision,updated_at=excluded.updated_at`, key, cid, string(definitions), string(values), progress.Revision, progress.UpdatedAt); err != nil {
 		return fail(err)
 	}
-	request, _ := json.Marshal(QuestProgressMutation{CharacterID: cid, RuntimeKeyHex: key, EventID: "mission/" + instanceID, Mode: "set", Objectives: []QuestObjectiveChange{{Hash: binding.objective, Value: 1}}})
+	request, _ := json.Marshal(QuestProgressMutation{CharacterID: cid, RuntimeKeyHex: key, EventID: "mission/" + instanceID, Mode: "set", Objectives: []QuestObjectiveChange{{Hash: binding.ObjectiveHash, Value: 1}}})
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress_events(runtime_key_hex,event_id,request_json) VALUES(?,?,?)`, key, "mission/"+instanceID, string(request)); err != nil {
 		return fail(err)
 	}
@@ -237,8 +223,8 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 }
 
 func awardMissionQuestXPTx(ctx context.Context, tx *transaction, cid string) error {
-	for _, slot := range []int{3, 5} {
-		if err := addRewardProgressionTx(ctx, tx, cid, slot, 500); err != nil {
+	for _, progression := range investment.CharacterXPProgressions() {
+		if err := addRewardProgressionTx(ctx, tx, cid, progression.Slot, 500); err != nil {
 			return err
 		}
 	}

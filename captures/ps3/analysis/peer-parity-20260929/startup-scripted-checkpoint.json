@@ -1,0 +1,163 @@
+{
+  "scope": "Bounded scripted startup and world publication checkpoint. No native run, whole Started-window acceptance, or retail cipher/TCP claim.",
+  "source": {
+    "files": 1239,
+    "manifest_sha256": "9ec2facd116568baf953d22ea6e9233d98e75c67dfc3ff03dcda1840d44b2cc4",
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-scripted-stage-checkpoint-manifest.json",
+    "preceding_accepted_manifest": "bd2bed11279dde16f0c75a154f8af8b2edc3f43d2a63d59702c246b7da93344d",
+    "changed_files": {
+      "v2/internal/bap/activity.go": "7cb2c976638a26947367546fd544911ad13fc898eee4cdf00dd8cf9b4114a8a6",
+      "v2/internal/bap/activity_gameplay_clock.go": "8352eedba10fd339d01e51a2bdfae677e08c208215185281293eab9948cca121",
+      "v2/internal/bap/activity_gameplay_clock_test.go": "795f4a19ad434649a6ad77c853e194cb94d4cf55aa33cd04bb6445d4c005c2eb",
+      "v2/internal/bap/activity_startup_publication.go": "60636900c928b97133b20a49bca1ecf9c498e98f4549e664141118817e57861c",
+      "v2/internal/bap/guardian_command_state.go": "5c0113aa28dae7730f814c380adaee981f3daab9032cdfce5651a6c81e8542ac",
+      "v2/internal/bap/mission_completion.go": "41ae997ec5c43d035636a34c79c75bf87608e367f145f1a9b50623f791e8f31a",
+      "v2/internal/bap/mission_full_authority_test.go": "408be41466c49ce44d9a574e71f4a09f45a07d066b5fa8cffc52b2b8c9f7c026",
+      "v2/internal/bap/mission_liveness.go": "bbb31426cd3540c4c15c6f804ea8c4ccb6d5476caec8e995a0c31f890cb25404",
+      "v2/internal/bap/mission_liveness_test.go": "2db499cd73e88af29d21daf0ca97c788dce49c5299569c15a4a82cf763ae8288",
+      "v2/internal/bap/mission_publication_stages.go": "27070db91ac82d8bfa1a5577c2a05c2b97c32efc7a606f9a04cc43070020beeb",
+      "v2/internal/bap/mission_results_publication_test.go": "5434429fb4cae6ef1c6c7e1ad669df144c46f0e359e2d2d467965575b1aa3e23",
+      "v2/internal/bap/mission_sensor_state.go": "7ad780a80116d6bb892bcbde0464d898d3c0e1a48bc48e90971bf1a119e0a345",
+      "v2/internal/bap/mission_world_publication.go": "3b68a1719a1de3650e867512bb1947fb5f95518468d745c0e71d92651152ad39",
+      "v2/internal/bap/offline_startup_feedback_test.go": "f7eb5f2566e31b30240f74ad319894739e6ff997fb1173acd8b66a3b43e74652",
+      "v2/internal/bap/offline_story_results_causal_test.go": "96f20f2d4204c664d0c43a89e71b7f17299d1d8906b89645999aed012b21cbe6",
+      "v2/internal/bap/selected_account_sensor_admission.go": "8c57399e2e5f2ad843fb4274c28f19955992754ba671fc9a80c9a995ef00a5f9",
+      "v2/internal/bap/sensor_idle_publication.go": "37a4c0515d152c29034b5454a6654c8809b10bf45f4169f8a13d17ab8409f446",
+      "v2/internal/bap/sensor_idle_publication_test.go": "026d4690bff717ee1a1a3bd031c4e5b03f033f4bc11f1d886b1410e2cf7cdb66",
+      "v2/internal/bap/story_delivery.go": "e8c71fa75f557fadf241ddec10d9e816bdcf8d8c433d208fb42984e96e1e3d67",
+      "v2/internal/bap/story_delivery_test.go": "6a82f01d1484d0f07e7af298c637b99bc2484d081e407eba3f3c90f93af7fa95",
+      "v2/internal/bap/story_generation.go": "c71d20e76f919798177524a89381f4a303cb69bfa6735bcae6a42c832bf9d985",
+      "v2/internal/bap/story_projection.go": "bf41b1d2b5795fd6535dbf1b9754b804662cbafc70c4bf6299831ffe34e4b89d",
+      "v2/internal/bap/story_startup_publication_test.go": "8d1756ba468fa8f028850241b2a0770087b11c0ae1f16b6e5de98f69ab15eac7"
+    }
+  },
+  "implementation": [
+    "Primary scripted startup reuses common configured-roster phase stage; combined Ready+Started remains direct; Patrol and Tower excluded by admission clock policy.",
+    "Gameplay clock status/terminal producers sample final reserved world sequence; actual whole-write receipts commit, failed batches retry frozen, replacements require successful prior baseline. Durable completion timestamps remain separate.",
+    "Active primary script application reserves one world publication tick per stage, composes sparse clock with existing scoreboard fields, late-binds new sequence starts to header minus one. Existing marker/argument updates retain start; explicit restart resamples. Same-admission retries keep bytes; replacement rebinds only unreceived stages from baseline. Serialized, retained and frozen after-state use the same resolved sequence.",
+    "Full family5 uses shared reset policy independently of playback restart. Existing lifetime commands inherit Unknown4C4 except explicit Initial; source restoration is unaffected."
+  ],
+  "independent_evidence": {
+    "artifacts": {
+      "captures/ps3/analysis/peer-parity-20260929/startup-lifetime-retention-survey.json": "4609d05d475187626eb0a65c20e3b182b63685b67fdb7a92951ad2fb878430b3",
+      "captures/ps3/analysis/peer-parity-20260929/startup-stage-clock-survey.json": "b69ae45002d4eb471cd1002ea958577f89f3c6ddfe71baa881d3d9f7c1ac30b4",
+      "captures/ps3/analysis/peer-parity-20260929/startup-lifetime-world-boundaries.json": "ce940f8a8c61c74dec144c474a417e6479129fad7b70f93c1facd29a89941ff3",
+      "captures/ps3/analysis/peer-parity-20260929/startup-state-survey.json": "aee4fa061515e58b1d79924340ff983976d3982f9302cfe30ed426de40d8f04d",
+      "captures/ps3/analysis/peer-parity-20260929/startup-dispatch-investigation.json": "7a67f6acd21a20c20574a2f1e8529a8d296a5891a5f3823d6f14183b1541503c"
+    },
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "lifetime": {
+      "full_records": 200,
+      "phase_transitions": 62,
+      "retained_transitions": 59,
+      "same_phase_retained": 123,
+      "only_changes": "three Playing to Initial manager reinitializations; scalar meaning unresolved"
+    },
+    "sequence": {
+      "survey_rows": 66,
+      "playing_lifetimes": 11,
+      "new_activations": 32,
+      "all_header_minus_one": true,
+      "full_reset_records": 8044,
+      "width_counts": {
+        "99": 7869,
+        "131": 175
+      }
+    }
+  },
+  "causal_stage": {
+    "test": "TestOfflineScriptedControllerStageFromPriorPlaying",
+    "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+    "connection": 9,
+    "preceding": {
+      "admission_and_stopped_controllers": "prior C03 and full44907 authority; read through input44997",
+      "playing": {
+        "frame": 45006,
+        "context": 46,
+        "sequence": 308
+      },
+      "dispatch": "declared immediate next application under virtual clock, not recovered server scheduling",
+      "input": "pending six-controller stage from production player-ready command definition after preceding lifetime/player handshake"
+    },
+    "comparison": {
+      "frame": 45006,
+      "context": 47,
+      "sequence": 309,
+      "records": 7,
+      "result": "exact Variant, ServiceToken, RowKind, Context and entire Body after production projector and real successful writer",
+      "target_read": "after all generated output and writer receipts",
+      "excluded": "retail encryption, TCP grouping, complete C06-to-startup lifecycle"
+    }
+  },
+  "preserved": {
+    "results_complete_selected_windows": "3/3 exact with actual elapsed callbacks and declared prior clock origin",
+    "venus_startup_records": "Ready2/2, Playing18/19; complete windows still0/2",
+    "passenger": "existing causal comparison passed",
+    "full_lifetime_reset": "existing independent survey passed"
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "go": "go1.26.8",
+    "commands": {
+      "scripted-checkpoint-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "scripted-checkpoint-race.log": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(StoryStartup|StoryDelivery|StoryReplacement|StoryStages|DestinationStartup|DestinationCinematic|GameplayClock|TerminalGameplay|SensorIdle|MissionContinuousSense|MissionSenseStatus|MissionCompletion|ResultsApplication|LifetimeCommands)\" -count=1 -timeout=180s",
+      "scripted-checkpoint-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "scripted-checkpoint-preserved.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|LifetimeFullResetSurvey|StartupFeedbackFromPriorState)\" -v -count=1 -timeout=120s"
+    },
+    "log_sha256": {
+      "scripted-checkpoint-full.log": "a65da69f7ed03c21a1a6db2c53c2794cd373174558ba3b54771667bc9742df08",
+      "scripted-checkpoint-race.log": "48313e450cf4b0f3e12a9ea3549a8435183ff04a955b1fb35a42bf3f7d62b5b5",
+      "scripted-checkpoint-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scripted-checkpoint-preserved.log": "ca78c1e1749872be4f1953a31073d6dc4b71be73fc7b21e4be15dce2a30297a1"
+    },
+    "full_seconds": [
+      0.004,
+      12.683,
+      17.65
+    ],
+    "race_seconds": 15.79,
+    "staticcheck": "v0.8.1, empty log",
+    "preserved_seconds": 1.936,
+    "diff_check": "clean"
+  },
+  "remaining": {
+    "dark_started_window": {
+      "test": "TestOfflineScriptedStartupFromPriorState",
+      "status": "FAIL, retained as executable whole-window gap",
+      "log": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/scripted-startup-remaining-window.log",
+      "sha256": "4e16af27462655b20b8c3e64ca1150538183755cf3306607671399007b58df85",
+      "source_manifest": "ce62165e5e93dcef12c748cdc0272f8663c6e032c53a24ec73a72f717629fc8c",
+      "difference_from_final_source": "only normal full-authority test corrected; serving/audit source identical",
+      "handshake_records": "17/17 exact",
+      "generated_rows": 4,
+      "target_rows": 3,
+      "generated_sequences": [
+        294,
+        295,
+        296,
+        297
+      ],
+      "target_sequences": [
+        308,
+        309,
+        311
+      ],
+      "causes": [
+        "declared prior floor293 is not recovered dispatch origin",
+        "opening-objective/player/sequence0/board policy publishes later commands too early",
+        "authored local respawn timer rearm is absent; earlier sample10+remaining300 explains310 but repeating policy not established"
+      ]
+    },
+    "clock_reentry": "same WorldID and cumulative ticks pause through manager Initial then resume; segment model not yet implemented. No reset to gameplay zero inferred.",
+    "adapters": "Guardian/City and direct Lair startup/clock consumers still need integration; Tower/Patrol intentionally not inferred from this survey.",
+    "startup": "Venus Phase2 to3 trigger; Dark later objective application; original Guardian membership/global four-row window still open.",
+    "overall": "Remaining converted windows, retained cross-stream state, encrypted framing and full historical native mission matrix remain mandatory."
+  },
+  "check_failure_resolved": {
+    "log": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/scripted-startup-full.log",
+    "sha256": "66aacdf25beb0355189fb1bbb5e340138c60db1854f57bc4cedb6cef57c1f16c",
+    "cause": "old normal test incorrectly classified complete SequenceSensorState as sparse; replaced negative control with sparse Performance arguments while independently asserting full sequence reset",
+    "production_changes_after_failure": "none"
+  }
+}

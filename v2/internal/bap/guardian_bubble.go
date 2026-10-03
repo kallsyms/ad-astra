@@ -2,9 +2,6 @@ package bap
 
 import (
 	"context"
-	"fmt"
-	"log/slog"
-	"time"
 )
 
 // The typed global schema carries the active slice independently of membership.
@@ -24,14 +21,35 @@ func guardianGlobalBubble(body []byte, ref bubbleReference) []byte {
 // Same-authority private travel uses live memberships and entity masks. The
 // activity supplies only its new scene; public-peer admission remains separate.
 func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {
+	s.bubbleMu.Lock()
+	defer s.bubbleMu.Unlock()
+	return s.handlePrivateBubbleLocked(ctx, req, schema, sceneFor)
+}
+
+// Caller owns bubbleMu. Strike control takes it before activity.mu so release
+// publication and checkpoint reconstruction share the existing lifecycle lock
+// without introducing activity.mu -> bubbleMu against admission's lock order.
+func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {
 	if req.UnknownHeader != 0 {
 		return false, nil
 	}
 	if req.Kind != SAClientAuthoritativeDataUpdate && req.Kind != 0x20 && req.Kind != 0x19 && req.Kind != 0x1a && req.Kind != SAMembershipAcknowledgement {
 		return false, nil
 	}
-	s.bubbleMu.Lock()
-	defer s.bubbleMu.Unlock()
+	if req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a {
+		s.mu.Lock()
+		core := s.selectedCore
+		var pending *selectedAccountPreparedPublication
+		if core != nil && core.Publication.prepared != nil && core.Publication.prepared.entity != nil {
+			pending = core.Publication.prepared
+		}
+		s.mu.Unlock()
+		if pending != nil {
+			if err := s.awaitSelectedAccountPublication(ctx, core, pending); err != nil {
+				return true, err
+			}
+		}
+	}
 	var scene []byte
 	var current *bubbleReference
 	if req.Kind == SAClientAuthoritativeDataUpdate {
@@ -54,11 +72,8 @@ func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRe
 			s.mu.Unlock()
 			return false, nil
 		}
-		if d.Current != nil && b.pending != nil && b.pending.source != nil && d.Current.Index != b.pending.source.Index {
-			responses = append(responses, b.releaseResponses(req.ServiceToken, b.pending)...)
-		}
 		if d.Current != nil {
-			b.current = d.Current
+			b.setCurrent(d.Current)
 			b.global = guardianGlobalBubble(b.global, *d.Current)
 			b.membersDirty = true
 		}
@@ -73,6 +88,7 @@ func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRe
 			s.mu.Unlock()
 			return true, nil
 		}
+		reconcileState := d.State
 		state := int8(2)
 		if d.State != nil {
 			state = *d.State
@@ -87,54 +103,25 @@ func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRe
 			b.handoff = false
 		}
 		if full {
-			b.reconcileMembers(state)
+			b.reconcileMembers(reconcileState)
 			b.membersDirty = state == 3
 		}
 		responses = append(responses, b.updates(req.ServiceToken, d, full)...)
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
-	case 0x20:
-		mask, err := parseEntityAuthorityMask(schema, false)
-		if err != nil {
-			s.mu.Unlock()
-			return true, err
-		}
-		source := b.current
-		if b.pending != nil {
-			source = b.pending.source
-		}
-		if (source == nil || source.Index < 0) && mask.Entities != ([entityMaskBytes]byte{}) {
-			s.mu.Unlock()
-			return true, fmt.Errorf("nonempty entity release before source scene")
-		}
-		if b.pending == nil {
-			p := &bubbleRelease{}
-			if b.current != nil && b.current.Index >= 0 {
-				source := *b.current
-				p.source = &source
-			}
-			b.pending = p
-			p.timer = time.AfterFunc(100*time.Millisecond, func() {
-				if err := s.flushGuardianBubbleRelease(ctx, req.ServiceToken, p); err != nil && ctx.Err() == nil {
-					slog.Warn("Guardian bubble authority release", "error", err)
-				}
-			})
-		}
-		b.pending.addEntityAuthorityMask(mask)
-	case 0x19:
-		if len(schema) != entityMaskBytes+2 || b.pending == nil {
-			s.mu.Unlock()
-			return false, nil
-		}
+	case 0x20, 0x19:
 		mask, err := parseEntityAuthorityMask(schema, req.Kind == 0x19)
 		if err != nil {
 			s.mu.Unlock()
 			return true, err
 		}
-		if (b.pending.source == nil || b.pending.source.Index < 0) && mask.Entities != ([entityMaskBytes]byte{}) {
+		core := s.selectedCore
+		if prepared := s.prepareCompoundWithdrawalLocked(core, req.ServiceToken, mask, req.Kind == 0x20); prepared != nil {
 			s.mu.Unlock()
-			return true, fmt.Errorf("nonempty entity abandonment before source scene")
+			return true, s.flushPreparedSelectedAccountPublication(ctx, core, prepared)
 		}
-		b.pending.addEntityAuthorityMask(mask)
+		next, rows := b.prepareEntityAuthority(req.ServiceToken, mask, req.Kind == 0x20)
+		s.mu.Unlock()
+		return true, s.publishEntityAuthority(ctx, b, core, next, rows)
 	case 0x1a:
 		if len(schema) != entityMaskBytes+1 {
 			s.mu.Unlock()
@@ -147,23 +134,9 @@ func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRe
 		}
 		b.epoch++
 		responses = append(responses, b.response(req.ServiceToken, 0x18, purge.acknowledgement(b.epoch)))
-		b.purgeReceived = true
+		b.acknowledgeEntityPurge(purge)
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
 	}
 	s.mu.Unlock()
 	return true, s.sendSelectedAccountResponsesAndWait(ctx, responses)
-}
-
-func (s *Session) flushGuardianBubbleRelease(ctx context.Context, token [8]byte, p *bubbleRelease) error {
-	s.bubbleMu.Lock()
-	defer s.bubbleMu.Unlock()
-	s.mu.Lock()
-	b := s.restorationWire()
-	if ctx.Err() != nil || s.closed.Load() || b.pending != p {
-		s.mu.Unlock()
-		return nil
-	}
-	responses := b.releaseResponses(token, p)
-	s.mu.Unlock()
-	return s.sendSelectedAccountResponsesAndWait(ctx, responses)
 }

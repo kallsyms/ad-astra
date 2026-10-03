@@ -104,9 +104,10 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 		if !ok || award.EventID != "mission-complete" {
 			return fail(fmt.Errorf("unsupported story completion policy"))
 		}
-		progressions := []ActivityProgressionAward{{Slot: 3, Amount: policy.XP}, {Slot: 5, Amount: policy.XP}}
+		xp := investment.CharacterXPProgressions()
+		progressions := []ActivityProgressionAward{{Slot: xp[0].Slot, Amount: policy.XP}, {Slot: xp[1].Slot, Amount: policy.XP}}
 		for _, p := range award.Progressions {
-			if p.Slot != 3 && p.Slot != 5 {
+			if p.Slot != xp[0].Slot && p.Slot != xp[1].Slot {
 				progressions = append(progressions, p)
 			}
 		}
@@ -181,7 +182,7 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 			return fail(e)
 		}
 		if flags != nil {
-			flags[investment.HistoryInitialRestoration] = 3 // Legacy validity/value/presence encoding for false.
+			flags[investment.HistoryInitialRestoration] = investment.LegacyHistoryFalse
 			profile[investment.UnlockFlagProgressionKey], _ = json.Marshal(flags)
 		}
 		profile["guardian_intro"] = json.RawMessage(`false`)
@@ -276,7 +277,7 @@ func (s *Store) DeliverActivityAward(ctx context.Context, instanceID, eventID, c
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	for i, item := range award.Items {
 		ref := destinations[i]
-		if ref.CharacterID != characterID || ref.RuntimeKeyHex != item.RuntimeKeyHex || ref.RawBAPKind != item.RawBAPKind || ref.Slot < 0 || ref.Slot >= 320 || ref.Slot == item.SelectedRef.Slot {
+		if ref.CharacterID != characterID || ref.RuntimeKeyHex != item.RuntimeKeyHex || ref.RawBAPKind != item.RawBAPKind || ref.Slot < 0 || ref.Slot >= investment.SelectedReferenceCapacity || ref.Slot == item.SelectedRef.Slot {
 			return false, fmt.Errorf("invalid activity delivery destination")
 		}
 		var occupied int

@@ -22,6 +22,7 @@ func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPrepara
 	prepared := &missionCommandPreparation{core: *core, changed: map[StorySensorKey]missionSensorState{}}
 	prepared.core.MissionAuthority = maps.Clone(core.MissionAuthority)
 	prepared.core.Senses = maps.Clone(core.Senses)
+	prepared.core.passengerSenseRetired = maps.Clone(core.passengerSenseRetired)
 	if prepared.core.MissionAuthority == nil {
 		prepared.core.MissionAuthority = map[StorySensorKey]missionSensorState{}
 	}
@@ -65,6 +66,10 @@ func (core *selectedAccountCore) retainMissionSensorStates(states map[StorySenso
 		defer world.mu.Unlock()
 	}
 	for key, state := range states {
+		// Feedback can arrive after effect preparation. It wins over an older
+		// prepared fresh-sense annotation, including on a replacement core.
+		state = core.preservePassengerSenseLifetime(key, state)
+		state = core.preserveGameplayClock(key, state)
 		core.MissionAuthority[key] = state
 		if world != nil {
 			for _, scene := range world.Scenes {

@@ -1,0 +1,115 @@
+{
+  "scope": "Remove premature readiness edge; completion whole-write and exact-admission receipt",
+  "source": {
+    "files": 1233,
+    "manifest_sha256": "231b21d467da61910024c6b0f14fd320bca0dbb1205b5dd3bffbc690bce5cd40",
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-activity-completion-checkpoint-manifest.json",
+    "changed_files": {
+      "internal/bapwire/resource_lifecycle.go": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6",
+      "v2/internal/bap/activity_resource_state.go": "be0a41cc5a51e7b25df802bb2283e87079930eff50b49018c67cb6585a3299f2",
+      "v2/internal/bap/activity_completion_publication.go": "55682bbe31c4588ad7256517b7f4d138f3f7020bac39d07216b263293849c3cb",
+      "v2/internal/bap/activity_completion_publication_test.go": "e8dfc2aefcdd301c9ceaab0a5d6d36dd938453a10124afbbb3e65ca24663d4e6",
+      "v2/internal/bap/mission_completion.go": "f883b02f262e8c65ee7be57b0cb2c2e5da5544e9f2f96d21af095431f84f5008",
+      "v2/internal/bap/server.go": "559d4cfb98d294576e09fa779a9e4c6560950f29316081a17c17ea6afbcef183",
+      "v2/internal/bap/resource_lifecycle_test.go": "8ccc4c8bfb138e53bae033b24e5e815c88a88c5e3be40e9b4c01fcc4906409a2",
+      "v2/internal/bap/mission_completion_test.go": "670f451e809ecf41ba34ca71750542945f9e3c968c88f90ab16556e779102dc6",
+      "v2/internal/bap/devils_lair_completion_test.go": "3a7f65b2d568f064eca1c534d6dbee3c7011753869514dafa1a82dc9ad5498a5",
+      "v2/internal/bap/devils_lair_drain_results_test.go": "861e26489a8fadf95395f3f1e26cc653a3c91fad9172366bfb02d85f3a2c0761",
+      "v2/internal/bap/offline_story_lifecycle_audit_test.go": "99d138ac9c5b5a9c4cd13e91e2c39e6bfbd3aec0b8c8d725518e0be174f456a4",
+      "v2/internal/bap/guardian_lifecycle_test.go": "cf3d6d112b6d9a51bc93fdfcdd234dc2f3d0972a8d3e358a8b738020579abf01",
+      "v2/internal/bap/offline_activity_completion_audit_test.go": "ab3c5f10cfff0c1bea03215b6734fb72645cdbb8a2249fc818707a0903d82d6c"
+    }
+  },
+  "checks": {
+    "go": "go1.26.8",
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "log_sha256": {
+      "activity-completion-full.log": "acaceb7d353b2742e07c973bab270067e00a971bda3fa7e8177aa93951d0621d",
+      "activity-completion-race.log": "3a5a4513c22049bda455e193cbf145a127659ba4403a81075e6cc1a4359f38a8",
+      "activity-completion-causal.log": "9a93fff8a7e8b6091d0250a5dc9faa4377846f1643234539f8474328c79b3688",
+      "activity-completion-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "activity-completion-old-policy.log": "3856f743a388ec303d5a16f35422ad888d14b7c46f6fe1c023ada38a8638a400"
+    },
+    "full_packages": [
+      "internal/bapwire",
+      "v2/internal/game",
+      "v2/internal/bap"
+    ],
+    "full_seconds": [
+      0.006,
+      12.797,
+      17.542
+    ],
+    "affected_race_seconds": 27.158,
+    "staticcheck": "v0.8.1 internal/bapwire and v2/internal/bap; empty output",
+    "causal_and_preserved_seconds": 1.655,
+    "gofmt": "all edited Go files",
+    "diff_check": "clean"
+  },
+  "old_policy": {
+    "overlay_source": "preceding generated readiness policy from source-guardian-death-checkpoint.tar.gz",
+    "preceding_source_manifest_sha256": "a1a58117bff60f4e9e4ba1e6bde86dbb02cf67072aff60f568bba305ed17e871",
+    "old_activity_resource_state_sha256": "e3ad0e1381fe351b14bdc5feef568e79ecde7d8f5cb798ae0b93666cf35030e2",
+    "test_seconds": 0.25,
+    "failure": "readiness published the activity completion edge",
+    "candidate_source_immutable": true,
+    "not_69fe05b_script_overlay": true
+  },
+  "causal_audit": {
+    "hardware_cases": 4,
+    "hardware_scope": "complete161-bit selected field6, both spans162bits includingpresence",
+    "P_scope": "complete23-byte selected child only; excludes outer ResourceList/context/cipher/TCP",
+    "P_source_sha256": "6348565a9da2a8022668331c289cd1b7def8190569fc44488879112bc9deb03f",
+    "P_prior_ready_target": [
+      88,
+      94,
+      4137
+    ],
+    "hardware_prior_ready_targets": [
+      [
+        520,
+        529,
+        3369
+      ],
+      [
+        1943,
+        1969,
+        5341
+      ],
+      [
+        44778,
+        44804,
+        51408
+      ],
+      [
+        54904,
+        54927,
+        60772
+      ]
+    ],
+    "restored_inputs": "earlier preparation service token; actual readiness body; declared selection/catalog policy; declared legitimate completion event; fresh owned DB reward inputs",
+    "target_access": "first opened only after actual completion producer and successful main/activity writes",
+    "matches": "4/4hardware fields and1/1Pwholechild",
+    "preserved": "results3/3complete selected windows; passenger2/2command records (whole windows0/2 unchanged)"
+  },
+  "behavior": [
+    "real readiness handler retains/emits Ready1 without activityedge",
+    "actual5mission completion producer plus mainwriter retain flag and decodededge",
+    "partialfailure commits nothing",
+    "same-token newcore and retiredselection reject stalequeueddata",
+    "blockedwrite does not commit; canceledwait permits latewholewrite receipt",
+    "latewholewrite afterreplacement cannot setnewcore flag",
+    "repeatedpreparation retains successfulcompletion"
+  ],
+  "resolved_check_failure": "Lair drain fixture lacked preceding prepared resource admission; fixture corrected, production guard retained; full/race rerun passed",
+  "artifacts": {
+    "captures/rpcs3/analysis/20260929-native-guardian-c/resource-diagnosis.json": "ac25a9a6ad65ad6ee083b4e4aa68a6770a29549e7285f2ebb1f39a03cffa7aa6",
+    "captures/rpcs3/analysis/20260929-native-guardian-c/activity-edge-native.txt": "d1b03a5a17c053875456dfc9695fc6e081add1123c397ed9338afbfe15b70184"
+  },
+  "limits": [
+    "Automatic City/Tower and native successful Guardian combat remain unvalidated after correction.",
+    "Hardware combined inventory/history resource composition differs from preexisting separate generated status too; not automatically a conversion regression.",
+    "Complete startup companions/stages and other converted-window parity remain open.",
+    "No full cipher/TCP or full retail output claim."
+  ]
+}

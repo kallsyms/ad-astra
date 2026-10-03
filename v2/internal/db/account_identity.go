@@ -11,12 +11,7 @@ import (
 // Legacy schemas assigned the captured local membership to every account.
 // Preserve unique identities, reserve the demo identity for local-account,
 // and repair duplicates before installing the uniqueness constraint.
-func (s *Store) repairAccountIdentities(ctx context.Context) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
+func repairAccountIdentitiesTx(ctx context.Context, tx *transaction) error {
 	rows, err := tx.QueryContext(ctx, `SELECT id,parent_key_hex FROM accounts ORDER BY id`)
 	if err != nil {
 		return err
@@ -69,7 +64,7 @@ func (s *Store) repairAccountIdentities(ctx context.Context) error {
 	if _, err = tx.ExecContext(ctx, `CREATE UNIQUE INDEX IF NOT EXISTS accounts_parent_key_unique ON accounts(parent_key_hex)`); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }
 
 func (s *Store) AccountByParentKey(ctx context.Context, key uint64) (Account, error) {

@@ -3,7 +3,6 @@ package investment
 import (
 	"encoding/json"
 	"fmt"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -151,15 +150,6 @@ func EncodeCharacterUnlockFlags(values map[int]uint8) (map[string]uint8, error) 
 		encoded[strconv.Itoa(sourceSlot)] = value
 	}
 	return encoded, nil
-}
-
-func SortedSourceSlots(values map[int]uint8) []int {
-	slots := make([]int, 0, len(values))
-	for sourceSlot := range values {
-		slots = append(slots, sourceSlot)
-	}
-	sort.Ints(slots)
-	return slots
 }
 
 type unlockFlagRegistryEntry struct {

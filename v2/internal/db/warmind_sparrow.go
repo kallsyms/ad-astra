@@ -62,7 +62,7 @@ func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, 
 	if complete {
 		return false, nil
 	}
-	def, ok := investment.APIItemByRawKind(0x8dc9)
+	def, ok := investment.APIItemByHash(investment.WarmindSparrowItemHash)
 	if !ok {
 		return false, fmt.Errorf("sparrow definition unavailable")
 	}
@@ -74,11 +74,15 @@ func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, 
 	if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM character_equipment WHERE character_id=? AND bucket=?`, characterID, bucket).Scan(&equipped); err != nil {
 		return false, err
 	}
-	receipt := ActivityAward{InstanceID: instanceID, EventID: "sparrow-link", AccountID: accountID, CharacterID: characterID, CompletedHistory: []int{530, 613, 617, 708}}
+	history, err := investment.WarmindSparrowLinkHistory()
+	if err != nil {
+		return false, err
+	}
+	receipt := ActivityAward{InstanceID: instanceID, EventID: "sparrow-link", AccountID: accountID, CharacterID: characterID, CompletedHistory: history}
 	if owned == 0 {
 		hash := sha256.Sum256([]byte(accountID + "/" + characterID + "/warmind-sparrow"))
 		key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
-		item := GrantItemInput{OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: key, PublicHash: int64(def.Hash), RawBAPKind: 0x8dc9, Name: def.Name, Bucket: bucket, Container: "backpack", StackCount: 1}
+		item := GrantItemInput{OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: key, PublicHash: int64(def.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: bucket, Container: "backpack", StackCount: 1}
 		if equipped == 0 {
 			item.Container = "equipped"
 		}

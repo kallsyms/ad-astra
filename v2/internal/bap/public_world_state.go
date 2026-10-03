@@ -23,13 +23,25 @@ type publicWorldState struct {
 	Seed             uint64
 	PopulationBudget int
 	Scenes           map[int32]*publicSceneState
-	Owners           map[int32]*Session
+	Owners           map[int32]publicSceneOwner
+}
+
+// Scene ownership belongs to one admission, not to the reusable TCP socket.
+// The core identity also guards late cleanup after that socket is readmitted.
+type publicSceneOwner struct {
+	session *Session
+	core    *selectedAccountCore
+}
+
+func (owner publicSceneOwner) matches(session *Session, core *selectedAccountCore) bool {
+	return owner.session == session && owner.core == core
 }
 
 type publicSceneState struct {
-	Authority map[StorySensorKey]missionSensorState
-	Initial   map[StorySensorKey]SensorInitialState
-	Squads    map[StorySensorKey]*publicSquadState
+	Authority            map[StorySensorKey]missionSensorState
+	Initial              map[StorySensorKey]SensorInitialState
+	Squads               map[StorySensorKey]*publicSquadState
+	InitialMonitorSenses map[StorySensorKey]PlayerMonitorSense
 }
 
 type publicSquadState struct {
@@ -105,27 +117,51 @@ func (s *Session) bindPublicWorldLifetime(main *Session, core *selectedAccountCo
 		if s.server != nil && s.server.WorldPopulationBudget > 0 {
 			budget = s.server.WorldPopulationBudget
 		}
-		world = &publicWorldState{Seed: core.MissionSeed, PopulationBudget: budget, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]*Session{}}
+		world = &publicWorldState{Seed: core.MissionSeed, PopulationBudget: budget, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]publicSceneOwner{}}
 		main.publicWorlds[key] = world
 	}
 	core.PublicWorld = world
 }
 
 // A world can have overlapping old/target service sockets, but one scene's
-// observations have exactly one admitted owner. Replacement requires a closed
-// predecessor; its state survives, while the old connection loses write access.
+// observations have exactly one admitted owner. Explicit admission retirement
+// releases its claims even when the socket stays open. Retained world state
+// survives; concurrent live admissions still cannot take over each other.
+// Caller holds Session.mu, including when comparing the current core identity.
 func (s *Session) claimPublicScene(core *selectedAccountCore, index int32) error {
 	if core.PublicWorld == nil {
 		return nil
 	}
+	if s.selectedCore != core || s.closed.Load() {
+		return fmt.Errorf("public scene claim outlived its admission")
+	}
 	world := core.PublicWorld
 	world.mu.Lock()
 	defer world.mu.Unlock()
-	if previous := world.Owners[index]; previous != nil && previous != s && !previous.closed.Load() {
+	if previous := world.Owners[index]; previous.session != nil && !previous.matches(s, core) && !previous.session.closed.Load() {
 		return fmt.Errorf("public scene %d already has a live admitted owner", index)
 	}
-	world.Owners[index] = s
+	world.Owners[index] = publicSceneOwner{s, core}
+	if reference, _ := core.auxiliarySceneReference(nil); reference != nil && reference.Index == index {
+		core.AuxiliaryScene = cloneWorldReference(reference)
+	}
 	return nil
+}
+
+// Caller holds the retiring session lock. Never acquire another session lock
+// under world.mu; exact admission identity makes cleanup local and idempotent.
+func (s *Session) releasePublicSceneClaims(core *selectedAccountCore) {
+	if core == nil || core.PublicWorld == nil {
+		return
+	}
+	world := core.PublicWorld
+	world.mu.Lock()
+	defer world.mu.Unlock()
+	for index, owner := range world.Owners {
+		if owner.matches(s, core) {
+			delete(world.Owners, index)
+		}
+	}
 }
 
 // Ambient template names are authored content classifications, not mission
@@ -180,7 +216,12 @@ func (core *selectedAccountCore) initializePublicWorldScene(scene packageSceneDe
 }
 
 func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, seed uint64, budget int) (*publicSceneState, error) {
-	state := &publicSceneState{Authority: map[StorySensorKey]missionSensorState{}, Initial: map[StorySensorKey]SensorInitialState{}, Squads: map[StorySensorKey]*publicSquadState{}}
+	state := &publicSceneState{
+		Authority:            map[StorySensorKey]missionSensorState{},
+		Initial:              map[StorySensorKey]SensorInitialState{},
+		Squads:               map[StorySensorKey]*publicSquadState{},
+		InitialMonitorSenses: map[StorySensorKey]PlayerMonitorSense{},
+	}
 	catalogs, err := publicEncounterCatalogs()
 	if err != nil {
 		return nil, err
@@ -242,10 +283,13 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		}
 		state.Squads[key] = &publicSquadState{}
 		// Local scheduling activates the first objective policy row.
-		// The signed-byte flags and +18 remain unnamed; this is not a
+		// The seven-bit values and +18 remain unnamed; this is not a
 		// reconstruction of retail per-template scheduling.
 		if active {
-			state.Initial[objectiveKey] = SensorInitialState{AIObjective: &AIObjectiveInitialState{Values: [24]int8{1}, Field1: 1}}
+			objectiveState := zeroAIObjectiveInitialState()
+			objectiveState.Values[0] = resourcePointer(uint8(1))
+			objectiveState.Field1 = 1
+			state.Initial[objectiveKey] = SensorInitialState{AIObjective: objectiveState}
 		}
 	}
 	for _, def := range scene.Sensors {
@@ -283,10 +327,20 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 			}
 		}
 		if def.Variant == 5 {
-			state.Authority[key] = publicWorldStoppedSequence()
+			state.Authority[key] = publicWorldEntrySequence(core.Catalog, scene, def)
 		}
 		if def.Variant == 29 && publicWorldEntryTrigger(def.Name) {
 			state.Authority[key] = TriggerInitialState{Enabled: true}
+		}
+		if def.Variant == 28 {
+			// Reconstructed fresh-world policy from independent June16,
+			// July28 and July30 initial records. This is not a claim of
+			// universal native constructor defaults. Existing active
+			// authority is retained below, independently of sensed state.
+			state.Authority[key] = PlayerMonitorState{Unknown00: nullSensorReference()}
+			if _, observed := core.Senses[key]; !observed {
+				state.InitialMonitorSenses[key] = PlayerMonitorSense{}
+			}
 		}
 		if retained, ok := core.MissionAuthority[key]; ok {
 			state.Authority[key] = retained
@@ -298,65 +352,112 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 // Population observations never create an encounter. A previously positive
 // member count followed by an explicit zero clears demand without restarting
 // its generation or PRNG seed. Missing sparse count fields are not zero.
-func (core *selectedAccountCore) observePublicPopulation(owner *Session, index int32, record StorySenseRecord) {
+func (core *selectedAccountCore) observePublicPopulation(owner *Session, index int32, record StorySenseRecord) bool {
 	if core.PublicWorld == nil || record.Sensor.Variant != 1 {
-		return
+		return false
 	}
 	world := core.PublicWorld
 	world.mu.Lock()
 	defer world.mu.Unlock()
-	if world.Owners[index] != owner || owner.closed.Load() {
-		return
+	if !world.Owners[index].matches(owner, core) || owner.closed.Load() {
+		return false
 	}
 	scene := world.Scenes[index]
 	if scene == nil {
-		return
+		return false
 	}
 	squad := scene.Squads[record.Sensor]
 	if squad == nil || squad.Cleared {
-		return
+		return false
 	}
 	count, present := record.NativeFields[3]
 	if !present {
-		return
+		return false
 	}
 	if count > 0 {
 		squad.ObservedPopulation = true
-		return
+		return false
 	}
 	if !squad.ObservedPopulation {
-		return
+		return false
 	}
 	current, ok := scene.Authority[record.Sensor].(SquadSensorState)
 	if !ok || current.DesiredMemberCounts == nil {
-		return
+		return false
 	}
 	counts := make([]int16, len(*current.DesiredMemberCounts))
 	current.DesiredMemberCounts = &counts
 	scene.Authority[record.Sensor] = current
 	core.MissionAuthority[record.Sensor] = current
 	squad.Cleared = true
+	return true
 }
 
-// The host may be admitted for a requested target before it becomes current.
-func publicSceneReference(b *towerBubbleState) *bubbleReference {
-	if b.current != nil && b.current.Index >= 0 {
-		return b.current
+// Both source and target auxiliaries carry the group's Current and Requested.
+// July28 Ishtar80->224 and July30 Patrol56->48 show the new target carrying a
+// foreign Current while its Requested peer owner is initially zero, then its
+// own issued service. That foreign Current is context, not scene authority.
+// Sparse updates retain the full peer ownership from earlier membership.
+func (core *selectedAccountCore) auxiliarySceneReference(update *worldAuthority) (*worldReference, bool) {
+	var current, requested *worldReference
+	slot, ok := core.localMembershipGroup()
+	if !ok {
+		return nil, false
 	}
-	return b.requested
-}
-
-// A source host advertising a target still owns its current scene. Only a
-// target host without a current reference admits the requested scene.
-func effectivePublicWorldReference(current *bubbleReference, update *worldReference, requested *bubbleReference) *worldReference {
-	if current != nil && current.Index >= 0 {
-		return &worldReference{bubbleReference: *current}
+	if retained := core.Membership.Slots[slot].Authority; retained != nil {
+		current, requested = retained.Current, retained.Requested
 	}
 	if update != nil {
-		return update
+		if update.Current != nil {
+			current = update.Current
+		}
+		if update.Requested != nil {
+			requested = update.Requested
+		}
 	}
-	if requested != nil {
-		return &worldReference{bubbleReference: *requested}
+	owned := func(reference *worldReference) bool {
+		return reference != nil && reference.Index >= 0 &&
+			(reference.Peer == nil || reference.Peer.Owner == 0 || reference.Peer.Owner == core.Join.ServiceToken)
 	}
-	return nil
+	if owned(current) {
+		return current, true
+	}
+	if owned(requested) {
+		return requested, false
+	}
+	// Losing this player's local Current does not unload the admitted
+	// auxiliary's resident globals. The validated binding is resource scope,
+	// not authority over either foreign membership reference.
+	return core.AuxiliaryScene, false
+}
+
+// Membership keeps the group's complete references. Publication and sensing
+// instead use the scene owned by this stream, with a separate commit flag.
+func (core *selectedAccountCore) sceneReference(b *towerBubbleState) (*bubbleReference, bool) {
+	if core.Role == SelectedAccountPrimaryStream {
+		return b.current, b.current != nil && b.current.Index >= 0
+	}
+	reference, committed := core.auxiliarySceneReference(nil)
+	if reference == nil {
+		return nil, false
+	}
+	return &reference.bubbleReference, committed
+}
+
+// registeredScenePlacement separates resident global resources (authored
+// map_bubble=-1) from the local placement of a committed client scene. Retail
+// Ishtar and Patrol preload exactly the global sets; their committed snapshots
+// include local placements. Native001df644/001df358 apply and wait for sensor
+// +3c only when it matches the active map bubble (0014dcf4 ->00158dbc).
+// Primary activity registration retains its existing lifetime.
+func (core *selectedAccountCore) registeredScenePlacement(definition SensorInitialDefinition, index int32) bool {
+	return definition.Global || core.sceneLocalSensorsActive(index)
+}
+
+func (core *selectedAccountCore) sceneLocalSensorsActive(index int32) bool {
+	if core.Role == SelectedAccountPrimaryStream {
+		return true
+	}
+	reference, committed := core.auxiliarySceneReference(nil)
+	return committed && reference != nil && reference.Index == index
 }

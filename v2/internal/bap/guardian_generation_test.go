@@ -66,8 +66,14 @@ func TestGuardianSceneReentryRetainsOwnedEncounterAndStatistics(t *testing.T) {
 		}
 	}
 	fresh := guardianCoreForTest(t)
-	if _, exists := fresh.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}]; exists {
-		t.Fatal("new admission inherited mission counters")
+	freshBoard, ok := fresh.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}].(ActivityScoreboard)
+	if !ok || freshBoard.Players == nil || len(*freshBoard.Players) != 1 {
+		t.Fatal("new admission lacks its own scoreboard")
+	}
+	for _, value := range *(*freshBoard.Players)[0].Statistics {
+		if value != nil && *value != 0 {
+			t.Fatal("new admission inherited mission counters")
+		}
 	}
 }
 
@@ -81,32 +87,38 @@ func TestGuardianCinematicsScopeSerialsToSensorAndAdmission(t *testing.T) {
 	}
 	key := core.Guardian.MovieKeys[0]
 	event := CinematicIncident{SensorIncidentContext: SensorIncidentContext{Header: SensorIncidentHeader{Serial: 7, Subject: IncidentSubject{Kind: 1, Key: core.Join.Identity.CharacterKey}}, Player: SensorIncidentPlayer{CharacterKey: core.Join.Identity.CharacterKey}, Sensor: SensorReference{key.Key, int8(key.Variant), int16(key.Index)}}}
-	if changed, _ := core.observeGuardianCinematic(IncidentCinematicRetired, event, 92); changed {
+	if changed, _ := core.observeGuardianCinematic(IncidentCinematicRetired, event); changed {
 		t.Fatal("retirement before observed start")
 	}
 	foreign := event
 	foreign.Header.Subject.Key++
-	core.observeGuardianCinematic(IncidentCinematicStarted, foreign, 92)
+	core.observeGuardianCinematic(IncidentCinematicStarted, foreign)
 	if core.Guardian.Started[key] {
 		t.Fatal("foreign subject advanced mission")
 	}
-	core.observeGuardianCinematic(IncidentCinematicStarted, event, 92)
+	core.observeGuardianCinematic(IncidentCinematicStarted, event)
 	event.Header.Serial++
-	if changed, err := core.observeGuardianCinematic(IncidentCinematicRetired, event, 93); err != nil || !changed {
+	if changed, err := core.observeGuardianCinematic(IncidentCinematicRetired, event); err != nil || !changed {
 		t.Fatal(err)
 	}
 	if core.Guardian.Movie != 1 {
 		t.Fatal("first movie did not retire")
 	}
-	if changed, _ := core.observeGuardianCinematic(IncidentCinematicRetired, event, 94); changed {
+	if changed, _ := core.observeGuardianCinematic(IncidentCinematicRetired, event); changed {
 		t.Fatal("previous sensor advanced next movie")
 	}
 	second := core.Guardian.MovieKeys[1]
+	if core.guardianObservedState(second).(CinematicSensorState).Phase != CinematicIdle {
+		t.Fatal("retirement input started next movie before publication")
+	}
+	// This serial-ownership case resumes after the separate next-movie write.
+	// Actual retirement receipts/replacement are exercised by writer tests.
+	core.MissionAuthority[second] = CinematicSensorState{Phase: CinematicPlaying, Unknown08: true, Source: nullSensorReference(), Team: -1}
 	event.Sensor = SensorReference{second.Key, int8(second.Variant), int16(second.Index)}
 	event.Header.Serial = 1
-	core.observeGuardianCinematic(IncidentCinematicStarted, event, 95)
+	core.observeGuardianCinematic(IncidentCinematicStarted, event)
 	event.Header.Serial = 2
-	core.observeGuardianCinematic(IncidentCinematicRetired, event, 96)
+	core.observeGuardianCinematic(IncidentCinematicRetired, event)
 	if !core.Guardian.PlayableRequested || core.Load.Goal.Index != 112 {
 		t.Fatal("playable scene not requested")
 	}

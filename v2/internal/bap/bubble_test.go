@@ -147,7 +147,8 @@ func TestTowerBubbleMemberReconciliationCapture(t *testing.T) {
 		}
 		b.current = &bubbleReference{Index: tc.current}
 		b.requested = &bubbleReference{Index: 40 - tc.current}
-		b.reconcileMembers(2)
+		stage := int8(2)
+		b.reconcileMembers(&stage)
 		want := crossingResponse(t, tc.after, SAReplicateMembership)
 		b.revision = uint32(readMSBUintBits(want.Body, 1, 32)) - 1
 		state := int8(2)
@@ -158,6 +159,50 @@ func TestTowerBubbleMemberReconciliationCapture(t *testing.T) {
 					t.Errorf("frame %d differs at %#x: got %02x want %02x (length %d/%d)", tc.after, i, got[i], want.Body[i], len(got), len(want.Body))
 					break
 				}
+			}
+		}
+	}
+}
+
+func TestMemberReadinessRetainsSparseStateAndResetsNewRequest(t *testing.T) {
+	b := towerBubbleState{
+		current:   &bubbleReference{Index: 24},
+		requested: &bubbleReference{Index: 16},
+	}
+	stage := int8(3)
+	b.reconcileMembers(&stage)
+	if !b.referencedMembersReady() {
+		t.Fatal("stage 3 did not ready the requested member")
+	}
+	b.memberVersion++
+	b.reconcileMembers(nil)
+	if !b.referencedMembersReady() {
+		t.Fatal("sparse update revoked readiness")
+	}
+	for _, member := range b.members {
+		if member.Index >= 0 && member.GroupStates[0] != b.memberVersion {
+			t.Fatal("retaining readiness lost the new member generation")
+		}
+	}
+
+	b.requested = &bubbleReference{Index: 80}
+	b.reconcileMembers(nil)
+	if b.referencedMembersReady() {
+		t.Fatal("new requested member inherited retired request readiness")
+	}
+	stage = 4
+	b.reconcileMembers(&stage)
+	if !b.referencedMembersReady() {
+		t.Fatal("direct stage 4 did not ready the requested member")
+	}
+	for _, stage := range []int8{0, 2, 5, 6} {
+		b.reconcileMembers(&stage)
+		if b.referencedMembersReady() {
+			t.Fatalf("stage %d incorrectly readied the pending member", stage)
+		}
+		for _, member := range b.members {
+			if member.Index == b.current.Index && !member.Ready {
+				t.Fatal("current member lost readiness")
 			}
 		}
 	}
@@ -312,11 +357,27 @@ func TestTowerBubbleRoundTripAndRepeat(t *testing.T) {
 					assertBody(preparation, 1375, SAReplicateMembership, false)
 				}
 			}
-			send(trip.release, 0x20, false)
+			claim := send(trip.release, 0x20, true)
 			if trip.abandon != 0 {
-				send(trip.abandon, 0x19, false)
+				fragment := send(trip.abandon, 0x19, true)
+				if len(fragment) != 1 || fragment[0].RowKind != 0x17 {
+					t.Fatal("abandonment repeated source withdrawal")
+				}
+				// Retail coalesced these masks. Incremental claims must cover
+				// the identical entity set in the same authority epoch.
+				for i := range claim {
+					if claim[i].RowKind != 0x17 {
+						continue
+					}
+					if claim[i].Body[0] != fragment[0].Body[0] {
+						t.Fatal("fragment changed authority epoch")
+					}
+					claim[i].Body = append([]byte(nil), claim[i].Body...)
+					for j := 1; j <= entityMaskBytes; j++ {
+						claim[i].Body[j] |= fragment[0].Body[j]
+					}
+				}
 			}
-			claim := receive()
 			if claim[0].RowKind != SASensorAuthUpdate || claim[0].Body[1]&0x80 == 0 {
 				t.Fatal("sensor owner must be withdrawn before entity claim")
 			}
@@ -387,20 +448,15 @@ func TestTowerBubbleScopeAndLeave(t *testing.T) {
 			}
 		})
 	}
-	p := &bubbleRelease{timer: time.NewTimer(time.Hour)}
-	defer p.timer.Stop()
-	s := &Session{towerBubble: towerBubbleState{tower: true, active: true, pending: p, current: &bubbleReference{}, responseContext: 42}}
+	s := &Session{towerBubble: towerBubbleState{tower: true, active: true, entityReleases: map[byte]*entityAuthorityRelease{3: {withdrawn: true}}, current: &bubbleReference{}, responseContext: 42}}
 	req.Kind = SAPeerLeaveRequest
 	if handled, err := s.handleTowerBubble(context.Background(), req, 1, 1); handled || err != nil {
 		t.Fatalf("leave must continue to existing handler: %v %v", handled, err)
 	}
-	if s.towerBubble.active || s.towerBubble.pending != nil || s.towerBubble.current != nil || s.towerBubble.responseContext != 42 {
+	if s.towerBubble.active || s.towerBubble.entityReleases != nil || s.towerBubble.current != nil || s.towerBubble.responseContext != 42 {
 		t.Fatal("leave did not clear bubble state")
 	}
-	// A callback already scheduled before Leave cannot send a stale claim.
-	if err := s.flushTowerBubbleRelease(context.Background(), p); err != nil {
-		t.Fatal(err)
-	}
+
 }
 
 func selectedAccountResponseOfKind(responses []SelectedAccountResponse, kind SelectedAccountKind) (SelectedAccountResponse, bool) {
@@ -410,81 +466,4 @@ func selectedAccountResponseOfKind(responses []SelectedAccountResponse, kind Sel
 		}
 	}
 	return SelectedAccountResponse{}, false
-}
-
-// An empty C20 is not a complete empty batch: C19 can add entities before
-// Current advances. The delayed flush must still withdraw the original source.
-func TestTowerEmptyReleaseCoalescesBeforeCurrent(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	s := &Session{outbound: make(chan outboundBatch, 8)}
-	b := &s.towerBubble
-	*b = towerBubbleState{tower: true, active: true, current: &bubbleReference{Index: 24, Ordinal: 24}, sensorOwner: 1, snapshotSent: true}
-	published := make(chan []SelectedAccountResponse, 8)
-	go func() {
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case batch := <-s.outbound:
-				var rows []SelectedAccountResponse
-				for _, message := range batch.messages {
-					row, err := ParseSelectedAccountResponse(message.payload)
-					if err != nil {
-						batch.done <- err
-						return
-					}
-					rows = append(rows, row)
-				}
-				published <- rows
-				batch.done <- nil
-			}
-		}
-	}()
-	send := func(kind SelectedAccountKind, body []byte, header uint32, want bool) {
-		t.Helper()
-		handled, err := s.handleTowerBubble(ctx, NewSelectedAccountRequest([8]byte{}, kind, body, header), 0, 0)
-		if handled != want || err != nil {
-			t.Fatalf("kind %x handled=%v: %v", kind, handled, err)
-		}
-	}
-	empty := make([]byte, 1+entityMaskBytes)
-	empty[0] = 1
-	send(0x20, empty, 1, false) // Unknown outer schemas remain rejected.
-	send(0x20, empty[:len(empty)-1], 0, false)
-	send(0x20, empty, 0, true)
-	s.mu.Lock()
-	pending := b.pending
-	pending.timer.Stop() // Deterministically keep the aggregation window open.
-	s.mu.Unlock()
-	abandon := append(append([]byte(nil), empty...), 0x20)
-	abandon[9] = 4
-	malformed := append([]byte(nil), abandon...)
-	malformed[len(malformed)-1] |= 1
-	send(0x19, malformed, 0, false)
-	send(0x19, abandon, 0, true)
-	var w SchemaBitWriter
-	w.WriteBit(true)
-	writeWorldDelta(&w, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 16, Ordinal: 16}}})
-	send(SAClientAuthoritativeDataUpdate, w.Bytes(), 0, true)
-	rows := <-published
-	claim, ok := selectedAccountResponseOfKind(rows, 0x17)
-	if !ok {
-		t.Fatal("coalesced nonempty release lost its entity claim")
-	}
-	mask, err := parseEntityAuthorityMask(claim.Body, true)
-	if err != nil || mask.Entities[8] != 4 {
-		t.Fatal("claim lost C19 entities", err)
-	}
-	if b.current.Index != 16 || b.sensorReleased != 4 || b.purgeReceived || len(b.pendingScene) == 0 {
-		t.Fatal("advanced Current changed the source or bypassed destination purge gating")
-	}
-	if err := s.flushTowerBubbleRelease(ctx, pending); err != nil {
-		t.Fatal(err)
-	}
-	select {
-	case <-published:
-		t.Fatal("stale release callback republished a claim")
-	default:
-	}
 }

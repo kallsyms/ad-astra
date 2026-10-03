@@ -161,7 +161,8 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 			for key, record := range records {
 				r := newBubbleReader(record.Data)
 				reset, auth := r.bit(), r.bit()
-				if reset != (key == (StorySensorKey{0x3c3ec728, 4, 26})) || !auth || (key.Variant != 33 && bitAt(record.Data, record.Bits-1) != 0) {
+				fullAuthority := key == (StorySensorKey{0x3c3ec728, 4, 26}) || key == (StorySensorKey{0xfe8501fa, 33, 38})
+				if reset != fullAuthority || !auth || (key.Variant != 33 && bitAt(record.Data, record.Bits-1) != 0) {
 					t.Fatal("effect resets or carries senses", key)
 				}
 				if key == (StorySensorKey{0x3c3ec728, 4, 26}) {

@@ -1,0 +1,57 @@
+{
+  "scope": "Guardian owned death interruption: behavioral regression, not full wire or native respawn parity",
+  "source": {
+    "files": 1230,
+    "manifest_sha256": "a1a58117bff60f4e9e4ba1e6bde86dbb02cf67072aff60f568bba305ed17e871",
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-guardian-death-checkpoint-manifest.json",
+    "changed_files": {
+      "v2/internal/game/scripts/guardian.js": "37260bf4c0dd64be8c1ad32be5fdfa715a6ff25ee241e794abdb17e7c21b383e",
+      "v2/internal/game/guardian_test.go": "26e63499e290d58e33c3207fb7981ca62a4b5c67cb65bd5514e1a422bec6bb1f",
+      "v2/internal/bap/guardian_activity.go": "658ae6510049e5fc5dac2f570ba038d149b167b01f6ea9753973170035647f6f",
+      "v2/internal/bap/guardian_lifecycle_test.go": "a61e3e0aa4f6bdd72e0d4e9a45249774836e74cff898931eee7f1abf0403400c",
+      "v2/internal/bap/testdata/guardian-death-cleanup.json": "ab7269367a529b9d39b16365ce749fdc6298bdf32816a75eb30227cfd4382ea3"
+    }
+  },
+  "input": {
+    "fixture": "v2/internal/bap/testdata/guardian-death-cleanup.json",
+    "rows": 13,
+    "all_rows_verified_against_trace": true,
+    "trace_sha256": "3a8e04b9219ac6e04f64728f40a414e18a73097c0c896f8826222c98d8d58312",
+    "subject_rebound_to_admitted_character": true,
+    "earlier_boss_volume_cue": "declared setup",
+    "native_failure_proof": "captures/rpcs3/analysis/20260929-native-guardian-c/proof.json"
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "logs": {
+      "guardian-death-focused.log": "e2a3b22f0dc087412b64e7fd719785b4ed060add44f5ffd5c793cd3a36583e2d",
+      "guardian-death-full.log": "7829344179b48584fdfdf7fbbfaa7bc164fc0e211f62c5f9539af75261777ba3",
+      "guardian-death-race.log": "efeb7198224a5567422b2212e6c82130ef64dcde88403e9b881c446a078350d3",
+      "guardian-death-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guardian-death-audit.log": "6ccc4ff9ffde831db438fc488faa1929b82ec5033ef9cb01003ca5e210dfeae1",
+      "guardian-death-old-script.log": "bee72a91af44c8ba9687e0ecfa92bb4cf3860cc122deb5807d37289468d7bd6a"
+    },
+    "full_seconds": {
+      "game": 11.801,
+      "bap": 17.673
+    },
+    "race_seconds": {
+      "game": 17.746,
+      "bap": 17.795
+    },
+    "focused_bap_seconds": 0.418,
+    "staticcheck": "v0.8.1, game and BAP packages",
+    "preserved_audit_seconds": 1.271,
+    "preserved_results_windows": "3/3",
+    "preserved_passenger_command_records": "2/2 (whole windows remain0/2)",
+    "old_script_overlay": "69fe05b guardian.js, immutable candidate source; failed after delivered ship-ready with1kill/1death",
+    "old_failure_seconds": 0.25
+  },
+  "limitations": [
+    "Predicate lacked interruption handling before conversion too; not attributed as a new conversion defect.",
+    "Native Guardian death/respawn/re-entry and full completion remain unvalidated.",
+    "Main-resource Continue/automatic City failure unresolved.",
+    "Sequence event-ID collision across new native lifetimes remains separate.",
+    "Complete startup companions/stages, remaining converted windows and full wire audits remain open."
+  ]
+}

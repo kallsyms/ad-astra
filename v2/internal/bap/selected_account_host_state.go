@@ -18,7 +18,7 @@ type SelectedAccountHostState struct {
 	Unknown184             uint32
 	Unknown188             int32
 	Unknown18C             uint32
-	Unknown190             int32
+	ClockAnchorTicks       int32
 	Unknown196, Unknown198 uint16
 	Unknown19C, Unknown1A0 uint32
 	Unknown1A4             uint16
@@ -28,17 +28,17 @@ func (h SelectedAccountHostState) JoinResult(join SelectedAccountJoin) (Selected
 	if len(h.Name) > 128 {
 		return SelectedAccountJoinResult{}, fmt.Errorf("selected-account host name exceeds native capacity")
 	}
-	out := SelectedAccountJoinResult{Join: join, ReplicationEpoch: h.ReplicationEpoch, Unknown184: h.Unknown184, Unknown188: h.Unknown188, Unknown18C: h.Unknown18C, Unknown190: h.Unknown190, Unknown196: h.Unknown196, Unknown198: h.Unknown198, Unknown19C: h.Unknown19C, Unknown1A0: h.Unknown1A0, Unknown1A4: h.Unknown1A4}
+	out := SelectedAccountJoinResult{Join: join, ReplicationEpoch: h.ReplicationEpoch, Unknown184: h.Unknown184, Unknown188: h.Unknown188, Unknown18C: h.Unknown18C, ClockAnchorTicks: h.ClockAnchorTicks, Unknown196: h.Unknown196, Unknown198: h.Unknown198, Unknown19C: h.Unknown19C, Unknown1A0: h.Unknown1A0, Unknown1A4: h.Unknown1A4}
 	copy(out.HostTag[:], h.Name)
 	return out, nil
 }
 
-func (s *Session) selectedAccountHostState(epoch byte) SelectedAccountHostState {
+func (s *Session) selectedAccountHostState(epoch byte, clock uint32) SelectedAccountHostState {
 	name := "ad-astra"
 	if s.server != nil && s.server.WorldHost != nil {
 		name = s.server.WorldHost.Name
 	}
-	return SelectedAccountHostState{Name: name, ReplicationEpoch: epoch, Unknown196: 2000, Unknown198: 2000, Unknown19C: 0x972fc43d}
+	return SelectedAccountHostState{Name: name, ReplicationEpoch: epoch, ClockAnchorTicks: int32(clock), Unknown196: 2000, Unknown198: 2000, Unknown19C: 0x972fc43d}
 }
 
 func (s SelectedAccountJoinIdentity) Marshal() []byte {
@@ -144,4 +144,38 @@ func (s *Session) admittedSelectedAccountIdentity() (SelectedAccountJoinIdentity
 	}
 	s.mu.Unlock()
 	return SelectedAccountJoinIdentity{}, false
+}
+
+// localMembershipGroup locates this admission, rather than assuming the first
+// occupied group belongs to it. ConnectionIdentity can change through C14;
+// the other identity fields remain admission-owned. Ambiguous or inactive
+// matches are not permission to update another group's authority.
+func (core *selectedAccountCore) localMembershipGroup() (int, bool) {
+	found := -1
+	var active uint32
+	hasMask := false
+	for _, mask := range core.Membership.Counters[:2] {
+		if mask != nil {
+			active |= *mask
+			hasMask = true
+		}
+	}
+	for slot, group := range core.Membership.Slots {
+		if hasMask && active&(1<<slot) == 0 || group.DisconnectReason != nil && *group.DisconnectReason != towerDisconnectNone {
+			continue
+		}
+		identity, err := ParseSelectedAccountJoinIdentity(group.Identity)
+		if err != nil {
+			continue
+		}
+		identity.ConnectionIdentity = core.Join.Identity.ConnectionIdentity
+		if identity != core.Join.Identity {
+			continue
+		}
+		if found >= 0 {
+			return 0, false
+		}
+		found = slot
+	}
+	return found, found >= 0
 }

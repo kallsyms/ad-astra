@@ -109,6 +109,7 @@ func TestDevilsLairLegacyXPOnlyRetryPreservesMembership(t *testing.T) {
 	primary := &Session{serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = primary
 	primary.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Join: SelectedAccountJoin{ServiceToken: 1}, MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	prepareMissionResourcesForTest(t, main, primary, "devils-lair")
 	server.Registry.register(main)
 	server.Registry.register(primary)
 	failure := errors.New("injected committed publication failure")

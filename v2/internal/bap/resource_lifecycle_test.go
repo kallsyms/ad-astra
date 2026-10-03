@@ -90,46 +90,35 @@ func TestSessionResourcesUseOwnedCharacterAndLiveJoinability(t *testing.T) {
 	}
 }
 
-func TestActivityResourcesActivateCurrentSelectionAndRejectRetiredCallbacks(t *testing.T) {
+func TestActivityResourcesPrepareCurrentSelectionAndRejectRetiredCallbacks(t *testing.T) {
 	var state activityResourceState
-	changed, err := state.selectActivity(marsExclusionZoneActivity)
-	if err != nil || !changed {
+	if changed, err := state.selectActivity(marsExclusionZoneActivity); err != nil || !changed {
 		t.Fatal(changed, err)
 	}
 	mars := state.Generation
-	if state.Activity.ActivityIndex != 193 || state.Activity.MissionLevel != 15 || state.Activity.Activated {
-		t.Fatal("selection inherited earlier Mars activity", state.Activity)
-	}
-	if state.activate(mars, true) {
-		t.Fatal("unprepared service activated")
-	}
 	if !state.prepare(mars, 0x5678) || state.prepare(mars, 0x5678) {
 		t.Fatal("duplicate preparation changed admission")
 	}
-	if state.activate(mars, false) || !state.activate(mars, true) || state.activate(mars, true) {
-		t.Fatal("readiness did not produce exactly one activation edge")
-	}
-	if changed, err := state.selectActivity(marsExclusionZoneActivity); err != nil || changed || !state.Activity.Activated {
-		t.Fatal("repeated Director selection reset active activity")
+	if state.Activity.ActivityIndex != 193 || state.Activity.MissionLevel != 15 || state.Activity.Activated {
+		t.Fatal("preparation installed a completion edge", state.Activity)
 	}
 	if changed, err := state.selectActivity(restorationActivity); err != nil || !changed {
 		t.Fatal(changed, err)
 	}
-	restoration := state.Generation
-	if state.prepare(mars, 99) || state.activate(mars, true) {
-		t.Fatal("old admission affected new selection")
+	if state.prepare(mars, 99) {
+		t.Fatal("retired preparation affected current selection")
 	}
-	if state.Activity.ActivityIndex != 163 || state.Activity.MissionLevel != 2 || state.Activity.ServiceToken != 0 || state.Activity.Activated {
+	if state.Activity.ActivityIndex != 163 || state.Activity.ServiceToken != 0 || state.Activity.Activated {
 		t.Fatal("retired activity leaked into Restoration")
 	}
-	if !state.prepare(restoration, 123) || !state.activate(restoration, true) {
-		t.Fatal("current service failed activation")
+	if !state.prepare(state.Generation, 123) {
+		t.Fatal("current preparation rejected")
 	}
 	if _, err := state.selectActivity(DirectorSelection{}); err != nil {
 		t.Fatal(err)
 	}
-	if state.Activity.ActivityIndex != -1 || state.Activity.Activated || state.prepare(restoration, 123) || state.activate(restoration, true) {
-		t.Fatal("late callback resurrected retired activity")
+	if state.Activity.ActivityIndex != -1 || state.Activity.Activated || state.prepare(state.Generation, 123) {
+		t.Fatal("late preparation resurrected retired activity")
 	}
 }
 

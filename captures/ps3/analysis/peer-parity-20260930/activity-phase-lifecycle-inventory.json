@@ -1,0 +1,99 @@
+{
+  "date": "2026-09-30",
+  "scope": "Read-only typed lifecycle inventory, not generator parity. Eight mandatory true events precede owned-Current scene snapshots. Guardian inside false accompanies an authored phase change before the later Current. The intro false,false,true sequence is independently present in May and July30 but its distinct occurrence causes remain unresolved. Unknown28 retains its native-offset name.",
+  "sources": [
+    {
+      "path": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+      "sha256": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac"
+    },
+    {
+      "path": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099"
+    },
+    {
+      "path": "captures/ps3/analysis/20260914-strike-matchmaking/devils-lair-startup.jsonl",
+      "sha256": "9be18f8432409034a0d4dd4c5cd264ef70d9d663e20823fddef268221417156e"
+    },
+    {
+      "path": "captures/ps3/analysis/20260918-devils-lair/refinery-transition.jsonl",
+      "sha256": "24a2b0b7129d5c7995a489ce6d279b9a9a70c77bbedcd0f2d2b88c3be0889b3f"
+    },
+    {
+      "path": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae"
+    }
+  ],
+  "probes": [
+    {
+      "log": "event-phase-lifecycle-probe.log",
+      "sha256": "c75920fc3d8248da258339514c01ac3c571d9ae7f72db027d08e418ea29cec52",
+      "observations": [
+        "683 S12 ctx55 tags[2938] phase{Header:{Serial:397382947 Subject:{Kind:2 Key:265207422175359}} Unknown18:265207422175359 ActivityIndex:161 PhaseHash:1696685030 Unknown28:false}",
+        "683 S12 ctx56 tags[2938] phase{Header:{Serial:397382948 Subject:{Kind:2 Key:265207422175359}} Unknown18:265207422175359 ActivityIndex:161 PhaseHash:1696685030 Unknown28:false}",
+        "683 S12 ctx57 tags[2938] phase{Header:{Serial:397382949 Subject:{Kind:2 Key:265207422175359}} Unknown18:265207422175359 ActivityIndex:161 PhaseHash:1696685030 Unknown28:true}",
+        "683 S0b ctx59 rev13 load{Epoch:0 Phase:0 Counter:0 GoalPhase:1 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "687 S05 ctx60 lifetime phase4 index1 hash65215be6 bubble14",
+        "687 S0b ctx61 rev14 load{Epoch:0 Phase:0 Counter:0 GoalPhase:2 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "699 C15 ctx54 current&{bubbleReference:{Ordinal:-1 Hash:2166136261 Index:-1 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} requested<nil> state<nil>",
+        "704 S0b ctx67 rev16 load{Epoch:0 Phase:0 Counter:0 GoalPhase:2 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "714 S0b ctx71 rev17 load{Epoch:0 Phase:0 Counter:0 GoalPhase:2 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "719 S05 ctx74 lifetime phase4 index1 hash65215be6 bubble14",
+        "728 C15 ctx61 current&{bubbleReference:{Ordinal:112 Hash:3941344053 Index:112 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} requested&{bubbleReference:{Ordinal:-1 Hash:2166136261 Index:-1 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} state0x29f71e82097c goal{Phase:3 Reference:{Unknown00:2 Index:112 Hash:3941344053} Counter:984}",
+        "739 S05 ctx84 lifetime phase3 index1 hash65215be6 bubble14",
+        "927 S12 ctx124 tags[2938] phase{Header:{Serial:397382950 Subject:{Kind:2 Key:265207422175359}} Unknown18:265207422175359 ActivityIndex:161 PhaseHash:919658773 Unknown28:false}",
+        "927 S05 ctx126 lifetime phase3 index2 hash36d0e115 bubble3",
+        "1001 C15 ctx136 current&{bubbleReference:{Ordinal:24 Hash:1754485874 Index:24 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} requested&{bubbleReference:{Ordinal:112 Hash:3941344053 Index:112 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} state0x29f71eb81d20",
+        "1007 S12 ctx144 tags[2938] phase{Header:{Serial:397382951 Subject:{Kind:2 Key:265207422175359}} Unknown18:265207422175359 ActivityIndex:161 PhaseHash:919658773 Unknown28:true}",
+        "1007 S05 ctx145 lifetime phase3 index2 hash36d0e115 bubble3",
+        "2070 C15 ctx31 current&{bubbleReference:{Ordinal:56 Hash:782826392 Index:56 Kind:1 Mode:0} Peer:0x29f71e8fc4e0 Extra:<nil>} requested&{bubbleReference:{Ordinal:-1 Hash:2166136261 Index:-1 Kind:0 Mode:0} Peer:0x29f71e8fc510 Extra:<nil>} state0x29f71e8fe150",
+        "2112 S12 ctx39 tags[2938] phase{Header:{Serial:75671877 Subject:{Kind:2 Key:265207422474587}} Unknown18:265207422474587 ActivityIndex:163 PhaseHash:144423487 Unknown28:true}",
+        "2112 S05 ctx40 lifetime phase0 index0 hash089bba3f bubble7",
+        "2130 S05 ctx44 lifetime phase1 index0 hash089bba3f bubble7",
+        "3615 C15 ctx184 current&{bubbleReference:{Ordinal:104 Hash:3539762617 Index:104 Kind:0 Mode:0} Peer:0x29f71e8fd650 Extra:<nil>} requested&{bubbleReference:{Ordinal:56 Hash:782826392 Index:56 Kind:1 Mode:0} Peer:0x29f71e8fd680 Extra:<nil>} state0x29f71dfdb0c8",
+        "3640 S12 ctx177 tags[2938] phase{Header:{Serial:75671879 Subject:{Kind:2 Key:265207422474587}} Unknown18:265207422474587 ActivityIndex:163 PhaseHash:46862051 Unknown28:true}",
+        "3640 S05 ctx178 lifetime phase3 index1 hash02cb0ee3 bubble13",
+        "46214 C15 ctx175 current&{bubbleReference:{Ordinal:64 Hash:4138881012 Index:64 Kind:0 Mode:0} Peer:0x29f71e7bb740 Extra:<nil>} requested&{bubbleReference:{Ordinal:48 Hash:2837932771 Index:48 Kind:1 Mode:0} Peer:0x29f71e7bb770 Extra:<nil>} state0x29f71e77bce0",
+        "46221 S12 ctx163 tags[2938] phase{Header:{Serial:689756144 Subject:{Kind:2 Key:265207422474809}} Unknown18:265207422474809 ActivityIndex:165 PhaseHash:1956355535 Unknown28:true}",
+        "46221 S05 ctx164 lifetime phase3 index0 hash749b9dcf bubble8",
+        "58386 C15 ctx362 current&{bubbleReference:{Ordinal:72 Hash:3054488556 Index:72 Kind:0 Mode:0} Peer:0x29f71ebf8b10 Extra:<nil>} requested&{bubbleReference:{Ordinal:88 Hash:2251329508 Index:88 Kind:1 Mode:0} Peer:0x29f71ebf8b40 Extra:<nil>} state<nil>",
+        "58400 S12 ctx347 tags[2938] phase{Header:{Serial:1594145134 Subject:{Kind:2 Key:265207422474938}} Unknown18:265207422474938 ActivityIndex:167 PhaseHash:1172472390 Unknown28:true}",
+        "58400 S05 ctx348 lifetime phase3 index2 hash45e28246 bubble9",
+        "1907 C15 ctx32 current&{bubbleReference:{Ordinal:160 Hash:1887472471 Index:160 Kind:1 Mode:0} Peer:0x29f71e4834d0 Extra:<nil>} requested&{bubbleReference:{Ordinal:-1 Hash:2166136261 Index:-1 Kind:0 Mode:0} Peer:0x29f71e483500 Extra:<nil>} state0x29f71dfdbf48",
+        "1912 S12 ctx39 tags[2938] phase{Header:{Serial:1246294642 Subject:{Kind:2 Key:265218643562127}} Unknown18:265218643562127 ActivityIndex:299 PhaseHash:1169953710 Unknown28:true}",
+        "1912 S05 ctx40 lifetime phase0 index0 hash45bc13ae bubble20"
+      ]
+    },
+    {
+      "log": "event-phase-refinery-probe.log",
+      "sha256": "40f2d86fbc5483cd8e7b029ac62d38acfb66d2d82707e0720d326e823803c1e4",
+      "observations": [
+        "2384 C15 ctx73 current&{bubbleReference:{Ordinal:152 Hash:998176502 Index:152 Kind:0 Mode:0} Peer:0x17ebca148600 Extra:<nil>} requested&{bubbleReference:{Ordinal:160 Hash:1887472471 Index:160 Kind:1 Mode:0} Peer:0x17ebca148630 Extra:<nil>} state<nil>",
+        "2396 S12 ctx90 tags[2938] phase{Header:{Serial:1246294644 Subject:{Kind:2 Key:265218643562127}} Unknown18:265218643562127 ActivityIndex:299 PhaseHash:1169953711 Unknown28:true}",
+        "2396 S05 ctx91 lifetime phase3 index1 hash45bc13af bubble19"
+      ]
+    },
+    {
+      "log": "event-phase-guardian-july30-probe.log",
+      "sha256": "aa2a29b08de0aff5bfecd5a64650a0cfaf699b259f71b9f988762bd9da0c3484",
+      "observations": [
+        "3088 S12 ctx78 tags[2938] phase{Header:{Serial:393338190 Subject:{Kind:2 Key:265218643575687}} Unknown18:265218643575687 ActivityIndex:161 PhaseHash:1696685030 Unknown28:false}",
+        "3088 S12 ctx79 tags[2938] phase{Header:{Serial:393338191 Subject:{Kind:2 Key:265218643575687}} Unknown18:265218643575687 ActivityIndex:161 PhaseHash:1696685030 Unknown28:false}",
+        "3088 S12 ctx80 tags[2938] phase{Header:{Serial:393338192 Subject:{Kind:2 Key:265218643575687}} Unknown18:265218643575687 ActivityIndex:161 PhaseHash:1696685030 Unknown28:true}",
+        "3088 S0b ctx82 rev11 load{Epoch:0 Phase:0 Counter:0 GoalPhase:1 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "3091 S05 ctx83 lifetime phase4 index1 hash65215be6 bubble14",
+        "3091 S0b ctx84 rev12 load{Epoch:0 Phase:0 Counter:0 GoalPhase:2 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "3104 C15 ctx95 current&{bubbleReference:{Ordinal:-1 Hash:2166136261 Index:-1 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} requested&{bubbleReference:{Ordinal:112 Hash:3941344053 Index:112 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} state0x2f686125048a goal{Phase:2 Reference:{Unknown00:2 Index:112 Hash:3941344053} Counter:3403}",
+        "3109 S0b ctx92 rev14 load{Epoch:0 Phase:0 Counter:0 GoalPhase:2 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "3119 S0b ctx96 rev15 load{Epoch:0 Phase:0 Counter:0 GoalPhase:2 Goal:{Unknown00:2 Index:112 Hash:3941344053}}",
+        "3124 C15 ctx102 current&{bubbleReference:{Ordinal:112 Hash:3941344053 Index:112 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} requested&{bubbleReference:{Ordinal:-1 Hash:2166136261 Index:-1 Kind:0 Mode:0} Peer:<nil> Extra:<nil>} state0x2f68612507e8 goal{Phase:3 Reference:{Unknown00:2 Index:112 Hash:3941344053} Counter:3403}",
+        "3126 S05 ctx99 lifetime phase4 index1 hash65215be6 bubble14"
+      ]
+    }
+  ],
+  "limits": [
+    "The first probe used the startup minimized source for refinery, which has no refinery window; the separate refinery probe corrects that source and finds the required event.",
+    "Printed pointer addresses represent decoded optional structs, not protocol values and not generator inputs.",
+    "Current adjacency supports a bounded scene-publication condition; no universal C15 or all-phase announcement rule is asserted.",
+    "Guardian trio must not become a hardcoded three-row burst."
+  ]
+}

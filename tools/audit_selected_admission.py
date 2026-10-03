@@ -96,7 +96,7 @@ def main():
             "Dispatch audits independently exercise the real main/Director/lease path and record the issued token correspondence.",
             "The map summary lists enabled/nonempty owner slots; strict differences compare all 65 slots and every presence field.",
             "No clock, token, unknown scalar, payload, or record difference is normalized away.",
-            "Fresh scoreboard Unknown4460 remains absent; byte parity is not established.",
+            "Paused story/strike/cinematic ClockReference is generated from admitted world state; running social/patrol samples and full stream parity remain unresolved.",
             "The source bootstrap epoch, complete account prelude, and later response ordering remain unresolved.",
         ],
     )

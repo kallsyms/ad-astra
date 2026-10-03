@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"slices"
 )
 
 // NativeValueEntryCount is selected 80801714 field12's fixed signed32 capacity.
@@ -29,20 +30,26 @@ func CharacterNativeValues(profile string) ([]int32, error) {
 //go:embed demo_native_values.json
 var demoNativeValuesJSON []byte
 
-func DemoNativeValues(intro bool) []int32 {
+var demoNativeValues = parseDemoNativeValues()
+
+func parseDemoNativeValues() map[string][]int32 {
 	var seeds map[string]struct {
 		Values []int32 `json:"values"`
 	}
 	if err := json.Unmarshal(demoNativeValuesJSON, &seeds); err != nil {
 		panic(err)
 	}
-	name := "tower-solo-gold"
-	if intro {
-		name = "guardian-intro"
+	out := make(map[string][]int32, len(seeds))
+	for name := range seeds {
+		values := seeds[name].Values
+		if len(values) != NativeValueEntryCount {
+			panic("invalid native value demo baseline")
+		}
+		out[name] = values
 	}
-	values := seeds[name].Values
-	if len(values) != NativeValueEntryCount {
-		panic("invalid native value demo baseline")
-	}
-	return values
+	return out
+}
+
+func DemoNativeValues(intro bool) []int32 {
+	return slices.Clone(demoNativeValues[demoProfileName(intro)])
 }

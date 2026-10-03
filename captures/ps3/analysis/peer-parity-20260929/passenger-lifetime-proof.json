@@ -1,0 +1,123 @@
+{
+  "scope": "Family37 complete fresh/command records and owned mission lifetime behavior; whole selected command windows remain0/2",
+  "source_manifest": {
+    "files": 1220,
+    "sha256": "2af90690c6ae0c7cda233e8962d681fded527021bbf9b5ab86ed1a6aad494c68"
+  },
+  "focused_source": [
+    {
+      "path": "v2/internal/bap/passenger_sensor_state.go",
+      "sha256": "a4dfb932796f299f115155a1939b3854e8b2458b8c085f4b8643f3edd0abda6f"
+    },
+    {
+      "path": "v2/internal/bap/passenger_sensor_state_test.go",
+      "sha256": "326510ccf4834027410421144cc3d6de6d44ef3b2f61be27f071e8f87d70c006"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "sha256": "13e002eac7573efea6c2ee7b8b229909c37b0a4cd8da6af0d5bba225cdc374b8"
+    },
+    {
+      "path": "v2/internal/bap/mission_command_application.go",
+      "sha256": "5f0f6f7ea0567e9dbfb80786fc1db11d22af9052a2ad2ea6e5bb092d09ee0e91"
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "sha256": "dcc77c76a32be2890cf30b7bfa09ca91f141e0cee2ab849d49a67048b2ab72ae"
+    },
+    {
+      "path": "v2/internal/bap/guardian_projection.go",
+      "sha256": "861cfd01d3bfac773638abc44641b117623e9a0c5ea29fce05faafd8a2e2b5e5"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "sha256": "e5b5ebfce56b739bad756569dad7c0673f2af73015efb9233426911b9fc6a7f8"
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "sha256": "e54a4e70a62e3209a467a27ebe1c02bd125148177757e4ea5c0afe89cb9ffc65"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_scene_generation.go",
+      "sha256": "d1f807177e0dd89d9dceff256773d948c5b1e5c82fdf512201828e9cb1cccd17"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "696f63354b316884961e5d6cf53368e39d15703d6ca1bdb5ddbe6b71047a9bc1"
+    },
+    {
+      "path": "v2/internal/bap/generated_mission_binding.go",
+      "sha256": "9ec782ec6561c7bf64aea6c51b0ba860da6e8df7cfd4f4af3e0c9a970fc6dd91"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "d32eae7ad572fc67ffe01a7a57ca931e162427bbafa2bfe53b18b66c87b50ade"
+    },
+    {
+      "path": "v2/internal/bap/offline_passenger_causal_test.go",
+      "sha256": "6e51257f69ba39572aa5c7a0f4fab1804c39a39793835b2c62c4bbb46043b70a"
+    }
+  ],
+  "checks": [
+    {
+      "name": "full BAP",
+      "seconds": 17.189,
+      "log": "passenger-checked-full.log",
+      "sha256": "aaf8115ea3030d481ab8d184d66ead31cc533e7901d546f65c67ba85eb491925"
+    },
+    {
+      "name": "affected race",
+      "seconds": 26.934,
+      "log": "passenger-checked-race.log",
+      "sha256": "3027ef26e1b2d9df9c282d9fbd7a91b6b46af528c11dcf69420dff45b667e6cf"
+    },
+    {
+      "name": "staticcheck v0.8.1 offlineaudit",
+      "seconds": null,
+      "log": "passenger-checked-static.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "passenger causal/corpus plus preserved results audit",
+      "seconds": 1.992,
+      "log": "passenger-checked-audit.log",
+      "sha256": "ba38cb962a93aa9d797b01c55b0761f0603b4e126dc0904f6cc7cf48510ae091"
+    }
+  ],
+  "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "fresh_record": {
+    "bits": 210,
+    "exact": 14,
+    "observations": 14,
+    "independent_runs": 3,
+    "per_run": {
+      "20260727-105633": 5,
+      "corrected-20260528": 1,
+      "20260730-222358": 8
+    }
+  },
+  "command_records": {
+    "bits": 89,
+    "exact": 2,
+    "cases": 2,
+    "prior_frame": 8770,
+    "targets": [
+      8813,
+      8870
+    ],
+    "input": "explicit named Walker attach/release commands after earlier typed passenger state",
+    "whole_selected_windows_exact": 0
+  },
+  "decoder_gap": {
+    "capture": "20260730-222358",
+    "frame": 54007,
+    "error": "unsupported type-34 schema 8080244d",
+    "decoder": "production DecodeStorySense"
+  },
+  "open": [
+    "complete mission output windows/dependencies and earlier lifetime reset policy",
+    "known live sensed metadata on replacement remains distinct from fresh initialization",
+    "shared dynamic schema8080244d",
+    "full BAP framing and historical native mission acceptance"
+  ]
+}

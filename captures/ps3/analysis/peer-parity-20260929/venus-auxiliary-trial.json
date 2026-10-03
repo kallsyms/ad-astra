@@ -1,0 +1,326 @@
+{
+  "source_manifest": "f1fc87d3613dafdc79fa5d8d1bde1ae83e76b420e025ba6d362aa6e0df0cc3ca",
+  "server_sha256": "52e68fa569365fb240f508a3606b358262f8ef5451d79b029aa7536acf398b12",
+  "baseline_db_sha256": "3b36b5dd008736b065584aa53c7b00def2f2d3f4633c0f6818c64920b53faa86",
+  "runtime": {
+    "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "peer_flags": [],
+    "assists": [],
+    "decoder_policy": "PPU and SPU LLVM",
+    "setup_correction": "Owned stopped container retained stale X99 lock/socket; removed only those after verifying no X server. First RPCS3 exited before login; same fresh trial then booted normally."
+  },
+  "selection": {
+    "ActivityHash": 3399843403,
+    "ActivityType": 1686739444
+  },
+  "trace_sha256": "a95b3fe21d4bd65f54b1a53eb4c1c6d119374770d143a1b4ff609d98f66e5499",
+  "hud_verified": false,
+  "movement_verified": false,
+  "outcome": "Current80 and C06 reached; legitimate overlapping target224 rejected by premature claim of foreign Current80; no relaunch",
+  "C06_counts_before_rejection": {
+    "1": 2,
+    "2": 30
+  },
+  "C0e_before_rejection": 0,
+  "events": [
+    {
+      "frame": 248,
+      "time": 1790687112.705828,
+      "connection": 2,
+      "id": 8,
+      "context": 3,
+      "kind": 3,
+      "join": {
+        "service_token": 2005592729227723332,
+        "previous_service": 0,
+        "primary_service": 14564948125258656613
+      },
+      "body_bytes": 238
+    },
+    {
+      "frame": 255,
+      "time": 1790687113.0817842,
+      "connection": 2,
+      "id": 9,
+      "context": 5,
+      "kind": 1,
+      "body_bytes": 195
+    },
+    {
+      "frame": 256,
+      "time": 1790687113.0818565,
+      "connection": 2,
+      "id": 9,
+      "context": 6,
+      "kind": 2,
+      "body_bytes": 5
+    },
+    {
+      "frame": 257,
+      "time": 1790687113.0818703,
+      "connection": 2,
+      "id": 9,
+      "context": 7,
+      "kind": 5,
+      "body_bytes": 339
+    },
+    {
+      "frame": 258,
+      "time": 1790687113.0819056,
+      "connection": 2,
+      "id": 9,
+      "context": 8,
+      "kind": 5,
+      "body_bytes": 5035
+    },
+    {
+      "frame": 276,
+      "time": 1790687113.5731516,
+      "connection": 1,
+      "id": 8,
+      "context": 36,
+      "kind": 21,
+      "authority": {
+        "Current": {
+          "Index": 80,
+          "Ordinal": 80,
+          "Hash": 3133504843,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 2,
+          "peer_owner": 2005592729227723332,
+          "descriptor_sha256": "ba88a45fff8f217561820823dfc3d9381af485abfa5e2f6e29fc9ccef8429518"
+        },
+        "Requested": {
+          "Index": -1,
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Kind": 0,
+          "Mode": 0,
+          "peer_role": 0,
+          "peer_owner": 0,
+          "descriptor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "State": 0,
+        "Flags": null
+      },
+      "body_bytes": 130
+    },
+    {
+      "frame": 277,
+      "time": 1790687113.5732949,
+      "connection": 2,
+      "id": 8,
+      "context": 11,
+      "kind": 21,
+      "authority": {
+        "Current": {
+          "Index": 80,
+          "Ordinal": 80,
+          "Hash": 3133504843,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 2,
+          "peer_owner": 2005592729227723332,
+          "descriptor_sha256": "ba88a45fff8f217561820823dfc3d9381af485abfa5e2f6e29fc9ccef8429518"
+        },
+        "Requested": {
+          "Index": -1,
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Kind": 0,
+          "Mode": 0,
+          "peer_role": 0,
+          "peer_owner": 0,
+          "descriptor_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "State": 0,
+        "Flags": null
+      },
+      "body_bytes": 121
+    },
+    {
+      "frame": 418,
+      "time": 1790687136.1570225,
+      "connection": 1,
+      "id": 8,
+      "context": 54,
+      "kind": 21,
+      "authority": {
+        "Current": null,
+        "Requested": null,
+        "State": 3,
+        "Flags": null
+      },
+      "body_bytes": 2
+    },
+    {
+      "frame": 419,
+      "time": 1790687136.1572433,
+      "connection": 2,
+      "id": 8,
+      "context": 54,
+      "kind": 21,
+      "authority": {
+        "Current": null,
+        "Requested": null,
+        "State": 3,
+        "Flags": null
+      },
+      "body_bytes": 2
+    },
+    {
+      "frame": 428,
+      "time": 1790687136.5619528,
+      "connection": 1,
+      "id": 8,
+      "context": 56,
+      "kind": 21,
+      "authority": {
+        "Current": null,
+        "Requested": {
+          "Index": 224,
+          "Ordinal": 224,
+          "Hash": 59096498,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 1,
+          "peer_owner": 0,
+          "descriptor_sha256": "984fe81663a2cdfed220682a33df506aec8b6a7eee85d13e6269a673db3e82c1"
+        },
+        "State": null,
+        "Flags": null
+      },
+      "body_bytes": 100
+    },
+    {
+      "frame": 431,
+      "time": 1790687136.5647645,
+      "connection": 2,
+      "id": 8,
+      "context": 57,
+      "kind": 21,
+      "authority": {
+        "Current": null,
+        "Requested": {
+          "Index": 224,
+          "Ordinal": 224,
+          "Hash": 59096498,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 1,
+          "peer_owner": 0,
+          "descriptor_sha256": "984fe81663a2cdfed220682a33df506aec8b6a7eee85d13e6269a673db3e82c1"
+        },
+        "State": null,
+        "Flags": null
+      },
+      "body_bytes": 100
+    },
+    {
+      "frame": 443,
+      "time": 1790687138.0734117,
+      "connection": 3,
+      "id": 8,
+      "context": 3,
+      "kind": 3,
+      "join": {
+        "service_token": 12438720900571487066,
+        "previous_service": 2005592729227723332,
+        "primary_service": 14564948125258656613
+      },
+      "body_bytes": 238
+    },
+    {
+      "frame": 449,
+      "time": 1790687138.4615648,
+      "connection": 3,
+      "id": 8,
+      "context": 5,
+      "kind": 21,
+      "authority": {
+        "Current": {
+          "Index": 80,
+          "Ordinal": 80,
+          "Hash": 3133504843,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 2,
+          "peer_owner": 2005592729227723332,
+          "descriptor_sha256": "ba88a45fff8f217561820823dfc3d9381af485abfa5e2f6e29fc9ccef8429518"
+        },
+        "Requested": {
+          "Index": 224,
+          "Ordinal": 224,
+          "Hash": 59096498,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 1,
+          "peer_owner": 0,
+          "descriptor_sha256": "984fe81663a2cdfed220682a33df506aec8b6a7eee85d13e6269a673db3e82c1"
+        },
+        "State": 3,
+        "Flags": 2
+      },
+      "body_bytes": 377
+    },
+    {
+      "frame": 450,
+      "time": 1790687138.6258142,
+      "connection": 1,
+      "id": 8,
+      "context": 58,
+      "kind": 21,
+      "authority": {
+        "Current": null,
+        "Requested": {
+          "Index": 224,
+          "Ordinal": 224,
+          "Hash": 59096498,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 1,
+          "peer_owner": 12438720900571487066,
+          "descriptor_sha256": "984fe81663a2cdfed220682a33df506aec8b6a7eee85d13e6269a673db3e82c1"
+        },
+        "State": null,
+        "Flags": null
+      },
+      "body_bytes": 100
+    },
+    {
+      "frame": 451,
+      "time": 1790687138.6260924,
+      "connection": 2,
+      "id": 8,
+      "context": 59,
+      "kind": 21,
+      "authority": {
+        "Current": null,
+        "Requested": {
+          "Index": 224,
+          "Ordinal": 224,
+          "Hash": 59096498,
+          "Kind": 1,
+          "Mode": 0,
+          "peer_role": 1,
+          "peer_owner": 12438720900571487066,
+          "descriptor_sha256": "984fe81663a2cdfed220682a33df506aec8b6a7eee85d13e6269a673db3e82c1"
+        },
+        "State": null,
+        "Flags": null
+      },
+      "body_bytes": 100
+    }
+  ],
+  "cleanup": {
+    "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+    "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+    "client1/config.yml": "7f1043b3119cd940821a67f1aa3e221c18898ecf131c6595b89ac3453a8f5645",
+    "client1/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e",
+    "d1-generated-server-20260926": "false",
+    "d1-generated-client1-20260926": "false"
+  }
+}

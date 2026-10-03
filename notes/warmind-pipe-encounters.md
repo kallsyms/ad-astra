@@ -1,5 +1,13 @@
 # Warmind pipe-room route encounters
 
+Native trial X on October 3 validated these encounters through the current
+generated path: actual first-room clear opened the door, monitor 49 activated
+room02, its clears released the reinforcement, and actual upper-guard clears
+permitted the terminal. The mission then completed all three defense waves,
+Tap destruction, rewards and Continue. The capture frame references below are
+policy provenance, not runtime payload sources. See
+[X proof](../captures/rpcs3/analysis/20261003-native-warmind-x/proof.json).
+
 The captured default private initial58400 activates pipe-room squads11/12.
 Door58520 remains gated by the previously implemented named squad11 witnessed
 raw4-to2 policy. Completing that first room alone does not populate the next

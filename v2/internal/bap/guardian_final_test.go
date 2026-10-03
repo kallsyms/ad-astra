@@ -11,7 +11,12 @@ func TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart(t *testin
 	defer cancel()
 	core := guardianCoreForTest(t)
 	session := &Session{selectedCore: core, selectedCoreOwned: true, restorationSent: map[string]bool{"guardian-gameplay-current": true}, outbound: make(chan outboundBatch, 8)}
+	session.activity = &activityInstance{kind: "guardian-intro"}
+	session.activity.sockets[0] = session
+	writerDone := make(chan struct{})
+	defer func() { cancel(); <-writerDone }()
 	go func() {
+		defer close(writerDone)
 		for {
 			select {
 			case batch := <-session.outbound:
@@ -38,10 +43,28 @@ func TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart(t *testin
 			t.Fatal("started before matching load and sensed content")
 		}
 	}
+	// Preparation has reached the ship goal, but its application is unreceived.
+	// Neither the final-load completion handler nor the movie may consume it.
+	core.Load = MembershipLoadState{GoalPhase: 0, Goal: WorldLoadReference{Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}}
+	core.Publication.pending.load = &selectedAccountLoadTransition{after: core.Load}
+	session.restorationSent["guardian-effect/ship-ready"] = true
+	if _, err := session.handleGuardianFinalLoad(ctx, SelectedAccountRequest{ServiceToken: token}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if session.guardianShipGoalReady {
+		t.Fatal("unwritten ship load granted completion readiness")
+	}
+	delete(session.restorationSent, "guardian-effect/ship-ready")
 	checkWaiting()
 	session.guardianShipGoalReady = true
-	checkWaiting()
 	observed := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
+	observed.PlayerState.Core.ContentOrdinal = ordinal
+	checkWaiting()
+	core.Publication.pending.load = nil
+	observed.PlayerState.Core.ContentOrdinal = 18
+	session.guardianShipGoalReady = true
+	checkWaiting()
+	observed = core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
 	observed.PlayerState.Core.ContentOrdinal = ordinal
 	if err := session.tryGuardianShipCinematic(ctx, req); err != nil {
 		t.Fatal(err)

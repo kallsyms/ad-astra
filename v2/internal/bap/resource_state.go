@@ -53,7 +53,7 @@ func (s CharacterInvestmentState) Marshal() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	refBody, err := BuildSelectedReferenceDeltaBody(320, refs)
+	refBody, err := BuildSelectedReferenceDeltaBody(investment.LegacyReferenceSnapshotHeader, refs)
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +208,7 @@ func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference) ([
 	for _, i := range items {
 		locked[i.RuntimeKeyHex] = i.Locked
 	}
-	entries := make([]SelectedReferenceEntry, 320)
+	entries := make([]SelectedReferenceEntry, investment.SelectedReferenceCapacity)
 	for slot := range entries {
 		kind, key, zero := uint16(0x7fff), uint64(0), int32(0)
 		entries[slot] = SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key, Meta: [3]*int32{&zero, &zero, &zero}}
@@ -310,7 +310,7 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 		if slot < 0 || slot >= len(s.History) {
 			return s, fmt.Errorf("invalid history slot")
 		}
-		s.History[slot] = v >> 1
+		s.History[slot] = investment.NativeHistoryFromLegacyProbe(v)
 	}
 	claims, err := store.ListBountyClaims(ctx, cid)
 	if err != nil {

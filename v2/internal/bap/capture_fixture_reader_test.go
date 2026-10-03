@@ -15,8 +15,6 @@ const (
 	marsExclusionFixtureSource  = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
 )
 
-const warlockPostCreateFixtureSource = "captures/ps3/traffic/20260528-235641/decrypted/decrypted_bap.jsonl"
-
 type SelectedAccountBurstFixture struct {
 	Name                   string
 	SourcePath             string

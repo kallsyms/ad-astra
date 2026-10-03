@@ -1,0 +1,44 @@
+{
+  "status": "FAILED at Refinery entry; no combat/completion claim",
+  "instance": "devils-lair-e90841c3ad8a503973d98b335c408afe",
+  "source_manifest_sha256": "fb5369fdec473632912ec54a054f3792c8eb239e16345d9ef985e7c979dcce0e",
+  "binary_sha256": "26d279aef52eb43d1b8d36f412cfa8674764d446060af58481b243534a1f8371",
+  "trace_sha256": "677d20b5ed8412f463f577ccea5eb90b0dedf5d547ae5ac176e9b84805e95c6a",
+  "historical_trace_sha256": "fa063a1aabeb943bee5bd8abcbc4006659fab58aaa733eac12f0eb6b62ac036a",
+  "boundary": {
+    "Y": {
+      "Current": 957,
+      "scene": 963,
+      "records": 179,
+      "lifetime_phase": 3,
+      "phase_index": 0,
+      "phase_hash": "45bc13ae",
+      "map": 20,
+      "local_sense_records_all_streams": 0,
+      "trigger42_43_incidents_all_streams": 0
+    },
+    "AC": {
+      "Current": 1257,
+      "scene": 1260,
+      "records": 179,
+      "lifetime_phase": 3,
+      "phase_index": 1,
+      "phase_hash": "45bc13af",
+      "map": 19,
+      "first_local_squad_sense": 1266
+    }
+  },
+  "interpretation": "Generated scene retains Rocketyard lifetime through committed Refinery Current; successful AC selects authored Refinery phase before local sensing. Small typed entry-phase fix has offline coverage; native retry still required to establish causality.",
+  "runtime": "Owned emulator/server stopped; four baseline files and tools restored. Scale100 restored exactly. One bounded600s vitality and Striker refill window; no controller attacks or NPC/sensor/progression edits. Six guarded travel writes, ordinary boundary movement and0.5s diagnostic movement. Route stopped before Ghost step.",
+  "artifacts": {
+    "fixture-report.json": "218dbea8117243d92257002da2abca70ddd1cbf7a247008955d8eed7528e0a20",
+    "cleanup.json": "91519cf572c53e6c56c24428fdb2e8154a51f4b94a7380f28e0615553cf0eeac",
+    "first-hud.png": "98fab9ef2afebc4429cbabf8ce18a0098c4d7c4b94a86da1401241622b112c2b",
+    "first-objective.png": "6ab5df7f34b669e87a3337d6f069c0ee0ea879e3e7bd28e33e92c75e2a8398a1",
+    "console-stalled.png": "9ce2678ab14eda242125e2a30b4ae42a7f90eb0480b801320bdbcb897224d93b",
+    "console-state.json": "881942ea1982075f704205c47d1c0ec7073dbc02f82018b1b3ce780e21704556",
+    "route-summary.json": "cfdf84c2c3f4bbdc7ccc243cbfcc764a5c4900e1bee076f6332f4b86d7491414",
+    "lifetime-audit.log": "1c987df353668b3139d8e994092a55f0010d582995d20c863b5c95d1b9cf1b27",
+    "launch-summary.json": "f96587c6d01ef7d7b055f19b06c704e10a8263a48630e750dc33438c3ba0f5e1"
+  }
+}

@@ -50,14 +50,18 @@ func DecodeQuestObjectiveDelta(body []byte) ([8]int32, error) {
 	return values, nil
 }
 
+// QuestObjectiveProbeRequest is the diagnostic payload consumed by BAP and
+// validated by the account-facing Sandbox boundary.
+type QuestObjectiveProbeRequest struct {
+	RuntimeKeyHex string `json:"runtime_key_hex"`
+	Materials     *int32 `json:"materials"`
+	ArcKills      *int32 `json:"arc_kills"`
+}
+
 // Explicit diagnostic, deliberately not a harvest handler or persistent award.
 // It isolates the UI projection from the still-unimplemented rare-drop policy.
 func (s *Session) pushQuestObjectiveProbe(ctx context.Context, payload json.RawMessage) error {
-	var req struct {
-		RuntimeKeyHex string `json:"runtime_key_hex"`
-		Materials     *int32 `json:"materials"`
-		ArcKills      *int32 `json:"arc_kills"`
-	}
+	var req QuestObjectiveProbeRequest
 	if err := json.Unmarshal(payload, &req); err != nil {
 		return err
 	}

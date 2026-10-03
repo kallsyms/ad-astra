@@ -1,0 +1,114 @@
+{
+  "scope": "City observed cinematic authority, receipt-owned continuation and phase1 acknowledgment; causal selected S05 stages with explicit prior state and simulation dispatch. No full City/retirement/companion window, cipher/TCP, scheduler reconstruction or native gameplay claim.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-city-causal-stages-manifest.json",
+    "manifest_sha256": "1778a92bb72e96df425d6b876aa3b0cb0c4ce4aa7d00b44f216cc61dda5eedbd",
+    "files": 1255,
+    "preceding_accepted_manifest": "966f5f871d344393fd31eec357c6d92a786bd98503bc153b26366416493598e2",
+    "changed_files": {
+      "v2/internal/bap/activity_resource_state.go": "c9706a3437d1cf375abfeb9799520026aa3542e31c55de13b235cf375968a1b6",
+      "v2/internal/bap/city_arrival.go": "ef35818d2f952683ca4ec8b8c8982b16f39419ed34e1bc76acb48eb2d1d45ae2",
+      "v2/internal/bap/city_arrival_test.go": "a9e2f52aebaec8fb1075826c02e68d54b101af83bc238692b2eef1404b03d19a",
+      "v2/internal/bap/city_publication.go": "08810b2cb72190c6d9d6977905e8ce5863a613e5a0db13317d12e2e51db43c5e",
+      "v2/internal/bap/city_publication_test.go": "75569abcf56b34940b4e82eb2b747fef4d782ef19a2ad3b64ed9221c06087b46",
+      "v2/internal/bap/generated_mission_binding.go": "266dce4b220dbbaebfd519c9104a624e7fc8d7a21e2e30f8a3f7db461ebd0690",
+      "v2/internal/bap/generated_mission_binding_test.go": "c72aeff14ce9cf07be63b1759edbf60b368f133789b5163da1fda5b47fbccce4",
+      "v2/internal/bap/guardian_generation.go": "1ba8bdc079662721c35659e852b8370e6c3550cc922dc5992a8ccb528d44d21f",
+      "v2/internal/bap/guardian_startup_publication.go": "25c1c10ca4fece5121e5f6a794291bd96c62bb5996ffe7ee309360e4d24eaf0e",
+      "v2/internal/bap/mission_publication_stages.go": "d6fa0c75eb1ac7d4b1399d44ae8cd092ca14dd0ca23484ea154bdf62e3a169a1",
+      "v2/internal/bap/mission_snapshot_publication.go": "1e3f2fa6ae60bba551e1b923d405f1412f69d4225177b804c132b225b48adaa4",
+      "v2/internal/bap/offline_city_startup_audit_test.go": "446908fc39a3bfcfef41587e402d7bd8aa20b72af321c4481c5cf282cc7989d4",
+      "v2/internal/bap/selected_account_core.go": "23815dfb29207ee72be6b8ad40653a2282e3cfbd08a7ecf5ca91c02524e7bf78",
+      "v2/internal/bap/selected_account_publication.go": "47d113c1f365d80c984b731a2115de5ca1031d3ffa4f5a2597e4e1e694e9f38c",
+      "v2/internal/bap/startup_load_publication.go": "7e62c3533ff043c9354f7f7e5cbeb783c75bbe59c74debd5951aeb6aaa7c493e",
+      "v2/internal/bap/startup_load_publication_test.go": "c54dab4a87a83f03332362bc26ea6ad6823d225de83c3372c37f327f689da3f9",
+      "v2/internal/bap/story_delivery.go": "bde42fc8a0ea33322a236d9ea53acf0b5aff60d49d0cab66a3f262ab995a7dc2"
+    },
+    "local_verification": "All1255 local source files match."
+  },
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/city-owned-publication-evidence.json",
+    "sha256": "c9b4f0db889f42a36a56cd5ef059bd5bde18efab6d176933bbddd7dea9a6962c"
+  },
+  "implementation": [
+    "City records validated observed intent separately from published MissionAuthority. Shared typed roster/movie stages bind fresh activation to final S05 header\u22121, retain Stopping activation lineage, and reset Retired to0. Guardian-specific phase-entry/load companions stay in its adapter.",
+    "Shared owned frozen snapshot drain acknowledges only matching observation revisions after exact-core/generation whole-write success. Retirement receipt queues separate next-scene, countdown and unload stages; failed preparation is transactional and zero-countdown sample binds before framing.",
+    "Phase0 Ready precedes load completion; Cinematic remains gated. Phase1 start requires acknowledged revision of the actually published matching applied Goal0, replacing unsupported C30 trigger.",
+    "Replacement resets manager acknowledgment/incident ownership, preserves published baseline plus pending observations/activation lineage, and owns a fresh baseline load receipt even with no unreceived load backlog. Frozen admission revision/load is never replaced with mutable receipt-time membership.",
+    "History41 delivery stays in outer adapter outside activity-held snapshot continuation. City-only character refresh now awaits the existing whole-batch writer result before clearing completionPending/releasing movie. Durable award idempotence remains existing DB policy."
+  ],
+  "behavior": {
+    "TestCitySecondMovieUsesAppliedLoadAcknowledgement": "Actual full selected-account C24 handler, stale/future ack and unrelated C30; blocked/late-success/failed-load cases retain early matching acknowledgment. Subsequent failed singleton Retired retries on ordinary traffic, followed by timer/Countdown and Phase8; decoded timer equals reserved S05 sample.",
+    "TestCityReplacementRebindsCompletedLoad": "Real replacement after already committed Goal0 before ack, no backlog. Failed baseline + early C24 + later mutable revision: successful baseline binds frozen admission revision, then starts movie without repeating C24.",
+    "TestCityPendingEndedMovieSurvivesReplacement": "Partial failed Playing batch plus owned Started/Ended retains known activation; replacement resets manager flags, publishes Idle baseline and later Stopping with original bound sample.",
+    "TestCityContinuationPreparationFailureRetainsIntent": "Exhausted response context leaves countdown intent/state untouched; subsequent successful preparation contains typed timer+life with final sample.",
+    "TestCityCompletionPersistsOnceAcrossTowerHandoff": "Real DB, full outer City entrypoint, injected main-writer completion error (not actual main-socket io.Copy), actual movie writer. Award exists after failed refresh but movie waits; ordinary input retries refresh/movie and preserves award timestamp, then existing Tower checks.",
+    "existing_tests": "City ownership/serial checks adapted to receipt-owned phase continuation;9 Guardian/Moon/City load-writer cases and generated primary admission/retirement tests preserved. City Ready expectation corrected from Initial using hardware evidence."
+  },
+  "checks": {
+    "commands": {
+      "full": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "race": "GOTOOLCHAIN=go1.26.8 go test -race -tags offlineaudit ./v2/internal/bap -run \"Test(City|StartupWaitsForLoadApplicationWrite|StartupLoadReplacement|GuardianObservedMoviesSurviveReplacement|GuardianIntroRetirementWaitsForMovieWrite|CompoundLoad)\" -count=1 -timeout=180s",
+      "static": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "causal": "D1_CITY_HISTORICAL_TRACE=/home/nickgregory/d1-generated-acceptance-20260926/historical-p-city-trace.jsonl D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(CityStartupFromPriorState|CityPublicationInventory|GuardianEncounterFromPriorState|GuardianIntroSuccessorChronology|GuardianOrderedReadyWindow|GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s",
+      "focused": "D1_CITY_HISTORICAL_TRACE=/home/nickgregory/d1-generated-acceptance-20260926/historical-p-city-trace.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"Test(City|OfflineCityStartupFromPriorState|StartupWaitsForLoadApplicationWrite)\" -count=1 -v -timeout=90s"
+    },
+    "logs": {
+      "full": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-owned-final-full.log",
+        "sha256": "3e8d6c8eb20ff0ba5928b69a47592dfbf1e93ceee575ebf0dc5a03b3061a9b5d",
+        "tail": [
+          "ok  \tgithub.com/kallsyms/ad-astra/internal/bapwire\t0.004s",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t13.542s",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t20.962s"
+        ]
+      },
+      "race": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-owned-final-race.log",
+        "sha256": "6eac4dc635122fddead605d91c49a891551d0fd536ee5f979c6d1af8c94af8c9",
+        "tail": [
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t11.819s"
+        ]
+      },
+      "static": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-owned-final-static.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail": []
+      },
+      "causal": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-owned-final-causal.log",
+        "sha256": "e23ff44718dc01538a616ba984df4f1787970c39b5d7b280018c8dfc4c38470a",
+        "tail": [
+          "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/dark-within (0.18s)",
+          "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/warmind (0.18s)",
+          "PASS",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t7.492s"
+        ]
+      },
+      "focused": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-causal-stages.log",
+        "sha256": "403042dfdd14c49a95055cb88cbabdc74d0e8a2e76b63c9de41bd39e6659f9f2",
+        "tail": [
+          "    --- PASS: TestStartupWaitsForLoadApplicationWrite/city/late_success (0.50s)",
+          "    --- PASS: TestStartupWaitsForLoadApplicationWrite/city/failed_retry (0.00s)",
+          "PASS",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.409s"
+        ]
+      }
+    },
+    "result": "All5 checks exited0; focused2.409s, full0.004/13.542/20.962s, race11.819s, staticcheck0.8.1 empty, preserved causal7.492s.",
+    "diff_check": "clean",
+    "limit": "Bounded package checks, not final whole-repository CI; final-tree PostgreSQL/UI/Python/image and native matrix remain."
+  },
+  "iterations": [
+    "Synthetic C30 initially omitted its required80000000 envelope; corrected fixture before writer behavior.",
+    "Retirement retry fixture initially bypassed full selected-account deferred pending drain; corrected to actual outer handler without changing production scheduling.",
+    "Injected history refresh failure exposed enqueue-only success; City-only helper now waits for actual whole-write completion."
+  ],
+  "remaining": [
+    "Required City S12 payload/policy and full retirement/load companions; full Ready coordinator scheduling and initial Cinematic full-handler71/72 stage dispatch gap.",
+    "Direct destination cinematic, scripted Started-before-ready retry, and direct Lair adapters.",
+    "Full Dark Started/timer/objective, Venus Phase3, remaining original converted membership/retained/resource/companion/crypto/framing windows and Mars exit.",
+    "Historical native Guardian real combat\u2192both City movies\u2192automatic playable Tower; Restoration/Dark/Warmind, full Lair both reinforcement rounds, shared Tower. No runtime launched."
+  ]
+}

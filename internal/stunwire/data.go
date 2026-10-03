@@ -49,8 +49,12 @@ func PacketMAC(key, input []byte, kind HMACKind) []byte {
 	}
 }
 
-// EncryptDataPacket keeps the historical live-server zero-filled CBC padding.
+// EncryptDataPacket supports explicit research algorithm selections. Production
+// callers use EncryptBDDTLSData. Native b5a97c fills CBC padding with byte 1.
 func EncryptDataPacket(cipherKey, hmacKey []byte, hmacKind HMACKind, ivKind IVKind, tag []byte, sequence uint32, plaintext []byte) ([]byte, error) {
+	if len(tag) != 2 || len(plaintext) < 1 || len(plaintext) > 65535 {
+		return nil, fmt.Errorf("invalid bdDTLS tag or plaintext length")
+	}
 	block, err := aes.NewCipher(cipherKey)
 	if err != nil {
 		return nil, err
@@ -61,6 +65,9 @@ func EncryptDataPacket(cipherKey, hmacKey []byte, hmacKind HMACKind, ivKind IVKi
 	}
 	plainPadded := make([]byte, paddedLen)
 	copy(plainPadded, plaintext)
+	for i := len(plaintext); i < len(plainPadded); i++ {
+		plainPadded[i] = 1
+	}
 
 	packet := make([]byte, 18+paddedLen)
 	packet[0] = 0x06
@@ -70,7 +77,7 @@ func EncryptDataPacket(cipherKey, hmacKey []byte, hmacKind HMACKind, ivKind IVKi
 	binary.LittleEndian.PutUint16(packet[16:18], uint16(len(plaintext)))
 	iv := DemonwareBDDTLSIV(block, packet[2:4], sequence, ivKind)
 	cipher.NewCBCEncrypter(block, iv).CryptBlocks(packet[18:], plainPadded)
-	copy(packet[8:16], PacketMAC(hmacKey, DemonwareBDDTLSHMACInputWithoutTag(packet), hmacKind))
+	copy(packet[8:16], PacketMAC(hmacKey, BDDTLSAuthenticationInput(packet), hmacKind))
 	return packet, nil
 }
 

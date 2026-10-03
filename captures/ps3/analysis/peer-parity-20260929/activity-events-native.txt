@@ -1,0 +1,426 @@
+Destiny PS3 1.24 selected-account S12: bounded native receiver/layout evidence
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Patch provenance: progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json
+Read-only Ghidra12.1.2 headless; command shape and interpretation are in city-activity-events-evidence.json.
+Event registration -> content row -> serializer-class selection remains partially unresolved; corpus-layout agreement is separate evidence.
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-envelope.log
+SHA256 d5281cab8eafae0920947613a6334be974fa70356438f83ac16a20b37d981bee
+INFO  GhidraDecompileFunction.java> function .opd.FUN_00e2e9ec @ 00e2e9ec (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+undefined8 _opd_FUN_00e2e9ec(undefined8 param_1,undefined8 param_2,undefined8 param_3)
+
+{
+  ushort uVar1;
+  int *piVar2;
+  int iVar3;
+  int iVar4;
+  undefined8 uVar5;
+  uint uVar6;
+  undefined8 local_318;
+  undefined4 local_310;
+  undefined1 auStack_30c [780];
+  
+  piVar2 = (int *)FUN_010a2184();
+  uVar5 = 0;
+  FUN_0026ff78(auStack_30c);
+  iVar4 = *(int *)(PTR_DAT_018dedc4 + 4);
+  FUN_000f999c(&local_310,iVar4,0,0xffffffff);
+  FUN_009a746c(auStack_30c,0,local_310);
+  uVar1 = *(ushort *)(iVar4 + 0x18);
+  uVar6 = uVar1 & 0x78;
+  if ((uVar1 & 0x78) == 0) {
+    uVar6 = *(uint *)(iVar4 + 0x1c);
+    if ((uVar1 & 0x40) == 0x40) {
+      iVar3 = 0;
+      if (&stack0x00000000 != (undefined1 *)0x30c) {
+        iVar3 = FUN_000f8308(iVar4,auStack_30c);
+      }
+      if (iVar3 == 0) {
+        uVar6 = uVar6 | (uint)&DAT_005488bf;
+      }
+      else {
+        uVar6 = uVar6 | *(uint *)(iVar3 + 0x1c) & (uint)&DAT_005488bf;
+      }
+    }
+    uVar6 = uVar6 & 0xc08070;
+  }
+  if (uVar6 != 0) {
+    FUN_0010ed4c(iVar4,auStack_30c,0,0xffffffff,0);
+  }
+  (*(code *)**(undefined4 **)(*piVar2 + 0x1c))(piVar2);
+  iVar4 = FUN_002766b8(*(undefined4 *)PTR_DAT_018dedc4,param_2,param_3,auStack_30c);
+  if (iVar4 != 0) {
+    iVar4 = FUN_001cadf8();
+    if ((iVar4 != 0) && (iVar4 = (*(code *)**(undefined4 **)(*piVar2 + 0xc))(piVar2), iVar4 != 0)) {
+      (*(code *)**(undefined4 **)(*piVar2 + 8))(&local_318,piVar2);
+      FUN_0012f2e8(local_318,auStack_30c);
+    }
+    uVar5 = 1;
+  }
+  return uVar5;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileFunction.java> function FUN_0026ff78 @ 0026ff78 (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+void FUN_0026ff78(void)
+
+{
+  FUN_00d98a14();
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileFunction.java> function FUN_0012f2e8 @ 0012f2e8 (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+void FUN_0012f2e8(undefined8 param_1,undefined8 param_2)
+
+{
+  (*(code *)**(undefined4 **)(*g_activity_client_manager_interface + 0x1a0))
+            (g_activity_client_manager_interface,param_1,param_2);
+  return;
+}
+
+ (GhidraScript)  
+INFO  REPORT: Execute script: GhidraDumpDataWords.java '0x018dedc4' '0x20'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /work/scripts/GhidraDumpDataWords.java (HeadlessAnalyzer)  
+INFO  GhidraDumpDataWords.java> dump_words 018dedc4 len=0x20 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0000 018dedc4 = 0x01aabbf0 -> 01aabbf0 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0004 018dedc8 = 0x01aabd30 -> 01aabd30 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0008 018dedcc = 0x01aabd40 -> 01aabd40 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x000c 018dedd0 = 0x01aabd50 -> 01aabd50 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0010 018dedd4 = 0x01aabd60 -> 01aabd60 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0014 018dedd8 = 0x01aabd80 -> 01aabd80 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0018 018deddc = 0x01aabd90 -> 01aabd90 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x001c 018dede0 = 0x01aabda0 -> 01aabda0 (GhidraScript)  
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-root.log
+SHA256 0e1f045c1cf5f42b12738cd24b8aa700141202012bc53856c3b4c1c5620a1c96
+INFO  PeerDecompile.java> range 0026ff78-002700a4 (GhidraScript)  
+INFO  PeerDecompile.java> 
+void FUN_0026ff78(undefined4 *param_1)
+
+{
+  ushort uVar1;
+  int iVar2;
+  int iVar3;
+  undefined4 *puVar4;
+  uint uVar5;
+  longlong lVar6;
+  undefined4 auStack_30 [12];
+  
+  *param_1 = 0;
+  param_1[0x1b] = 0;
+  lVar6 = 0x19;
+  puVar4 = param_1;
+  do {
+    puVar4[0x1c] = 0x811c9dc5;
+    puVar4 = puVar4 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  *param_1 = 0;
+  iVar2 = iRam018dedc0;
+  param_1[0x35] = 0;
+  iVar2 = *(int *)(iVar2 + 4);
+  FUN_000f999c(auStack_30,iVar2,0,0xffffffff);
+  puVar4 = param_1 + 0x1a;
+  FUN_009a746c(puVar4,0,auStack_30[0]);
+  uVar1 = *(ushort *)(iVar2 + 0x18);
+  uVar5 = uVar1 & 0x78;
+  if ((uVar1 & 0x78) == 0) {
+    uVar5 = *(uint *)(iVar2 + 0x1c);
+    if ((uVar1 & 0x40) == 0x40) {
+      iVar3 = 0;
+      if (puVar4 != (undefined4 *)0x0) {
+        iVar3 = FUN_000f8308(iVar2,puVar4);
+      }
+      if (iVar3 == 0) {
+        uVar5 = uVar5 | (uint)PTR_DAT_013e58e4;
+      }
+      else {
+        uVar5 = uVar5 | *(uint *)(iVar3 + 0x1c) & (uint)PTR_DAT_013e58e4;
+      }
+    }
+    uVar5 = uVar5 & 0xc08070;
+  }
+  if (uVar5 != 0) {
+    FUN_0010ed4c(iVar2,puVar4,0,0xffffffff,0);
+  }
+  param_1[0x35] = 0;
+  return;
+}
+
+ (GhidraScript)  
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-receiver.log
+SHA256 de622149d3d8520ec82a4675d4b4dbd414420aec3b1d449ff914ec01969c1bef
+INFO  PeerDecompile.java> range 002fcd64-002fcd68 (GhidraScript)  
+INFO  PeerDecompile.java> 
+void _opd_FUN_002fcd64(undefined8 param_1,undefined8 param_2,undefined8 param_3)
+
+{
+  FUN_0092c134(param_2,param_3);
+  return;
+}
+
+ (GhidraScript)  
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-dispatch.log
+SHA256 064ad6bb5fe7ded245242a4d41a40a4cd502e9f0e4b1edadefa9fdfa4328737e
+INFO  PeerDecompile.java> range 0092c134-0092c24c (GhidraScript)  
+INFO  PeerDecompile.java> 
+void FUN_0092c134(undefined8 param_1,undefined8 param_2)
+
+{
+  ulonglong uVar1;
+  ulonglong uVar2;
+  int iVar4;
+  undefined8 uVar3;
+  ulonglong uVar5;
+  ulonglong uVar6;
+  
+  uVar2 = ZEXT48(&stack0x00000000);
+  uVar5 = uVar2 - 0x431 & 0xffffff80;
+  uVar1 = uVar2 - 0x30 & 0xffffff80;
+  dataCacheBlockTouch(uVar2 - 0x4b0);
+  dataCacheBlockTouch(uVar1);
+  for (uVar6 = uVar5; uVar6 < uVar1; uVar6 = uVar6 + 0x80 & 0xffffffff) {
+    dataCacheBlockClearToZero(uVar6);
+  }
+  uVar6 = (uVar2 - 0x30) - uVar1;
+  uVar5 = uVar5 - (uVar2 - 0x4b0);
+  if (0 < (int)uVar5) {
+    FUN_009a746c(uVar2 - 0x4b0,0,uVar5 & 0xffffffff);
+  }
+  if (0 < (int)uVar6) {
+    FUN_009a746c(uVar1,0,uVar6 & 0xffffffff);
+  }
+  iVar4 = GetActivityClientForSimulationAccountThunk(param_1);
+  if ((iVar4 != 0) && (*(char *)(iVar4 + 0x10) != '\0')) {
+    FUN_001db138(uVar2 - 0x30,0xfffffffffffffffe);
+    uVar3 = FUN_001caaec(*(undefined4 *)(iVar4 + 0xb70));
+    iVar4 = FUN_002700a4(uVar3,1,param_2,uVar2 - 0x4a0);
+    if (iVar4 != 0) {
+      DispatchActivityClientEventThunk(0x19,*(undefined4 *)PTR_DAT_018f2c50,uVar2 - 0x4b0);
+    }
+    FUN_001db14c(uVar2 - 0x30);
+  }
+  return;
+}
+
+ (GhidraScript)  
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-payload-select.log
+SHA256 1298091ac9333ea4826e96060b7805d79ac0f1f31e81662046f954d592967464
+INFO  PeerDecompile.java> range 002700a4-0027040c (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee3a8 (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee484 (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee6ec (GhidraScript)  
+INFO  PeerDecompile.java> returning bitstream helper FUN_00bee268 (GhidraScript)  
+INFO  PeerDecompile.java> 
+undefined4 FUN_002700a4(undefined8 param_1,undefined8 param_2,int param_3,longlong param_4)
+
+{
+  undefined4 *puVar1;
+  uint uVar2;
+  undefined4 uVar3;
+  ulonglong *puVar4;
+  bool bVar5;
+  ulonglong uVar6;
+  int *piVar8;
+  undefined8 uVar7;
+  int iVar9;
+  int *piVar10;
+  int iVar11;
+  longlong lVar12;
+  longlong lVar13;
+  longlong lVar14;
+  undefined4 uVar15;
+  ulonglong in_LR;
+  
+  uVar6 = ZEXT48(&stack0x00000000);
+  puVar4 = (ulonglong *)(uVar6 - 0x9e0);
+  *puVar4 = uVar6;
+  puVar4[0x13e] = in_LR;
+  uVar15 = *(undefined4 *)(param_3 + 4);
+  piVar8 = (int *)FUN_0026b38c();
+  uVar7 = (*(code *)**(undefined4 **)(*piVar8 + 0x18))();
+  iVar9 = FUN_001cb3a4(uVar7,uVar15);
+  piVar8 = (int *)FUN_0026b74c(*(undefined1 *)(iVar9 + 0x10));
+  puVar1 = (undefined4 *)*piVar8;
+  *(undefined4 *)(puVar4 + 0x123) = 0xffffffff;
+  iVar9 = (**(code **)*puVar1)();
+  if (iVar9 == 0) {
+    (*(code *)**(undefined4 **)(*piVar8 + 0xc))(uVar6 - 200,piVar8);
+    uVar2 = *(uint *)(puVar4 + 0x123);
+  }
+  else {
+    piVar10 = (int *)(*(code *)**(undefined4 **)*piVar8)(piVar8);
+    (*(code *)**(undefined4 **)(*piVar10 + 8))(uVar6 - 0xc4,piVar10,param_1,param_2);
+    uVar2 = *(uint *)((int)puVar4 + 0x91c);
+    *(uint *)(puVar4 + 0x123) = uVar2;
+  }
+  *(undefined4 *)((int)puVar4 + 0x924) = 0;
+  *(undefined ***)(puVar4 + 0x124) = &PTR_PTR_013e71b0;
+  lVar13 = param_4;
+  if ((piVar8 != (int *)0x0) && (iVar9 = (*(code *)**(undefined4 **)*piVar8)(piVar8), iVar9 != 0)) {
+    lVar13 = uVar6 - 0x9e0;
+  }
+  lVar13 = lVar13 + 0x70;
+  FUN_001dbcbc(uVar2,lVar13);
+  if (*(int *)(param_3 + 0xd4) < 1) {
+    iVar9 = *DAT_01896d50 + (((uint)((int)uVar2 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar2 >> 0xd) * 0x40
+    ;
+    uVar15 = 0;
+    iVar11 = *(int *)(iVar9 + 0x10) + (uVar2 & 0x1fff) * *(int *)(iVar9 + 0x30);
+    if (*(int *)((iVar11 - (*(uint *)(iVar11 + 8) & *(uint *)(iVar9 + 0x34))) + 0x10) == 0) {
+      uVar15 = 1;
+    }
+  }
+  else {
+    lVar14 = uVar6 - 0x170;
+    lVar12 = uVar6 - 0x570;
+    *(undefined4 *)((int)puVar4 + 0x87c) = 1;
+    FUN_00bee3a8(lVar14,param_3 + 0xd8,500);
+    *(undefined1 *)(puVar4 + 0x122) = 0;
+    FUN_00bee484(lVar14);
+    FUN_001dbc9c(uVar2,lVar12);
+    uVar7 = (*(code *)**(undefined4 **)(*(int *)(puVar4 + 0x124) + 4))(uVar6 - 0xc0);
+    iVar9 = FUN_001db910(uVar2,lVar14,lVar12,lVar12,uVar7);
+    if (iVar9 != 0) {
+      FUN_001db9c8(uVar6 - 0xc0,uVar2,lVar12);
+    }
+    FUN_00bee6ec(uVar6 - 0x170);
+    bVar5 = false;
+    if (iVar9 != 0) {
+      iVar9 = FUN_00bee268(uVar6 - 0x170);
+      bVar5 = false;
+      if (iVar9 == 0) {
+        bVar5 = true;
+      }
+    }
+    uVar15 = 0;
+    if (bVar5) {
+      FUN_0027807c(uVar2,lVar12,lVar13,lVar13,0);
+      uVar15 = 1;
+    }
+  }
+  if ((piVar8 != (int *)0x0) && (iVar9 = (*(code *)**(undefined4 **)*piVar8)(piVar8), iVar9 != 0)) {
+    piVar8 = (int *)(*(code *)**(undefined4 **)*piVar8)(piVar8);
+    (*(code *)**(undefined4 **)(*piVar8 + 4))(piVar8,param_1,param_2,lVar13,param_4 + 0x70);
+  }
+  lVar13 = 0xd;
+  *(undefined4 *)(puVar4 + 0x125) = 0;
+  iVar9 = 0;
+  do {
+    uVar3 = *(undefined4 *)(iVar9 + param_3 + 4);
+    *(undefined4 *)((int)puVar4 + iVar9 + 0x928) = *(undefined4 *)(param_3 + iVar9);
+    *(undefined4 *)((int)puVar4 + iVar9 + 0x92c) = uVar3;
+    lVar13 = lVar13 + -1;
+    iVar9 = iVar9 + 8;
+  } while (lVar13 != 0);
+  lVar13 = 0xd;
+  iVar9 = 0;
+  do {
+    uVar3 = *(undefined4 *)((int)puVar4 + iVar9 + 0x92c);
+    *(undefined4 *)((int)param_4 + iVar9) = *(undefined4 *)((int)puVar4 + iVar9 + 0x928);
+    *(undefined4 *)(iVar9 + (int)param_4 + 4) = uVar3;
+    lVar13 = lVar13 + -1;
+    iVar9 = iVar9 + 8;
+  } while (lVar13 != 0);
+  return uVar15;
+}
+
+ (GhidraScript)  
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-registration-select.log
+SHA256 2f6d62138ecc04f143ed4884ad1deb6ce26846d6019db2f517f19690a96f2e72
+INFO  PeerDecompile.java> range 0026b74c-0026b7a0 (GhidraScript)  
+INFO  PeerDecompile.java> 
+ulonglong FUN_0026b74c(int param_1)
+
+{
+  int *piVar2;
+  ulonglong uVar1;
+  
+  piVar2 = (int *)FUN_0026b38c();
+  uVar1 = (*(code *)**(undefined4 **)(*piVar2 + 8))(piVar2,param_1);
+  if ((int)uVar1 == 0) {
+    uVar1 = ZEXT48((&PTR_DAT_01897f6c)[param_1]);
+  }
+  return uVar1;
+}
+
+ (GhidraScript)  
+INFO  PeerDecompile.java> range 001cb3a4-001cb3d8 (GhidraScript)  
+INFO  PeerDecompile.java> 
+int FUN_001cb3a4(int param_1,int param_2)
+
+{
+  int iVar1;
+  
+  iVar1 = 0;
+  if (param_1 != 0) {
+    iVar1 = param_1 + *(int *)(param_1 + 0x14) + param_2 * 0x14 + 0x24;
+  }
+  return iVar1;
+}
+
+ (GhidraScript)  
+
+
+SOURCE /dev/shm/d1-peer-parity-20260929/city-server12-schemas-owner.log
+SHA256 b4d9bfcc2c22226bc30d75881cfe3a5d6c47ecf09afe07637edfd579ed1474c9
+INFO  GhidraDumpInstructions.java> dump 002fd9d0 002fda90 center=002fda30 (GhidraScript)  
+INFO  GhidraDumpInstructions.java> function <none> (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda40  stdu r1,-0x80(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>       ref WRITE -> Stack[-0x80] (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda44  mfspr r0,LR (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda48  std r0,0x90(r1) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>       ref WRITE -> Stack[0x10] (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda4c  lis r5,0x18e (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda50  lis r3,-0x1 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda54  lis r4,0x1ac (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda58  lis r6,0x12f (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda5c  ori r7,r3,0xffff (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda60  lwz r5,0x5480(r5) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>       ref READ -> 018e5480 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda64  subic r3,r4,0x6244 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>       ref PARAM -> 01ab9dbc (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda68  addic r4,r6,0x31d0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>       ref PARAM -> 012f31d0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda6c  rldicl r7,r7,0x0,0x20 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda70  cmpwi r5,0x0 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda74  beq 0x002fda7c (GhidraScript)  
+INFO  GhidraDumpInstructions.java>       ref CONDITIONAL_JUMP -> 002fda7c (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda78  lwz r7,0x0(r5) (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda7c  lis r5,0x185 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda80  li r10,0x25 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda84  addic r8,r5,0x42e8 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda88  li r5,0x10 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda8c  li r6,0x4 (GhidraScript)  
+INFO  GhidraDumpInstructions.java>    002fda90  li r9,0x0 (GhidraScript)  
+INFO  REPORT: Execute script: GhidraFindRefs.java '0x01160124' '0x0116a674' '0x011ff708'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /work/scripts/GhidraFindRefs.java (HeadlessAnalyzer)  
+INFO  GhidraFindRefs.java> target 01160124 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to 01160124 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits 01160124 pattern=01160124 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> target 0116a674 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to 0116a674 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits 0116a674 pattern=0116a674 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> target 011ff708 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to 011ff708 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits 011ff708 pattern=011ff708 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits_count_shown 0 (GhidraScript)  

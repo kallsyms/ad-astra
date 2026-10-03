@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"maps"
+)
 
 // Generated mission ownership is selected by the admitted primary service
 // lease. Auxiliary joins cannot claim a mission's command/reward socket.
@@ -51,7 +54,7 @@ func (s *Session) attachGeneratedMission(kind string) error {
 // the replacement's first membership. The service lease has already been
 // validated under main.resourcePublishMu. A new selection never enters here.
 func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCore) error {
-	if core.Role != SelectedAccountPrimaryStream || (core.Guardian == nil && core.City == nil && core.Story == nil) {
+	if core.Role != SelectedAccountPrimaryStream || (core.Guardian == nil && core.City == nil && core.Story == nil && core.Startup == nil) {
 		return nil
 	}
 	a := main.missionInstance()
@@ -73,7 +76,21 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
 	core.Membership.Load = core.Load.Marshal()
 	core.MissionAuthority, core.SensorAuthority = old.MissionAuthority, old.SensorAuthority
+	core.passengerSenseRetired = maps.Clone(old.passengerSenseRetired)
 	core.MissionClock, core.MissionSeed = old.MissionClock, old.MissionSeed
+	// MissionSeed is the original world admission token. Same-world transport
+	// replacement does not change the subject of already frozen activity events.
+	core.ActivityEvents = old.ActivityEvents.clone()
+	core.PhaseScenes = old.PhaseScenes
+	if old.PlayerEntry != nil {
+		core.PlayerEntry = resourcePointer(*old.PlayerEntry)
+		if !core.PlayerEntry.published {
+			core.PlayerEntry.eligible = false
+			if core.Publication.loadBaseline == nil {
+				core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
+			}
+		}
+	}
 	core.VisitedScenes = old.VisitedScenes
 	core.ResumedMission = true
 	core.ResumedScene = old.Globals.InsertionPoint
@@ -82,6 +99,7 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 	}
 	if old.Guardian != nil {
 		state := *old.Guardian
+		state.observed = maps.Clone(old.Guardian.observed)
 		state.Started = map[StorySensorKey]bool{}
 		state.LastIncident = map[StorySensorKey]uint32{}
 		core.Guardian = &state
@@ -92,9 +110,64 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 	}
 	if old.City != nil {
 		state := *old.City
+		state.observed = maps.Clone(old.City.observed)
+		for i := range state.Movies {
+			state.Movies[i].Unknown18 = append([]uint64(nil), state.Movies[i].Unknown18...)
+			state.Movies[i].Unknown9C = append([]uint64(nil), state.Movies[i].Unknown9C...)
+		}
+		state.LoadReady, state.loadRevision = false, 0
 		state.Started = [2]bool{}
+		state.StartAcknowledged = false
 		state.LastIncident = [2]*uint32{}
 		core.City = &state
+	}
+	if old.Startup != nil {
+		state := *old.Startup
+		state.observed = maps.Clone(old.Startup.observed)
+		state.LastIncident = nil
+		state.Cinematic.Unknown18 = append([]uint64(nil), state.Cinematic.Unknown18...)
+		state.Cinematic.Unknown9C = append([]uint64(nil), state.Cinematic.Unknown9C...)
+		if state.Objective != nil {
+			objective := *state.Objective
+			if objective.Waypoints != nil {
+				waypoints := *objective.Waypoints
+				objective.Waypoints = &waypoints
+			}
+			state.Objective = &objective
+		}
+		core.Startup = &state
+	}
+	// Preparation reserves application bytes, but only a whole-write receipt
+	// releases startup. Reopen the earliest unreceived load boundary on a new
+	// manager and preserve any following transition in order. A late successful
+	// receipt already removed its prepared publication from the old core.
+	var loads []selectedAccountLoadTransition
+	if prepared := old.Publication.prepared; prepared != nil && prepared.data.load != nil {
+		loads = append(loads, *prepared.data.load)
+	}
+	if pending := old.Publication.pending.load; pending != nil {
+		loads = append(loads, *pending)
+	}
+	loads = append(loads, old.Publication.loadBacklog...)
+	if len(loads) != 0 {
+		core.Load = loads[0].before
+		core.Membership.Load = core.Load.Marshal()
+		core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
+		core.Publication.loadBacklog = loads
+		core.Publication.retainNextLoad()
+		if core.Startup != nil && !core.Startup.PlayableRequested {
+			core.Startup.InitialLoadComplete = core.Load.GoalPhase == 0
+		}
+	}
+	core.Publication.recovery = retainReplicationRecovery(old)
+	if core.Publication.recovery != nil && core.Publication.loadBaseline == nil {
+		core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
+	}
+	if core.City != nil && core.City.Phase <= 1 && core.Publication.loadBaseline == nil {
+		core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
+	}
+	if err := a.resumeStoryDelivery(previous, s, core, 1, core.ResumedScene); err != nil {
+		return err
 	}
 	s.mu.Lock()
 	s.activity, s.restorationSocket = a, 1

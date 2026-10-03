@@ -1,0 +1,151 @@
+package bap
+
+import (
+	"bufio"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestRestorationPriorProfilePreflight(t *testing.T) {
+	dir := os.Getenv("D1_RESTORATION_PREFLIGHT_DIR")
+	if dir == "" {
+		t.Fatal("explicit directory required")
+	}
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(dir, "prepared.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	account, err := store.Account(ctx, "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountPayload, err := BuildAccountInvestmentResources(ctx, store, account, 0x200000000ef35ec8, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "generated-account.bin"), accountPayload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	state, err := loadCharacterInvestmentState(ctx, store, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload, err := BuildCharacterInvestmentResources(ctx, store, "titan-light8", 0, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "generated-resources.bin"), payload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items := map[string]RuntimeItemState{}
+	var keys [20]uint64
+	for _, p := range rows.Parents {
+		for _, r := range p.Children {
+			if r.Token == BAP7BTokenSelectedActivity {
+				keys, _, err = selectedEquipmentPrefix(r.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if r.Token == BAP7BTokenRuntimeItem {
+				item, e := DecodeRuntimeItemState(r.Body)
+				if e != nil {
+					t.Fatal(e)
+				}
+				items[fmt.Sprintf("%016x", item.Key)] = item
+			}
+		}
+	}
+	owned := map[string]db.Item{}
+	for _, v := range state.Items {
+		owned[v.RuntimeKeyHex] = v
+	}
+	refs := map[string]bool{}
+	for _, v := range state.References {
+		if _, ok := owned[v.RuntimeKeyHex]; !ok {
+			t.Fatal("unowned reference", v.RuntimeKeyHex)
+		}
+		refs[v.RuntimeKeyHex] = true
+	}
+	equipped := []string{}
+	buckets := map[string]bool{}
+	for _, key := range keys {
+		if key == 0 {
+			continue
+		}
+		k := fmt.Sprintf("%016x", key)
+		item, ok := owned[k]
+		if !ok || !refs[k] {
+			t.Fatal("unowned equipment", k)
+		}
+		if buckets[item.Bucket] {
+			t.Fatal("duplicate equipped bucket", item.Bucket)
+		}
+		buckets[item.Bucket] = true
+		equipped = append(equipped, k)
+	}
+	priorItems := map[string]RuntimeItemState{}
+	trace, err := os.Open("/Users/nickgregory/dev/d1/.d1/worktrees/restoration/.d1/runlogs/restoration-20260917/q-traces/decrypted_bap.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer trace.Close()
+	scan := bufio.NewScanner(trace)
+	scan.Buffer(make([]byte, 65536), 16<<20)
+	for scan.Scan() {
+		var frame struct {
+			Kind    string `json:"kind"`
+			ID      uint16 `json:"id"`
+			Frame   int    `json:"frame_order"`
+			Payload string `json:"payload_hex"`
+		}
+		if err = json.Unmarshal(scan.Bytes(), &frame); err != nil {
+			t.Fatal(err)
+		}
+		if frame.Kind != "bap_frame" || frame.ID != 123 || frame.Frame >= 119 {
+			continue
+		}
+		raw, e := hex.DecodeString(frame.Payload)
+		if e != nil {
+			t.Fatal(e)
+		}
+		prior, e := ParseResourceListPayload(raw)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, p := range prior.Parents {
+			for _, r := range p.Children {
+				if r.Token != BAP7BTokenRuntimeItem {
+					continue
+				}
+				v, e := DecodeRuntimeItemState(r.Body)
+				if e != nil {
+					t.Logf("prior frame%d partial/runtime decode: %v", frame.Frame, e)
+					continue
+				}
+				priorItems[fmt.Sprintf("%016x", v.Key)] = v
+			}
+		}
+	}
+	report := map[string]any{"prior_items": priorItems, "equipment": equipped, "items": items, "history": state.History, "native_values": state.NativeValues, "owned_count": len(owned), "references": len(refs)}
+	data, err := json.MarshalIndent(report, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "generated-profile.json"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d owned items, %d equipped; all equipment/references owned", len(owned), len(equipped))
+}

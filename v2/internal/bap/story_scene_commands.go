@@ -21,6 +21,11 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 			mode = "members"
 		}
 		annotations, err = generatedRestorationDockInitialAnnotations(scene, mode)
+	case core.Story.Kind == "warmind" && scene.MapBubble == 11:
+		// The primary owns this authored Shore placement even though the
+		// public-world companion transports its arrival incident. Scene entry
+		// enables observation; the mission's reach_shore phase gates progression.
+		annotations = []namedSensorInitialState{{Registry: "79d97fdd", Name: "cosmo_m2_phase01_dry_sea.obj_m2_o2a._player_trigger", Family: 29, State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}}}}
 	case core.Story.Kind == "warmind" && scene.MapBubble == 9:
 		mode := core.Story.LocalInitializationMode
 		if mode == "" {
@@ -116,7 +121,17 @@ func darkWithinLunarAnnotations(scene packageSceneDefinition) ([]namedSensorInit
 	if err != nil {
 		return nil, err
 	}
-	annotations := []namedSensorInitialState{{Registry: registry, Name: objective.Name, Family: 3, State: SensorInitialState{AIObjective: &AIObjectiveInitialState{}}}}
+	annotations := []namedSensorInitialState{{Registry: registry, Name: objective.Name, Family: 3, State: SensorInitialState{AIObjective: zeroAIObjectiveInitialState()}}}
+	// These phase placements are local to the Lunar scene, despite using a
+	// different registry from its encounter triggers. Retail 46221 and the
+	// successful AD scene 8228 initialize both enabled. Their activity-owned
+	// lifetime is retained by initializeStoryScene on refresh and re-entry.
+	for _, name := range []string{
+		"cosmo_m1_phase00_dome_a.obj_m1_o1a._player_trigger",
+		"cosmo_m1_phase00_dome_a.obj_m1_o1c._player_trigger",
+	} {
+		annotations = append(annotations, namedSensorInitialState{Registry: "ff4a0c1a", Name: name, Family: 29, State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}}})
+	}
 	for _, def := range scene.Sensors {
 		if def.Key == registry && def.Variant == 1 {
 			annotations = append(annotations, namedSensorInitialState{Registry: registry, Name: def.Name, Family: 1, State: SensorInitialState{Squad: &SquadInitialState{AIObjective: ref}}})

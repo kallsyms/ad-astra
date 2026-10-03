@@ -28,7 +28,7 @@ type BountyClaim struct {
 }
 
 func (s *Store) ListBountyClaims(ctx context.Context, characterID string) ([]BountyClaim, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT receipt_json FROM bounty_claims WHERE character_id=? ORDER BY runtime_key_hex`, characterID)
+	rows, err := s.db.QueryContext(ctx, `SELECT receipt_json FROM bounty_claims WHERE character_id=? AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?)) ORDER BY runtime_key_hex`, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (s *Store) ListBountyClaims(ctx context.Context, characterID string) ([]Bou
 	return out, rows.Err()
 }
 func (s *Store) ListRewardProgressions(ctx context.Context, characterID string) ([]RewardProgression, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT l.entry_count,p.slot,p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id WHERE p.character_id=? ORDER BY p.slot`, characterID)
+	rows, err := s.db.QueryContext(ctx, `SELECT l.entry_count,p.slot,p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id WHERE p.character_id=? AND (?='' OR p.character_id IN (SELECT id FROM characters WHERE account_id=?)) ORDER BY p.slot`, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}

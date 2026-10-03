@@ -1,0 +1,32 @@
+{
+  "scope": "Offline prior-client-state reconstruction only. No mission admission or completion claim.",
+  "earlier_client_frame": 7177,
+  "earlier_connection": 7,
+  "subsequent_historical_dark_selection_frame": 7753,
+  "retail_source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+  "retail_frame": 10848,
+  "old_policy": "69fe05b projector: last_destination=mars selected MarsExclusionInventory; not restored in serving code",
+  "equipment_count": 16,
+  "owned_item_count": 39,
+  "all_equipment_owned_referenced_unique_bucket": true,
+  "published_equipment_history_native_values_equal_prior": true,
+  "published_equipped_talents_equal_prior": true,
+  "preserved_original_awards": 26,
+  "preserved_all_original_owned_items": true,
+  "preserved_G_preferences": true,
+  "pending_rewards": 0,
+  "intentional_difference": "Only prior equipped subset imported; 51 source backpack items omitted, all existing earned items retained. Existing level/light, account/character identity, award counters and unrelated progression remain authoritative. Reference slots rebuilt from normal owned inventory.",
+  "shared_migration_observation": "G and fresh-demo have identical low Striker seed talents/history; G migration omits native_values/account baseline. Restoring those alone would not reconstruct mature historical AD.",
+  "production_changed": false,
+  "files": {
+    "historical-ad.sqlite": "6585cc2b060fef0fae89795e83fb9e9caf5b78612a144b726fc8b5832e7cded7",
+    "prepared-before-mission.sqlite": "133dd39854dc85de63603031f829148df38047370ae879dbccdc6d7f7de1e118",
+    "reconstructed-dark.sqlite": "ce236d94e65916fc685fd3cba441b3398376988701abcb8011545e7b7db67a7e",
+    "explicit-prior-state.json": "e46272444ad494787250a3aa7dc14f78c6f88087976ba8ed426bd42f6b81bf21",
+    "prior-native-values.json": "43af5d89700a2140e891955a3d0ce629e1496280adaf1bb234b68a0d5b2703ab",
+    "fixture-preflight.log": "9eab0befb4dcfca37708afbd05b6d9d86cfcfac94d0dcd3c06bd18b01ac0e21f",
+    "prepare_fixture_test.go": "28e8e62a3fe33c3740d9d00109a549e3cb1249432fe7dcf7ccfd6016d111bad9",
+    "preflight_test.go": "01b8e906265faf51da4966a1e29756e25d2f953c25243ba51566230fe899cbf5",
+    "resource_compare.py": "b6e0fc1b8748b42c54ea534f142bbb8719ee0633fde559f2ab34e18d6840aa4b"
+  }
+}

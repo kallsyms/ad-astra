@@ -53,35 +53,58 @@ func WorldActivityLogAttributes(local, remote string, packet []byte) []any {
 	return attrs
 }
 
-// CookieEchoFields preserves the captured tail-relative layout. The >=108
-// envelope bound and two fixed header bytes are the live listeners' admission
-// rule; trailing extensions before the final key remain accepted.
+// CookieEchoFields preserves all native fields instead of accepting arbitrary
+// tail-relative extensions. Native 00b54920 reads exactly 199 wire bytes.
 type CookieEchoFields struct {
-	ClientTag  [2]byte
-	SecurityID [8]byte
-	PublicKey  [bdDTLSPublicKeyLength]byte
+	ReplyTag       [2]byte
+	HeaderSequence uint32
+	InitAck        InitAck
+	Address        CommonAddress
+	ClientTag      [2]byte
+	SecurityID     [8]byte
+	PublicKey      [bdDTLSPublicKeyLength]byte
 }
 
 func ParseCookieEcho(packet []byte) (CookieEchoFields, bool) {
 	var fields CookieEchoFields
-	if len(packet) < 108 || packet[0] != bdDTLSCookieEcho || packet[1] != bdDTLSVersion ||
-		packet[8] != bdDTLSInitAck || packet[9] != bdDTLSVersion {
+	if len(packet) != 199 || packet[0] != bdDTLSCookieEcho || packet[1] != bdDTLSVersion {
 		return fields, false
 	}
-	copy(fields.ClientTag[:], packet[10:12])
-	copy(fields.SecurityID[:], packet[len(packet)-108:len(packet)-100])
-	copy(fields.PublicKey[:], packet[len(packet)-100:])
+	var err error
+	fields.InitAck, err = ParseInitAck(packet[8:60])
+	if err != nil {
+		return fields, false
+	}
+	fields.Address, err = ParseCommonAddress(packet[60:91])
+	if err != nil {
+		return fields, false
+	}
+	copy(fields.ReplyTag[:], packet[2:4])
+	fields.HeaderSequence = binary.LittleEndian.Uint32(packet[4:8])
+	fields.ClientTag = fields.InitAck.ReplyTag
+	copy(fields.SecurityID[:], packet[91:99])
+	copy(fields.PublicKey[:], packet[99:])
 	return fields, true
 }
 
+func MarshalCookieEcho(ack InitAck, address CommonAddress, publicKey []byte) []byte {
+	if len(publicKey) != bdDTLSPublicKeyLength {
+		return nil
+	}
+	out := []byte{bdDTLSCookieEcho, bdDTLSVersion, ack.InitTag[0], ack.InitTag[1], 0, 0, 0, 0}
+	out = append(out, ack.Marshal()...)
+	out = append(out, address.Marshal()...)
+	out = append(out, ack.SecurityID[:]...)
+	return append(out, publicKey...)
+}
+
 func CookieAck(fields CookieEchoFields, serverPublicKey []byte) []byte {
-	response := make([]byte, 0, 116)
-	response = append(response, bdDTLSCookieAck, bdDTLSVersion)
-	response = append(response, fields.ClientTag[:]...)
-	response = append(response, 0, 0, 0, 0)
-	response = append(response, serverPublicKey...)
-	response = append(response, fields.SecurityID[:]...)
-	return response
+	if len(serverPublicKey) != bdDTLSPublicKeyLength {
+		return nil
+	}
+	ack := CookieAckFields{ReplyTag: fields.ClientTag, SecurityID: fields.SecurityID}
+	copy(ack.PublicKey[:], serverPublicKey)
+	return ack.Marshal()
 }
 
 func EchoResponse(packet []byte, requestType, responseType byte) ([]byte, bool) {
@@ -91,37 +114,4 @@ func EchoResponse(packet []byte, requestType, responseType byte) ([]byte, bool) 
 	response := append([]byte(nil), packet...)
 	response[0] = responseType
 	return response, true
-}
-
-func AckPayload(sequence uint32) []byte {
-	out := make([]byte, 6)
-	binary.LittleEndian.PutUint16(out[:2], 1)
-	binary.LittleEndian.PutUint32(out[2:6], sequence)
-	return out
-}
-
-func AckPairPayload(firstSequence, secondSequence uint32) []byte {
-	out := make([]byte, 12)
-	copy(out[:6], AckPayload(firstSequence))
-	copy(out[6:], AckPayload(secondSequence))
-	return out
-}
-
-func OpenPayload(clientPlaintext []byte) []byte {
-	out := make([]byte, 48)
-	sum := sha256.Sum256(clientPlaintext)
-	copy(out[:16], sum[:16])
-	if len(clientPlaintext) >= 64 {
-		copy(out[16:], clientPlaintext[32:64])
-	} else if len(clientPlaintext) >= 48 {
-		copy(out[16:], clientPlaintext[16:48])
-	}
-	return out
-}
-
-func PeerReadyPayload(sequence uint32) []byte {
-	out := make([]byte, 20)
-	copy(out[:6], AckPayload(sequence))
-	binary.LittleEndian.PutUint16(out[6:8], 3)
-	return out
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"golang.org/x/oauth2"
 )
 
@@ -25,7 +26,7 @@ func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Bungie API key is not configured", http.StatusServiceUnavailable)
 		return
 	}
-	state := random()
+	state := securetoken.New()
 	_, e := s.Store.exec(r.Context(), `INSERT INTO aa_states(token,user_id,session_hash,expiry) VALUES(?,?,?,?)`, digest(state), uid, digest(s.Sessions.Token(r.Context())), time.Now().Add(10*time.Minute).Unix())
 	if e != nil {
 		http.Error(w, "could not begin linking", http.StatusInternalServerError)

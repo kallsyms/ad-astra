@@ -1,0 +1,285 @@
+{
+  "source_manifest": "ec0da80072651189cd28ff382cae5a7061496a95685dece111dd2f6ac40d040a",
+  "candidate_sha256": "5092731be2bd8d731e1aa7286ce1d1d01d93f3763e8d7484608a01115bcb88cc",
+  "trace_sha256": "70a93fbf152f3f293671750c6f09d2fbcdb0caf7a76ab3734ba1231ac888dcb2",
+  "typed_first_attempt_sha256": "b836cf376e1ea129925c67988887ead022ead512ac4a50c09733c5adb841128e",
+  "runtime": {
+    "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "peer_flags": [],
+    "assists": [],
+    "decoder_policy": "PPU and SPU LLVM",
+    "setup_correction": "Runtime image lacks ip. First server start exited before login; started same isolated trial with sleep15 and host nsenter assigning owned network aliases."
+  },
+  "selection": {
+    "ActivityHash": 3399843403,
+    "ActivityType": 1686739444
+  },
+  "result": "Atmospheric flight; no Current/C06/HUD; client repeats auxiliary attachment internally. No relaunch.",
+  "memberships": [
+    {
+      "frame": 300,
+      "connection": 1,
+      "revision": 1,
+      "members_present": true,
+      "members": []
+    },
+    {
+      "frame": 313,
+      "connection": 1,
+      "revision": 3,
+      "members_present": false,
+      "members": []
+    },
+    {
+      "frame": 341,
+      "connection": 1,
+      "revision": 4,
+      "members_present": true,
+      "members": [
+        {
+          "Index": 80,
+          "Kind": 1,
+          "Owner": 1,
+          "Group": 0,
+          "Ready": false,
+          "Count": 1,
+          "Tail": 0
+        }
+      ]
+    },
+    {
+      "frame": 346,
+      "connection": 1,
+      "revision": 5,
+      "members_present": false,
+      "members": []
+    },
+    {
+      "frame": 363,
+      "connection": 1,
+      "revision": 6,
+      "members_present": true,
+      "members": [
+        {
+          "Index": 80,
+          "Kind": 1,
+          "Owner": 1,
+          "Group": 0,
+          "Ready": true,
+          "Count": 1,
+          "Tail": 0
+        }
+      ]
+    },
+    {
+      "frame": 372,
+      "connection": 1,
+      "revision": 7,
+      "members_present": false,
+      "members": []
+    },
+    {
+      "frame": 377,
+      "connection": 1,
+      "revision": 8,
+      "members_present": false,
+      "members": []
+    },
+    {
+      "frame": 388,
+      "connection": 2,
+      "revision": 1,
+      "members_present": true,
+      "members": []
+    },
+    {
+      "frame": 391,
+      "connection": 2,
+      "revision": 2,
+      "members_present": true,
+      "members": [
+        {
+          "Index": 80,
+          "Kind": 1,
+          "Owner": 1,
+          "Group": 0,
+          "Ready": true,
+          "Count": 1,
+          "Tail": 0
+        }
+      ]
+    },
+    {
+      "frame": 393,
+      "connection": 2,
+      "revision": 3,
+      "members_present": true,
+      "members": [
+        {
+          "Index": 80,
+          "Kind": 1,
+          "Owner": 1,
+          "Group": 0,
+          "Ready": true,
+          "Count": 1,
+          "Tail": 13901615371444708369
+        }
+      ]
+    },
+    {
+      "frame": 395,
+      "connection": 1,
+      "revision": 9,
+      "members_present": true,
+      "members": [
+        {
+          "Index": 80,
+          "Kind": 1,
+          "Owner": 1,
+          "Group": 0,
+          "Ready": true,
+          "Count": 1,
+          "Tail": 13901615371444708369
+        }
+      ]
+    }
+  ],
+  "auxiliary_outputs": [
+    {
+      "frame": 385,
+      "kind": 4,
+      "bytes": 398,
+      "context": 1,
+      "payload_sha256": "2d00bd5668e4c1359b26cab143721354bfbe3447a301942b095a9bac289fd74f"
+    },
+    {
+      "frame": 386,
+      "kind": 5,
+      "bytes": 43,
+      "context": 2,
+      "payload_sha256": "a56e01a79df9cae524ec07516dd051b5cb2f08628a63303288259a2d90e5bc55"
+    },
+    {
+      "frame": 387,
+      "kind": 0,
+      "bytes": 1536,
+      "context": 3,
+      "payload_sha256": "4c1263ec16e664ae58deae09f03a24c6a3e885bc317d8f3642dff66459b970d8"
+    },
+    {
+      "frame": 388,
+      "kind": 11,
+      "bytes": 7297,
+      "context": 4,
+      "payload_sha256": "6ba334634f46fe806c4044f16f975ef8685f6774d40110a26f45aeb4def9add5"
+    },
+    {
+      "frame": 391,
+      "kind": 11,
+      "bytes": 1952,
+      "context": 5,
+      "payload_sha256": "3bde104783faf18f815cfa4c602cff0b3c88503c91b8d76e90a8fddc4f5dc3ed"
+    },
+    {
+      "frame": 393,
+      "kind": 11,
+      "bytes": 1856,
+      "context": 6,
+      "payload_sha256": "535a490c8abb786beff4abc478aad958502660e8491bb17a273ee5144df6881a"
+    },
+    {
+      "frame": 400,
+      "kind": 5,
+      "bytes": 6,
+      "context": 7,
+      "payload_sha256": "cde67a0f2ed80762f420d830adf266068f0f29cbd0a3b697307196b3bd7b9006"
+    },
+    {
+      "frame": 406,
+      "kind": 5,
+      "bytes": 6,
+      "context": 8,
+      "payload_sha256": "7caea1f1a685effdbd10498a394c936d37455752296c1156818e75cfc695a144"
+    },
+    {
+      "frame": 410,
+      "kind": 5,
+      "bytes": 6,
+      "context": 9,
+      "payload_sha256": "5d78e8fc03d2517892e021580993e9af7e113dafa0dd27a3389de4ab0a5ffe92"
+    },
+    {
+      "frame": 414,
+      "kind": 5,
+      "bytes": 6,
+      "context": 10,
+      "payload_sha256": "2e4724b2c05f5c2a62f585ae45e6ade224d831c991733289eb6e13e358c0e75f"
+    },
+    {
+      "frame": 420,
+      "kind": 5,
+      "bytes": 6,
+      "context": 11,
+      "payload_sha256": "3a94589450da48f1d0894b1e451d8dce2e412b49e6fd8838c293df2aad377aa5"
+    },
+    {
+      "frame": 424,
+      "kind": 5,
+      "bytes": 6,
+      "context": 12,
+      "payload_sha256": "eaf1d5fb21bbeac53049e6df045173d439260c05c269120081d1bd558b7beb22"
+    },
+    {
+      "frame": 430,
+      "kind": 5,
+      "bytes": 6,
+      "context": 13,
+      "payload_sha256": "e9fa354bfba2e715a900c646155fd369a3d18e402849e95b2dade2b6bc2343c9"
+    },
+    {
+      "frame": 434,
+      "kind": 5,
+      "bytes": 6,
+      "context": 14,
+      "payload_sha256": "60e466acfe6bc6f4e6519bcc78d6d235542bf4284c67079d18425e8ebcc253fd"
+    },
+    {
+      "frame": 439,
+      "kind": 5,
+      "bytes": 6,
+      "context": 15,
+      "payload_sha256": "fc7ac32c0a5b6c99ba2a881a9d20f348b25ffeccd611b99156a7695f81335ab1"
+    },
+    {
+      "frame": 445,
+      "kind": 5,
+      "bytes": 6,
+      "context": 16,
+      "payload_sha256": "958df9189c33b3f40f5218ac246e9cd0ec06873eb4a85c15837615d4622f0219"
+    },
+    {
+      "frame": 449,
+      "kind": 5,
+      "bytes": 6,
+      "context": 17,
+      "payload_sha256": "9c09ab649dc6a5c9c486a0dcb77ef5ef3293e4d10bfc13f7668be9df045331f4"
+    },
+    {
+      "frame": 455,
+      "kind": 5,
+      "bytes": 6,
+      "context": 18,
+      "payload_sha256": "227da9b49ac64928d052a170b4d216bfebe00b09386ce138fed595e4a8c28b76"
+    }
+  ],
+  "no_gameplay_acceptance": true,
+  "cleanup": {
+    "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+    "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+    "client1/config.yml": "7f1043b3119cd940821a67f1aa3e221c18898ecf131c6595b89ac3453a8f5645",
+    "client1/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e",
+    "runtime_stopped": true
+  }
+}

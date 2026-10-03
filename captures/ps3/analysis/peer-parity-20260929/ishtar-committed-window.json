@@ -1,0 +1,97 @@
+{
+  "scope": "bounded preceding-state diagnostic; complete output parity remains unproved",
+  "captures": [
+    {
+      "run": "20260728-122404",
+      "decrypted_sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+      "target_connection": 4,
+      "cutoff": 14258,
+      "target": 14277
+    },
+    {
+      "run": "20260730-222358",
+      "decrypted_sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae",
+      "target_connection": 12,
+      "cutoff": 14339,
+      "target": 14355
+    }
+  ],
+  "refresh_native": {
+    "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "producer": "00274620",
+    "membership_object": "activity+0xe08, also applied by00271494",
+    "word0": "membership revision,00012904 returns first uint32",
+    "word1": "0014dcf4 reads activity+110c;00158dbc returns ffffffff if slice==ffffffff else (slice>>3)&0x3f",
+    "wire_word1": "biased signed32; -1 unload,0..63 map bubble index",
+    "analysis_only_changes": "NOP save-register thunks and corrected returning helpers, discarded; gameplay binary unchanged"
+  },
+  "before_guard_ishtar": {
+    "generated_rows": 12,
+    "retail_rows": 4,
+    "record_key_sets": [
+      89,
+      89
+    ],
+    "exact_complete_records": 17,
+    "remaining_local_records": 72,
+    "retail_rows_order": [
+      {
+        "frame": 14268,
+        "kind": 5,
+        "sequence": 46,
+        "records": 0
+      },
+      {
+        "frame": 14272,
+        "kind": 5,
+        "sequence": 48,
+        "records": 0,
+        "withdrawn_map": 10
+      },
+      {
+        "frame": 14272,
+        "kind": 11,
+        "bytes": 28
+      },
+      {
+        "frame": 14277,
+        "kind": 5,
+        "sequence": 49,
+        "records": 89,
+        "reacquired_map": 10
+      }
+    ]
+  },
+  "gaps": [
+    "C11 immediate global snapshot demand not yet established",
+    "first preload sequence activation unresolved; later target may use earlier preload command",
+    "prior published sensed buffers are not live client feedback and not yet restored into production new-manager output",
+    "72 full local auth/sense initializations differ from sparse constructor-reset output",
+    "source/primary pending requests and shared cross-stream chronology not fully replayed",
+    "Patrol prior C06 header word2 and reservation lifetime incomplete",
+    "capture arrival times do not establish dispatch clocks; current comparison uses declared virtual clock and flush",
+    "contexts, coalescing, combined ownership/records and complete encrypted framing remain open"
+  ],
+  "target_used_to_seed_generator": false,
+  "checked_source_manifest": "f54d0e44bb45758a59e0044670ff8fe6e121e56218b5fd58e278b0a3cc006e84",
+  "after_guard_ishtar": {
+    "generated_rows": 9,
+    "retail_rows": 4,
+    "exact_records": 17,
+    "total_records": 89,
+    "whole_target_equal": false
+  },
+  "regression": {
+    "roles": [
+      "current",
+      "target"
+    ],
+    "destinations": [
+      "ishtar",
+      "patrol"
+    ],
+    "candidate": "pass",
+    "only_old_scene_predicate_implementation": "all4 fail premature sensor publication",
+    "test_owner": "nonzero synthetic HardwareID, real issued admission and normal write receipts"
+  }
+}

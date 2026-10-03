@@ -16,6 +16,22 @@ Takeover begins with the first current-reference update after the initial
 a boundary. Waiting until the boundary itself leaves those requests unanswered
 on the legacy fixture path.
 
+## Shared requested-member readiness
+
+The generated core retains readiness when C15 omits State. Explicit stages3
+and4 permit readiness; a newly requested member starts unready, and higher
+numeric stages are not assumed ready. Independent July28/July30 Venus history
+includes both3→4 and direct4 before Current. Native00351df0 projects the
+requested member's Owner and Ready into the controller that permits local-world
+fallback. Owner remains1 in both histories; changing it to2 is not justified.
+
+Sparse publication compares the complete member array after peer projection,
+including descriptors and group generations. Members and Load share one wire
+presence bit, so load-only changes remain published. The five causal S0b body
+oracles use strictly earlier capture state. Whole response windows also contain
+delayed, unchanged global snapshots; dirty-bytes-only suppression is disproven.
+See [the current audit log](../progress_logs/2026-09-29-venus-membership-causal.md).
+
 ## Bootstrap liveness
 
 Tower loading can outlast the six keepalive requests covered by the initial
@@ -82,10 +98,11 @@ three bits of the client's purge body. The two replies share an epoch sequence:
 1/2 outbound, 3/4 returning. Replaying those first epochs is insufficient for
 another crossing.
 
-The server coalesces the optional abandonment into abdication for 100 ms.
-This is an implementation scheduling choice, not a decoded protocol constant;
-the capture sends both requests in the same short burst. Return traversal must
-also work with abdication alone.
+The server processes each release request synchronously. Native claim handling
+accepts incremental masks in the current authority epoch; there is no recovered
+release terminator or reason to wait 100 ms. Abandonment can be absent, split
+across several messages, or refer to another source map. See the source lifetime
+and readiness rules below.
 
 ## Sensor snapshots
 
@@ -234,3 +251,89 @@ NVIDIA `rsx::thread` null-read fault. The fourth trip never started; generation
 5 is not verified. Preserve the distinction between two automated passes and
 the third protocol-only pass. Aggregate evidence:
 `captures/rpcs3/analysis/20260910-ar-repeat-results.json`.
+
+## Incremental entity release and empty abdication
+
+`EntityAuthorityMask.SourceMapSlot` is the resource-map slot, corresponding to
+`Current.Index >> 3`, not the packed slice index. Native `0091f914` sends an
+abdication (`0x20`) even when its entity mask is empty, then independently asks
+`008e8278` to abandon entities from removed resource maps (`0x19`). There is no
+count, final-fragment marker, or mandatory abandonment. `008e674c` processes only
+received set bits and accepts both the current epoch and the next byte epoch,
+including wraparound. S17 and S18 share that epoch; a late claim uses the live
+epoch after intervening purges. Native excerpts and independent hardware mask
+comparisons are in `captures/ps3/analysis/20260927-release-lifecycle/`.
+
+The shared Tower/private handler retains each source's processed mask and emits
+only newly released bits. An explicit return to a source map starts a new source
+lifetime; source-owner reacquisition during departure does not. An initial
+source operation that precedes its first Current survives that first entry.
+Account/wire retirement discards the complete lifetime. Requests contain no
+source generation: a replay from an old visit after a new entry is not
+independently distinguishable by this payload. Transport duplicates and repeated
+requests within the retained lifetime are handled separately.
+
+Map authority and membership are distinct actions. An abdication can withdraw
+its explicitly owned map slot without a Current reference. A genuinely empty
+abdication emits S05 ownership withdrawal and preserves Current; it requires no
+entity purge. Both independent June 16 Moon loads demonstrate this: frames
+86040/86043 in `20260616-161919`, and frames 360/365 in `20260616-172247`.
+The latter request precedes first Current. Source authority returns at generation
+2 at frames 86060 and 382 respectively. Neither withdrawal has an accompanying
+S0b membership withdrawal. For a nonempty release with matching Current, retain
+the captured S0b ordinal -1 handoff. An empty abdication followed by nonempty
+C20/C19 can perform that membership action later without withdrawing the map
+again. Standalone abandonment never borrows another map's Current.
+
+Scene publication retains the committed-Current plus matching-purge boundary
+for nonempty handoffs. A purge must intersect that withdrawn source's first
+claim; an unrelated source's purge cannot acknowledge it. This is evidence of
+purge participation, not proof every claimed entity was purged. July 30 frame
+4935 claims 14 entities while frame 4940 purges 13. Frames 5398 and 5400 separately
+purge disjoint source-12 and source-13 claims. Native `0092ee4c`/`008e674c` have
+local handling and missing-local-client fallback paths, so requiring every bit
+would be incorrect. Later additional masks do not reopen an acknowledged scene
+barrier. Pending source owners are reacquired before the scene; their set is
+retained independently of membership Current.
+
+Release preparation clones its state, reserves wire counters under the session
+lock, and commits masks/ownership only after successful delivery. A write error
+propagates to the connection loop, which closes the uncertain stream; no partial
+transport prefix is retried. No timer callback can outlive account retirement.
+The incremental release model has native, multi-capture and handler-test support;
+its changed transport scheduling has not had a new live gameplay trial.
+
+The low three packed-index bits select an authored slice within the same map;
+changing only those bits preserves the map's release lifetime. An explicit
+checkpoint unload/reconstruction advances the sensor epoch and clears release
+bookkeeping once, even if the rebuilt scene uses the same packed index. Normal
+S17/S18 epoch advancement does not do this. New selected-account admission after
+retirement starts with a fresh wire; strike-guest initial epoch copying likewise
+belongs to a new admitted stream rather than an in-place scene reset.
+
+Lair release control holds the existing activity lifecycle lock through
+prepare/queue/write/commit, so a checkpoint reset cannot overtake an old-scene
+claim. It takes `bubbleMu` before `activity.mu`, consistent with admission's
+transitive `bubbleMu → resourcePublishMu → activity.mu` ordering; the private
+handler has an explicit already-locked entry point. Checkpoint interception
+still runs first. A prepared claim whose scene was retired before publication
+is silent. Paused-writer regressions cover reset-first and claim-first queue
+ordering without injecting a reset outside its owner lock.
+
+
+### Current native acceptance (September 28 final review)
+
+The current generated solo Tower completes Plaza 24 → Hangar 16 → Plaza 24
+with both destination NPC models rendered, matching source masks, membership
+and sensor reacquisition, and connected dwells over 60 seconds. Independent
+C20/C19 fragments can produce S17 epochs 1/1 before S18 epochs 2/3; the next
+crossing uses 4/5. The offline verifier now checks typed mask/source correlation
+and current-or-next claim epochs instead of demanding an increment per fragment.
+It also retains independent June 16 hardware coverage.
+
+Current Moon startup dynamically confirms empty C20 source-map withdrawal via
+S05, followed by the client's independent explicit C15 Current clear/recommit.
+It reaches playable map 8 with 151 resolved sensors, zero pending initialization
+or updates, and ordinary player movement. No mission-completion assertion is
+included. Evidence: `captures/rpcs3/analysis/20260928-remaining-review/` and
+`progress_logs/2026-09-28-final-review-acceptance.md`.

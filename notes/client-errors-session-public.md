@@ -33,7 +33,7 @@ Thus `bee`, `beaver`, `beetle`, and their other-bank equivalents mean an authori
 | --- | ---: | --- |
 | `chinchilla` `0x0b6` | default | Defensive result for a phase above 6 but outside 8..19. No such producer was found. |
 | `chipmunk` `0x0b7` | 8 | Selected activity-slice-set resolution cannot proceed. `0x00354144` maps resolver status 5/6; `0x00354e70` maps status 5/6/7. These mean invalid or missing backing/resource data, membership in set `+0x1154`, or recorded instantiation failure. |
-| `clam` `0x0b8` | 9 | Goal member 2, `atomic-cascade-join-data`, has terminal/failure status >=4 (`0x00354acc..0x00354d7c`). |
+| `clam` `0x0b8` | 9 | Matchmaking/controller slot 2 satisfies the failure predicate >3 after the special status-5 local-host fallback branch (`0x00354acc..0x00354d7c`). The inspected getter produces 0/1/2/3/5; a reachable status-4 producer remains unproven. `0x00340c08(2)` is a slot lookup, not goal member 2. |
 | `chupacabra` `0x0b9` | 10 | Alternate-mode primary-public translator fallback. No phase-10 writer was found. |
 | `cobra` `0x0ba` | 11 | Alternate-mode secondary-public translator fallback. No phase-11 writer was found. |
 | `cockatiel` `0x0bb` | 12 | Configured timer expired while the resolved current session member remained in numeric state 10 (`0x00354980..0x00354ab8`). The state-10 symbolic label is unresolved. |

@@ -45,17 +45,12 @@ func (s *Server) handleBounties(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) removeBounty(w http.ResponseWriter, r *http.Request) {
-	var request struct {
-		Action        string `json:"action"`
-		CharacterID   string `json:"character_id"`
-		RuntimeKeyHex string `json:"runtime_key_hex"`
-	}
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&request); err != nil {
+	var request bountyRemovalRequest
+	if err := s.decodeRequest(r, &request, true); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
+
 	if request.Action != "delete" && request.Action != "remove" {
 		s.writeError(w, http.StatusBadRequest, fmt.Errorf("action must be delete or remove"))
 		return

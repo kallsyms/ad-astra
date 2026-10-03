@@ -1,0 +1,107 @@
+{
+  "scope": "Owned-role Guardian frozen delivery and deferred mission snapshot behavior; no new retail or native gameplay claim",
+  "source_manifest": {
+    "files": 1218,
+    "sha256": "f867e7dbc2a791b92c133aa8986cb20d068ff2f45b4b31186cfaea860448d39e"
+  },
+  "focused_source": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "8cdcec42a2cf8f2e59efdefc244cbbd1c944d355cbf958f48050d5ff35a0cce6"
+    },
+    {
+      "path": "v2/internal/bap/guardian_projection.go",
+      "sha256": "a6c39d222efc051ef79488cff8415e2077d8e5f2499c5f2c8e35d58dd5ed2cbc"
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "sha256": "ced71930a2b51ba451fc49e3db35793cdeea578972ef71fb7977fc973f34247e"
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation.go",
+      "sha256": "c94cb0012553d210ebdf1e1a9436c46e812e780f0e9423a2a78b54d4380f4d65"
+    },
+    {
+      "path": "v2/internal/bap/guardian_delivery_test.go",
+      "sha256": "c69d46b8abf9512f75bb4c5a03183b65e236880ad6e7e2d953da50a8b391175a"
+    },
+    {
+      "path": "v2/internal/bap/guardian_final_test.go",
+      "sha256": "f392329531fe7d1f959c417b42a42e8c30a5add35b82b06dd2b4448c9c1a447a"
+    },
+    {
+      "path": "v2/internal/bap/mission_snapshot_publication.go",
+      "sha256": "820d419fb98ed70e9a7b72ca705aa04d57f661876fa7344073b28560ae8cb53e"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "4c8fb132c85e45e72949b3b4beab880d506d9bc16b54e13ab68054a4cfc5e0fb"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "sha256": "56661e13055e055834fc475bba539f527c07def9e01eb3c458e8f6e3c72990ea"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_publication.go",
+      "sha256": "69d99e41becbc564f4118a1a1671301dbbd51833a35ff8b3bae09ffc067ebb06"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "3e51ea0148d6997811e407aadb83e5bc0e5e104f51b2235e1727073fda9ed01d"
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "sha256": "ee80ffaca68fb99f074edd9dc4fabf9e31ef253719ca714237b143c133b68531"
+    },
+    {
+      "path": "v2/internal/bap/strike_world.go",
+      "sha256": "47f9abd44175c2ef026ee24d02a08bf4237d8ffad53716e0e878f93f7b530a76"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "3afa7282c4d5e21faff799c8e40b70702051a849410b9432d494999b11b9c58d"
+    }
+  ],
+  "checks": [
+    {
+      "name": "full BAP",
+      "seconds": 17.093,
+      "log": "guardian-delivery-final-full.log",
+      "sha256": "1de9e4f7fe0c2e04c48f9509befa3105e740fd451b8fea7f8b9d33a0a70a46d2"
+    },
+    {
+      "name": "affected race",
+      "seconds": 12.119,
+      "log": "guardian-delivery-final-race.log",
+      "sha256": "b3c2caf7fdecf11536030a85a43ba9d50f2e8215b46c55db6f4d2121448925c2"
+    },
+    {
+      "name": "staticcheck v0.8.1 offlineaudit BAP",
+      "seconds": null,
+      "log": "guardian-delivery-final-static.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "preserved results causal audit",
+      "seconds": 0.978,
+      "log": "guardian-delivery-final-results.log",
+      "sha256": "1f204fbcb524e847290568b2dc8ca72c841257b15a602afd5e240c42a448e35e"
+    }
+  ],
+  "remote_log_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "behavioral_tests": [
+    "TestGuardianContinuationAndMixedSnapshotDemandSurviveReplacement",
+    "TestFailedDeferredSnapshotRegeneratesForNewAdmission"
+  ],
+  "retail_results_scope": {
+    "payload_and_sensor_header_matches": 3,
+    "complete_context_window_matches": 0,
+    "cases": 3
+  },
+  "open": [
+    "strike guest fanout remains best effort with independent snapshot policy",
+    "remaining causal mission effects/dependencies and full lifetime reset windows",
+    "outer contexts/periodic status/cross-stream membership and complete transport framing",
+    "full native baseline acceptance queue"
+  ]
+}

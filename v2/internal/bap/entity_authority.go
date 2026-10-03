@@ -1,22 +1,22 @@
 package bap
 
 import (
+	"context"
 	"fmt"
-	"sort"
 )
 
-// EntityAuthorityMask is three4096-bit class masks. SourceGroup belongs to
+// EntityAuthorityMask is three 4096-bit class masks. SourceMapSlot belongs to
 // the request's ownership namespace; masks from different groups cannot merge.
 // The optional C19 three-bit biased enum has no established policy meaning.
 type EntityAuthorityMask struct {
-	SourceGroup uint8
-	Entities    [entityMaskBytes]byte
-	UnknownKind *int8
+	SourceMapSlot uint8
+	Entities      [entityMaskBytes]byte
+	UnknownKind   *int8
 }
 
 func parseEntityAuthorityMask(body []byte, abandonment bool) (EntityAuthorityMask, error) {
 	r := newBubbleReader(body)
-	value := EntityAuthorityMask{SourceGroup: uint8(r.u(8))}
+	value := EntityAuthorityMask{SourceMapSlot: uint8(r.u(8))}
 	for i := range value.Entities {
 		value.Entities[i] = uint8(r.u(8))
 	}
@@ -29,8 +29,8 @@ func parseEntityAuthorityMask(body []byte, abandonment bool) (EntityAuthorityMas
 	return value, nil
 }
 
-// EntityAuthorityClaim is S17. The observed solo authority-kind is4, encoded
-// with bias1 in three bits; 0xa0 was this enum plus padding, not an opaque tail.
+// EntityAuthorityClaim is S17. The observed solo authority-kind is 4, encoded
+// with bias 1 in three bits; 0xa0 was this enum plus padding, not an opaque tail.
 type EntityAuthorityClaim struct {
 	Epoch       uint8
 	Entities    [entityMaskBytes]byte
@@ -76,34 +76,205 @@ func (p EntityAuthorityPurge) acknowledgement(epoch uint8) []byte {
 	return w.Bytes()
 }
 
-func (p *bubbleRelease) addEntityAuthorityMask(value EntityAuthorityMask) {
-	if p.sourceMasks == nil {
-		p.sourceMasks = make(map[byte]*[entityMaskBytes]byte)
-	}
-	mask := p.sourceMasks[value.SourceGroup]
-	if mask == nil {
-		mask = new([entityMaskBytes]byte)
-		p.sourceMasks[value.SourceGroup] = mask
-	}
-	for i := range mask {
-		mask[i] |= value.Entities[i]
-		p.masks[i] |= value.Entities[i]
-	}
+// A request carries its source map slot but no generation. Retain processed
+// masks until an explicit Current enters that map again, or the account's wire
+// is replaced. Reacquiring sensor ownership during departure is not a new visit.
+// Ordered transport cannot distinguish an application replay from an old visit
+// after that boundary; it does reject repeated transport deliveries separately.
+type entityAuthorityRelease struct {
+	membershipWithdrawn bool
+	entered             bool
+	claimed             [entityMaskBytes]byte
+	withdrawn           bool
+	pendingClaim        *[entityMaskBytes]byte
 }
 
-func (p *bubbleRelease) entityAuthorityClaims(epoch byte) [][]byte {
-	keys := make([]int, 0, len(p.sourceMasks))
-	for key := range p.sourceMasks {
-		keys = append(keys, int(key))
+func (b *towerBubbleState) setCurrent(next *bubbleReference) {
+	oldSlot, oldValid := -1, false
+	if b.current != nil {
+		oldSlot, oldValid = sensorSlotForBubble(b.current.Index)
 	}
-	sort.Ints(keys)
-	var bodies [][]byte
-	for _, key := range keys {
-		if *p.sourceMasks[byte(key)] == ([entityMaskBytes]byte{}) {
+	nextSlot, nextValid := sensorSlotForBubble(next.Index)
+	if nextValid != oldValid || nextValid && nextSlot != oldSlot {
+		b.claimEpochStarted = false
+		if nextValid && b.entityReleases != nil {
+			if release := b.entityReleases[byte(nextSlot)]; release != nil && !release.entered {
+				// A source-indexed initial abdication can precede its first
+				// Current. Keep that operation through first scene entry.
+				release.entered = true
+			} else {
+				delete(b.entityReleases, byte(nextSlot))
+			}
+		}
+	}
+	b.current = next
+}
+
+// entityAuthorityResponses requires the session and bubble locks. Native
+// 008e674c applies only received set bits and accepts the current epoch as well
+// as current+1. Each request can therefore finish without an aggregation timer.
+// 0091f914 independently produces abdication and optional per-map abandonment;
+// abandonment is neither a terminator nor permission to withdraw Current.
+func (b *towerBubbleState) entityAuthorityResponses(token [8]byte, value EntityAuthorityMask, abdicate bool) []SelectedAccountResponse {
+	if b.entityReleases == nil {
+		b.entityReleases = make(map[byte]*entityAuthorityRelease)
+	}
+	release := b.entityReleases[value.SourceMapSlot]
+	if release == nil {
+		release = &entityAuthorityRelease{}
+		if b.current != nil {
+			if slot, valid := sensorSlotForBubble(b.current.Index); valid && byte(slot) == value.SourceMapSlot {
+				release.entered = true
+			}
+		}
+		b.entityReleases[value.SourceMapSlot] = release
+	}
+	firstClaim := release.claimed == ([entityMaskBytes]byte{})
+	var delta [entityMaskBytes]byte
+	for i, value := range value.Entities {
+		delta[i] = value &^ release.claimed[i]
+		release.claimed[i] |= value
+	}
+	var responses []SelectedAccountResponse
+	// Source-map authority is independent of membership Current. Initial
+	// Moon abdication can precede Current; its explicit, locally owned map
+	// still withdraws (June 16 17:22, request 360 / map update 365).
+	slot := int(value.SourceMapSlot)
+	if abdicate && !release.withdrawn && slot < 64 && b.sensorOwner != 0 &&
+		b.sensorOwners[slot].enabled && b.sensorOwners[slot].owner == b.sensorOwner {
+		release.withdrawn = true
+		b.handoff = true
+		b.crossed = true
+		b.pendingScene = nil
+		responses = append(responses, b.sensorMapResponse(token, slot, false))
+		b.sensorReleased[slot] = true
+	}
+	// Map withdrawal and membership withdrawal are independent. An empty
+	// abdication can be followed by an entity-bearing fragment in the same
+	// source lifetime, after its map owner has already been withdrawn.
+	if release.withdrawn && !release.membershipWithdrawn && release.claimed != ([entityMaskBytes]byte{}) && b.current != nil && b.current.Ordinal >= 0 {
+		if currentSlot, valid := sensorSlotForBubble(b.current.Index); valid && currentSlot == slot {
+			release.membershipWithdrawn = true
+			ref := *b.current
+			ref.Ordinal = -1
+			b.current = &ref
+			responses = append(responses, b.response(token, SAReplicateMembership, b.membership(bubbleDelta{Current: &ref}, false)))
+		}
+	}
+
+	if delta != ([entityMaskBytes]byte{}) {
+		if firstClaim && !b.claimEpochStarted {
+			b.epoch++
+			b.claimEpochStarted = true
+		}
+		// A purge may have advanced the epoch since an earlier contribution.
+		// Never replay the old epoch stored at the beginning of a crossing.
+		body, _ := (EntityAuthorityClaim{Epoch: b.epoch, Entities: delta, UnknownKind: 4}).marshal()
+		responses = append(responses, b.response(token, 0x17, body))
+		if firstClaim {
+			first := delta
+			release.pendingClaim = &first
+		}
+	}
+	b.refreshEntityPurgeReadiness()
+
+	return responses
+}
+
+func cloneEntityReleases(source map[byte]*entityAuthorityRelease) map[byte]*entityAuthorityRelease {
+	result := make(map[byte]*entityAuthorityRelease, len(source))
+	for slot, release := range source {
+		copy := *release
+		result[slot] = &copy
+	}
+	return result
+}
+
+// prepareEntityAuthority reserves counters while Session.mu is held. The
+// lifetime and once-only publication state remain detached until write success.
+func (b *towerBubbleState) prepareEntityAuthority(token [8]byte, value EntityAuthorityMask, abdicate bool) (towerBubbleState, []SelectedAccountResponse) {
+	next := *b
+	next.entityReleases = cloneEntityReleases(b.entityReleases)
+	responses := next.entityAuthorityResponses(token, value, abdicate)
+	b.responseContext = next.responseContext
+	b.sensorSequence = next.sensorSequence
+	b.revision = next.revision
+	return next, responses
+}
+
+// publishEntityAuthority runs with bubbleMu held, serializing Current, purge,
+// and release requests. Other publishers may advance wire counters while the
+// writer runs, so commit only release fields, never a stale whole-wire copy.
+// A partial transport write returns an error to the session loop, which closes
+// that connection. Its uncertain prefix is never retried on the same stream.
+func (s *Session) publishEntityAuthority(ctx context.Context, b *towerBubbleState, core *selectedAccountCore, next towerBubbleState, responses []SelectedAccountResponse) error {
+	s.mu.Lock()
+	staleScene := b.sensorEpoch != next.sensorEpoch
+	s.mu.Unlock()
+	if staleScene {
+		return nil
+	}
+	if err := s.enqueueSelectedAccountResponsesAndWait(ctx, responses, false); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	if s.closed.Load() || s.selectedCore != core || s.restorationWire() != b {
+		s.mu.Unlock()
+		return fmt.Errorf("entity authority publication outlived its account")
+	}
+	if b.sensorEpoch != next.sensorEpoch {
+		// A newer reset already supersedes this delivered state. Lair holds
+		// activity.mu through publication, preventing reset/claim queue races.
+		s.mu.Unlock()
+		return nil
+	}
+	b.commitEntityAuthority(next)
+	s.mu.Unlock()
+	s.observeSelectedAccountResponses(responses)
+	return nil
+}
+
+// The caller owns Session.mu and has validated the source lifetime.
+func (b *towerBubbleState) commitEntityAuthority(next towerBubbleState) {
+	b.entityReleases = next.entityReleases
+	b.claimEpochStarted = next.claimEpochStarted
+	b.epoch = next.epoch
+	b.handoff, b.crossed = next.handoff, next.crossed
+	b.purgeReceived = next.purgeReceived
+	b.pendingScene = next.pendingScene
+	b.current = next.current
+	b.sensorReleased = next.sensorReleased
+	b.sensorOwners = next.sensorOwners
+}
+
+// The purge identifies entities, not a source map. A first claim can contain
+// locally handled entities as well as entities requiring purge, so require an
+// intersection with its pending evidence, not completion of the entire mask.
+// Later contributions do not enlarge or reopen this scene-readiness barrier.
+func (b *towerBubbleState) acknowledgeEntityPurge(purge EntityAuthorityPurge) {
+	for _, release := range b.entityReleases {
+		if release.pendingClaim == nil {
 			continue
 		}
-		body, _ := (EntityAuthorityClaim{Epoch: epoch, Entities: *p.sourceMasks[byte(key)], UnknownKind: 4}).marshal()
-		bodies = append(bodies, body)
+		for i, value := range purge.Entities {
+			if value&release.pendingClaim[i] != 0 {
+				release.pendingClaim = nil
+				break
+			}
+		}
 	}
-	return bodies
+	b.refreshEntityPurgeReadiness()
+}
+
+func (b *towerBubbleState) refreshEntityPurgeReadiness() {
+	b.purgeReceived = true
+	for slot, released := range b.sensorReleased {
+		if !released {
+			continue
+		}
+		if release := b.entityReleases[byte(slot)]; release != nil && release.pendingClaim != nil {
+			b.purgeReceived = false
+			return
+		}
+	}
 }

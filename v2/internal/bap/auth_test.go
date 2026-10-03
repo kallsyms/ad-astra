@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
@@ -56,7 +57,7 @@ func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {
 					if login.ID != MsgSessionLoginResp {
 						t.Fatal("missing login response")
 					}
-					plaintext, ok, err := sessionPlaintextFromLoginPayload(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
+					plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
 					if err != nil || !ok {
 						t.Fatal("bad session crypto", err)
 					}

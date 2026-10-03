@@ -82,13 +82,7 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 		if pending[i.key] {
 			continue
 		}
-		hash := investment.BucketHash(i.bucket)
-		if i.bucket == "class_ability" {
-			hash = investment.BucketHashes["subclass"]
-		}
-		if i.container == "postmaster" {
-			hash = investment.BucketLostItems
-		}
+		hash := characterReferenceBucket(i.bucket, i.container)
 		layout, ok := investment.InventoryLayout(hash)
 		if !ok || layout.Shared {
 			continue
@@ -105,13 +99,7 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 		if pending[i.key] {
 			continue
 		}
-		hash := investment.BucketHash(i.bucket)
-		if i.bucket == "class_ability" {
-			hash = investment.BucketHashes["subclass"]
-		}
-		if i.container == "postmaster" {
-			hash = investment.BucketLostItems
-		}
+		hash := characterReferenceBucket(i.bucket, i.container)
 		layout, ok := investment.InventoryLayout(hash)
 		if !ok || layout.Shared {
 			continue
@@ -132,7 +120,7 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 		reserved[slot] = i.key
 		used[hash]++
 		zero := 0
-		ref := SelectedItemReferenceInput{CharacterID: cid, RuntimeKeyHex: i.key, RawBAPKind: i.kind, Slot: slot, SelectedCount: 320, Meta0: &i.count, Meta1: &slot, Meta2: &zero, Source: "stored-inventory"}
+		ref := SelectedItemReferenceInput{CharacterID: cid, RuntimeKeyHex: i.key, RawBAPKind: i.kind, Slot: slot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.count, Meta1: &slot, Meta2: &zero, Source: "stored-inventory"}
 		if m, exists := prior[i.key]; exists {
 			if m.order.Valid {
 				v := int(m.order.Int64)
@@ -168,4 +156,14 @@ func vaultBucketCountTx(ctx context.Context, tx *transaction, owner string, hash
 		}
 	}
 	return count, rows.Err()
+}
+
+func characterReferenceBucket(bucket, container string) uint32 {
+	if container == "postmaster" {
+		return investment.BucketLostItems
+	}
+	if bucket == "class_ability" {
+		return investment.BucketHashes["subclass"]
+	}
+	return investment.BucketHash(bucket)
 }

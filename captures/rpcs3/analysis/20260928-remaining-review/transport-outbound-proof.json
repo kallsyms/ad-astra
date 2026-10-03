@@ -1,0 +1,62 @@
+{
+  "direction": "server initiated",
+  "flag": "venus-peer-reservation-sequence",
+  "activity_hash": "caa57e4b",
+  "supported_result": "authenticated native control exchange; application admission refused",
+  "cookie_ack_evidence": "not individually logged for normal initiator; established/key derivation and initial control requests require accepted typed CookieAck; subsequent matching authenticated refusals establish this code path",
+  "pcap_limit": "300s capture expired during menu selection, before handshake; server log is the retained boundary evidence",
+  "correlation": "peer_attempt.go logs refusals only after exact current connection/session/join IDs match",
+  "refusals": [
+    {
+      "time": "2026-09-29T04:05:36.937Z",
+      "tag": "7a3d",
+      "sequence": 1,
+      "plaintext_sha256": "ba5e25b2be74c6da78c6f29ee77f1a897a2f379c165e5bcbf3077b06bb9ada49",
+      "messages": [
+        {
+          "kind": "ConnectRefuse",
+          "native_size": 12,
+          "connection_unknown00": 0,
+          "connection_id": 3002596505,
+          "reason": 2
+        },
+        {
+          "kind": "JoinRefuse",
+          "native_size": 24,
+          "session_id": "d9e6b1b9be1201d1",
+          "join_id": "8fe6e62707c6095c",
+          "reason": 21
+        }
+      ]
+    },
+    {
+      "time": "2026-09-29T04:06:14.708Z",
+      "tag": "fadc",
+      "sequence": 1,
+      "plaintext_sha256": "e931583c4e848b6f297da6dc879bd5c7f9bd745d8a6e9bc4c9ff45777e5f2ecf",
+      "messages": [
+        {
+          "kind": "ConnectRefuse",
+          "native_size": 12,
+          "connection_unknown00": 0,
+          "connection_id": 1953677965,
+          "reason": 2
+        },
+        {
+          "kind": "JoinRefuse",
+          "native_size": 24,
+          "session_id": "46486d34dd4cd465",
+          "join_id": "35b03dc88cbb93c8",
+          "reason": 21
+        }
+      ]
+    }
+  ],
+  "raw_log": "/home/nickgregory/d1-generated-acceptance-20260926/final-review-20260928/transport-outbound-server.log",
+  "raw_log_sha256": "e077156c0f217cdf7d7b6e7cf3887a38973ea1c3a5ef17ab03e2c6b1615153e8",
+  "limits": [
+    "Refusal21 meaning is not inferred",
+    "No reliable peer/world replication pass",
+    "No separately retained native CookieAck datagram"
+  ]
+}

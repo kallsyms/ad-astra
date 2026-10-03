@@ -1,0 +1,11 @@
+//go:build offlineaudit
+package bap
+import("testing";"encoding/hex")
+func TestHAdmissionChronology(t *testing.T){
+ path,err:=resolveRepoRelativePath(".d1/runlogs/native-dark-20261002/dark-h-trace.jsonl");if err!=nil{t.Fatal(err)}
+ for _,f:=range startupAuditConnectionFrames(t,path,1,343){
+  payload,e:=hex.DecodeString(f.PayloadHex);if e!=nil{t.Fatal(e)}
+  if f.ID==MsgSelectedAccountReq {r,e:=ParseSelectedAccountRequest(payload);if e!=nil{t.Fatal(e)};t.Logf("frame%d C%02x ctx%d",f.Order,r.Kind,f.Context);if r.Kind==SAClientAuthoritativeDataUpdate {a,ok:=decodeWorldAuthority(r.Body);t.Logf("  valid%t Current%+v Requested%+v",ok,a.Current,a.Requested)}}
+  if f.ID==MsgSelectedAccountResp {r,e:=ParseSelectedAccountResponse(payload);if e!=nil{t.Fatal(e)};t.Logf("frame%d S%02x ctx%d",f.Order,r.RowKind,f.Context);if r.RowKind==SASensorAuthUpdate {stream,_,_,_:=admissionStreamForTest(t,r.Body);for _,rec:=range stream.Records{if rec.Key==(StorySensorKey{0x4786c0e0,16,3}){life,e:=readActivityLifetimeRecord(rec.initialSensorRecord);t.Logf("  lifetime%+v err%v",life,e)}}}}
+ }
+}

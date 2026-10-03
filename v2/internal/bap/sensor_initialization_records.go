@@ -18,12 +18,9 @@ type orderedInitialSensorRecord struct {
 	initialSensorRecord
 }
 
-// parseSensorInitializationRecords accepts either separate or inline ownership.
-// It validates the complete framing before a caller can replace any records.
-func parseSensorInitializationRecords(body []byte) (sensorInitializationRecords, error) {
-	var out sensorInitializationRecords
-	r := newBubbleReader(body)
-	r.u(8)
+// readSensorStreamHeader shares the variable ownership-map boundary with idle receipts.
+func readSensorStreamHeader(r *bubbleReader) (epoch byte, sequence uint32, start bool) {
+	epoch = byte(r.u(8))
 	if r.bit() {
 		for range 65 {
 			r.bit()
@@ -43,8 +40,17 @@ func parseSensorInitializationRecords(body []byte) (sensorInitializationRecords,
 			}
 		}
 	}
-	r.u(32)
-	r.bit()
+	sequence = uint32(r.u(32))
+	start = r.bit()
+	return
+}
+
+// parseSensorInitializationRecords accepts either separate or inline ownership.
+// It validates the complete framing before a caller can replace any records.
+func parseSensorInitializationRecords(body []byte) (sensorInitializationRecords, error) {
+	var out sensorInitializationRecords
+	r := newBubbleReader(body)
+	readSensorStreamHeader(r)
 	if r.err != nil {
 		return out, fmt.Errorf("invalid initial sensor header: %w", r.err)
 	}

@@ -21,36 +21,29 @@ func activityAdmissionStateRecords(characters [20]uint64, layout ActivityAdmissi
 			key = characters[slot]
 		}
 		authority := initialPlayerSensorState(key)
-		sense := initialPlayerSensorState(0)
-		sense.Unknown6E = 0
-		player := PlayerSensorRecord{Reset: resetAuthority, Authority: &authority}
-		if resetSense {
-			player.Sense = &PlayerSensorObservation{Reset: true, State: &sense}
-		}
+		player := initialPlayerSensorRecord(authority, resetAuthority, resetSense)
 		record, err := player.marshal()
 		if err != nil {
 			return nil, err
 		}
 		add(layout.Registry, 12, layout.FirstPlayer+slot, record)
 	}
-	scoreboard, err := initialActivityScoreboard(characters, layout.HasGameplayStatistics).marshal(resetAuthority)
-	if err != nil {
-		return nil, err
+	for key, state := range activityAdmissionAuthorities(characters, layout) {
+		if key.Variant == 12 {
+			continue
+		}
+		var record initialSensorRecord
+		var err error
+		if experience, ok := state.(NewUserExperienceState); ok {
+			record, err = experience.recordWithSenseReset(resetAuthority, resetSense)
+		} else {
+			record, err = state.record(resetAuthority)
+		}
+		if err != nil {
+			return nil, err
+		}
+		records[key] = record
 	}
-	add(layout.Registry, 15, layout.Scoreboard, scoreboard)
-	add(layout.Registry, 17, layout.Timer, inactiveActivityTimer().record(resetAuthority))
-	lifetime := initialActivityLifetimeState(layout.LifetimePhase)
-	record, err := lifetime.record(resetAuthority)
-	if err != nil {
-		return nil, err
-	}
-	add(layout.Registry, 16, layout.Lifetime, record)
-	experience := layout.Experience
-	record, err = experience.recordWithSenseReset(resetAuthority, resetSense)
-	if err != nil {
-		return nil, err
-	}
-	add(layout.Registry, 39, layout.ExperienceIndex, record)
 	return records, nil
 }
 
@@ -71,4 +64,22 @@ func initialActivityScoreboard(characters [20]uint64, gameplayStatistics bool) A
 	empty := []ActivityScoreboardEntry{}
 	hash := uint32(EmptyDefinitionHash)
 	return ActivityScoreboard{Players: &players, Teams: &teams, Totals: zeroScoreboardStatistics(totalStatistics), Unknown4438: &empty, DefinitionHash: &hash}
+}
+
+// Common admission authority exists even before a mission command populates
+// MissionAuthority. Recovery uses the same typed initializer as admission.
+func activityAdmissionAuthorities(characters [20]uint64, layout ActivityAdmissionLayout) map[StorySensorKey]missionSensorState {
+	states := make(map[StorySensorKey]missionSensorState)
+	for slot := range layout.PlayerSlots {
+		var character uint64
+		if slot < len(characters) {
+			character = characters[slot]
+		}
+		states[StorySensorKey{layout.Registry, 12, layout.FirstPlayer + slot}] = missionPlayerState{initialPlayerSensorState(character)}
+	}
+	states[StorySensorKey{layout.Registry, 15, layout.Scoreboard}] = initialActivityScoreboard(characters, layout.HasGameplayStatistics)
+	states[StorySensorKey{layout.Registry, 17, layout.Timer}] = missionTimerState{inactiveActivityTimer()}
+	states[StorySensorKey{layout.Registry, 16, layout.Lifetime}] = initialActivityLifetimeState(layout.LifetimePhase)
+	states[StorySensorKey{layout.Registry, 39, layout.ExperienceIndex}] = layout.Experience
+	return states
 }

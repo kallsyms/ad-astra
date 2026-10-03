@@ -500,9 +500,33 @@ func devilsCheckpointGoal(phase int8, current worldReference, counter uint32) []
 // buildDevilsLairWipeCountdown matches 9774's 808004a4/80800ab3 authority.
 // Forty 100ms sensor ticks imply a four-second solo preservation policy, not
 // recovery of the retail all-dead predicate. The timer sample is outer-1.
-func buildDevilsLairWipeCountdown(outgoingClock int32) (initialSensorRecord, error) {
+func devilsLairWipeCountdown(outgoingClock int32) (HardWipeState, error) {
 	if outgoingClock <= 0 {
-		return initialSensorRecord{}, fmt.Errorf("invalid checkpoint countdown clock")
+		return HardWipeState{}, fmt.Errorf("invalid checkpoint countdown clock")
 	}
-	return (HardWipeState{Unknown00: true, Unknown01: true, Timer: ActivityTimerState{Running: true, Unknown04: -630719960, Unknown08: 630720040, Unknown10: 40, Unknown14: outgoingClock - 1, Rate: 1}}).record(true)
+	ticks := int32(game.DevilsLairSoloWipeCountdown / sensorClockTick)
+	// July 27's timer stores these two fields at remaining +/- 630720000.
+	// Preserve that relationship when choosing the local countdown duration;
+	// their purpose is not established as a constructor or a protocol deadline.
+	const unknownCountdownOffset = 630720000
+	return HardWipeState{
+		Unknown00: true,
+		Unknown01: true,
+		Timer: ActivityTimerState{
+			Running:   true,
+			Unknown04: ticks - unknownCountdownOffset,
+			Unknown08: ticks + unknownCountdownOffset,
+			Unknown10: ticks,
+			Unknown14: outgoingClock - 1,
+			Rate:      1,
+		},
+	}, nil
+}
+
+func buildDevilsLairWipeCountdown(outgoingClock int32) (initialSensorRecord, error) {
+	state, err := devilsLairWipeCountdown(outgoingClock)
+	if err != nil {
+		return initialSensorRecord{}, err
+	}
+	return state.record(true)
 }

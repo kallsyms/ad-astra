@@ -9,12 +9,15 @@ import (
 // vectors clear current state. The same shape is used for Tower and missions.
 // Native team statistics have capacity12 (8080411e), not a single float.
 type ActivityScoreboard struct {
+	// Publication history belongs to the referenced gameplay world. It is
+	// retained by value and is never part of schema808008d0 serialization.
+	gameplayClock  gameplayClockState
 	Players        *[]ActivityScoreboardPlayer
 	Teams          *[]ActivityScoreboardTeam
 	Totals         *[]*float32
 	Unknown4438    *[]ActivityScoreboardEntry
 	DefinitionHash *uint32
-	Unknown4460    *ActivityScoreboardReference
+	ClockReference *ActivityClockReference
 }
 type ActivityScoreboardPlayer struct {
 	CharacterKey *uint64
@@ -33,9 +36,13 @@ type ActivityScoreboardEntry struct {
 	Unknown08 *uint64
 	Team      *int8
 }
-type ActivityScoreboardReference struct {
-	Unknown00 int32
-	Unknown08 *uint64
+
+// ActivityClockReference is the scoreboard reference at native+4460.
+// Native00c17200 resolves WorldID and converts Ticks using that world's tick
+// interval. This does not prescribe a mission start or pause policy.
+type ActivityClockReference struct {
+	Ticks   int32
+	WorldID *uint64
 }
 
 func writeFloatVector(w *SchemaBitWriter, values *[]*float32, width, capacity int) error {
@@ -135,10 +142,10 @@ func (s ActivityScoreboard) marshal(reset bool) (initialSensorRecord, error) {
 	if s.DefinitionHash != nil {
 		w.WriteUint(uint64(*s.DefinitionHash), 32)
 	}
-	w.WriteBit(s.Unknown4460 != nil)
-	if p := s.Unknown4460; p != nil {
-		w.WriteUint(uint64(uint32(p.Unknown00)^0x80000000), 32)
-		writeJoinScalar(&w, p.Unknown08, 64, 0)
+	w.WriteBit(s.ClockReference != nil)
+	if p := s.ClockReference; p != nil {
+		w.WriteUint(uint64(uint32(p.Ticks)^0x80000000), 32)
+		writeJoinScalar(&w, p.WorldID, 64, 0)
 	}
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
 }
@@ -224,9 +231,9 @@ func parseActivityScoreboard(record initialSensorRecord) (ActivityScoreboard, bo
 		s.DefinitionHash = &v
 	}
 	if r.bit() {
-		p := &ActivityScoreboardReference{Unknown00: int32(uint32(r.u(32)) ^ 0x80000000)}
-		p.Unknown08 = readParticipationScalar(r, p.Unknown08, 64, 0)
-		s.Unknown4460 = p
+		p := &ActivityClockReference{Ticks: int32(uint32(r.u(32)) ^ 0x80000000)}
+		p.WorldID = readParticipationScalar(r, p.WorldID, 64, 0)
+		s.ClockReference = p
 	}
 	if r.err != nil || r.Position != record.Bits || !r.padding() {
 		return s, reset, fmt.Errorf("invalid scoreboard framing%d/%d: %v", r.Position, record.Bits, r.err)

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
@@ -41,7 +43,11 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	history, err := selectedHistoryDeltaFromInventory(inventory, []int{530, 613, 617, 708})
+	slots, err := investment.WarmindSparrowLinkHistory()
+	if err != nil {
+		return err
+	}
+	history, err := selectedHistoryDeltaFromInventory(inventory, slots)
 	if err != nil {
 		return err
 	}

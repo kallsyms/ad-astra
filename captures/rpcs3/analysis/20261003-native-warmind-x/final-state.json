@@ -1,0 +1,2126 @@
+{
+  "state": {
+    "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+    "activity": "warmind",
+    "owner": "local-account/titan-light8",
+    "script_hash": "bb427b2e2f48b7f7319c7a98c9bb5126aed4f576ddafc9886fbdce053e147294",
+    "definition_hash": "41cf760bdb8fd181639716cf0ec163cd0eab6e1b59dc7689474ba79a7a231f4d",
+    "revision": 1637,
+    "state": {
+      "amplifierScans": {
+        "amplifier_coast": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1791014627442
+        },
+        "amplifier_ship": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1791014450799
+        }
+      },
+      "amplifiers": {
+        "amplifier_coast": true,
+        "amplifier_ship": true
+      },
+      "interaction": {},
+      "phase": "postgame",
+      "pipeEncounters": {
+        "activated": true,
+        "monitorSequence": 2,
+        "reinforced": true,
+        "squads": {
+          "pipe_room02a": {
+            "cleared": true,
+            "present": true,
+            "sequence": 52
+          },
+          "pipe_room02b": {
+            "cleared": true,
+            "present": true,
+            "sequence": 23
+          }
+        }
+      },
+      "pipeRoom": {
+        "active": true,
+        "opened": true,
+        "sequence": 33
+      },
+      "squads": {
+        "30": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 153,
+          "state": 2
+        },
+        "31": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 178,
+          "state": 2
+        },
+        "32": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 113,
+          "state": 2
+        },
+        "33": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 231,
+          "state": 2
+        },
+        "35": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 83,
+          "state": 2
+        },
+        "37": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 185,
+          "state": 2
+        },
+        "38": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 60,
+          "state": 2
+        },
+        "39": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 139,
+          "state": 2
+        },
+        "40": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 113,
+          "state": 2
+        },
+        "42": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 70,
+          "state": 2
+        }
+      },
+      "stats": {
+        "deaths": 1,
+        "kills": 51,
+        "precision": 7,
+        "primary": 36
+      }
+    },
+    "pending": [],
+    "seen_summary": {
+      "count": 229,
+      "results_countdown_delivered": true
+    }
+  },
+  "events": [
+    {
+      "revision": 1,
+      "event_id": "created",
+      "type": "activity.created",
+      "data": null
+    },
+    {
+      "revision": 2,
+      "event_id": "opening-ready",
+      "type": "activity.ready",
+      "data": null
+    },
+    {
+      "revision": 4,
+      "event_id": "link_sparrow/incident/2934/0ceac43b",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014267692,
+        "incident": 2934
+      }
+    },
+    {
+      "revision": 5,
+      "event_id": "link_sparrow/incident/2805/0ceac43c",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014267694,
+        "incident": 2805
+      }
+    },
+    {
+      "revision": 6,
+      "event_id": "link_sparrow/interaction/sparrow_link/2",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014267695,
+        "sensor": "sparrow_link"
+      }
+    },
+    {
+      "revision": 8,
+      "event_id": "reach_shore/interaction/sparrow_link/3",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014268291,
+        "sensor": "sparrow_link"
+      }
+    },
+    {
+      "revision": 9,
+      "event_id": "reach_shore/shore_arrival",
+      "type": "sensor.signal",
+      "data": {
+        "atUnixMilli": 1791014398337,
+        "sensor": "shore_arrival"
+      }
+    },
+    {
+      "revision": 11,
+      "event_id": "scan_amplifiers/incident/2934/0ceac43e",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014450796,
+        "incident": 2934
+      }
+    },
+    {
+      "revision": 12,
+      "event_id": "scan_amplifiers/incident/2805/0ceac43f",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014450797,
+        "incident": 2805
+      }
+    },
+    {
+      "revision": 13,
+      "event_id": "scan_amplifiers/interaction/amplifier_ship/2",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014450799,
+        "sensor": "amplifier_ship"
+      }
+    },
+    {
+      "revision": 15,
+      "event_id": "scan_amplifiers/interaction/amplifier_ship/3",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014451573,
+        "sensor": "amplifier_ship"
+      }
+    },
+    {
+      "revision": 16,
+      "event_id": "warmind-scan/amplifier_ship/9/1791014459799",
+      "type": "warmind.scan.elapsed",
+      "data": {
+        "atUnixMilli": 1791014459799,
+        "endpoint": "amplifier_ship",
+        "stage": 9
+      }
+    },
+    {
+      "revision": 18,
+      "event_id": "scan_amplifiers/interaction/amplifier_ship/4",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014460409,
+        "sensor": "amplifier_ship"
+      }
+    },
+    {
+      "revision": 19,
+      "event_id": "warmind-scan/amplifier_ship/10/1791014460799",
+      "type": "warmind.scan.elapsed",
+      "data": {
+        "atUnixMilli": 1791014460800,
+        "endpoint": "amplifier_ship",
+        "stage": 10
+      }
+    },
+    {
+      "revision": 21,
+      "event_id": "warmind-scan/amplifier_ship/11/1791014461799",
+      "type": "warmind.scan.elapsed",
+      "data": {
+        "atUnixMilli": 1791014461799,
+        "endpoint": "amplifier_ship",
+        "stage": 11
+      }
+    },
+    {
+      "revision": 23,
+      "event_id": "scan_amplifiers/interaction/amplifier_ship/5",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014462441,
+        "sensor": "amplifier_ship"
+      }
+    },
+    {
+      "revision": 24,
+      "event_id": "combat/4/death/0ceac440",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "xp": 0
+      }
+    },
+    {
+      "revision": 26,
+      "event_id": "scan_amplifiers/incident/2934/0ceac442",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014627439,
+        "incident": 2934
+      }
+    },
+    {
+      "revision": 27,
+      "event_id": "scan_amplifiers/incident/2805/0ceac443",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014627441,
+        "incident": 2805
+      }
+    },
+    {
+      "revision": 28,
+      "event_id": "scan_amplifiers/interaction/amplifier_coast/2",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014627442,
+        "sensor": "amplifier_coast"
+      }
+    },
+    {
+      "revision": 31,
+      "event_id": "infiltrate_skywatch/interaction/amplifier_coast/3",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014628057,
+        "sensor": "amplifier_coast"
+      }
+    },
+    {
+      "revision": 32,
+      "event_id": "warmind-scan/amplifier_coast/9/1791014636442",
+      "type": "warmind.scan.elapsed",
+      "data": {
+        "atUnixMilli": 1791014636442,
+        "endpoint": "amplifier_coast",
+        "stage": 9
+      }
+    },
+    {
+      "revision": 34,
+      "event_id": "infiltrate_skywatch/interaction/amplifier_coast/4",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014637056,
+        "sensor": "amplifier_coast"
+      }
+    },
+    {
+      "revision": 35,
+      "event_id": "warmind-scan/amplifier_coast/10/1791014637442",
+      "type": "warmind.scan.elapsed",
+      "data": {
+        "atUnixMilli": 1791014637442,
+        "endpoint": "amplifier_coast",
+        "stage": 10
+      }
+    },
+    {
+      "revision": 37,
+      "event_id": "warmind-scan/amplifier_coast/11/1791014638442",
+      "type": "warmind.scan.elapsed",
+      "data": {
+        "atUnixMilli": 1791014638442,
+        "endpoint": "amplifier_coast",
+        "stage": 11
+      }
+    },
+    {
+      "revision": 39,
+      "event_id": "infiltrate_skywatch/interaction/amplifier_coast/5",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791014639056,
+        "sensor": "amplifier_coast"
+      }
+    },
+    {
+      "revision": 67,
+      "event_id": "combat/1/kill/0ceac444",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 72,
+      "event_id": "combat/1/kill/0ceac445",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 80,
+      "event_id": "combat/1/kill/0ceac446",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 85,
+      "event_id": "warmind/pipe/pipe_spawn02/1",
+      "type": "warmind.pipe.monitor",
+      "data": {
+        "present": true,
+        "sensor": "pipe_spawn02",
+        "sequence": 1
+      }
+    },
+    {
+      "revision": 130,
+      "event_id": "combat/1/kill/0ceac447",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 155,
+      "event_id": "combat/1/kill/0ceac448",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 159,
+      "event_id": "combat/1/kill/0ceac449",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 167,
+      "event_id": "combat/1/kill/0ceac44b",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 173,
+      "event_id": "combat/1/kill/0ceac44d",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 55
+      }
+    },
+    {
+      "revision": 176,
+      "event_id": "combat/1/kill/0ceac44f",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 179,
+      "event_id": "combat/1/kill/0ceac450",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 182,
+      "event_id": "infiltrate_skywatch/guards_entrance",
+      "type": "sensor.signal",
+      "data": {
+        "atUnixMilli": 1791016052907,
+        "sensor": "guards_entrance"
+      }
+    },
+    {
+      "revision": 184,
+      "event_id": "warmind/pipe/pipe_spawn02/2",
+      "type": "warmind.pipe.monitor",
+      "data": {
+        "present": false,
+        "sensor": "pipe_spawn02",
+        "sequence": 2
+      }
+    },
+    {
+      "revision": 185,
+      "event_id": "infiltrate_skywatch/guards_room",
+      "type": "sensor.signal",
+      "data": {
+        "atUnixMilli": 1791016178096,
+        "sensor": "guards_room"
+      }
+    },
+    {
+      "revision": 187,
+      "event_id": "combat/1/kill/0ceac453",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 190,
+      "event_id": "combat/1/kill/0ceac454",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 193,
+      "event_id": "combat/1/kill/0ceac455",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 196,
+      "event_id": "combat/1/kill/0ceac456",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 199,
+      "event_id": "combat/1/kill/0ceac457",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 55
+      }
+    },
+    {
+      "revision": 202,
+      "event_id": "combat/1/kill/0ceac458",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 205,
+      "event_id": "combat/1/kill/0ceac459",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 208,
+      "event_id": "infiltrate_skywatch/incident/2934/0ceac45a",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791016861721,
+        "incident": 2934
+      }
+    },
+    {
+      "revision": 209,
+      "event_id": "infiltrate_skywatch/incident/2805/0ceac45b",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791016861724,
+        "incident": 2805
+      }
+    },
+    {
+      "revision": 210,
+      "event_id": "infiltrate_skywatch/interaction/skywatch_terminal/2",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791016861727,
+        "sensor": "skywatch_terminal"
+      }
+    },
+    {
+      "revision": 433,
+      "event_id": "combat/1/kill/0ceac45c",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 436,
+      "event_id": "combat/1/kill/0ceac45d",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 439,
+      "event_id": "combat/1/kill/0ceac45e",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 460,
+      "event_id": "combat/1/kill/0ceac460",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 589,
+      "event_id": "combat/1/kill/0ceac462",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 592,
+      "event_id": "combat/1/kill/0ceac463",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 597,
+      "event_id": "combat/1/kill/0ceac464",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 669,
+      "event_id": "combat/1/kill/0ceac467",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 676,
+      "event_id": "combat/1/kill/0ceac469",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 680,
+      "event_id": "combat/1/kill/0ceac46a",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1020,
+      "event_id": "combat/1/kill/0ceac46b",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1050,
+      "event_id": "combat/1/kill/0ceac46c",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1063,
+      "event_id": "combat/1/kill/0ceac46d",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1077,
+      "event_id": "combat/1/kill/0ceac46f",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1091,
+      "event_id": "combat/1/kill/0ceac470",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 55
+      }
+    },
+    {
+      "revision": 1236,
+      "event_id": "combat/1/kill/0ceac472",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1246,
+      "event_id": "combat/1/kill/0ceac473",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1250,
+      "event_id": "combat/1/kill/0ceac474",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1254,
+      "event_id": "combat/1/kill/0ceac475",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1259,
+      "event_id": "combat/1/kill/0ceac476",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1268,
+      "event_id": "combat/1/kill/0ceac477",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1305,
+      "event_id": "combat/1/kill/0ceac478",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1344,
+      "event_id": "combat/1/kill/0ceac47a",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1380,
+      "event_id": "combat/1/kill/0ceac47b",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1416,
+      "event_id": "combat/1/kill/0ceac47c",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 55
+      }
+    },
+    {
+      "revision": 1422,
+      "event_id": "combat/1/kill/0ceac47d",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1542,
+      "event_id": "combat/1/kill/0ceac47e",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1546,
+      "event_id": "combat/1/kill/0ceac47f",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 30
+      }
+    },
+    {
+      "revision": 1556,
+      "event_id": "combat/1/kill/0ceac480",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1593,
+      "event_id": "combat/1/kill/0ceac481",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1612,
+      "event_id": "combat/1/kill/0ceac482",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 30
+      }
+    },
+    {
+      "revision": 1616,
+      "event_id": "combat/1/kill/0ceac483",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1622,
+      "event_id": "combat/1/kill/0ceac484",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1627,
+      "event_id": "combat/1/kill/0ceac485",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1632,
+      "event_id": "destroy_array/interaction/skywatch_terminal/3",
+      "type": "interaction.evidence",
+      "data": {
+        "atUnixMilli": 1791019368524,
+        "sensor": "skywatch_terminal"
+      }
+    },
+    {
+      "revision": 1633,
+      "event_id": "warmind/array/3",
+      "type": "warmind.array.destroyed",
+      "data": null
+    },
+    {
+      "revision": 1636,
+      "event_id": "results-countdown",
+      "type": "mission.countdown.elapsed",
+      "data": null
+    }
+  ],
+  "awards": [
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac444/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac445/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac446/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac447/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac448/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac449/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac44b/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac44d/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 55
+        },
+        {
+          "slot": 5,
+          "amount": 55
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac44f/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac450/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac453/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac454/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac455/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac456/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac457/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 55
+        },
+        {
+          "slot": 5,
+          "amount": 55
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac458/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac459/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac45c/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac45d/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac45e/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac460/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac462/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac463/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac464/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac467/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 35
+        },
+        {
+          "slot": 5,
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac469/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac46a/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac46b/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac46c/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac46d/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac46f/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac470/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 55
+        },
+        {
+          "slot": 5,
+          "amount": 55
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac472/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac473/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac474/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac475/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac476/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac477/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac478/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac47a/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac47b/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac47c/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 55
+        },
+        {
+          "slot": 5,
+          "amount": 55
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac47d/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac47e/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac47f/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 30
+        },
+        {
+          "slot": 5,
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac480/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac481/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac482/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 30
+        },
+        {
+          "slot": 5,
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac483/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac484/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "combat/1/kill/0ceac485/1",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 20
+        },
+        {
+          "slot": 5,
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "activity_hash": 3120351937,
+      "completed_history": [
+        44
+      ],
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "mission-complete",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "defer_items_until_return": true,
+      "completed_at_unix_milli": 1791019491429,
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 3700
+        },
+        {
+          "slot": 5,
+          "amount": 3700
+        }
+      ],
+      "items": [
+        {
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "662de245a80c7b6c",
+          "public_hash": 2888350170,
+          "raw_bap_kind": 32994,
+          "name": "Gatewatch Type 3",
+          "bucket": "gauntlets",
+          "container": "inventory",
+          "power_level": 0,
+          "stack_count": 1,
+          "locked": false,
+          "plugs": null,
+          "selected_reference": {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "662de245a80c7b6c",
+            "raw_bap_kind": 32994,
+            "slot": 163,
+            "selected_count": 322,
+            "meta0": 1,
+            "meta1": 320,
+            "source": "warmind-mission-reward"
+          }
+        },
+        {
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "6a5eaaf7b6f8bc7c",
+          "public_hash": 1417767009,
+          "raw_bap_kind": 34794,
+          "name": "Marshal-A1",
+          "bucket": "primary",
+          "container": "inventory",
+          "power_level": 0,
+          "stack_count": 1,
+          "locked": false,
+          "plugs": null,
+          "selected_reference": {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "6a5eaaf7b6f8bc7c",
+            "raw_bap_kind": 34794,
+            "slot": 164,
+            "selected_count": 322,
+            "meta0": 1,
+            "meta1": 321,
+            "source": "warmind-mission-reward"
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-ec44e489bb2ebf3be254025109a29a14",
+      "event_id": "mission-quest-progress",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "activity": "warmind",
+      "outcome": "step-advanced",
+      "quest_progress": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019ee0098b7",
+        "definition": {
+          "raw_kind": 39095,
+          "public_hash": 583722351,
+          "name": "Secrets of the Fallen",
+          "objectives": [
+            {
+              "hash": 2024917207,
+              "target": 1,
+              "selector": 873
+            },
+            {
+              "hash": 2024917204,
+              "target": 1,
+              "selector": 874
+            }
+          ]
+        },
+        "values": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-10-03T09:24:51.432258575Z",
+        "objectives_complete": true
+      },
+      "quest_claim": {
+        "completed_progress": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019ee0098b7",
+          "definition": {
+            "raw_kind": 39095,
+            "public_hash": 583722351,
+            "name": "Secrets of the Fallen",
+            "objectives": [
+              {
+                "hash": 2024917207,
+                "target": 1,
+                "selector": 873
+              },
+              {
+                "hash": 2024917204,
+                "target": 1,
+                "selector": 874
+              }
+            ]
+          },
+          "values": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "revision": 2,
+          "updated_at": "2026-10-03T09:24:51.432258575Z",
+          "objectives_complete": true
+        },
+        "completion_request": "{\"character_id\":\"titan-light8\",\"runtime_key_hex\":\"60000019ee0098b7\",\"event_id\":\"mission/warmind-ec44e489bb2ebf3be254025109a29a14\",\"mode\":\"set\",\"objectives\":[{\"objective_hash\":2024917204,\"value\":1}]}",
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019ee0098b7",
+        "step_hash": 583722351,
+        "successor_key": "64fefe5bcd8935b6",
+        "claimed_at": "2026-10-03T09:24:51.432258575Z"
+      },
+      "quest_xp": 500
+    }
+  ],
+  "starting_profile": {
+    "character": {
+      "id": "titan-light8",
+      "level": 40,
+      "light": 2
+    },
+    "xp_slots": [
+      {
+        "character_id": "titan-light8",
+        "slot": 3,
+        "value0": 13160,
+        "value1": 34610,
+        "value2": 43229
+      },
+      {
+        "character_id": "titan-light8",
+        "slot": 5,
+        "value0": 347230,
+        "value1": 34610,
+        "value2": 43229
+      }
+    ],
+    "awards": 74,
+    "pending_rewards": 0,
+    "items": 31,
+    "quest_progress": [
+      {
+        "runtime_key_hex": "60000019d457b1aa",
+        "character_id": "titan-light8",
+        "definition_json": "{\"raw_kind\":38712,\"public_hash\":1670349057,\"name\":\"Essential Elements\",\"objectives\":[{\"hash\":2634200877,\"target\":10},{\"hash\":2392690548,\"target\":500}]}",
+        "values_json": "[10,500,0,0,0,0,0,0]",
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:21.148157Z"
+      },
+      {
+        "runtime_key_hex": "60000019d457b1ab",
+        "character_id": "titan-light8",
+        "definition_json": "{\"raw_kind\":38850,\"public_hash\":2532529290,\"name\":\"Slay Enemies\",\"objectives\":[{\"hash\":472255096,\"target\":50}]}",
+        "values_json": "[24,0,0,0,0,0,0,0]",
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:24.268197Z"
+      },
+      {
+        "runtime_key_hex": "60000019ee0098b7",
+        "character_id": "titan-light8",
+        "definition_json": "{\"raw_kind\":39095,\"public_hash\":583722351,\"name\":\"Secrets of the Fallen\",\"objectives\":[{\"hash\":2024917207,\"target\":1,\"selector\":873},{\"hash\":2024917204,\"target\":1,\"selector\":874}]}",
+        "values_json": "[1,0,0,0,0,0,0,0]",
+        "revision": 1,
+        "updated_at": "2026-09-18T04:40:54.904579Z"
+      }
+    ],
+    "native_history_42_43_44": {
+      "42": 1,
+      "43": 1,
+      "44": 1
+    }
+  },
+  "final_profile": {
+    "character": {
+      "id": "titan-light8",
+      "level": 40,
+      "light": 2
+    },
+    "xp_slots": [
+      {
+        "character_id": "titan-light8",
+        "slot": 3,
+        "value0": 18675,
+        "value1": 40125,
+        "value2": 48744
+      },
+      {
+        "character_id": "titan-light8",
+        "slot": 5,
+        "value0": 352745,
+        "value1": 40125,
+        "value2": 48744
+      }
+    ],
+    "awards": 127,
+    "pending_rewards": 0,
+    "items": 33,
+    "quest_progress": [
+      {
+        "runtime_key_hex": "60000019d457b1aa",
+        "character_id": "titan-light8",
+        "definition_json": "{\"raw_kind\":38712,\"public_hash\":1670349057,\"name\":\"Essential Elements\",\"objectives\":[{\"hash\":2634200877,\"target\":10},{\"hash\":2392690548,\"target\":500}]}",
+        "values_json": "[10,500,0,0,0,0,0,0]",
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:21.148157Z"
+      },
+      {
+        "runtime_key_hex": "60000019d457b1ab",
+        "character_id": "titan-light8",
+        "definition_json": "{\"raw_kind\":38850,\"public_hash\":2532529290,\"name\":\"Slay Enemies\",\"objectives\":[{\"hash\":472255096,\"target\":50}]}",
+        "values_json": "[24,0,0,0,0,0,0,0]",
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:24.268197Z"
+      },
+      {
+        "runtime_key_hex": "64fefe5bcd8935b6",
+        "character_id": "titan-light8",
+        "definition_json": "{\"raw_kind\":39096,\"public_hash\":3931214578,\"name\":\"Talk to Zavala\",\"objectives\":[{\"hash\":162959809,\"target\":1,\"selector\":875}]}",
+        "values_json": "[0,0,0,0,0,0,0,0]",
+        "revision": 1,
+        "updated_at": "2026-10-03T09:24:51.432258575Z"
+      }
+    ],
+    "native_history_42_43_44": {
+      "42": 1,
+      "43": 1,
+      "44": 3
+    }
+  },
+  "source_db_sha256": "d24beef800a98053db2210e1295c0a80d3a791b845a70da6a186b0bc234b58ee",
+  "event_counts": {
+    "activity.created": 1,
+    "activity.ready": 1,
+    "command.delivered": 128,
+    "interaction.evidence": 20,
+    "sensor.signal": 3,
+    "warmind.scan.elapsed": 6,
+    "combat.report": 52,
+    "warmind.piperoom.state": 33,
+    "warmind.pipe.squad": 75,
+    "warmind.pipe.monitor": 2,
+    "warmind.squad.state": 1314,
+    "warmind.array.destroyed": 1,
+    "mission.countdown.elapsed": 1
+  },
+  "combat_xp": 1315
+}

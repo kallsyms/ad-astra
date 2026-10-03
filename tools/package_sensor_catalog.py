@@ -32,6 +32,7 @@ def parse_scenario(blob):
         for state_index, offset in enumerate(array(blob, group + 4, 0x808006a8, 60)):
             states.append(dict(bubble_hash=f'{word(blob, group):08x}',
                                state_index=state_index,
+                               public=bool(blob[offset + 12]),
                                state_hash=f'{word(blob, offset + 4):08x}',
                                entry_tag=f'{word(blob, offset + 52):08x}'))
     return dict(name=name_at(blob, 0x28), states=states)
@@ -88,6 +89,8 @@ def scene_roster(catalog, object_tags, map_bubble=None, object_groups=None):
                 row = dict(key=ident[0], variant=ident[1], index=ident[2],
                            name=names[ident], sense_schema=pair[0], auth_schema=pair[1],
                            global_placement=placement['map_bubble'] == -1)
+                if 'object_token' in binding:
+                    row['object_token'] = binding['object_token']
                 if object_groups is not None:
                     row['resource_groups'] = [i for i, group in enumerate(object_groups) if tag in group]
                 if ident in rows:
@@ -199,6 +202,8 @@ def descriptors(blob, tag, slots):
                            map_bubble=struct.unpack('>i', blob[offset+44:offset+48])[0],
                            sense_schema=None if sense == ABSENT else f'{sense:08x}',
                            auth_schema=None if auth == ABSENT else f'{auth:08x}'))
+        if ident[1] == 4 and component == 0x8080092e:
+            result[-1]['object_token'] = f'{word(blob, offset + 52):08x}'
         # Combatants bind a squad immediately after their sensor descriptor.
         # Some social squads have no separate placed squad component: the
         # client registers that sensor from this reference. Schema IDs are
@@ -381,7 +386,7 @@ def main():
             parser.error('--runtime-output requires --scenario')
         raw = tags[args.scenario][1]
         compact_scenes = [{key: scene[key] for key in
-                           ('state_hash', 'state_index', 'entry_tag', 'map_bubble', 'sensors')}
+                           ('state_hash', 'state_index', 'public', 'entry_tag', 'map_bubble', 'sensors')}
                           for scene in scenes]
         compact = dict(format_version=1, game=result['game'],
                        scenario=dict(tag=f'{args.scenario:08x}', name=scenario['name'], scenes=compact_scenes),

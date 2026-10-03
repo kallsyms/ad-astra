@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	nethttp "net/http"
 	"strconv"
 	"sync/atomic"
@@ -17,10 +18,10 @@ import (
 	"github.com/kallsyms/ad-astra/internal/demonware"
 	"github.com/kallsyms/ad-astra/internal/httpcommon"
 	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
-	"github.com/kallsyms/ad-astra/v2/internal/signon"
 )
 
 type Config struct {
@@ -73,9 +74,6 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 		"user_agent", r.UserAgent(),
 		"body_len", len(body),
 	}
-	if truncated {
-		attrs = append(attrs, "body_truncated", true)
-	}
 	if s.cfg.LogBodies && s.cfg.RPCN == nil && len(body) > 0 {
 		attrs = append(attrs, "body_hex", hex.EncodeToString(body))
 	}
@@ -110,11 +108,17 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 	}
 
 	opts := s.cfg.SignOn
+	// Each HTTP request issues a fresh lease. Normalize once before persistence so
+	// the stored expiry equals the whole-second value serialized to the client.
 	opts.ServerTime = time.Now()
-	if opts.RefreshSeconds == 0 {
-		opts.RefreshSeconds = signon.DefaultRefreshSeconds
+	opts.SessionExpires = time.Time{}
+	opts = signon.NormalizeOptions(opts)
+	// The socket peer is the observed address. Forwarded headers are not a
+	// trusted source of identity in this server's direct-listener contract.
+	opts.ObservedClientIP = nil
+	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		opts.ObservedClientIP = net.ParseIP(host)
 	}
-	opts.SessionExpires = opts.ServerTime.Add(time.Duration(opts.RefreshSeconds) * time.Second)
 	if s.cfg.RPCN != nil {
 		if r.TLS == nil {
 			nethttp.Error(w, "TLS required", nethttp.StatusForbidden)

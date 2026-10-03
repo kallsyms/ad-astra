@@ -1,6 +1,25 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
+
+var missionCountdownKey = StorySensorKey{0x4786c0e0, 17, 2}
+
+// The terminal sample is the retained countdown's deadline, not the later
+// publication time. The three observed mission completions preserve Running
+// and Rate while moving the sample forward by the prior remaining ticks.
+func terminalMissionCountdown(prior ActivityTimerState) (ActivityTimerState, error) {
+	if !prior.Running || prior.Rate != 1 || prior.Unknown04 != 0 || prior.Unknown0C != 0 || prior.Unknown08 < 0 || prior.Unknown10 != prior.Unknown08 || prior.Unknown14 < 0 || prior.Unknown1C || prior.Unknown20 != 0 {
+		return ActivityTimerState{}, fmt.Errorf("unsupported mission countdown state")
+	}
+	deadline := int64(prior.Unknown14) + int64(prior.Unknown08)
+	if deadline > math.MaxInt32 {
+		return ActivityTimerState{}, fmt.Errorf("mission countdown deadline outside wire range")
+	}
+	return missionCountdownState(0, int32(deadline)), nil
+}
 
 // 80800725/80800ab3 carries a bounded, clock-sampled countdown. Native Dark
 // Within uses 300 ticks (30 seconds), then sends zero at the next sample.
@@ -18,15 +37,13 @@ func buildMissionClockRecord(ticks int32) ([]byte, int, error) {
 	if ticks < 0 {
 		return nil, 0, fmt.Errorf("negative mission clock")
 	}
-	var w SchemaBitWriter
-	w.WriteUint(1, 2)
-	for range 5 {
-		w.WriteBit(false)
+	record, err := (ActivityScoreboard{
+		ClockReference: &ActivityClockReference{Ticks: ticks},
+	}).marshal(false)
+	if err != nil {
+		return nil, 0, err
 	}
-	w.WriteBit(true)
-	w.WriteUint(uint64(uint32(ticks)^0x80000000), 32)
-	w.WriteBit(false)
-	return w.Bytes(), w.BitLen(), nil
+	return record.Data, record.Bits, nil
 }
 
 func missionCountdownState(remaining, sampleTick int32) ActivityTimerState {

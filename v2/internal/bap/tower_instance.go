@@ -28,6 +28,7 @@ type towerInstance struct {
 	streams          map[*Session]int
 	admissions       map[*Session]SelectedAccountJoin
 	scoreboard       *ActivityScoreboard // room-owned; survives host replacement
+	clock            sensorClockState    // same world clock across guests and host promotion
 	allocated        [entityMaskBytes]byte
 	playerSense      [20]*towerPlayerSense
 	departed         uint32 // pending membership removals, published by the activity loop
@@ -187,6 +188,20 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 		r.towerMu.Unlock()
 		return
 	}
+	// Registry ownership keeps the world binding stable while its session
+	// snapshot is read without holding the room mutex.
+	a.mu.Lock()
+	world := a.world
+	a.mu.Unlock()
+	var owners [65]bubbleSensorOwner
+	var epoch byte
+	var clock sensorClockState
+	if world != nil {
+		world.mu.Lock()
+		owners, epoch = world.towerBubble.sensorOwners, world.towerBubble.epoch
+		clock = world.towerBubble.sensorClock()
+		world.mu.Unlock()
+	}
 	a.mu.Lock()
 	if a.retired || !a.members[main] {
 		a.mu.Unlock()
@@ -215,9 +230,8 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 			oldSlot, newSlot := a.streams[a.world], a.streams[successor]
 			oldOwner := binary.BigEndian.Uint64(a.state.Slots[oldSlot].Identity[:8])
 			newOwner := binary.BigEndian.Uint64(a.state.Slots[newSlot].Identity[:8])
-			a.world.mu.Lock()
-			owners, epoch := a.world.towerBubble.sensorOwners, a.world.towerBubble.epoch
-			a.world.mu.Unlock()
+			a.clock.retain(clock)
+			clock = a.clock
 			for i := range owners {
 				if owners[i].owner == oldOwner && oldOwner != 0 {
 					owners[i].owner = newOwner
@@ -225,9 +239,7 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 				}
 			}
 			a.migratedSensors = &owners
-			successor.mu.Lock()
-			successor.towerBubble.epoch = epoch
-			successor.mu.Unlock()
+
 			a.host, a.world = successor.sharedTowerMain, successor
 			a.promoted, a.managed = true, true
 			s.server.Metrics.WorldEvent("tower", "host_promoted")
@@ -277,6 +289,13 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 		main.sharedTower, main.sharedTowerMain = nil, nil
 	}
 	a.mu.Unlock()
+	if successor != nil {
+		successor.mu.Lock()
+		clock.retain(successor.towerBubble.sensorClock())
+		successor.towerBubble.epoch = epoch
+		successor.towerBubble.restoreSensorClock(clock)
+		successor.mu.Unlock()
+	}
 	r.towerMu.Unlock()
 	// Snapshot immutable generation bindings before releasing the lock. A late
 	// close from this generation cannot retire a newly admitted world host.

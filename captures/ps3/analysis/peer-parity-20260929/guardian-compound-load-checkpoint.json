@@ -1,0 +1,101 @@
+{
+  "scope": "Guardian primary admitted-handler encounter window, complete selected-response bytes and context with explicit simulation dispatch input. No retail scheduler prediction, encryption/TCP or native gameplay claim.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-guardian-compound-load-final-v2-manifest.json",
+    "manifest_sha256": "6af63f0032e0776c315b9da25a96d65a1ad74842081a4549f963a6a061fb74d7",
+    "files": 1251,
+    "preceding_accepted_manifest": "1bb183f6ea4a22867a29746525e6bdcb004e21f35b6205e3a4288e9d44be0c25",
+    "changed_files": {
+      "v2/internal/bap/compound_load_startup_test.go": "5bfb51063298705e28e87503920898a4c323ab3eda17657b9520effe94fc393e",
+      "v2/internal/bap/guardian_startup_publication.go": "9ce3582feec0f301099c120313dd567276a520dfc5dd06378fd87c12f84be4f7",
+      "v2/internal/bap/mission_snapshot_publication.go": "c26f635f3ed9b85e0d4c96e3b0abb49d2054c7801c1735624d5fd6d4077ed220",
+      "v2/internal/bap/offline_guardian_encounter_test.go": "651f4780208c0198aa3d8b0dde7c28befb66fe8f67777928818dfd83f4ace37d",
+      "v2/internal/bap/offline_guardian_intro_chronology_test.go": "0f6a3c5cbf000babcc6836f89d07930fbb7df7b2b09710fed2d3611f314ffeca",
+      "v2/internal/bap/offline_guardian_ordered_startup_test.go": "b27a88a4e6a5f8a20af9b1f9cb650f39910f72a2109566149c14982406183bbb",
+      "v2/internal/bap/offline_startup_feedback_test.go": "71e706ad36a5a86370b1a6bee55435f2e8cbe810a2f2ed1e05ca08bf10262534",
+      "v2/internal/bap/selected_account_publication.go": "bb0c5ba3897ce54f9af875646a951f8c1a0f4c6bff96ee65b8591aa406307f99",
+      "v2/internal/bap/startup_load_publication.go": "b4a0a72fa60f4c2388167d23fc59dde0b7078c8944b68b6f5ebe50ef2721efb7",
+      "v2/internal/bap/startup_load_publication_test.go": "c0e1758286eb975fef4da9b78c23109f712cc289599fe395fef72f14eab3c2f2",
+      "v2/internal/bap/story_delivery.go": "dd7663fd99163490b81e43cb5eba8cbf6488ee7490a0fd7c329ba4aa6b752683"
+    },
+    "local_verification": "All1251 local source files match exact checked manifest."
+  },
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/guardian-compound-load-evidence.json",
+    "sha256": "62c8f7eccdbc6e2e88305d3796ed6571f6f2714d13e3b3fc4b834e857097fab8"
+  },
+  "implementation": [
+    "Existing selected-account publication composes Guardian observed startup on a private core/wire before the final applied-membership row. Contexts and world samples allocate once; failed same-owner retry freezes the entire burst.",
+    "Published authority and gameplay clock commit only on the exact admission/world whole-write receipt. Bound observed movie lineage remains separate; acknowledgment only removes matching revisions, retaining newer C12 intent.",
+    "Replacement reconstructs from the earlier published authority and ordered pending loads, preserving valid Ended/Retired activation lineage. No per-message receipt or new delivery engine.",
+    "Context exhaustion checks private reservations before committing live wire or startup state. Other destination/City/scripted adapters keep their existing post-write continuation pending their planned typed-stage integration.",
+    "Canceled-waiter late world rejection retires the exact operation at the receipt callback, clears enqueued state, stops retry scheduling and returns an explicit pending error on further attempts. Typed recovery input survives; no stale clock candidate is reused on replacement."
+  ],
+  "behavior": {
+    "TestCompoundLoadRetainsNewerMovieIncident": "Blocked first movie plus valid Started/Retired; normal and canceled-waiter late success retain newer demand and produce separate retirement/successor batches without repeated C12 or duplicates.",
+    "TestCompoundLoadFailureFreezesWholeBurst": "Partial failure retains published baseline and gate; complete retry bytes/context equal frozen burst.",
+    "TestCompoundLoadContextOverflowKeepsPriorAuthority": "Private stage exhaustion leaves live wire, observed revision and ownership unchanged.",
+    "TestCompoundLoadMovieLineageSurvivesReplacement": "Actual admission replacement after a failed transport prefix preserves Ended activation or Retired intent; no early successor, exact later receipt releases separate next movie.",
+    "TestCompoundLoadRejectsLateReceiptAfterWorldChange": "Canceled waiter plus blocked whole write and changed scoreboard world: late transport completion cannot commit old authority/clock or schedule retry; test awaits exact compound receipt.",
+    "TestStartupWaitsForLoadApplicationWrite": "Existing nine Guardian/Moon/City blocked/late/failed cases retain gating; Guardian permits startup inside the same whole operation before final membership, with no unrelated overtaking."
+  },
+  "existing_oracle_changes": {
+    "offline_guardian_intro_chronology_test.go": "Extract metadata-only plural client-request reader for coalesced frames; existing singular wrapper asserts exactly one. Existing chronology inputs/expectations unchanged.",
+    "offline_guardian_ordered_startup_test.go": "Add May encounter cutoff739 to observational load/startup survey only; Ready oracle expectations unchanged.",
+    "offline_startup_feedback_test.go": "Permit C15 as fallback boundary input for load-only windows; retain original C06/C12 preference in coalesced frames. Expected target handling unchanged."
+  },
+  "iteration_corrections": [
+    "Late-rejection test initially consumed a preceding handler scene/status batch; final test waits for its exact compound receipt before inspecting state.",
+    "First expanded prior-input helper let same-frame C15 overwrite old sensor-only Ready C06; fixed preference without changing old expectations."
+  ],
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "commands": {
+      "guardian-compound-load-final-v2-focused.log": "GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"Test(CompoundLoad|StartupWaitsForLoadApplicationWrite|OfflineGuardianEncounterFromPriorState)\" -count=1 -v -timeout=90s",
+      "guardian-compound-load-final-v2-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "guardian-compound-load-final-v2-race.log": "GOTOOLCHAIN=go1.26.8 go test -race -tags offlineaudit ./v2/internal/bap -run \"Test(CompoundLoad|Guardian|StartupWaitsForLoad|StartupLoadReplacement|OfflineGuardianEncounterFromPriorState|OfflineGuardianIntroSuccessorChronology)\" -count=1 -timeout=180s",
+      "guardian-compound-load-final-v2-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "guardian-compound-load-final-v2-causal.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(GuardianEncounterFromPriorState|GuardianIntroSuccessorChronology|GuardianOrderedReadyWindow|GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s"
+    },
+    "log_sha256": {
+      "guardian-compound-load-final-v2-focused.log": "4948f49c109a7c7b4ab0feb46763bfa79a34803c2d6a0c3d885454d147812303",
+      "guardian-compound-load-final-v2-full.log": "e3ecfe2d06e5e1c591e19ede77134bcd8d0b7a3c91fc8118c42deaaabce8eb06",
+      "guardian-compound-load-final-v2-race.log": "b7657766e72b926e83da688b39e063c979c3bad4f17d61c515337e78c55395b4",
+      "guardian-compound-load-final-v2-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guardian-compound-load-final-v2-causal.log": "2aaf558e4fd7bceec257318bbeb2332699bcf0e0e3950b1aec24181c6560e330"
+    },
+    "exit_status": "All five exited0.",
+    "tails": {
+      "guardian-compound-load-final-v2-focused.log": [
+        "    --- PASS: TestStartupWaitsForLoadApplicationWrite/city/late_success (0.50s)",
+        "    --- PASS: TestStartupWaitsForLoadApplicationWrite/city/failed_retry (0.00s)",
+        "PASS",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.981s"
+      ],
+      "guardian-compound-load-final-v2-full.log": [
+        "ok  \tgithub.com/kallsyms/ad-astra/internal/bapwire\t0.004s",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t12.428s",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t19.721s"
+      ],
+      "guardian-compound-load-final-v2-race.log": [
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t40.010s"
+      ],
+      "guardian-compound-load-final-v2-static.log": [],
+      "guardian-compound-load-final-v2-causal.log": [
+        "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/dark-within (0.20s)",
+        "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/warmind (0.19s)",
+        "PASS",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t6.372s"
+      ]
+    },
+    "staticcheck": "v0.8.1 empty output",
+    "diff_check": "clean",
+    "scope": "Bounded exact-source checks; full final-tree repository CI including PostgreSQL/UI/Python/image remains required before push."
+  },
+  "remaining": [
+    "Wider cutoff728 standalone730 global publication cause/dispatch remains open (9generated/11expected,0 complete ordered matches).",
+    "City/direct destination cinematic typed-stage delivery, scripted Started-before-ready failure and direct Lair stage adapters.",
+    "Full Dark Started/timer/objective, Venus Phase3 and remaining retained cross-stream/resource/companion/dependency/crypto/framing windows; Mars exit.",
+    "Full historical native Guardian\u2192City\u2192Tower, Restoration/Dark/Warmind, full Lair both reinforcement rounds, shared Tower smoke. No runtime launched."
+  ]
+}

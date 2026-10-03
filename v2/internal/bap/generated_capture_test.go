@@ -24,16 +24,6 @@ func LoadGeneratedResponseFixtureForOrdinal(token uint16, ordinal int) (Generate
 	return loadGeneratedResponseFixtureDef(def)
 }
 
-func LoadCreateRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
-	return loadGeneratedResponseFixtureDef(generatedResponseDef{
-		name:       GeneratedFixtureCreateRoster,
-		source:     createCharacterFixtureSource,
-		frameOrder: 389,
-		token:      GeneratedTokenCharacterRoster,
-		ordinal:    2,
-	})
-}
-
 func LoadVenusMissionRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
 	return loadGeneratedResponseFixtureDef(generatedResponseDef{
 		name:       GeneratedFixtureVenusMissionRoster,
@@ -49,26 +39,6 @@ func LoadCreateEmptyRosterGeneratedResponseFixture() (GeneratedResponseFixture, 
 		name:       GeneratedFixtureCreateEmptyRoster,
 		source:     createCharacterFixtureSource,
 		frameOrder: 256,
-		token:      GeneratedTokenCharacterRoster,
-		ordinal:    1,
-	})
-}
-
-func LoadCreateSummaryGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
-	return loadGeneratedResponseFixtureDef(generatedResponseDef{
-		name:       GeneratedFixtureCreateSummary,
-		source:     createCharacterFixtureSource,
-		frameOrder: 413,
-		token:      GeneratedTokenSummary,
-		ordinal:    1,
-	})
-}
-
-func LoadWarlockRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
-	return loadGeneratedResponseFixtureDef(generatedResponseDef{
-		name:       GeneratedFixtureWarlockRoster,
-		source:     warlockPostCreateFixtureSource,
-		frameOrder: 449,
 		token:      GeneratedTokenCharacterRoster,
 		ordinal:    1,
 	})

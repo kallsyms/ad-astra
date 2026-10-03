@@ -71,8 +71,8 @@ For physical installation, use the original-container wrapping procedure in
 `notes/ps3-eboot-self-patching.md`, not a synthetic fSELF. This build also has
 a prepared `EBOOT.BIN` next to the ELF. At the user's subsequent request it
 was installed on PS3 and download-verified, with the previous executable kept
-as `EBOOT.BIN.pre-p2p-20260911-192616`. Hardware launch reached Tower; actual
-key logging is still pending. See the deployment and inspection addenda in
+as `EBOOT.BIN.pre-p2p-20260911-192616`. That earlier hardware launch reached Tower but did not write the HDD0 log;
+the subsequent HDD1 build above produced the verified session log. See the deployment and inspection addenda in
 `progress_logs/2026-09-11-ps3-p2p-keylog.md`.
 
 ## Current binary addresses and record format
@@ -154,3 +154,14 @@ python3 -c 'import sys; from pathlib import Path; sys.path.insert(0,"tools"); fr
 
 Current patch provenance:
 `progress_logs/patch_manifests/ps3-capture-update-ca/EBOOT.1.24.ca.p2p-keylog-hdd1-20260911.patches.json`.
+
+## Strict decoder regression prerequisite
+
+The September 27 review uses the same September 11 hardware corpus, not a new
+capture. The private keylog is now ignored at
+`.d1/runlogs/strict-transport-20260927/retail-20260911-session-keys.bin`
+(SHA256 `f22b7d65cb7559a1710270661fbe0e53700b835c1992676bc4ac273b1f3d9170`).
+Its accidentally tracked copy was removed without rewriting history. Keep raw
+and decoded keys private. See the compact corpus provenance in
+`captures/ps3/analysis/20260913-continuity/README.md` and current transport
+contract in `notes/network-observations.md`.

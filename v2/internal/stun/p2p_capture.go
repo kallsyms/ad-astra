@@ -1,37 +1,10 @@
 package stun
 
-import (
-	"bytes"
-	"crypto/hmac"
-	"encoding/binary"
-	"fmt"
+import "github.com/kallsyms/ad-astra/internal/stunwire"
 
-	"github.com/kallsyms/ad-astra/internal/stunwire"
-)
-
-// DecodeCapturedP2P authenticates and decrypts a v1.24 bdDTLS data packet using
-// keys logged at cipher initialization. Unlike the older live-server heuristic,
-// it never guesses a key derivation or scores plaintext as a fabricated ACK.
-// bdDTLSData::getIV (b5a7a0) hashes sequence LE + on-wire tag with Tiger.
-// bdDTLSData::serialize (b5a97c) fills CBC padding with byte 1.
+// DecodeCapturedP2P uses the same authenticated codec as live v1.24 transport.
+// Capture tools supply private keys logged at cipher initialization; they never
+// use payload shape to select a successful decryption.
 func DecodeCapturedP2P(packet, cipherKey, hmacKey []byte) ([]byte, error) {
-	if len(packet) < 34 || packet[0] != 6 || packet[1] != 2 || (len(packet)-18)%16 != 0 {
-		return nil, fmt.Errorf("invalid bdDTLS data frame")
-	}
-	length := int(binary.LittleEndian.Uint16(packet[16:18]))
-	if length < 1 || length > len(packet)-18 || len(packet)-18-length >= 16 {
-		return nil, fmt.Errorf("invalid bdDTLS encrypted length")
-	}
-	mac := stunwire.PacketMAC(hmacKey, stunwire.DemonwareBDDTLSHMACInputWithoutTag(packet), stunwire.HMACMurmurBEBlocksLETailBEOut)
-	if !hmac.Equal(packet[8:16], mac) {
-		return nil, fmt.Errorf("bdDTLS authentication failed")
-	}
-	out, err := stunwire.DecryptDataBlocks(cipherKey, packet[2:4], binary.LittleEndian.Uint32(packet[4:8]), stunwire.IVTigerSeqLETagBE, packet[18:])
-	if err != nil {
-		return nil, err
-	}
-	if !bytes.Equal(out[length:], bytes.Repeat([]byte{1}, len(out)-length)) {
-		return nil, fmt.Errorf("bdDTLS padding mismatch")
-	}
-	return out[:length], nil
+	return stunwire.DecodeBDDTLSData(packet, cipherKey, hmacKey)
 }

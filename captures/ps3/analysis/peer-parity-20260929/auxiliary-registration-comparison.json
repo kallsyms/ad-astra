@@ -1,0 +1,103 @@
+{
+  "scope": "Authored placement scope comparison and generated handoff targets; two independent retail runs. Target bytes never seed generation.",
+  "checked_source_manifest": "08b68b12e1ebf102e9fe7fd31600e958687771976a801a1d9ec8636795328802",
+  "exact_retail_sets": [
+    {
+      "run": "20260728-122404",
+      "connection": 3,
+      "frame": 13966,
+      "scene": 80,
+      "set": "global_and_local",
+      "keys": 280
+    },
+    {
+      "run": "20260728-122404",
+      "connection": 4,
+      "frame": 14213,
+      "scene": 224,
+      "set": "global",
+      "keys": 17
+    },
+    {
+      "run": "20260728-122404",
+      "connection": 4,
+      "frame": 14277,
+      "scene": 224,
+      "set": "global_and_local",
+      "keys": 89
+    },
+    {
+      "run": "20260728-122404",
+      "connection": 3,
+      "frame": 14303,
+      "scene": 80,
+      "set": "global",
+      "keys": 98
+    },
+    {
+      "run": "20260730-222358",
+      "connection": 11,
+      "frame": 13663,
+      "scene": 56,
+      "set": "global_and_local",
+      "keys": 285
+    },
+    {
+      "run": "20260730-222358",
+      "connection": 12,
+      "frame": 14355,
+      "scene": 48,
+      "set": "global",
+      "keys": 148
+    }
+  ],
+  "generated_windows": [
+    {
+      "run": "20260728-122404",
+      "cutoff": 14208,
+      "target": 14213,
+      "generated_records_before": 89,
+      "generated_records_after": 17,
+      "expected_records": 17,
+      "key_set_equal": true,
+      "record_bytes_equal": 16,
+      "literal_target_equal": false,
+      "sequence": [
+        13,
+        16
+      ],
+      "context": [
+        8,
+        7
+      ],
+      "generated_rows": 7
+    },
+    {
+      "run": "20260730-222358",
+      "cutoff": 14339,
+      "target": 14355,
+      "generated_records_before": 341,
+      "generated_records_after": 148,
+      "expected_records": 148,
+      "key_set_equal": true,
+      "record_bytes_equal": 136,
+      "literal_target_equal": false,
+      "sequence": [
+        900,
+        903
+      ],
+      "context": [
+        8,
+        6
+      ],
+      "generated_rows": 9
+    }
+  ],
+  "remaining": [
+    "S05 state defaults/prior retained state: Ishtar family5, Patrol family32/33 and foreign player0",
+    "Sensed metadata for new-manager occupied world initialization",
+    "Full output window batching, context, clock and complete BAP transport framing/encryption",
+    "Cross-stream prior resource/controller history reconstruction"
+  ],
+  "clock_policy": "Frozen clock/normal flush are declared exogenous audit inputs; they are not inferred native server dispatch times."
+}

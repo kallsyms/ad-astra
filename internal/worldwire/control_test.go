@@ -21,7 +21,7 @@ func TestNativeRefusalControlFixtures(t *testing.T) {
 		}
 		switch message := messages[0].(type) {
 		case ConnectRefuse:
-			if message.Unknown04 != 0xc45 || message.Reason != tc.reason {
+			if message.InitialSequence != 0xc45 || message.Reason != tc.reason {
 				t.Fatalf("connect refusal = %+v", message)
 			}
 		case JoinRefuse:

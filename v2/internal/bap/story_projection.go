@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -24,15 +25,44 @@ func (a *activityInstance) project(ctx context.Context, command game.Command) er
 
 // The activity mutex serializes mission commands. Build and validate the whole
 // effect before committing authority or consuming output contexts. Retained
-// state is committed before the send; reconnect snapshots recover that state.
+// state is committed once before sending. Frozen delivery plans track receipts;
+// replacement snapshots recover the last published baseline before pending stages.
 func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, commands []storySensorCommand) error {
 	if a.storyApplied[id] {
 		return nil
 	}
+	if plan := a.storyPending[id]; plan != nil {
+		return a.deliverStoryPlan(ctx, id, plan)
+	}
+	if len(a.storyPending) != 0 {
+		return fmt.Errorf("%w: an earlier mission publication remains due", errStoryStreamPending)
+	}
+	// Idle demand is independent of command validity. Process an already-due
+	// status before sampling command clocks or taking publication ownership.
+	seenIdleRoles := map[int]bool{}
+	for _, command := range commands {
+		if command.Role < 1 || command.Role > len(a.sockets) || seenIdleRoles[command.Role] {
+			continue
+		}
+		seenIdleRoles[command.Role] = true
+		if target := a.sockets[command.Role-1]; target != nil {
+			if err := a.publishDueSensorStatus(target); err != nil {
+				return err
+			}
+		}
+	}
 	type pendingStream struct {
-		target   *Session
-		commands *missionCommandPreparation
-		wire     towerBubbleState
+		target      *Session
+		core        *selectedAccountCore
+		generation  uint64
+		initial     map[StorySensorKey]missionSensorState
+		annotations map[StorySensorKey]SensorInitialState
+		commands    *missionCommandPreparation
+		wire        towerBubbleState
+		clock       gameplayClockState
+		worldID     uint64
+		worldState  map[StorySensorKey]missionSensorState
+		boundStates map[StorySensorKey]missionSensorState
 	}
 	type pendingPublication struct {
 		role      int
@@ -40,10 +70,13 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		builder   missionPublicationStages
 		stages    []missionPublicationStage
 		responses []SelectedAccountResponse
+		after     map[StorySensorKey]missionSensorState
+		clock     gameplayClockState
 	}
 	var publications []*pendingPublication
 	pending := map[int]*pendingStream{}
-	for _, command := range commands {
+	for commandIndex := 0; commandIndex < len(commands); commandIndex++ {
+		command := commands[commandIndex]
 		if command.Role < 1 || command.Role > len(a.sockets) {
 			return fmt.Errorf("invalid mission role %d", command.Role)
 		}
@@ -58,13 +91,38 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				target.mu.Unlock()
 				return fmt.Errorf("mission role %d has not joined", command.Role)
 			}
+			if target.selectedCore.MissionPublishing {
+				target.mu.Unlock()
+				return fmt.Errorf("%w: role %d is held by another publication", errStoryStreamPending, command.Role)
+			}
+			baseline, err := target.selectedCore.storyBaselineAuthorities()
+			if err != nil {
+				target.mu.Unlock()
+				return err
+			}
 			prepared := target.selectedCore.prepareMissionCommands()
+			p = &pendingStream{target: target, core: target.selectedCore, generation: target.resourceJoinGeneration, initial: baseline, annotations: maps.Clone(target.selectedCore.SensorAuthority), commands: prepared}
 			clock := *target.restorationWire()
 			clock.advanceSensorClock(time.Now())
 			prepared.core.MissionClock = clock.sensorSequence
 			target.mu.Unlock()
-			p = &pendingStream{target: target, commands: prepared}
 			pending[command.Role] = p
+		}
+		// A role switch remains a transport/application boundary. Startup
+		// composes its roster into one stage inside this same role batch.
+		if len(publications) == 0 || publications[len(publications)-1].role != command.Role {
+			publications = append(publications, &pendingPublication{role: command.Role, stream: p})
+		}
+		publication := publications[len(publications)-1]
+		startup, consumed, err := p.commands.prepareStoryStartup(a.kind, commands[commandIndex:])
+		if err != nil {
+			return err
+		}
+		if consumed != 0 {
+			publication.builder.addStartup(startup)
+			publication.after = maps.Clone(p.commands.changed)
+			commandIndex += consumed - 1
+			continue
 		}
 		key, err := command.sensorKey(a.kind)
 		if err != nil {
@@ -84,19 +142,44 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				return err
 			}
 		}
-		record, err := state.record(false)
+		lifetime, fullResults := state.(ActivityLifetimeState)
+		fullResults = fullResults && lifetime.Phase == ActivityLifetimeResults
+		record, err := missionCommandRecord(state, false)
 		if err != nil {
 			return err
 		}
-		// A role switch is an explicit application barrier, even when a
-		// later command returns to the previous service stream.
-		if len(publications) == 0 || publications[len(publications)-1].role != command.Role {
-			publications = append(publications, &pendingPublication{role: command.Role, stream: p})
+		if fullResults {
+			// Both authorities must reach the same native apply/callback pass.
+			// The terminal sample comes from the previously owned countdown;
+			// delayed publication must not move its completion deadline.
+			if publication.builder.keys[key] {
+				publication.builder.barrier()
+			}
+			prior, exists := p.commands.core.MissionAuthority[missionCountdownKey].(missionTimerState)
+			if !exists {
+				return fmt.Errorf("results require an owned mission countdown")
+			}
+			timer, err := terminalMissionCountdown(prior.ActivityTimerState)
+			if err != nil {
+				return err
+			}
+			if err := publication.builder.addDerived(missionCountdownKey, timer.record(true)); err != nil {
+				return err
+			}
+			p.commands.retain(missionCountdownKey, missionTimerState{timer})
 		}
-		publication := publications[len(publications)-1]
 		if err := publication.builder.add(key, record); err != nil {
 			return err
 		}
+		if sequence, ok := command.State.(SequenceSensorState); ok {
+			publication.builder.sequences = append(publication.builder.sequences, missionSequencePublication{
+				index: len(publication.builder.current) - 1, state: sequence, restart: command.Restart,
+			})
+		}
+		if cinematic, ok := state.(CinematicSensorState); ok {
+			publication.builder.cinematics = append(publication.builder.cinematics, missionCinematicPublication{index: len(publication.builder.current) - 1, state: cinematic})
+		}
+		publication.after = maps.Clone(p.commands.changed)
 	}
 	for _, publication := range publications {
 		var err error
@@ -113,7 +196,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		}
 		p.target.mu.Lock()
 		locked = append(locked, p)
-		if p.target.closed.Load() || p.target.selectedCore == nil || p.target.selectedCore.Join.ServiceToken != p.commands.core.Join.ServiceToken {
+		if p.target.closed.Load() || p.target.selectedCore != p.core || p.target.resourceJoinGeneration != p.generation {
 			for _, held := range locked {
 				held.target.mu.Unlock()
 			}
@@ -124,11 +207,23 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	// Reserve against fresh locked counters, not the earlier clock snapshot.
 	for _, p := range locked {
 		p.wire = *p.target.restorationWire()
+		p.clock, p.worldID = p.core.publicationGameplayClock()
+		p.worldState = maps.Clone(p.initial)
+		p.boundStates = make(map[StorySensorKey]missionSensorState)
 	}
 	for _, publication := range publications {
 		p := publication.stream
-		for _, stage := range publication.stages {
-			response, err := stage.response(&p.wire, p.target.serviceToken)
+		for index := range publication.stages {
+			stage := &publication.stages[index]
+			if p.core.Role == SelectedAccountPrimaryStream && p.core.Definition.GameplayClockInitiallyPaused {
+				if err := stage.includeGameplayClock(p.clock); err != nil {
+					for _, held := range locked {
+						held.target.mu.Unlock()
+					}
+					return err
+				}
+			}
+			response, next, bound, err := stage.responseWithWorldState(&p.wire, p.target.serviceToken, p.clock, p.worldID, p.worldState)
 			if err != nil {
 				for _, held := range locked {
 					held.target.mu.Unlock()
@@ -136,31 +231,59 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				return err
 			}
 			publication.responses = append(publication.responses, response)
+			p.clock = next
+			if stage.pausesGameplay {
+				stage.frozenClock = next
+			}
+			for key, state := range bound {
+				p.worldState[key] = state
+				p.boundStates[key] = state
+				p.commands.retain(key, state)
+			}
+			if stage.startsGameplay || stage.clockRecord != nil {
+				publication.clock = next
+			}
+		}
+		// This batch's recovery authority must carry the same resolved starts
+		// as its bytes, including starts inherited from an earlier role batch.
+		for key, state := range p.boundStates {
+			if _, affected := publication.after[key]; affected {
+				publication.after[key] = state
+			}
 		}
 	}
 	for _, p := range locked {
 		p.commands.commit(p.target.selectedCore)
+		p.target.selectedCore.MissionPublishing = true
 		wire := p.target.restorationWire()
 		wire.sensorSequence, wire.responseContext = p.wire.sensorSequence, p.wire.responseContext
 	}
 	for _, p := range locked {
 		p.target.mu.Unlock()
 	}
-	if a.storyApplied == nil {
-		a.storyApplied = map[string]bool{}
+	plan := &storyDeliveryPlan{owners: make(map[int]*storyDeliveryOwner)}
+	for role, p := range pending {
+		baseline := make(map[StorySensorKey]missionSensorState, len(p.commands.changed))
+		for key := range p.commands.changed {
+			baseline[key] = p.initial[key]
+		}
+		plan.owners[role] = &storyDeliveryOwner{target: p.target, core: p.core, generation: p.generation, baseline: baseline, initial: p.annotations}
 	}
-	a.storyApplied[id] = true
 	for _, publication := range publications {
 		target := publication.stream.target
-		responses := target.projectStrikeWorldRows(publication.responses)
-		if err := target.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
-			return err
+		rows := clonePublicationRows(target.projectStrikeWorldRows(publication.responses))
+		owner := plan.owners[publication.role]
+		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock}
+		for i := range rows {
+			rows[i].missionPublication = receipt
 		}
-		if err := target.publishStrikeRows(ctx, responses, false); err != nil {
-			return err
-		}
+		plan.batches = append(plan.batches, &storyDeliveryBatch{role: publication.role, stages: publication.stages, rows: rows, after: publication.after, receipt: receipt})
 	}
-	return nil
+	if a.storyPending == nil {
+		a.storyPending = make(map[string]*storyDeliveryPlan)
+	}
+	a.storyPending[id] = plan
+	return a.deliverStoryPlan(ctx, id, plan)
 }
 
 type missionPlayerState struct{ PlayerSensorState }

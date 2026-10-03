@@ -14,6 +14,7 @@ func encodeDevilsLairSepiksActorFilter(def SensorInitialDefinition, reset bool, 
 	if actor.Variant != 2 || actor.Index < 0 || actor.Index > 32767 || actor.Key == 0x811c9dc5 {
 		return nil, 0, fmt.Errorf("invalid Sepiks actor filter reference")
 	}
-	record, err := (ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{actor.Key, int8(actor.Variant), int16(actor.Index)}}}}).record(reset)
+	state := ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{actor.Key, int8(actor.Variant), int16(actor.Index)}}}}
+	record, err := missionCommandRecord(state, reset)
 	return record.Data, record.Bits, err
 }

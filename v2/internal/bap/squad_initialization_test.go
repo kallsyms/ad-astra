@@ -57,7 +57,7 @@ func TestNamedSquadAndAIObjectiveInitialFieldsMatchHardware(t *testing.T) {
 			t.Fatal(err)
 		}
 		key, _ := def.sensorKey()
-		data, bits, err := encodeSensorInitial(def, SensorInitialState{AIObjective: &AIObjectiveInitialState{}})
+		data, bits, err := encodeSensorInitial(def, SensorInitialState{AIObjective: zeroAIObjectiveInitialState()})
 		if err != nil || bits != 228 {
 			t.Fatal("AI objective encoding", bits, err)
 		}
@@ -92,5 +92,86 @@ func TestSquadAndAIObjectiveInitialValidation(t *testing.T) {
 	state.Squad = &SquadInitialState{AIObjective: StorySensorKey{1, 3, 0}}
 	if _, _, err := encodeSensorInitial(objective, state); err == nil {
 		t.Fatal("conflicting annotations accepted")
+	}
+}
+
+// The independent808040b9 descriptor has24 optional seven-bit scalar entries.
+// In native Z, the old zero-byte Lair entries consumed only29 of228 bits,
+// terminating the scene before the following AI objectives and objects.
+func assertCompleteAIObjectiveInitial(t *testing.T, record initialSensorRecord) {
+	t.Helper()
+	r := newBubbleReader(record.Data)
+	reset, hasAuthority, hasVector := r.bit(), r.bit(), r.bit()
+	if !reset || !hasAuthority || !hasVector {
+		t.Fatal("AI objective lacks reset, authority or vector")
+	}
+	for i := range 24 {
+		if !r.bit() || r.u(7) != 0 {
+			t.Fatalf("AI objective entry%d is not present-zero", i)
+		}
+	}
+	if !r.bit() || r.u(31) != 0 || r.bit() || r.err != nil || r.Position != record.Bits {
+		t.Fatal("AI objective consumer cannot reach following record", r.Position, record.Bits, r.err)
+	}
+}
+
+func TestLairCheckpointAIObjectiveRecordConsumption(t *testing.T) {
+	for _, scene := range []string{"aa58dac2", "e54193d4"} {
+		body, err := generatedDevilsLairScene(scene)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records, err := readInitialSensorRecords(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for key, record := range records {
+			if key.Variant == 3 {
+				assertCompleteAIObjectiveInitial(t, record)
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal("checkpoint scene lacks AI objectives", scene)
+		}
+	}
+}
+
+func TestAIObjectiveOptionalScalarBounds(t *testing.T) {
+	auth, sense := "808004fa", "80800830"
+	def := SensorInitialDefinition{Name: "objective", AuthSchema: &auth, SenseSchema: &sense}
+	state := &AIObjectiveInitialState{}
+	state.Values[1], state.Values[23] = resourcePointer(uint8(0)), resourcePointer(uint8(127))
+	data, bits, err := encodeSensorInitial(def, SensorInitialState{AIObjective: state})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := newBubbleReader(data)
+	reset, hasAuthority, hasVector := r.bit(), r.bit(), r.bit()
+	if !reset || !hasAuthority || !hasVector {
+		t.Fatal("missing reset/authority/vector")
+	}
+	for i := range 24 {
+		present := r.bit()
+		if present != (i == 1 || i == 23) {
+			t.Fatal("absent scalar changed presence", i)
+		}
+		if present {
+			want := uint64(0)
+			if i == 23 {
+				want = 127
+			}
+			if got := r.u(7); got != want {
+				t.Fatal("scalar value changed", i, got)
+			}
+		}
+	}
+	if !r.bit() || r.u(31) != 0 || r.bit() || r.err != nil || r.Position != bits {
+		t.Fatal("optional scalar framing lost following fields")
+	}
+	state.Values[0] = resourcePointer(uint8(128))
+	if _, _, err := encodeSensorInitial(def, SensorInitialState{AIObjective: state}); err == nil {
+		t.Fatal("out-of-range seven-bit entry accepted")
 	}
 }

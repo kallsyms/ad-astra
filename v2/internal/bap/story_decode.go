@@ -19,6 +19,9 @@ type StoryValue struct {
 	Bool     bool      `json:"bool,omitempty"`
 	Integers []int32   `json:"integers,omitempty"`
 	Reals    []float32 `json:"reals,omitempty"`
+	// 8080244d's optional native+0c quantized real. Preserve its four-bit
+	// code and presence; its gameplay meaning is not established.
+	Unknown0CQuantized *uint8 `json:"unknown0c_quantized,omitempty"`
 }
 
 // SenseSchemaField retains present scalar and nested fields, including fields
@@ -160,6 +163,16 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 				case 0x80802021:
 					v.Bool = r.bit()
 					v.Integers = []int32{int32(r.u(32) - 0x80000000)}
+				case 0x8080244d:
+					// Native descriptor0115b6fc: mandatory scalar+00/bool+01,
+					// signed scalars+04/+08, then optional quantized real+0c.
+					v.Integers = []int32{int32(r.u(6)) - 3}
+					v.Bool = r.bit()
+					v.Integers = append(v.Integers, int32(r.u(32)-0x80000000), int32(r.u(32)-0x80000000))
+					if r.bit() {
+						code := uint8(r.u(4))
+						v.Unknown0CQuantized = &code
+					}
 				case 0x80802a74:
 					for range 3 {
 						v.Integers = append(v.Integers, int32(r.u(32)-0x80000000), int32(r.u(32)-0x80000000))
@@ -193,6 +206,34 @@ type StoryIncident struct {
 	Payload   []byte   `json:"payload"`
 }
 
+// Marshal encodes8080097d. Native00e2e9ec uses the same envelope for S12;
+// the event producer supplies a separately typed payload.
+func (in StoryIncident) Marshal() ([]byte, error) {
+	if len(in.Events) > 25 || len(in.Arguments) > 25 || len(in.Payload) > 500 {
+		return nil, fmt.Errorf("incident exceeds native capacity")
+	}
+	var w SchemaBitWriter
+	w.WriteUint(uint64(len(in.Events)), 5)
+	for _, event := range in.Events {
+		if event >= 1<<12 {
+			return nil, fmt.Errorf("incident event exceeds12 bits")
+		}
+		w.WriteUint(uint64(event), 12)
+	}
+	w.WriteBit(in.Arguments != nil)
+	if in.Arguments != nil {
+		w.WriteUint(uint64(len(in.Arguments)), 5)
+		for _, argument := range in.Arguments {
+			w.WriteUint(uint64(argument), 32)
+		}
+	}
+	w.WriteUint(uint64(len(in.Payload)), 9)
+	for _, b := range in.Payload {
+		w.WriteUint(uint64(b), 8)
+	}
+	return w.Bytes(), nil
+}
+
 func DecodeStoryIncident(data []byte) (StoryIncident, error) {
 	r := newBubbleReader(data)
 	var out StoryIncident
@@ -208,6 +249,7 @@ func DecodeStoryIncident(data []byte) (StoryIncident, error) {
 		if n > 25 {
 			return out, fmt.Errorf("incident argument count exceeds 25")
 		}
+		out.Arguments = make([]uint32, 0, n)
 		for range n {
 			out.Arguments = append(out.Arguments, uint32(r.u(32)))
 		}

@@ -1,5 +1,7 @@
 package bap
 
+import "time"
+
 // Sensor ownership has 64 map-bubble slots plus the global slot 64.
 // Withdraw/reacquire the SOURCE bubble: retail Plaza (wire24/map3) -> Hangar
 // releases slot3; Hangar (wire16/map2) -> Plaza releases slot2. The old
@@ -89,7 +91,7 @@ func (b *towerBubbleState) sensorMapResponse(token [8]byte, slot int, acquire bo
 		}
 		w.WriteBit(entry.ready)
 	}
-	b.sensorSequence++
+	b.reserveSensorSequence(time.Now())
 	w.WriteUint(uint64(b.sensorSequence), 32)
 	// 0x1df644 reads the stream-start bit, then a record-present bit when
 	// an earlier stream is already active. Keep both even at a byte boundary.
@@ -100,9 +102,11 @@ func (b *towerBubbleState) sensorMapResponse(token [8]byte, slot int, acquire bo
 
 func (b *towerBubbleState) sceneResponses(token [8]byte, body []byte) []SelectedAccountResponse {
 	var out []SelectedAccountResponse
-	if b.sensorReleased != 0 {
-		out = append(out, b.sensorMapResponse(token, b.sensorReleased-1, true))
-		b.sensorReleased = 0
+	for slot, released := range b.sensorReleased {
+		if released {
+			out = append(out, b.sensorMapResponse(token, slot, true))
+			b.sensorReleased[slot] = false
+		}
 	}
 	return append(out, b.sensorResponse(token, body))
 }

@@ -26,10 +26,11 @@ func TestSepiksActorFilterNativeGuardian1069(t *testing.T) {
 	if ref != actor {
 		t.Fatal("native actor reference", ref)
 	}
-	want[0] &^= 0x80
+	// A later complete filter publication keeps initialization enabled while
+	// retaining the exact actor selection.
 	got, bits, err = encodeDevilsLairSepiksActorFilter(def, false, actor)
 	if err != nil || bits != 96 || !bytes.Equal(got, want) {
-		t.Fatal("delta changes more than reset", err)
+		t.Fatal("complete filter update lost reset or retained actor", err)
 	}
 }
 

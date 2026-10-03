@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: search dims by name, type, rarity and power without removing items
+ok 1 - search dims by name, type, rarity and power without removing items
+  ---
+  duration_ms: 1.651244
+  ...
+# Subtest: vault ownership and postmaster do not duplicate items across columns
+ok 2 - vault ownership and postmaster do not duplicate items across columns
+  ---
+  duration_ms: 0.251221
+  ...
+# Subtest: drag only targets matching slots; self-equip allowed; nontransferables stay put
+ok 3 - drag only targets matching slots; self-equip allowed; nontransferables stay put
+  ---
+  duration_ms: 0.303971
+  ...
+# Subtest: icons only use Bungie common assets
+ok 4 - icons only use Bungie common assets
+  ---
+  duration_ms: 0.174091
+  ...
+# Subtest: character-to-character drag uses replacement equip, two transfers, then destination equip
+ok 5 - character-to-character drag uses replacement equip, two transfers, then destination equip
+  ---
+  duration_ms: 1.476564
+  ...
+# Subtest: same-character equip calls EquipItem without transferring; vault pull calls TransferItem once
+ok 6 - same-character equip calls EquipItem without transferring; vault pull calls TransferItem once
+  ---
+  duration_ms: 0.24014
+  ...
+# Subtest: failed vault pull stops before equip and does not guess whether to roll back
+ok 7 - failed vault pull stops before equip and does not guess whether to roll back
+  ---
+  duration_ms: 0.837022
+  ...
+# Subtest: ambiguous replacement equip never attempts another mutation
+ok 8 - ambiguous replacement equip never attempts another mutation
+  ---
+  duration_ms: 0.302291
+  ...
+# Subtest: reads definition bucket names and vault groups from public API responses
+ok 9 - reads definition bucket names and vault groups from public API responses
+  ---
+  duration_ms: 1.056803
+  ...
+# Subtest: replacement selection uses current server eligibility
+ok 10 - replacement selection uses current server eligibility
+  ---
+  duration_ms: 0.394601
+  ...
+# Subtest: destination equip does not reuse source-character eligibility
+ok 11 - destination equip does not reuse source-character eligibility
+  ---
+  duration_ms: 0.17906
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 161.205015

@@ -63,6 +63,9 @@ func TestScopedDestinationAuthorityCannotLeakIntoAnotherRole(t *testing.T) {
 				t.Fatal("primary common authority disappeared")
 			}
 			ambient := selectedAccountCore{Catalog: test.ambient, Role: SelectedAccountCurrentWorldStream}
+			ambient.Membership = initialSelectedAccountMembership(ambient.Join)
+			ambient.Membership.Slots[0].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: test.index}}}
+
 			if test.ambient == "patrol_world" || test.ambient == "venus_world" {
 				selection := cosmodromePatrolActivity
 				if test.ambient == "venus_world" {
@@ -185,8 +188,20 @@ func TestStoryWorldReplacementRetainsAuthorityBeforeScene(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, ok := records[key]; ok {
+		t.Fatal("replacement published local object before scene commit")
+	}
+	overlap.selectedCore.Membership.Slots[0].Authority = &authority
+	body, err = overlap.selectedCore.buildDestinationSensorSnapshot(56, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err = readInitialSensorRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, ok := records[key]; !ok {
-		t.Fatal("replacement omitted retained object")
+		t.Fatal("committed replacement omitted retained object")
 	}
 	state := overlap.selectedCore.MissionAuthority[key].(ObjectInitialState)
 	if state.Enabled || state.Generation != 3 {

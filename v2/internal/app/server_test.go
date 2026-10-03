@@ -14,21 +14,6 @@ func TestRosterLevelOverrideValidation(t *testing.T) {
 	}
 }
 
-func TestShouldInitiateVenusInboundPeer(t *testing.T) {
-	if !shouldInitiateVenusInboundPeer(Config{VenusPeerReservationSequence: true}) {
-		t.Fatal("capture-backed Venus sequence should retain the inbound local-host experiment")
-	}
-	if shouldInitiateVenusInboundPeer(Config{
-		VenusPeerReservationSequence: true,
-		RemoteHostJoinSequence:       true,
-	}) {
-		t.Fatal("remote-host join sequence must leave transport initiation to the client")
-	}
-	if shouldInitiateVenusInboundPeer(Config{RemoteHostJoinSequence: true}) {
-		t.Fatal("remote-host join sequence does not itself request an inbound peer")
-	}
-}
-
 func TestRetailContentBaseURLDefaultsToHTTPListener(t *testing.T) {
 	got := retailContentBaseURL(Config{
 		HTTPAddr:  "127.0.0.1:8080",

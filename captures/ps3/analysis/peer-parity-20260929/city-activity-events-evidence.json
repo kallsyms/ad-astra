@@ -1,0 +1,105 @@
+{
+  "scope": "Shared typed S12 envelope and three event payload layouts; City first/final retirement, load-result and member-entry publication. Complete selected-response bytes/context where stated; no encrypted frame/TCP or new native gameplay claim.",
+  "artifacts": [
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/activity-event-corpus-survey.json",
+      "sha256": "2eeb47b74b234b6b5cdd366b2597d9aaf988dfb6f0ebecc1959287eb52b54d05"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/activity-event-original-sites.json",
+      "sha256": "fa2a29ddfbf7b5800a61830ce8a6f345aaf2824e6cdd009693c1a7fd6e67fce3"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/activity-events-native.txt",
+      "sha256": "db6123dd81391df9632932f926d14e8f1886963f6b481954b0dab5800d92b739"
+    }
+  ],
+  "city_capture": {
+    "path": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+    "sha256": "852f19af680ff706366af5c1e6b222fd3bdf876653cbc326c4a798ec147659be"
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "chain": "00e2e9ec ->0026ff78/8080097d shared incident envelope ->0012f2e8 ->vtable+1a0/002fcd64 ->0092c134 ->002700a4 ->first-tag content row+10 class ->0026b74c/01897f6c schema getter. Event registration to exact class remains partially unresolved.",
+    "layouts": [
+      {
+        "schema": "8080048e",
+        "root": "011ff708",
+        "bits": 212,
+        "fields": "99-bit header, u64 Unknown18, biased s16 ActivityIndex, u32 PhaseHash, bool Unknown28"
+      },
+      {
+        "schema": "80800d14",
+        "root": "01160124",
+        "bits": 463,
+        "fields": "shared header/player, ActivityHash, three unknown u32, ScenarioHash"
+      },
+      {
+        "schema": "80800595",
+        "root": "0116a674",
+        "bits": 629,
+        "fields": "shared header/player, biased 2/3-bit enums, five u32, bool, float32, four s32"
+      }
+    ],
+    "command_shape": "ssh a7950x docker run --rm -e JAVA_TOOL_OPTIONS=-Duser.name=nickgregory --entrypoint /opt/ghidra/support/analyzeHeadless -v /dev/shm/d1-peer-parity-20260929:/work netbugz/ghidra-mcp:7.0.0 /work/project destiny -readOnly -noanalysis -process EBOOT.1.24.elf -scriptPath /work/scripts -postScript PeerDecompile.java 0xADDRESS...",
+    "correction": "Earlier apparent 80a2d77d 32-bit handle was a misaligned candidate. Descriptor establishes s16 index then phase hash; no inferred content handle remains."
+  },
+  "wire_input_sources": [
+    "Envelope/header/player reuse existing codecs. Subject domain2 remains an unknown-domain constant. MissionSeed comes from original admitted world C03 and survives same-world transport replacement.",
+    "Player ConnectionIdentity comes from current validated membership identity, including C16 changes; team/character from retained admitted roster. Frozen event keeps occurrence-time identity on replacement as explicit server recovery policy, not proven receiver acceptance.",
+    "ScenarioHash is FNV-1 of full authored package name, unlike phase.sensor prefix hashing. Unknown category defaults remain bounded to observed story/social/cinematic; Patrol/Strike policy is not inferred.",
+    "Earlier S12 serial is legitimate typed prior oracle state. Fresh serving allocator uses live randomness; exact initial retail seed/lifetime is unresolved. Serial/body freeze once per occurrence and whole-write retries retain them."
+  ],
+  "causal_windows": [
+    {
+      "test": "TestOfflineCityPhaseAnnouncementFromPriorState",
+      "prior": "Before actual3621, including owned movie Started/Ended and earlier S12 serial.",
+      "input": "Actual Retired3621; then existing receipt-driven continuation.",
+      "targets": "3622 S05;3625 S12/S0b Goal1;3629 S05/S0b Goal2. No intervening same-connection inputs.",
+      "immediate": "3/5 complete rows",
+      "conditional": "5/5 complete rows and contexts with declared dispatch112 then126",
+      "policy": "Next authored phase announced while previous lifetime remains; install only after exact announcement receipt. No S01 substitute."
+    },
+    {
+      "test": "TestOfflineCityFinalRetirementFromPriorState",
+      "prior": "Strictly before3718; owned started/stopping movie and retained loadGoal0/26.",
+      "input": "Actual Retired3718, receipt-driven timer/Countdown then Phase8.",
+      "targets": "3719 context78;3721 contexts79/80",
+      "immediate": "0/3",
+      "conditional": "3/3 complete rows and contexts with declared dispatch237 then242; timer sample243.",
+      "policy": "No unsupported final S01/S0b/new load transition. Independent already-pending load demand is preserved."
+    },
+    {
+      "test": "TestOfflineCityResultOperationFromPriorState",
+      "prior": "Strictly before3680; prior full reset registration and earlier event serial.",
+      "input": "Actual ordered C24/C15 in3680; existing coordinator flush.",
+      "targets": "3683 S0b69/S0170/S0271/S1272/S0b73",
+      "result": "5/5 complete rows and contexts, no dispatch adjustment. History41 remains later main-stream obligation."
+    },
+    {
+      "test": "TestOfflineCityEntryFromPublishedMember",
+      "prior": "Declared authored admission plus actual earlier3538 published membership.",
+      "input": "Existing pending entry drain released by that explicit receipt boundary.",
+      "target": "3546 context13 setup2426",
+      "result": "Envelope/context and all431 non-serial payload bits plus padding match; initial32-bit serial intentionally excluded. Not full-row equality and not end-to-end C03/C15 causal oracle."
+    }
+  ],
+  "withdrawal_diagnostic": {
+    "input": "Actual3726 C15 Current-1/C20,3728 C25,3732 C0e; earlier processed C19/C20 mask history restored and prepared main counterpart declared.",
+    "target": "3736 S05ctx81(47 bytes), S0bctx82(1692 bytes).",
+    "generated": "S0bctx81(1692), S05ctx82(47), S17ctx83(1538).",
+    "result": "0/2 ordered matches, extra S17 claim. Diagnostic test PASS is not parity. Prior claim/C0e/C25 eligibility and shared Ishtar withdrawal remain next discriminator."
+  },
+  "inventory": {
+    "corpus": "187 S12 rows across six hardware files;164 match three layouts,23 are other families. This is not an all-original-source migration claim.",
+    "registered_replay": "331 registered original definitions;19 eventful definitions select21 occurrences/21 distinct physical S12 rows, all three layouts. Only three City definitions implemented here; other old setup/phase producers remain required. Direct minimized projection loaders separately pending.",
+    "fixture_scope": "Three permanent payload fixtures are three layouts from one hardware run. Complete captured equality remains behind offlineaudit."
+  },
+  "remaining": [
+    "Initial City Ready context scheduling and full initial Cinematic movie71vs72, previously documented; this tranche does not close them.",
+    "Shared withdrawal ordering/source claim lifetime; all non-City formerly emitted event sites and direct projection-loader coverage.",
+    "Destination cinematic delivery, scripted Started-before-ready retry, direct Lair one-shots, full Dark/Venus/objective/resource/crypto windows.",
+    "Historical native gameplay matrix and final-tree CI; no runtime launched."
+  ]
+}

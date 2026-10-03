@@ -7,8 +7,8 @@ import (
 )
 
 func TestTowerDestinationCommitAndReleaseOrder(t *testing.T) {
-	for _, commitFirst := range []bool{false, true} {
-		t.Run(map[bool]string{false: "release-first", true: "commit-first"}[commitFirst], func(t *testing.T) {
+	for _, purgeFirst := range []bool{false, true} {
+		t.Run(map[bool]string{false: "current-first", true: "purge-first"}[purgeFirst], func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
 			s := &Session{server: &Server{}, outbound: make(chan outboundBatch, 8)}
@@ -20,13 +20,6 @@ func TestTowerDestinationCommitAndReleaseOrder(t *testing.T) {
 			b.active = true
 			b.snapshotSent = true
 			b.current = &bubbleReference{Ordinal: 24, Hash: EmptyDefinitionHash, Index: 24, Kind: 0, Mode: 1}
-			source := *b.current
-			pending := &bubbleRelease{source: &source, timer: time.NewTimer(time.Hour)}
-			defer pending.timer.Stop()
-			mask := EntityAuthorityMask{SourceGroup: 1}
-			mask.Entities[0] = 0x80
-			pending.addEntityAuthorityMask(mask)
-			b.pending = pending
 			batches := make(chan []SelectedAccountResponse, 8)
 			go func() {
 				for {
@@ -66,37 +59,24 @@ func TestTowerDestinationCommitAndReleaseOrder(t *testing.T) {
 					return nil
 				}
 			}
-			var release []SelectedAccountResponse
-			if !commitFirst {
-				if err := s.flushTowerBubbleRelease(ctx, pending); err != nil {
-					t.Fatal(err)
-				}
-				release = <-batches
+			release := request(1094, 0x20)
+			if purgeFirst {
+				request(1103, 0x1a)
 			}
 			committed := request(1102, SAClientAuthoritativeDataUpdate, 22)
-			if commitFirst {
-				release = committed
-			}
-			if b.current.Index != 16 || b.pendingScene == nil || b.pending != nil {
+			if b.current.Index != 16 || (!purgeFirst && b.pendingScene == nil) {
 				t.Fatal("destination was not retained pending purge")
 			}
-			if b.sensorOwners[3].enabled || !b.sensorOwners[2].enabled {
+			if b.sensorOwners[3].enabled != purgeFirst || !b.sensorOwners[2].enabled {
 				t.Fatal("release withdrew destination instead of saved Plaza source")
 			}
 			if _, ok := selectedAccountResponseOfKind(release, 0x17); !ok {
 				t.Fatal("missing source entity claim")
 			}
 			for _, row := range committed {
-				if row.RowKind == SASensorAuthUpdate && len(row.Body) > 1000 {
+				if !purgeFirst && row.RowKind == SASensorAuthUpdate && len(row.Body) > 1000 {
 					t.Fatal("destination initialized before purge")
 				}
-			}
-			epoch := b.epoch
-			if err := s.flushTowerBubbleRelease(ctx, pending); err != nil {
-				t.Fatal(err)
-			}
-			if b.epoch != epoch {
-				t.Fatal("stale callback advanced transition")
 			}
 			for attempt := range 2 {
 				rows := request(1103, 0x1a)
@@ -116,7 +96,11 @@ func TestTowerDestinationCommitAndReleaseOrder(t *testing.T) {
 						}
 					}
 				}
-				if starts != 1-attempt {
+				want := 1 - attempt
+				if purgeFirst {
+					want = 0
+				}
+				if starts != want {
 					t.Fatalf("purge %d initialized scene %d times", attempt, starts)
 				}
 			}

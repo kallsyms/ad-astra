@@ -50,6 +50,7 @@ func directorSelectionMatches(raw []byte, activity DirectorSelection) bool {
 }
 
 const (
+	directorActivityTypeStory     uint32 = 1686739444
 	directorActivityTypeSocial    uint32 = 1589650888
 	directorActivityTypeStrike    uint32 = 4110605575
 	directorActivityTypeCinematic uint32 = 1299744814
@@ -58,15 +59,15 @@ const (
 // Activity/category pairs from the hardware Director selections. Keeping the
 // decoded identities here makes routing independent of protobuf field order.
 var (
-	darkWithinActivity        = DirectorSelection{ActivityHash: 3120351938, ActivityType: 1686739444}
+	darkWithinActivity        = DirectorSelection{ActivityHash: 3120351938, ActivityType: directorActivityTypeStory}
 	devilsLairActivity        = DirectorSelection{ActivityHash: 4227723344, ActivityType: 4110605575}
 	towerActivity             = DirectorSelection{ActivityHash: 3743955707, ActivityType: directorActivityTypeSocial}
-	moonDarkBeyondActivity    = DirectorSelection{ActivityHash: 3711414564, ActivityType: 1686739444}
-	marsExclusionZoneActivity = DirectorSelection{ActivityHash: 1403880580, ActivityType: 1686739444}
-	venusIshtarActivity       = DirectorSelection{ActivityHash: 3399843403, ActivityType: 1686739444}
+	moonDarkBeyondActivity    = DirectorSelection{ActivityHash: 3711414564, ActivityType: directorActivityTypeStory}
+	marsExclusionZoneActivity = DirectorSelection{ActivityHash: 1403880580, ActivityType: directorActivityTypeStory}
+	venusIshtarActivity       = DirectorSelection{ActivityHash: 3399843403, ActivityType: directorActivityTypeStory}
 	cosmodromePatrolActivity  = DirectorSelection{ActivityHash: 167419252, ActivityType: 3497767639}
 	cityArrivalActivity       = DirectorSelection{ActivityHash: 1856964953, ActivityType: 1299744814}
-	guardianActivity          = DirectorSelection{ActivityHash: 1846390409, ActivityType: 1686739444}
-	restorationActivity       = DirectorSelection{ActivityHash: 3120351939, ActivityType: 1686739444}
-	warmindActivity           = DirectorSelection{ActivityHash: 3120351937, ActivityType: 1686739444}
+	guardianActivity          = DirectorSelection{ActivityHash: 1846390409, ActivityType: directorActivityTypeStory}
+	restorationActivity       = DirectorSelection{ActivityHash: 3120351939, ActivityType: directorActivityTypeStory}
+	warmindActivity           = DirectorSelection{ActivityHash: 3120351937, ActivityType: directorActivityTypeStory}
 )

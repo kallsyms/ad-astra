@@ -10,8 +10,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-func (s *Server) handleQuestProgress(w http.ResponseWriter, r *http.Request) {
-	bountyOnly := r.URL.Path == "/debug/bounties/progress"
+func (s *Server) handleQuestProgress(w http.ResponseWriter, r *http.Request, bountyOnly bool) {
 	if r.Method == http.MethodGet {
 		_, character, err := s.debugCharacterAccount(r.Context(), r.URL.Query().Get("character_id"))
 		if err != nil {
@@ -57,9 +56,7 @@ func (s *Server) handleQuestProgress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var request db.QuestProgressMutation
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&request); err != nil {
+	if err := s.decodeRequest(r, &request, true); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}

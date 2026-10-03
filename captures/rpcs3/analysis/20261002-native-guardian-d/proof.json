@@ -1,0 +1,387 @@
+{
+  "result": "Guardian combat/death recovery, ship/results and natural City movies passed; automatic City-to-Tower failed on fixed trial D source.",
+  "source": {
+    "source_manifest": "3552b0876b18cb195ff0a6a431074ee2292db6854c4cfa031634a55b73d70cd4",
+    "binary_sha256": "ba2e0e1f0a8ac6ea6b04776a351a6715cd07f29fd5bd25d6f5ab063d14f34b5a",
+    "historical_db_sha256": "58f203d6fe67f9365a38539adfc0436074154775d4af1ad1f8c3906260adbc9b",
+    "starting_db_sha256": "3cda7cd0f1cfab0d920a5bdc380caa37a741487fed84fbc1cf9b45954467a4d8",
+    "setup_only_change": "existing RPCN identity bound to local-account; no gameplay fields changed",
+    "baseline_files": {
+      "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+      "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+      "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+      "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+    },
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "decoder_policy": "PPU and SPU LLVM",
+    "assists_planned": "bounded player vitality100x after rifle; actual controller attacks; guarded measured travel"
+  },
+  "observation": {
+    "time": "2026-10-03T00:48:00.492198+00:00",
+    "scope": "Live unchanged trial D after natural City retirement and notice acknowledgement; no automatic Tower selection.",
+    "sha256": {
+      "trace.jsonl": "dacced43a130a30193a28374d49fce8eb3643c29bc4b58ed8bc953d5851bbb02",
+      "state.sqlite": "42871f529b9fc05b0914071265fbf6e6201ceedea7f85d0bc8f0392f4906baa3"
+    }
+  },
+  "stats_and_encounter": {
+    "encounterInterrupted": false,
+    "groups": {
+      "10": {
+        "active": true,
+        "cleared": true,
+        "completedBeforeInterruption": false,
+        "state": 2
+      },
+      "11": {
+        "active": true,
+        "cleared": true,
+        "completedBeforeInterruption": false,
+        "state": 2
+      },
+      "12": {
+        "active": true,
+        "cleared": true,
+        "completedBeforeInterruption": false,
+        "state": 2
+      },
+      "8": {
+        "active": true,
+        "cleared": true,
+        "completedBeforeInterruption": false,
+        "state": 2
+      },
+      "9": {
+        "active": true,
+        "cleared": true,
+        "completedBeforeInterruption": true,
+        "state": 2
+      }
+    },
+    "phase": "postgame",
+    "stats": {
+      "deaths": 2,
+      "kills": 10,
+      "precision": 4,
+      "primary": 8
+    }
+  },
+  "combat_events": [
+    {
+      "revision": 233,
+      "event_id": "combat/1/kill/03df660f",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 247,
+      "event_id": "combat/1/death/03df6610",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "xp": 0
+      }
+    },
+    {
+      "revision": 532,
+      "event_id": "combat/1/death/03df6612",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "xp": 0
+      }
+    },
+    {
+      "revision": 708,
+      "event_id": "combat/1/kill/03df6614",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1062,
+      "event_id": "combat/1/kill/03df6616",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 10
+      }
+    },
+    {
+      "revision": 1090,
+      "event_id": "combat/1/kill/03df6618",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 10
+      }
+    },
+    {
+      "revision": 1128,
+      "event_id": "combat/1/kill/03df6619",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 35
+      }
+    },
+    {
+      "revision": 1169,
+      "event_id": "combat/1/kill/03df661a",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": true,
+        "primary": true,
+        "xp": 50
+      }
+    },
+    {
+      "revision": 1217,
+      "event_id": "combat/1/kill/03df661b",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1279,
+      "event_id": "combat/1/kill/03df661d",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1356,
+      "event_id": "combat/1/kill/03df661e",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1381,
+      "event_id": "combat/1/kill/03df661f",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 1384,
+      "event_id": "dock-state/11/317",
+      "type": "guardian.encounter.state",
+      "data": {
+        "index": 11,
+        "state": 4
+      }
+    },
+    {
+      "revision": 1385,
+      "event_id": "dock-state/11/318",
+      "type": "guardian.encounter.state",
+      "data": {
+        "index": 11,
+        "state": 2
+      }
+    }
+  ],
+  "ship_movie_events": {
+    "2120": {
+      "frame": 7500,
+      "time": 1790987335.440346
+    },
+    "734": {
+      "frame": 7612,
+      "time": 1790987420.9884133
+    }
+  },
+  "arrival": {
+    "city_selection": {
+      "frame": 7810,
+      "time": 1790987559.185766,
+      "connection": 0
+    },
+    "tower_selection": null,
+    "movies": {
+      "0": {
+        "2120": {
+          "frame": 7909,
+          "time": 1790987572.0408995,
+          "connection": 2
+        },
+        "734": {
+          "frame": 7953,
+          "time": 1790987604.5716538,
+          "connection": 2
+        }
+      },
+      "1": {
+        "2120": {
+          "frame": 8006,
+          "time": 1790987609.0704489,
+          "connection": 2
+        },
+        "734": {
+          "frame": 8065,
+          "time": 1790987654.839282,
+          "connection": 2
+        }
+      }
+    },
+    "tower_current": null,
+    "tower_last_client": 0,
+    "tower_left": false
+  },
+  "controls": {
+    "scope": "Ordinary displayed results Continue only; no cinematic skips or activity selection override.",
+    "controls": [
+      {
+        "control": "triangle",
+        "seconds": 0.12,
+        "effect": "results remained visible"
+      },
+      {
+        "control": "triangle",
+        "seconds": 0.6,
+        "effect": "results remained visible"
+      },
+      {
+        "control": "triangle",
+        "seconds": 4,
+        "effect": "automatic City selection"
+      }
+    ]
+  },
+  "notices": [
+    {
+      "title": "ARMSDAY",
+      "control": "cross",
+      "seconds": 0.3
+    },
+    {
+      "title": "EVERVERSE GRAND OPENING",
+      "control": "cross",
+      "seconds": 0.3
+    }
+  ],
+  "persisted": {
+    "guardian_intro": false,
+    "completed_history": {
+      "40": 3,
+      "41": 3,
+      "610": 3
+    },
+    "awards": [
+      {
+        "event": "mission-complete",
+        "completed_history": [
+          40
+        ],
+        "items": [
+          {
+            "hash": 2390487994,
+            "bucket": "ship"
+          }
+        ]
+      },
+      {
+        "event": "city-arrival",
+        "completed_history": [
+          41
+        ],
+        "items": []
+      }
+    ],
+    "pending_rewards": 0,
+    "ship_equipped": 1
+  },
+  "completion_edge": {
+    "hardware": {
+      "activity": 162,
+      "false_frame": 3541,
+      "true_frame": 3686
+    },
+    "historical_P": {
+      "activity": 162,
+      "false_frame": 4354,
+      "true_frame": 4509,
+      "second_playing": 4517
+    },
+    "trial_D": {
+      "activity": 162,
+      "false_frames": [
+        7812,
+        7839
+      ],
+      "true_frame": null,
+      "second_playing": 8006
+    },
+    "interpretation": "Independent hardware and successful P publish successor=true with history41 before second movie. D omits it. Third00cd response remains correctly36bytes."
+  },
+  "assistance": "Existing guarded measured player travel, one continuous Luna fast/low conversation, ordinary rifle/melee/controller combat; bounded player-only vitality100x plus damage refresh. Two real deaths/respawns preserved. No enemy health, mission sensors/counters, activity selector or progression was forced. Super inspection refused unsupported owned component; no super write. Assist and driver stopped at ship cinematic lifetime boundary.",
+  "runtime": "Owned emulator stopped via rpcs3ctl, both trial containers stopped; baseline files restored and verified. No other runtime controlled.",
+  "remaining": "Tower placement/movement/dwell not reached. City successor fix is a later source change, behavior tests pass but native validation remains open. Other mission adapters and native matrix remain queued.",
+  "media_sha256": {
+    "ship-cinematic.png": "0cc69ca836f01e4b36649cc50f6284b93c234f74d1241d00095b61320c242a36",
+    "results.png": "caeb55f087877201365c2498df34da6bd95fce49ed00f1ca0a88bb3b3baccb6d",
+    "city-second-movie.png": "8cb033ae80c73f01e01645df025ffb293c3a776079e93fbb40f569d7f2d67196",
+    "post-city-orbit.png": "38788ce3a74a4088532627a314e1e58f8c94293ee9e81dac5faf9acbd391c71d"
+  },
+  "cleanup": {
+    "time": "2026-10-03T01:00:00.539050+00:00",
+    "containers_running": {
+      "d1-generated-client2-20260926": "false",
+      "d1-generated-server-20260926": "false"
+    },
+    "restored_baseline": {
+      "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+      "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+      "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+      "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+    },
+    "evidence_sha256": {
+      "preflight.json": "56fb665d6b2dd8e0f5327053c11277137a5a365e2afa6ab14661f8fc02c1daec",
+      "trial.sqlite": "42871f529b9fc05b0914071265fbf6e6201ceedea7f85d0bc8f0392f4906baa3",
+      "RPCS3.log": "6dabe2cc594860c3605303273d2060ab3e65fa9aae409719eb2ed8a9fd0eac90",
+      "tested-start.sh": "c91a1127aa1ca48bb7a2a058fea70581035a9fbafd08e1a391984065714e9a58",
+      "trial.jsonl": "a503c974e5b6e8ada7f1ec29b39a52ee44c28bdff6d24f1de39adb01387a3687",
+      "cleanup-guardian-d.py": "a038a2fd3dc8cc4734f0d90da7fd2bdd153b83c0ff5dd5570ec0e20ef7e9fabb",
+      "death-state.json": "098841f3f1b19d4d1b3bf093ba1f1a0d23f5b37df7136496a983b43fc4b8075d",
+      "server.log": "0566c15b5be2dcc3f0dc8b158f0faefb59477a8ce79c08bc3738d6de061141fb"
+    },
+    "runtime_assists": "Combined helper stopped on ship cinematic lifetime guard. Emulator stopped via rpcs3ctl; stale actor state discarded without unguarded restoration. No other processes controlled."
+  }
+}

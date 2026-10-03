@@ -22,7 +22,7 @@ func selectedEquipmentPrefix(body []byte) ([20]uint64, bool, error) {
 			r.u(32)
 		}
 		if r.bit() {
-			for range 320 {
+			for range investment.SelectedReferenceCapacity {
 				for _, n := range []int{16, 64, 32, 32, 32} {
 					if r.bit() {
 						r.u(n)
@@ -177,7 +177,7 @@ func selectedReferencePrefix(body []byte) (map[uint64]SelectedReferenceEntry, er
 			r.u(32)
 		}
 		if r.bit() {
-			for slot := 0; slot < 320; slot++ {
+			for slot := 0; slot < investment.SelectedReferenceCapacity; slot++ {
 				e := SelectedReferenceEntry{Slot: slot}
 				if r.bit() {
 					v := uint16(r.u(16))

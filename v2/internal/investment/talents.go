@@ -156,7 +156,7 @@ func ActivePassivePerks(state TalentState) []int16 {
 				continue
 			}
 			for _, step := range node.Steps {
-				if step.Step != acquired {
+				if step.Step != acquired || step.PropertyCount <= 0 {
 					continue
 				}
 				property := step.PropertyCount - 1

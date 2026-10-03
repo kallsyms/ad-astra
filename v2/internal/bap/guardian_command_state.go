@@ -59,6 +59,17 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 	var state missionSensorState
 	publication := nextState
 	switch next := nextState.(type) {
+	case ActivityLifetimeState:
+		old, exists := previous.(ActivityLifetimeState)
+		// Commands advance the retained lifetime. Across 200 full records in
+		// five captures, +4c4 changes only when a new Initial lifetime replaces
+		// the preceding one; startup and later phase publications retain it.
+		// Its application meaning remains unknown. This inheritance is separate
+		// from restoring a full authoritative snapshot or creating a lifetime.
+		if exists && next.Phase != ActivityLifetimeInitial {
+			next.Unknown4C4 = old.Unknown4C4
+		}
+		state, publication = next, next
 	case SequenceSensorState:
 		old, exists := previous.(SequenceSensorState)
 		if next.Marker == SequenceStoppedMarker {
@@ -181,8 +192,15 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		publication = next
 	case PassengerSensorState:
 		old, exists := previous.(PassengerSensorState)
+		if !exists {
+			// Creation starts detached, as in the earlier full Blast snapshot
+			// and the checkpoint constructor. Map absence is not an attachment;
+			// Go's zero SensorReference is not the native null reference.
+			old = core.preservePassengerSenseLifetime(key, initialPassengerSensorState()).(PassengerSensorState)
+		}
+		next.initialSense = old.initialSense
 		next.Unknown00 = old.Unknown00
-		if !exists || old.Actor != next.Actor || restart {
+		if old.Actor != next.Actor || restart {
 			next.Unknown00++
 		}
 		state = next

@@ -3,11 +3,13 @@ module github.com/kallsyms/ad-astra
 go 1.26.3
 
 require (
+	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376
 	github.com/alexedwards/scs/v2 v2.9.0
 	github.com/cxmcc/tiger v0.0.0-20170524142333-bde35e2713d7
 	github.com/deatil/go-cryptobin v1.1.1016
 	github.com/dop251/goja v0.0.0-20260906210903-70ad66ec7ce4
 	github.com/felixge/httpsnoop v1.0.4
+	github.com/go-git/go-billy/v5 v5.9.0
 	github.com/go-git/go-git/v5 v5.19.2
 	github.com/go-oauth2/oauth2/v4 v4.6.0
 	github.com/google/uuid v1.6.0
@@ -31,8 +33,6 @@ require (
 	github.com/dlclark/regexp2/v2 v2.5.2 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
-	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
-	github.com/go-git/go-billy/v5 v5.9.0 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.0 // indirect
 	github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8 // indirect

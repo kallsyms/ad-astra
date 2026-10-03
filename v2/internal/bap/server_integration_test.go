@@ -117,7 +117,19 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		t.Fatalf("service locator = %q", got)
 	}
 
-	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 6, bootstrapResourceGatePayload)
+	gate := ResourceSubscriptionRequest{ParentKind: uint8(ResourceParentInvestment), ParentKey: 0x4000000007bad13f}
+	// Malformed and unrelated account subscriptions still acknowledge, but must
+	// not publish investment state or consume the one-time owned subscription.
+	foreign := gate
+	foreign.ParentKey++
+	for _, payload := range [][]byte{{gate.ParentKind}, foreign.Marshal()} {
+		writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 5, payload)
+		status := readEncrypted(t, clientConn, &clientCrypto)
+		if status.ID != 0x0d || !bytes.Equal(status.Payload, []byte{0x00, 0xc8}) {
+			t.Fatalf("unmatched subscription status = id %#x payload %x", status.ID, status.Payload)
+		}
+	}
+	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 6, gate.Marshal())
 	gateStatus := readEncrypted(t, clientConn, &clientCrypto)
 	if gateStatus.ID != 0x0d || !bytes.Equal(gateStatus.Payload, []byte{0x00, 0xc8}) {
 		t.Fatalf("bootstrap gate status = id %#x payload %x", gateStatus.ID, gateStatus.Payload)
@@ -685,21 +697,6 @@ func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
 	}
 }
 
-func TestPatrolPlainsMarsActivityPrepUsesHandoff(t *testing.T) {
-	session := &Session{
-		role:                "main",
-		marsMissionSelected: true,
-		server:              &Server{ActivityAuthorityOverride: ActivityAuthorityOverridePatrolPlainsOasis},
-	}
-	if !session.usesMarsActivityHandoffPrep() {
-		t.Fatal("Mars/Oasis authority override did not select handoff-anchored prep")
-	}
-	session.server.ActivityAuthorityOverride = ""
-	if session.usesMarsActivityHandoffPrep() {
-		t.Fatal("ordinary Mars mission unexpectedly selected handoff-anchored prep")
-	}
-}
-
 func TestWaitForActivityPostDirectorGate(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "activity-join.ready")
 	done := make(chan error, 1)
@@ -846,9 +843,6 @@ func TestMoonMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) 
 	}
 	registry.register(mainSession)
 
-	if !registry.hasMoonMissionSelection() {
-		t.Fatal("registry did not expose the main session's Moon mission selection")
-	}
 	if registry.hasWorldMissionSelection() {
 		t.Fatal("Moon mission incorrectly activated the Venus world-mission branch")
 	}
@@ -872,9 +866,6 @@ func TestMarsMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) 
 	}
 	registry.register(mainSession)
 
-	if !registry.hasMarsMissionSelection() {
-		t.Fatal("registry did not expose the main session's Mars mission selection")
-	}
 	if registry.hasWorldMissionSelection() {
 		t.Fatal("Mars mission incorrectly activated the Venus world-mission branch")
 	}
@@ -1138,7 +1129,7 @@ func TestVenusInitializationCompletesDirectorResource(t *testing.T) {
 }
 
 func newTestClientCrypto() sessionCrypto {
-	serverCrypto := newSessionCrypto()
+	serverCrypto := newSessionCryptoFromPlaintext(sessionPlaintext())
 	return sessionCrypto{
 		key:     append([]byte(nil), serverCrypto.key...),
 		rxNonce: append([]byte(nil), serverCrypto.txNonce...),

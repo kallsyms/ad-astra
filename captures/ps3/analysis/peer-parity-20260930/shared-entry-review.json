@@ -1,0 +1,176 @@
+{
+  "date": "2026-09-30",
+  "status": "Review candidate; no parent acceptance or native gameplay claim. Entry tranche only; phase producers remain pending.",
+  "manifest": {
+    "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-shared-entry-all-draft-manifest.json",
+    "sha256": "eda94b4af471f638c07a0048530afc4800d50bdd9d6d4de68eb5cb60b88a1bc3",
+    "files": 1274
+  },
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/activity_entry_publication_test.go",
+      "sha256": "f66a284f9ed4538ba595c48bd0f3bba0eab06b0554e1e0c3c6e378cf5712067f",
+      "size": 8528
+    },
+    {
+      "path": "v2/internal/bap/activity_event_inputs.go",
+      "sha256": "cf6586ae2d49b363ee5cef3868898151967eda7f02a4cf28ff4fd8d034b43781",
+      "size": 12431
+    },
+    {
+      "path": "v2/internal/bap/city_arrival.go",
+      "sha256": "e2ffde8018de573bb2223ed43ce8aecb45a553940e1b097a083bbf278d34f644",
+      "size": 11673
+    },
+    {
+      "path": "v2/internal/bap/city_entry_event_test.go",
+      "sha256": "5d5e4adf1e3e48c5c67224ca8e273d857874cde39fc7d6d4692299e6cb24914b",
+      "size": 6952
+    },
+    {
+      "path": "v2/internal/bap/city_publication.go",
+      "sha256": "0b57ca16cdff1d606355fda41e089e29bfb1d2094dab096dc38fd1595f687821",
+      "size": 10040
+    },
+    {
+      "path": "v2/internal/bap/generated_mission_binding.go",
+      "sha256": "695661419af5eda4b14bfcc3122cbd517eb29f8641b5ef0f64a3f764b2fadbaa",
+      "size": 7016
+    },
+    {
+      "path": "v2/internal/bap/offline_activity_entry_test.go",
+      "sha256": "13ff1f4fdcb5d21566d5ccebbbe6ac98d380611cf06cac441949fcad38059fd2",
+      "size": 5407
+    },
+    {
+      "path": "v2/internal/bap/offline_city_entry_event_test.go",
+      "sha256": "24faf46502c1b79076f3291acd9442817b56f5ca739d3a5b1cb58e4bff13c166",
+      "size": 4196
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "0a92294725db19ac8481704ca28c66972dcfa44eaae1ecf58975eec8b0b0e4cd",
+      "size": 33997
+    },
+    {
+      "path": "v2/internal/bap/selected_account_leave.go",
+      "sha256": "20017b8e325fdd3d1ebdecca4a33fe30bd2d3c0798730d03758e20554d726e9a",
+      "size": 2794
+    },
+    {
+      "path": "v2/internal/bap/selected_account_publication.go",
+      "sha256": "7ba66b90dab8f6f8f82cd0b7075067fd7ced09b35534005c0798a46e29f32d12",
+      "size": 27963
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "caea9c0d10da27744001c2876eb42159ebf6a81c73f1e7c4b92c944a7a87dab8",
+      "size": 82441
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "0035f47d6aa5bdf507a0d9f927064a3d4b6e590390a01c4f267347edbc9a2b9f",
+      "size": 20868
+    }
+  ],
+  "logs": [
+    {
+      "name": "bap",
+      "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/shared-entry-all-bap.log",
+      "sha256": "415258a86b33820ae250429361ebd23e240776f9bc215b83a50607615766f39e",
+      "command": "GOTOOLCHAIN=go1.26.8 go test ./v2/internal/bap -count=1 -timeout=180s",
+      "exit_code": 0,
+      "tail": [
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t40.714s"
+      ]
+    },
+    {
+      "name": "focused",
+      "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/shared-entry-all-focused.log",
+      "sha256": "3f749344b2181b056b800c5921f4f5f1b8d9a119a10fa45290a923549e73d309",
+      "command": "GOTOOLCHAIN=go1.26.8 go test ./v2/internal/bap -run \"Test(ActivityEntry|ImmediateActivityEntry|City|GuardianStartup|GuardianIntro|CompoundLoad|StartupLoadReplacement|StoryStartup|StoryPublication|SelectedAccountPublication)\" -count=1 -v -timeout=120s",
+      "exit_code": 0,
+      "tail": [
+        "--- PASS: TestStoryStartupClockFollowsPrimaryWriteReceipt (0.03s)",
+        "PASS",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.773s"
+      ]
+    },
+    {
+      "name": "causal",
+      "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/shared-entry-all-causal.log",
+      "sha256": "ae7e9ff9117eabab53782ee49d1861915d286a33498b51b8440a26ab467222e1",
+      "command": "D1_CITY_HISTORICAL_TRACE=/home/nickgregory/d1-generated-acceptance-20260926/historical-p-city-trace.jsonl D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(ActivityEntry|City|GuardianEncounterFromPriorState|GuardianIntroSuccessorChronology|GuardianOrderedReadyWindow|GuardianStartupFromPriorState|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s",
+      "exit_code": 0,
+      "tail": [
+        "    --- PASS: TestOfflineStartupFeedbackFromPriorState/started (0.15s)",
+        "PASS",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t7.477s"
+      ]
+    },
+    {
+      "name": "race",
+      "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/shared-entry-all-race.log",
+      "sha256": "8033bac3c03a404a479e18916ab13d6109d04eba46d3d356838448b2838ee0c8",
+      "command": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(ActivityEntry|ImmediateActivityEntry|CityEntry)\" -count=1 -timeout=120s",
+      "exit_code": 0,
+      "tail": [
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t7.107s"
+      ]
+    },
+    {
+      "name": "static",
+      "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/shared-entry-all-static.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "exit_code": 0,
+      "tail": []
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260930/activity-event-direct-loaders.json",
+      "sha256": "ae03368371bfa638ad331aab3bca5ca0842ae09f434f07ec084ccda2a91c8cb0"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260930/activity-entry-fields.json",
+      "sha256": "ef44fd5e86aca605b679450c1f1eca9db8e686d83ffe89084745c57c56f351a1"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260930/activity-entry-category-evidence.json",
+      "sha256": "1c151b7ce1b58979c85c4bf7b202fa8dff9cf973c0794f7fecc02b8b1cedb43d"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260930/activity-phase-lifecycle-inventory.json",
+      "sha256": "58a131b9ce078cb1f126e7be6e4302c66a6d367440fcf3876e0e29c5d557b41e"
+    }
+  ],
+  "scope": {
+    "entry_sites": [
+      "Guardian525",
+      "Tower311",
+      "Restoration1950",
+      "Dark44785",
+      "Warmind54911",
+      "Venus13849",
+      "Patrol13546",
+      "Strike1778"
+    ],
+    "oracle": "Earlier published-member state -> actual event writer. Complete selected envelope/context and 431 non-serial payload bits plus padding match at all eight sites; initial32-bit serial is excluded. City same bounded comparison preserved. Not complete C03/input/window or retail scheduler/seed inference.",
+    "delivery": "Core-owned primary occurrence, existing selected/cinematic delivery engine, immutable outgoing member-field updates committed in actual whole-write order. Split both orders, failed first receipt, event frozen retry, actual immediate Tower/Lair C15 and canceled waiter with late success, existing City same-lifetime replacement checks.",
+    "identity": "Occurrence-time admitted player/current validated membership identity; MissionSeed from original world C03 survives same-mission replacement. No shared Tower room/guest entry implementation.",
+    "category": "Manifest-derived +44 for Strike/Patrol; +48 remains unknown and bounded to named selections after documented authored/native attempt."
+  },
+  "remaining": [
+    "Eleven mandatory original phase rows, including Guardian false,false,true and inside announcement. Phase inventory is observation only.",
+    "Shared Tower guest/rejoin event lifecycle.",
+    "Direct destination/Lair publication and scripted Started retry adapters.",
+    "Existing full-window, Ishtar, clock-dispatch, initial serial, cipher and final runtime/whole-repository CI gaps."
+  ],
+  "iterations": [
+    "Five private oracle failures were unset Session.serviceToken; restored from actual earlier C03.",
+    "Tower inventory connection0 was an optional old-loader selector, actual admitted stream is connection1.",
+    "Immediate Tower/Lair coupled publishers required entry receipt extension; queued-only implementation was incomplete.",
+    "Late-write helper initially canceled normal stream contexts; corrected to cancel only the intended waiter."
+  ]
+}

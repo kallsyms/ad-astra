@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-func TestCookieEchoTailLayoutAndBounds(t *testing.T) {
-	packet := make([]byte, 128)
+func TestCookieEchoNativeLayoutAndBounds(t *testing.T) {
+	packet := make([]byte, 199)
 	packet[0], packet[1], packet[8], packet[9] = 3, 2, 2, 2
 	packet[10], packet[11] = 0x12, 0x34
 	copy(packet[len(packet)-108:len(packet)-100], []byte{1, 2, 3, 4, 5, 6, 7, 8})
@@ -22,7 +22,7 @@ func TestCookieEchoTailLayoutAndBounds(t *testing.T) {
 	if len(ack) != 116 || ack[0] != 4 || ack[1] != 2 || !bytes.Equal(ack[8:108], serverKey) || !bytes.Equal(ack[108:], fields.SecurityID[:]) {
 		t.Fatalf("cookie ack = %x", ack)
 	}
-	for _, bad := range [][]byte{packet[:107], append([]byte{0}, packet[1:]...), append([]byte(nil), packet...)} {
+	for _, bad := range [][]byte{packet[:198], append(append([]byte(nil), packet...), 0), append([]byte{0}, packet[1:]...), append([]byte(nil), packet...)} {
 		if len(bad) == len(packet) && bad[0] == 3 {
 			bad[8] = 0
 		}

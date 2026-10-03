@@ -7,15 +7,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/url"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
-	_ "modernc.org/sqlite"
+	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
 
 const MaxCharactersPerAccount = 3
@@ -221,62 +218,14 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 	default:
 		return nil, fmt.Errorf("unknown database seed %q", seed)
 	}
-	driver := "sqlite"
-	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
-		driver = "pgx"
-	} else {
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			return nil, err
-		}
-	}
-	dsn := path
-	if driver == "sqlite" {
-		// Reserve the writer before dependent reads. Deferred transactions can
-		// fail with SQLITE_BUSY_SNAPSHOT when another Store commits meanwhile;
-		// immediate transactions instead wait using the configured busy timeout.
-		base, rawQuery, _ := strings.Cut(path, "?")
-		query, err := url.ParseQuery(rawQuery)
-		if err != nil {
-			return nil, err
-		}
-		query.Set("_txlock", "immediate")
-		dsn = base + "?" + query.Encode()
-	}
-	database, err := sql.Open(driver, dsn)
+	database, err := persistence.Open(ctx, path, 0755)
 	if err != nil {
 		return nil, err
 	}
-	store := &Store{db: wrapDatabase(database, driver == "pgx")}
-	// SQLite pragmas are connection-local. Keep one configured connection and
-	// serialize write transactions (including idempotent quest increments).
-	if driver == "sqlite" {
-		database.SetMaxOpenConns(1)
-	} else {
-		database.SetMaxOpenConns(16)
-	}
-	if err := store.configure(ctx); err != nil {
-		_ = database.Close()
-		return nil, err
-	}
+	store := &Store{db: wrapDatabase(database.DB, database.DriverName() == "pgx")}
 	if err := store.migrate(ctx); err != nil {
 		_ = database.Close()
 		return nil, err
-	}
-	if err := store.initializeRuntimeKeys(ctx); err != nil {
-		_ = database.Close()
-		return nil, fmt.Errorf("initialize runtime identities: %w", err)
-	}
-	if err := store.repairAccountIdentities(ctx); err != nil {
-		_ = database.Close()
-		return nil, fmt.Errorf("repair account identities: %w", err)
-	}
-	if err := store.repairLegacyStarterBuckets(ctx); err != nil {
-		_ = database.Close()
-		return nil, fmt.Errorf("repair legacy starter buckets: %w", err)
-	}
-	if err := store.repairImportedHistory(ctx); err != nil {
-		_ = database.Close()
-		return nil, fmt.Errorf("repair imported history: %w", err)
 	}
 	if seed != "none" {
 		if err := store.seedDefault(ctx, seed == "guardian-intro"); err != nil {
@@ -290,14 +239,6 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 			}
 		}
 	}
-	if err := store.materializeLegacyDemoInventories(ctx); err != nil {
-		_ = database.Close()
-		return nil, fmt.Errorf("materialize demo inventory: %w", err)
-	}
-	if err := store.initializeMissingCharacterHistory(ctx); err != nil {
-		_ = database.Close()
-		return nil, fmt.Errorf("initialize character history: %w", err)
-	}
 	return store, nil
 }
 
@@ -310,64 +251,6 @@ func (s *Store) Close() error {
 
 func (s *Store) DB() *database {
 	return s.db
-}
-
-func (s *Store) configure(ctx context.Context) error {
-	if s.db.postgres {
-		return s.db.PingContext(ctx)
-	}
-	pragmas := []string{
-		`PRAGMA journal_mode=WAL`,
-		`PRAGMA foreign_keys=ON`,
-		`PRAGMA busy_timeout=5000`,
-	}
-	for _, stmt := range pragmas {
-		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (s *Store) migrate(ctx context.Context) error {
-	if s.db.postgres {
-		return s.migratePostgres(ctx)
-	}
-	for i, stmt := range migrations {
-		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
-			return fmt.Errorf("migration %d: %w", i+1, err)
-		}
-	}
-	if err := s.ensureColumn(ctx, "accounts", "parent_key_hex", `ALTER TABLE accounts ADD COLUMN parent_key_hex TEXT NOT NULL DEFAULT '4000000007bad13f'`); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (s *Store) ensureColumn(ctx context.Context, table, column, alter string) error {
-	rows, err := s.db.QueryContext(ctx, `PRAGMA table_info(`+table+`)`)
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var cid int
-		var name, typ string
-		var notNull int
-		var defaultValue any
-		var pk int
-		if err := rows.Scan(&cid, &name, &typ, &notNull, &defaultValue, &pk); err != nil {
-			return err
-		}
-		if name == column {
-			return nil
-		}
-	}
-	if err := rows.Err(); err != nil {
-		return err
-	}
-	_, err = s.db.ExecContext(ctx, alter)
-	return err
 }
 
 func (s *Store) SeedDefault(ctx context.Context) error {
@@ -434,10 +317,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	}
 
 	seed := investment.DemoInventory(intro)
-	if _, err := tx.ExecContext(ctx, `INSERT INTO account_history(account_id,state_hex) VALUES(?,?)`, "local-account", hex.EncodeToString(investment.DemoAccountHistory(intro))); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO account_offers(account_id,state_hex) VALUES(?,?)`, "local-account", hex.EncodeToString(investment.DemoAccountOffers(intro))); err != nil {
+	if err := initializeDemoAccountBaselinesTx(ctx, tx, "local-account", intro); err != nil {
 		return err
 	}
 	for _, i := range seed.Items {
@@ -450,7 +330,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			container = "equipped"
 		}
 		zero := 0
-		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: 320, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
+		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return err
 		}
@@ -469,10 +349,13 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	profile["inventory_state_version"] = 1
 	profile["initial_progressions"] = seed.Progressions
 	profile["native_history"] = seed.History
-	profile[investment.NativeValuesProgressionKey] = investment.DemoNativeValues(intro)
 	profile["grimoire_score"] = seed.GrimoireScore
 	profile[investment.UnlockFlagProgressionKey] = map[int]uint8{}
 	encoded, err := json.Marshal(profile)
+	if err != nil {
+		return err
+	}
+	progression, err = initializeDemoNativeValues(string(encoded), intro)
 	if err != nil {
 		return err
 	}
@@ -480,7 +363,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	if err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=?,appearance_json=? WHERE id=?`, string(encoded), string(appearance), characterID); err != nil {
+	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=?,appearance_json=? WHERE id=?`, progression, string(appearance), characterID); err != nil {
 		return err
 	}
 	currency := 50
@@ -511,18 +394,18 @@ var showcaseSeedItems = []showcaseSeedItem{
 	// eight free captured primary slots.
 	{runtimeKeyHex: "60000019d4579372", publicHash: 0xe7fb8eef, rawBAPKind: 0x88ad, name: "Fatebringer", bucket: "primary", selectedSlot: -1},
 	{runtimeKeyHex: "60000019d4484597", publicHash: 0x14a65049, rawBAPKind: 0x881d, name: "Vex Mythoclast", bucket: "primary", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000003", publicHash: 0xbca036d4, rawBAPKind: 0x881f, name: "Thorn", bucket: "primary", selectedSlot: 95, selectedCount: 112, meta1: 99},
-	{runtimeKeyHex: "60000019d6000004", publicHash: 0xbca036d5, rawBAPKind: 0x881e, name: "The Last Word", bucket: "primary", selectedSlot: 96, selectedCount: 112, meta1: 100},
-	{runtimeKeyHex: "60000019d6000005", publicHash: 0xbca036d7, rawBAPKind: 0x8820, name: "Hawkmoon", bucket: "primary", selectedSlot: 97, selectedCount: 112, meta1: 101},
-	{runtimeKeyHex: "60000019d6000006", publicHash: 0x071f2861, rawBAPKind: 0x8819, name: "SUROS Regime", bucket: "primary", selectedSlot: 98, selectedCount: 112, meta1: 102},
-	{runtimeKeyHex: "60000019d6000007", publicHash: 0x0819179b, rawBAPKind: 0x8824, name: "Red Death", bucket: "primary", selectedSlot: 99, selectedCount: 112, meta1: 103},
-	{runtimeKeyHex: "60000019d6000008", publicHash: 0xdbdb7b0d, rawBAPKind: 0x93ce, name: "Touch of Malice", bucket: "primary", selectedSlot: 100, selectedCount: 112, meta1: 104},
-	{runtimeKeyHex: "60000019d6000009", publicHash: 0xf433a99f, rawBAPKind: 0x93cc, name: "No Time to Explain", bucket: "primary", selectedSlot: 101, selectedCount: 112, meta1: 105},
-	{runtimeKeyHex: "60000019d600000a", publicHash: 0x8017554b, rawBAPKind: 0x88b3, name: "Vision of Confluence", bucket: "primary", selectedSlot: 102, selectedCount: 112, meta1: 106},
-	{runtimeKeyHex: "60000019d600000b", publicHash: 0xb9e3450c, rawBAPKind: 0x882b, name: "Ice Breaker", bucket: "special", selectedSlot: 103, selectedCount: 112, meta1: 107},
-	{runtimeKeyHex: "60000019d600000c", publicHash: 0x216a1adf, rawBAPKind: 0x8b28, name: "Black Hammer", bucket: "special", selectedSlot: 104, selectedCount: 112, meta1: 108},
-	{runtimeKeyHex: "60000019d600000d", publicHash: 0x4bf4be3f, rawBAPKind: 0x8825, name: "Gjallarhorn", bucket: "heavy", selectedSlot: 113, selectedCount: 112, meta1: 109},
-	{runtimeKeyHex: "60000019d600000e", publicHash: 0xb38d8c45, rawBAPKind: 0x93d2, name: "Sleeper Simulant", bucket: "heavy", selectedSlot: 114, selectedCount: 112, meta1: 110},
+	{runtimeKeyHex: "60000019d6000003", publicHash: 0xbca036d4, rawBAPKind: 0x881f, name: "Thorn", bucket: "primary", selectedSlot: 95, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 99},
+	{runtimeKeyHex: "60000019d6000004", publicHash: 0xbca036d5, rawBAPKind: 0x881e, name: "The Last Word", bucket: "primary", selectedSlot: 96, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 100},
+	{runtimeKeyHex: "60000019d6000005", publicHash: 0xbca036d7, rawBAPKind: 0x8820, name: "Hawkmoon", bucket: "primary", selectedSlot: 97, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 101},
+	{runtimeKeyHex: "60000019d6000006", publicHash: 0x071f2861, rawBAPKind: 0x8819, name: "SUROS Regime", bucket: "primary", selectedSlot: 98, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 102},
+	{runtimeKeyHex: "60000019d6000007", publicHash: 0x0819179b, rawBAPKind: 0x8824, name: "Red Death", bucket: "primary", selectedSlot: 99, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 103},
+	{runtimeKeyHex: "60000019d6000008", publicHash: 0xdbdb7b0d, rawBAPKind: 0x93ce, name: "Touch of Malice", bucket: "primary", selectedSlot: 100, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 104},
+	{runtimeKeyHex: "60000019d6000009", publicHash: 0xf433a99f, rawBAPKind: 0x93cc, name: "No Time to Explain", bucket: "primary", selectedSlot: 101, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 105},
+	{runtimeKeyHex: "60000019d600000a", publicHash: 0x8017554b, rawBAPKind: 0x88b3, name: "Vision of Confluence", bucket: "primary", selectedSlot: 102, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 106},
+	{runtimeKeyHex: "60000019d600000b", publicHash: 0xb9e3450c, rawBAPKind: 0x882b, name: "Ice Breaker", bucket: "special", selectedSlot: 103, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 107},
+	{runtimeKeyHex: "60000019d600000c", publicHash: 0x216a1adf, rawBAPKind: 0x8b28, name: "Black Hammer", bucket: "special", selectedSlot: 104, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 108},
+	{runtimeKeyHex: "60000019d600000d", publicHash: 0x4bf4be3f, rawBAPKind: 0x8825, name: "Gjallarhorn", bucket: "heavy", selectedSlot: 113, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 109},
+	{runtimeKeyHex: "60000019d600000e", publicHash: 0xb38d8c45, rawBAPKind: 0x93d2, name: "Sleeper Simulant", bucket: "heavy", selectedSlot: 114, selectedCount: investment.LegacyReferenceDefaultHeader, meta1: 110},
 
 	// This seven-row quest page mixes destination introductions with major D1
 	// campaign/expansion finales. Every identity below has rendered in prior
@@ -646,7 +529,7 @@ func (s *Store) Account(ctx context.Context, id string) (Account, error) {
 	err := s.db.QueryRowContext(ctx, `
 SELECT id, display_name, parent_key_hex, coalesce(selected_character_id, ''), service_token_hex, created_at, updated_at
 FROM accounts
-WHERE id = ?`, id).Scan(
+WHERE id = ? AND (?='' OR id=?)`, id, s.accountID, s.accountID).Scan(
 		&account.ID, &account.DisplayName, &account.ParentKeyHex, &account.SelectedCharacterID,
 		&account.ServiceTokenHex, &account.CreatedAt, &account.UpdatedAt,
 	)
@@ -1082,6 +965,11 @@ func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item G
 }
 
 func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool) error {
+	if ref := item.SelectedRef; ref != nil {
+		if ref.CharacterID != "" && ref.CharacterID != item.CharacterID || ref.RuntimeKeyHex != "" && ref.RuntimeKeyHex != item.RuntimeKeyHex {
+			return errors.New("selected reference must identify the granted item and character")
+		}
+	}
 	if item.RuntimeKeyIsPreview {
 		key, err := nextItemRuntimeKeyTx(ctx, tx)
 		if err != nil {
@@ -1203,7 +1091,7 @@ func upsertSelectedItemReferenceTx(ctx context.Context, tx *transaction, ref Sel
 		return errors.New("selected reference raw BAP kind is required")
 	}
 	if ref.SelectedCount == 0 {
-		ref.SelectedCount = 112
+		ref.SelectedCount = investment.LegacyReferenceDefaultHeader
 	}
 	if _, err := tx.ExecContext(ctx, `
 DELETE FROM selected_item_references
@@ -1242,7 +1130,8 @@ func (s *Store) SelectedItemReference(ctx context.Context, characterID string, r
 SELECT character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
        meta0, meta1, meta2, source, created_at, updated_at
 FROM selected_item_references
-WHERE character_id = ? AND runtime_key_hex = ?`, characterID, runtimeKeyHex).Scan(
+WHERE character_id = ? AND runtime_key_hex = ?
+AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?))`, characterID, runtimeKeyHex, s.accountID, s.accountID).Scan(
 		&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.SelectedCount,
 		&meta0, &meta1, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
 	)
@@ -1260,8 +1149,8 @@ func (s *Store) ListSelectedItemReferences(ctx context.Context, characterID stri
 SELECT character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
        meta0, meta1, meta2, source, created_at, updated_at
 FROM selected_item_references
-WHERE character_id = ?
-ORDER BY slot`, characterID)
+WHERE character_id = ? AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?))
+ORDER BY slot`, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -1422,7 +1311,7 @@ func (s *Store) ActivitySession(ctx context.Context, id string) (ActivitySession
 SELECT id, account_id, coalesce(character_id, ''), kind, selected_account_token_hex,
        tower_phase, activity_endpoint, next_app_sequence, created_at, updated_at
 FROM activity_sessions
-WHERE id = ?`, id).Scan(
+WHERE id = ? AND (?='' OR account_id=?)`, id, s.accountID, s.accountID).Scan(
 		&session.ID, &session.AccountID, &session.CharacterID, &session.Kind,
 		&session.SelectedAccountTokenHex, &session.TowerPhase, &session.ActivityEndpoint,
 		&session.NextAppSequence, &session.CreatedAt, &session.UpdatedAt,
@@ -1488,13 +1377,18 @@ func (s *Store) NextResourceSequence(ctx context.Context, sessionID string, pare
 	return sequence, err
 }
 
+// InsertDebugEvent binds audit ownership to the scoped caller. A supplied session
+// must belong to that account in the same statement; later session reassignment
+// cannot transfer ownership of this event. Empty sessions target the account.
 func (s *Store) InsertDebugEvent(ctx context.Context, eventType, sessionID, payload string) (int64, error) {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	var id int64
 	err := s.db.QueryRowContext(ctx, `
-INSERT INTO debug_events (type, status, session_id, payload_json, created_at)
-VALUES (?, 'queued', ?, ?, ?) RETURNING id`,
-		eventType, sessionID, payload, now).Scan(&id)
+INSERT INTO debug_events (type, status, session_id, payload_json, created_at, owner_account_id)
+SELECT ?, 'queued', ?, ?, ?, ?
+WHERE ?='' OR ?='' OR EXISTS (SELECT 1 FROM activity_sessions WHERE id=? AND account_id=?)
+RETURNING id`,
+		eventType, sessionID, payload, now, nullEmpty(s.accountID), s.accountID, sessionID, sessionID, s.accountID).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
@@ -1503,9 +1397,17 @@ VALUES (?, 'queued', ?, ?, ?) RETURNING id`,
 
 func (s *Store) MarkDebugEvent(ctx context.Context, id int64, status, result string) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	_, err := s.db.ExecContext(ctx, `
-UPDATE debug_events SET status = ?, result_json = ?, dispatched_at = ? WHERE id = ?`,
-		status, result, now, id)
+	resultRow, err := s.db.ExecContext(ctx, `
+UPDATE debug_events SET status = ?, result_json = ?, dispatched_at = ?
+WHERE id = ? AND (?='' OR owner_account_id=?)`,
+		status, result, now, id, s.accountID, s.accountID)
+	if err != nil {
+		return err
+	}
+	count, err := resultRow.RowsAffected()
+	if err == nil && count == 0 {
+		return sql.ErrNoRows
+	}
 	return err
 }
 

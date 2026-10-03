@@ -1,0 +1,334 @@
+{
+  "instance_id": "devils-lair-992df694d3a6dd16419ed037ac910514",
+  "final_database_sha256": "79ed516169c45bb665871f91956f5fc17ce3e721d34ed9739f59703e210a904e",
+  "events": [
+    {
+      "revision": 74,
+      "event_id": "strike/barrier/1",
+      "type": "strike.interaction.completed",
+      "data": {
+        "epoch": 1,
+        "id": "barrier"
+      }
+    },
+    {
+      "revision": 242,
+      "event_id": "combat/1/kill/715afb9a",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "revision": 245,
+      "event_id": "combat/1/death/715afb9b",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "xp": 0
+      }
+    },
+    {
+      "revision": 251,
+      "event_id": "checkpoint/combat/1/death/715afb9b/2",
+      "type": "strike.checkpoint.retry",
+      "data": {
+        "epoch": 2,
+        "scene": "refinery"
+      }
+    },
+    {
+      "revision": 286,
+      "event_id": "strike/barrier/2",
+      "type": "strike.interaction.completed",
+      "data": {
+        "epoch": 2,
+        "id": "barrier"
+      }
+    },
+    {
+      "revision": 438,
+      "event_id": "combat/1/death/715afba1",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "xp": 0
+      }
+    }
+  ],
+  "states": [
+    {
+      "label": "first-kill",
+      "raw_sha256": "6c9aa116d469234c9590cca51ddd156899fc00151afe93c81beacf97483cb347",
+      "revision": 244,
+      "phase": "refinery_wave_1",
+      "stage": "1a",
+      "epoch": 1,
+      "stats": {
+        "deaths": 0,
+        "kills": 1,
+        "precision": 0,
+        "primary": 1
+      },
+      "interrupted": false,
+      "squads": {
+        "sq_objective_fallen01a": {
+          "active": true,
+          "cleared": false,
+          "memberCount": 5,
+          "populationWitness": true,
+          "savedClear": false,
+          "sequence": 77,
+          "state": 3
+        },
+        "sq_objective_fallen01b": {
+          "active": true,
+          "cleared": false,
+          "memberCount": 4,
+          "populationWitness": false,
+          "savedClear": false,
+          "sequence": 93,
+          "state": 4
+        }
+      },
+      "pending": []
+    },
+    {
+      "label": "death-watch",
+      "raw_sha256": "fc681663ac9a39604478e7360035008946b667a4fc377dab545332059bb64e1f",
+      "revision": 285,
+      "phase": "barrier",
+      "stage": null,
+      "epoch": 2,
+      "stats": {
+        "deaths": 1,
+        "kills": 1,
+        "precision": 0,
+        "primary": 1
+      },
+      "interrupted": false,
+      "squads": {
+        "sq_objective_fallen01a": {
+          "active": false,
+          "cleared": false,
+          "sequence": 2,
+          "state": 1
+        },
+        "sq_objective_fallen01b": {
+          "active": false,
+          "cleared": false,
+          "sequence": 2,
+          "state": 1
+        }
+      },
+      "pending": []
+    },
+    {
+      "label": "reset-ghost",
+      "raw_sha256": "15fa0da8a6b6b723d6d89b6148d52fd76a7abde624185fba2f55353537f5df37",
+      "revision": 411,
+      "phase": "refinery_wave_1",
+      "stage": "1a",
+      "epoch": 2,
+      "stats": {
+        "deaths": 1,
+        "kills": 1,
+        "precision": 0,
+        "primary": 1
+      },
+      "interrupted": false,
+      "squads": {
+        "sq_objective_fallen01a": {
+          "active": true,
+          "cleared": false,
+          "memberCount": 3,
+          "populationWitness": true,
+          "savedClear": false,
+          "sequence": 64,
+          "state": 3
+        },
+        "sq_objective_fallen01b": {
+          "active": true,
+          "cleared": false,
+          "memberCount": 2,
+          "populationWitness": false,
+          "savedClear": false,
+          "sequence": 63,
+          "state": 4
+        }
+      },
+      "pending": []
+    },
+    {
+      "label": "final",
+      "raw_sha256": "11456998309aa3bc319e27b321ba2ff7dea1eb805bcdcc2804bad275ceb096da",
+      "revision": 443,
+      "phase": "refinery_wave_1",
+      "stage": "1a",
+      "epoch": 2,
+      "stats": {
+        "deaths": 2,
+        "kills": 1,
+        "precision": 0,
+        "primary": 1
+      },
+      "interrupted": true,
+      "squads": {
+        "sq_objective_fallen01a": {
+          "active": false,
+          "cleared": false,
+          "savedClear": false,
+          "sequence": 74,
+          "state": 2
+        },
+        "sq_objective_fallen01b": {
+          "active": false,
+          "cleared": false,
+          "savedClear": false,
+          "sequence": 83,
+          "state": 2
+        }
+      },
+      "pending": []
+    }
+  ],
+  "player": {
+    "before_owner": 251363338,
+    "after_owner": 805011459,
+    "after_limits": [
+      65.0,
+      65.0,
+      85.0,
+      85.0
+    ],
+    "checkpoint_position": [
+      162.52960205078125,
+      -254.950439453125,
+      13.999775886535645
+    ]
+  },
+  "populations": {
+    "before": [
+      {
+        "index": 24,
+        "member_count": 5,
+        "targets": [
+          {
+            "owner": 1392214050,
+            "member_token": "f0674ea9"
+          },
+          {
+            "owner": 1190887448,
+            "member_token": "2ed49feb"
+          },
+          {
+            "owner": 2046525507,
+            "member_token": "d372d219"
+          },
+          {
+            "owner": 318472205,
+            "member_token": "7909b1a5"
+          },
+          {
+            "owner": 536576681,
+            "member_token": "8348e17d"
+          }
+        ]
+      },
+      {
+        "index": 25,
+        "member_count": 5,
+        "targets": [
+          {
+            "owner": 251363355,
+            "member_token": "bea860a7"
+          },
+          {
+            "owner": 435912725,
+            "member_token": "e5c4fca1"
+          },
+          {
+            "owner": 100368400,
+            "member_token": "e4953ff1"
+          },
+          {
+            "owner": 704348844,
+            "member_token": "54578a61"
+          },
+          {
+            "owner": 620462756,
+            "member_token": "1364561b"
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "index": 24,
+        "member_count": 5,
+        "targets": [
+          {
+            "owner": 1677426757,
+            "member_token": "54578a63"
+          },
+          {
+            "owner": 1526431749,
+            "member_token": "1364561d"
+          },
+          {
+            "owner": 1425768519,
+            "member_token": "f0674eab"
+          },
+          {
+            "owner": 1073447644,
+            "member_token": "2ed49fed"
+          },
+          {
+            "owner": 1492878052,
+            "member_token": "e4953ff3"
+          }
+        ]
+      },
+      {
+        "index": 25,
+        "member_count": 5,
+        "targets": [
+          {
+            "owner": 1929085005,
+            "member_token": "8348e17f"
+          },
+          {
+            "owner": 1123779281,
+            "member_token": "d372d21b"
+          },
+          {
+            "owner": 754680530,
+            "member_token": "bea860a9"
+          },
+          {
+            "owner": 536576736,
+            "member_token": "e5c4fca3"
+          },
+          {
+            "owner": 620462814,
+            "member_token": "7909b1a7"
+          }
+        ]
+      }
+    ],
+    "fresh_owner_count": 10,
+    "reused_owner_count": 0
+  },
+  "final_caveat": "Second unassisted Dreg melee death occurred after the fresh-enemy screenshot while teardown began. Final1kill/1primary/2deaths is retained. Only the first countdown/reload is claimed; that observed state had1death and retained1kill.",
+  "receipts": {
+    "new_mission_awards": 0,
+    "pending_rewards": 0
+  }
+}

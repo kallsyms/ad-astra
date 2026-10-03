@@ -1,5 +1,16 @@
 package bap
 
+// This authored intro phase owns the static skeleton published before its movie.
+// Both independent Guardian captures enable it after entering Cinematic and
+// before activating that movie. This is reconstructed phase-entry policy; the
+// catalog establishes ownership, not a recovered server scheduling predicate.
+func guardianPhaseEntryCommands(life ActivityLifetimeState) []guardianSensorCommand {
+	if life.Phase != ActivityLifetimeCinematic || life.PhaseHash != authoredPhaseHash("cosmo_m0_phase00_highway_intro") {
+		return nil
+	}
+	return []guardianSensorCommand{{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway_intro.skeleton_static_1", Family: 4, State: ObjectInitialState{Enabled: true}}}
+}
+
 // Scene-entry policy starts only controllers belonging to the newly entered
 // authored scene. Retained sensors are never initialized again on refresh.
 func guardianSceneEntryCommands(index int32) []guardianSensorCommand {

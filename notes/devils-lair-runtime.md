@@ -13,8 +13,23 @@ code uses named typed commands and the manifest-selected authored roster;
 `captures/` is offline evidence only. The shared core retains current authority
 through refresh and same-selection connection replacement. Full reset includes
 independent sensed-player reset and complete optional objective fields. The
-historical live results below predate this rewrite; new remote acceptance is
-still pending. See [the stage log](../progress_logs/2026-09-26-lair-generation.md).
+historical live results below predate this rewrite. October3 trial AC now validates
+the generated full strike: real Ghost/three mesh layers, Walker, guards, Sepiks,
+two fresh health-driven reinforcement rounds, boss death, results/rewards and
+ordinary Continue to populated Orbit. Final state is postgame with121kills,
+14primary,4precision,2deaths and no pending commands or rewards. See the
+[AC proof](../captures/rpcs3/analysis/20261003-native-lair-ac/proof.json) and
+[dated log](../progress_logs/2026-10-03-devils-lair-native-parity.md).
+AC used SharedTower and its two actual deaths correctly used free respawn.
+Separate October3 AD validates the unchanged isolated-solo Refinery path:
+one real kill, unassisted incoming-damage death, native countdown/restart,
+source19 release/purge/reacquisition, new player owner, epoch2 and retained
+1kill/1primary/1death, followed by a new Ghost interaction and ten fresh enemy
+owners. A second unassisted death during teardown is retained without claiming
+another recovery. See [AD proof](../captures/rpcs3/analysis/20261003-native-lair-ad/proof.json).
+The six generated entry/checkpoint streams also have independent framing audits;
+Blast/Lair variants were not newly exercised natively in this checkpoint slice.
+See also [the generation log](../progress_logs/2026-09-26-lair-generation.md).
 
 Live September18 trials establish solo matchmaking/insertion, public enemies,
 Refinery152 admission on both streams, real Ghost deployment, the0of3 mesh HUD,
@@ -148,3 +163,92 @@ Squad→actor→entity positions can be read with `rpcs3_squad_targets.py`, but
 membership does not prove life and entity positions are not safe player landing
 poses. One nearby probe fell below the floor. Use observed player poses for
 replays and retain post-write checks.
+
+## Countdown and local combat policy boundaries
+
+`game.DevilsLairSoloWipeCountdown` owns the supported four-second solo recovery
+countdown. BAP converts it using the native 100 ms sensor clock; remaining ticks
+and both observed timer offsets are derived from that one duration. The opaque
+bounds retain `remaining - 630720000` and `remaining + 630720000`; their purpose
+is not established. July 27 frame 9774 advertises 40 ticks, and reload begins at
+frame 9794 about 3.81 seconds later. This supports a visible countdown, not a
+four-second protocol-ready assumption or recovered multiplayer all-dead rule.
+Actual reload readiness still comes from native player/load/authority reports.
+Delivery retries retain their separately named one-second initial and 30-second
+maximum operational backoff. Existing scope, cancellation and same-batch retry
+checks cover all three supported checkpoint scenes.
+
+Refinery subwave gates and Sepiks reinforcement policy belong to the game
+script. Authored squad names, member types, route areas and native vitality
+quantization are known; exact retail activation predicates are not in the
+recovered client catalog. `sepiksReinforcementHealthThresholds` explicitly owns
+raw vitality thresholds 10 and 6 and determines the two supported reinforcement
+rounds. Both prior squads must clear before reuse. This preserves the successful
+solo behavior without claiming retail threshold, teleport or overlap parity.
+The durable authored-data and actual-combat evidence remains in
+`progress_logs/2026-09-20-sepiks-health-reinforcements.md` and
+`progress_logs/2026-09-20-sepiks-remaining-combat-policy.md`.
+
+## Checkpoint countdown and respawn delivery (October 2)
+
+The solo wipe countdown and its ordinary-respawn clear now use the checkpoint's
+existing frozen delivery batch and exact-admission receipt. The typed hard-wipe
+timer binds its sample to the final reserved sensor header; serialization no
+longer patches header bytes or timer bits afterward. The configured four-second
+solo policy is unchanged. Failure preserves the pending countdown instead of
+canceling the checkpoint, and only successful delivery starts its reload timer.
+
+An owned ordinary respawn retains both the idle-timer publication and its exact
+`player.respawned` event until write, dispatch and drain succeed. New respawn
+intent stops the countdown and prevents a late countdown receipt from scheduling
+another wipe. The strike-control prepass still cancels stale checkpoint scope,
+but leaves incidents to the existing validated combat/respawn observer before
+retrying older output. Ordinary traffic then resumes pending work. An already
+prepared reload continues to require its fresh-player-admission lifecycle.
+
+Tests exercise actual writer failure, canceled waits with late success, changed
+admission, and a full owned story-handler respawn whose countdown fails twice.
+These checks do not establish a new native checkpoint pass. Shared-party wipes
+and process-restart reconstruction remain outside this solo adapter's scope.
+
+The primary activity-global roster is shared by first admission and checkpoint
+reconstruction: both independent July captures initialize the same106 authored
+globals before Current. Ordinary generated primary scenes include these global
+definitions, preserving live authority across Rocketyard, Refinery and Blast;
+only checkpoint policy resets their values. The six additional July29 initial
+records belong to local registry4e11ec55, not another global lifetime. See
+[global registration evidence](../captures/ps3/analysis/public-handoff-globals-20261002/residency.json).
+
+### Generated AI initialization consumption
+
+Native Z exposed a framing defect after its correctly selected Refinery entry
+phase. Schema808004fa's nested808040b9 vector contains24 optional seven-bit
+values. Each present-zero entry occupies eight bits (presence1 plus value0);
+a zero byte is an absent entry followed by more bits, not a signed -128 value.
+The shared typed initializer represents absence explicitly. Lair startup and
+checkpoint policy use a complete present-zero vector. A malformed first AI
+record can leave later local resources initial-pending and suppress all local
+reports even when the scene includes every declared key. See the independent
+[consumer audit and native pending evidence](../captures/rpcs3/analysis/20261003-native-lair-z/proof.json).
+
+## Loaded filter initialization (October 3)
+
+The generated replacement run AA consumed its entire179-record Refinery stream
+but left one of68 local resources initial-pending: actor filter4c63792c:33:67.
+The initial global reset arrived before the resource loaded. Native001df644
+consumes later nonreset authority into a discard buffer while a resource is
+initial-pending, preventing queued local initialization from completing.
+
+Complete `ObjectFilterState` publications therefore use the shared mandatory
+reset policy, including the direct Sepiks actor-filter update. They preserve
+the retained predicate vector and contain no sensed-state tail. The hardware
+survey has620 complete filter publications, all reset; a nonreset repeat in old
+generated AC is not independent retail policy. Actual loaded-scene, preload and
+initialized empty-vector refresh tests cover the correction. Independent ELF
+consumption verifies all six generated entry/checkpoint streams (848 records),
+with absent ownership-header branch explicitly outside audit scope. AB confirmed all68 Refinery locals and all170 resolved resources initialized,
+real local reports, Ghost interaction and two completed mesh layers. That
+validates entry applicability; AB later ended at the client idle watchdog during
+wave3, so full mission/checkpoint acceptance remains open. See
+`captures/rpcs3/analysis/20261003-native-lair-aa/proof.json` and
+`captures/rpcs3/analysis/20261003-native-lair-ab/proof.json`.

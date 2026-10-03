@@ -5,7 +5,13 @@ import (
 )
 
 func TestRetiredAuthorityOverridesRejectGeneratedWorlds(t *testing.T) {
-	for _, mode := range []string{ActivityAuthorityOverrideDreadnaughtTouchdown, ActivityAuthorityOverrideDreadnaughtPatrol, ActivityAuthorityOverridePatrolPlainsOasis, ActivityAuthorityOverridePatrolPlainsOasisStaged, ActivityAuthorityOverridePatrolPlainsOasisMarsPrep, ActivityAuthorityOverridePatrolPlainsOasisMarsActivation, ActivityAuthorityOverridePatrolPlainsOasisForced, ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess, ActivityAuthorityOverridePatrolPlainsOasisSplitIndex, ActivityAuthorityOverrideVenusIshtarPortable} {
+	for _, mode := range []string{
+		"dreadnaught-touchdown", "dreadnaught-patrol",
+		"patrol-plains-oasis", "patrol-plains-oasis-staged",
+		"patrol-plains-oasis-mars-prep", "patrol-plains-oasis-mars-activation",
+		"patrol-plains-oasis-forced-destination", "patrol-plains-oasis-cosmo-access",
+		"patrol-plains-oasis-split-index", "venus-ishtar-portable",
+	} {
 		s := &Session{server: &Server{ActivityAuthorityOverride: mode}}
 		if IsKnownActivityAuthorityOverride(mode) {
 			t.Fatalf("retired mode %s accepted", mode)

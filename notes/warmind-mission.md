@@ -1,5 +1,29 @@
 # The Warmind
 
+The fully generated serving path passed native trial X on October 3, 2026:
+normal Director admission, first objective/waypoint, Sparrow, Shore entry,
+both amplifier scans, private Terrestrial encounters and reinforcement,
+upper guards, terminal Ghost, all three defense waves, rifle destruction of
+the Fallen Tap, two rewards and ordinary held Continue to populated Orbit.
+No serving change, capture fallback or runtime overlay was needed. See
+[the compact proof](../captures/rpcs3/analysis/20261003-native-warmind-x/proof.json).
+
+X used the legitimate pre-N3 checkpoint after normal migration, with all 31
+owned items, 23 talent rows and 74 earlier award receipts preserved. Independent
+preselection resource decoding verified equipment, talents, quest/history and
+account state; only the session activity tuple and explicit native-values
+baseline differed. Actual results were 51 kills, 36 primary, 7 precision and one
+public Shore death. Normal respawn retained the first amplifier scan. XP
+347230→352745 reconciles to 1315 combat + 3700 mission + 500 quest; history 44
+completed, 98b7 advanced to 98b8, Gatewatch Type 3 and Marshal-A1 delivered,
+and no rewards remained pending. The run used disclosed guarded player travel,
+camera aiming and bounded vitality/damage assistance with real controller
+attacks/interactions. It does not establish unassisted difficulty, shared-fireteam
+behavior.
+
+The September comparisons below describe earlier initialization modes; their
+capture-backed limitations do not describe the current X serving path.
+
 Both captured and generated-local solo trials completed on September 18, 2026,
 including actual array destruction, results, quest advancement and Continue to Orbit.
 Hardware reference is `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`,
@@ -154,8 +178,12 @@ Continue delivers those same items to their equipment buckets once.
 
 The witnessed Sparrow link also grants raw kind `8dc9` once per character,
 independently of mission completion. Hardware frame 55865 adds selected slot 143
-and equips vehicle slot 10; the adjacent history changes are 530, 613, 617 and
-708. The adapter commits an owned-instance receipt, inventory and history in one
+and equips vehicle slot 10 with history 613/617/708; history 530 changes earlier
+in frame 55863. 613 is catalog vehicle discovery; 530 participates in a Director
+gate; 617/708 and the retail write predicates remain unresolved. This single
+capture supports a narrow link-event compatibility policy, not four effects
+derived from the item grant. See [investment-policy.md](investment-policy.md).
+The adapter commits an owned-instance receipt, inventory and history in one
 transaction, preserves existing vehicles, and publishes generated inventory.
 Retries and later mission replays do not resurrect a dismantled reward.
 
@@ -177,3 +205,15 @@ but does not establish that the retail implementation itself uses a timer.
 J verified delivery at the intended deadlines and successful second interaction.
 The comparison combines closure, sequence-clock and stale-evidence fixes, so it
 does not isolate their individual causal effects.
+
+## Ownership of reconstructed encounter policy
+
+The game script owns the supported mission predicates. The authored catalog and
+native squad consumers establish squad identity, population and active/clear
+states; they do not supply the retail server's complete condition graph. The
+pipe-room first-group clear, both room-02 groups' witnessed clear, and the
+three defense-wave gates remain explicit supported local policies. They require
+fresh scene/sequence evidence and preserve retained progression. Do not replace
+these predicates with elapsed time or initial empty squads, or describe their
+conservative overlap behavior as recovered retail scheduling. BAP supplies typed
+observations and projects effects; it does not own encounter completion policy.

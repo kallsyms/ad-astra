@@ -1,0 +1,90 @@
+package db
+
+import (
+	"context"
+	"encoding/json"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestPrepareHistoricalDarkClientFixture(t *testing.T) {
+	dir := os.Getenv("D1_DARK_FIXTURE_DIR")
+	if dir == "" {
+		t.Fatal("explicit fixture directory required")
+	}
+	ctx := context.Background()
+	s, err := Open(ctx, filepath.Join(dir, "reconstructed-dark.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	read := func(name string, out any) {
+		b, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = json.Unmarshal(b, out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var seeds map[string]investment.DemoInventorySeed
+	var values []int32
+	read("explicit-prior-state.json", &seeds)
+	read("prior-native-values.json", &values)
+	seed := seeds["historical-dark-ad"]
+	if len(seed.Items) != 67 || len(seed.History) != 2048 || len(values) != 1024 {
+		t.Fatal("incomplete prior state")
+	}
+	if _, err = s.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{"native_history": seed.History, "native_values": values}); err != nil {
+		t.Fatal(err)
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	// A disposable fixture restores the earlier client's equipped subset. All
+	// existing earned items remain owned; the reference builder keeps valid slots.
+	if _, err = tx.ExecContext(ctx, "UPDATE items SET container='backpack' WHERE character_id=? AND container='equipped'", "titan-light8"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM character_equipment WHERE character_id=?", "titan-light8"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	count := 0
+	for _, i := range seed.Items {
+		if !i.Equipped {
+			continue
+		}
+		d, ok := investment.APIItemByRawKind(i.Kind)
+		if !ok {
+			t.Fatalf("missing owned item definition %04x", i.Kind)
+		}
+		input := GrantItemInput{OwnerAccountID: "local-account", CharacterID: "titan-light8", RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: "equipped", PowerLevel: i.Talents.ItemLevel, StackCount: i.Count}
+		if err = grantItemWithPoliciesTx(ctx, tx, input, now, false, true); err != nil {
+			t.Fatal(err)
+		}
+		b, err := json.Marshal(i.Talents)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = tx.ExecContext(ctx, "UPDATE item_talent_state SET state_json=? WHERE item_id=?", string(b), i.Key); err != nil {
+			t.Fatal(err)
+		}
+		count++
+	}
+	if count != 16 {
+		t.Fatalf("equipped count %d", count)
+	}
+	if err = rebuildCharacterReferencesTx(ctx, tx, "titan-light8", now); err != nil {
+		t.Fatal(err)
+	}
+	if err = tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Imported %d earlier equipped items; normal owned reference rebuild succeeded", count)
+}

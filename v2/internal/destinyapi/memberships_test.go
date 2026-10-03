@@ -3,7 +3,10 @@ package destinyapi
 import (
 	"context"
 	"encoding/json"
+	"reflect"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
@@ -101,5 +104,56 @@ func TestImportStatusUsesOwnedHistoryAndCurrentRoster(t *testing.T) {
 	accounts, _ := s.Store.ListAccounts(ctx)
 	if len(accounts) != 2 {
 		t.Fatal("status read provisioned an account")
+	}
+}
+
+func TestAccountRelativeReadsNeverProvisionOrRename(t *testing.T) {
+	s, alice, _ := apiSetup(t)
+	ctx := context.Background()
+	before, err := s.Store.ListAccounts(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The principal's current display name differs from stored game state.
+	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "aa-alice", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "alice", OnlineID: "New Provider Name"}}}}
+	for _, path := range []string{"/D1/Platform/Destiny/2/MyAccount/Vault/", "/Sandbox/characters"} {
+		if got := call(s, "GET", path, "valid", ""); got.Code != 200 {
+			t.Fatal(path, got.Code, got.Body.String())
+		}
+	}
+	after, err := s.Store.ListAccounts(ctx)
+	if err != nil || !reflect.DeepEqual(before, after) {
+		t.Fatal("authenticated GET renamed account or touched timestamp", err)
+	}
+	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new-user", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "never-played", OnlineID: "New Player"}}}}
+	for _, path := range []string{"/D1/Platform/Destiny/2/MyAccount/Vault/", "/Sandbox/characters"} {
+		got := call(s, "GET", path, "valid", "")
+		if got.Code < 400 || !strings.Contains(got.Body.String(), "no game account") {
+			t.Fatal("missing binding was silently created", path, got.Code, got.Body.String())
+		}
+	}
+	after, err = s.Store.ListAccounts(ctx)
+	if err != nil || !reflect.DeepEqual(before, after) {
+		t.Fatal("missing account read mutated storage", err)
+	}
+	// Game login is still an explicit creation boundary for a verified identity.
+	token, err := s.Store.IssueLogin(ctx, "issuer", "never-played", "New Player", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountID, err := s.Store.AuthenticateLogin(ctx, token)
+	if err != nil || accountID == alice.AccountID {
+		t.Fatal("first game login binding", err)
+	}
+	if got := call(s, "GET", "/D1/Platform/Destiny/2/MyAccount/Vault/", "valid", ""); got.Code != 200 {
+		t.Fatal("bound empty account read failed", got.Code, got.Body.String())
+	}
+}
+
+func TestPostmasterPullEndpointIsExplicitlyUnsupported(t *testing.T) {
+	s, _, _ := apiSetup(t)
+	response := call(s, "POST", "/D1/Platform/Destiny/PullFromPostmaster/", "alice", `{}`)
+	if response.Code != 404 {
+		t.Fatal("unsupported postmaster API accepted", response.Code, response.Body.String())
 	}
 }

@@ -7,7 +7,13 @@ import (
 
 //go:embed customization.json
 var customizationJSON []byte
-var customization = func() struct{ Faces, Colors, Channels map[uint32]int } {
+
+type customizationCatalog struct {
+	Faces, Colors, Channels map[uint32]int
+	FaceHashes, ColorHashes []uint32
+}
+
+var customization = func() customizationCatalog {
 	var raw struct{ Faces, Colors, Channels []uint32 }
 	if err := json.Unmarshal(customizationJSON, &raw); err != nil {
 		panic(err)
@@ -21,7 +27,7 @@ var customization = func() struct{ Faces, Colors, Channels map[uint32]int } {
 		}
 		return out
 	}
-	return struct{ Faces, Colors, Channels map[uint32]int }{index(raw.Faces), index(raw.Colors), index(raw.Channels)}
+	return customizationCatalog{index(raw.Faces), index(raw.Colors), index(raw.Channels), raw.Faces, raw.Colors}
 }()
 
 func CustomizationIndex(hash uint32, face bool) (int, bool) {
@@ -53,13 +59,9 @@ func CustomizationHash(index int, face bool) (uint32, bool) {
 		return 0x811c9dc5, true
 	}
 	// Keep duplicate asset entries addressable by their native index too.
-	var raw struct{ Faces, Colors []uint32 }
-	if json.Unmarshal(customizationJSON, &raw) != nil {
-		return 0, false
-	}
-	values := raw.Colors
+	values := customization.ColorHashes
 	if face {
-		values = raw.Faces
+		values = customization.FaceHashes
 	}
 	if index < 0 || index >= len(values) {
 		return 0, false

@@ -1,0 +1,117 @@
+{
+  "scope": "Bounded same-lifetime in-memory Guardian final outro continuation, frozen countdown and resident-global replacement baseline. No process-restart recovery, whole retail window, encryption or native completion claim.",
+  "source": {
+    "manifest_sha256": "9a2a72c54898e81f52264f7c0fab5973355430db36d708dac5ab145bd4ada900",
+    "files": 1245,
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-guardian-outro-resident-manifest.json",
+    "preceding_accepted_manifest": "d3668f2bfaee5e01be7329fae223d28b7a7af740a2a265fa66e9d8fbd020dcc6",
+    "changed_files": {
+      "v2/internal/bap/activity.go": "90e84fc6df4409aad90abfd949759bc1831de43dd79f1acac6eab63433c8d079",
+      "v2/internal/bap/guardian_completion_delivery_test.go": "2f7837a78183d251ad0a6051b98bca64ed6bd16e5e2af39ae0f74c0e77bd428b",
+      "v2/internal/bap/guardian_final.go": "a5d8d71d405cbc2588b636aa144e7d0f917d4e61435b9c73577d96d6874f988b",
+      "v2/internal/bap/guardian_generation.go": "dded13a40e1ba0bec69b48e9f865ece7d0a9fa56e9e32b738ddc33e5677075e1",
+      "v2/internal/bap/guardian_scene_commands.go": "1bff15382df632b0a13ac48bdc8c4a95ffd3e90be02748b9414b486477b79f6d",
+      "v2/internal/bap/guardian_startup_publication.go": "f6c0fcb380252542bd1017547e14b2428ffca8b0dcca9f55cae49a8df56591d4",
+      "v2/internal/bap/story_delivery.go": "556ae9097df7befef58accbe4c87502cbbe650aa1ca919020a4e896dd38f3db0"
+    }
+  },
+  "implementation": [
+    "Validated third-movie retirement records pending intent separately from authority. Exact whole-write acknowledgment of that observed revision makes completion eligible; ordinary admitted traffic resumes it without repeating C12.",
+    "Completion runs after its frozen publication plan is removed, under activity ownership. Explicit guards avoid entering game Dispatch/Drain from an existing outbox callback or recursively from countdown/results delivery.",
+    "Zero countdown reserves its S05 sequence before sampling the timer, then freezes the typed record and exact-core receipt. Cinematic continuation and ship-results share one successful publication. Replacement rebases framing while preserving the timer sample.",
+    "Failed results delivery retains the durable game outbox command; retry resumes it without another countdown. Awards/XP belong to preceding ship-load completion and their idempotence remains covered separately by existing real completion tests.",
+    "Shared baseline recovery supplements affected resident globals from matching authored definitions in prior scene/sensor registration-preparation history. All matching discovered definitions must agree. Frozen owner.baseline supplies restored typed authority or constructor ownership; history is not independently a whole-write receipt. Missing former locals and unknown globals remain uncovered.",
+    "Validated resident definitions transfer through another failed replacement baseline. Existing generation, role, character and catalog guards remain; no current-scene local registration is invented.",
+    "Two phase-entry comments now describe observed object-before-movie ordering without claiming a recovered direct dependency reference."
+  ],
+  "behavior": {
+    "TestGuardianOutroCompletionResumesWithoutRepeatedIncident": "8/8: failed/late Retired; failed/late Retired replacement; failed countdown replacement; late countdown; post-Dispatch failed results; post-Dispatch failed results replacement. Actual owned C12 and ordinary C24, real partial/all-write paths. Initial decoded timer sample equals original reserved header; retry/replacement record bits and bytes remain identical. One successful countdown, postgame, no pending outbox or gate, repeated C24 no replay.",
+    "replacement_prior_state": "Original fixture explicitly declares preceding loaded ship/ready effects, generates earlier Dock104 constructor snapshot, and carries its history into movie105. Replacement asserts production inheritance rather than resetting latches. Recovery contains the exact preceding sequence constructor before results retry.",
+    "TestStoryRecoveryDoesNotRegisterUnknownGlobalsOrFormerLocals": "Real authored prior104 definitions; remove global preparation history and include former local. Neither appears in replacement105 baseline and coverage remains incomplete.",
+    "award_scope": "Existing TestMissionCompletion cases independently check durable reward identities, progression amounts and retry item counts; this outro fixture does not claim to recreate prior earned gameplay/rewards."
+  },
+  "authored_evidence": {
+    "path": "v2/internal/bap/content/guardian_sensor_catalog.json",
+    "sha256": "03e0534b3ae72b3ed95a01b4807f7c6a15657a963da6e283ef303cabb0a5a974",
+    "slices": [
+      {
+        "slice": 104,
+        "map_bubble": 13,
+        "state_index": 0,
+        "state_hash": "194d9275",
+        "matching_definitions": [
+          {
+            "key": "3c2f5ed5",
+            "variant": 5,
+            "index": 2,
+            "name": "seq_m_ascent",
+            "sense_schema": null,
+            "auth_schema": "808029a1",
+            "global_placement": true,
+            "resource_groups": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "slice": 105,
+        "map_bubble": 13,
+        "state_index": 1,
+        "state_hash": "439d9d22",
+        "matching_definitions": []
+      }
+    ]
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "commands": {
+      "guardian-outro-resident-focused.log": "GOTOOLCHAIN=go1.26.8 go test ./v2/internal/bap -run \"Test(GuardianOutroCompletion|StoryRecoveryDoesNotRegister|GuardianOwnedDeath|MissionCompletion|GuardianShipCinematic)\" -count=1 -v -timeout=90s",
+      "guardian-outro-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "guardian-outro-race.log": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(Guardian|GeneratedGuardian|StoryRecovery|StoryStages|StoryDelivery|StoryReplacement|FailedDeferredSnapshot|DestinationCinematic|GameplayClock|TerminalGameplay|MissionCommand|SensorIdle)\" -count=1 -timeout=180s",
+      "guardian-outro-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "guardian-outro-preserved.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s"
+    },
+    "log_sha256": {
+      "guardian-outro-resident-focused.log": "fb7f707288e0ed6d55bae275328b74cb6b06feef99c8c5eb74b83e8de9e5bd6c",
+      "guardian-outro-full.log": "eec802d31a3e94ec1f4d889f7c488ef3c3eb3a962ac0537cba12b4907aef3b8a",
+      "guardian-outro-race.log": "ae1b9ecf3930f6b12ccf57421ce5e5ac9b546029432bb7073af9bba9f8c03315",
+      "guardian-outro-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guardian-outro-preserved.log": "9865463e5a17d7485afbdda3c34aac1b87df92c8b309e945a1e306ff0ac89ac5"
+    },
+    "exit_status": "all five exited0",
+    "focused_seconds": 1.123,
+    "full_seconds": [
+      0.004,
+      12.243,
+      18.586
+    ],
+    "race_seconds": 16.677,
+    "preserved_seconds": 2.69,
+    "staticcheck": "v0.8.1 empty output",
+    "diff_check": "clean"
+  },
+  "development_findings": [
+    {
+      "log": "guardian-outro-intent-focused.log",
+      "cause": "Six recovery scenarios omitted preceding ready effect latch; ordinary C24 attempted ready before recovery hook. Fixture repaired, no serving guard weakened.",
+      "sha256": "aff186f67f48d98c0ab69c414f7c6531dcf66c2a05acc1f09a0a127836886f84"
+    },
+    {
+      "log": "guardian-outro-fixture-focused.log",
+      "cause": "Fixture omitted preceding ship-load-ready latch; ordinary C24 attempted earlier award boundary with no prepared main resource. Original latch declared; real replacement inheritance asserted.",
+      "sha256": "cd41b0dc92174f8fdb5089da4ca2beb2edbeddee1ec58aa8092e53ea4f3d8bf0"
+    },
+    {
+      "log": "guardian-outro-boundaries-focused.log",
+      "cause": "7/8 passed; failed-results replacement could not cover seq_m_ascent from prior104 while initializing movie105. Genuine shared resident-global recovery gap; fixed using bounded authored/history supplement.",
+      "sha256": "03dc30b1f469e25571239bf651e99fe50b6f403c30d285d38bb509454372d4f8"
+    }
+  ],
+  "remaining": [
+    "Complete ordered C24/C06/C15 Guardian Ready and encounter membership windows; sensor-only Ready audit remains separate.",
+    "Later intro Retired622 and second Playing624 chronology; no fitted delay rule.",
+    "Previously open full Dark Started/timer/objective and Venus Phase3 windows, Ishtar cross-stream history, resource/dependency/crypto framing, Mars exit classification.",
+    "All historical native missions, full Guardian through City/Tower and short shared Tower smoke remain required; no emulator launched in this tranche."
+  ]
+}

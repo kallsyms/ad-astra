@@ -67,7 +67,7 @@ class PackageSensorCatalogTests(unittest.TestCase):
         put(scenario, 0x94, 0x55667788)
         put(scenario, 0xc4, 0x80cb0005)
         self.assertEqual(catalog.parse_scenario(scenario), dict(name='scenario', states=[
-            dict(bubble_hash='11223344', state_index=0, state_hash='55667788', entry_tag='80cb0005')]))
+            dict(bubble_hash='11223344', state_index=0, public=False, state_hash='55667788', entry_tag='80cb0005')]))
         resources = bytearray(96)
         put(resources, 0, len(resources))
         arr(resources, 4, 0x28, 0x808040d3)

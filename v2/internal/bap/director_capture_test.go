@@ -6,8 +6,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
-
-	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 // Historical evidence readers are deliberately excluded from serving builds.
@@ -269,108 +267,6 @@ func rewriteDirectorActivityStatusPeerTransport(payload, liveRecord []byte, endp
 // status. It leaves all other captured peer fields unchanged.
 func RewriteDirectorActivityStatusPeerEndpoints(payload []byte, endpoint DemonwareSockAddr) ([]byte, int) {
 	return rewriteDirectorActivityStatusPeerTransport(payload, nil, endpoint)
-}
-
-// RewriteDirectorActivityStatusPeerTransport projects the live client's
-// transport/session id and security key into each Director peer record and
-// routes both advertised endpoints to the local world listener.
-func RewriteDirectorActivityStatusPeerTransport(payload, liveRecord []byte, endpoint DemonwareSockAddr) ([]byte, int) {
-	return rewriteDirectorActivityStatusPeerTransport(payload, liveRecord, endpoint)
-}
-
-// RewriteDirectorActivityStatusPeerIdentity rebuilds a peer-reservation
-// status with the complete live peer record and name. Rebuilding the nested
-// protobuf fields is required because a live peer name need not have the same
-// byte length as the captured fixture name.
-func RewriteDirectorActivityStatusPeerIdentity(payload, liveRecord []byte, endpoint DemonwareSockAddr, peerName string) ([]byte, int) {
-	if len(payload) < 2 || binary.BigEndian.Uint16(payload[:2]) != StatusOK ||
-		len(liveRecord) != selectedAccountPeerRecordLen || peerName == "" {
-		return payload, 0
-	}
-	statusFields, err := wire.Parse(payload[2:])
-	if err != nil {
-		return payload, 0
-	}
-	rewritten := 0
-	for statusIndex := range statusFields {
-		statusField := &statusFields[statusIndex]
-		if statusField.Number != 3 || statusField.Type != wire.TypeBytes {
-			continue
-		}
-		reservationFields, err := wire.Parse(statusField.Bytes)
-		if err != nil {
-			continue
-		}
-		for reservationIndex := range reservationFields {
-			reservationField := &reservationFields[reservationIndex]
-			if reservationField.Number != 1 || reservationField.Type != wire.TypeBytes {
-				continue
-			}
-			peerFields, err := wire.Parse(reservationField.Bytes)
-			if err != nil {
-				continue
-			}
-			peerRewritten := false
-			for peerIndex := range peerFields {
-				peerField := &peerFields[peerIndex]
-				switch {
-				case peerField.Number == 1 && peerField.Type == wire.TypeBytes:
-					recordFields, err := wire.Parse(peerField.Bytes)
-					if err != nil {
-						continue
-					}
-					for recordIndex := range recordFields {
-						recordField := &recordFields[recordIndex]
-						if recordField.Number != 1 || recordField.Type != wire.TypeBytes || len(recordField.Bytes) != selectedAccountPeerRecordLen {
-							continue
-						}
-						record := append([]byte(nil), liveRecord...)
-						wireEndpoint := endpoint.Marshal()
-						copy(record[8:14], wireEndpoint)
-						copy(record[26:32], wireEndpoint)
-						recordField.Bytes = record
-						peerField.Bytes = marshalWireFields(recordFields)
-						peerRewritten = true
-						break
-					}
-				case peerField.Number == 2 && peerField.Type == wire.TypeBytes:
-					peerField.Bytes = []byte(peerName)
-				}
-			}
-			if !peerRewritten {
-				continue
-			}
-			reservationField.Bytes = marshalWireFields(peerFields)
-			rewritten++
-		}
-		statusField.Bytes = marshalWireFields(reservationFields)
-	}
-	if rewritten == 0 {
-		return payload, 0
-	}
-	out := append([]byte{0x00, 0xc8}, marshalWireFields(statusFields)...)
-	return out, rewritten
-}
-
-func marshalWireFields(fields []wire.Field) []byte {
-	enc := wire.NewEncoder()
-	for _, field := range fields {
-		switch field.Type {
-		case wire.TypeVarint:
-			enc.Varint(field.Number, field.Value)
-		case wire.TypeFixed64:
-			if len(field.Bytes) == 8 {
-				enc.Fixed64(field.Number, binary.LittleEndian.Uint64(field.Bytes))
-			}
-		case wire.TypeBytes:
-			enc.Bytes(field.Number, field.Bytes)
-		case wire.TypeFixed32:
-			if len(field.Bytes) == 4 {
-				enc.Fixed32(field.Number, binary.LittleEndian.Uint32(field.Bytes))
-			}
-		}
-	}
-	return enc.BytesValue()
 }
 
 // Hardware peer-record locator, used only by offline Director evidence tests.

@@ -693,6 +693,13 @@ Selected `808017b9` has activity index +0, unknown signed16 +2, unknown
 signed32 +4, authored mission level +8, service token +0x10 and activation
 boolean +0x18. `0047f8b8` responds to the activation false-to-true edge by
 resolving and installing the current activity descriptor through `0048269c`.
+The authored relative link at definition+0x54 supplies the successor descriptor;
+`004801c0` is the callsite and the copied descriptor is52 bytes. Captured Guardian,
+Restoration, Dark Within, Warmind and Ishtar keep this flag false through readiness
+and set it at completion. The generated readiness trigger was incorrect and has
+been removed; completion retains the edge only after an exact-admission whole
+write. Native automatic-follow-on validation remains pending. See
+`progress_logs/2026-09-29-activity-completion-edge.md`.
 The historical Mars stream's 190/12 and 192/13 tuples are other activities,
 not mandatory activation stages, and the authored level is not completion.
 Account services use 32 selector/token bindings at +0x6d48, an unresolved

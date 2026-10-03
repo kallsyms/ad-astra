@@ -642,8 +642,9 @@ instructions to this section before delegating the next RPCS3 run.
   379/380, 386/387, and 392/393. Do not retry inside the assignment. If the
   repeat is also setup-invalid, stop exact entry-memory repeats.
 - Static follow-up now identifies the queried earlier-phase state:
-  `0x00354acc` calls `0x00340c08(2)`, where goal member ID 2 is
-  `atomic-cascade-join-data`; the bit-`0x40` branch accepts status 2 or 3.
+  `0x00354acc` calls `0x00340c08(2)`; native reinspection on 2026-09-29
+  identifies matchmaking/controller slot 2, not goal member 2. The
+  bit-`0x40` branch accepts status 2 or 3.
   Keep Run397 unchanged, but use this identity when designing the next
   read-only snapshot/server comparator after the entry-memory control ends.
 

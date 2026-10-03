@@ -33,7 +33,7 @@ func checkpointSceneLifecycle(body []byte, scene string, resume bool) ([]byte, e
 		switch r.Key {
 		case controller:
 			life, err := readActivityLifetimeRecord(r.initialSensorRecord)
-			if err != nil || life.PhaseIndex != policy.ControllerField3 {
+			if err != nil || life.PhaseIndex != policy.EntryPhaseIndex {
 				return nil, fmt.Errorf("unsupported %s checkpoint controller: %v", scene, err)
 			}
 			life.Phase = ActivityLifetimeInitial
@@ -67,4 +67,37 @@ func checkpointSceneLifecycle(body []byte, scene string, resume bool) ([]byte, e
 		writeMSBUintBits(out, 41, 1, 0)
 	}
 	return out, nil
+}
+
+// Checkpoint scene reconstruction retains the same scoreboard world. Its
+// generated statistics supplement must carry that world's cumulative time,
+// not a fresh zero-valued admission reference. The shared stage binds Initial
+// pause and Playing resume after the final world sequence is reserved.
+func checkpointGameplayStage(body []byte, clock gameplayClockState) (missionPublicationStage, error) {
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		return missionPublicationStage{}, err
+	}
+	stage := missionPublicationStage{body: body, commands: 1, records: parsed.Records}
+	if !clock.started {
+		return stage, nil
+	}
+	for index, record := range stage.records {
+		if record.Key != activityScoreboardKey {
+			continue
+		}
+		board, reset, err := parseActivityScoreboard(record.initialSensorRecord)
+		if err != nil {
+			return missionPublicationStage{}, err
+		}
+		board.ClockReference = &ActivityClockReference{WorldID: resourcePointer(clock.worldID), Ticks: clock.ticks}
+		stage.records[index].initialSensorRecord, err = board.marshal(reset)
+		if err != nil {
+			return missionPublicationStage{}, err
+		}
+	}
+	if err := stage.includeGameplayClock(clock); err != nil {
+		return missionPublicationStage{}, err
+	}
+	return stage, nil
 }

@@ -12,22 +12,22 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
-	"strings"
 	"time"
 
 	oauth "github.com/go-oauth2/oauth2/v4"
 	"github.com/go-oauth2/oauth2/v4/models"
-	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
-	_ "modernc.org/sqlite"
+	"github.com/kallsyms/ad-astra/v2/internal/persistence"
+	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 )
 
 type Store struct {
 	SQL  *sqlx.DB
 	seal cipher.AEAD
 }
+
+const authWriteLock int64 = 1144083250
+
 type txKey struct{}
 type queryer interface {
 	ExecContext(context.Context, string, ...any) (sql.Result, error)
@@ -38,19 +38,10 @@ func Open(path string, key []byte) (*Store, error) {
 	if len(key) != 32 {
 		return nil, fmt.Errorf("account encryption key must contain 32 bytes")
 	}
-	driver := "sqlite"
-	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
-		driver = "pgx"
-	} else {
-		if e := os.MkdirAll(filepath.Dir(path), 0700); e != nil {
-			return nil, e
-		}
-	}
-	d, e := sqlx.Open(driver, path)
+	d, e := persistence.Open(context.Background(), path, 0700)
 	if e != nil {
 		return nil, e
 	}
-	d.MapperFunc(strings.ToLower)
 	s := &Store{SQL: d}
 	b, e := aes.NewCipher(key)
 	if e != nil {
@@ -62,20 +53,18 @@ func Open(path string, key []byte) (*Store, error) {
 		d.Close()
 		return nil, e
 	}
-	if driver == "sqlite" {
-		d.SetMaxOpenConns(1)
-		for _, q := range []string{"PRAGMA journal_mode=WAL", "PRAGMA foreign_keys=ON", "PRAGMA busy_timeout=5000"} {
-			if _, e = d.Exec(q); e != nil {
-				d.Close()
-				return nil, e
+	if e = persistence.Migrate(context.Background(), d.DB, d.DriverName() == "pgx", authWriteLock, "aa_schema_migrations", []persistence.Migration{
+		{Name: "account-schema", Apply: func(ctx context.Context, tx *sql.Tx) error {
+			for _, statement := range schema {
+				if _, err := tx.ExecContext(ctx, statement); err != nil {
+					return err
+				}
 			}
-		}
-	}
-	for _, q := range schema {
-		if _, e = d.Exec(q); e != nil {
-			d.Close()
-			return nil, e
-		}
+			return nil
+		}},
+	}); e != nil {
+		d.Close()
+		return nil, e
 	}
 	return s, nil
 }
@@ -97,33 +86,21 @@ func (s *Store) q(ctx context.Context) queryer {
 	return s.SQL.DB
 }
 func (s *Store) exec(ctx context.Context, q string, a ...any) (sql.Result, error) {
-	return s.q(ctx).ExecContext(ctx, s.SQL.Rebind(q), a...)
+	return s.q(ctx).ExecContext(ctx, persistence.Bind(q, s.SQL.DriverName() == "pgx"), a...)
 }
 func (s *Store) row(ctx context.Context, q string, a ...any) *sql.Row {
-	return s.q(ctx).QueryRowContext(ctx, s.SQL.Rebind(q), a...)
+	return s.q(ctx).QueryRowContext(ctx, persistence.Bind(q, s.SQL.DriverName() == "pgx"), a...)
 }
 func (s *Store) atomic(ctx context.Context, f func(context.Context) error) error {
-	tx, e := s.SQL.BeginTx(ctx, nil)
+	tx, e := persistence.BeginTx(ctx, s.SQL.DB, s.SQL.DriverName() == "pgx", authWriteLock, nil)
 	if e != nil {
 		return e
 	}
 	defer tx.Rollback()
-	if s.SQL.DriverName() == "pgx" {
-		if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(1144083250)"); e != nil {
-			return e
-		}
-	}
 	if e = f(context.WithValue(ctx, txKey{}, tx)); e != nil {
 		return e
 	}
 	return tx.Commit()
-}
-func random() string {
-	b := make([]byte, 32)
-	if _, e := rand.Read(b); e != nil {
-		panic(e)
-	}
-	return base64.RawURLEncoding.EncodeToString(b)
 }
 func digest(v string) string { h := sha256.Sum256([]byte(v)); return hex.EncodeToString(h[:]) }
 func (s *Store) encrypt(b []byte) string {
@@ -180,7 +157,7 @@ func (s *Store) Create(ctx context.Context, t oauth.TokenInfo) error {
 			expiry = v
 		}
 	}
-	_, e = s.exec(ctx, `INSERT INTO aa_tokens(id,code,access,refresh,user_id,data,expiry) VALUES(?,?,?,?,?,?,?)`, random(), nullableHash(t.GetCode()), nullableHash(t.GetAccess()), nullableHash(t.GetRefresh()), t.GetUserID(), s.encrypt(b), expiry.Unix())
+	_, e = s.exec(ctx, `INSERT INTO aa_tokens(id,code,access,refresh,user_id,data,expiry) VALUES(?,?,?,?,?,?,?)`, securetoken.New(), nullableHash(t.GetCode()), nullableHash(t.GetAccess()), nullableHash(t.GetRefresh()), t.GetUserID(), s.encrypt(b), expiry.Unix())
 	return e
 }
 func (s *Store) get(ctx context.Context, col, v string) (oauth.TokenInfo, error) {

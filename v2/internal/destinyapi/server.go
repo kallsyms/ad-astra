@@ -3,6 +3,7 @@ package destinyapi
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -302,7 +303,11 @@ func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, member
 		return db.Account{}, errors.New("membershipId required when multiple RPCN accounts are linked")
 	}
 	l := p.RPCN[0]
-	return s.Store.ResolveRPCNAccount(ctx, l.Issuer, l.UserID, l.OnlineID)
+	account, err := s.Store.FindRPCNAccount(ctx, l.Issuer, l.UserID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return db.Account{}, errors.New("linked RPCN account has no game account; sign in to the game or import a character first")
+	}
+	return account, err
 }
 func (s *Server) mutate(w http.ResponseWriter, r *http.Request, action string) {
 	switch action {

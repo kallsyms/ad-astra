@@ -1,5 +1,17 @@
 # BAP Schema Bitstream Notes
 
+## Stateless counted-array writer validation (September 27)
+
+All 39 counted-array wrappers exported into `internal/bapwire/schema.json`
+currently put a required scalar count immediately before their array. The
+writer now invalidates its previous-scalar scratch value when an optional field
+is absent, rejecting a following counted array whose immediate count is unknown.
+The earlier stale-count finding was latent in this catalog, not an observed
+retail packet mismatch. This does not infer a zero count or alter retained native
+array slots: omission still emits only the optional field's presence bit, while
+a present zero-length array remains distinct. Native active/inactive capacity
+retention described in `notes/package-sensor-state.md` is unchanged.
+
 ## Selected-character completion-state array (September 11)
 
 `80801743.root.0.11` resolves to `80804c21`: 2048 presence-gated
@@ -118,7 +130,7 @@ The selected-character row uses this pattern for `root.0.3.1`:
 
 ```text
 0x80801743 -> 0x80801714 root.0.3
-  root.0.3.0: count/high-water-like u32
+  root.0.3.0: biased signed32 compatibility header; consumer unknown
   root.0.3.1: 0x8080547d array wrapper, capacity 0x140
     child 0x808016e0, stride 0x20, fields=5
       entry.0: optional s16-ish compact kind
@@ -127,6 +139,11 @@ The selected-character row uses this pattern for `root.0.3.1`:
       entry.3: optional u32-ish metadata/counter
       entry.4: optional u32-ish metadata/counter
 ```
+
+The header is native selected +0x30; array storage begins +0x38. A proposed
+ordering-counter interpretation remains unproved; named 112/320 compatibility
+defaults are separate from the fixed 320 capacity. See
+[investment-policy.md](investment-policy.md).
 
 This replaces the older raw bit-scan-only model for item/quest references.
 For example, in `captures/ps3/traffic/20260616-161919`, the Xander accept
@@ -979,3 +996,27 @@ exported one-field schemas found no other omission under that rule. Production
 four entries, the following enum/quantized fields, and the sequence boundary.
 This correction is not established as the Guardian troop-drop cause.
 See [offline audit evidence](../captures/rpcs3/analysis/20260927-offline-guardian-audit/README.md).
+
+## Selected-account clock ownership
+
+S04 native+190 is `ClockAnchorTicks`, installed by event1a through001d9774 /
+001da358. S02 native+04 is `TickIntervalMilliseconds`, installed by event18
+through001d9750 /001da7e0. The existing100ms sensor clock and its retained
+high-water sequence supply both the join anchor and subsequent S05 sequence.
+All61 admissions from eight independent retail runs have firstS05=anchor+1;
+shared/rejoining worlds have retained anchors, so fresh9/10 is not a constant.
+
+Scoreboard808008d0+4460 is `ActivityClockReference{Ticks,WorldID}`. Native
+00c17200 resolves the world ID and converts ticks using that world's interval.
+This does not itself define gameplay start/pause policy. Existing mission
+elapsed-clock updates use the same typed serializer; room references must
+retain the original world ID across guest admission and promotion. Fresh story,
+strike and cinematic admission starts the existing gameplay clock paused at zero
+and names its admitted world. The complete initial scoreboard record now matches
+11 admissions across six independent retail runs. Later sparse elapsed updates
+retain that reference for resets; completion freezes at the persisted receipt
+time. Reserved strike guests replace provisional identity with the host reference,
+including host omission. Running social/patrol samples and publication scheduling
+remain under causal audit; the zero policy does not apply to those worlds.
+Evidence: `captures/ps3/analysis/peer-parity-20260929/native-role.txt` and
+`admission-clock-corpus.json` in the same directory.

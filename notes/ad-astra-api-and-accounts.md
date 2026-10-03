@@ -62,6 +62,10 @@ For Prometheus endpoints, service metrics, and deployment examples, see
   Other hosts retain normal CA verification unless an explicit CA/pin is
   supplied. Live public RPCN ticket issuance and backend signature/link
   verification passed on September 16.
+- Account-relative API reads use the existing RPCN binding only. Vault and
+  Sandbox requests with an unbound linked identity return an explicit error;
+  they do not create accounts, rename profiles or touch timestamps. Verified
+  game login and authenticated import remain explicit creation/update boundaries.
 - Game SignOn continues to use RPCN tickets directly. The API resolves linked
   issuer/user pairs through the same `rpcn_identities` mapping, preserving old
   game accounts. Linking does not copy/merge another user's data. Ad Astra is
@@ -216,7 +220,9 @@ manifest downloads, full progression-slot-to-public-hash projection, and every
 item eligibility rule are not implemented. `EquipItems` currently applies the
 batch atomically. Failure envelopes use HTTP-derived error codes rather than
 claiming a complete mapping of Bungie's proprietary error enum. Unsupported
-routes fail explicitly. In-game rendering of newly imported rolls/armor and
+routes fail explicitly. `PullFromPostmaster` remains unimplemented and is
+rejected without mutation; inventory projection does not imply pull support.
+In-game rendering of newly imported rolls/armor and
 all API mutation types has not been dynamically verified in RPCS3.
 
 Inventory pushes target only the authenticated account's connections. API
@@ -246,7 +252,41 @@ These retain the old request objects and database IDs; use
 Explicit foreign owners, characters, runtime items and arbitrary session
 selection are rejected. Raw packet injection is not an account-facing API.
 Omitting `runtime_key_hex` for `grant_item` allocates a new ID inside the SQL
-transaction. Quests/bounties can still be granted via the existing typed grant
+transaction. Account, character/item references, quest progress and durable
+receipt retries are checked at the scoped Store boundary, independently of the
+Sandbox typed request checks. A grant's nested selected reference must identify
+that exact item and character; mismatches roll back allocation and mutation.
+Debug event ownership comes from the scoped Store, not request JSON or a mutable
+session owner. Legacy events with no recorded account remain operator-only.
+The nullable owner column is now adopted by the recorded game-schema migration;
+account-service tables use a separate `aa_schema_migrations` history. Shared
+connection/migration mechanics preserve encrypted sessions and existing Unix
+expiry semantics; see `notes/server-auth-and-storage.md` for upgrade boundaries.
+
+Sandbox and the internal diagnostic adapter share explicit operation dispatch;
+Sandbox no longer rewrites the request URL to `/debug/`. Both the authenticated
+adapter and account-facing operation dispatcher enforce the Sandbox allowlist.
+Each POST handler validates the actual decoded request, including dry runs.
+Known JSON field names retain case-insensitive decoding, and trailing JSON is
+rejected. Allowed event payloads are validated and re-encoded from their consumed
+types before persistence/dispatch, so duplicate nested fields cannot acquire a
+different downstream interpretation. Character/item ownership and explicit
+session rejection cover those actual fields, including nested grant references
+and the shared BAP quest-probe request. Unknown ignored metadata is no longer
+recursively interpreted as authority merely because a key resembles an ID.
+Grant identities that do not exist yet remain allowed; foreign existing items
+are rejected without exposing their data. The Store remains the mutation and
+receipt-ownership boundary, and delivery targets the authenticated account.
+
+URL transport validation is independent from real client-credential validation;
+API origins and OAuth consumers retain their credential requirements. HTTPS is
+required except for loopback HTTP, with userinfo/query/fragment restrictions
+unchanged. Accountservice and game API OAuth tokens share the same 32-byte
+cryptographic, unpadded URL-safe base64 generator; entropy failure has no weak
+fallback. The internal cutscene diagnostic still explicitly reports unsupported;
+it is not a Sandbox route or a newly supported feature.
+
+Quests/bounties can still be granted via the existing typed grant
 and quest endpoints, and their counters set through `quests/progress`.
 
 Export `AD_ASTRA_ACCESS_TOKEN` before using `tools/ad_astra_api.py`,
@@ -335,3 +375,9 @@ mutations as other consumers. Its same-origin proxy adds session-managed OAuth
 credentials without changing the request/response contracts. Inventory reads
 accept `definitions=true` for available item/bucket metadata. See
 `notes/account-inventory.md` for client-side transfer sequencing and limits.
+
+The September 27 [correctness/account-scope audit](../progress_logs/2026-09-27-correctness-account-scope.md)
+records the complete Sandbox Store-entry survey, cross-account/rollback tests,
+and legacy SQLite/PostgreSQL debug-event ownership upgrade. The root unscoped
+Store remains a trusted operator/internal API; this is not a universal security
+boundary for raw DB access or unrelated session-management methods.

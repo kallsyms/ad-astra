@@ -1,0 +1,119 @@
+Venus role investigation, 2026-09-29 (in progress)
+
+Binary provenance is the same original CA1.24 ELF and analysis-only prologue
+recovery documented in native-startup.txt. No gameplay ELF was changed.
+
+00903600 sends either kind9 full JoinRequest or kind10 compact peer-connect.
+The selector is mode2 controller+8498. It is not a globally meaningful bit:
+controller+8470 is a mode-specific union. Migration-mode writes to this offset
+must not be used as evidence of normal join policy.
+
+0091951c moves mode1 to mode2: old union+00 -> new union+28 selector,
+old+08 -> new+30 operation ID, old+10 -> new+38 b10-byte membership data.
+009187c8 constructs mode1 snapshot from explicit arguments. Its argument stores
+were verified in instructions because the recovered decompiler omitted them.
+008fa404 resets/configures session and invokes009187c8.
+008fa7c0 builds full membership from locally controlled players (008bfc90,
+008c0218) or supplied existing membership, then passes selector0.
+008faf08 passes selector1 with empty membership. This is a separate operation;
+there is no evidence authorizing it as a playerless replacement for kind9.
+
+008b6c88 is the world-manager operation dispatcher. The normal operation
+state's+182 (copied from queued operation+12) determines whether to call local
+session constructor008fa3d4 or remote full join008fa7c0. Queued operation kind3
+instead calls compact008faf08. The queue is copied from manager slot+258 or
+current controller+76f0; slot size4d0, manager pointer01b85330. Upstream operation
+selection and its exact BAP dependency remain under investigation.
+
+Independent role comparison: July28 Ishtar secondary connection3 (remote host)
+versus July30 GateLord secondary connection15 (local host). Current typed codecs
+accept initial join/global/membership. Membership role/load structure is equal:
+local hardware owner, masks[1,1,0], empty Current/Requested, zero flags/state,
+identical load/goal tuples. Differences are local session/profile identity.
+Global differences are activity index184 vs190, scenario name and world time.
+Both join results contain Unknown190=10 (current generator0); this is a shared
+admission mismatch, not evidence selecting host direction. Host tag and unknown
+184/18C differ. Other decoded server-tail scalars equal. Later main/session
+history must be examined; these initial defaults do not explain host direction.
+
+September11 controls505/534 and12941/12969 are all full kind9, one peer and one
+player, peer link0; repeats retain operation ID. No kind10 in that authenticated
+corpus. This is one independent run with two neighborhoods, not two runs.
+The player's36-byte identity contains more than a display name. Preserve all
+bytes pending native type/copy confirmation; do not insert captured identity.
+
+Resolved local fallback input owner:
+00351df0 copies the selected-account requested member from activity-client
+membership+2e50 to outer+490, after matching reference and group generation.
+ELF80800c6f fields: Index+00, Kind+04, nested80800e4a+08, Count+20,
+nested80800c9f+28. 80800e4a contains Flags+00, Owner+01, Group+02, Ready+11.
+Thus outer+499 is member.Owner and outer+4a9 is member.Ready. Keep Ready's
+existing name: this consumer can preserve an existing usable controller.
+00354acc permits local fallback for Ready, Owner==2 after its configured timer,
+or matchmaking-slot status5. 00340c08's argument2 is a controller slot index
+(stride6368), NOT a goal-member type or atomic-cascade join mode.
+Fallback calls00340930(2) ->00340648 ->00349ce0 ->008f9b24. 00340648 sets up a
+local world controller only when no usable existing controller satisfies it.
+Remote accepted search candidates instead flow008c2048 ->008ba5ac/008ba730;
+queued operation+12 then determines remote versus local normal join behavior.
+
+Independent membership evidence:
+July28 primaryconnection2: requested80 State2 at13868, State3 at13901;
+server13902 sets Ready. Sparse requested-peer update13918 preserves it in13921.
+July30 primaryconnection14: requested24 State2 at27872, direct State4 at27878;
+server27879 sets Ready before Current27889. Later public requested72 State3
+at28049 sets Ready in28050; sparse peer28063 preserves it in28068. Owner stays1.
+Explicit3/4 readiness and absence retention fix the shared generator. New
+requested members start unready; readiness is not inferred from higher enums.
+The coupled member/load/optional-owner block is omitted only when its complete
+wire state is unchanged. Load-only changes must retain the shared presence bit.
+
+Causal audit boundary and counterexample:
+Earlier captured rows/inputs initialize state, never target outputs. Original
+startup source fails3/5 complete S0b body targets; corrected membership passes5/5.
+July30 Current24 at27889 precedes a full89-record stream-start at27890; restoring
+that earlier client-to-server history avoids falsely rebuilding its scene.
+The target packet is not the entire response window: state-only targets contain
+S0b, but later S01/S02 still arrive. Sparse targets13921 and28068 contain all
+three. Whole-prefix typed comparison finds no S01 field changes across either
+neighborhood. Therefore a last-successfully-written dirty cache alone is NOT a
+valid global-publication policy; that attempted suppression was removed.
+C24 is a membership revision acknowledgment, not C11 refresh. July30 also has
+S01/S02/S05 at28064 between input28063 and target28068. Companion connections
+perform1e/1f authentication handshakes in both sparse windows, not service-select
+or C03 admission yet. These order/timer/refresh obligations remain visible.
+
+World-clock ownership (2026-09-29):
+S04 ApplySelectedAccountJoinResult00270e4c ->0012f428 vtable+1b4 ->002fce2c
+->0092c248 dispatches event1a: role/index+0/+1, simulation-accountID+8,
+S04+190 signed32 at+10, replicationepoch+194 at event+14.
+Consumer0092c7a8 resolves00336454(role,index), stores epoch atclient+b74 and
+calls001d9774(client, ID, anchor). That stores ID atclient+638 and invokes
+001da358(client->world, anchor). The latter writes world+38 and snapshots
+clock+48 and secondary clock+50. Getter001da410 adds elapsed ticks against
+world+14, with a monotonic floor. Thus +190 is ClockAnchorTicks, NOT a rate.
+
+S02 concrete forward002fce04 ->0092c0b0 dispatches event18 containing ID+0
+and the eight-byte world configuration at+8. Consumer0092c740 resolves that
+ID and calls001d9750 ->001da7e0. Instructions001da7e4..7f4 copy both words
+into world+10/+14 and set initialized+0c. Therefore S02+04 is the float
+TickIntervalMilliseconds (retail100); S02+00 remains unknown.
+
+Scoreboard authority is at family15sensor+110. UI003a4f10 passes sensor+4570
+(authority+4460) to00c17200;00c0eb24 independently finds family15index0 and
+uses the same converter. 00c17200 resolves optionalID+08 through001d7a2c,
+gets config via001da238(world)=world+10, and converts signed ticks+00 into
+seconds by dividing by (1000/config.interval). Verified1000.0 constant at
+0023b0a0. General name ActivityClockReference{Ticks,WorldID}, not inherently
+elapsed-since-mission-start. Constructor/reset00c17150 clears ticks and copies
+the default reference; actual fresh/running/pause policy is server-owned.
+
+admission-clock-corpus.json freezes61 preceding/admission neighborhoods from
+8 independent retail runs, retaining source hashes and target frame numbers.
+Every firstS05 sequence equals S04.ClockAnchorTicks+1. Anchors vary9/10 fresh,
+897 on a July30 rejoin, up to98101 on June16 Tower; no constant10 policy is
+justified. Tower/social first scoreboard ticks are anchor+2, including old
+worlds; story/City/strike first boards are0. Patrol90 firstboard11/anchor9.
+These observations do not justify fabricating +2 or a role-based9/10 origin.
+The existing100ms sensor clock is the shared clock owner; mission gameplay
+elapsed-start/completion policy remains separate from the general wire type.

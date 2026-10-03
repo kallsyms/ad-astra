@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"fmt"
@@ -12,35 +13,47 @@ import (
 // selectedAccountCore owns one admitted activity stream. Request counters never
 // advance this lifecycle: admission, world publication and live references do.
 type selectedAccountCore struct {
-	PublicWorld            *publicWorldState
-	Story                  *storyMissionState
-	PlayerCharacterKey     uint64
-	ResumedScene           int32
-	MissionSeed            uint64
-	ResumedMission         bool
-	City                   *cityArrivalState
-	Guardian               *guardianMissionState
-	MissionAuthority       map[StorySensorKey]missionSensorState
-	MissionClock           uint32
-	Startup                *destinationStartup
-	Catalog                string
-	Role                   SelectedAccountStreamRole
-	SensorAuthority        map[StorySensorKey]SensorInitialState
-	VisitedScenes          map[int32]bool
-	VisitedSensors         map[StorySensorKey]bool
-	Load                   MembershipLoadState
-	Join                   SelectedAccountJoin
-	Membership             towerMembership
-	Definition             ActivityGlobalDefinition
-	Globals                GlobalActivityState
-	World                  WorldGlobalsState
-	Published              bool
-	ClientSceneInitialized bool
-	Senses                 map[StorySensorKey]StorySenseRecord
-	InspirationRefresh     *int32
-	MembershipAcknowledged uint32
-	HighWater              *SelectedAccountHighWater
-	Allocated              [entityMaskBytes]byte
+	MissionPublishing       bool
+	DeferredMissionSnapshot *missionSnapshotDemand
+	Publication             selectedAccountPublication
+	ActivityEvents          activityEventState
+	PhaseScenes             activityPhaseSceneState
+	PlayerEntry             *activityPlayerEntry
+	entryBinding            activityEntryBinding
+	Selection               DirectorSelection
+	StoryRecovery           *storyRecoveryBaseline
+	AuxiliaryScene          *worldReference // Copied validated admission-owned scene, independent of player membership.
+	PublicWorld             *publicWorldState
+	Story                   *storyMissionState
+	PlayerCharacterKey      uint64
+	ResumedScene            int32
+	MissionSeed             uint64
+	ResumedMission          bool
+	City                    *cityArrivalState
+	Guardian                *guardianMissionState
+	MissionAuthority        map[StorySensorKey]missionSensorState
+	MissionClock            uint32
+	Startup                 *destinationStartup
+	Catalog                 string
+	Role                    SelectedAccountStreamRole
+	SensorAuthority         map[StorySensorKey]SensorInitialState
+	VisitedScenes           map[int32]bool
+	VisitedSensors          map[StorySensorKey]bool
+	Load                    MembershipLoadState
+	Join                    SelectedAccountJoin
+	Membership              towerMembership
+	Definition              ActivityGlobalDefinition
+	Globals                 GlobalActivityState
+	World                   WorldGlobalsState
+	Published               bool
+	ClientSceneInitialized  bool
+	Senses                  map[StorySensorKey]StorySenseRecord
+	PlayerSenseOwners       map[StorySensorKey]uint64 // Validated observation owner; not a sensed schema field.
+	passengerSenseRetired   map[StorySensorKey]bool   // One-way within a mission controller lifetime, independent of authority rollback.
+	InspirationRefresh      *int32
+	MembershipAcknowledged  uint32
+	HighWater               *SelectedAccountHighWater
+	Allocated               [entityMaskBytes]byte
 }
 
 func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership {
@@ -98,7 +111,12 @@ func (b *towerBubbleState) initialSensorOwnership(token [8]byte, count int32, ac
 		}
 		w.WriteBit(owner.ready)
 	}
-	b.sensorSequence++
+	if acquire {
+		b.reserveSensorSequence(time.Now())
+	} else {
+		// Initial S05 follows the S04 anchor sampled for this admission.
+		b.sensorSequence++
+	}
 	w.WriteUint(uint64(b.sensorSequence), 32)
 	w.WriteBit(!acquire)
 	for _, record := range records {
@@ -160,6 +178,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		}
 	}
 	core.MissionSeed = join.ServiceToken
+	core.Selection = selection
 	core.Load = MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}
 	if core.Role == SelectedAccountPrimaryStream && definition.InitialLoad == InitialActivityLoadCinematic {
 		core.Load.GoalPhase = 2
@@ -201,14 +220,6 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 			return nil, err
 		}
 	}
-	result, err := s.selectedAccountHostState(0).JoinResult(join)
-	if err != nil {
-		return nil, err
-	}
-	body, err := result.Marshal()
-	if err != nil {
-		return nil, err
-	}
 	grant, err := allocateWorldEntities(&core.Allocated, [3]int{initialPlayerEntityGrant, 0, 0})
 	if err != nil {
 		return nil, err
@@ -249,10 +260,22 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		core = s.selectedCore
 		core.Join = join
 		b := &s.towerBubble
-		result.ReplicationEpoch = b.epoch
-		body, err = result.Marshal()
+		b.advanceSensorClock(time.Now())
+		result, err := s.selectedAccountHostState(b.epoch, b.sensorSequence).JoinResult(join)
 		if err != nil {
 			return nil, err
+		}
+		body, err := result.Marshal()
+		if err != nil {
+			return nil, err
+		}
+		if baseline := core.Publication.loadBaseline; baseline != nil {
+			// This membership is frozen in the admission burst. The subsequent
+			// baseline receipt must not sample a newer mutable revision.
+			baseline.cityLoad = &cityLoadPublication{revision: core.Membership.Revision, load: core.Load}
+			if err := core.prepareActivityBaselineEntry(baseline); err != nil {
+				return nil, err
+			}
 		}
 		return []SelectedAccountResponse{b.generatedResponse(req.ServiceToken, 4, body), b.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal())}, nil
 	}
@@ -269,20 +292,59 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		b.sensorClockAt = time.Now()
 		b.sensorClockFrame = b.sensorSequence
 	}
+	b.advanceSensorClock(time.Now())
+	result, err := s.selectedAccountHostState(b.epoch, b.sensorSequence).JoinResult(join)
+	if err != nil {
+		return nil, err
+	}
+	body, err := result.Marshal()
+	if err != nil {
+		return nil, err
+	}
 	b.sensorOwner = binary.BigEndian.Uint64(join.Identity.HardwareID[:])
 	b.members = append([]bubbleMember(nil), core.Membership.Members...)
 	b.revision = core.Membership.Revision
+	if baseline := core.Publication.loadBaseline; baseline != nil {
+		// This membership is frozen in the admission burst. The subsequent
+		// baseline receipt must not sample a newer mutable revision.
+		baseline.cityLoad = &cityLoadPublication{revision: core.Membership.Revision, load: core.Load}
+		if err := core.prepareActivityBaselineEntry(baseline); err != nil {
+			return nil, err
+		}
+	}
 	return []SelectedAccountResponse{b.generatedResponse(req.ServiceToken, 4, body), b.initialSensorOwnership(req.ServiceToken, definition.BubbleCount, false, initialSensors), b.generatedResponse(req.ServiceToken, 0, grant), b.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal())}, nil
 }
 
 func (s *Session) publishSelectedAccountCore(req SelectedAccountRequest) ([]SelectedAccountResponse, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.publishSelectedAccountCoreLocked(req.ServiceToken)
+}
+
+// Caller holds Session.mu; contexts and sensor sequence are allocated here.
+func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAccountResponse, error) {
 	core := s.selectedCore
 	if core == nil {
 		return nil, fmt.Errorf("activity world publication before admission")
 	}
 	if core.Published {
+		if baseline := core.Publication.loadBaseline; baseline != nil && len(baseline.rows) != 0 {
+			return clonePublicationRows(baseline.rows), nil
+		}
+		if recovery := core.StoryRecovery; recovery != nil && len(recovery.rows) != 0 && !recovery.receipt.written.Load() {
+			return clonePublicationRows(recovery.rows), nil
+		}
+		return nil, nil
+	}
+	indexForDemand := core.Definition.InitialInsertion
+	if core.ResumedMission {
+		indexForDemand = core.ResumedScene
+	}
+	if reference, _ := core.sceneReference(&s.towerBubble); reference != nil {
+		indexForDemand = reference.Index
+	}
+	if core.deferMissionSnapshot(indexForDemand, true, false) {
+		core.DeferredMissionSnapshot.initial = true
 		return nil, nil
 	}
 	body, err := core.Globals.Marshal()
@@ -292,7 +354,7 @@ func (s *Session) publishSelectedAccountCore(req SelectedAccountRequest) ([]Sele
 	b := &s.towerBubble
 	b.global = body
 	b.world = core.World.Marshal()
-	rows := []SelectedAccountResponse{b.generatedResponse(req.ServiceToken, SAGlobalActivityState, body), b.generatedResponse(req.ServiceToken, 2, b.world), b.initialSensorOwnership(req.ServiceToken, core.Definition.BubbleCount, true, nil)}
+	rows := []SelectedAccountResponse{b.generatedResponse(token, SAGlobalActivityState, body), b.generatedResponse(token, 2, b.world), b.initialSensorOwnership(token, core.Definition.BubbleCount, true, nil)}
 	var characters [20]uint64
 	characters[0] = core.Join.Identity.CharacterKey
 	var scene []byte
@@ -305,7 +367,7 @@ func (s *Session) publishSelectedAccountCore(req SelectedAccountRequest) ([]Sele
 	} else if core.Role == SelectedAccountPrimaryStream && index >= 0 {
 		core.MissionClock = b.sensorSequence
 		scene, err = core.destinationSensorSnapshot(index, true)
-	} else if reference := publicSceneReference(b); reference != nil && reference.Index >= 0 {
+	} else if reference, _ := core.sceneReference(b); reference != nil && reference.Index >= 0 {
 		index = reference.Index
 		core.MissionClock = b.sensorSequence
 		if err := s.claimPublicScene(core, index); err != nil {
@@ -317,11 +379,26 @@ func (s *Session) publishSelectedAccountCore(req SelectedAccountRequest) ([]Sele
 		return nil, err
 	}
 	if scene != nil {
-		row := b.sensorResponse(req.ServiceToken, scene)
+		row := b.sensorResponse(token, scene)
 		row.generated = true
 		rows = append(rows, row)
 		b.snapshotSent = true
 		core.VisitedScenes[index] = true
+	}
+	if recovery := core.StoryRecovery; recovery != nil && recovery.complete {
+		if scene == nil {
+			return nil, fmt.Errorf("replacement mission recovery has no baseline scene")
+		}
+		for i := range rows {
+			rows[i].missionPublication = recovery.receipt
+		}
+		recovery.rows = clonePublicationRows(rows)
+	}
+	if baseline := core.Publication.loadBaseline; baseline != nil {
+		receipt := &selectedAccountPublicationReceipt{core: core, generation: s.resourceJoinGeneration, prepared: baseline, baseline: true}
+		// The writer commits receipts only after the complete burst succeeds.
+		rows[len(rows)-1].selectedPublication = receipt
+		baseline.rows = clonePublicationRows(rows)
 	}
 	core.Published = true
 	return rows, nil
@@ -365,7 +442,27 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if err != nil {
 			return true, err
 		}
-		return true, s.sendGeneratedAccountResponses(ctx, rows)
+		s.mu.Lock()
+		admitted, generation := s.selectedCore, s.resourceJoinGeneration
+		s.mu.Unlock()
+		if admitted != nil && admitted.Startup != nil && admitted.Role == SelectedAccountPrimaryStream {
+			if err := s.attachGeneratedMission(admitted.Catalog); err != nil {
+				return true, err
+			}
+		}
+		if err := s.sendGeneratedAccountResponses(ctx, rows); err != nil {
+			return true, err
+		}
+		s.mu.Lock()
+		core := s.selectedCore
+		// Auxiliary native clients wait for world globals after admission and
+		// do not send the primary stream's C25 publication heartbeat.
+		if core != nil && core == admitted && s.resourceJoinGeneration == generation && core.Role == SelectedAccountCurrentWorldStream && !core.Published {
+			core.Publication.initial = true
+			s.scheduleSelectedAccountPublication(ctx, core)
+		}
+		s.mu.Unlock()
+		return true, nil
 	case SAClientAuthoritativeDataUpdate:
 		s.mu.Lock()
 		core := s.selectedCore
@@ -387,6 +484,11 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if err != nil {
 			return true, err
 		}
+		_, localGroupFound := s.selectedCore.localMembershipGroup()
+		if !localGroupFound {
+			preflightUnlock()
+			return true, fmt.Errorf("authority update has no unique admitted group")
+		}
 		err = s.validatePublicWorldReferences(s.selectedCore, authority)
 		preflightUnlock()
 		if err != nil {
@@ -403,10 +505,14 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			}
 			goal = &parsed
 		}
-		// Serialize scene publication with a pending entity-release callback.
-		// Otherwise its saved source membership can overtake a newer Current.
+		// Serialize scene publication with synchronous entity ownership changes.
 		s.bubbleMu.Lock()
-		defer s.bubbleMu.Unlock()
+		bubbleLocked := true
+		defer func() {
+			if bubbleLocked {
+				s.bubbleMu.Unlock()
+			}
+		}()
 		unlock, err := s.lockDestinationAdmission(req)
 		if err != nil {
 			return true, err
@@ -416,44 +522,49 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			unlock()
 			return true, fmt.Errorf("activity admission retired before authority update")
 		}
+		localGroup, ok := core.localMembershipGroup()
+		if !ok {
+			unlock()
+			return true, fmt.Errorf("authority update lost admitted group")
+		}
 		if err := s.validatePublicWorldReferences(core, authority); err != nil {
 			unlock()
 			return true, err
 		}
 		if core.Role != SelectedAccountPrimaryStream {
-			reference := authority.Current
-			if reference == nil {
-				reference = effectivePublicWorldReference(s.towerBubble.current, authority.Requested, s.towerBubble.requested)
-			}
+			reference, _ := core.auxiliarySceneReference(&authority)
 			if reference != nil && reference.Index >= 0 {
 				if err := s.claimPublicScene(core, reference.Index); err != nil {
 					unlock()
 					return true, err
 				}
+				core.AuxiliaryScene = cloneWorldReference(reference)
 			}
 		}
 		b := &s.towerBubble
-		var released []SelectedAccountResponse
-		if authority.Current != nil && b.pending != nil && b.pending.source != nil && authority.Current.Index != b.pending.source.Index {
-			released = b.releaseResponses(req.ServiceToken, b.pending)
-		}
+		beforeMembers := append([]bubbleMember(nil), core.Membership.Members...)
+		beforeLoad := append([]byte(nil), core.Membership.Load...)
+		var loadTransition *selectedAccountLoadTransition
 		if goal != nil && goal.Reference == core.Load.Goal {
 			// The client completes this exact requested load, then acknowledges
 			// the committed goal by returning to idle. Reordered/repeated reports
 			// cannot restart loading or commit a different slice.
-			if core.Load.GoalPhase == 2 && goal.Phase == 3 {
-				core.Load.GoalPhase = 3
-			} else if core.Load.GoalPhase == 3 && goal.Phase == 0 {
-				core.Load.GoalPhase = 0
-				if core.Startup != nil {
-					core.Startup.InitialLoadComplete = true
-				}
+			if core.Load.GoalPhase == 2 && goal.Phase == 3 || core.Load.GoalPhase == 3 && goal.Phase == 0 {
+				next := core.Load
+				next.GoalPhase = goal.Phase
+				loadTransition = &selectedAccountLoadTransition{before: core.Load, after: next}
 			}
-			core.Membership.Load = core.Load.Marshal()
+		}
+		var withdrawalSource *uint8
+		if authority.Current != nil && authority.Current.Index < 0 && b.current != nil {
+			if slot, valid := sensorSlotForBubble(b.current.Index); valid && b.sensorOwner != 0 && b.sensorOwners[slot].enabled && b.sensorOwners[slot].owner == b.sensorOwner {
+				withdrawalSource = resourcePointer(uint8(slot))
+			}
 		}
 		if authority.Current != nil {
 			v := authority.Current.bubbleReference
-			b.current = &v
+			core.PhaseScenes.observeCurrent(v)
+			b.setCurrent(&v)
 			if v.Index < 0 {
 				// An explicit withdrawal retires this client's committed scene.
 				// An omitted Current in a sparse update does not. Authored
@@ -468,7 +579,12 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if authority.Flags != nil {
 			b.memberVersion = *authority.Flags
 		}
-		if authority.Current != nil && authority.Current.Index >= 0 {
+		_, ownsCurrent := core.auxiliarySceneReference(&authority)
+		if authority.Current != nil && core.Role != SelectedAccountPrimaryStream && !ownsCurrent {
+			core.ClientSceneInitialized = false
+			b.active = false
+		}
+		if authority.Current != nil && authority.Current.Index >= 0 && (core.Role == SelectedAccountPrimaryStream || ownsCurrent) {
 			core.Globals.InsertionPoint, core.Globals.SpawnHash = authority.Current.Index, authority.Current.Hash
 			var err error
 			b.global, err = core.Globals.Marshal()
@@ -477,30 +593,107 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 				return true, err
 			}
 		}
-		state := int8(0)
-		if authority.State != nil {
-			state = *authority.State
-		}
+		state := authority.State
 		if core.Story != nil {
-			state = core.Story.observeWorldStage(authority, state)
+			var reported int8
+			if state != nil {
+				reported = *state
+			}
+			observed := core.Story.observeWorldStage(authority, reported)
+			// Mission phase retention must not invent a field in this wire delta.
+			if state != nil {
+				state = &observed
+			}
 		}
+		b.localGroup = localGroup
 		b.reconcileMembers(state)
 		delta := towerMembership{Revision: max(core.Membership.Revision, b.revision) + 1, Groups: core.Membership.Groups, Members: append([]bubbleMember(nil), b.members...), Load: core.Membership.Load}
-		delta.Slots[0].Authority = &authority
-		mergeTowerMembership(&core.Membership, delta)
+		delta.Slots[localGroup].Authority = &authority
+		core.mergeMembership(delta)
+		if loadTransition != nil {
+			core.Publication.pending.load = loadTransition
+		}
 		if err := s.projectPublicMemberPeers(core, &delta); err != nil {
 			unlock()
 			return true, err
+		}
+		// Projection may change the descriptor, owner token or kind after
+		// reconciliation. Suppress the member array only after comparing all
+		// resulting fields against the immutable preceding snapshot. Members and
+		// load share one presence bit. An owner replacement must also retain it.
+		if sameBubbleMembers(beforeMembers, delta.Members) && bytes.Equal(beforeLoad, delta.Load) && delta.Owner == nil {
+			delta.Members = nil
+			delta.Load = nil
 		}
 		b.revision = delta.Revision
 		if core.Membership.enableRequestedRecipients() {
 			delta.Counters[2] = core.Membership.Counters[2]
 		}
-		rows := append(released, b.generatedResponse(req.ServiceToken, SAReplicateMembership, delta.marshal()))
-		sceneReference := b.current
-		if sceneReference == nil && core.Role != SelectedAccountPrimaryStream {
-			sceneReference = b.requested
+		sceneReference, committed := core.sceneReference(b)
+		// Ordinary replication has a pending/prepare/flush lifetime. Scene
+		// initialization and authored command changes retain their existing
+		// coupled batch; shared strike publication has its own room owner.
+		// Empty abdication can arrive while an auxiliary is only preloaded.
+		// Keep its source release pending until this stream owns Current;
+		// sparse readiness/foreign Current must not reacquire it. First preload
+		// still has its independent unvisited-scene publication boundary.
+		handoffReady := b.handoff && (core.Role == SelectedAccountPrimaryStream || committed)
+		needsDestinationScene := core.Catalog != "" && sceneReference != nil && sceneReference.Index >= 0 &&
+			(committed && !core.ClientSceneInitialized || !core.VisitedScenes[sceneReference.Index] || handoffReady)
+		needsScene := core.Published && (needsDestinationScene ||
+			core.Catalog == "" && sceneReference != nil && sceneReference.Index >= 0 && !b.active)
+		if core.Published && needsDestinationScene && core.ownsPhaseScenePublication() && s.activity != nil {
+			index := sceneReference.Index
+			initialize := committed && !core.ClientSceneInitialized
+			if loadTransition != nil {
+				s.scheduleSelectedAccountPublication(ctx, core)
+			}
+			unlock()
+			if err := s.sendOwnedPhaseScene(ctx, req, core, index, initialize); err != nil {
+				return true, err
+			}
+			s.bubbleMu.Unlock()
+			bubbleLocked = false
+			return true, s.publishDestinationStartup(ctx)
 		}
+		var startupChanged bool
+		if !needsScene && core.Catalog != "" && core.Catalog != "devils-lair" {
+			b.advanceSensorClock(time.Now())
+			startupChanged, err = core.advanceDestinationStartup(b.sensorSequence)
+			if err != nil {
+				unlock()
+				return true, err
+			}
+			if !startupChanged {
+				var globals []SelectedAccountResponse
+				if core.Published {
+					globals = []SelectedAccountResponse{
+						NewSelectedAccountResponse(req.ServiceToken, SAGlobalActivityState, b.global),
+						NewSelectedAccountResponse(req.ServiceToken, 2, core.World.Marshal()),
+					}
+				}
+				if withdrawalSource != nil {
+					core.Publication.stageWithdrawal(delta, globals, *withdrawalSource)
+				} else {
+					core.Publication.stage(delta, globals)
+				}
+				urgent := core.Publication.pending.urgent
+				if !urgent {
+					s.scheduleSelectedAccountPublication(ctx, core)
+				}
+				unlock()
+				s.bubbleMu.Unlock()
+				bubbleLocked = false
+				if urgent {
+					return true, s.flushSelectedAccountPublication(ctx, core)
+				}
+				return true, nil
+			}
+		}
+		// Coupled scene/command batches keep their application boundary. The
+		// shared immediate sender reconciles older pending membership fields.
+		publishesGlobals := core.Published && core.Catalog != "" && (authority.Current != nil || authority.Requested != nil || authority.State != nil)
+		rows := []SelectedAccountResponse{b.generatedResponse(req.ServiceToken, SAReplicateMembership, delta.marshal())}
 		if core.Published && sceneReference != nil && sceneReference.Index >= 0 {
 			if err := s.claimPublicScene(core, sceneReference.Index); err != nil {
 				unlock()
@@ -521,22 +714,19 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 				rows = append(rows, b.sceneResponses(req.ServiceToken, scene)...)
 				b.snapshotSent = true
 			}
-			committed := b.current != nil && b.current.Index >= 0
-			if core.Catalog != "" && (committed && !core.ClientSceneInitialized || !core.VisitedScenes[sceneReference.Index] || b.handoff) {
+			if needsDestinationScene {
 				core.MissionClock = b.sensorSequence
 				scene, err := core.buildDestinationSensorSnapshot(sceneReference.Index, true, committed && !core.ClientSceneInitialized)
 				if err != nil {
 					unlock()
 					return true, err
 				}
-				core.VisitedScenes[sceneReference.Index] = true
-				if b.handoff {
-					b.pendingScene = scene
-					b.handoff = false
-				} else {
-					rows = append(rows, b.sceneResponses(req.ServiceToken, scene)...)
+				if scene == nil {
+					core.DeferredMissionSnapshot.coupled = true
+					unlock()
+					return true, nil
 				}
-				rows = append(rows, b.readySceneResponses(req.ServiceToken)...)
+				rows = append(rows, s.destinationSceneRowsLocked(req.ServiceToken, sceneReference.Index, committed, scene)...)
 			}
 			// Authored visitation and pre-load publication do not initialize the
 			// native manager created when this client commits its first scene.
@@ -545,16 +735,20 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 				b.active = true
 			}
 		}
-		if core.Published && core.Catalog != "" && (authority.Current != nil || authority.Requested != nil || authority.State != nil) {
+		if publishesGlobals {
 			rows = append(rows, b.generatedResponse(req.ServiceToken, SAGlobalActivityState, b.global), b.generatedResponse(req.ServiceToken, 2, core.World.Marshal()))
 		}
 		b.advanceSensorClock(time.Now())
-		changed, err := core.advanceDestinationStartup(b.sensorSequence)
+		changed := startupChanged
+		if !changed {
+			changed, err = core.advanceDestinationStartup(b.sensorSequence)
+		}
 		if err != nil {
 			unlock()
 			return true, err
 		}
-		if changed {
+		if changed && s.activity == nil {
+			core.retainMissionSensorState(StorySensorKey{0x4786c0e0, 16, 3}, core.Startup.Lifetime)
 			records, err := core.Startup.records(false)
 			if err != nil {
 				unlock()
@@ -567,8 +761,16 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			}
 			rows = append(rows, b.sensorResponse(req.ServiceToken, body))
 		}
+		if loadTransition != nil {
+			s.scheduleSelectedAccountPublication(ctx, core)
+		}
 		unlock()
-		return true, s.sendGeneratedAccountResponses(ctx, rows)
+		if err := s.sendGeneratedAccountResponses(ctx, rows); err != nil {
+			return true, err
+		}
+		s.bubbleMu.Unlock()
+		bubbleLocked = false
+		return true, s.publishDestinationStartup(ctx)
 	case SAKind06:
 		s.mu.Lock()
 		destination := s.selectedCore != nil && s.selectedCore.Catalog != ""
@@ -583,9 +785,16 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if err != nil {
 			return true, err
 		}
-		return true, s.sendGeneratedAccountResponses(ctx, rows)
+		if err := s.sendGeneratedAccountResponses(ctx, rows); err != nil {
+			return true, err
+		}
+		return true, s.publishDestinationStartup(ctx)
 	case SAActivityClientKeepaliveRequest:
 		s.mu.Lock()
+		if s.ownsSensorIdle(s.sensorIdle) {
+			s.mu.Unlock()
+			return true, nil
+		}
 		status := newSelectedAccountMinimalStatusResponse(req)
 		row := s.towerBubble.sensorResponse(req.ServiceToken, status.Body)
 		row.generated = true
@@ -623,8 +832,13 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		identity.ConnectionIdentity = previous
 		delta := towerMembership{Revision: core.Membership.Revision + 1, Groups: core.Membership.Groups}
-		delta.Slots[0].Identity = identity.Marshal()
-		mergeTowerMembership(&core.Membership, delta)
+		localGroup, ok := core.localMembershipGroup()
+		if !ok {
+			s.mu.Unlock()
+			return true, fmt.Errorf("identity update has no unique admitted group")
+		}
+		delta.Slots[localGroup].Identity = identity.Marshal()
+		core.mergeMembership(delta)
 		row := s.towerBubble.generatedResponse(req.ServiceToken, SAReplicateMembership, delta.marshal())
 		s.mu.Unlock()
 		return true, s.sendGeneratedAccountResponses(ctx, []SelectedAccountResponse{row})
@@ -657,14 +871,16 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if _, err := ParseSelectedAccountPeerLeaveBody(req.Body); err != nil {
 			return true, err
 		}
-		s.retireSelectedAccountCore()
-		return true, nil
+		s.mu.Lock()
+		core := s.selectedCore
+		s.mu.Unlock()
+		return true, s.leaveSelectedAccount(ctx, core)
 	case SAIncident:
-		rows, err := s.destinationCoreIncident(req)
-		if err != nil {
+		changed, err := s.destinationCoreIncident(req)
+		if err != nil || !changed {
 			return true, err
 		}
-		return true, s.sendGeneratedAccountResponses(ctx, rows)
+		return true, s.sendOwnedCinematicState(ctx, req, false, "destination-state")
 	case 0x13:
 		if len(req.Body) != 4 {
 			return true, fmt.Errorf("invalid entity allocation request")
@@ -687,6 +903,9 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		s.mu.Unlock()
 		return true, s.sendGeneratedAccountResponses(ctx, []SelectedAccountResponse{row})
 	case SAActivityClientRequestRefresh:
+		if _, err := ParseActivityClientRefresh(req.Body); err != nil {
+			return true, err
+		}
 		s.mu.Lock()
 		destination := s.selectedCore != nil && s.selectedCore.Catalog != ""
 		s.mu.Unlock()
@@ -705,7 +924,19 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if _, err := ParseClientHeartbeat(req.Body); err != nil {
 			return true, err
 		}
-		rows, err := s.publishSelectedAccountCore(req)
+		// This direct heartbeat publication has no surrounding story batch
+		// owner. Retain its first primary burst with the existing baseline
+		// receipt so a failed write cannot consume the initialization attempt.
+		unlock, err := s.lockDestinationAdmission(req)
+		if err != nil {
+			return true, err
+		}
+		core := s.selectedCore
+		if core != nil && !core.Published && core.Role == SelectedAccountPrimaryStream && core.Publication.loadBaseline == nil {
+			core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
+		}
+		rows, err := s.publishSelectedAccountCoreLocked(req.ServiceToken)
+		unlock()
 		if err != nil {
 			return true, err
 		}

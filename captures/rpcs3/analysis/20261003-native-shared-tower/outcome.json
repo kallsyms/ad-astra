@@ -1,0 +1,57 @@
+{
+  "result": "pass",
+  "source_manifest_sha256": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+  "server_binary_sha256": "6f2b392c6594524adc60cfc949ecc359e57b11e4a0ec97af8a22cf04185473f8",
+  "source_files": 1288,
+  "production_changes": false,
+  "activity_connections": {
+    "initial_host": 1,
+    "initial_guest": 3,
+    "guest_rejoin_and_promoted_host": 5,
+    "returning_original_host": 7
+  },
+  "milestones": {
+    "initial_mutual_named_rendered_avatars": true,
+    "guest_departure_host_continuity": true,
+    "guest_rejoin_mutual_named_rendered_avatars": true,
+    "loaded_guest_host_migration": {
+      "promoted_slot": 1,
+      "generation": 2,
+      "server_time": "2026-10-03T17:05:16.331Z",
+      "same_survivor_activity_connection": 5,
+      "ordinary_movement_and_wave": true
+    },
+    "original_host_rejoined_promoted_host": true,
+    "final_mutual_named_rendered_avatars": true,
+    "final_both_playable_camera": 0,
+    "both_final_replication_views_ready_and_sending": true
+  },
+  "continuity": {
+    "host1_keepalives": {
+      "count": 701,
+      "first": 1791045555.676778,
+      "last": 1791047111.1155944
+    },
+    "survivor5_keepalives": {
+      "count": 393,
+      "first": 1791046965.0160973,
+      "last": 1791047857.8128974
+    }
+  },
+  "entity_audit": {
+    "fresh_grants": 8,
+    "all_pairwise_disjoint": true,
+    "claims_disjoint_from_survivor_reports": true,
+    "method": "Structural audit of actual final live trace, including teardown; no historical count/epoch equality requirement."
+  },
+  "assistance": "No memory assists. Ordinary bounded controls only; read-only native pose/views. One sequential controller process or Luna driver at a time. One continuous fast/low Luna conversation per game.",
+  "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "scope_limits": [
+    "Plaza shared membership/visibility and loaded-survivor migration only; no new shared crossing feature or vendor loop.",
+    "Protocol counters, wall-clock cadence and cipher bytes are not compared to historical samples.",
+    "No additional client patch or capture playback. Existing local-server EBOOT provenance is stated."
+  ],
+  "trace_sha256": "2e5c25e9febc716fd0f5df661261a93767d1a75588d3ccd52513351a687e9735"
+}

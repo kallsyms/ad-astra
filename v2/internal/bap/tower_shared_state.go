@@ -97,8 +97,10 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	// Transfer typed admission ownership before taking the room lock. Never
 	// inspect another live session under that lock, including during promotion.
 	var initialBoard *ActivityScoreboard
+	var clock sensorClockState
 	if response.RowKind == SASensorAuthUpdate {
 		s.mu.Lock()
+		clock = s.towerBubble.sensorClock()
 		if core := s.selectedCore; core != nil && core.Catalog == "" && core.Role == SelectedAccountPrimaryStream {
 			if board, ok := core.admissionScoreboard(StorySensorKey{0x40aebf90, 15, 0}).(ActivityScoreboard); ok {
 				initialBoard = &board
@@ -122,6 +124,9 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 		for i, b := range response.Body {
 			a.allocated[i] |= b
 		}
+	}
+	if response.RowKind == SASensorAuthUpdate {
+		a.clock.retain(clock)
 	}
 	if a.scoreboard == nil && initialBoard != nil {
 		a.scoreboard = initialBoard
@@ -602,11 +607,14 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 			return true, fmt.Errorf("shared Tower stream already has another admitted identity")
 		}
 		membership := a.state.marshal()
+		clock := a.clock
 		a.mu.Unlock()
+		clock.advance(time.Now())
 		s.mu.Lock()
 		epoch := s.towerBubble.epoch
+		clock.retain(s.towerBubble.sensorClock())
 		s.mu.Unlock()
-		result, err := s.selectedAccountHostState(epoch).JoinResult(join)
+		result, err := s.selectedAccountHostState(epoch, clock.Sequence).JoinResult(join)
 		if err != nil {
 			return true, err
 		}
@@ -658,6 +666,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	a.managed = true
 	snapshot, ok := decodeTowerMembership(a.state.marshal())
 	host := a.world
+	clock := a.clock
 	board, boardErr := a.scoreboardRecordLocked()
 	a.mu.Unlock()
 	if boardErr != nil {
@@ -677,8 +686,10 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	world := append([]byte(nil), host.towerBubble.world...)
 	owners := host.towerBubble.sensorOwners
 	epoch := host.towerBubble.epoch
+	clock.retain(host.towerBubble.sensorClock())
 	host.mu.Unlock()
-	result, err := s.selectedAccountHostState(epoch).JoinResult(join)
+	clock.advance(time.Now())
+	result, err := s.selectedAccountHostState(epoch, clock.Sequence).JoinResult(join)
 	if err != nil {
 		return true, err
 	}
@@ -706,7 +717,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 		}
 		w.WriteBit(o.ready)
 	}
-	w.WriteUint(0, 32)
+	w.WriteUint(uint64(clock.Sequence+1), 32)
 	w.WriteBit(true) // a fresh client stream receives the current room scoreboard
 	w.WriteBit(true)
 	w.WriteUint(0x40aebf90, 32)
@@ -721,6 +732,8 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	b.generated = true
 	b.revision = snapshot.Revision
 	b.epoch = epoch
+	b.restoreSensorClock(clock)
+	b.sensorSequence++
 	responses := []SelectedAccountResponse{b.response(req.ServiceToken, 4, joinResult), b.response(req.ServiceToken, 5, w.Bytes()), b.response(req.ServiceToken, 0, shifted), b.response(req.ServiceToken, SAReplicateMembership, snapshot.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
 	for i := 0; i < 4; i++ {
 		responses[i].generated = true
@@ -839,6 +852,9 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		}
 		return true, nil
 	case SAActivityClientRequestRefresh:
+		if _, err := ParseActivityClientRefresh(req.Body); err != nil {
+			return true, err
+		}
 		s.mu.Lock()
 		index := int32(24)
 		if s.towerBubble.current != nil && s.towerBubble.current.Index >= 0 {
@@ -877,6 +893,10 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 	case SAActivityClientKeepaliveRequest:
 		status := newSelectedAccountMinimalStatusResponse(req)
 		s.mu.Lock()
+		if s.ownsSensorIdle(s.sensorIdle) {
+			s.mu.Unlock()
+			return true, nil
+		}
 		r := s.towerBubble.sensorResponse(req.ServiceToken, status.Body)
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})

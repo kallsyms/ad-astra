@@ -1,0 +1,833 @@
+{
+  "scope": "Original 69fe05b registered selected-account burst definitions, using the original same-token request termination and responseFrameOrder floor. This inventories candidate fixture output, not proof every runtime path selected every definition. Runtime default ordinal table and explicit mission registrations are included. Direct minimized projection loaders and dynamically synthesized definitions are separate remaining review scope.",
+  "original_revision": "69fe05b",
+  "original_files": {
+    "v2/internal/bap/city_arrival.go": "d05f6f29338f9f7a7002c527d922387c1af1461470180b3500405317cb6e6560",
+    "v2/internal/bap/dark_within.go": "31a8683c953b75f025daa69db6b77f13749b068e1ff72da6ea43d16cd0018e6d",
+    "v2/internal/bap/dark_within_lunar.go": "9a45149d3d7092ca926f2ba3e6157f5e49c025ad1bae53b9530d6d58373e1332",
+    "v2/internal/bap/devils_lair_travel.go": "b5bde2033a2679d7da4f129c8c8fc2da677f0d3361574ae7cf4ae032a1f6f52b",
+    "v2/internal/bap/fixtures.go": "b2bccc3692f14edafb1fb6eb8ec390b0a041592f8bf4f9d447c5d3c8c811230a",
+    "v2/internal/bap/guardian.go": "e5f923ba24ac3207d9a0aec6943ceeea16d18509ac2e87962d244e2ff035ad0b",
+    "v2/internal/bap/mothyards.go": "269d940b8fcb6a6944ec5f8f978ecd187d7536b5d6bddc757ed869d3feb268b5",
+    "v2/internal/bap/mothyards_handoff.go": "68403d78cc3ccbffd10081e07d2fc7fad10f0139afead36acfd8c8096140cdee",
+    "v2/internal/bap/mothyards_host.go": "ee6d6d2a2bbe1d2448e08864b1406ad6424662133868570964702f43cc70d4f2",
+    "v2/internal/bap/patrol.go": "97c8bb9c6d864dcb77c75326b5635587c94408e648bc91e58fb7eb2e64b251bc",
+    "v2/internal/bap/restoration.go": "bd951da04d5c78f0e2ae29c47664284c3b4e5ce36ad0011ebbce676872a549b9",
+    "v2/internal/bap/restoration_dock.go": "a8a63bd4ff2b2491580c3c6dab0de7ff6d0fd3ffc9d4461e6a9dba2bbf12e562",
+    "v2/internal/bap/shore.go": "9d8035d0ec18fdc2d8b8070f3750ae37741b0ba1906158984e62134db7ca88a3",
+    "v2/internal/bap/strike.go": "184c6bf89bb540b1e67cf4540994bac4e8a643491714a77ac89c437ed50d7e96",
+    "v2/internal/bap/warmind.go": "0d2a697f90baa2dd21eac0df9d20e4953c3480538cfbb23695a9018ebf0bb718",
+    "v2/internal/bap/warmind_travel.go": "db3ea5312ceec9cf69d9bf25d1f57dafa7437dbddf10f9bf1ea4b6cb97c9836b"
+  },
+  "sources": {
+    "captures/ps3/analysis/20260914-strike-matchmaking/devils-lair-startup.jsonl": {
+      "sha256": "9be18f8432409034a0d4dd4c5cd264ef70d9d663e20823fddef268221417156e",
+      "server12_total": 2
+    },
+    "captures/ps3/analysis/20260918-devils-lair/refinery-transition.jsonl": {
+      "sha256": "24a2b0b7129d5c7995a489ce6d279b9a9a70c77bbedcd0f2d2b88c3be0889b3f",
+      "server12_total": 1
+    },
+    "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl": {
+      "sha256": "852f19af680ff706366af5c1e6b222fd3bdf876653cbc326c4a798ec147659be",
+      "server12_total": 3
+    },
+    "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl": {
+      "sha256": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac",
+      "server12_total": 19
+    },
+    "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl": {
+      "sha256": "108989115ca8703b99a8d0e21af59737a541ebb2fae18f23d08088984bcc3934",
+      "server12_total": 4
+    },
+    "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl": {
+      "sha256": "c46d2e2aa526471ed259c535bafef757ac1b529a396ee397ce797ff7c590cc33",
+      "server12_total": 1
+    },
+    "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl": {
+      "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+      "server12_total": 54
+    },
+    "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl": {
+      "sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+      "server12_total": 18
+    },
+    "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl": {
+      "sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae",
+      "server12_total": 90
+    }
+  },
+  "definitions": 331,
+  "eventful_definitions": [
+    {
+      "name": "strike-heartbeat-2",
+      "source": "captures/ps3/analysis/20260914-strike-matchmaking/devils-lair-startup.jsonl",
+      "frameOrder": 1755,
+      "context": 8,
+      "responseFrameOrder": 0,
+      "conn": 2,
+      "definition": "v2/internal/bap/strike.go",
+      "request_frame": 1755,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 1778,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "ac49e04e913092ee86e0f57ea6aff97891bdbde521cb166ed4101b4257bb9b82"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "strike-handoff",
+      "source": "captures/ps3/analysis/20260914-strike-matchmaking/devils-lair-startup.jsonl",
+      "frameOrder": 1907,
+      "context": 32,
+      "responseFrameOrder": 0,
+      "conn": 2,
+      "definition": "v2/internal/bap/strike.go",
+      "request_frame": 1907,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 1912,
+          "context": 39,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "5c699cd1d557e71c77daf029473520130575df30ce246226341d94ddce7c3427"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "devils-refinery-primary-scene",
+      "source": "captures/ps3/analysis/20260918-devils-lair/refinery-transition.jsonl",
+      "conn": 2,
+      "frameOrder": 2384,
+      "context": 73,
+      "responseFrameOrder": 2396,
+      "definition": "v2/internal/bap/devils_lair_travel.go",
+      "request_frame": 2384,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 2396,
+          "context": 90,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "884459a712d020f16062309a96381ec2abb8c9c4c9a89f25321c8b17123f9450"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "city-heartbeat-2",
+      "source": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+      "frameOrder": 3535,
+      "context": 7,
+      "responseFrameOrder": 0,
+      "conn": 2,
+      "definition": "v2/internal/bap/city_arrival.go",
+      "request_frame": 3535,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 3546,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "5c448e13ba5f94a885f22c2e8411385a6d74cee6b63a597ee7bdeaf7731f142f"
+        }
+      ],
+      "current_producer": "City member-entry/phase announcement/result operation; bounded causal scopes in checkpoint"
+    },
+    {
+      "name": "city-movie-0-retired",
+      "source": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+      "frameOrder": 3621,
+      "context": 33,
+      "responseFrameOrder": 0,
+      "conn": 2,
+      "definition": "v2/internal/bap/city_arrival.go",
+      "request_frame": 3621,
+      "request_kind": 18,
+      "events": [
+        {
+          "frame": 3625,
+          "context": 43,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "07180937ec66684196139f378fe927321e15e513901c867d86147c94414d5745"
+        }
+      ],
+      "current_producer": "City member-entry/phase announcement/result operation; bounded causal scopes in checkpoint"
+    },
+    {
+      "name": "city-second-ready",
+      "source": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+      "frameOrder": 3680,
+      "context": 50,
+      "responseFrameOrder": 0,
+      "conn": 2,
+      "definition": "v2/internal/bap/city_arrival.go",
+      "request_frame": 3680,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 3683,
+          "context": 72,
+          "tags": [
+            789,
+            2305,
+            1620,
+            509
+          ],
+          "payload_bytes": 79,
+          "body_sha256": "25749fc9371746b54a91aa5ab4f2aa93a5805d0e65e7a55e66b5e1240d9c84c4"
+        }
+      ],
+      "current_producer": "City member-entry/phase announcement/result operation; bounded causal scopes in checkpoint"
+    },
+    {
+      "name": "guardian-heartbeat-2",
+      "source": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+      "frameOrder": 514,
+      "context": 7,
+      "conn": 1,
+      "definition": "v2/internal/bap/guardian.go",
+      "request_frame": 514,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 525,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "b3e6adf7c907883a4151a17fd03f14d31c84eba949c9af8456dd1a78130cf46d"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "guardian-cinematic-2-retired",
+      "source": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+      "frameOrder": 677,
+      "context": 47,
+      "responseFrameOrder": 0,
+      "conn": 1,
+      "definition": "v2/internal/bap/guardian.go",
+      "request_frame": 677,
+      "request_kind": 18,
+      "events": [
+        {
+          "frame": 683,
+          "context": 55,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "034f1c1bc8be8418dab3969769236e811e6be97e09acae39fbd19a5b2e44639a"
+        },
+        {
+          "frame": 683,
+          "context": 56,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "a804ddce5a2f4121f22f2efd1f79314de1084918082988c0fbd8b652867a492e"
+        },
+        {
+          "frame": 683,
+          "context": 57,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "b0957f37b146a86a29bab1bef07f0f8944befbab3638db49e45da3402a0e42cd"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "guardian-wall-ownership",
+      "source": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+      "frameOrder": 1002,
+      "context": 139,
+      "responseFrameOrder": 0,
+      "conn": 1,
+      "definition": "v2/internal/bap/guardian.go",
+      "request_frame": 1002,
+      "request_kind": 26,
+      "events": [
+        {
+          "frame": 1007,
+          "context": 144,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "e8ddca5ce54226f8207c78f3db48f488bd822b17f56d0d72ceaa38c21b6a72fe"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "tower-solo-gold-selected-account-refresh-30",
+      "source": "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
+      "conn": 0,
+      "context": 8,
+      "definition": "v2/internal/bap/fixtures.go",
+      "request_frame": 310,
+      "request_kind": 48,
+      "events": [
+        {
+          "frame": 311,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "1c525f39ee2639c4681ac16fcc00a879a13969418307dd3bc7601a0cadd1a8db"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "dark-within-heartbeat-2",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "frameOrder": 44766,
+      "context": 7,
+      "conn": 9,
+      "definition": "v2/internal/bap/dark_within.go",
+      "request_frame": 44766,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 44785,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "fa95d4e23f0a87b0c51d644571726efa941e82df6817f427412973cb9945e982"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "lunar-primary-scene",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "conn": 9,
+      "frameOrder": 46214,
+      "context": 175,
+      "responseFrameOrder": 46221,
+      "definition": "v2/internal/bap/dark_within_lunar.go",
+      "request_frame": 46214,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 46221,
+          "context": 163,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "6509596e6c873049ff5411bde05d74010dd58331383dface3a4f8f4f9b0ed115"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "restoration-heartbeat-2",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "frameOrder": 1930,
+      "context": 7,
+      "conn": 2,
+      "definition": "v2/internal/bap/restoration.go",
+      "request_frame": 1930,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 1950,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "d945d654beb09f460a1383df1943cdd8bf45bbe8e95e7f381593cad9b417bbf2"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "restoration-handoff",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "frameOrder": 2070,
+      "context": 31,
+      "conn": 2,
+      "definition": "v2/internal/bap/restoration.go",
+      "request_frame": 2070,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 2112,
+          "context": 39,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "c227cca4d35558d6490a65e27a53770a0e03a1815fd667f4ab6928aa4203b532"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "restoration-dock-primary-scene",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "conn": 2,
+      "frameOrder": 3615,
+      "context": 184,
+      "responseFrameOrder": 3640,
+      "definition": "v2/internal/bap/restoration_dock.go",
+      "request_frame": 3615,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 3640,
+          "context": 177,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "bb258ca10f297755754651c964cf0de0ab5a2775d09ebbddf8d9d609011e03e7"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "warmind-heartbeat-2",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "frameOrder": 54889,
+      "context": 8,
+      "conn": 13,
+      "definition": "v2/internal/bap/warmind.go",
+      "request_frame": 54889,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 54911,
+          "context": 15,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "c108be16dff339bed410cf192a434741a072536fb4a83336fce5a3ddcabf06d6"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "warmind-terrestrial-primary-scene",
+      "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "conn": 13,
+      "frameOrder": 58386,
+      "context": 362,
+      "responseFrameOrder": 58400,
+      "definition": "v2/internal/bap/warmind_travel.go",
+      "request_frame": 58386,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 58400,
+          "context": 347,
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "3e30eac748ab09baf356ef5b0bc0c6cbb31b49f4443a39d314be0297109a1750"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "venus-20260728-selected-account-heartbeat-2",
+      "source": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+      "context": 8,
+      "frameOrder": 13829,
+      "definition": "v2/internal/bap/fixtures.go",
+      "request_frame": 13829,
+      "request_kind": 37,
+      "events": [
+        {
+          "frame": 13849,
+          "context": 13,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "87c73dd82ef7dd209c685238978d4a28718024c5d173cf2bffe04e2835ba661e"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    },
+    {
+      "name": "patrol-ready",
+      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "conn": 10,
+      "frameOrder": 13534,
+      "context": 8,
+      "definition": "v2/internal/bap/patrol.go",
+      "request_frame": 13534,
+      "request_kind": 21,
+      "events": [
+        {
+          "frame": 13546,
+          "context": 15,
+          "tags": [
+            2426
+          ],
+          "payload_bytes": 58,
+          "body_sha256": "882c69443629140b14dedb3c6c5b455d99fbf85cbf16ae25a9fa6e768f59b5c0"
+        }
+      ],
+      "current_producer": "Required: shared event codec exists, but this formerly replayed setup/phase event is not yet emitted by the current adapter."
+    }
+  ],
+  "definitions_without_events": [
+    "strike-setup",
+    "strike-heartbeat-1",
+    "strike-authority-2",
+    "strike-authority-3",
+    "strike-authority-4",
+    "strike-admission-peer",
+    "strike-authority-5",
+    "strike-member-7",
+    "strike-peer-confirm",
+    "strike-rocketyard-ready",
+    "strike-rocketyard-clear",
+    "strike-member-9",
+    "strike-sense-start",
+    "strike-player-ready",
+    "strike-secondary-setup",
+    "strike-secondary-admission-peer",
+    "strike-secondary-init",
+    "strike-secondary-member-3",
+    "strike-secondary-rocketyard-ready",
+    "strike-secondary-rocketyard-clear",
+    "strike-secondary-sense-ready",
+    "strike-secondary-authority-18",
+    "strike-secondary-player-ready",
+    "devils-refinery-primary-preload",
+    "devils-refinery-primary-loaded",
+    "devils-refinery-primary-ready",
+    "devils-refinery-source-preload",
+    "devils-refinery-source-loaded",
+    "devils-refinery-source-ready",
+    "devils-refinery-source-scene",
+    "city-setup",
+    "city-heartbeat-1",
+    "city-first-requested",
+    "city-first-loaded",
+    "city-first-snapshot",
+    "city-first-current",
+    "city-first-unassigned",
+    "city-first-content",
+    "city-first-ready",
+    "city-player-ready",
+    "city-player-started",
+    "city-movie-0-ended",
+    "city-second-snapshot",
+    "city-second-ownership",
+    "city-second-loaded",
+    "city-second-current",
+    "city-second-goal",
+    "city-second-start",
+    "city-movie-1-ended",
+    "city-movie-1-retired",
+    "city-unload",
+    "guardian-player-ready",
+    "guardian-player-started",
+    "guardian-setup",
+    "guardian-heartbeat-1",
+    "guardian-authority-1",
+    "guardian-authority-2",
+    "guardian-keepalive",
+    "guardian-initial-state",
+    "guardian-authority-3",
+    "guardian-authority-4",
+    "guardian-cinematic-1-ended",
+    "guardian-cinematic-1-retired",
+    "guardian-cinematic-2-ended",
+    "guardian-gameplay-snapshot",
+    "guardian-gameplay-requested",
+    "guardian-gameplay-ownership",
+    "guardian-gameplay-content",
+    "guardian-gameplay-spawn",
+    "guardian-wall-requested",
+    "guardian-wall-prepared",
+    "guardian-wall-loading",
+    "guardian-wall-snapshot",
+    "guardian-wall-current",
+    "guardian-gameplay-loaded",
+    "guardian-gameplay-current",
+    "tower-20260529-mission-host-local-state",
+    "tower-20260529-mission-host-local-authority",
+    "tower-20260529-mission-host-local-heartbeat",
+    "tower-solo-gold-selected-account-setup",
+    "tower-solo-gold-selected-account-heartbeat-1",
+    "tower-solo-gold-selected-account-heartbeat-2",
+    "tower-solo-gold-selected-account-heartbeat-4",
+    "tower-solo-gold-selected-account-keepalive-1",
+    "tower-solo-gold-selected-account-keepalive-3",
+    "tower-solo-gold-selected-account-keepalive-4",
+    "tower-solo-gold-selected-account-authoritative-update-2",
+    "tower-solo-gold-selected-account-authoritative-update-3",
+    "tower-solo-gold-selected-account-authoritative-update-4",
+    "tower-solo-gold-selected-account-authoritative-update-9",
+    "tower-solo-gold-selected-account-membership-ack-3",
+    "tower-solo-gold-selected-account-peer-leave-1",
+    "tower-solo-gold-selected-account-kind-06-2",
+    "tower-solo-gold-selected-account-kind-06-5",
+    "tower-solo-gold-selected-account-kind-06-12",
+    "tower-solo-gold-selected-account-kind-06-13",
+    "tower-solo-gold-selected-account-kind-06-15",
+    "tower-solo-gold-selected-account-kind-06-18",
+    "tower-solo-gold-selected-account-kind-06-20",
+    "tower-solo-gold-selected-account-kind-06-21",
+    "tower-solo-gold-selected-account-kind-06-24",
+    "tower-solo-gold-selected-account-kind-06-27",
+    "tower-solo-gold-selected-account-kind-06-28",
+    "tower-solo-gold-selected-account-kind-06-35",
+    "tower-solo-gold-selected-account-kind-06-36",
+    "tower-solo-gold-selected-account-kind-06-37",
+    "tower-solo-gold-selected-account-kind-06-42",
+    "tower-solo-gold-selected-account-kind-06-45",
+    "dark-within-setup",
+    "dark-within-heartbeat-1",
+    "dark-within-keepalive-1",
+    "dark-within-keepalive-2",
+    "dark-within-authority-2",
+    "dark-within-authority-3",
+    "dark-within-keepalive-4",
+    "dark-within-keepalive-5",
+    "dark-within-authority-4",
+    "dark-within-authority-5",
+    "dark-within-member-7",
+    "dark-within-handoff",
+    "dark-within-member-9",
+    "dark-within-sense-start",
+    "dark-within-player-ready",
+    "dark-within-steppes-authority-1",
+    "dark-within-steppes-authority-2",
+    "dark-within-secondary-setup",
+    "dark-within-secondary-init",
+    "dark-within-secondary-sense-ready",
+    "dark-within-secondary-member-3",
+    "dark-within-secondary-authority-18",
+    "dark-within-secondary-player-ready",
+    "dark-within-secondary-admission-peer",
+    "dark-within-admission-peer",
+    "dark-within-opening-objective",
+    "dark-within-secondary-steppes-1",
+    "dark-within-secondary-steppes-2",
+    "lunar-primary-preload",
+    "lunar-primary-loaded",
+    "lunar-primary-ready",
+    "lunar-source-preload",
+    "lunar-source-loaded",
+    "lunar-source-ready",
+    "lunar-source-scene",
+    "mothyards-primary-source-setup",
+    "mothyards-secondary-source-setup",
+    "mothyards-primary-prepare",
+    "mothyards-secondary-prepare",
+    "mothyards-primary-scene",
+    "mothyards-secondary-scene",
+    "mothyards-host-scene",
+    "mothyards-primary-peer",
+    "mothyards-primary-ready",
+    "mothyards-primary-member",
+    "mothyards-secondary-peer",
+    "mothyards-secondary-ready",
+    "mothyards-secondary-member",
+    "mothyards-host-setup",
+    "mothyards-host-state",
+    "mothyards-host-authorize",
+    "mothyards-host-member-3",
+    "mothyards-host-member-4",
+    "restoration-setup",
+    "restoration-heartbeat-1",
+    "restoration-keepalive-1",
+    "restoration-keepalive-2",
+    "restoration-authority-2",
+    "restoration-authority-3",
+    "restoration-keepalive-4",
+    "restoration-keepalive-5",
+    "restoration-authority-4",
+    "restoration-authority-5",
+    "restoration-member-7",
+    "restoration-member-9",
+    "restoration-sense-start",
+    "restoration-player-ready",
+    "restoration-steppes-authority-1",
+    "restoration-steppes-authority-2",
+    "restoration-secondary-setup",
+    "restoration-secondary-init",
+    "restoration-secondary-sense-ready",
+    "restoration-secondary-member-3",
+    "restoration-secondary-authority-18",
+    "restoration-secondary-player-ready",
+    "restoration-opening-objective",
+    "restoration-secondary-steppes-1",
+    "restoration-secondary-steppes-2",
+    "restoration-dock-primary-preload",
+    "restoration-dock-primary-ready",
+    "restoration-dock-source-preload",
+    "restoration-dock-source-ready",
+    "restoration-dock-source-scene",
+    "shore-primary-setup-source",
+    "shore-source-setup-source",
+    "shore-primary-preload",
+    "shore-source-preload",
+    "shore-primary-empty-peer",
+    "shore-source-empty-peer",
+    "shore-primary-ready",
+    "shore-source-ready",
+    "shore-primary-peer",
+    "shore-source-peer",
+    "shore-primary-authorize",
+    "shore-source-authorize",
+    "shore-source-member",
+    "shore-host-setup",
+    "shore-host-state",
+    "shore-host-authorize",
+    "shore-host-member-3",
+    "shore-host-member-4",
+    "shore-source-scene",
+    "shore-host-scene",
+    "warmind-setup",
+    "warmind-heartbeat-1",
+    "warmind-keepalive-1",
+    "warmind-keepalive-2",
+    "warmind-authority-2",
+    "warmind-authority-3",
+    "warmind-keepalive-4",
+    "warmind-keepalive-5",
+    "warmind-authority-4",
+    "warmind-authority-5",
+    "warmind-member-7",
+    "warmind-handoff",
+    "warmind-member-9",
+    "warmind-sense-start",
+    "warmind-player-ready",
+    "warmind-steppes-authority-1",
+    "warmind-steppes-authority-2",
+    "warmind-secondary-setup",
+    "warmind-secondary-init",
+    "warmind-secondary-sense-ready",
+    "warmind-secondary-member-3",
+    "warmind-secondary-authority-18",
+    "warmind-secondary-player-ready",
+    "warmind-secondary-admission-peer",
+    "warmind-admission-peer",
+    "warmind-opening-objective",
+    "warmind-secondary-steppes-1",
+    "warmind-secondary-steppes-2",
+    "warmind-terrestrial-primary-preload",
+    "warmind-terrestrial-primary-loaded",
+    "warmind-terrestrial-primary-ready",
+    "warmind-terrestrial-source-preload",
+    "warmind-terrestrial-source-loaded",
+    "warmind-terrestrial-source-ready",
+    "warmind-terrestrial-source-scene",
+    "venus-20260728-selected-account-setup",
+    "venus-20260728-selected-account-heartbeat-1",
+    "venus-20260728-selected-account-keepalive-1",
+    "venus-20260728-selected-account-authoritative-update-3",
+    "venus-20260728-selected-account-authoritative-update-4",
+    "venus-20260728-selected-account-keepalive-3",
+    "venus-20260728-selected-account-keepalive-4",
+    "venus-20260728-selected-account-keepalive-6",
+    "venus-20260728-selected-account-authoritative-update-5",
+    "venus-20260728-selected-account-authoritative-update-6",
+    "venus-20260728-selected-account-membership-5",
+    "venus-20260728-selected-account-membership-6",
+    "venus-20260728-selected-account-world-handoff",
+    "venus-20260728-selected-account-world-handoff-membership-7",
+    "venus-20260728-selected-account-world-handoff-kind-06",
+    "venus-20260728-selected-account-late-sensors",
+    "venus-20260728-selected-account-peer-prep",
+    "venus-20260728-selected-account-post-peer-auth",
+    "venus-20260728-world-selected-account-setup",
+    "venus-20260728-world-authoritative-update-1",
+    "venus-20260728-world-selected-account-init",
+    "venus-20260728-world-membership-2",
+    "venus-20260728-world-kind-06-5",
+    "venus-20260728-world-authoritative-update-5",
+    "venus-20260728-world-kind-06-19",
+    "venus-20260728-world-kind-06-26",
+    "venus-20260728-world-kind-06-31",
+    "venus-20260728-world-kind-06-33",
+    "venus-20260728-world-kind-06-34",
+    "venus-20260728-world-membership-3",
+    "venus-20260728-world-post-peer-auth",
+    "venus-20260728-world-kind-06-36",
+    "venus-20260728-world-kind-06-43",
+    "venus-20260728-world-membership-4",
+    "venus-20260728-world-membership-5",
+    "venus-20260728-world-kind-06-48",
+    "venus-20260728-world-kind-06-49",
+    "venus-20260728-world-kind-19-1",
+    "venus-20260728-world-authoritative-update-13",
+    "venus-20260728-world-kind-1a-1",
+    "venus-20260728-mission-host-selected-account-setup",
+    "venus-20260728-mission-host-state",
+    "venus-20260728-mission-host-authorize",
+    "venus-20260728-mission-host-membership-3",
+    "venus-20260728-mission-host-membership-4",
+    "venus-20260728-mission-host-state-sync",
+    "venus-20260728-mission-host-local-heartbeat-finish",
+    "venus-eye-20260730-primary-authority-23",
+    "venus-eye-20260730-world-authority-23",
+    "cosmodrome-patrol-20260730-selected-account-setup",
+    "mars-patrol-20260730-global-activity-state",
+    "patrol-setup",
+    "patrol-heartbeat-1",
+    "patrol-heartbeat-2",
+    "patrol-prepare",
+    "patrol-empty-peer",
+    "patrol-wait",
+    "patrol-peer",
+    "patrol-member-7",
+    "patrol-commit",
+    "patrol-player-ready",
+    "patrol-world-setup",
+    "patrol-world-commit",
+    "patrol-world-member-3",
+    "patrol-world-sense-ready",
+    "patrol-world-player-ready"
+  ],
+  "unresolved": [],
+  "policy_notes": [
+    "Venus selectedAccountVenusFixtureNamesOverride intentionally suppresses unmapped requests, including default Tower C30/S12. A default registered fixture is not a universal C30 policy.",
+    "Other retail S12 rows absent from these selected bursts are not automatically conversion omissions."
+  ],
+  "selected_event_occurrences": 21,
+  "distinct_physical_rows": 21,
+  "alias_scope": "Counts include each registered definition once. Physical rows deduplicated by source, frame, context and body SHA256; request aliases with no S12 remain in definitions_without_events. Direct minimized projection selection is not included."
+}

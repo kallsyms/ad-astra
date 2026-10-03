@@ -130,6 +130,10 @@ func writeSchemaValue(w *bitstream.SchemaBitWriter, handle uint32, value SchemaV
 			if field.Presence {
 				w.WriteBit(present)
 				if !present {
+					// A stateless writer cannot borrow a count from an earlier
+					// scalar or from retained client memory. Array omission itself
+					// still emits only its presence bit.
+					last = -1
 					continue
 				}
 			}

@@ -1,0 +1,42 @@
+Exact runtime source5316554d; SIGQUIT after first Guardian return.
+Function/source excerpt, runtime arguments omitted. Complete ignored remote log SHA25603be689d768bc7e63eb74dd8f210b334b6cc62c78bda9af3f2f39dfdc55ac97f.
+
+goroutine 1081 gp=0x2b4ecaa5c1e0 m=nil [sync.Mutex.Lock, 3 minutes]:
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).publishSensorIdle(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/sensor_idle_publication.go:163 +0xd0 fp=0x2b4ecb24a7a0 sp=0x2b4ecb24a738 pc=0x11d76b0
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).scheduleSensorIdle.func1(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/sensor_idle_publication.go:149 +0x188 fp=0x2b4ecb24a7e0 sp=0x2b4ecb24a7a0 pc=0x11d7588
+
+goroutine 710 gp=0x2b4ecae57a40 m=nil [select, 3 minutes]:
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).writer(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:692 +0xc5 fp=0x2b4ecab2dfa8 sp=0x2b4ecab2de70 pc=0x11e6a85
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Server).handleConn.func4(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:614 +0x31 fp=0x2b4ecab2dfe0 sp=0x2b4ecab2dfa8 pc=0x11e5ad1
+created by github.com/kallsyms/ad-astra/v2/internal/bap.(*Server).handleConn in goroutine 690(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:613 +0x1993
+
+goroutine 690 gp=0x2b4eca853a40 m=nil [select, 3 minutes]:
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).sendFrozenStoryBatch(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/story_delivery.go:209 +0x2da fp=0x2b4ecb91ba80 sp=0x2b4ecb91b960 pc=0x1207c7a
+github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).deliverStoryPlan(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/story_delivery.go:144 +0x265 fp=0x2b4ecb91bb90 sp=0x2b4ecb91ba80 pc=0x1207565
+github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).sendGuardianEffectLocked(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/guardian_projection.go:94 +0xd85 fp=0x2b4ecb91c4c8 sp=0x2b4ecb91bb90 pc=0x115fec5
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).sendGuardianEffect(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/guardian_projection.go:31 +0x2d4 fp=0x2b4ecb91c598 sp=0x2b4ecb91c4c8 pc=0x115eff4
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleGuardianIncident(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/guardian.go:88 +0x1265 fp=0x2b4ecb91cd68 sp=0x2b4ecb91c598 pc=0x1142de5
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleGuardianSelectedAccount(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/guardian.go:236 +0x8cd fp=0x2b4ecb91ce00 sp=0x2b4ecb91cd68 pc=0x1143d6d
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleSelectedAccount(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:1543 +0x745 fp=0x2b4ecb91cff0 sp=0x2b4ecb91ce00 pc=0x11efd85
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleEncrypted(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:996 +0x93f fp=0x2b4ecb91d698 sp=0x2b4ecb91cff0 pc=0x11ea03f
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleFrame(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:877 +0x137 fp=0x2b4ecb91d6f0 sp=0x2b4ecb91d698 pc=0x11e8857
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Server).handleConn(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:640 +0x1a58 fp=0x2b4ecb91dfa8 sp=0x2b4ecb91d6f0 pc=0x11e5398
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Server).ListenAndServe.gowrap2(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:453 +0x27 fp=0x2b4ecb91dfe0 sp=0x2b4ecb91dfa8 pc=0x11e3887
+created by github.com/kallsyms/ad-astra/v2/internal/bap.(*Server).ListenAndServe in goroutine 152(...)
+/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/v2/internal/bap/server.go:453 +0x351

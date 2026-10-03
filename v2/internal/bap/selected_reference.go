@@ -1,9 +1,12 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
 
 const (
-	selectedReferenceArraySlotCount = 0x140
+	selectedReferenceArraySlotCount = investment.SelectedReferenceCapacity
 	selectedReferenceArrayStartBit  = 0x26
 	selectedReferenceTopFieldCount  = 18
 	selectedReferenceFirstTailField = 4
@@ -22,7 +25,7 @@ func BuildSelectedReferenceDeltaBody(count uint32, entries []SelectedReferenceEn
 	return buildSelectedReferenceDeltaBody(&count, entries)
 }
 
-// Removal changes membership without rewinding the next ordering index.
+// Removal changes membership without publishing the independent +0x30 header.
 func BuildSelectedReferenceEntriesBody(entries []SelectedReferenceEntry) ([]byte, error) {
 	return buildSelectedReferenceDeltaBody(nil, entries)
 }
@@ -48,7 +51,7 @@ func buildSelectedReferenceDeltaBody(count *uint32, entries []SelectedReferenceE
 	w.WriteBit(false) // root.0.2 absent
 	w.WriteBit(true)  // root.0.3 present
 
-	w.WriteBit(count != nil) // root.0.3.0 optional next ordering index
+	w.WriteBit(count != nil) // root.0.3.0 optional compatibility header (+0x30; consumer unknown)
 	if count != nil {
 		w.WriteUint(uint64(selectedReferenceCountBias+*count), 32)
 	}

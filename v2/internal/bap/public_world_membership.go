@@ -58,7 +58,8 @@ func (s *Session) validatePublicWorldReferences(core *selectedAccountCore, autho
 		if owner != s {
 			owner.mu.Lock()
 		}
-		owned := owner.selectedCore != nil && owner.selectedCore.PlayerCharacterKey == core.PlayerCharacterKey && owner.resourceJoinGeneration == s.resourceJoinGeneration
+		ownerCore := owner.selectedCore
+		owned := ownerCore != nil && ownerCore.PlayerCharacterKey == core.PlayerCharacterKey && owner.resourceJoinGeneration == s.resourceJoinGeneration
 		if owner != s {
 			owner.mu.Unlock()
 		}
@@ -69,7 +70,7 @@ func (s *Session) validatePublicWorldReferences(core *selectedAccountCore, autho
 			core.PublicWorld.mu.Lock()
 			previous := core.PublicWorld.Owners[reference.Index]
 			core.PublicWorld.mu.Unlock()
-			if previous != nil && previous != owner && !previous.closed.Load() {
+			if previous.session != nil && !previous.matches(owner, ownerCore) && !previous.session.closed.Load() {
 				return fmt.Errorf("world reference conflicts with scene owner")
 			}
 		}
@@ -85,7 +86,11 @@ func (s *Session) projectPublicMemberPeers(core *selectedAccountCore, delta *tow
 	if core.Catalog == "" {
 		return nil
 	}
-	authority := core.Membership.Slots[0].Authority
+	slot, ok := core.localMembershipGroup()
+	if !ok {
+		return fmt.Errorf("public membership has no unique admitted group")
+	}
+	authority := core.Membership.Slots[slot].Authority
 	if authority == nil {
 		return nil
 	}

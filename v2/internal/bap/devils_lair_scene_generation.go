@@ -5,6 +5,9 @@ import "fmt"
 // Every declared controller gets a reset, including scenario-local dependencies.
 // Reset constructors install native defaults; no captured sensed state is sent.
 func generatedDevilsLairScene(state string) ([]byte, error) {
+	if state != "aa58dac2" && state != "e54193d4" {
+		return nil, fmt.Errorf("unsupported strike checkpoint scene %q", state)
+	}
 	scene, err := packageScene("devils-lair", state)
 	if err != nil {
 		return nil, err
@@ -19,7 +22,14 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		record, err := command.State.record(true)
+		var record initialSensorRecord
+		if passenger, ok := command.State.(PassengerSensorState); ok {
+			// This builder establishes the explicit fresh checkpoint lifetime.
+			passenger.initialSense = freshPassengerSense()
+			record, err = passenger.recordWithInitialSense(true, true)
+		} else {
+			record, err = command.State.record(true)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -48,11 +58,12 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 		var value missionSensorState
 		switch key.Variant {
 		case 16:
-			life := initialActivityLifetimeState(ActivityLifetimePlaying)
-			if state == "aa58dac2" {
-				life.PhaseIndex, life.PhaseHash, life.MapBubble = 1, 0x45bc13af, 19
-			} else {
-				life.PhaseIndex, life.PhaseHash, life.MapBubble = 4, 0x45bc13aa, 2
+			life, supported, err := devilsLairSceneEntryLifetime(scene, initialActivityLifetimeState(ActivityLifetimePlaying))
+			if err != nil {
+				return nil, fmt.Errorf("strike checkpoint entry phase unavailable: %w", err)
+			}
+			if !supported {
+				return nil, fmt.Errorf("strike checkpoint entry phase unavailable for %s", state)
 			}
 			value = life
 		case 34:
@@ -60,11 +71,8 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 		case 39:
 			value = NewUserExperienceState{}
 		case 3:
-			ai := AIObjectiveInitialState{}
-			for i := range ai.Values {
-				ai.Values[i] = -128
-			}
-			data, bits, err := encodeSensorInitial(def, SensorInitialState{AIObjective: &ai})
+			ai := zeroAIObjectiveInitialState()
+			data, bits, err := encodeSensorInitial(def, SensorInitialState{AIObjective: ai})
 			if err != nil {
 				return nil, err
 			}
@@ -164,15 +172,14 @@ func (core *selectedAccountCore) initializeDevilsLairScene(scene packageSceneDef
 			}
 			core.MissionAuthority[key] = value
 		} else if key.Variant == 3 {
-			ai := AIObjectiveInitialState{}
-			for i := range ai.Values {
-				ai.Values[i] = -128
-			}
-			core.SensorAuthority[key] = SensorInitialState{AIObjective: &ai}
+			ai := zeroAIObjectiveInitialState()
+			core.SensorAuthority[key] = SensorInitialState{AIObjective: ai}
 		}
 	}
 	state := ""
 	switch scene.MapBubble {
+	case 20:
+		state = "16ef45fe"
 	case 19:
 		state = "aa58dac2"
 	case 2:
@@ -192,7 +199,7 @@ func (core *selectedAccountCore) initializeDevilsLairScene(scene packageSceneDef
 			}
 			switch def.Variant {
 			case 3:
-				core.SensorAuthority[key] = SensorInitialState{AIObjective: &AIObjectiveInitialState{}}
+				core.SensorAuthority[key] = SensorInitialState{AIObjective: zeroAIObjectiveInitialState()}
 			case 1:
 				name := "obj_bossbattle_fallen"
 				if def.Name == "sq_dropship_fallen01" {
@@ -252,15 +259,22 @@ func (core *selectedAccountCore) resetDevilsLairScene(sceneName string) error {
 		if err != nil {
 			return err
 		}
+		if key == activityScoreboardKey {
+			// Manager reconstruction does not retire the scoreboard's world.
+			// Its received supplement merges statistics after the same-world
+			// pause receipt; preserve that receipt metadata until then.
+			continue
+		}
 		delete(core.MissionAuthority, key)
 		delete(core.SensorAuthority, key)
 		delete(core.Senses, key)
+		delete(core.passengerSenseRetired, key)
 		delete(core.VisitedSensors, key)
 	}
 	if err := core.initializeDevilsLairScene(scene); err != nil {
 		return err
 	}
-	globals, err := devilsCheckpointGlobalDefinitions()
+	globals, err := devilsLairGlobalDefinitions()
 	if err != nil {
 		return err
 	}

@@ -3,6 +3,8 @@ package observability
 import (
 	"net/http"
 	"strings"
+
+	"github.com/kallsyms/ad-astra/internal/httpcommon"
 )
 
 // Templates are an allowlist. Wildcards consume exactly one segment and are
@@ -54,24 +56,27 @@ func GameRoute(r *http.Request) (string, string) {
 	if strings.HasPrefix(p, "/AdAstra/") {
 		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import"})
 	}
-	p = strings.ToLower(p)
-	host := strings.ToLower(r.Host)
-	switch {
-	case p == "/m" || strings.Contains(p, "manifest"):
-		return "game", "manifest"
-	case strings.Contains(host, "signon.") || p == "/signon" || strings.HasSuffix(p, "/signon"):
-		return "game", "signon"
-	case strings.Contains(host, "demonware.net") && strings.Contains(p, "/auth"):
-		return "game", "demonware_auth"
-	case strings.HasPrefix(p, "/retail/"):
-		return "game", "content"
-	case strings.Contains(p, "ticket_drop") || strings.Contains(p, "upload"):
-		return "game", "upload"
-	case strings.Contains(p, "motd"):
-		return "game", "motd"
-	case strings.Contains(p, "version"):
-		return "game", "version"
-	default:
+	// These prefixes are owned by API/disabled-debug handlers in the serving mux,
+	// even when their suffix resembles a game endpoint.
+	if strings.HasPrefix(p, "/Platform/User/") || strings.HasPrefix(p, "/D1/Platform/User/") {
+		return "api", "unmatched"
+	}
+	if strings.HasPrefix(p, "/debug/") {
 		return "game", "unmatched"
+	}
+	p = r.URL.EscapedPath()
+	if p == "" {
+		p = "/"
+	}
+	host := httpcommon.NormalizeHost(r.Host)
+	switch {
+	case httpcommon.IsContentManifestRequest(p):
+		return "game", "manifest"
+	case httpcommon.IsSignOnRequest(host, p):
+		return "game", "signon"
+	case httpcommon.IsDemonwareAuthRequest(host, p):
+		return "game", "demonware_auth"
+	default:
+		return "game", httpcommon.FallbackRoute(p)
 	}
 }

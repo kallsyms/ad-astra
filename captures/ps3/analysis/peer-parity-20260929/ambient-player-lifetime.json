@@ -1,0 +1,34 @@
+{
+  "checked_source_manifest": "2a6e554a3ee72abd702c81f1c1117b9d4b3d5886673cd2d23ea395494f0d6c70",
+  "departure_oracle": {
+    "run": "20260730-222358",
+    "connection": 12,
+    "frame": 19363,
+    "row": 86,
+    "scope": "complete player0 sensor record only",
+    "bits": 244,
+    "equal": true,
+    "earlier_full_snapshots": 5,
+    "cutoff": "after preceding connected-mask S0b, before S05; later DisconnectReason5 excluded",
+    "whole_packet_equality_claimed": false
+  },
+  "decoded_ambient_c06_identity": [
+    {
+      "run": "20260728-122404",
+      "matching_admitted_character": 4,
+      "zero": 0,
+      "different": 0
+    },
+    {
+      "run": "20260730-222358",
+      "matching_admitted_character": 409,
+      "zero": 0,
+      "different": 0
+    }
+  ],
+  "limitations": [
+    "Observation identity survey includes successfully decoded C06 schemas only",
+    "General S05 sensed UnknownFlag and new-manager live-sense initialization unresolved",
+    "Auxiliary complete target equality remains 0/2; this checkpoint does not alter clocks, contexts or timing"
+  ]
+}

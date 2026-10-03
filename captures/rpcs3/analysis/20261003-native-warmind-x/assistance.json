@@ -1,0 +1,4386 @@
+{
+  "scope": "Only guarded player travel/camera/vitality/damage writes. Real controller movement, scans, rifle, melee, grenades and one rocket. No NPC/sensor/progression/ammo edits.",
+  "luna": {
+    "conversation": "01a100cd-c387-78e3-bc71-1e36a6e14737",
+    "model": "gpt-5.6-luna",
+    "reasoning": "low",
+    "service": "fast",
+    "blocks": [
+      "x-combat1"
+    ],
+    "stopped_before_supervisor_control": true
+  },
+  "super": "Read-only supported-component lookup failed; no super write or guard bypass.",
+  "camera": [
+    {
+      "operation": "x-dreg1-fire",
+      "journal_sha256": "1ad50ebd165c7fb9c75f0e0f29a747b718fad2140edcdc0b55e511f8ce8c6e3f",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791014951.5433228,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 620462729,
+        "target_position": [
+          -607.86083984375,
+          -263.1681213378906,
+          61.228965759277344
+        ],
+        "angles": [
+          -2.8276525586800094,
+          0.06304670935510387
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3224696898
+          ],
+          [
+            "write32",
+            812184972,
+            1031872162
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791014955.695028,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791014951.5434666,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-dreg1-look",
+      "journal_sha256": "c81a428e5d3f82f715065b17d440f084a9a021083e65fc7f12e17bd0b3709c6b",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791014930.2376778,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 620462729,
+        "target_position": [
+          -607.86083984375,
+          -263.1681213378906,
+          61.228965759277344
+        ],
+        "angles": [
+          -2.829177881135556,
+          0.06325838270532196
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3224703296
+          ],
+          [
+            "write32",
+            812184972,
+            1031900572
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791014930.2379951,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-dreg3-fire",
+      "journal_sha256": "9ec9167b060c53b667b211ef1ddd9b5f93d5c6222789b1ee5ee3fcfe657c3d7f",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015051.6627831,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1241219716,
+        "target_position": [
+          -613.5062866210938,
+          -266.4417724609375,
+          61.1500244140625
+        ],
+        "angles": [
+          -2.7633442068079606,
+          0.047823724312444055
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3224427170
+          ],
+          [
+            "write32",
+            812184972,
+            1027859151
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015055.7784212,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015051.662941,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-dreg3-look",
+      "journal_sha256": "0c5aa72dd08d675ef0c5938371e13b44ea8d7a98bc84139871af795c2f6a74f9",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015016.844058,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1241219716,
+        "target_position": [
+          -613.5062866210938,
+          -266.4417724609375,
+          61.1500244140625
+        ],
+        "angles": [
+          -2.763220905844622,
+          0.04769738095723825
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3224426652
+          ],
+          [
+            "write32",
+            812184972,
+            1027825236
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015016.8442216,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard20-captain-fire",
+      "journal_sha256": "06b2c131f9733ff1405ec3dc11938266f7c0e78d4908a9b397528d216cf0ecb0",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016680.5008445,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 368804393,
+        "target_position": [
+          -598.4896240234375,
+          -321.6231384277344,
+          74.73049926757812
+        ],
+        "angles": [
+          0.6433429223018424,
+          -0.06355586920028689
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1059369503
+          ],
+          [
+            "write32",
+            812184972,
+            3179424148
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016684.6155677,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791016680.5010297,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-guard20-captain-look",
+      "journal_sha256": "4053925802127409afa57041d08a5b753eebef77fa353738e1247daff512b7c2",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016642.7290227,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 368804393,
+        "target_position": [
+          -603.6793212890625,
+          -328.7269592285156,
+          74.5369873046875
+        ],
+        "angles": [
+          0.39964035129106307,
+          -0.09358506379159938
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1053597097
+          ],
+          [
+            "write32",
+            812184972,
+            3183454599
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016642.7291677,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard20-dreg-fire",
+      "journal_sha256": "209e69e8638439c852df0150b75a3563b7f0aaf3b6752d6c37773ecafc7c0601",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016776.8652163,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1794867811,
+        "target_position": [
+          -606.3527221679688,
+          -323.8273010253906,
+          74.63069152832031
+        ],
+        "angles": [
+          0.9375351021982613,
+          -0.06489053916951855
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1064305229
+          ],
+          [
+            "write32",
+            812184972,
+            3179603285
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016781.0147119,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791016776.8653889,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-guard20-dreg-look",
+      "journal_sha256": "76cc129c24f7b3fb666309cb5452c426b5b626290e7772ac0fa61e6c8294cfb9",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016745.6783228,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1794867811,
+        "target_position": [
+          -606.3527221679688,
+          -323.8273010253906,
+          74.63069152832031
+        ],
+        "angles": [
+          0.9379211631628517,
+          -0.06505661956234227
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1064311706
+          ],
+          [
+            "write32",
+            812184972,
+            3179625576
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016745.67848,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard22-fire",
+      "journal_sha256": "0827d640162212b76be9489ada5e39a3f9743d38e5aa4cab8c408528d1a7a54c",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016416.3660417,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1476100706,
+        "target_position": [
+          -625.0451049804688,
+          -302.2277526855469,
+          71.51403045654297
+        ],
+        "angles": [
+          -2.4517258910638757,
+          0.001659705058606832
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3223120148
+          ],
+          [
+            "write32",
+            812184972,
+            987335286
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016420.5278823,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791016416.3661885,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-guard22-look",
+      "journal_sha256": "bec098e1563a2bb9516fc7893450f4edbda8f4d4836997cc91fa5971b4884c51",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016362.7905855,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1476100706,
+        "target_position": [
+          -625.0451049804688,
+          -302.2277526855469,
+          71.51403045654297
+        ],
+        "angles": [
+          -2.4252131060603195,
+          0.011144290870654073
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3223008945
+          ],
+          [
+            "write32",
+            812184972,
+            1010210443
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016362.7907438,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard22-look3",
+      "journal_sha256": "0401df65d48cd6ee41a97213072169b6ccac42454a5d0f405e7e9711be70a6dc",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016585.4980989,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1476100706,
+        "target_position": [
+          -615.2662963867188,
+          -332.4508361816406,
+          73.53695678710938
+        ],
+        "angles": [
+          2.7796310179335824,
+          0.26157257016716867
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1077011833
+          ],
+          [
+            "write32",
+            812184972,
+            1048964311
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016585.4982471,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard24-look",
+      "journal_sha256": "d1ae7d93ab3d7bfd3808c425e4eaa5e871673b132fddb324f0c34260c5f03f29",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016430.1209176,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1023115879,
+        "target_position": [
+          -603.081298828125,
+          -287.944091796875,
+          69.70892333984375
+        ],
+        "angles": [
+          -1.0972910857797584,
+          0.5563755290370365
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213653001
+          ],
+          [
+            "write32",
+            812184972,
+            1057910432
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016430.1210997,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard26-fire",
+      "journal_sha256": "3d74ab2e34472bd18f0aa971e7e8a402c7ecc2a2a503aaf4ccb6208550f31c6c",
+      "counts": {
+        "planned": 57,
+        "applied": 57,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016277.7145045,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 335250051,
+        "target_position": [
+          -615.3264770507812,
+          -290.5239562988281,
+          71.40196990966797
+        ],
+        "angles": [
+          -2.565642656880375,
+          0.021550409608271454
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3223597949
+          ],
+          [
+            "write32",
+            812184972,
+            1018202748
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016281.8813605,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791016277.7146606,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-guard26-look",
+      "journal_sha256": "ba7c9577e2b6926fb34a35f6c9fb0edac75a1cba302f5a6ef64d8265cedff589",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016246.1296873,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 335250051,
+        "target_position": [
+          -609.2354736328125,
+          -286.3470153808594,
+          71.4027328491211
+        ],
+        "angles": [
+          -2.599956471722891,
+          0.19598849848699257
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3223741872
+          ],
+          [
+            "write32",
+            812184972,
+            1044951349
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016246.1298227,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-guard28-look",
+      "journal_sha256": "1fb3a8fd967c13936a45499d93c0ee2af2dd0d78d37425e2a10df26c373c789b",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016307.772676,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 2147189358,
+        "target_position": [
+          -608.8963012695312,
+          -284.0284118652344,
+          71.40289306640625
+        ],
+        "angles": [
+          2.659490121910366,
+          0.12019573804122723
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1076507926
+          ],
+          [
+            "write32",
+            812184972,
+            1039542575
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016307.7728155,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-reinforcement-captain-fire1",
+      "journal_sha256": "9f4ea82085fefee16ce58f4455daec321655ca3fbc669b9acb1dc1196471260a",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015642.3709347,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 771457665,
+        "target_position": [
+          -582.3043212890625,
+          -287.6995544433594,
+          61.72456741333008
+        ],
+        "angles": [
+          -0.47851642481149287,
+          -0.012788579580194415
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3203727387
+          ],
+          [
+            "write32",
+            812184972,
+            3159459633
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015646.5191903,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015642.3711302,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-reinforcement-captain-look",
+      "journal_sha256": "01c130b30dc0d8e3622caefdbd1413c13059f31b663c6726b49da0fcdce05c1d",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015601.003545,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 771457665,
+        "target_position": [
+          -579.5306396484375,
+          -294.3977355957031,
+          61.32018280029297
+        ],
+        "angles": [
+          -0.6782397712518506,
+          0.0076638523241937115
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3207438623
+          ],
+          [
+            "write32",
+            812184972,
+            1006313742
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015601.0036814,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-reinforcement-dreg1-fire",
+      "journal_sha256": "1c8d7ca019a258dfe09714978b576088a199c3fac4407ded8b2925ce9dba0033",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015742.6568933,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 570131051,
+        "target_position": [
+          -578.7216186523438,
+          -295.08404541015625,
+          61.308563232421875
+        ],
+        "angles": [
+          -0.7072255287375362,
+          0.01513978191124935
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3207924923
+          ],
+          [
+            "write32",
+            812184972,
+            1014500569
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015746.814485,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015742.6570444,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-reinforcement-dreg1-look",
+      "journal_sha256": "77e22eea0d66bff83a2a72f1dca0c5e8fdb4158b649f07db51d2784e57a3243e",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015706.5330732,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 570131051,
+        "target_position": [
+          -578.7216186523438,
+          -295.08404541015625,
+          61.308563232421875
+        ],
+        "angles": [
+          -0.7073204378264799,
+          0.015177045939163471
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3207926516
+          ],
+          [
+            "write32",
+            812184972,
+            1014540581
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015706.5332322,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-reinforcement-dreg2-look",
+      "journal_sha256": "8bc560a6d825861ec30a1e2cbd37a7f9d35e7460cfc82bfa94554ca449cd1f61",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015764.810279,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 335250046,
+        "target_position": [
+          -586.796630859375,
+          -289.2967224121094,
+          61.46292495727539
+        ],
+        "angles": [
+          -0.7799464479374029,
+          0.014784580299050122
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3209144978
+          ],
+          [
+            "write32",
+            812184972,
+            1014119174
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015764.8104823,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-reinforcement-dreg2-look2",
+      "journal_sha256": "1df3aa750dd5d1a546215e7c60d7723679ecc23ed69b80c361dcb2a71372ca14",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015809.946133,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 335250046,
+        "target_position": [
+          -586.796630859375,
+          -289.2967224121094,
+          61.46292495727539
+        ],
+        "angles": [
+          -0.9198233301023352,
+          0.013019778244451056
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3211491723
+          ],
+          [
+            "write32",
+            812184972,
+            1012224232
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015809.946284,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-reinforcement-dreg3-look",
+      "journal_sha256": "43c890fd8d6faec89044eb5847512758c014b340005dbfcd72e88b3c6314299a",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015904.1864603,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 33260166,
+        "target_position": [
+          -573.9915161132812,
+          -298.77093505859375,
+          61.150020599365234
+        ],
+        "angles": [
+          -0.7185025078190136,
+          0.017871979260658262
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3208114120
+          ],
+          [
+            "write32",
+            812184972,
+            1016227906
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015904.1866183,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-room02-dreg1-fire",
+      "journal_sha256": "a396dd04e335670561b00cf6492659040eb173d9b2033ab391a33a5d80dd579a",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015307.7296443,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 2080080497,
+        "target_position": [
+          -592.6510009765625,
+          -281.8555603027344,
+          61.109130859375
+        ],
+        "angles": [
+          -0.16823877146366314,
+          0.05352326358655579
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3190572745
+          ],
+          [
+            "write32",
+            812184972,
+            1029389110
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015311.8543744,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015307.7297783,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-room02-dreg1-look",
+      "journal_sha256": "851985605c23c97c46dfc27a0593e3853f87da7aae874756d9544d908261cbc7",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015283.3739347,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 2080080497,
+        "target_position": [
+          -591.7252197265625,
+          -280.9446716308594,
+          61.027809143066406
+        ],
+        "angles": [
+          -0.08733707749126858,
+          0.06048332893456336
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3182616008
+          ],
+          [
+            "write32",
+            812184972,
+            1031257438
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015283.3741071,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-room02-dreg2-fire",
+      "journal_sha256": "c6f16cb065b8eeb7c064f6b5fea8c9430d27ef31ee4bb6336023a999ae5238bc",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015371.1883106,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1224442536,
+        "target_position": [
+          -590.7291259765625,
+          -286.7091369628906,
+          61.27168273925781
+        ],
+        "angles": [
+          -0.44395137780752053,
+          0.03619481790773052
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3202567576
+          ],
+          [
+            "write32",
+            812184972,
+            1024737540
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015375.364129,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015371.188461,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-room02-dreg2-fire2",
+      "journal_sha256": "c89a4d6f7d87b8e2fb1ffca2529fc89a9fca092fe5dccef4b57fb2884589e41e",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015544.3744178,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1224442536,
+        "target_position": [
+          -592.6514892578125,
+          -281.85577392578125,
+          61.13230514526367
+        ],
+        "angles": [
+          -0.46392540502936197,
+          0.0760667229028932
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3203237793
+          ],
+          [
+            "write32",
+            812184972,
+            1033619679
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015548.5428207,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015544.3745875,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-room02-dreg2-look",
+      "journal_sha256": "76ce04c9b7046449e9c1d7b7f98963dac2d61439d23ab296286b18d367f10ae7",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015334.8256824,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1224442536,
+        "target_position": [
+          -590.7291259765625,
+          -286.7091369628906,
+          61.27168273925781
+        ],
+        "angles": [
+          -0.4450529545719398,
+          0.036004959617006296
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3202604539
+          ],
+          [
+            "write32",
+            812184972,
+            1024686576
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015334.825843,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-room02-dreg2-look2",
+      "journal_sha256": "e20f30f5be3d00e2153833734f34e14e89ed5b9b6c0ad2bed4afe1d89b94edc9",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015436.616071,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1224442536,
+        "target_position": [
+          -591.425537109375,
+          -287.6533508300781,
+          61.310302734375
+        ],
+        "angles": [
+          -0.5968233042233362,
+          0.03570404997959839
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3206072681
+          ],
+          [
+            "write32",
+            812184972,
+            1024605801
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015436.616217,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-room02-dreg2-look3",
+      "journal_sha256": "984f16b57caf3d190e30dd47cbce4d599496cb923e27a4a7d84bef6f1cc2d692",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015520.9423752,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1224442536,
+        "target_position": [
+          -592.6514892578125,
+          -281.85577392578125,
+          61.13230514526367
+        ],
+        "angles": [
+          -0.46392540502936197,
+          0.0760667229028932
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3203237793
+          ],
+          [
+            "write32",
+            812184972,
+            1033619679
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015520.9424956,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-room02-vandal1-fire",
+      "journal_sha256": "f22d7982bd4883a61cbd05eb0b08832b9a7b7bbffd6a312b967f9150a98e9c9c",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015167.9214566,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1123779189,
+        "target_position": [
+          -598.3558349609375,
+          -283.851318359375,
+          61.40258026123047
+        ],
+        "angles": [
+          -0.5326550634945239,
+          0.03644070773533883
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3204996117
+          ],
+          [
+            "write32",
+            812184972,
+            1024803546
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015172.0480394,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015167.9217088,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-room02-vandal1-look",
+      "journal_sha256": "c88f33c126ef68928c00cc154b8af78c8649dce31f67b2f5e23f1b0280e605bb",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015127.8798556,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1123779189,
+        "target_position": [
+          -603.6640625,
+          -280.2670593261719,
+          61.40253448486328
+        ],
+        "angles": [
+          -0.32107524955690875,
+          0.1768716018731321
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3198444538
+          ],
+          [
+            "write32",
+            812184972,
+            1043668436
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015127.880018,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-room02-vandal2-fire",
+      "journal_sha256": "e571e3f5699f1a86457d7946f4c8590e303608558de58594c70a146238c38599",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015241.5601304,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 66814606,
+        "target_position": [
+          -604.433349609375,
+          -279.6452941894531,
+          61.40248489379883
+        ],
+        "angles": [
+          0.034263200375994306,
+          0.21779626437566885
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1024219026
+          ],
+          [
+            "write32",
+            812184972,
+            1046414844
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015245.7217283,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791015241.560272,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-room02-vandal2-look",
+      "journal_sha256": "33be4a2c5980e0d3fca8d7ed96d621f77206797a88c77341668721be5b5b2242",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791015203.4753525,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 66814606,
+        "target_position": [
+          -603.7007446289062,
+          -279.1216735839844,
+          61.40254211425781
+        ],
+        "angles": [
+          0.3204759572305694,
+          0.166133338105737
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1050940781
+          ],
+          [
+            "write32",
+            812184972,
+            1042947804
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791015203.4755085,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-close-fire",
+      "journal_sha256": "4e45104b8c137d9347bbe86b90cfbfab511cae62ad3ed4234d703a04a24b8152",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017788.3303418,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -617.7025756835938,
+          -342.38104248046875,
+          73.55297088623047
+        ],
+        "angles": [
+          -1.8083454269918235,
+          0.044575381347160555
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3219617757
+          ],
+          [
+            "write32",
+            812184972,
+            1026987181
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017792.4561331,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017788.3304904,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave1-close-look",
+      "journal_sha256": "fd10ac580bf9104176e42f9712860ea8186fdda0949499719d8a029747b1c8ea",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017769.1417897,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -617.7025756835938,
+          -342.38104248046875,
+          73.55297088623047
+        ],
+        "angles": [
+          -1.8084625296635555,
+          0.0446218513633873
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3219618739
+          ],
+          [
+            "write32",
+            812184972,
+            1026999655
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017769.1419384,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-dreg1-fire",
+      "journal_sha256": "20162c8b2d20f55ab30a53353d66e89bdf78b8beea2a6565dc776482641764f6",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016958.8284578,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1325105783,
+        "target_position": [
+          -615.087158203125,
+          -333.4859313964844,
+          73.53714752197266
+        ],
+        "angles": [
+          0.5988258719975539,
+          0.11728294255964003
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1058622631
+          ],
+          [
+            "write32",
+            812184972,
+            1039151626
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016962.9832299,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791016958.8286254,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave1-dreg1-look",
+      "journal_sha256": "4017167c00a952b4b6e6c6baea0f5d3a34b91a92d432af90f0f7cd8d0c47d13b",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791016912.7437277,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1325105783,
+        "target_position": [
+          -612.9375610351562,
+          -337.76531982421875,
+          73.53706359863281
+        ],
+        "angles": [
+          -0.8280036382641842,
+          0.06805154823439241
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3209951244
+          ],
+          [
+            "write32",
+            812184972,
+            1032543900
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791016912.7438874,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-dreg2-far-fire",
+      "journal_sha256": "976af69764001febf619900874d9be991d2526e557316bb56c6044b662db1ef1",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017653.6717973,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -618.3145141601562,
+          -340.43414306640625,
+          73.53704071044922
+        ],
+        "angles": [
+          -0.9660604115814451,
+          -0.025438511112268823
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3212267452
+          ],
+          [
+            "write32",
+            812184972,
+            3167773805
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017657.825891,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017653.6719544,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave1-dreg2-far-look",
+      "journal_sha256": "e8caee7cddb9495d2c156e4a48c01c0c6917802fcb61f97d61d167de51d27180",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017364.565415,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -611.763671875,
+          -338.2533874511719,
+          73.54251098632812
+        ],
+        "angles": [
+          -0.8241230084269546,
+          -0.024251926043469187
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3209886138
+          ],
+          [
+            "write32",
+            812184972,
+            3167136762
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017364.5655608,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-dreg2-look",
+      "journal_sha256": "68d9e3588c4461cfc2832dd1ce2df0b7940dd80c610cdddefa5f31f15ddcdc3c",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017054.1656196,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -618.0452880859375,
+          -340.483154296875,
+          73.5336685180664
+        ],
+        "angles": [
+          -1.394167491170978,
+          0.06395652981005144
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3216143381
+          ],
+          [
+            "write32",
+            812184972,
+            1031994276
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017054.1658063,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-dreg2-look2",
+      "journal_sha256": "1494030e6a6a3d2d342239684f8db3e00ad0aed7ce4c5e3a2483ae9ca4b04104",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017106.8107052,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -617.5028076171875,
+          -334.6819152832031,
+          73.5370101928711
+        ],
+        "angles": [
+          -1.1529737349814297,
+          0.1922623656357675
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3214120101
+          ],
+          [
+            "write32",
+            812184972,
+            1044701293
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017106.810868,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-dreg2-nearer-fire",
+      "journal_sha256": "8ff1daf4a23ab7f393474412ad7abf354eb5863e16b9b53a2e65b7e7122157a6",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017692.6663587,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -618.3145141601562,
+          -340.43414306640625,
+          73.53704071044922
+        ],
+        "angles": [
+          -0.9787601216443664,
+          -0.03446353844870385
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3212480518
+          ],
+          [
+            "write32",
+            812184972,
+            3171756452
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017696.7937007,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017692.6664984,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave1-heavy-look",
+      "journal_sha256": "6cc44de386abedfc87b896ead7ef5b93631ca8c9afc410df227b2684c24db324",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017181.0416677,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 654017130,
+        "target_position": [
+          -618.48486328125,
+          -340.6282653808594,
+          73.5370864868164
+        ],
+        "angles": [
+          -1.533914229300891,
+          -0.09690802411757903
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3217315661
+          ],
+          [
+            "write32",
+            812184972,
+            3183900599
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017181.0418158,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave1-rocket",
+      "journal_sha256": "5b2b8648517ffd144a405e070243c5c969278d7bf926ba1bb682c1d71fa4ef4c",
+      "counts": {
+        "planned": 23,
+        "applied": 23,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017214.9375849,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1375437327,
+        "target_position": [
+          -614.0646362304688,
+          -330.29620361328125,
+          73.5370864868164
+        ],
+        "angles": [
+          0.3954592363650576,
+          -0.2530438397364933
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1053456802
+          ],
+          [
+            "write32",
+            812184972,
+            3196161782
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017216.5490904,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017214.9377735,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "1.5"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave1-vandal-fire",
+      "journal_sha256": "a6efe20743c0fbeac5ae37447dec6b6ea3c328d9290f105ce3aa63da7b27953f",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017334.9650216,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1610318436,
+        "target_position": [
+          -616.5623168945312,
+          -334.82958984375,
+          73.53709411621094
+        ],
+        "angles": [
+          -0.8571210935654386,
+          -0.028795197974305277
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3210439754
+          ],
+          [
+            "write32",
+            812184972,
+            3169575912
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017339.092216,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017334.9651825,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave1-vandal-look",
+      "journal_sha256": "d2ef107aa0ba1917464d5b25475a5c03334b1841a7163f51705e3977b14bfd0e",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017300.851557,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1610318436,
+        "target_position": [
+          -616.5623168945312,
+          -334.82958984375,
+          73.53709411621094
+        ],
+        "angles": [
+          -0.8571210935654386,
+          -0.028795197974305277
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3210439754
+          ],
+          [
+            "write32",
+            812184972,
+            3169575912
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017300.8517256,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-captain1-look",
+      "journal_sha256": "e41f13a661328151252952e842125bbf823eaa9c88e8f0df55db36367cb3ba8c",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018062.2986524,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1207665154,
+        "target_position": [
+          -610.3988647460938,
+          -333.6887512207031,
+          73.53704071044922
+        ],
+        "angles": [
+          -0.06443701540937445,
+          0.027257849586582106
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3179542414
+          ],
+          [
+            "write32",
+            812184972,
+            1021266907
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018062.2988007,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-captain2-fire",
+      "journal_sha256": "b897b47239c63d10aea0478b474ffb5062c30b3052a35461e877f28f24e88210",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018666.2958086,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 16482926,
+        "target_position": [
+          -635.665771484375,
+          -314.84375,
+          71.11321258544922
+        ],
+        "angles": [
+          -0.9871879052711009,
+          0.06576804098759799
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3212621913
+          ],
+          [
+            "write32",
+            812184972,
+            1032237413
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018670.4567537,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018666.2960203,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg1-fire",
+      "journal_sha256": "27ccddbef04d4774a1c59c75e26f603d2715a451544aff948e8cfa0499921b22",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017904.897388,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 452690442,
+        "target_position": [
+          -615.0079956054688,
+          -338.2279968261719,
+          73.53707885742188
+        ],
+        "angles": [
+          -1.49447401730581,
+          0.09586905480635034
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3216984813
+          ],
+          [
+            "write32",
+            812184972,
+            1036277503
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017909.056147,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017904.8976579,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg1-look",
+      "journal_sha256": "86efd5860a057b18644f73b499f85749d4c01621223d17f975cc18312c353d04",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017848.2686539,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 452690442,
+        "target_position": [
+          -620.2359619140625,
+          -339.7899169921875,
+          73.53701782226562
+        ],
+        "angles": [
+          -2.2043202334549292,
+          0.05521313208583634
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3222082453
+          ],
+          [
+            "write32",
+            812184972,
+            1029842730
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017848.2688053,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-dreg2-fire",
+      "journal_sha256": "c70af8903b4dce6bc3a532958e2521e5b0f47d773232ae9a24e35feadd2d024e",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791017953.8215353,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 2063303165,
+        "target_position": [
+          -618.614990234375,
+          -340.3376159667969,
+          73.5370864868164
+        ],
+        "angles": [
+          -1.9328770443557406,
+          0.05846191919951317
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3220662404
+          ],
+          [
+            "write32",
+            812184972,
+            1030714820
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791017957.9765923,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791017953.8216674,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg3-fire",
+      "journal_sha256": "1d6b76ef030384e095617eb3e19fce469215980e09c1794227e04cfd3bc29c17",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018003.4353108,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1559986693,
+        "target_position": [
+          -616.9229125976562,
+          -342.4953308105469,
+          73.5347900390625
+        ],
+        "angles": [
+          -1.7268771720811489,
+          0.05188586765922442
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3218934352
+          ],
+          [
+            "write32",
+            812184972,
+            1028949575
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018007.5758083,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018003.4354854,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg4-fire",
+      "journal_sha256": "7bac9b5dceaf101e07cefaf353caecd244ce85ea2c3ae690e021b748846ea28c",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018049.0416477,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 234586716,
+        "target_position": [
+          -618.490966796875,
+          -340.3138427734375,
+          73.54003143310547
+        ],
+        "angles": [
+          -1.8926044691964172,
+          0.059433707670380004
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3220324573
+          ],
+          [
+            "write32",
+            812184972,
+            1030975682
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018053.1395767,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018049.041825,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg5-look",
+      "journal_sha256": "e69c867b3db594a4922462496990dfc95294c5848ed69fb9157ad96a69203507",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018455.6171513,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 721125881,
+        "target_position": [
+          -625.3779296875,
+          -318.1166687011719,
+          71.49687957763672
+        ],
+        "angles": [
+          -0.6763345009206411,
+          0.044939729443136206
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3207406658
+          ],
+          [
+            "write32",
+            812184972,
+            1027084985
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018455.6173456,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-dreg6-fire",
+      "journal_sha256": "573e3275dd81c15c0df1f55f734b9a0278b6d74cdc66a442f6721a5c85f31434",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018533.1123517,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1643872769,
+        "target_position": [
+          -636.449462890625,
+          -319.0776672363281,
+          71.20923614501953
+        ],
+        "angles": [
+          -1.1298820918937618,
+          0.07519210183006587
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213926394
+          ],
+          [
+            "write32",
+            812184972,
+            1033502289
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018537.2814403,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018533.1124983,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg6-fire2",
+      "journal_sha256": "6cc11c3816461c598a75c976a2c277ac31026b3a3a4faea44b57372a3322f45c",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018577.0040967,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1643872769,
+        "target_position": [
+          -636.3989868164062,
+          -316.6266174316406,
+          71.38030242919922
+        ],
+        "angles": [
+          -1.0518875277447617,
+          0.07416588629491767
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213272128
+          ],
+          [
+            "write32",
+            812184972,
+            1033364553
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018581.118686,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018577.0042577,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-dreg6-look",
+      "journal_sha256": "a11378782ed7030bd3566a32305736eab23dcb672e3f5d86d695c9dc8a4a73f1",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018499.4228952,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1643872769,
+        "target_position": [
+          -634.9982299804688,
+          -315.19927978515625,
+          71.11176300048828
+        ],
+        "angles": [
+          -0.9213038739235092,
+          0.09539387882341877
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3211516562
+          ],
+          [
+            "write32",
+            812184972,
+            1036213726
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018499.4230754,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-dreg7-fire",
+      "journal_sha256": "89f09f84041d18e5cdd549844810b2727415e84095109aae9a77478fa584a6f0",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018626.3339112,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 83591770,
+        "target_position": [
+          -636.3989868164062,
+          -316.6265869140625,
+          71.37612915039062
+        ],
+        "angles": [
+          -1.0995221040307768,
+          0.0625493766625931
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213671716
+          ],
+          [
+            "write32",
+            812184972,
+            1031805411
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018630.4937358,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018626.334066,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-last-dreg-fire",
+      "journal_sha256": "205a384862fa052d5280868c319014612fc0cdc77c2a13b57ce8a39fd43a18d0",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018804.0600328,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1627095639,
+        "target_position": [
+          -636.3992919921875,
+          -316.62628173828125,
+          71.39598083496094
+        ],
+        "angles": [
+          -1.103191467461049,
+          0.06177523268260447
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213702497
+          ],
+          [
+            "write32",
+            812184972,
+            1031604231
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018808.1753328,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018804.0601656,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-last-dreg-look",
+      "journal_sha256": "a43896210a1e97c0650d1166b8993a2b81862d42d161624c13b54c2ef576bca4",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018781.812945,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1627095639,
+        "target_position": [
+          -636.3992919921875,
+          -316.62628173828125,
+          71.39598083496094
+        ],
+        "angles": [
+          -1.103208972639114,
+          0.061762435446704816
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213702644
+          ],
+          [
+            "write32",
+            812184972,
+            1031600796
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018781.8131151,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-shank1-fire",
+      "journal_sha256": "aca3096933394a11f142912ab74ca03188b9872c4aa74157cc5f2cfca21a6d58",
+      "counts": {
+        "planned": 6,
+        "applied": 6,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018208.607991,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 318472822,
+        "target_position": [
+          -640.42578125,
+          -297.9906005859375,
+          74.22974395751953
+        ],
+        "angles": [
+          1.0304336119417563,
+          -0.15291256369082823
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1065608512
+          ],
+          [
+            "write32",
+            812184972,
+            3189544220
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018209.0361028,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018208.6081386,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-shank1-look",
+      "journal_sha256": "a77580e869574c27b1474457c657dce19db99c0027ceb145bb1c700a34947b39",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018187.7305741,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 318472822,
+        "target_position": [
+          -640.42578125,
+          -297.9906005859375,
+          74.25115203857422
+        ],
+        "angles": [
+          1.05757978901381,
+          -0.08440374469581066
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1065836230
+          ],
+          [
+            "write32",
+            812184972,
+            3182222303
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018187.7307081,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-shank2-fire",
+      "journal_sha256": "bec7325fe1bcaa62fc741fcde88a974e34d78a9479feb349c55d4a4a5c1140c0",
+      "counts": {
+        "planned": 7,
+        "applied": 7,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018272.1836233,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 754680411,
+        "target_position": [
+          -643.9146118164062,
+          -297.9695739746094,
+          74.25502014160156
+        ],
+        "angles": [
+          1.6228107215973817,
+          -0.18283680734984425
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1070577731
+          ],
+          [
+            "write32",
+            812184972,
+            3191552402
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018272.680042,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018272.1837742,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-shank3-fire",
+      "journal_sha256": "1f02472c39029b5d2bed5ff5cabd8e3a4acc9c5336120bf3a7666c94791e68f7",
+      "counts": {
+        "planned": 6,
+        "applied": 6,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018316.3068008,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 586908267,
+        "target_position": [
+          -648.425048828125,
+          -299.4125671386719,
+          74.25152587890625
+        ],
+        "angles": [
+          2.4066883984057865,
+          -0.1632165823294394
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1075447599
+          ],
+          [
+            "write32",
+            812184972,
+            3190235711
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018316.7332795,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018316.3069327,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-shank3-look",
+      "journal_sha256": "c544d21d90c3d4676ae0b6f963898d1024b1a763aceb14bb28770c51fcf9645e",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018292.291376,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 586908267,
+        "target_position": [
+          -648.425048828125,
+          -299.4125671386719,
+          74.2567367553711
+        ],
+        "angles": [
+          2.4066883984057865,
+          -0.16402738931449715
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1075447599
+          ],
+          [
+            "write32",
+            812184972,
+            3190290124
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018292.2915313,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave2-shank4-fire",
+      "journal_sha256": "698dd0b32fcab483dfe83f8ee03acb82c3e4c3e4b9b9a4b560b1c7abec0b5f65",
+      "counts": {
+        "planned": 6,
+        "applied": 6,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018345.5321076,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 150700660,
+        "target_position": [
+          -649.6629638671875,
+          -299.5663146972656,
+          74.2315902709961
+        ],
+        "angles": [
+          2.548747944749671,
+          -0.1400406024228343
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1076043440
+          ],
+          [
+            "write32",
+            812184972,
+            3188680398
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018345.9593778,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018345.532254,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-shank5-fire",
+      "journal_sha256": "3bc50baeaef6147def39833a26f53d68e64195a24abf1abc682d3e2f7285682e",
+      "counts": {
+        "planned": 6,
+        "applied": 6,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018376.5908852,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 905675361,
+        "target_position": [
+          -652.5086059570312,
+          -301.1272277832031,
+          74.29762268066406
+        ],
+        "angles": [
+          2.8646299564381685,
+          -0.1181136176878796
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1077368345
+          ],
+          [
+            "write32",
+            812184972,
+            3186746765
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018377.0197337,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018376.59107,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-shank6-fire",
+      "journal_sha256": "c659822945d5da4df4e1bfe11521717ac64429af542e2f87676985f267dafaff",
+      "counts": {
+        "planned": 6,
+        "applied": 6,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018429.8422375,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 704348690,
+        "target_position": [
+          -638.9395141601562,
+          -292.8766784667969,
+          74.27210998535156
+        ],
+        "angles": [
+          1.135063863764517,
+          -0.08651002345641702
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1066486214
+          ],
+          [
+            "write32",
+            812184972,
+            3182505003
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018430.2700815,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018429.8423817,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave2-shank6-look",
+      "journal_sha256": "7dab8a6a8090e4238ddea2bb0b28b3e4c7af10fe4a2b20890eb30825416d0c26",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018408.5768635,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 704348690,
+        "target_position": [
+          -638.9395141601562,
+          -292.8766784667969,
+          74.26499938964844
+        ],
+        "angles": [
+          1.1350610956513871,
+          -0.08606393145946042
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1066486191
+          ],
+          [
+            "write32",
+            812184972,
+            3182445129
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018408.5770833,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-dreg1-fire",
+      "journal_sha256": "1cd6a581bba9badd10d4a2015642f68e74e9058e0be6d3bc400f9386ed3f531a",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018996.6671462,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 2113634739,
+        "target_position": [
+          -636.3992919921875,
+          -316.62628173828125,
+          71.3716049194336
+        ],
+        "angles": [
+          -1.1032034035211373,
+          0.06354949482652225
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213702597
+          ],
+          [
+            "write32",
+            812184972,
+            1031939645
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019000.7912886,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018996.667329,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-dreg1-look",
+      "journal_sha256": "aa53f60343d834377a72b5aeea4a885a24f0c4f246f3414d191ce4b0d5047b59",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018976.389488,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 2113634739,
+        "target_position": [
+          -636.3992919921875,
+          -316.62628173828125,
+          71.3716049194336
+        ],
+        "angles": [
+          -1.1032172698315863,
+          0.08496687097708266
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213702713
+          ],
+          [
+            "write32",
+            812184972,
+            1034814236
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018976.389653,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-dreg2-fire",
+      "journal_sha256": "8c3981bd5b542de624851094791b2f8e92237735fd705e41d7c3e3c4a6e66e3c",
+      "counts": {
+        "planned": 45,
+        "applied": 45,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019057.2875628,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 385581481,
+        "target_position": [
+          -636.3993530273438,
+          -316.6257019042969,
+          71.38954162597656
+        ],
+        "angles": [
+          -1.1285511862307325,
+          0.05249440925913643
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213915230
+          ],
+          [
+            "write32",
+            812184972,
+            1029112929
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019060.406177,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791019057.2877169,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "3.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-dreg2-look",
+      "journal_sha256": "2fece8374062dc283be748154b96d8d90d79317be37aeb4b9396503d5c53084d",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019030.252512,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 385581481,
+        "target_position": [
+          -636.3993530273438,
+          -316.6257019042969,
+          71.38953399658203
+        ],
+        "angles": [
+          -1.1296704352448061,
+          0.05289748255721173
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3213924618
+          ],
+          [
+            "write32",
+            812184972,
+            1029221128
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019030.2526584,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-dreg3-fire",
+      "journal_sha256": "4b8c1cde3d56e63206b2a0eec32d7349076c1d37a712e8c62683124f588a8dd1",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019251.20487,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1878753779,
+        "target_position": [
+          -606.2363891601562,
+          -331.55194091796875,
+          74.51520538330078
+        ],
+        "angles": [
+          0.190906376589168,
+          -0.05410075099119687
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1044610294
+          ],
+          [
+            "write32",
+            812184972,
+            3177027776
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019255.3766513,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791019251.2050319,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-dreg3-look",
+      "journal_sha256": "8b5a4f4c39cefcf86ee7b492fc0fee08c1d74d9c1977fe67e2e981c78149afe6",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019232.1055863,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1878753779,
+        "target_position": [
+          -606.2363891601562,
+          -331.55194091796875,
+          74.51520538330078
+        ],
+        "angles": [
+          0.190906376589168,
+          -0.05410075099119687
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1044610294
+          ],
+          [
+            "write32",
+            812184972,
+            3177027776
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019232.10573,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-dreg4-fire",
+      "journal_sha256": "ca31c5e1689a2f68d4e1f74bdf2530245174283c8c741e4c46b881d41bb604c4",
+      "counts": {
+        "planned": 44,
+        "applied": 44,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019300.8945465,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 402358798,
+        "target_position": [
+          -606.3527221679688,
+          -323.8273620605469,
+          74.66304779052734
+        ],
+        "angles": [
+          0.7907371324052322,
+          -0.05018130347452893
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1061842368
+          ],
+          [
+            "write32",
+            812184972,
+            3175975657
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019304.0090482,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791019300.8947096,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "3.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-dreg4-look",
+      "journal_sha256": "5041fea87e6f5d18702ab120b1aca7d50f287d559a88d4dd52b6eb5731abeed9",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019267.1229603,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 402358798,
+        "target_position": [
+          -606.3527221679688,
+          -323.8273620605469,
+          74.66304779052734
+        ],
+        "angles": [
+          0.7886282719987353,
+          -0.05023516902405055
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1061806987
+          ],
+          [
+            "write32",
+            812184972,
+            3175990117
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019267.1231253,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-dreg5-fire",
+      "journal_sha256": "3e678a407546d2ca010ab0ab0f07b9cb545adc68dfc77fb19d327e6dd4b01cf6",
+      "counts": {
+        "planned": 58,
+        "applied": 58,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019367.0365708,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 167477705,
+        "target_position": [
+          -599.798583984375,
+          -325.1140441894531,
+          74.66361236572266
+        ],
+        "angles": [
+          0.47705742084810837,
+          -0.03750321385106676
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1056194783
+          ],
+          [
+            "write32",
+            812184972,
+            3172572408
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019371.158589,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791019367.0367224,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-dreg5-look",
+      "journal_sha256": "6edf51c15c5bb6322593f14af79e7f8588b37a39a72a0e5d2fe880bb6d033bf4",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019345.1030369,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 167477705,
+        "target_position": [
+          -599.798583984375,
+          -325.1140441894531,
+          74.66361236572266
+        ],
+        "angles": [
+          0.4777678762521104,
+          -0.03763917446455606
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1056218622
+          ],
+          [
+            "write32",
+            812184972,
+            3172608905
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019345.1031802,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-servitor1-finish",
+      "journal_sha256": "0bfca7af90cf4ac6bc0dd96dd729a0a6e8a98f67112125f4446aaaa3c3864d84",
+      "counts": {
+        "planned": 20,
+        "applied": 20,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791018922.8075023,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1828422262,
+        "target_position": [
+          -622.1338500976562,
+          -305.84429931640625,
+          71.9921875
+        ],
+        "angles": [
+          -0.07309891469392417,
+          0.04649762710832772
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            3180704994
+          ],
+          [
+            "write32",
+            812184972,
+            1027503180
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018924.246823,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791018922.807648,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-servitor1-fire",
+      "journal_sha256": "a2cb0ab2a1ae5396ad971db9e04e41016bf08bcc9ba0cc625478966aca38d355",
+      "counts": {
+        "planned": 59,
+        "applied": 59,
+        "controller": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018897.7727463,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1828422262,
+        "target_position": [
+          -635.3075561523438,
+          -304.102294921875,
+          72.16642761230469
+        ],
+        "angles": [
+          0.03498339238234553,
+          0.1104190815483859
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1024412351
+          ],
+          [
+            "write32",
+            812184972,
+            1038230374
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018901.9395487,
+        "status": "finished"
+      },
+      "controller": [
+        {
+          "time": 1791018897.7728884,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-servitor2-fire",
+      "journal_sha256": "89c9aa1306bb43c2dfc0580d9f0f66256161d6a7ed387b8e5d6ce2f5c15959cb",
+      "counts": {
+        "planned": 57,
+        "applied": 57,
+        "controller": 1,
+        "target_changed": 1,
+        "failed": 1
+      },
+      "first": {
+        "time": 1791019169.2165782,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 100368836,
+        "target_position": [
+          -611.3713989257812,
+          -328.0486755371094,
+          74.8454360961914
+        ],
+        "angles": [
+          0.878397805150827,
+          -0.022764042305824385
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1063313070
+          ],
+          [
+            "write32",
+            812184972,
+            3166337960
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019173.2782016,
+        "status": "failed",
+        "error": "target ownership or lifecycle changed"
+      },
+      "controller": [
+        {
+          "time": 1791019169.21674,
+          "status": "controller",
+          "command": [
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "pad",
+            "press",
+            "l1",
+            "r1",
+            "--duration",
+            "4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "x-wave3-servitor2-look",
+      "journal_sha256": "bc27191c17160ea9a458998f2a2d3efd64fb1d7a93bb19b90e636a13e32bf8f6",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791019126.9525235,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 100368836,
+        "target_position": [
+          -611.3713989257812,
+          -328.0486755371094,
+          74.85830688476562
+        ],
+        "angles": [
+          0.8785058765459216,
+          -0.027040041968012123
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1063314883
+          ],
+          [
+            "write32",
+            812184972,
+            3168633620
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791019126.9526584,
+        "status": "finished"
+      },
+      "controller": []
+    },
+    {
+      "operation": "x-wave3-shank-look",
+      "journal_sha256": "727017664dee7c117f020d8e388dbbc69ac6c5b0d6c37dc3e1806a602492a0eb",
+      "counts": {
+        "planned": 1,
+        "applied": 1,
+        "finished": 1
+      },
+      "first": {
+        "time": 1791018876.713355,
+        "status": "planned",
+        "player_owner": 452690318,
+        "target_owner": 1828422262,
+        "target_position": [
+          -635.3075561523438,
+          -304.102294921875,
+          72.16642761230469
+        ],
+        "angles": [
+          0.03334328909507248,
+          0.10657785136427853
+        ],
+        "writes": [
+          [
+            "write32",
+            812184968,
+            1023972089
+          ],
+          [
+            "write32",
+            812184972,
+            1037714813
+          ]
+        ]
+      },
+      "last": {
+        "time": 1791018876.7134945,
+        "status": "finished"
+      },
+      "controller": []
+    }
+  ],
+  "vitality": [
+    {
+      "journal": "native-warmind-x-vitality1.jsonl",
+      "sha256": "4322a20225f0b9ccf972e1c6a6e809b5e66a68e5601b4e93f1cdfd943c1088e5",
+      "records": 3285,
+      "counts": {
+        "started": 1,
+        "observed": 2950,
+        "planned": 167,
+        "written": 167
+      },
+      "first": {
+        "time": 1791014564.930108,
+        "status": "started",
+        "pid": 59,
+        "owner": 452690318,
+        "seconds": 600.0
+      },
+      "last": {
+        "time": 1791015164.7511232,
+        "status": "observed",
+        "pid": 59,
+        "owner": 452690318,
+        "component": 1614247360,
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0
+        ],
+        "damage": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "read_attempts": 1,
+        "inspection_seconds": 0.002486268989741802
+      }
+    },
+    {
+      "journal": "native-warmind-x-vitality2.jsonl",
+      "sha256": "a988d528d21ddc5f07fd41af9f1bd1a6306c953de3185a8f98617d6bc46dc0cc",
+      "records": 3206,
+      "counts": {
+        "started": 1,
+        "observed": 2953,
+        "planned": 126,
+        "written": 126
+      },
+      "first": {
+        "time": 1791015387.9850876,
+        "status": "started",
+        "pid": 59,
+        "owner": 452690318,
+        "seconds": 600.0
+      },
+      "last": {
+        "time": 1791015987.8410947,
+        "status": "observed",
+        "pid": 59,
+        "owner": 452690318,
+        "component": 1614247360,
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0
+        ],
+        "damage": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "read_attempts": 1,
+        "inspection_seconds": 0.0023982571437954903
+      }
+    },
+    {
+      "journal": "native-warmind-x-vitality3.jsonl",
+      "sha256": "69f2ed9bd197620fc1ccf006e8a45d245e0b0f9a6088f6bc503a8522496651e3",
+      "records": 3331,
+      "counts": {
+        "started": 1,
+        "observed": 2950,
+        "planned": 190,
+        "written": 190
+      },
+      "first": {
+        "time": 1791016086.597359,
+        "status": "started",
+        "pid": 59,
+        "owner": 452690318,
+        "seconds": 600.0
+      },
+      "last": {
+        "time": 1791016686.4240694,
+        "status": "observed",
+        "pid": 59,
+        "owner": 452690318,
+        "component": 1614247360,
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0
+        ],
+        "damage": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "read_attempts": 1,
+        "inspection_seconds": 0.003059069160372019
+      }
+    },
+    {
+      "journal": "native-warmind-x-vitality4.jsonl",
+      "sha256": "91857c0ba77167a5a71687f1dbd706a7bb5c064f4c3474c087f575047a5c9af4",
+      "records": 3278,
+      "counts": {
+        "started": 1,
+        "observed": 2951,
+        "planned": 163,
+        "written": 163
+      },
+      "first": {
+        "time": 1791017296.4129772,
+        "status": "started",
+        "pid": 59,
+        "owner": 452690318,
+        "seconds": 600.0
+      },
+      "last": {
+        "time": 1791017896.308399,
+        "status": "observed",
+        "pid": 59,
+        "owner": 452690318,
+        "component": 1614247360,
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0
+        ],
+        "damage": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "read_attempts": 1,
+        "inspection_seconds": 0.0024032872170209885
+      }
+    },
+    {
+      "journal": "native-warmind-x-vitality5.jsonl",
+      "sha256": "85310dff8b427582896f765655bfbed5f1332d4a84f3f7abf712721a1b490073",
+      "records": 3710,
+      "counts": {
+        "started": 1,
+        "observed": 2947,
+        "planned": 381,
+        "written": 381
+      },
+      "first": {
+        "time": 1791018158.8087091,
+        "status": "started",
+        "pid": 59,
+        "owner": 452690318,
+        "seconds": 600.0
+      },
+      "last": {
+        "time": 1791018758.795657,
+        "status": "observed",
+        "pid": 59,
+        "owner": 452690318,
+        "component": 1614247360,
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0
+        ],
+        "damage": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "read_attempts": 1,
+        "inspection_seconds": 0.0025919280014932156
+      }
+    },
+    {
+      "journal": "native-warmind-x-vitality6.jsonl",
+      "sha256": "7cd8888bc7bfcb034918e3e282ef0a449dd65ece8e68c3f70ba4d3c84e62a8cd",
+      "records": 3274,
+      "counts": {
+        "started": 1,
+        "observed": 2859,
+        "planned": 207,
+        "written": 207
+      },
+      "first": {
+        "time": 1791018961.5955143,
+        "status": "started",
+        "pid": 59,
+        "owner": 452690318,
+        "seconds": 600.0
+      },
+      "last": {
+        "time": 1791019542.7306828,
+        "status": "observed",
+        "pid": 59,
+        "owner": 452690318,
+        "component": 1614247360,
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0
+        ],
+        "damage": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "read_attempts": 1,
+        "inspection_seconds": 0.0023803478106856346
+      }
+    }
+  ],
+  "cleanup": "Six sequential windows; first five expired, sixth stopped at PID61127 before Continue. Limits remained temporary until owned emulator PID59 stopped. No live helper or emulator remains.",
+  "guard_interpretation": "Shank/Servitor target_changed stops followed real firing and actual kill/clear reports, with no same-target retry. The public death blocked the second amplifier route before write; normal respawn and fresh ownership preceded continuation. Duration5 aim request was rejected before execution; supported4 used next."
+}

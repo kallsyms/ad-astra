@@ -32,19 +32,8 @@ import (
 )
 
 const (
-	ActivityLaunchOverrideMarsExclusion                      = "mars-exclusion"
-	ActivityLaunchOverrideCosmodromePatrol                   = "cosmodrome-patrol"
-	ActivityLaunchOverrideCosmodromePatrolVenusCarrier       = "cosmodrome-patrol-venus-carrier"
-	ActivityAuthorityOverrideDreadnaughtTouchdown            = "dreadnaught-touchdown"
-	ActivityAuthorityOverrideDreadnaughtPatrol               = "dreadnaught-patrol"
-	ActivityAuthorityOverridePatrolPlainsOasis               = "patrol-plains-oasis"
-	ActivityAuthorityOverridePatrolPlainsOasisStaged         = "patrol-plains-oasis-staged"
-	ActivityAuthorityOverridePatrolPlainsOasisMarsPrep       = "patrol-plains-oasis-mars-prep"
-	ActivityAuthorityOverridePatrolPlainsOasisMarsActivation = "patrol-plains-oasis-mars-activation"
-	ActivityAuthorityOverridePatrolPlainsOasisForced         = "patrol-plains-oasis-forced-destination"
-	ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess    = "patrol-plains-oasis-cosmo-access"
-	ActivityAuthorityOverridePatrolPlainsOasisSplitIndex     = "patrol-plains-oasis-split-index"
-	ActivityAuthorityOverrideVenusIshtarPortable             = "venus-ishtar-portable"
+	ActivityLaunchOverrideMarsExclusion    = "mars-exclusion"
+	ActivityLaunchOverrideCosmodromePatrol = "cosmodrome-patrol"
 )
 
 func IsKnownActivityAuthorityOverride(value string) bool { return value == "" }
@@ -81,11 +70,9 @@ type Server struct {
 	VenusPeerReservationSequenceReady bool
 	// RemoteHostJoinSequenceReady selects client-originated transport admission.
 	RemoteHostJoinSequenceReady bool
-	// ActivityKeyOverride and ActivityAuthorityOverride are retired capture-era
-	// diagnostics. App configuration rejects nonzero/nonempty values.
-	ActivityKeyOverride uint32
 	// ActivityLaunchOverride selects a supported authored generated destination.
-	ActivityLaunchOverride    string
+	ActivityLaunchOverride string
+	// Retained only to reject retired modes at the internal admission boundary.
 	ActivityAuthorityOverride string
 
 	// ActivityPrepGateFile admits an external activity service after its live
@@ -104,6 +91,10 @@ type Server struct {
 }
 
 type outboundMessage struct {
+	activityCompletion          *activityCompletionReceipt
+	sensorWrite                 *sensorWriteReceipt
+	missionPublication          *missionPublicationReceipt
+	selectedPublication         *selectedAccountPublicationReceipt
 	invalidateSelectedResources bool // native cache teardown; never rehydrate tombstones
 	publicPeerResource          bool // already projected for another account; never rewrite as self
 	// Set only after a validated, committed bounty/quest claim; applied after resource generation.
@@ -120,7 +111,10 @@ type outboundBatch struct {
 }
 
 type Session struct {
+	lifetime                context.Context        // connection lifetime, independent of operation cancellation
+	sensorIdle              *sensorIdlePublication // protected by mu; exact admitted stream ownership
 	resourcePublishMu       sync.Mutex
+	activityServiceEntropy  io.Reader // Optional owner entropy source; nil uses crypto/rand.
 	selectedCore            *selectedAccountCore
 	selectedCoreOwned       bool // Latched until this activity connection closes.
 	resourceJoin            *SelectedAccountJoin
@@ -391,36 +385,6 @@ func (r *Registry) hasWorldMissionSelection(account ...string) bool {
 	return false
 }
 
-func (r *Registry) hasMoonMissionSelection(account ...string) bool {
-	for _, session := range r.sessionsForRole("main") {
-		if len(account) > 0 && session.registryAccountID() != account[0] {
-			continue
-		}
-		session.mu.Lock()
-		selected := session.moonMissionSelected
-		session.mu.Unlock()
-		if selected {
-			return true
-		}
-	}
-	return false
-}
-
-func (r *Registry) hasMarsMissionSelection(account ...string) bool {
-	for _, session := range r.sessionsForRole("main") {
-		if len(account) > 0 && session.registryAccountID() != account[0] {
-			continue
-		}
-		session.mu.Lock()
-		selected := session.marsMissionSelected
-		session.mu.Unlock()
-		if selected {
-			return true
-		}
-	}
-	return false
-}
-
 func (r *Registry) hasCosmodromePatrolSelection(account ...string) bool {
 	for _, session := range r.sessionsForRole("main") {
 		if len(account) > 0 && session.registryAccountID() != account[0] {
@@ -434,45 +398,6 @@ func (r *Registry) hasCosmodromePatrolSelection(account ...string) bool {
 		}
 	}
 	return false
-}
-
-func (r *Registry) hasOtherActiveSession(role, id string, account ...string) bool {
-	role = normalizedRole(role)
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	for _, session := range r.sessions {
-		if len(account) > 0 && session.registryAccountID() != account[0] {
-			continue
-		}
-		if session.id != id && session.role == role && !session.closed.Load() {
-			return true
-		}
-	}
-	return false
-}
-
-func (r *Registry) otherActivityServiceToken(id string, account ...string) ([8]byte, bool) {
-	if r == nil {
-		return [8]byte{}, false
-	}
-	r.mu.RLock()
-	var sessions []*Session
-	for _, session := range r.sessions {
-		if len(account) > 0 && session.registryAccountID() != account[0] {
-			continue
-		}
-		if session.id != id && session.role == "activity" && !session.closed.Load() {
-			sessions = append(sessions, session)
-		}
-	}
-	r.mu.RUnlock()
-	for _, session := range sessions {
-		token := session.currentServiceToken()
-		if !allZeroBytes(token[:]) {
-			return token, true
-		}
-	}
-	return [8]byte{}, false
 }
 
 func (r *Registry) DispatchDebugEvent(ctx context.Context, event DebugEvent) (map[string]any, error) {
@@ -531,6 +456,8 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 }
 
 func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	transport := "bap_" + normalizedRole(s.Role)
 	done := s.Metrics.Connection(transport)
 	reason := "closed"
@@ -597,20 +524,20 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}
 	id := fmt.Sprintf("%s-%s", normalizedRole(s.Role), uuid.NewString())
 	session := &Session{
-		authenticatedAccountID: authenticatedAccountID,
-		id:                     id,
-		role:                   normalizedRole(s.Role),
-		remote:                 conn.RemoteAddr().String(),
-		local:                  conn.LocalAddr().String(),
-		server:                 s,
-		conn:                   conn,
-		outbound:               make(chan outboundBatch, 64),
-		connIndex:              -1,
-		nextGeneratedSeq:       defaultGeneratedSequenceStart,
-		nextResourceSequence:   defaultResourceSequenceStart,
-		nextAppSequence:        1,
-		generatedTokenCounts:   make(map[uint16]int),
-		selectedKindCounts:     make(map[SelectedAccountKind]int),
+		lifetime: ctx, authenticatedAccountID: authenticatedAccountID,
+		id:                   id,
+		role:                 normalizedRole(s.Role),
+		remote:               conn.RemoteAddr().String(),
+		local:                conn.LocalAddr().String(),
+		server:               s,
+		conn:                 conn,
+		outbound:             make(chan outboundBatch, 64),
+		connIndex:            -1,
+		nextGeneratedSeq:     defaultGeneratedSequenceStart,
+		nextResourceSequence: defaultResourceSequenceStart,
+		nextAppSequence:      1,
+		generatedTokenCounts: make(map[uint16]int),
+		selectedKindCounts:   make(map[SelectedAccountKind]int),
 	}
 	if s.Tracer != nil {
 		session.connIndex = s.Tracer.RecordConnection(session.remote, session.local)
@@ -657,6 +584,12 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	registry.register(session)
 	defer func() {
 		session.closed.Store(true)
+		session.mu.Lock()
+		session.stopSensorIdle()
+		if session.selectedCore != nil {
+			session.selectedCore.Publication.stopScheduling()
+		}
+		session.mu.Unlock()
 		session.cancelDevilsCheckpoint()
 		session.closeFireteamTarget()
 		registry.matchmaker.remove(session)
@@ -678,10 +611,11 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}()
 
 	slog.Info("v2 bap client connected", "session_id", session.id, "role", session.role, "remote", session.remote)
-	writerDone := make(chan struct{})
 	go func() {
-		defer close(writerDone)
 		session.writer(ctx)
+		// A failed writer cannot leave admission timers queueing to an
+		// abandoned consumer while the read loop waits for another packet.
+		_ = conn.Close()
 	}()
 
 	if authenticatedLogin != nil {
@@ -783,13 +717,30 @@ func (s *Session) writer(ctx context.Context) {
 // selected-account setup bursts carry several independently framed BAP
 // messages in one TCP payload, and the client can reject the transition if it
 // observes only the first row before the remainder of that logical burst.
-func (s *Session) writeMessages(messages []outboundMessage) error {
+func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
+	defer func() {
+		if writeErr != nil {
+			for _, message := range messages {
+				s.failSelectedAccountPublication(message.selectedPublication)
+				s.finishSensorWrite(message.sensorWrite, false)
+			}
+		}
+	}()
 	if len(messages) == 0 {
 		return nil
 	}
 	wires := make([][]byte, 0, len(messages))
 	totalLen := 0
 	for _, msg := range messages {
+		if err := s.validateSelectedAccountPublication(msg.selectedPublication); err != nil {
+			return err
+		}
+		if err := s.validateActivityCompletion(msg.activityCompletion); err != nil {
+			return err
+		}
+		if err := s.validateMissionPublication(msg.missionPublication); err != nil {
+			return err
+		}
 		var wire []byte
 		switch msg.frameKind {
 		case FrameKindClear:
@@ -820,6 +771,10 @@ func (s *Session) writeMessages(messages []outboundMessage) error {
 		return err
 	}
 	for _, msg := range messages {
+		s.commitActivityCompletion(msg.activityCompletion)
+		s.finishSensorWrite(msg.sensorWrite, true)
+		s.commitMissionPublication(msg.missionPublication)
+		s.commitSelectedAccountPublication(msg.selectedPublication)
 		if msg.msgID == MsgResourceList {
 			s.observePublishedMissionLevels(msg.payload)
 		}
@@ -867,6 +822,11 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 	// Keep DB projection and queue insertion in the same order across senders.
 	s.projectionMu.Lock()
 	defer s.projectionMu.Unlock()
+	return s.enqueueBatchLocked(ctx, batch, done)
+}
+
+// Caller holds projectionMu; no session lock may be held while queueing.
+func (s *Session) enqueueBatchLocked(ctx context.Context, batch []outboundMessage, done chan error) (enqueueErr error) {
 	if len(batch) == 0 {
 		return nil
 	}
@@ -890,6 +850,12 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 		msg.payload = append([]byte(nil), msg.payload...)
 		copied[i] = msg
 	}
+	receipt := s.captureSensorWrite(copied)
+	defer func() {
+		if enqueueErr != nil {
+			s.rejectSensorWrite(receipt)
+		}
+	}()
 	s.outboundMu.RLock()
 	defer s.outboundMu.RUnlock()
 	if s.closed.Load() {
@@ -1089,24 +1055,6 @@ func (s *Session) worldMissionSelectionActive() bool {
 		s.server.Registry.hasWorldMissionSelection(s.registryAccountID())
 }
 
-func isPatrolPlainsOasisAuthorityOverride(value string) bool {
-	switch value {
-	case ActivityAuthorityOverridePatrolPlainsOasis,
-		ActivityAuthorityOverridePatrolPlainsOasisStaged,
-		ActivityAuthorityOverridePatrolPlainsOasisForced,
-		ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess,
-		ActivityAuthorityOverridePatrolPlainsOasisSplitIndex:
-		return true
-	default:
-		return false
-	}
-}
-
-func isPatrolPlainsOasisMarsPrepOverride(value string) bool {
-	return value == ActivityAuthorityOverridePatrolPlainsOasisMarsPrep ||
-		value == ActivityAuthorityOverridePatrolPlainsOasisMarsActivation
-}
-
 func (s *Session) cosmodromePatrolSelectionActive() bool {
 	s.mu.Lock()
 	selected := s.cosmodromePatrolSelected
@@ -1118,28 +1066,6 @@ func (s *Session) cosmodromePatrolSelectionActive() bool {
 		s.server.Registry != nil &&
 		s.server.Registry.hasCosmodromePatrolSelection(s.registryAccountID())
 }
-
-func (s *Session) marsMissionSelectionActive() bool {
-	s.mu.Lock()
-	selected := s.marsMissionSelected
-	s.mu.Unlock()
-	if selected {
-		return true
-	}
-	return s.server != nil &&
-		s.server.Registry != nil &&
-		s.server.Registry.hasMarsMissionSelection(s.registryAccountID())
-}
-
-func (s *Session) usesMarsActivityHandoffPrep() bool {
-	return s != nil &&
-		s.role == "main" &&
-		s.server != nil &&
-		isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) &&
-		s.marsMissionSelectionActive()
-}
-
-var bootstrapResourceGatePayload = []byte{0x04, 0x40, 0x00, 0x00, 0x00, 0x07, 0xba, 0xd1, 0x3f}
 
 func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plaintext) error {
 	if err := s.sendEncryptedStatus(ctx, 0x0d, plain.Context, StatusOK); err != nil {
@@ -1154,24 +1080,21 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if err := s.noteGeneratedAckGate(ctx); err != nil {
 		return err
 	}
-	gate := append([]byte(nil), bootstrapResourceGatePayload...)
-	if s.server != nil && s.server.Store != nil {
-		account, _, err := s.accountProjectionState(ctx)
-		if err != nil {
-			return err
-		}
-		key, err := parseHexUint64(account.ParentKeyHex)
-		if err != nil {
-			return err
-		}
-		binary.BigEndian.PutUint64(gate[1:], key)
-	}
-	if s.role != "main" || !bytes.Equal(plain.Payload, gate) || !s.consumeBootstrapResourcePush() {
+	request, err := ParseResourceSubscriptionRequest(plain.Payload)
+	if err != nil || s.role != "main" || s.server == nil || s.server.Store == nil {
 		return nil
 	}
 	account, _, err := s.accountProjectionState(ctx)
 	if err != nil {
 		return err
+	}
+	key, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		return err
+	}
+	want := ResourceSubscriptionRequest{ParentKind: uint8(ResourceParentInvestment), ParentKey: key}
+	if request != want || !s.consumeBootstrapResourcePush() {
+		return nil
 	}
 	payload, err := BuildAccountInvestmentResources(ctx, s.server.Store, account, 0, s.nextResourceSeq(ctx))
 	if err != nil {
@@ -1578,6 +1501,18 @@ func (s *Session) destinationProjectionMode(ctx context.Context) string {
 }
 
 func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (handleErr error) {
+	defer func() {
+		if handleErr == nil {
+			if err := s.resumePendingMissionPublications(ctx); err != nil && !errors.Is(err, errStoryStreamPending) {
+				handleErr = err
+			}
+			s.mu.Lock()
+			if core := s.selectedCore; core != nil && (core.Publication.loadPending() || core.Publication.startup || core.Publication.entry) {
+				s.scheduleSelectedAccountPublication(ctx, core)
+			}
+			s.mu.Unlock()
+		}
+	}()
 	req, err := ParseSelectedAccountRequest(plain.Payload)
 	if err != nil {
 		return err
@@ -1632,26 +1567,80 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	return fmt.Errorf("selected-account stream has no admitted activity owner")
 }
 
-func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountResponse) []outboundMessage {
+func selectedAccountResponseBatch(responses []SelectedAccountResponse) []outboundMessage {
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
-
-		s.mu.Lock()
-		s.restorationWire().observe(response)
-		if s.selectedCore != nil && response.RowKind == SAReplicateMembership {
-			if membership, ok := decodeTowerMembership(response.Body); ok {
-				mergeTowerMembership(&s.selectedCore.Membership, membership)
-			}
-		}
-		s.mu.Unlock()
-		s.observeSharedTower(response)
-		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
+		message := outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal())
+		message.missionPublication = response.missionPublication
+		message.selectedPublication = response.selectedPublication
+		batch = append(batch, message)
 	}
 	return batch
 }
 
+func (s *Session) observeSelectedAccountResponses(responses []SelectedAccountResponse) {
+	var batchRevision uint32
+	for _, response := range responses {
+		if response.RowKind == SAReplicateMembership {
+			if membership, ok := decodeTowerMembership(response.Body); ok {
+				batchRevision = max(batchRevision, membership.Revision)
+			}
+		}
+	}
+	for _, response := range responses {
+		s.mu.Lock()
+		core := s.selectedCore
+		stale := core != nil && batchRevision != 0 && batchRevision < core.Membership.Revision &&
+			(response.RowKind == SAReplicateMembership || response.RowKind == SAGlobalActivityState || response.RowKind == 2)
+		if !stale {
+			if core != nil && response.RowKind == SAReplicateMembership {
+				if membership, ok := decodeTowerMembership(response.Body); ok {
+					core.mergeMembership(membership)
+				}
+			}
+			if core != nil {
+				s.towerBubble.admittedGroup = true
+				s.towerBubble.localGroup = -1
+				if slot, ok := core.localMembershipGroup(); ok {
+					s.towerBubble.localGroup = slot
+				}
+			}
+			s.restorationWire().observe(response)
+		}
+		s.mu.Unlock()
+		s.observeSharedTower(response)
+	}
+}
+
 func (s *Session) sendSelectedAccountResponsesAndWait(ctx context.Context, responses []SelectedAccountResponse) error {
-	return s.enqueueBatchAndWait(ctx, s.selectedAccountResponseMessages(responses))
+	return s.enqueueSelectedAccountResponsesAndWait(ctx, responses, true)
+}
+
+func (s *Session) enqueueSelectedAccountResponsesAndWait(ctx context.Context, responses []SelectedAccountResponse, observeBeforeWrite bool) error {
+	if len(responses) == 0 {
+		return nil
+	}
+	done := make(chan error, 1)
+	s.projectionMu.Lock()
+	s.reconcileImmediateSelectedAccountResponses(responses)
+	if err := s.prepareImmediateActivityEntryReceipts(ctx, responses); err != nil {
+		s.projectionMu.Unlock()
+		return err
+	}
+	if observeBeforeWrite {
+		s.observeSelectedAccountResponses(responses)
+	}
+	err := s.enqueueBatchLocked(ctx, selectedAccountResponseBatch(responses), done)
+	s.projectionMu.Unlock()
+	if err != nil {
+		return err
+	}
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case err := <-done:
+		return err
+	}
 }
 
 func newSelectedAccountMinimalStatusResponse(req SelectedAccountRequest) SelectedAccountResponse {
@@ -1798,12 +1787,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			s.server != nil &&
 			s.server.ActivityLaunchOverride == ActivityLaunchOverrideMarsExclusion &&
 			directorSelectionMatches(req.SelectionRaw, towerActivity)
-		cosmodromePatrolVenusCarrierOverride := launchSelection && s.server != nil &&
-			s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrolVenusCarrier &&
-			directorSelectionMatches(req.SelectionRaw, venusIshtarActivity)
 		cosmodromePatrolCarrierOverride := launchSelection && s.server != nil &&
-			((s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrol && directorSelectionMatches(req.SelectionRaw, towerActivity)) ||
-				cosmodromePatrolVenusCarrierOverride)
+			s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrol &&
+			directorSelectionMatches(req.SelectionRaw, towerActivity)
 		marsMission := launchSelection && (directorSelectionMatches(req.SelectionRaw, marsExclusionZoneActivity) || marsCarrierOverride)
 		cosmodromePatrol := launchSelection && (directorSelectionMatches(req.SelectionRaw, cosmodromePatrolActivity) || cosmodromePatrolCarrierOverride)
 		darkWithin := directorSelectionMatches(req.SelectionRaw, darkWithinActivity)
@@ -1837,7 +1823,14 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		if guardian {
 			activityKind = "guardian-intro"
 		}
-		if err := s.selectStoryInstance(ctx, city || guardian || restoration || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
+		if worldMission {
+			activityKind = "venus"
+		} else if moonMission {
+			activityKind = "moon"
+		} else if marsMission {
+			activityKind = "mars"
+		}
+		if err := s.selectStoryInstance(ctx, city || guardian || restoration || worldMission || moonMission || marsMission || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
 			return err
 		}
 		if marsCarrierOverride {

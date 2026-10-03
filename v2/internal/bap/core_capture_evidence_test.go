@@ -1,7 +1,5 @@
 package bap
 
-import "fmt"
-
 const (
 	towerSoloGoldFixtureSource    = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
 	venusMissionFixtureSource     = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
@@ -201,25 +199,4 @@ func init() {
 	for name, definition := range coreEvidenceFixtureDefs {
 		selectedAccountFixtureDefs[name] = definition
 	}
-}
-
-func LoadMarsPatrolGlobalActivityStateBody() ([]byte, bool, error) {
-	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureMarsPatrolActivityState)
-	if err != nil || !ok {
-		return nil, ok, err
-	}
-	var body []byte
-	for _, response := range fixture.Responses {
-		if response.RowKind != SAGlobalActivityState {
-			continue
-		}
-		if body != nil {
-			return nil, false, fmt.Errorf("mars patrol activity-state fixture has multiple global-state rows")
-		}
-		body = append([]byte(nil), response.Body...)
-	}
-	if body == nil {
-		return nil, false, fmt.Errorf("mars patrol activity-state fixture has no global-state row")
-	}
-	return body, true, nil
 }

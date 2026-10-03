@@ -44,15 +44,15 @@ func Fallback(w http.ResponseWriter, r *http.Request, contentVersion string) {
 		return
 	}
 
-	switch {
-	case strings.Contains(path, "ticket_drop") || strings.Contains(path, "upload"):
+	switch FallbackRoute(path) {
+	case "upload":
 		w.WriteHeader(http.StatusNoContent)
-	case strings.Contains(path, "motd"):
+	case "motd":
 		WriteJSON(w, http.StatusOK, map[string]any{
 			"motd":    "Destiny private server development environment",
 			"enabled": true,
 		})
-	case strings.Contains(path, "version") || strings.Contains(path, "manifest") || strings.Contains(path, "content"):
+	case "version":
 		WriteJSON(w, http.StatusOK, map[string]any{
 			"version": contentVersion,
 			"status":  "ok",
@@ -63,6 +63,21 @@ func Fallback(w http.ResponseWriter, r *http.Request, contentVersion string) {
 			"host":   NormalizeHost(r.Host),
 			"path":   r.URL.EscapedPath(),
 		})
+	}
+}
+
+// FallbackRoute is the bounded label for the actual fallback response policy.
+func FallbackRoute(path string) string {
+	path = strings.ToLower(path)
+	switch {
+	case strings.Contains(path, "ticket_drop") || strings.Contains(path, "upload"):
+		return "upload"
+	case strings.Contains(path, "motd"):
+		return "motd"
+	case strings.Contains(path, "version") || strings.Contains(path, "manifest") || strings.Contains(path, "content"):
+		return "version"
+	default:
+		return "unmatched"
 	}
 }
 

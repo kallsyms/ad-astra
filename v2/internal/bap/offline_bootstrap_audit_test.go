@@ -279,7 +279,7 @@ func TestOfflineDirectorHandlerAudit(t *testing.T) {
 }
 
 func auditMainHandler(s *Session, row auditInputFrame) ([]map[string]any, error) {
-	s.conn, s.crypto, s.cryptoReady = &missionLevelWriteConn{}, newSessionCrypto(), true
+	s.conn, s.crypto, s.cryptoReady = &missionLevelWriteConn{}, newSessionCryptoFromPlaintext(sessionPlaintext()), true
 	s.connIndex = -1
 	s.outbound = make(chan outboundBatch, 256)
 	ctx, cancel := context.WithCancel(context.Background())

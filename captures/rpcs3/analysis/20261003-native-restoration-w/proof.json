@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-03 America/Los_Angeles",
+  "result": "Restoration native functional pass, both Ghost scans, ambient and Riksis/three-support combat, earned-clear death/respawn, rewards and ordinary Continue to populated Orbit",
+  "source": {
+    "manifest": ".d1/runlogs/generated-acceptance-20260926/source-demo-baseline-verified-20261002-manifest.json",
+    "manifest_sha256": "fb5369fdec473632912ec54a054f3792c8eb239e16345d9ef985e7c979dcce0e",
+    "files": 1287,
+    "server_sha256": "26d279aef52eb43d1b8d36f412cfa8674764d446060af58481b243534a1f8371",
+    "production_changes_during_trial": false,
+    "overlay": false
+  },
+  "runtime": {
+    "host": "a3950x",
+    "trial": "native-restoration-w-20261002",
+    "emulator_pid": 63,
+    "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "game": "NPUB31202 01.24",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "new_client_patches": false,
+    "state": "stopped/restored"
+  },
+  "fixture": {
+    "original_path": ".d1/worktrees/restoration/.d1/runlogs/restoration-20260917/q-before.sqlite",
+    "original_sha256": "e0c643bf9b6e7763d431284dd342a942af5477c46df35783124f6e00816787fc",
+    "prepared_sha256": "90567237e0cd8a8357cc291ab00f708f0a7ba136c8d3ba05c31d7c891896b43d",
+    "provenance": "Normal migration of immutable historical preQ; all20items/talents/10awards and owned98b5 preserved. No reconstruction. Only currentRPCN login binding added. Independent actualQ preselection resource comparison supports initial owned/equipped/talent/history/account state. Explicit native_values baseline8 differs intentionally."
+  },
+  "final": {
+    "phase": "postgame",
+    "kills": 13,
+    "primary": 12,
+    "precision": 6,
+    "deaths": 3,
+    "xp_before": 101941,
+    "xp_after": 104806,
+    "combat_xp": 565,
+    "mission_xp": 1800,
+    "quest_xp": 500,
+    "rewards": [
+      "Scoutmail",
+      "Calcutta-LR1"
+    ],
+    "pending_rewards": 0,
+    "quest": "Restoration98b5 claimed -> Talk to Zavala",
+    "ordinary_continue_seconds": 4
+  },
+  "bulk": {
+    "local": ".d1/runlogs/native-restoration-20261002",
+    "remote": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-restoration-w-20261002",
+    "trace_sha256": "b0c0e31f04b87bb9ddd0d8f07d02504bb08e76240f0bc6ba9a64dcea5f82c5d9",
+    "final_db_sha256": "9b92c0d31efc6bdb52a6b5299755131bdbe1ae38856f7d3bc49d1a9f56c52ea2"
+  },
+  "scope_limits": [
+    "Assisted functional parity, not unassisted difficulty/skill assessment",
+    "First death during public ship scan; second during ambient combat; third intentional after earnedarchon6 clear with exact assiststop/restore",
+    "Native actor slots can survive death; actual visible targets and kill/group reports determine progress, not slot count",
+    "Later retailreinforcements beyond historical adapter not claimed",
+    "No exact serial/clock/cipher equality requirement or other mission acceptance inferred"
+  ],
+  "artifacts": {
+    "captures/rpcs3/analysis/20261003-native-restoration-w/README.md": "59ace1fac460877ccf471b03f9fcee235d54270bd7a4ba86db48e2a49e175f3b",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/assistance.json": "cb28f98132459bd05c1c675f73e538351b846ae5f034785e084889cb9cb43bec",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/cleanup.json": "0857053c7e38e1fe0f48a5dcd76c69757771e0d8e940f3b8a67b87dcbcf6d992",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/compare_profile.py": "21f116c04446f55c29063caa9faedb7f903d0c218b7b78409b7638daa5c5f613",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/earned-support-death.png": "0574147e5d581364207683c7ccc91df04fa4320c692febe6c662c421da7b8c66",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/final-state.json": "ec052c6bf970d854fa1e8509d54d3393549d0028a70dbc81d99a36082fb052b2",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/final-vitality.json": "caea68c0b20f824e83ece3c285b49958ed31d37d4992844c8e672b6cc4eb7c25",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/first-hud.png": "fb7094350a3842a056bc1ff1bcc889b4b6f7caf842887594f956e4cccad5e364",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/fixture-preflight.log": "ca8984f4f0d740a550879748e8bcea450b845c829f81ad4fa14c55673e28f6e4",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/fixture-report.json": "0aff059e8f8cb3634011363367ac8f1d54eabb85cc8064478e693f8ca86aa728",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/launch-preflight.log": "e25881da2a98c925bfb6d95e1deafd444016c69ad3ab84e8e0e5a7aefd02ae14",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/native-incidents.json": "f6f35e3f6ab4703ca40032c19d562bc873648a37c9476adf2dc5dd9edfbf07df",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/network-scan.png": "87e29483048ac02f018936574633c818d039e255fa3e1cc775451d96647c5bf4",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/orbit.png": "dcb2489f75aa0973a494db67ad413d8b563bd3c31011ae047df9473a14cfb48c",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/ordinary-inputs.json": "4ae615b9e0828cd8c0a67a3b88913ae6af4c0bb3c48af658824a42c11c2d9121",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/partial-clear-death-state.json": "4343e3005c104adb78d5ca35bbe44cc98cefb34badcd09d6d3747bcff3598ae2",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/preflight_test.go.txt": "55e4d569e1d2b3b71e3015b86fccc127026b047a8fc7718e50b5fcfb9f3f328a",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/recovered-support-state.json": "d04a21139a547b4197cb9dd7e0d29f49a93dc27b9e9ef99f4715df25e40d7fd1",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/resource_compare.py": "933bd5eedb3cb5d410cb56b4e09a9cd4b88d51a56ab1ce40979668a828236ee8",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/results-controls.json": "b809f7a1a1ffa2e0c354c0b1e249ee57877eb3229351e55d78144d4f1c2daa0f",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/rewards.png": "6766d03c19d2cc926d3be737496f4c87f760ade706e27160f1e05c26a3ba2545",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/riksis-kill.png": "6b30e2621c1bb0a161aaee565680ac5197627bd420d07b4fcbb3c76903605494",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/riksis-supports.png": "935ebf1715919731cf4b85c9fad8db48a768d5255032fb3cc20dc09068a8ac9f",
+    "captures/rpcs3/analysis/20261003-native-restoration-w/route-evidence.json": "f4bed035a12db63503b6be0cfb267c568845126afacc9d2cd1aff09db29bab87"
+  }
+}

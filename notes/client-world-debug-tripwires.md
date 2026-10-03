@@ -751,10 +751,14 @@ and producer -> target transition -> state-1 `0x91` queue -> role-6 setter ->
 peer leave. The next useful tripwire is the writer/constructor of the incoming
 record before the copy, not another consumer after `0x003adfe0`.
 
-The typed meaning of earlier phase `0x00354acc` is unchanged: it queries goal
-member 2, `atomic-cascade-join-data`, and its own bit-`0x40` branch accepts
-status 2 or 3. It is now explicitly an earlier stage, not the current final-
-poll explanation.
+Native reinspection on 2026-09-29 corrects the earlier slot interpretation:
+`0x00354acc` calls `0x00340c08(2)` to read matchmaking/controller slot 2
+(stride `0x6368`), not world-controller goal member 2. The getter reads
+search configuration and slot flags; the phase accepts status 2 or 3 on
+its bit-`0x40` path. Search-unavailable status 5 or the local fallback gates
+call `0x00340930(2)` and can create a local world session. This remains an
+earlier stage, not the final polling explanation. See
+`captures/ps3/analysis/peer-parity-20260929/native-role.txt`.
 
 ## Recommended Diagnostic Order
 

@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-03 America/Los_Angeles",
+  "result": "Warmind native functional pass: Sparrow, Shore20, both amplifiers, private72, initial rooms/reinforcement/guards, terminal Ghost, three defense waves, real rifle Tap destruction, two rewards and ordinary Continue to populated Orbit.",
+  "source": {
+    "manifest": ".d1/runlogs/generated-acceptance-20260926/source-demo-baseline-verified-20261002-manifest.json",
+    "manifest_sha256": "fb5369fdec473632912ec54a054f3792c8eb239e16345d9ef985e7c979dcce0e",
+    "files": 1287,
+    "server_sha256": "26d279aef52eb43d1b8d36f412cfa8674764d446060af58481b243534a1f8371",
+    "production_changes_during_trial": false,
+    "overlay": false
+  },
+  "runtime": {
+    "host": "a3950x",
+    "trial": "native-warmind-x-20261003",
+    "emulator_pid": 59,
+    "emulator_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "game": "NPUB31202 01.24",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "new_client_patches": false,
+    "state": "owned containers stopped; four baseline files and tools restored"
+  },
+  "fixture": {
+    "original_path": ".d1/worktrees/warmind/.d1/n3-baseline.sqlite",
+    "original_sha256": "94b805683973156fbd12dc5686f643f5a511c879ea22c15d0bc57a733943f2ed",
+    "prepared_sha256": "1033c0353e355916441e80b4285f76ac229b25fa86c26ce90ad73c752a78d568",
+    "provenance": "Legitimate preN3 checkpoint, XP347230, all31owned items/23talents/74awards preserved. Normal migration8 and currentRPCN binding only. Actual preselection native resources independently compared. No reconstruction or progression normalization."
+  },
+  "final": {
+    "phase": "postgame",
+    "kills": 51,
+    "primary": 36,
+    "precision": 7,
+    "deaths": 1,
+    "xp_before": 347230,
+    "xp_after": 352745,
+    "combat_xp": 1315,
+    "mission_xp": 3700,
+    "quest_xp": 500,
+    "rewards": [
+      "Gatewatch Type 3",
+      "Marshal-A1"
+    ],
+    "pending_rewards": 0,
+    "quest": "98b7 Secrets of the Fallen ->98b8 Talk to Zavala",
+    "completed_history": 44,
+    "ordinary_continue_seconds": 4
+  },
+  "bulk": {
+    "local": ".d1/runlogs/native-warmind-20261003",
+    "remote": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-warmind-x-20261003",
+    "trace_sha256": "c247a9ed3fcf8ab89051c86dc49dd129ecaae9c0db42a375bbbdbac98e360b08",
+    "final_db_sha256": "d24beef800a98053db2210e1295c0a80d3a791b845a70da6a186b0bc234b58ee"
+  },
+  "scope_limits": [
+    "Assisted functional parity, not unassisted difficulty/skill assessment",
+    "One unplanned public Captain death between amplifier scans; first scan retained and normal respawn used",
+    "Wave progress accepted from actual clears and authored transitions, never member slots or fixed kill count",
+    "Numeric serial/clock/cipher parity and exact historical XP/combat statistics not required; combatXP differs with actual precision/kill mix",
+    "Preflight overlay is offline test-only and absent from production binary"
+  ],
+  "artifacts": {
+    "captures/rpcs3/analysis/20261003-native-warmind-x/assistance.json": "f5634d9f587515e8d408e59d5b547663970cdfd505d5acef833cb1178f2a2f9e",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/cleanup.json": "e7c74cb58d3e128de7919bd122dfe0f996cb851defd3c3e0cc2033694ab10c1a",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/compare_profile.py": "c5972e0f0709d2abe25982feb8cede83b62027f3c3a845e6928f0db17d4e43d7",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/final-servitor.png": "15832fb5d3fe766aeb4a9fd0f9f4da14a7e01265c7b1a3abc4dd6e7a06ad5bbc",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/final-state.json": "3704aba698d486ab836b4471ac2c94ec36af7c7a739495cf5f318b523f999a20",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/first-objective.png": "3d26f9731ab83d6457067c6f4d9041960785955e381d0e7e7f2b918669c8b017",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/fixture-preflight.log": "3424cc5fcf663a460b68366de7683838926bf77aa7653b40efb7231f9a5dd006",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/fixture-report.json": "c3f6423707be746c229f5c8919a5b3b37e24d8ab26c868e4789d7945d66a7fa5",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/initial-authored-globals.json": "acc2d7aeb84e06604f721ce36a0beebd6450fa10f3c1b0b18bfd63cd1a85dd1c",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/launch-preflight.log": "b1063b354481fb78d6698e8db3105d08ec2752bfba85d6a0301bcbfb4af267f8",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/milestones.json": "ad9837b5a654a2d67020d4dd712121a0c1be0431653e232e209536a004f86de0",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/mission-complete.png": "0faed0bef2b1d1447ed628428ff490f7d11c0e67f1dd20d40d95c26ecf7539cd",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/native-milestones.json": "780ac5adaa0f7ef0889d986d58492c45dbdd8dad3d449aad04110ec7de945668",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/orbit.png": "ee29d2bc1b7475969d890a91971e500fe6d918df749ef3fa65a77aaae9878420",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/ordinary-inputs.json": "2976737e452ce01827cd1400c6b7ed7f4e8afb12ee5b1a32355e51ea914d31f9",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/preflight_test.go.txt": "3be8137a3e41407a01ab4ee714dec11cf3d3ad5590c05295a528bd145bf5b82d",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/public-death.png": "eb6fab010df5156e05327ebd7a7c30b7098f30137e71c88ff16d4a21dbca36ec",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/resource_compare.py": "f4ac7ed0b53aae5f4fc1ae1a181faf8569e8e6f0dfb69ea8bbf16f0846d3cbf5",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/results-controls.json": "d2cf42fd45f90ec8890cb92dde5fbd1ef7acbcc46c81a516f00d4982aeed6cd2",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/rewards.png": "d5e6c59a6b2540e9d1563448ab04a84748f4fefd912d05e2e2781ccf6fd2f19a",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/route-evidence.json": "a04c0e72d092f50fcdc7dba3dc30ab89dc1728dbb9019ee27dff5472db0ee0ba",
+    "captures/rpcs3/analysis/20261003-native-warmind-x/terminal-defense.png": "a87cf27e97cd511d1d08d4222eb901678e4d3caaca853089be89df0d5604172e"
+  }
+}

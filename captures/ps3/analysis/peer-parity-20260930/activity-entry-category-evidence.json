@@ -1,0 +1,108 @@
+{
+  "scope": "Bounded field-intent investigation for activity-player native offsets +44/+48. Hash preimages alone do not establish field semantics. Selected Strike/Patrol category at +44 is independently supported by manifest activityTypeHash; +48 remains unknown and policy is bounded to Devils Lair / Cosmodrome Patrol source windows, one each.",
+  "date": "2026-09-30",
+  "manifest": {
+    "source": ".d1/runlogs/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "tables": {
+      "DestinyActivityDefinition": 653,
+      "DestinyActivityTypeDefinition": 67,
+      "DestinyActivityBundleDefinition": 310,
+      "DestinyActivityModeDefinition": 36,
+      "DestinyActivityCategoryDefinition": 7
+    },
+    "matches": []
+  },
+  "dictionary": {
+    "wordlist_sha256": "40fc5e5d4f1acdd40efcd29fb4ac9378efbdac41bc31042e41109d5e06634b95",
+    "arguments": [
+      "-roots",
+      ".d1/runlogs/generated-acceptance-20260926/event-hash-targets",
+      "-wordlist",
+      ".d1/fnv-recovery-20260915/quicktag-wordlist.txt",
+      "-out",
+      ".d1/runlogs/generated-acceptance-20260926/event-hash-dictionary.json"
+    ],
+    "wordlist_lines": 4449879,
+    "token_count": 402485,
+    "candidate_counts": {
+      "wordlist_per_algorithm": 4449879
+    },
+    "targets": [
+      {
+        "hash": "0x71aec1dc",
+        "locations": [
+          {
+            "file": ".d1/runlogs/generated-acceptance-20260926/event-hash-targets/values.go",
+            "line": 3,
+            "kind": "integer"
+          }
+        ],
+        "matches": [
+          {
+            "name": "daily",
+            "algorithm": "fnv1",
+            "method": "underscore-fragment"
+          }
+        ]
+      },
+      {
+        "hash": "0xb9d966e7",
+        "locations": [
+          {
+            "file": ".d1/runlogs/generated-acceptance-20260926/event-hash-targets/values.go",
+            "line": 2,
+            "kind": "integer"
+          }
+        ],
+        "matches": [
+          {
+            "name": "portal",
+            "algorithm": "fnv1",
+            "method": "underscore-fragment"
+          }
+        ]
+      },
+      {
+        "hash": "0xd07bb2d7",
+        "locations": [
+          {
+            "file": ".d1/runlogs/generated-acceptance-20260926/event-hash-targets/values.go",
+            "line": 4,
+            "kind": "integer"
+          }
+        ],
+        "matches": [
+          {
+            "name": "patrol",
+            "algorithm": "fnv1",
+            "method": "underscore-fragment"
+          }
+        ]
+      }
+    ]
+  },
+  "authored_scan": {
+    "roots": [
+      ".d1/lair-generation-tags",
+      ".d1/story-generation-tags",
+      ".d1/destination-core-tags",
+      ".d1/guardian-city-tags"
+    ],
+    "files": 20232,
+    "matches": []
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "script": "tools/GhidraFindWordValues.java",
+    "values": [
+      "b9d966e7",
+      "71aec1dc",
+      "d07bb2d7",
+      "f502dd07"
+    ],
+    "scope": "Aligned 32-bit initialized-memory word scan, not exhaustive runtime construction or split PPC immediates. No matches. Earlier event descriptor/consumer chain is preserved in activity-events-native.txt; concrete event class registration remains partial."
+  },
+  "source_survey": "captures/ps3/analysis/peer-parity-20260930/activity-entry-fields.json"
+}

@@ -115,13 +115,13 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	}
 	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": darkWithinCombatXP(in)}}
 	if kind == "respawn" {
-		if consume, err := a.devilsCheckpoint.respawn(ctx, a, s); consume || err != nil {
-			return err
-		}
 		event.Type, event.Data = "player.respawned", nil
 		if a.kind == "devils-lair" {
 			state := a.game.Snapshot().State
 			event.Data = map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]}
+		}
+		if consume, err := a.devilsCheckpoint.respawn(ctx, a, s, event); consume || err != nil {
+			return err
 		}
 		if err := a.game.Dispatch(ctx, event); err != nil {
 			return err
@@ -164,14 +164,6 @@ func darkWithinWizardKill(in StoryIncident) bool {
 	return wizard && encounter
 }
 
-// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
-// changes validated counters: kills, primary/precision fractions and counts, and the
-// two native solo death counters. The record's enclosing stream supplies its
-// epoch and sequence; no capture clock or another player's stats are copied.
-func buildMissionStatsSensor(stats missionStats) ([]byte, error) {
-	return buildMissionStatsSensorState(stats, false)
-}
-
 func missionStatisticValues(stats missionStats, initialize bool) ([]*float32, error) {
 	if stats.Kills < 0 || stats.Precision < 0 || stats.Deaths < 0 || stats.Precision > stats.Kills || stats.Primary < 0 || stats.Primary > stats.Kills || stats.Kills > 1<<24 || stats.Deaths > 1<<24 {
 		return nil, fmt.Errorf("invalid mission statistics")
@@ -207,6 +199,10 @@ func missionScoreboard(key uint64, stats missionStats, initialize bool) (Activit
 	return ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{player})}, nil
 }
 
+// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
+// changes validated counters: kills, primary/precision fractions and counts, and the
+// two native solo death counters. The record's enclosing stream supplies its
+// epoch and sequence; no capture clock or another player's stats are copied.
 func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, error) {
 	board, err := missionScoreboard(0, stats, initialize)
 	if err != nil {
@@ -249,8 +245,12 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
 		}
 		key := StorySensorKey{0x4786c0e0, 15, 0}
-		if old, ok := core.MissionAuthority[key].(ActivityScoreboard); ok && old.Players != nil && len(*old.Players) > 0 {
-			(*board.Players)[0].Rewards = (*old.Players)[0].Rewards
+		if old, ok := core.MissionAuthority[key].(ActivityScoreboard); ok {
+			board.gameplayClock = old.gameplayClock
+			board.ClockReference = old.ClockReference
+			if old.Players != nil && len(*old.Players) > 0 {
+				(*board.Players)[0].Rewards = (*old.Players)[0].Rewards
+			}
 		}
 		core.MissionAuthority[key] = board
 	}

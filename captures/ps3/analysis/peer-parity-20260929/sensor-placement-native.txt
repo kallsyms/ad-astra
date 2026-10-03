@@ -1,0 +1,53 @@
+PS3 1.24 sensor placement/application boundary, 2026-09-29
+Original CA-only ELF SHA256:
+c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Manifest: progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json
+
+Analysis used the owned scratch Ghidra project. PeerDecompile temporarily NOPs
+register-save thunks and corrects no-return annotations; readOnly discards the
+analysis mutations. No gameplay ELF was modified. This describes original ELF
+instructions/semantics, not a hash of modified analysis bytes.
+
+001df644:
+- S05 stream-start controls manager+614.
+- For each located sensor, read signed sensor+3c.
+- Apply record only if +3c equals active map bubble, is negative, or >127.
+  Otherwise skip the declared record bit extent.
+- Authority reset and sensed reset independently initialize their schema buffers.
+- Sensed block's first bit (PlayerSensorObservation.UnknownFlag) is stored at
+  sensor+16. Received sensed sequence is stored at sensor+10.
+- Authority/sense application clears sensor initial_pending+15 only after the
+  appropriate reset/decoder success; then manager+618 decrements.
+- Post-application passes use the same map-bubble eligibility condition.
+
+001df358:
+- Completion barrier checks initial_pending+15 only for sensors eligible under
+  that same map-bubble condition. Pending local sensors in another map bubble
+  do not prevent completion of the resident global set.
+
+0014dcf4 ->00158dbc:
+- Read current context's activity-slice field at context+110c.
+- Map bubble = (slice >> 3) & 0x3f; ffffffff remains -1.
+
+Authored exporter tools/package_sensor_catalog.py:scene_roster:
+- Global placement means placement.map_bubble == -1.
+- Scene roster includes global placements plus placements for its map bubble.
+- ResourceGroups separately select the service's authored resource arrays.
+
+Independent exact key-set comparisons:
+July28 Ishtar source13966 scene80: all280 keys (after Current80).
+July28 Ishtar target14213 scene224: global17 keys (Requested224).
+July28 Ishtar target14277 scene224: all89 keys (after Current224).
+July28 Ishtar source14303 scene80: global98 keys (Current now foreign224).
+July30 Patrol source13663 scene56: all285 keys (after Current56).
+July30 Patrol target14355 scene48: global148 keys (Requested48).
+Counts summarize exact set equality, not a packet-size or family filter.
+
+Sensed metadata follow-up, unresolved semantic name:
+001de2f8 initializes sensor+16 to0 when a sensed schema exists, to1 otherwise;
+it separately constructs m_last_extracted_sense_state and
+m_last_received_sense_state. 001df644 overwrites +16 from the S05 bit.
+001decb0 extracts changed sensed state and proposes previous sequence+1 for C06.
+A general server-side UnknownFlag transition policy is not established by these
+client routines. Candidate readers0027c4d0 and0091cdd4/0091ce50 were unrelated.
+Preserve the field rather than guess a name or always set true after C06.

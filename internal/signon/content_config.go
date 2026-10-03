@@ -154,9 +154,26 @@ func retailContentConfig(opts Options) []byte {
 	if value := strings.TrimSpace(opts.RetailContentPath); value != "" {
 		config.ManifestPath = value
 	}
-	w := wire.NewEncoder()
-	w.Varint(1, 21485036951714816)
-	w.Varint(2, 0)
-	w.Bytes(3, config.Marshal())
-	return w.BytesValue()
+	return configurationEnvelope{
+		UnknownField1: 0x004c5486fb7e3c00,
+		UnknownField2: 0,
+		Configuration: config,
+	}.Marshal()
+}
+
+// configurationEnvelope owns the protobuf wrapper around the tagged stream.
+// The two header values are stable in independent May/September hardware runs;
+// their native consumers and semantic names remain unresolved.
+type configurationEnvelope struct {
+	UnknownField1 uint64
+	UnknownField2 uint64
+	Configuration clientConfiguration
+}
+
+func (e configurationEnvelope) Marshal() []byte {
+	out := wire.NewEncoder()
+	out.Varint(1, e.UnknownField1)
+	out.Varint(2, e.UnknownField2)
+	out.Bytes(3, e.Configuration.Marshal())
+	return out.BytesValue()
 }

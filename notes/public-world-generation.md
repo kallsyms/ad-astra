@@ -1,11 +1,34 @@
 # Generated public worlds
 
+October 3 native acceptance on generated source `e3c217a0` covers Moon and Mars
+natural cinematic retirement, playable location/weapon HUD, ordinary movement
+and normal departure to populated Orbit. Their NavMode still shows No Tracked
+Items; this does not establish campaign objectives or completion. The prior
+September 26 Mars departure stall remains unclassified; current success does
+not establish a causal fix.
+
+Ishtar displays FIND THE RESEARCH SITE and its waypoint at Current80 and returns
+normally to Orbit. Its actual Requested224 preload publishes map28's
+`726e51de:5:19` sequence with StartTick0/Marker0/reset/null source. The loaded
+Current80 native catalog has no map28 sequence component, so running script and
+audible music are not claimed. No Current224 traversal was required. The
+[bounded native proof](../captures/rpcs3/analysis/20261003-native-destinations/proof.json)
+binds first HUDs, movement, departures, typed preload and restored runtime.
+
 Patrol uses the same typed admission, membership, global state, authority masks
 and scene serializers as generated story/destination streams. Public Cosmodrome
-and Venus scenes use authored resource groups0+1; mission primaries retain0+2.
+and Venus scenes use authored resource groups0+1; mission primaries retain0+2
+plus their authored private dependencies.
 Missing provenance and missing admitted world lifetime fail explicitly. Moon/Mars
 auxiliary constructors did not previously have dedicated capture families; their
 population remains separate future acceptance work.
+
+Venus map28/state0's authored `seq_ambient_music` starts at world-clock origin
+on first registration, including target preload. This is reconstructed named
+area policy, supported by independent July28/July30 captures; the original
+producer script is unresolved. Other Venus and Mars ambient-music placements
+remain stopped. Later marker, source and start-time commands survive refresh,
+commit and re-entry. See [initialization evidence](../progress_logs/2026-10-02-authored-initialization.md).
 
 `publicWorldState` normally owns one world per investment selection and character.
 Admitted Strike guests reuse their host's lifetime and never claim another ambient
@@ -62,12 +85,12 @@ membership overrides; direct generated Mars/Patrol launch
 selectors remain. Peer reservation/remote-host switches still operate on live
 owned transport credentials.
 
-The shared Strike/Lair integration must attach guests to the host's ambient
-world. Constructing a separate `publicWorldState` for each guest would duplicate
-population and authority. Remaining `legacy_lair_mothyards*`,
-`legacy_lair_shore`, Restoration/Lunar admission adapters and Lair projections
-are still isolated replay dependencies for that next migration. This stage does
-not claim they are generated, remove Docker captures, or establish emulator
-acceptance. Evidence, parity details and exact residual registrations are in
+The shared Strike/Lair integration attaches guests to the host's ambient world;
+constructing a separate `publicWorldState` for each guest would duplicate
+population and authority. The earlier legacy Lair/Restoration/Lunar capture
+adapters are retired. October3 Lair AC passed solo completion and AD separately
+passed checkpoint reload and renewed refinery combat; shared cooperative
+completion remains outside those proofs. The September26 migration inventory in
 [the dated log](../progress_logs/2026-09-26-public-world-generation.md) and
-[content evidence](../progress_logs/2026-09-26-public-world-content.json).
+[content evidence](../progress_logs/2026-09-26-public-world-content.json) records
+the earlier state, not current runtime dependencies.

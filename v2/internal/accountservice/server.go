@@ -27,6 +27,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/oauth2"
 )
@@ -82,10 +83,10 @@ func (s *Server) consumer(id string) (Consumer, bool) {
 type generator struct{}
 
 func (generator) Token(ctx context.Context, d *oauth.GenerateBasic, refresh bool) (string, string, error) {
-	a := random()
+	a := securetoken.New()
 	r := ""
 	if refresh {
-		r = random()
+		r = securetoken.New()
 	}
 	return a, r, nil
 }
@@ -93,11 +94,11 @@ func (generator) Token(ctx context.Context, d *oauth.GenerateBasic, refresh bool
 type codeGenerator struct{}
 
 func (codeGenerator) Token(context.Context, *oauth.GenerateBasic) (string, error) {
-	return random(), nil
+	return securetoken.New(), nil
 }
 func New(store *Store, cfg Config) (*Server, error) {
 	cfg.Origin = strings.TrimRight(cfg.Origin, "/")
-	if e := (identity.Client{URL: cfg.Origin, ID: "validate", Secret: strings.Repeat("x", 32)}).Validate(); e != nil {
+	if e := identity.ValidateServiceURL(cfg.Origin); e != nil {
 		return nil, e
 	}
 	seen := map[string]bool{}
@@ -106,14 +107,17 @@ func New(store *Store, cfg Config) (*Server, error) {
 			return nil, errors.New("duplicate consumer")
 		}
 		seen[c.ID] = true
-		if e := (identity.Client{URL: c.APIURL, ID: c.ID, Secret: c.Secret}).Validate(); e != nil {
+		if e := identity.ValidateClientCredentials(c.ID, c.Secret); e != nil {
+			return nil, e
+		}
+		if e := identity.ValidateServiceURL(c.APIURL); e != nil {
 			return nil, e
 		}
 		u, e := url.Parse(c.RedirectURI)
 		if e != nil || u.Fragment != "" || u.RawQuery != "" {
 			return nil, errors.New("invalid consumer redirect URI")
 		}
-		if e := (identity.Client{URL: c.RedirectURI, ID: c.ID, Secret: c.Secret}).Validate(); e != nil {
+		if e := identity.ValidateServiceURL(c.RedirectURI); e != nil {
 			return nil, e
 		}
 	}
@@ -223,7 +227,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.bungie.net; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action "+formTargets)
 		r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 		if s.Sessions.GetString(r.Context(), "csrf") == "" {
-			s.Sessions.Put(r.Context(), "csrf", random())
+			s.Sessions.Put(r.Context(), "csrf", securetoken.New())
 		}
 		if r.Method == "POST" && !strings.HasPrefix(r.URL.Path, "/internal/") && r.URL.Path != "/oauth/token" && r.URL.Path != "/oauth/revoke" {
 			if r.Header.Get("Origin") != "" && r.Header.Get("Origin") != cfg.Origin {
@@ -285,7 +289,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "password processing failed", http.StatusInternalServerError)
 		return
 	}
-	uid := random()
+	uid := securetoken.New()
 	if _, e = s.Store.exec(r.Context(), `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, uid, name, string(hash), time.Now().Unix()); e != nil {
 		http.Error(w, "username unavailable", http.StatusConflict)
 		return
@@ -318,7 +322,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid, destination
 		return
 	}
 	s.Sessions.Put(r.Context(), "uid", uid)
-	s.Sessions.Put(r.Context(), "csrf", random())
+	s.Sessions.Put(r.Context(), "csrf", securetoken.New())
 	if target := s.Sessions.PopString(r.Context(), "return_to"); strings.HasPrefix(target, "/oauth/authorize?") {
 		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
@@ -549,7 +553,7 @@ func (s *Server) discovery(w http.ResponseWriter, r *http.Request) {
 	send(w, 200, map[string]any{"issuer": o, "authorization_endpoint": o + "/oauth/authorize", "token_endpoint": o + "/oauth/token", "revocation_endpoint": o + "/oauth/revoke", "response_types_supported": []string{"code"}, "grant_types_supported": []string{"authorization_code", "refresh_token"}, "code_challenge_methods_supported": []string{"S256"}, "token_endpoint_auth_methods_supported": []string{"client_secret_basic"}, "scopes_supported": []string{"destiny"}})
 }
 func (s *Server) issueForUI(ctx context.Context, uid string, c Consumer) (string, error) {
-	verifier := random()
+	verifier := securetoken.New()
 	sum := sha256.Sum256([]byte(verifier))
 	code, e := s.Manager.GenerateAuthToken(ctx, oauth.Code, &oauth.TokenGenerateRequest{ClientID: c.ID, UserID: uid, RedirectURI: c.RedirectURI, Scope: "destiny", CodeChallenge: base64.RawURLEncoding.EncodeToString(sum[:]), CodeChallengeMethod: oauth.CodeChallengeS256})
 	if e != nil {

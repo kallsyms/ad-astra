@@ -1,0 +1,87 @@
+{
+  "scope": "Original69fe05b direct selected-account projection/scene readers outside registered burst definitions. This does not claim parity of their S05 records. One additional Guardian inside phase event found, outside the registered-burst inventory.",
+  "original_revision": "69fe05b",
+  "original_files": {
+    "guardian_projection.go": "f8cbc9f778415707602cdb2810c958e099e26f19b7d0205d1c3240b6258f8fff",
+    "story_projection.go": "ba128ede96c70ebe4678dcb48690ac6d1197d5184bfeb19ef61a0a4ca7caf564",
+    "devils_lair_projection.go": "8dc8ea2242a1b6b3d3a8a11ab39b8893b7391ac08963a4e4b87191ca878c3ab0",
+    "devils_lair_bubble.go": "184e3377890dc80d0f9e1e33846865c692d2b98f2cca8714b70043944f65c23e",
+    "devils_lair_checkpoint_roster.go": "0e21b6bdf03c2d6f03f8dac69c4ad6023f3781997d72c8b4e60c9d22ffe9f396",
+    "bubble_sensors.go": "679aa14fb30a5a1e88913c6a8caec54b95fe617196037ed45eb490050a6ae61a"
+  },
+  "sources": [
+    {
+      "path": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+      "sha256": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac"
+    },
+    {
+      "path": "captures/ps3/analysis/20260918-devils-lair/encounter-effects.jsonl",
+      "sha256": "f8017151bd6360ed4ebeaef12533d84f6f82325371848788a24b92fed73912fc"
+    },
+    {
+      "path": "captures/ps3/analysis/20260918-devils-lair/private-scenes.jsonl",
+      "sha256": "643a1a6d7559b01a20ac9be6f8a1e67414b67384e2407ffa8f8839d62a61d644"
+    },
+    {
+      "path": "captures/ps3/analysis/20260918-devils-lair/checkpoint-globals.json",
+      "sha256": "29e1f026de284f2a75492a562bb9724708dbc8b66b455e5b2244ca154d4c18d7"
+    }
+  ],
+  "loaders": [
+    {
+      "file": "guardian_projection.go",
+      "selection": "Exact guardianEffects frame/context keys; loader does not filter rowkind, so every selected row independently enumerated.",
+      "selected_rows": 56,
+      "kinds": {
+        "11": 3,
+        "1": 2,
+        "2": 2,
+        "5": 48,
+        "18": 1
+      },
+      "server12": [
+        {
+          "frame": 927,
+          "context": 124,
+          "effect": "inside",
+          "tags": [
+            2938
+          ],
+          "payload_bytes": 27,
+          "body_sha256": "b50c435a2825b7aba41cec692744670210f01ca14c58a76830834c12c86f69fc",
+          "current_producer": "Required: guardian inside effect lacks phase-event companion."
+        }
+      ]
+    },
+    {
+      "file": "story_projection.go",
+      "selection": "loadStoryProjection explicitly skips every response.RowKind != SASensorAuthUpdate before selected row lookup. No S12 can pass."
+    },
+    {
+      "file": "devils_lair_projection.go",
+      "selection": "readDevilsLairProjection rejects every response.RowKind != SASensorAuthUpdate. Minimized file inventory independently contains only S05."
+    },
+    {
+      "file": "devils_lair_bubble.go",
+      "selection": "Single frame8770 private scene requires S05 before parsing records."
+    },
+    {
+      "file": "devils_lair_checkpoint_roster.go",
+      "selection": "JSON named initial sensor records only, not a selected-account response/event stream."
+    },
+    {
+      "file": "bubble_sensors.go",
+      "selection": "capturedTowerAdmission selects frame917 S05 with body>9000 then returns sensor bytes."
+    }
+  ],
+  "minimized_files": {
+    "captures/ps3/analysis/20260918-devils-lair/encounter-effects.jsonl": {
+      "5": 54
+    },
+    "captures/ps3/analysis/20260918-devils-lair/private-scenes.jsonl": {
+      "5": 1
+    }
+  },
+  "other_fixture_readers": "fixtures.go generated-response, DirectorActivityStatus, RetailPreface and ActivityState readers select distinct outer message IDs; registered selected-account burst loader is inventoried separately.",
+  "mandatory_event_scope": "Registered original21 physical S12 rows across19 definitions plus one distinct direct Guardian inside event:22 total. City3 implemented,19 other rows across16registered definitions plus one direct effect queued. Wider retail-only families remain separately observed, not newly inferred conversion regressions."
+}

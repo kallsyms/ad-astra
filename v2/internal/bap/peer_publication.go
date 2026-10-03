@@ -299,6 +299,10 @@ func (s *Session) refreshPeerAdmission(ctx context.Context) {
 }
 
 func (s *Session) retireOwnedPeerPublication() {
+	s.retireOwnedPeerPublicationIfOwned(nil, 0)
+}
+
+func (s *Session) retireOwnedPeerPublicationIfOwned(expected *selectedAccountCore, expectedGeneration uint64) {
 	if s == nil || s.server == nil || s.server.Registry == nil {
 		return
 	}
@@ -309,6 +313,10 @@ func (s *Session) retireOwnedPeerPublication() {
 	main.resourcePublishMu.Lock()
 	defer main.resourcePublishMu.Unlock()
 	s.mu.Lock()
+	if expected != nil && (s.selectedCore != expected || s.resourceJoinGeneration != expectedGeneration) {
+		s.mu.Unlock()
+		return
+	}
 	role, generation, join := s.resourceJoinRole, s.resourceJoinGeneration, s.resourceJoin
 	s.mu.Unlock()
 	if s != main && role != SelectedAccountPrimaryStream {

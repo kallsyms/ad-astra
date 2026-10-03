@@ -144,6 +144,39 @@ restart sequences whose marker was already applied.
 Exact normalized fields and interval limits are in
 [`restoration-sequence-gap.json`](../progress_logs/mission-player-state-20260917-evidence/restoration-sequence-gap.json).
 
+## Generated sequence publication clocks (September 29)
+
+The generated scripted primary publisher now resolves new sequence activation
+against its final world publication sample, with a sparse gameplay clock in the
+same application stage. A five-capture survey found32 new activations, all with
+prior stopped authority and StartTick one tick before the containing S05; several
+controllers share that sample. Updates with the same marker and no restart retain their start; a marker change
+or explicit restart establishes a new sample. Whole-write retry and replacement
+baselines preserve the typed state used by the transmitted records. All8,044 full
+family5 records surveyed set authority reset; that full-state envelope is separate
+from deciding whether playback restarts.
+
+The independent Dark Within controller stage is byte-exact from the preceding
+Playing authority and a declared pending controller stage. The complete Started
+handler window still has later-objective/timer scheduling gaps and an unresolved
+dispatch clock. Guardian/City integration is also open. See the
+[scripted checkpoint](../captures/ps3/analysis/peer-parity-20260929/startup-scripted-checkpoint.json)
+and [detailed scope](../progress_logs/2026-09-29-startup-publication-stages.md).
+
+Same-world manager reinitialization now retains cumulative gameplay time through
+an explicit pause/resume segment. Initial samples the application tick before its
+publication; Playing resumes at its publication. Ordered whole-write receipts
+prevent late old-segment samples from changing the newer offset. Actual Lair
+checkpoint reset/resume preserves the scoreboard world and metadata through scene
+reconstruction, frozen retry and typed statistics merge. The independent audit
+chains both July 28 reinitializations and separately checks July 30: nine original
+clock/reference fields and three complete sparse scoreboard records match at
+declared simulation dispatch ticks. Full checkpoint windows remain unproved.
+Guardian outro reward deltas omit the clock; they do not establish a generic
+cinematic pause policy. See the
+[pause checkpoint](../captures/ps3/analysis/peer-parity-20260929/gameplay-clock-pause-checkpoint.json)
+and [clock evidence](../captures/ps3/analysis/peer-parity-20260929/gameplay-clock-lifecycle-evidence.json).
+
 ## Warmind amplifier closure stages
 
 An audit after trial I's first amplifier succeeded but second prompt did not

@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"reflect"
 	"sort"
 )
 
@@ -9,7 +10,7 @@ import (
 // by other maps. These are neutral reset records, not entry music starts or
 // previous encounter demands. Players, stats and timer are generated separately.
 func devilsCheckpointGlobals() (map[StorySensorKey]initialSensorRecord, error) {
-	defs, err := devilsCheckpointGlobalDefinitions()
+	defs, err := devilsLairGlobalDefinitions()
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +32,10 @@ func checkpointOwnedPlayerFamily(family int) bool {
 	return family == 12 || family == 15 || family == 17
 }
 
-func devilsCheckpointGlobalDefinitions() (map[StorySensorKey]SensorInitialDefinition, error) {
+// The three authored strike encounter states declare the primary activity
+// globals. Independent first-admission and checkpoint streams register this
+// same roster before loading a local encounter.
+func devilsLairGlobalDefinitions() (map[StorySensorKey]SensorInitialDefinition, error) {
 	scenes, err := loadPackageScenes()
 	if err != nil {
 		return nil, err
@@ -49,14 +53,29 @@ func devilsCheckpointGlobalDefinitions() (map[StorySensorKey]SensorInitialDefini
 				if err != nil {
 					return nil, err
 				}
+				if previous, exists := result[key]; exists && !reflect.DeepEqual(previous, def) {
+					return nil, fmt.Errorf("conflicting Lair global definition %+v", key)
+				}
 				result[key] = def
 			}
 		}
 	}
 	if len(result) != 106 {
-		return nil, fmt.Errorf("unsupported checkpoint global roster: %d", len(result))
+		return nil, fmt.Errorf("unsupported Lair global roster: %d", len(result))
 	}
 	return result, nil
+}
+
+// The primary registers these activity globals before its first Current, and
+// they remain resident when its local scene changes. Admission and checkpoint
+// share definitions; their constructors, live authority and reset policies stay
+// with their respective callers.
+func devilsLairSceneWithGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {
+	globals, err := devilsLairGlobalDefinitions()
+	if err != nil {
+		return packageSceneDefinition{}, err
+	}
+	return sceneWithGlobalDefinitions(scene, globals)
 }
 
 // This is checkpoint-only. Ordinary first-entry/travel keeps its own projection.

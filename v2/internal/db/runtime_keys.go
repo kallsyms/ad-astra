@@ -63,14 +63,10 @@ func nextItemRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) 
 }
 
 // Recover the boundary from legacy rows before startup repairs can delete any.
-// Reopening also accounts for offline imports. Already-deleted legacy identities
-// without a retained row/receipt cannot be reconstructed by this migration.
-func (s *Store) initializeRuntimeKeys(ctx context.Context) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
+// Later imports/upserts observe their keys in their own write transaction.
+// Already-deleted legacy identities without a retained row/receipt cannot be
+// reconstructed by this migration.
+func initializeRuntimeKeysTx(ctx context.Context, tx *transaction) error {
 	for _, source := range []struct {
 		space runtimeKeySpace
 		query string
@@ -119,7 +115,7 @@ UNION SELECT runtime_key_hex FROM bungie_item_receipts`, nil},
 			}
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 // These durable receipts can outlive their awarded inventory. Read only known

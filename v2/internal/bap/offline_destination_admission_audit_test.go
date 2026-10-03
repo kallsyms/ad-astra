@@ -19,6 +19,8 @@ type admissionCaptureStream struct {
 	Join       SelectedAccountJoin
 	Request    SelectedAccountRequest
 	JoinFrame  int
+	Host       *SelectedAccountJoinResult
+	HostFrame  int
 	Director   *auditInputFrame
 	Global     *GlobalActivityState
 	Membership map[string]any
@@ -136,6 +138,14 @@ func TestOfflineDestinationAdmissionCorpus(t *testing.T) {
 				stream.Kinds = append(stream.Kinds, response.RowKind)
 			}
 			switch response.RowKind {
+			case 0x04:
+				if stream.Host == nil {
+					host, err := ParseSelectedAccountJoinResult(response.Body)
+					if err != nil {
+						t.Fatal(err)
+					}
+					stream.Host, stream.HostFrame = &host, frame.Order
+				}
 			case SAGlobalActivityState:
 				if stream.Global == nil {
 					global, err := ParseGlobalActivityState(response.Body)
@@ -165,7 +175,7 @@ func TestOfflineDestinationAdmissionCorpus(t *testing.T) {
 		sort.Ints(connections)
 		for _, connection := range connections {
 			stream := streams[connection]
-			row := map[string]any{"source": path, "sha256": fmt.Sprintf("%x", hash.Sum(nil)), "connection": connection, "join_frame": stream.JoinFrame, "join": stream.Join, "reference_global": stream.Global, "reference_membership": stream.Membership, "reference_sensors": stream.Sensors, "reference_kinds": stream.Kinds}
+			row := map[string]any{"source": path, "sha256": fmt.Sprintf("%x", hash.Sum(nil)), "connection": connection, "join_frame": stream.JoinFrame, "join": stream.Join, "reference_host": stream.Host, "host_frame": stream.HostFrame, "reference_global": stream.Global, "reference_membership": stream.Membership, "reference_sensors": stream.Sensors, "reference_kinds": stream.Kinds}
 			if stream.Director != nil {
 				row["preceding_director_frame"] = stream.Director.Order
 			}

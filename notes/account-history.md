@@ -14,9 +14,21 @@ unverified.
 
 Fresh explicit demo database seeds initialize history from the complete native
 bootstrap scalar arrays in `v2/internal/investment/demo_account_history.json`.
-That asset records capture/frame provenance and payload hashes. Existing demo,
-real and imported accounts receive no automatic history migration. Changing a
-seed or reopening cannot reassert previously cleared flags.
+That asset records capture/frame provenance and payload hashes. Game-schema
+migration8 also fills missing history, offers and character native values for
+legacy explicit demos whose earlier inventory migration omitted them. It never
+replaces a present native-values key or account row, including explicit null,
+empty or zero values. Changing a seed or reopening cannot reassert cleared data
+after this one-time migration.
+
+Legacy eligibility requires appearance source `titan-light8`, no `created_by`
+provenance and no character/account import receipt. Missing `guardian_intro`
+selects the old tower demo; a present flag must be Boolean. Account baselines
+require exactly one character, because multiple or mixed characters cannot
+establish which seed the account owned. Eligible demo characters on such
+accounts can still receive their own missing native values. Real, created and
+imported accounts receive no inferred baseline. Inventory, character history,
+progression counters and earned receipts remain owned state.
 
 June08 bootstrap118 has92 raw3 entries, raw2 at2301/2302, and2466 raw1 entries.
 June16 Amanda1280 independently sets account378/1981 to3, while its selected
@@ -53,8 +65,10 @@ that these values alone establish every platform eligibility condition.
 `AccountOffers` and `UpdateAccountOffers` require an account-scoped store.
 Updates are trusted server operations; no generated request, client setting,
 HTTP endpoint or level rule grants them. Fresh explicit demo databases get
-the complete native arrays from `demo_account_offers.json`. Real/imported/
-existing accounts receive no inferred entitlement initialization or repair.
+the complete native arrays from `demo_account_offers.json`. The one-time legacy
+explicit-demo migration follows the same eligibility and missing-row rules
+above. Real/imported accounts receive no inferred entitlement initialization
+or repair.
 Absent stored knowledge omits field14. Packed0 decodes to signed enum-1;
 its validity as unknown state is not established. The first trusted update
 requires all256 entries; later updates may be partial. Fresh-account Director

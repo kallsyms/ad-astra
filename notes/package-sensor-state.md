@@ -19,8 +19,18 @@ uses group0+2 for primary and group0+1 for auxiliary; native role names remain
 unresolved. Missing source metadata is an error in generated destination snapshots,
 not permission to emit every sensor. Retained authority overlays only scoped keys.
 This affects Guardian side scenes and Moon/Mars/Venus primary rosters; Tower uses
-a separate unchanged snapshot path and legacy Lair awaits catalog enrichment.
+a separate snapshot path. Lair's106 activity-global definitions are shared
+across its authored encounter states at first admission.
 See [the story source audit](../progress_logs/2026-09-26-story-generation.md).
+For Restoration/Dark Within/Warmind, authored scenario state+0x0c is the native
+`in-public-bubble` flag. Their primary additionally owns group1 global placements
+from private states, selected across that admitted scenario. Missing public/private
+metadata fails validation; original resource groups stay intact. This adds four
+controllers already present before first Current in independent mission streams,
+while excluding 572 public group1 globals. Typed initial authority supplies two
+inactive timers, a reconstructed one-shot 300-tick Blast-transition timer, and
+the object filter's extracted family4 content token. Publication and replacement
+recovery preserve later commands. See [the initialization evidence](../progress_logs/2026-10-02-authored-initialization.md).
 Cosmodrome and Venus ambient population/entry policy is now generated from
 authored state; remote encounter acceptance remains pending. Constructor-valid
 state alone does not establish preservation of prior active encounters.
@@ -154,6 +164,22 @@ D1 behavior; tentative interpretations are marked.
 | 37 | Passenger (`skiff_passenger`) | `8080228d` | `80802213` |
 | 40 | Authored scene/animation task, exact class name tentative | — | `80800556` |
 
+Family37 fresh authority and sensed buffers both begin with scalar0 and a null
+sensor reference. The sensed envelope independently has reset=true, flag=false
+and sequence0 in14 full records across three runs. The typed mission initializer
+reproduces those complete records; four observed attach/release publications
+reset full authority while omitting sense. Validated C06 retires fresh sensed
+initialization across primary replacement and authority-baseline recovery. An
+explicit Lair checkpoint creates a new controller lifetime. `Unknown00` remains
+unnamed after the documented native consumer search; these are bounded wire and
+lifecycle findings, not a recovered universal attachment engine. Evidence:
+`progress_logs/2026-09-29-passenger-state-lifetime.md`.
+
+One concrete remaining decoder gap is July30 frame54007: production
+`DecodeStorySense` rejects dynamic type34 schema `8080244d`. This is separate
+from the decoded passenger records and must remain visible in broad corpus
+completeness claims.
+
 C06 decoding shares the family/schema bindings from the normalized package
 catalogs. Startup rejects conflicting bindings and unknown sensed schema roots;
 complete decoding still precedes stream/scene ownership validation. The current
@@ -201,6 +227,16 @@ names, preserving multiple matches. It does not claim registry key `992bb471`
 is the hash of any of these names. `811c9dc5` is the empty-string FNV-1 value.
 
 ## Native schema initialization
+
+Complete mission lifetime and passenger command authorities use the shared
+full-reset policy in `missionCommandRecord`; sparse optional controllers retain
+their own policy. The lifetime survey covers222 full records across three runs
+and phases0/1/3/4/6/7/8, all reset1. This fixes the reset envelope without
+inventing earlier lifetime scalar semantics. Dynamic value schema8080244d is
+also decoded with its optional native+0c four-bit code retained as
+`Unknown0CQuantized`, preserving absence versus zero. Evidence and scope:
+`progress_logs/2026-09-29-dynamic-value-lifetime-reset.md` and
+`captures/ps3/analysis/peer-parity-20260929/decoder-lifetime-proof.json`.
 
 Static PS3 1.24 trace in the same binary used by the existing schema research:
 
@@ -536,6 +572,22 @@ for an authored two-second timer. Remaining objective root-field omissions
 delegate to native constructor values that have not been individually recovered.
 Only one independent Dark Within completion source was identified in this audit.
 
+The September29 [retained-deadline audit](../progress_logs/2026-09-29-results-deadline-publication.md)
+uses earlier Countdown authority, a declared clock origin and the actual elapsed
+timer/drain path. Restoration, Dark Within and Warmind now match the complete
+coupled timer/lifetime selected-account payload, including its S05 clock. These
+are three neighborhoods in one hardware run. Results preserve the earlier
+`Unknown4C4`, publish full lifetime reset, and derive the terminal timer sample
+from its retained deadline. Its broader lifetime meaning and earlier phase
+update/reset policy remain unresolved. The subsequent
+[idle-publication checkpoint](../progress_logs/2026-09-29-sensor-idle-publication.md)
+restores the earlier successful S05 receipt and runs the idle/results timers.
+All three complete selected-account windows now match row order, bytes and
+contexts under a declared clock/write origin and shared due-idle dispatch
+priority. Seven independent hardware files support the recurring30-tick idle
+sequence. Original TCP grouping and captured encrypted-wire equality remain
+outside this comparison.
+
 The [shared command-publication audit](../captures/rpcs3/analysis/20260927-offline-command-deltas/README.md)
 now separates `missionSensorApplication.Publication` from retained authority.
 Guardian, story and Lair ordinary commands serialize resolved sparse changes;
@@ -554,3 +606,105 @@ Native equal-revision actor evidence remains scoped to its command/cohort
 consumers, not general full-versus-sparse equivalence. The two-run offline
 comparison preserves identical accumulated state, but live callback timing and
 the initial Guardian troop failure remain unresolved.
+
+Entity release no longer uses a 100 ms aggregation timer. Map-owner withdrawal,
+entity claims and membership withdrawal have distinct source-scoped lifetimes;
+empty initial abdication can withdraw an owned map before first Current. Native
+current/next-epoch and partial-purge semantics, including the independent June
+Moon and July Guardian evidence, are summarized in
+[the bubble lifecycle notes](bubble-transitions.md#incremental-entity-release-and-empty-abdication).
+
+Family28 ambient monitors now have typed mandatory authority (`808006eb`,
+reference+signed32) and sensed (`808005c3`,bool/bool/signed32/signed32) fields.
+A scoped fresh-world policy uses null authority reference/+08 zero and an
+independently reset zero sensed buffer. This is supported by284 record
+observations across three runs (281 inactive authorities, three active), not
+284 independent lifetimes or a recovered monitor-specific constructor.
+Preexisting active authority remains intact. All current eligible Venus62 and
+Patrol102 monitor keys are local and unique to one scene/slice.
+
+Known initial sensed buffers belong to the retained public scene, not the
+activity socket. Validated live C06 invalidates that fresh buffer across socket
+replacement. Refresh and replacement omit unresolved live S05 metadata rather
+than synthesizing a zero reset; complete new-manager live-state restoration
+remains open. Ishtar's later committed scene now matches26/89 complete records
+(previously17/89), including all nine monitors; whole output-window equality
+remains unproven. See [monitor evidence](../progress_logs/2026-09-29-monitor-initialization.md).
+
+Native001df644 does not require an explicit sensed block to clear initial
+pending (+15): the sensed-success flag starts true and remains true when that
+block is absent. Valid authority reset is sufficient for that branch. A
+present sensed block without reset while pending is different and fails that
+initialization condition. This rules out a generic "always add sensed reset"
+loading fix; it does not prove native gameplay acceptance.
+
+### Sensed feedback publication (September29)
+
+Ordinary validated C06 retains observations without republishing the whole
+scene. Owned ambient population changes publish only changed controller keys;
+startup advances retain the existing full snapshot until their stage/companion
+window is reconstructed. Mission publication owns deferred feedback through the
+actual whole-write receipt, then drains newer demand from current state. A
+retired scene cannot publish its old changed keys into its successor.
+
+July28 startup lifetime bytes now compare exactly from preceding state plus
+actual C06, but the complete windows remain open: Ready14024 includes a player;
+Playing14081 includes the player roster, then objective Phase2 and scoreboard;
+waypoint Phase3 follows at14121 after load/global traffic. Current startup
+publishes the final Phase3 presentation immediately. The intermediate state's
+necessity remains unproven; current acceptance requires correct initial HUD and
+subsequent objective progression in-game, rather than the same tick schedule. See
+`progress_logs/2026-09-29-sparse-feedback-publication.md` and
+`captures/ps3/analysis/peer-parity-20260929/sparse-feedback-proof.json` for the
+bounded source/check evidence and explicit limitations.
+
+The October2 prior-state audit now retains family17 timers and merges sparse
+family32 objectives. Dark45031 is logical Phase1 (raw2 with bias1), whereas
+Venus14081 and Restoration3317 are logical Phase2; all later present Phase3
+waypoints. No universal intermediate-phase gate has been recovered. Dark's
+`bdf3e29c:17:30` row coinciding with startup belongs to an ambient respawn timer:
+the same300-tick rearm sequence spans Restoration and persists after the opening
+objectives retire. It is not established as an activity-ready response, nor
+does it justify repeating other timers. See the
+[corrected chronology and limits](../progress_logs/2026-10-02-startup-state-semantics.md).
+
+## Destination cinematic retirement delivery (October 2)
+
+Moon/Mars cinematic incidents now retain observed movie revisions separately from
+published authority. Ended and direct Retired use the same frozen cinematic
+publication owner as Guardian/City. Retirement publishes only the changed movie,
+playable globals and membership load; its complete write commits the playable
+request. A failed write retains the same batch, and ordinary owned traffic can
+resume it without another incident. Same-selection replacement restores the
+published baseline, retains pending observations and resets the manager-local
+incident serial. A late Ended receipt cannot erase a newer Retired observation.
+
+The outgoing membership revision is reserved before writing, allowing an early
+C24 acknowledgment. Receipt application updates only the owned load goal and
+placement fields, preserving newer Current/roster observations. Actual-writer
+failure, cancellation, later input and replacement tests cover these boundaries.
+This is delivery validation, not renewed native Moon/Mars objective or return-to-
+Orbit acceptance; those remain separate from the September 26 live evidence.
+
+### Primary activity globals and direct heartbeat publication
+
+Lair first-primary initialization and checkpoint reconstruction register the same
+106 authored global definitions from its three strike encounter states. Ordinary
+primary scene snapshots now include that shared definition roster while keeping
+live values and local placement lifetime separate. The source arrays and every
+duplicate definition agree; auxiliary scopes remain unchanged.
+
+The direct first-primary C0f publication retains its frozen initialization through
+the existing baseline receipt, including failed-write retry and replacement.
+`Published`/`Visited*` can reflect prepared initialization; use the owned write
+receipt for delivery claims. Already-owned compound builders retain their own
+publication plans and do not acquire a second baseline.
+
+The four Cosmodrome group1 globals51f665ba:33:30,6071a5f0:17:17 and
+bdf3e29c:17:26/30 occur before the first primary Current, not after prior scene
+visits. Their authored primary registration dependency is unresolved; selected
+scene/group filtering still omits them. Scenario+30's script-resource table is
+an investigation lead, not yet a registration policy. Fresh Ishtar music starts
+at0/0 in retail while generated policy remains stopped; restored prior music is
+retained correctly through handoff. See
+[the scoped evidence and remaining questions](../progress_logs/2026-10-02-public-handoff-global-residency.md).

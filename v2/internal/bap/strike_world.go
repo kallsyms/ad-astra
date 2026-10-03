@@ -337,12 +337,19 @@ func (s *Session) handleStrikeWorld(ctx context.Context, w *strikeAdmissionState
 		}
 		return true, s.sendStrikeGuestScene(ctx, w, false)
 	case SAActivityClientRequestRefresh:
+		if _, err := ParseActivityClientRefresh(req.Body); err != nil {
+			return true, err
+		}
 		// The client can discard an early scene while creating the slice and
 		// explicitly asks for it again. An empty keepalive cannot satisfy C11.
 		s.strikeSceneReady = true
 		return true, s.sendStrikeGuestScene(ctx, w, true)
 	case SAActivityClientKeepaliveRequest, SAKind06:
 		s.mu.Lock()
+		if s.ownsSensorIdle(s.sensorIdle) {
+			s.mu.Unlock()
+			return true, nil
+		}
 		r := s.restorationWire().sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
@@ -409,5 +416,7 @@ func (w *strikeAdmissionState) currentScene(start bool) ([]byte, error) {
 		snapshot.Published = false
 		snapshot.VisitedSensors = map[StorySensorKey]bool{}
 	}
+	// Guest fanout has its existing independent owner and best-effort policy.
+	snapshot.MissionPublishing = false
 	return snapshot.destinationSensorSnapshot(index, start)
 }

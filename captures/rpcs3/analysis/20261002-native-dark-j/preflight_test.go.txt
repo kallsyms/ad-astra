@@ -1,0 +1,137 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestHistoricalDarkFixturePreflight(t *testing.T) {
+	dir := os.Getenv("D1_DARK_FIXTURE_DIR")
+	if dir == "" {
+		t.Fatal("explicit directory required")
+	}
+	ctx := context.Background()
+	var seeds map[string]investment.DemoInventorySeed
+	var values []int32
+	for name, target := range map[string]any{"explicit-prior-state.json": &seeds, "prior-native-values.json": &values} {
+		data, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(data, target); err != nil {
+			t.Fatal(err)
+		}
+	}
+	expected := seeds["historical-dark-ad"]
+	report := map[string]any{}
+	for _, label := range []string{"prepared-before-mission", "fresh-demo-control", "reconstructed-dark"} {
+		seed := "none"
+		if label == "fresh-demo-control" {
+			seed = "tower-solo-gold"
+		}
+		store, err := db.Open(ctx, filepath.Join(dir, label+".sqlite"), seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := loadCharacterInvestmentState(ctx, store, "titan-light8")
+		if err != nil {
+			t.Fatal(err)
+		}
+		payload, err := BuildCharacterInvestmentResources(ctx, store, "titan-light8", 0, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(dir, label+"-resources.bin"), payload, 0600); err != nil {
+			t.Fatal(err)
+		}
+		rows, err := ParseResourceListPayload(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actual := map[string]RuntimeItemState{}
+		var keys [20]uint64
+		for _, p := range rows.Parents {
+			for _, c := range p.Children {
+				if c.Token == BAP7BTokenSelectedActivity {
+					keys, _, err = selectedEquipmentPrefix(c.Body)
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				if c.Token == BAP7BTokenRuntimeItem {
+					item, e := DecodeRuntimeItemState(c.Body)
+					if e != nil {
+						t.Fatal(e)
+					}
+					actual[fmt.Sprintf("%016x", item.Key)] = item
+				}
+			}
+		}
+		owned := map[string]db.Item{}
+		for _, item := range state.Items {
+			owned[item.RuntimeKeyHex] = item
+		}
+		refs := map[string]bool{}
+		for _, ref := range state.References {
+			if _, ok := owned[ref.RuntimeKeyHex]; !ok {
+				t.Fatal("unowned reference")
+			}
+			refs[ref.RuntimeKeyHex] = true
+		}
+		equipped := []string{}
+		buckets := map[string]bool{}
+		for _, key := range keys {
+			if key == 0 {
+				continue
+			}
+			hexKey := fmt.Sprintf("%016x", key)
+			item, ok := owned[hexKey]
+			if !ok || !refs[hexKey] {
+				t.Fatal("equipment without owned reference", hexKey)
+			}
+			if buckets[item.Bucket] {
+				t.Fatal("duplicate equipment bucket")
+			}
+			buckets[item.Bucket] = true
+			equipped = append(equipped, hexKey)
+		}
+		if label == "reconstructed-dark" {
+			if !reflect.DeepEqual(state.History, expected.History) || !reflect.DeepEqual(state.NativeValues, values) {
+				t.Fatal("prior availability inputs differ")
+			}
+			wantKeys := []string{}
+			for _, item := range expected.Items {
+				if !item.Equipped {
+					continue
+				}
+				wantKeys = append(wantKeys, item.Key)
+				got, ok := actual[item.Key]
+				if !ok || got.RawKind != item.Kind || got.Talents != item.Talents {
+					t.Fatal("published equipped talent differs", item.Key)
+				}
+			}
+			if !reflect.DeepEqual(equipped, wantKeys) {
+				t.Fatalf("equipment order differs: %v vs %v", equipped, wantKeys)
+			}
+		}
+		report[label] = map[string]any{"equipment": equipped, "history": state.History, "native_values": state.NativeValues, "striker": actual["60000019d42416a9"], "owned_items": len(owned), "references": len(refs)}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("%s: %d equipment keys all owned/referenced, %d items, %d references", label, len(equipped), len(owned), len(refs))
+	}
+	encoded, err := json.MarshalIndent(report, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "fixture-preflight.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

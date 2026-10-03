@@ -1,0 +1,130 @@
+{
+  "source_manifest": "4e458565b2da12d6d8d1c24480e52fc3568ba055072d8c04d5175294d84bccb7",
+  "source_files": 1228,
+  "changed_source_files": [
+    {
+      "path": "v2/internal/bap/city_arrival.go",
+      "sha256": "f76b50c5a4a8326836d47a72a3dbb64ff6670cd2a22e036e3c6b7a1a8dce2fc5",
+      "size": 10690
+    },
+    {
+      "path": "v2/internal/bap/destination_feedback_publication.go",
+      "sha256": "b383ae4242cadd7341d42adbcf4cb983d792f31d3fd5c529a631ead7160c846b",
+      "size": 1875
+    },
+    {
+      "path": "v2/internal/bap/destination_feedback_publication_test.go",
+      "sha256": "686920c389f5f01a36e1fb2ba86c2d2193a14deb421a026f02a2984e1d5354bc",
+      "size": 12865
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "sha256": "6f87e4910682910a242a05dcb889c0b6ac6a5cababc3ee2e95ad3c190ae963a3",
+      "size": 15407
+    },
+    {
+      "path": "v2/internal/bap/destination_startup.go",
+      "sha256": "adf9d3aa4429f72ef654606e4973ea80e7f441301642dc7e83b83b17a4ec0871",
+      "size": 10705
+    },
+    {
+      "path": "v2/internal/bap/mission_snapshot_publication.go",
+      "sha256": "bfc34258864bbcf51d22a3338ecd94840bd2021755537d72eb6b580344aa66a5",
+      "size": 5964
+    },
+    {
+      "path": "v2/internal/bap/offline_startup_feedback_test.go",
+      "sha256": "22743964c94e0320f26587e0ccda24e5686a67110a9f38899681976e4f6bb9be",
+      "size": 4602
+    },
+    {
+      "path": "v2/internal/bap/public_world_state.go",
+      "sha256": "86a0c3b60431c1ac5f7bd732ac338614c47bf995153838939a10d78643594b42",
+      "size": 17101
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "b8c77dd3d9f5973bbf7acdc4d4e78238c95b69c1f4055583c227ef6e0a04cfbb",
+      "size": 16670
+    }
+  ],
+  "native_trial": "captures/rpcs3/analysis/20260929-native-guardian-b/proof.json",
+  "claim": "ordinary C06 no unconditional scene publication; owned changed population keys; existing full startup snapshots retained; deferred latest demand waits for actual owned writer receipts",
+  "behavioral_tests": [
+    "independent native76-record C06 retained without immediate response",
+    "startup transition preserves full companion snapshot; unchanged player silent",
+    "actual population positive-to-zero emits only changed key with decoded zero demand",
+    "departed scene cannot emit obsolete key",
+    "blocked snapshot and later C06 preserve receipt order and latest state",
+    "failed write plus replacement baseline retains both old and newer demands without alias"
+  ],
+  "startup_audit": {
+    "source": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+    "sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+    "connection": 2,
+    "targets_comparison_only": true,
+    "cases": [
+      {
+        "prior": 14001,
+        "input": 14019,
+        "target": 14024,
+        "exact_target_records": 1,
+        "target_records": 2,
+        "generated_records": 70,
+        "generated_rows": 1,
+        "target_rows": 1
+      },
+      {
+        "prior": 14024,
+        "input": 14076,
+        "target": 14081,
+        "exact_target_records": 1,
+        "target_records": 19,
+        "generated_records": 70,
+        "generated_rows": 1,
+        "target_rows": 2
+      }
+    ],
+    "exact_scope": "full341-bit lifetime only",
+    "full_window_parity": false,
+    "remaining": "player/scoreboard companions, retained prior state and Phase2 at14081 before waypointPhase3 at14121; stage trigger/order/context/clock"
+  },
+  "preserved_audits": {
+    "complete_selected_results_windows": "3/3",
+    "passenger_command_records": "2/2",
+    "passenger_complete_windows": "0/2"
+  },
+  "checks": [
+    {
+      "log": "sparse-feedback-full.log",
+      "sha256": "350d2b742ee92c27fab7f3a645888d1cbea1014849cb0a778a0d73433d7bbd94",
+      "seconds": 17.803
+    },
+    {
+      "log": "sparse-feedback-race.log",
+      "sha256": "a04c69c753bc42c9ab91c8d4056570eb5801d105ca600223378bf8cac7cd3b0a",
+      "seconds": 14.428
+    },
+    {
+      "log": "sparse-feedback-static.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "log": "sparse-feedback-offline-static.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "log": "sparse-feedback-audit.log",
+      "sha256": "919dcebb5c7f39858f6f227352221038825aa14c110579f6a6a1857cfa0030c1",
+      "seconds": 1.533
+    }
+  ],
+  "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "limitations": [
+    "no complete ordinary-feedback timed retail window asserted",
+    "no claim refresh cadence caused Guardian darkness/early clear",
+    "startup stage gap remains mandatory",
+    "no captured cipher/TCP equivalence",
+    "no new native trial"
+  ]
+}

@@ -3,7 +3,6 @@ package bap
 import (
 	"bytes"
 	"context"
-	"encoding/binary"
 	"fmt"
 	"log/slog"
 	"time"
@@ -229,10 +228,11 @@ func (s *Session) sendFireteamTarget(ctx context.Context, key uint64, target fir
 }
 
 func (s *Session) subscribeFireteamTarget(ctx context.Context, p []byte) (bool, error) {
-	if s.role != "main" || s.server == nil || s.server.Store == nil || s.server.Registry == nil || len(p) != 9 || uint32(p[0]) != ResourceParentJoinTarget {
+	request, err := ParseResourceSubscriptionRequest(p)
+	if err != nil || s.role != "main" || s.server == nil || s.server.Store == nil || s.server.Registry == nil || uint32(request.ParentKind) != ResourceParentJoinTarget {
 		return false, nil
 	}
-	key := binary.BigEndian.Uint64(p[1:])
+	key := request.ParentKey
 	s.mu.Lock()
 	if s.fireteamSubscriptions == nil {
 		s.fireteamSubscriptions = map[uint64]bool{}
@@ -263,11 +263,12 @@ func (s *Session) subscribeFireteamTarget(ctx context.Context, p []byte) (bool, 
 }
 
 func (s *Session) unsubscribeFireteamTarget(p []byte) {
-	if len(p) == 9 && uint32(p[0]) == ResourceParentJoinTarget {
+	request, err := ParseResourceSubscriptionRequest(p)
+	if err == nil && uint32(request.ParentKind) == ResourceParentJoinTarget {
 		s.fireteamSendMu.Lock()
 		defer s.fireteamSendMu.Unlock()
 		s.mu.Lock()
-		delete(s.fireteamSubscriptions, binary.BigEndian.Uint64(p[1:]))
+		delete(s.fireteamSubscriptions, request.ParentKey)
 		s.mu.Unlock()
 	}
 }

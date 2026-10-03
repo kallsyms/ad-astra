@@ -232,6 +232,7 @@ func TestRuntimeKeyMigrationRetainsLegacyRowsAndReceipts(t *testing.T) {
 	if _, err := s.db.ExecContext(ctx, `INSERT INTO bungie_item_receipts(membership_type,membership_id,source_item_id,runtime_key_hex) VALUES(2,'old','deleted','6c00000000000010')`); err != nil {
 		t.Fatal(err)
 	}
+	makeGameStoreUnversioned(t, s)
 	// A pre-migration database has no allocation history table.
 	if _, err := s.db.ExecContext(ctx, `DROP TABLE runtime_key_high_water`); err != nil {
 		t.Fatal(err)
@@ -316,6 +317,7 @@ func TestRuntimeKeyMigrationRecoversDeletedRewardReceipts(t *testing.T) {
 			if _, err := s.db.ExecContext(ctx, tc.insert, tc.raw); err != nil {
 				t.Fatal(err)
 			}
+			makeGameStoreUnversioned(t, s)
 			if _, err := s.db.ExecContext(ctx, `DROP TABLE runtime_key_high_water`); err != nil {
 				t.Fatal(err)
 			}
@@ -349,6 +351,7 @@ func TestCharacterRuntimeKeyExhaustion(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { s.Close() }()
+	makeGameStoreUnversioned(t, s)
 	// Import a legacy character at the end of the type-2 namespace.
 	if _, err := s.db.ExecContext(ctx, `UPDATE characters SET runtime_key_hex='2fffffffffffffff' WHERE id='titan-light8'`); err != nil {
 		t.Fatal(err)

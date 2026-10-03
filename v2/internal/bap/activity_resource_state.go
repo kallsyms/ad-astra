@@ -38,7 +38,8 @@ func (s *Session) selectedAccountStreamRole() SelectedAccountStreamRole {
 
 // activityResourceState tracks a selected activity, not a history of requests.
 // Selection retires the preceding admission. Preparation attaches live service
-// credentials; a later ready participation report activates that same choice.
+// credentials. Readiness belongs to participation; the activity edge is published
+// by the completed mission, not by readiness (May28 and June16 captures).
 type activityResourceState struct {
 	Selection                DirectorSelection
 	Generation               uint64
@@ -124,14 +125,6 @@ func (s *activityResourceState) prepare(generation uint64, token uint64) bool {
 	s.Prepared = true
 	s.Activity.ServiceToken = token
 	s.Activity.Activated = false
-	return true
-}
-
-func (s *activityResourceState) activate(generation uint64, ready bool) bool {
-	if s.Generation != generation || !s.Prepared || !ready || s.Activity.Activated {
-		return false
-	}
-	s.Activity.Activated = true
 	return true
 }
 
@@ -226,10 +219,6 @@ func (s *Session) publishResourceSelection(ctx context.Context, selection Direct
 	s.mu.Lock()
 	proposed := s.resourceActivity
 	changed, err := proposed.selectActivity(selection)
-	if err == nil && s.server != nil && selection != (DirectorSelection{}) && (isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) || isPatrolPlainsOasisMarsPrepOverride(s.server.ActivityAuthorityOverride)) {
-		proposed.Activity.ActivityIndex = patrolPlainsActivityIndex
-		proposed.Activity.MissionLevel = 8
-	}
 	activity := proposed.Activity
 	s.mu.Unlock()
 	if err != nil || !changed {
@@ -254,46 +243,11 @@ func (s *Session) publishResourceSelection(ctx context.Context, selection Direct
 	return nil
 }
 
-// A caller may supply only the current admission generation. A delayed callback
-// from a retired service cannot activate a new destination or resurrect orbit.
-func (s *Session) activateResourceActivity(ctx context.Context, generation uint64, ready bool) error {
-	s.resourcePublishMu.Lock()
-	defer s.resourcePublishMu.Unlock()
-	s.mu.Lock()
-	proposed := s.resourceActivity
-	changed := proposed.activate(generation, ready)
-	activity := proposed.Activity
-	s.mu.Unlock()
-	if !changed {
-		return nil
-	}
-	delta := s.resourceClockDelta(time.Now())
-	delta.Activity = &activity
-	messages, err := s.selectedSessionResourceMessages(ctx, delta, true)
-	if err != nil {
-		return err
-	}
-	if err := s.enqueueBatch(ctx, messages); err != nil {
-		return err
-	}
-	s.mu.Lock()
-	s.resourceActivity = proposed
-	s.mu.Unlock()
-	return nil
-}
-
 func (s *Session) handleParticipationResources(ctx context.Context, responseContext uint32) error {
 	// Initial participation acknowledges the selected character's live session.
 	// Resource subscription acknowledgements, not a second report's ordinal,
 	// release the public world/compact snapshots.
 	if err := s.publishParticipationResources(ctx); err != nil {
-		return err
-	}
-	s.mu.Lock()
-	ready := s.participationRoster.Ready != nil && *s.participationRoster.Ready == 1
-	generation := s.resourceActivity.Generation
-	s.mu.Unlock()
-	if err := s.activateResourceActivity(ctx, generation, ready); err != nil {
 		return err
 	}
 	return s.sendGeneratedCompletion(ctx, GeneratedTokenActivityParticipation, responseContext)
@@ -508,7 +462,7 @@ func (s *Session) sendOwnedWorldCharacter(ctx context.Context) error {
 	return s.enqueueBatch(ctx, messages)
 }
 
-func (s *Session) sendOwnedCharacterRefresh(ctx context.Context) error {
+func (s *Session) sendOwnedCharacterRefresh(ctx context.Context, completion *activityCompletionReceipt) error {
 	_, character, err := s.accountProjectionState(ctx)
 	if err != nil {
 		return err
@@ -521,7 +475,23 @@ func (s *Session) sendOwnedCharacterRefresh(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return s.enqueueBatch(ctx, messages)
+	// City completes its activity at phase1 load-ready, before its final movie:
+	// hardware3686 and successful native P4509 publish this successor edge with
+	// history41. Persisted history alone does not ask the client to enter Tower.
+	activity, generation := s.currentResourceActivity()
+	if completion == nil || generation != completion.generation {
+		return fmt.Errorf("%w: character completion admission changed", errStoryStreamPending)
+	}
+	activity.Activated = true
+	status, err := s.selectedSessionResourceMessages(ctx, bapwire.SelectedActivityDelta{Activity: &activity}, false)
+	if err != nil {
+		return err
+	}
+	messages = append(messages, status...)
+	for i := range messages {
+		messages[i].activityCompletion = completion
+	}
+	return s.enqueueBatchAndWait(ctx, messages)
 }
 
 type sessionResourceClocks struct {

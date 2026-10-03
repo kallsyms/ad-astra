@@ -31,6 +31,20 @@ func publicWorldStoppedSequence() SequenceSensorState {
 	return SequenceSensorState{StartTick: -1, Marker: SequenceStoppedMarker, Source: nullSensorReference()}
 }
 
+// The Ishtar map28 ambient sequence starts with its world's lifetime, including
+// preloads before Current. StartTick is sequence time in that world's clock;
+// zero denotes its origin, not the later packet's dispatch sample. This is a
+// reconstructed named area policy (July28 and July30), not a component default:
+// other Venus/Mars seq_ambient_music placements remain stopped. The original
+// producer script is unresolved; native00c8e164/00c8dff0 consume this authority.
+func publicWorldEntrySequence(catalog string, scene packageSceneDefinition, def SensorInitialDefinition) SequenceSensorState {
+	state := publicWorldStoppedSequence()
+	if catalog == "venus_world" && scene.MapBubble == 28 && scene.StateIndex == 0 && def.Name == "seq_ambient_music" {
+		state.StartTick, state.Marker = 0, 0
+	}
+	return state
+}
+
 // Resolve the placement's object/filter pair through authored names, keeping
 // its dynamic filter reference structural rather than copying an S05 payload.
 func publicWorldEntryObject(catalog, registry, name string) (string, bool) {

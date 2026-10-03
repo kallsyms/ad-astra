@@ -1,0 +1,271 @@
+{
+  "trace_sha256": "2e5c25e9febc716fd0f5df661261a93767d1a75588d3ccd52513351a687e9735",
+  "connections": {
+    "0": {
+      "client": "172.29.26.21:42886",
+      "server": "172.29.26.10:10000"
+    },
+    "1": {
+      "client": "172.29.26.21:35762",
+      "server": "172.29.26.10:30001"
+    },
+    "2": {
+      "client": "172.29.26.22:52540",
+      "server": "172.29.26.10:10000"
+    },
+    "3": {
+      "client": "172.29.26.22:32842",
+      "server": "172.29.26.10:30001"
+    },
+    "4": {
+      "client": "172.29.26.22:57156",
+      "server": "172.29.26.10:10000"
+    },
+    "5": {
+      "client": "172.29.26.22:33878",
+      "server": "172.29.26.10:30001"
+    },
+    "6": {
+      "client": "172.29.26.21:39954",
+      "server": "172.29.26.10:10000"
+    },
+    "7": {
+      "client": "172.29.26.21:49992",
+      "server": "172.29.26.10:30001"
+    }
+  },
+  "identities": [
+    {
+      "frame": 86,
+      "time": 1791045552.8664532,
+      "connection": 1,
+      "identity_sha256": "c2fcbfe6dcc4bcd17f59a1c2ab766272d442388b3d09cc754f8a88d439a2725e",
+      "client_ip": "172.29.26.21"
+    },
+    {
+      "frame": 952,
+      "time": 1791046040.4582174,
+      "connection": 3,
+      "identity_sha256": "96d378ac7d0fefd9755515509519f251ecf425848015cc513745b248d7383eef",
+      "client_ip": "172.29.26.22"
+    },
+    {
+      "frame": 2844,
+      "time": 1791046964.4325533,
+      "connection": 5,
+      "identity_sha256": "96d378ac7d0fefd9755515509519f251ecf425848015cc513745b248d7383eef",
+      "client_ip": "172.29.26.22"
+    },
+    {
+      "frame": 3846,
+      "time": 1791047412.2668726,
+      "connection": 7,
+      "identity_sha256": "c2fcbfe6dcc4bcd17f59a1c2ab766272d442388b3d09cc754f8a88d439a2725e",
+      "client_ip": "172.29.26.21"
+    }
+  ],
+  "distinct_network_identities": true,
+  "grants": [
+    {
+      "frame": 89,
+      "time": 1791045552.9032257,
+      "connection": 1,
+      "entities": 100
+    },
+    {
+      "frame": 123,
+      "time": 1791045564.9978695,
+      "connection": 1,
+      "entities": 251
+    },
+    {
+      "frame": 955,
+      "time": 1791046040.4635704,
+      "connection": 3,
+      "entities": 100
+    },
+    {
+      "frame": 1023,
+      "time": 1791046052.2943413,
+      "connection": 3,
+      "entities": 251
+    },
+    {
+      "frame": 2847,
+      "time": 1791046964.4363143,
+      "connection": 5,
+      "entities": 100
+    },
+    {
+      "frame": 2916,
+      "time": 1791046976.9824686,
+      "connection": 5,
+      "entities": 251
+    },
+    {
+      "frame": 3849,
+      "time": 1791047412.270303,
+      "connection": 7,
+      "entities": 100
+    },
+    {
+      "frame": 3915,
+      "time": 1791047424.8046627,
+      "connection": 7,
+      "entities": 251
+    }
+  ],
+  "all_grants_pairwise_disjoint": true,
+  "recovery_events": [
+    {
+      "frame": 87,
+      "time": 1791045552.9031298,
+      "connection": 1,
+      "tag": "S04",
+      "body_bytes": 398
+    },
+    {
+      "frame": 953,
+      "time": 1791046040.4633896,
+      "connection": 3,
+      "tag": "S04",
+      "body_bytes": 398
+    },
+    {
+      "frame": 1776,
+      "time": 1791046329.852957,
+      "connection": 1,
+      "tag": "S2a",
+      "body_bytes": 2,
+      "epoch": 1
+    },
+    {
+      "frame": 1787,
+      "time": 1791046330.3680205,
+      "connection": 1,
+      "tag": "C1f",
+      "query": 1,
+      "owned": 351
+    },
+    {
+      "frame": 1788,
+      "time": 1791046330.368832,
+      "connection": 1,
+      "tag": "S17",
+      "epoch": 2,
+      "claimed": 351,
+      "disjoint_from_survivor": true
+    },
+    {
+      "frame": 1790,
+      "time": 1791046330.5672555,
+      "connection": 1,
+      "tag": "S18",
+      "body_bytes": 1538,
+      "epoch": 3
+    },
+    {
+      "frame": 2845,
+      "time": 1791046964.4362197,
+      "connection": 5,
+      "tag": "S04",
+      "body_bytes": 398
+    },
+    {
+      "frame": 3315,
+      "time": 1791047116.3315613,
+      "connection": 5,
+      "tag": "S2a",
+      "body_bytes": 2,
+      "epoch": 4
+    },
+    {
+      "frame": 3328,
+      "time": 1791047116.883709,
+      "connection": 5,
+      "tag": "C1f",
+      "query": 2,
+      "owned": 351
+    },
+    {
+      "frame": 3329,
+      "time": 1791047116.8840714,
+      "connection": 5,
+      "tag": "S17",
+      "epoch": 5,
+      "claimed": 702,
+      "disjoint_from_survivor": true
+    },
+    {
+      "frame": 3332,
+      "time": 1791047117.0991528,
+      "connection": 5,
+      "tag": "S18",
+      "body_bytes": 1538,
+      "epoch": 6
+    },
+    {
+      "frame": 3847,
+      "time": 1791047412.270231,
+      "connection": 7,
+      "tag": "S04",
+      "body_bytes": 398
+    },
+    {
+      "frame": 5043,
+      "time": 1791047849.701999,
+      "connection": 5,
+      "tag": "S2a",
+      "body_bytes": 2,
+      "epoch": 7
+    },
+    {
+      "frame": 5055,
+      "time": 1791047850.35001,
+      "connection": 5,
+      "tag": "C1f",
+      "query": 3,
+      "owned": 399
+    },
+    {
+      "frame": 5056,
+      "time": 1791047850.3506222,
+      "connection": 5,
+      "tag": "S17",
+      "epoch": 8,
+      "claimed": 1005,
+      "disjoint_from_survivor": true
+    },
+    {
+      "frame": 5058,
+      "time": 1791047850.5534306,
+      "connection": 5,
+      "tag": "S18",
+      "body_bytes": 1538,
+      "epoch": 9
+    }
+  ],
+  "keepalives": {
+    "1": {
+      "count": 701,
+      "first": 1791045555.676778,
+      "last": 1791047111.1155944
+    },
+    "3": {
+      "count": 129,
+      "first": 1791046041.0117168,
+      "last": 1791046327.6982305
+    },
+    "5": {
+      "count": 393,
+      "first": 1791046965.0160973,
+      "last": 1791047857.8128974
+    },
+    "7": {
+      "count": 195,
+      "first": 1791047412.4356112,
+      "last": 1791047847.2858157
+    }
+  },
+  "scope": "Wire structural checks; actual loaded state and named avatar rendering established separately by native screenshots. No equality to historical counters."
+}

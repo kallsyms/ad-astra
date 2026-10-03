@@ -66,6 +66,18 @@ jobs:
         env:
           D1_TEST_POSTGRES: ${{ matrix.database == 'postgres' && 'postgres://ad_astra:ci-only-password@localhost:5432/ad_astra_test?sslmode=disable' || '' }}
 
+  python-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install offline tool test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools-python"
+          "$RUNNER_TEMP/tools-python/bin/pip" install -r tools/tests/requirements.txt
+      - name: Test offline analysis and control helpers
+        run: |
+          "$RUNNER_TEMP/tools-python/bin/python" -m unittest discover -s tools/tests
+
   inventory-ui:
     runs-on: ubuntu-latest
     steps:
@@ -86,7 +98,7 @@ jobs:
   images:
     name: Publish ${{ matrix.image }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [gofmt, staticcheck, tests, inventory-ui]
+    needs: [gofmt, staticcheck, tests, python-tools, inventory-ui]
     runs-on: ubuntu-latest
     permissions:
       contents: read

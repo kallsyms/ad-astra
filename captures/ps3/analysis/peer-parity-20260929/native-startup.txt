@@ -1,0 +1,51 @@
+Native CA1.24 source identity/provenance: provenance.json and its original ELF hash.
+Task Ghidra copy uses temporary analysis NOPs/no-return fixes, discarded on exit.
+No gameplay binary or frozen original project changed.
+
+00106618: GetSystemTimeMilliseconds minus process origin; extends32bit wrap.
+00127100 config defaults: base+0xd5c=20; +0xd30=500;
+ +0x5ac=15000; +0xd48=6000; +0x2660=500; +0x710=9999.
+00126c64 returns base+0x5a0;00126ce4 returns base+0xd30;
+00126df4 returns base+0x2638.0028a7a4 returns2*(getter+0x28) unless override.
+0089e818/0089e8fc: mullw clock*rate, signed /1000, mask3fffffff.
+008a0924: generation=(manager++<<2)|(slot++&3), avoidsffffffff.
+00941100 initializes slot counter0;009412b0 reopen preserves it.
+
+0089f930: greatest remote send base +10e0=max(old,sequence-sendSpan).
+0089e9e4: initialized receive window requires output when receiveHead exceeds
+ lastAckWritten or greatestRemoteSendBase; +10e5=false also requires output.
+0032eeb8 returns ring's initialization byte, not element count.
+0089eb94: zero sendSpan sets+10e5=true.
+0089f6b8: ACK consumer sets+10e5=false, restores only when resolved ACK head
+ ==local sendHead==sendBase and aggregate flag=true. Explicit0 is a hole;
+1/2 receipt; outside explicit vector uses carrier/base cumulative history.
+008a8138/008a7ea8: unattached pending-data rate=-1, min send gap10ms.
+
+0094154c: state3→4, queue reliable kind7.
+0094177c: own carrier ACK events1/2/6/8 move4→5.
+008a03c0 confirms6/8 are acknowledged send records not yet retired by base;
+ receiving kind7 does not itself enter5. Later non-kind7 reliable delivery can.
+0094292c: if state4 and elapsed>6000+2*500ms, close(reason5,notify1)
+ before send/loss pump.008a019c's initial9999ms loss gate is therefore later.
+First-record profile needs no generic timer retransmit path after state5:
+its only record has already been ACKed. Later queue/loss policy remains open.
+
+00941624 assembly00941664..0094167c constructs kind8 object:
+ +00=remoteGeneration,+04=localGeneration,+08=reason.
+008c9180 writes32/32/5bits, nativeSize12.
+0089a43c matches authenticated endpoint and recipient localGeneration,
+ then00941624(reason,notify2); senderGeneration is not checked.
+0089a28c ignores application refusal close in state5; hard0/4/5 in3/4
+ invoke close(reason3,notify1), soft1/2/3/6 recovery,7 no action.
+008998c0 owner reopens known authenticated peer after closed state, allocating
+ a new application attempt inside the current DTLS admission.
+
+Corpora: one independent retail run20260911-214510, two neighborhoods.
+Control508/518/12944/12955, retries509/12945, reliable510/12946,
+ACK511/12947: generated from prior local requests + incoming input.
+No target parsed to seed generator. Keys selected from prior authenticated
+request; target routing tag/datagram sequence remain exogenous inputs.
+Retry observed500.105/499.837ms corroborates native500ms eligibility only.
+512/12948 delay16/17 still needs independent dispatch-clock evidence.
+Later attached-world module extent first fails initial-profile decoder at970;
+1033 complete initial-profile roundtrips are codec-only, not causal generation.

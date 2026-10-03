@@ -46,10 +46,6 @@ type CinematicSensorState struct {
 	UnknownD0            uint32
 }
 
-func (s CinematicSensorState) initialRecord() (initialSensorRecord, error) {
-	return s.record(true)
-}
-
 func (s CinematicSensorState) record(reset bool) (initialSensorRecord, error) {
 	if len(s.Unknown18) > 16 || len(s.Unknown9C) > 6 || s.Team < -3 || s.Team > 60 {
 		return initialSensorRecord{}, fmt.Errorf("cinematic state exceeds capacity")
@@ -75,6 +71,36 @@ func (s CinematicSensorState) record(reset bool) (initialSensorRecord, error) {
 	}
 	w.WriteUint(uint64(s.UnknownD0), 32)
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
+}
+
+func readCinematicSensorRecord(record initialSensorRecord) (CinematicSensorState, error) {
+	r := newBubbleReader(record.Data)
+	r.bit()
+	if !r.bit() {
+		return CinematicSensorState{}, fmt.Errorf("cinematic authority absent")
+	}
+	s := CinematicSensorState{Unknown00: int32(uint32(r.u(32)) ^ 0x80000000), Phase: CinematicPhase(r.u(32)), Unknown08: r.bit(), Unknown09: r.bit()}
+	s.Source = readSensorReference(r)
+	s.Team = int8(r.u(6)) - 3
+	n := int(r.u(5))
+	if n > 16 {
+		return s, fmt.Errorf("cinematic participant capacity")
+	}
+	for range n {
+		s.Unknown18 = append(s.Unknown18, r.u(64))
+	}
+	n = int(r.u(3))
+	if n > 6 {
+		return s, fmt.Errorf("cinematic secondary participant capacity")
+	}
+	for range n {
+		s.Unknown9C = append(s.Unknown9C, r.u(64))
+	}
+	s.UnknownD0 = uint32(r.u(32))
+	if r.err != nil || r.Position != record.Bits || !r.padding() {
+		return s, fmt.Errorf("invalid cinematic authority extent")
+	}
+	return s, nil
 }
 
 // ActivityTimerState is80800725, containing80800ab3 at native+00.
@@ -107,6 +133,27 @@ func (s ActivityTimerState) writeCore(w *SchemaBitWriter) {
 		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
 	}
 	w.WriteUint(uint64(math.Float32bits(s.Rate)), 32)
+}
+
+func readActivityTimerRecord(record initialSensorRecord) (ActivityTimerState, error) {
+	r := newBubbleReader(record.Data)
+	r.bit()
+	if !r.bit() {
+		return ActivityTimerState{}, fmt.Errorf("timer authority absent")
+	}
+	s := ActivityTimerState{Running: r.bit()}
+	s.Unknown04 = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Unknown08 = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Unknown0C = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Unknown10 = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Unknown14 = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Rate = math.Float32frombits(uint32(r.u(32)))
+	s.Unknown1C = r.bit()
+	s.Unknown20 = int32(uint32(r.u(32)) ^ 0x80000000)
+	if r.err != nil || r.Position != record.Bits || !r.padding() {
+		return s, fmt.Errorf("invalid timer authority extent")
+	}
+	return s, nil
 }
 
 type ActivityLifetimePhase int8
@@ -164,10 +211,6 @@ type SensorParameter struct {
 	Boolean bool //80800004; additional tagged variants need explicit typed fields.
 }
 
-func (s ActivityLifetimeState) initialRecord() (initialSensorRecord, error) {
-	return s.record(true)
-}
-
 func (s ActivityLifetimeState) record(reset bool) (initialSensorRecord, error) {
 	if s.Phase < -1 || s.Phase > 14 || s.Unknown01 < -1 || s.Unknown01 > 6 || s.Unknown4C8 < -1 || s.Unknown4C8 > 1022 || len(s.Parameters) > 50 || len(s.Unknown4E8) > 6 {
 		return initialSensorRecord{}, fmt.Errorf("lifetime state exceeds native bounds")
@@ -222,10 +265,6 @@ type NewUserExperienceEntry struct {
 	Unknown08, Unknown0C uint8
 	Unknown10            int8
 	Unknown11            bool
-}
-
-func (s NewUserExperienceState) initialRecord() (initialSensorRecord, error) {
-	return s.record(true)
 }
 
 func (s NewUserExperienceState) record(reset bool) (initialSensorRecord, error) {

@@ -15,6 +15,55 @@ a current owned actor budget. Strike guests share the host ambient controller. S
 [the shared handoff](capture-replacement-plan.md) and
 [story generation evidence](../progress_logs/2026-09-26-story-generation.md).
 
+Startup offline acceptance uses independent prior state and real captured input;
+comparison targets are read only after successful writes. Dark's audit requires
+the admitted handshake, all six captured controller activations, the resolved
+opening objective/tutorial, primary ownership and retained state. Each new
+sequence must use its own publication's causal start sample. Absolute capture
+clocks, response contexts and four-versus-three packet grouping are diagnostics,
+consistent with the completed native Dark J mission. The coincident retail
+ambient-timer rearm is not due at this audit's declared clock: its prior running
+authority must remain intact. See [the acceptance cleanup](../progress_logs/2026-10-03-startup-audit-acceptance.md).
+
+## Scene admission before phase selection
+
+Scripted initial Current can precede manager Ready and any selected mission
+phase. The common admission lifetime then has phase index −1 and the native null
+hash. A scene's whole-write receipt still initializes its client manager and
+consumes that Current occurrence; it does not fabricate Ready or a phase notice.
+The shared phase-scene publisher emits a notice only for retained typed lifetime
+with a selected phase. Later distinct Current transitions remain new occurrences.
+
+Dark native H exposed the missing-lifetime assumption at its first Current56;
+Restoration and Warmind reproduce the same branch offline. The corrected tests
+cover scene write failure/retry, duplicate Current and later selected-phase
+publication. Native objective/completion acceptance is separate. See
+[captured admission diagnosis](../captures/rpcs3/analysis/20261002-native-dark-admission/proof.json)
+and [the dated trial log](../progress_logs/2026-10-02-dark-within-native-parity.md).
+
+Dark's Lunar first-entry policy includes the named o1a/o1c player triggers
+`ff4a0c1a:29:13/14`. These are local authored placements in map8/resource group0,
+even though the encounter placements use a different registry. Both require
+explicit enabled authority in the historical scene; constructor resets alone left
+I's real arrival unable to advance. Existing retained command state governs later
+refresh/re-entry and supplies the live time-like field. See
+[the I diagnosis](../captures/rpcs3/analysis/20261002-native-dark-admission/i-proof.json).
+
+The October 2 entry audit applies the same local-placement rule to Lair's
+Rocketyard route triggers `3c3ec728:29:40/41`, Refinery placements42–47, and
+Warmind's primary-owned Shore arrival `79d97fdd:29:20`. These now receive named
+first-entry enabled authority; subsequent commands, refresh and re-entry retain
+their owned enabled state and activation sample. Blast48 already had explicit
+authority. Warmind's companion transports the arrival incident without owning
+or initializing its trigger; the existing completed-Sparrow prerequisite still
+gates progression to amplifier scans. Independent capture evidence and the
+bounded behavior checks are in
+[the entry preflight](../progress_logs/2026-10-02-mission-entry-gate-preflight.md).
+Restoration's other local phase trigger/monitors, Warmind's private monitors,
+and Sepiks scenario triggers49/50 preserve defaults used in earlier successful
+generated-local runs. Those historical successes do not establish current full
+mission acceptance or settle extra resident-global lifetimes.
+
 ## Registering a mission
 
 New adapters supply a trusted Go `game.Definition` to `game.OpenDefinition`:
@@ -123,6 +172,26 @@ annotations use `buildNamedPackageSceneInitial`, which validates schema types
 and gives retained instance records precedence over first-visit defaults.
 This helper initializes a scene; it must not be used as a live delta writer
 that resets an already-running encounter.
+
+## Dark Within generated-path validation
+
+October2 native J passes first HEAD TO SKYWATCH/waypoint, real arrival13
+replacement to UNLOCK THE GATE, actual Ghost, stair14, owned Gotra kill,
+results/two rewards and ordinary Continue to Orbit. Initial Phase3 works;
+exact numeric phase/tick equivalence is not required. One real death/normal
+respawn preserved enter_hive/Ghost without false completion. Guarded player
+travel and bounded vitality assistance were used; naturally charged controller
+super killed Gotra. See [native proof and limits](../captures/rpcs3/analysis/20261002-native-dark-j/README.md).
+
+The successful fixture reconstructs earlier client-visible equipped/talent/history
+state through normal owned DB inputs; it does not restore destination-selected
+capture inventory policy. Its inherited level/XP inconsistency and intentionally
+reduced backpack are explicit. Before other mission runs, independently preflight
+published equipment, selected ability/talents and availability, then inspect
+required trigger enables/bindings and initial objectives. Prior raw scene mismatch
+reports and directly injected named-effect tests do not establish actual gate
+behavior. Reset-only records cannot be presumed equivalent to required enable
+authority merely because native constructors provide defaults.
 
 ## Adding the next mission
 

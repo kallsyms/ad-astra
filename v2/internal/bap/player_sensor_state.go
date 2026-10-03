@@ -177,3 +177,15 @@ func parsePlayerSensorRecord(record initialSensorRecord) (PlayerSensorRecord, er
 // Ready and Started are80800540.+08/+09, used by the native activity admission handshake.
 func (c PlayerCore) Ready() bool   { return c.Unknown08 }
 func (c PlayerCore) Started() bool { return c.Unknown09 }
+
+// initialPlayerSensorRecord initializes the independent sensed buffer only at
+// an explicit client initialization boundary. Authority-only refreshes omit it.
+func initialPlayerSensorRecord(authority PlayerSensorState, resetAuthority, resetSense bool) PlayerSensorRecord {
+	player := PlayerSensorRecord{Reset: resetAuthority, Authority: &authority}
+	if resetSense {
+		sense := initialPlayerSensorState(0)
+		sense.Unknown6E = 0
+		player.Sense = &PlayerSensorObservation{Reset: true, State: &sense}
+	}
+	return player
+}

@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
@@ -102,6 +103,12 @@ func (s *Session) handleGeneratedStrikeControl(ctx context.Context, req Selected
 	if a == nil || a.kind != "devils-lair" {
 		return false, nil
 	}
+	entityRelease := req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a
+	if entityRelease {
+		// Admission already orders bubbleMu before investment/activity locks.
+		s.bubbleMu.Lock()
+		defer s.bubbleMu.Unlock()
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.retired {
@@ -109,6 +116,11 @@ func (s *Session) handleGeneratedStrikeControl(ctx context.Context, req Selected
 	}
 	if handled, err := a.devilsCheckpoint.handle(ctx, a, s, req); handled || err != nil {
 		return handled, err
+	}
+	// Keep release prepare/queue/commit in the same activity lifecycle as
+	// checkpoint reconstruction. A reset must not overtake an old-scene claim.
+	if entityRelease {
+		return s.handlePrivateBubbleLocked(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil })
 	}
 	handled, err := s.handleStrikeAdmission(ctx, req, 0, 0)
 	if handled && err == nil {
@@ -183,12 +195,19 @@ func (s *Session) admitGeneratedStrikeGuest(ctx context.Context, req SelectedAcc
 		return fmt.Errorf("strike host lacks generated state")
 	}
 	globals, world, public := hostCore.Globals, hostCore.World, hostCore.PublicWorld
+	var clockReference *ActivityClockReference
+	if board, ok := hostCore.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}].(ActivityScoreboard); ok && board.ClockReference != nil {
+		reference := *board.ClockReference
+		clockReference = &reference
+	}
+	host.towerBubble.advanceSensorClock(time.Now())
+	clock := host.towerBubble.sensorClock()
 	epoch := host.towerBubble.epoch
 	sensorEpoch := host.towerBubble.sensorEpoch
 	hostCore.Membership = w.membership
 	host.towerBubble.revision = w.membership.Revision
 	host.mu.Unlock()
-	result, err := s.selectedAccountHostState(epoch).JoinResult(join)
+	result, err := s.selectedAccountHostState(epoch, clock.Sequence).JoinResult(join)
 	if err != nil {
 		return err
 	}
@@ -200,10 +219,20 @@ func (s *Session) admitGeneratedStrikeGuest(ctx context.Context, req SelectedAcc
 	if err != nil {
 		return err
 	}
+	s.mu.Lock()
+	s.restorationWire().restoreSensorClock(clock)
+	s.mu.Unlock()
 	sensorMap := s.strikeGuestSensorMap()
 	s.mu.Lock()
 	core.Membership = w.membership
 	core.Globals, core.World, core.PublicWorld = globals, world, public
+	// The provisional solo admission was never published. Its clock identity
+	// cannot survive joining an existing host, even when that host omits it.
+	key := StorySensorKey{0x4786c0e0, 15, 0}
+	if board, ok := core.MissionAuthority[key].(ActivityScoreboard); ok {
+		board.ClockReference = clockReference
+		core.MissionAuthority[key] = board
+	}
 	core.Published = true
 	copy(core.Allocated[:], grant)
 	b := s.restorationWire()

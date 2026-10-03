@@ -126,10 +126,11 @@ type devilsCheckpointPlayerAdmission struct {
 func (p *devilsCheckpointPlayerAdmission) observe(kind SelectedAccountKind, body []byte) {
 	switch kind {
 	case SAActivityClientRequestRefresh:
-		if len(body) != 8 {
+		refresh, err := ParseActivityClientRefresh(body)
+		if err != nil {
 			return
 		}
-		ordinal := int32(uint32(readMSBUintBits(body, 32, 32)) ^ 0x80000000)
+		ordinal := refresh.MapBubbleIndex
 		p.ordinal = nil
 		if ordinal < 0 {
 			p.core = nil

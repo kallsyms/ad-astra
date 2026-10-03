@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // BuildAPIInventoryUpdate strips initialization-only activity/Director state
@@ -193,7 +194,7 @@ func apiMembershipPrefix(body []byte) (*uint32, []SelectedReferenceEntry, bool, 
 	entries := []SelectedReferenceEntry{}
 	present := r.bit()
 	if present {
-		for slot := 0; slot < 320; slot++ {
+		for slot := 0; slot < investment.SelectedReferenceCapacity; slot++ {
 			e := SelectedReferenceEntry{Slot: slot}
 			if r.bit() {
 				v := uint16(r.u(16))

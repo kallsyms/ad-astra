@@ -98,7 +98,7 @@ func generatedWarmindTerrestrialInitialAnnotations(scene packageSceneDefinition,
 			}
 			annotations = append(annotations, namedSensorInitialState{
 				Registry: "85639451", Name: binding.objective, Family: 3,
-				State: SensorInitialState{AIObjective: &AIObjectiveInitialState{}},
+				State: SensorInitialState{AIObjective: zeroAIObjectiveInitialState()},
 			})
 			for _, name := range binding.squads {
 				state := &SquadInitialState{AIObjective: ref}

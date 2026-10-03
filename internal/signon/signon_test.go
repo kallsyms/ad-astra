@@ -2,21 +2,25 @@ package signon
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/binary"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 func TestSuccessResponseShape(t *testing.T) {
 	resp := SuccessResponse(Options{
-		SiloID:         6,
-		ContentVersion: "test-version",
-		SessionBlob:    []byte("authority"),
-		RefreshSeconds: 99,
-		BAPIP:          net.IPv4(127, 0, 0, 1),
-		BAPPort:        10000,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		SiloID:           6,
+		ContentVersion:   "test-version",
+		SessionBlob:      []byte("authority"),
+		RefreshSeconds:   99,
+		BAPIP:            net.IPv4(127, 0, 0, 1),
+		BAPPort:          10000,
 	})
 
 	root, err := wire.Parse(resp)
@@ -46,12 +50,14 @@ func TestSuccessResponseShape(t *testing.T) {
 
 func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	resp := SuccessResponse(Options{
-		SiloID:         6,
-		ContentVersion: "test-version",
-		SessionBlob:    []byte("authority"),
-		BAPIP:          net.IPv4(127, 0, 0, 1),
-		BAPPort:        10000,
-		RetailContent:  true,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		SiloID:           6,
+		ContentVersion:   "test-version",
+		SessionBlob:      []byte("authority"),
+		BAPIP:            net.IPv4(127, 0, 0, 1),
+		BAPPort:          10000,
+		RetailContent:    true,
 	})
 
 	root, err := wire.Parse(resp)
@@ -74,17 +80,19 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	assertBytesEqual(t, success[1], 2, decodeRetailB64(retailBAPTokenKeyB64))
 	assertBytesEqual(t, success[2], 3, decodeRetailB64(retailBAPTokenMACKeyB64))
 	assertBytesEqual(t, success[3], 4, []byte("authority"))
-	assertVarint(t, success[4], 5, 1780039795)
+	assertVarint(t, success[4], 5, 1779866995+DefaultRefreshSeconds)
 	assertVarint(t, success[5], 6, 0x0100007f)
 	assertVarint(t, success[6], 7, 10000)
 	assertBytesField(t, success[7], 9)
-	assertVarint(t, success[8], 11, 172800)
+	assertVarint(t, success[8], 11, DefaultRefreshSeconds)
 }
 
 func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
 	const baseURL = "http://127.0.0.1:8080"
 	const path = "/m"
 	resp := SuccessResponse(Options{
+		ObservedClientIP:     net.IPv4(107, 130, 99, 10),
+		ServerTime:           time.Unix(1779866995, 0),
 		BAPIP:                net.IPv4(127, 0, 0, 1),
 		BAPPort:              10000,
 		RetailContent:        true,
@@ -125,10 +133,12 @@ func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
 
 func TestSuccessResponseCanUseRetailKeysWithLocalSessionBlob(t *testing.T) {
 	resp := SuccessResponse(Options{
-		SessionBlob:   []byte("local-authority"),
-		BAPIP:         net.IPv4(127, 0, 0, 1),
-		BAPPort:       10000,
-		RetailContent: true,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		SessionBlob:      []byte("local-authority"),
+		BAPIP:            net.IPv4(127, 0, 0, 1),
+		BAPPort:          10000,
+		RetailContent:    true,
 	})
 
 	root, err := wire.Parse(resp)
@@ -146,11 +156,13 @@ func TestSuccessResponseCanUseRetailKeysWithLocalSessionBlob(t *testing.T) {
 
 func TestSuccessResponseCanUseRetailKeysWithoutRetailContentConfig(t *testing.T) {
 	resp := SuccessResponse(Options{
-		ContentVersion: "test-version",
-		SessionBlob:    []byte("local-authority"),
-		BAPIP:          net.IPv4(127, 0, 0, 1),
-		BAPPort:        10000,
-		RetailKeys:     true,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		ContentVersion:   "test-version",
+		SessionBlob:      []byte("local-authority"),
+		BAPIP:            net.IPv4(127, 0, 0, 1),
+		BAPPort:          10000,
+		RetailKeys:       true,
 	})
 
 	root, err := wire.Parse(resp)
@@ -174,12 +186,14 @@ func TestSuccessResponseCanUseRetailKeysWithoutRetailContentConfig(t *testing.T)
 
 func TestSuccessResponseCanUseRetailRootMetadataWithoutRetailContentConfig(t *testing.T) {
 	resp := SuccessResponse(Options{
-		ContentVersion: "test-version",
-		SessionBlob:    []byte("local-authority"),
-		BAPIP:          net.IPv4(127, 0, 0, 1),
-		BAPPort:        10000,
-		RetailKeys:     true,
-		RetailRoot:     true,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		ContentVersion:   "test-version",
+		SessionBlob:      []byte("local-authority"),
+		BAPIP:            net.IPv4(127, 0, 0, 1),
+		BAPPort:          10000,
+		RetailKeys:       true,
+		RetailRoot:       true,
 	})
 
 	root, err := wire.Parse(resp)
@@ -204,12 +218,14 @@ func TestResponseForRequestSuppressesRetailRootFlagsOnOptOut(t *testing.T) {
 	req.Bytes(11, nil)
 
 	resp := ResponseForRequest(Options{
-		ContentVersion: "test-version",
-		SessionBlob:    []byte("local-authority"),
-		BAPIP:          net.IPv4(127, 0, 0, 1),
-		BAPPort:        10000,
-		RetailKeys:     true,
-		RetailRoot:     true,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		ContentVersion:   "test-version",
+		SessionBlob:      []byte("local-authority"),
+		BAPIP:            net.IPv4(127, 0, 0, 1),
+		BAPPort:          10000,
+		RetailKeys:       true,
+		RetailRoot:       true,
 	}, 1, req.BytesValue())
 
 	root, err := wire.Parse(resp)
@@ -245,10 +261,12 @@ func TestSignOnOptOutRequestRequiresEmptyBytesField11(t *testing.T) {
 
 func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
 	resp := SuccessResponse(Options{
-		FeatureFlags:    0,
-		FeatureFlagsSet: true,
-		SessionBlob:     []byte("authority"),
-		DisableBAP:      true,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		FeatureFlags:     0,
+		FeatureFlagsSet:  true,
+		SessionBlob:      []byte("authority"),
+		DisableBAP:       true,
 	})
 
 	root, err := wire.Parse(resp)
@@ -260,9 +278,11 @@ func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
 
 func TestAccountDetailResponseShape(t *testing.T) {
 	resp := AccountDetailResponse(Options{
-		SiloID:         6,
-		ContentVersion: "test-version",
-		RefreshSeconds: 99,
+		ObservedClientIP: net.IPv4(107, 130, 99, 10),
+		ServerTime:       time.Unix(1779866995, 0),
+		SiloID:           6,
+		ContentVersion:   "test-version",
+		RefreshSeconds:   99,
 	})
 
 	root, err := wire.Parse(resp)
@@ -288,41 +308,6 @@ func TestAccountDetailResponseShape(t *testing.T) {
 	assertBytesField(t, detail[4], 4)
 }
 
-func TestAccountDetailMatrixResponseShape(t *testing.T) {
-	resp := AccountDetailMatrixResponse(Options{
-		SiloID:         6,
-		ContentVersion: "test-version",
-		RefreshSeconds: 99,
-	})
-
-	root, err := wire.Parse(resp)
-	if err != nil {
-		t.Fatalf("parse root: %v", err)
-	}
-	assertFieldCount(t, root, 5)
-	assertVarint(t, root[0], 1, 1)
-	assertBytesField(t, root[1], 3)
-
-	detail, err := wire.Parse(root[1].Bytes)
-	if err != nil {
-		t.Fatalf("parse detail: %v", err)
-	}
-	assertFieldCount(t, detail, 13)
-	assertVarint(t, detail[0], 1, 0)
-	assertVarint(t, detail[1], 2, 0)
-	assertVarint(t, detail[2], 3, 99)
-	assertVarint(t, detail[3], 5, 1)
-	assertFixed32(t, detail[4], 5, []byte{1, 0, 0, 0})
-	assertFixed64(t, detail[5], 5, []byte{1, 0, 0, 0, 0, 0, 0, 0})
-	assertBytesEqual(t, detail[6], 5, []byte{1})
-	assertBytesField(t, detail[7], 4)
-	assertVarint(t, detail[8], 6, 1)
-	assertFixed32(t, detail[9], 6, []byte{1, 0, 0, 0})
-	assertFixed64(t, detail[10], 6, []byte{1, 0, 0, 0, 0, 0, 0, 0})
-	assertBytesEqual(t, detail[11], 6, []byte{1, 0, 0, 0})
-	assertBytesField(t, detail[12], 7)
-}
-
 func TestResponseAccountDetailOnce(t *testing.T) {
 	opts := Options{Mode: ModeAccountDetailOnce}
 
@@ -331,27 +316,6 @@ func TestResponseAccountDetailOnce(t *testing.T) {
 		t.Fatalf("parse first response: %v", err)
 	}
 	assertVarint(t, first[0], 1, 1)
-
-	second, err := wire.Parse(Response(opts, 2))
-	if err != nil {
-		t.Fatalf("parse second response: %v", err)
-	}
-	assertVarint(t, second[0], 1, 0)
-}
-
-func TestResponseAccountDetailMatrixOnce(t *testing.T) {
-	opts := Options{Mode: ModeAccountDetailMatrixOnce}
-
-	first, err := wire.Parse(Response(opts, 1))
-	if err != nil {
-		t.Fatalf("parse first response: %v", err)
-	}
-	assertVarint(t, first[0], 1, 1)
-	detail, err := wire.Parse(first[1].Bytes)
-	if err != nil {
-		t.Fatalf("parse first detail: %v", err)
-	}
-	assertFieldCount(t, detail, 13)
 
 	second, err := wire.Parse(Response(opts, 2))
 	if err != nil {
@@ -388,16 +352,13 @@ func assertBytesEqual(t *testing.T, field wire.Field, number int, value []byte) 
 	}
 }
 
-func assertFixed64(t *testing.T, field wire.Field, number int, value []byte) {
-	t.Helper()
-	if field.Number != number || field.Type != wire.TypeFixed64 || string(field.Bytes) != string(value) {
-		t.Fatalf("field = %+v, want fixed64 field %d = %x", field, number, value)
-	}
-}
+const retailBAPTokenKeyB64 = "sjF12vQLD4ATuK+GebWxKw=="
+const retailBAPTokenMACKeyB64 = "VvISeueRYLH3sKk5sN2wQw=="
 
-func assertFixed32(t *testing.T, field wire.Field, number int, value []byte) {
-	t.Helper()
-	if field.Number != number || field.Type != wire.TypeFixed32 || string(field.Bytes) != string(value) {
-		t.Fatalf("field = %+v, want fixed32 field %d = %x", field, number, value)
+func decodeRetailB64(encoded string) []byte {
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		panic(err)
 	}
+	return data
 }

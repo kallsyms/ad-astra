@@ -1,0 +1,33 @@
+{
+  "trial": "H",
+  "scope": "Initial Dark admission failure; no playable HUD or objective evidence",
+  "selector": "08c295f3cf0b10f4b3a6a406",
+  "source_manifest": "bf2f4d7d760f7f0eaf5acca020b2b3d3426dc8b370d26d48dd8d72dbc1a12273",
+  "server_binary": "4c968e50a8b5f11ef1bdfab0833bc88d8a2515aaa36e859e5f00e10137e43c04",
+  "trace_sha256": "8cd52dd276f191f3040db5c33c6c93672f73d6c2207679dadca257e4cfa4dfb9",
+  "first_failure": {
+    "frame": 343,
+    "context": 37,
+    "current": 56,
+    "requested": -1,
+    "error": "phase scene has no retained lifetime",
+    "time_utc": "2026-10-03T03:13:59.148Z"
+  },
+  "prior_state": {
+    "lifetime_phase": 0,
+    "phase_index": -1,
+    "phase_hash": "811c9dc5",
+    "manager_ready": false,
+    "manager_started": false
+  },
+  "diagnosis": "Initial authored scene exists before selected mission phase. Scene receipt and phase event eligibility are independent.",
+  "fix_source_manifest": "557ea482c82ad17d601528c998157b70891b22ad4e64ce80782dbf8e28d41cc6",
+  "artifacts": {
+    "fix-full.log": "39b840c0344ef5620c54bda73c9648d63aecde6c36ddf3bd114cc7fb750c8e1b",
+    "fix-focused.log": "ef0d36a2dd0cab97b541c94e2ce8e86ab5fa872f47a168be56e28faa4f870c82",
+    "admission_audit_test.go.txt": "38bcbf5c7c1aac2ac86389a789d128dd0ef7280886b95128df11828cd2846b00",
+    "h-cleanup.json": "444f34ba8b3920ee89a587967232ea629c2a971cb24fec3dc9dff0f8ab78d0f6",
+    "admission-audit.log": "7f8a3b215947c1f306141dba7f179da6480af5489e258757f68c9a97df4d2386",
+    "fix-race.log": "eaa08f9f52ab4b8ce8b0ba47bac8439b4820c8284f4049acb7e26959630efee9"
+  }
+}

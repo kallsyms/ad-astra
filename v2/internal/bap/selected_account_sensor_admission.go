@@ -21,9 +21,6 @@ func (core *selectedAccountCore) admissionSensorRecords() ([]orderedInitialSenso
 	}
 	key := StorySensorKey{layout.Registry, 15, layout.Scoreboard}
 	state := core.admissionScoreboard(key)
-	// Unknown4460 remains absent in fresh state: its u64 correlates with the
-	// service token across independent admissions, but its required signed
-	// scalar has no established initialization/lifecycle rule yet.
 	record, err := state.record(true)
 	if err != nil {
 		return nil, err
@@ -36,5 +33,15 @@ func (core *selectedAccountCore) admissionScoreboard(key StorySensorKey) mission
 	if retained, ok := core.MissionAuthority[key]; ok {
 		return retained
 	}
-	return initialActivityScoreboard([20]uint64{core.Join.Identity.CharacterKey}, core.Definition.HasGameplayStatistics)
+	board := initialActivityScoreboard([20]uint64{core.Join.Identity.CharacterKey}, core.Definition.HasGameplayStatistics)
+	if !core.ResumedMission && core.Definition.GameplayClockInitiallyPaused && core.Join.ServiceToken != 0 {
+		// A newly owned gameplay clock has not started. The initial reference
+		// names this world; rejoined/guest streams must retain their owner's ID.
+		board.ClockReference = &ActivityClockReference{WorldID: resourcePointer(core.Join.ServiceToken)}
+	}
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+	}
+	core.MissionAuthority[key] = board
+	return board
 }

@@ -85,6 +85,7 @@ func TestLegacyMembershipRepairIsUniqueAndStable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	makeGameStoreUnversioned(t, s)
 	// Recreate a database from before the identity constraint existed.
 	if _, err = s.db.ExecContext(ctx, `DROP INDEX accounts_parent_key_unique`); err != nil {
 		t.Fatal(err)
@@ -93,6 +94,9 @@ func TestLegacyMembershipRepairIsUniqueAndStable(t *testing.T) {
 		if _, err = s.db.ExecContext(ctx, `INSERT INTO accounts SELECT ?,?,parent_key_hex,NULL,service_token_hex,created_at,updated_at FROM accounts WHERE id='local-account'`, id, id); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if _, err = s.db.ExecContext(ctx, `ALTER TABLE accounts DROP COLUMN parent_key_hex`); err != nil {
+		t.Fatal(err)
 	}
 	s.Close()
 	s, err = openBackendStore(t, ctx, path, "none")

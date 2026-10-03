@@ -1,0 +1,88 @@
+{
+  "scope": "Shared client load observation versus server application, Ready versus start eligibility, exact write/baseline ownership and same-lifetime retry/replacement. Two complete Ready windows conditional on explicit simulation dispatch inputs. No native gameplay or final whole-task acceptance.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-startup-load-final-manifest.json",
+    "manifest_sha256": "3ba545dccd4ef007f0d64c960c277c10a0961f6434d9c5508a64e6aa534efb07",
+    "files": 1248,
+    "preceding_accepted_manifest": "9a2a72c54898e81f52264f7c0fab5973355430db36d708dac5ab145bd4ada900",
+    "changed_files": {
+      "v2/internal/bap/city_arrival.go": "5ae87e7d34514057e17f58fb681c4754f5c64c4fc1b22e8e1d5a9c4ef98c0a15",
+      "v2/internal/bap/city_arrival_test.go": "5d59de333ff7f88043a57cff78d7f5833115ad2a7eb3cc5b7312e72a09e10163",
+      "v2/internal/bap/destination_core_test.go": "abc4c6d5acae68ca8ab777885cefe5adb9baa47a7efda9439c8b231fcc5cb197",
+      "v2/internal/bap/destination_startup.go": "6732aa7496b660c4ea32015376e6cddf2c1787aced27ad73d62fed97b4dd8eba",
+      "v2/internal/bap/destination_startup_test.go": "6ca3b702440e4c04a206137b7e2c0a2964c6c3a04a74d39d0beb1b01e2920fca",
+      "v2/internal/bap/generated_mission_binding.go": "0a569e2723fa09d88a17cf6778cf78c6e1a0a1d1c641fae9112da8f45bbf23c2",
+      "v2/internal/bap/generated_mission_binding_test.go": "4f1a1b2d500500bcd66d418b324e42efbc8efa8252c29949b921bb54ab9ecf02",
+      "v2/internal/bap/guardian_final.go": "2fa5b6e981689e68cddba8a1ed44f8cb1dbd74db3711c7375510f9de6b76b921",
+      "v2/internal/bap/guardian_final_test.go": "c87d021399915e98038da14da148e8909f8027c8a227883685dd478d45c59078",
+      "v2/internal/bap/guardian_generation.go": "1285561a5df7f5ded76802395b69989275debbf3062f84f7fab140282d4cf831",
+      "v2/internal/bap/mission_completion_test.go": "087162ff3f05de88252635e088ecfa8d064cf137e61c4cf07a749e82c13c59c5",
+      "v2/internal/bap/offline_guardian_ordered_startup_test.go": "91c401b73eef1d95bded7518b55c2425f99e7e1992f362d79060fe396557dff5",
+      "v2/internal/bap/packets.go": "0b1c42584734a8b90a0d2950c3566121895c0ebf4a4d4d92df7a5014620de1e8",
+      "v2/internal/bap/selected_account_core.go": "a1fbccce8302396b14788967ffea1a5584f295db999e9cbdd2caa96829e8d429",
+      "v2/internal/bap/selected_account_publication.go": "5a17f1c8cc4e8752634db1d9b354be624770e762c3627dd7f705f8824676f1e3",
+      "v2/internal/bap/selected_account_publication_test.go": "369c21b96ffac7bd58201fcc94f301b65081ceb0447b2534f356e8cbd856332c",
+      "v2/internal/bap/server.go": "8cf930435ddc2f5f898172d14abc7e50b21940786076c3501d9fbd68f4da65e8",
+      "v2/internal/bap/startup_load_publication.go": "cf329248e7127fa83a1cabf4d4fb11c786c0f0dca09bcb583934fefebf1b8dbd",
+      "v2/internal/bap/startup_load_publication_test.go": "ea469750e2652c4001adb96eceaf4253bbb085e586c6de04fdc09bf99a5d5f1e",
+      "v2/internal/bap/story_generation.go": "ccd01b3a1a21f44139ce36ba7b5cf89b8e056d6a962c8b4de5418b3d2e468c03"
+    },
+    "local_verification": "all1248 current files matched exact manifest"
+  },
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/guardian-load-publication-evidence.json",
+    "sha256": "deb04ce890ee48247032ae9501a52f79ad992d864ac570d825becba5e0c1313e"
+  },
+  "implementation": [
+    "C15 retains a typed before/after load application separately from its observed membership delta. Existing coordinator prepare/flush supplies local scheduling; no ACK gate, capture ordinal, revision constant or fitted delay.",
+    "An urgent member change may publish its observation first. Frozen load applications cannot be superseded by urgent coalescing. Prepare validates the current full goal tuple; stale observations cannot apply to a newer authored load.",
+    "Exact whole-write receipt releases cinematic/gameplay eligibility and records retained-startup reconsideration without taking the activity mutex in the writer. Existing coordinator drains that demand through Guardian, destination, scripted and City/Guardian-final producers.",
+    "Validated same-lifetime replacement copies ordered unreceived applications and normalizes to their earliest before-state. A late completed prefix is absent from the transferred queue. Its complete frozen baseline must succeed before applications resume; canceled waiters do not negate successful writes.",
+    "Transport closure cancels timers/context but leaves inert frozen data for validated replacement. Explicit admission retirement still clears all demand; replacement owns a fresh coordinator and fresh manager sensing.",
+    "City pending fly-in acknowledgement belongs to the manager and resets with incident readiness on replacement. Only a refresh received for the current prepared Goal0 can survive its pending application write.",
+    "Guardian final readiness latches only after successful completeMission with exact core/generation/load validation. Named coordinator retry also resumes player/movie publication after completion has already succeeded; durable award receipts keep retry idempotent."
+  ],
+  "behavior": {
+    "TestStartupWaitsForLoadApplicationWrite": "9 cases: Guardian, Moon and City each with blocked writer, canceled waiter/late whole-write, failed write/retry. Actual C15 and retained Ready/Started, decoded Goal0 before movie Playing, no repeated Started and no gameplay clock started by intro movie.",
+    "TestStartupLoadReplacementPreservesOrderedApplications": "2 cases: failed2\u21923 plus pending3\u21920 transfers both; late successful2\u21923 transfers only3\u21920. Actual admission/transport scheduling cancellation; failed baseline retains byte/context-identical rows, canceled waiter counts late success, ordered decoded applications then fresh Ready/Started without repeated C15.",
+    "TestLoadApplicationKeepsFrozenBoundaryAndRejectsChangedGoal": "Urgent new membership cannot replace frozen observation/application rows; later member fields survive. Authored goal replacement invalidates old pending application.",
+    "load_guard_regressions": "Existing fresh-admission and destination startup tests now place successful assertions after explicit coordinator/write boundaries, preserving wrong-goal, reordered, duplicate and restart rejection. Emitted pending globals are checked.",
+    "City_and_ship": "Existing City fly-in test retains valid acknowledgement behind pending load; real generated-mission replacement resets it. Existing ship test rejects completion/movie before application. The real five-mission award fixture forces Guardian main-write failure through the load wakeup, retries with readiness still unlatched, then preserves reward identities, XP and idempotence checks."
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "commands": {
+      "startup-load-final-focused.log": "GOTOOLCHAIN=go1.26.8 go test ./v2/internal/bap -run \"Test(StartupWaitsForLoad|StartupLoadReplacement|FreshAdmissionDrives|City|GuardianShip|MissionCompletion|LoadApplication|GeneratedMission)\" -count=1 -timeout=90s",
+      "startup-load-final-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "startup-load-final-race.log": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(StartupWaitsForLoad|StartupLoadReplacement|SelectedAccountPublication|LoadApplication|FreshAdmissionDrives|Guardian|GeneratedMission|City|StoryStartup|DestinationStartup|DestinationCinematic|MissionCompletion)\" -count=1 -timeout=180s",
+      "startup-load-final-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "startup-load-final-causal.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(GuardianOrderedReadyWindow|StartupReadinessLoadSurvey|GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s"
+    },
+    "log_sha256": {
+      "startup-load-final-focused.log": "eaffa22932594c08d86f6ecbeb2a217e49e86152da410adb1edfd19a495a6360",
+      "startup-load-final-full.log": "2489d2af065fd36a59113feec92c68cf7a681d606630af27c604d34ad6169d6f",
+      "startup-load-final-race.log": "f83d2a889a0e023a4a306dbea3ce629ec631e78dda1c4b1e0c99f00723b1b884",
+      "startup-load-final-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "startup-load-final-causal.log": "ef1bfac32accbd3675cd14dc3107362ff45628afbfcdb74b5d8ada8c47fab4e0"
+    },
+    "exit_status": "all five exited0",
+    "focused_seconds": 2.532,
+    "full_seconds": [
+      0.006,
+      12.16,
+      20.346
+    ],
+    "race_seconds": 30.429,
+    "causal_seconds": 4.862,
+    "staticcheck": "v0.8.1 empty output",
+    "diff_check": "clean",
+    "scope": "Bounded exact-source checks. Final-tree repository CI including PostgreSQL/UI/Python/image checks remains separately required before push."
+  },
+  "remaining": [
+    "Later Guardian intro retirement/start chronology and original encounter membership/global four-row full-input window.",
+    "Existing downstream continuation gaps: City direct publication mutates movie/lifetime before write and may retry as unchanged; scripted Started is set before a.ready succeeds. Resolve through queued owned stage adapters; this checkpoint does not claim their end-to-end delivery.",
+    "City and direct Lair shared publication-stage adapters, full Dark Started/timer/objective and Venus Phase3 causal windows.",
+    "Other retained converted-site companion/cross-stream/resource/dependency/crypto/framing windows and Mars exit classification.",
+    "Historical full native Guardian\u2192City\u2192Tower, Restoration/Dark/Warmind, full Lair with both reinforcement rounds and short shared Tower smoke. No runtime launched here."
+  ]
+}

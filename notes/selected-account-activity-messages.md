@@ -649,3 +649,15 @@ preset includes very hot world-predicate tracing and can be too invasive during
 normal startup. For passive ring queries, use `--trace-dump-only
 --trace-counts-only`; `--trace-counts-only` by itself still enters the active
 breakpoint path.
+
+## Refresh input state
+
+C11 is eight bytes: unsigned membership revision followed by biased signed
+resource-map index (-1 unloaded,0..63). Native00274620 reads revision from
+the persistent membership object;0014dcf4/00158dbc converts current packed
+slice to `(slice>>3)&63`. Neither word is the S05 sensor epoch. A refresh
+request alone does not establish which adjacent server publication it caused.
+In July28 handoff14262–14277, ownership withdrawal follows preceding empty
+C20, while own Current later enables reacquisition and full scene publication.
+Auxiliary sparse readiness cannot consume that pending handoff. See
+[the bounded window evidence](../captures/ps3/analysis/peer-parity-20260929/ishtar-committed-window.json).

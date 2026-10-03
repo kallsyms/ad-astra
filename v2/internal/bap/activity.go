@@ -16,24 +16,26 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
-	storyApplied        map[string]bool
-	mu                  sync.Mutex
-	id, owner           string
-	kind                string
-	game                *game.Instance
-	startedAt           time.Time
-	gameplayStartedAt   time.Time
-	gameplayCompletedAt time.Time
-	resultsScheduled    bool
-	lastSenseStatus     [4]time.Time // activity lock; bounded liveness during active simulation
-	sockets             [4]*Session
-	streams             [4]towerBubbleState     // accessed with the corresponding Session.mu held
-	strikeAdmission     [2]strikeAdmissionState // activity mutex; separate private/public generations
-	warmindScanTimer    *time.Timer
-	warmindScanTimerID  string
-	devilsInteraction   devilsInteractionEvidence
-	devilsCheckpoint    devilsCheckpointSession
-	retired             bool
+	storyApplied              map[string]bool
+	storyPending              map[string]*storyDeliveryPlan
+	mu                        sync.Mutex
+	id, owner                 string
+	kind                      string
+	game                      *game.Instance
+	startedAt                 time.Time
+	gameplayCompletedAt       time.Time
+	resultsScheduled          bool
+	lastSenseStatus           [4]time.Time // activity lock; bounded liveness during active simulation
+	sockets                   [4]*Session
+	streams                   [4]towerBubbleState     // accessed with the corresponding Session.mu held
+	strikeAdmission           [2]strikeAdmissionState // activity mutex; separate private/public generations
+	warmindScanTimer          *time.Timer
+	warmindScanTimerID        string
+	devilsInteraction         devilsInteractionEvidence
+	devilsCheckpoint          devilsCheckpointSession
+	retired                   bool
+	projectingCommands        bool
+	guardianCompletionRunning bool
 
 	restorationScanTimer      *time.Timer
 	restorationScanTimerStage string
@@ -101,7 +103,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
 				return err
 			}
-		} else if kind != "cosmodrome-patrol" && kind != "devils-lair" {
+		} else if kind != "cosmodrome-patrol" && kind != "venus" && kind != "moon" && kind != "mars" {
 			return fmt.Errorf("unknown activity kind %q", kind)
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}
@@ -137,8 +139,8 @@ func (s *Session) restorationWire() *towerBubbleState {
 	return &s.towerBubble
 }
 func (a *activityInstance) ready(ctx context.Context) error {
-	if a.gameplayStartedAt.IsZero() {
-		a.gameplayStartedAt = time.Now()
+	if a.game == nil {
+		return fmt.Errorf("activity %q has no gameplay script", a.kind)
 	}
 	if err := a.game.Dispatch(ctx, game.Event{ID: "opening-ready", Type: "activity.ready"}); err != nil {
 		return err
@@ -158,6 +160,8 @@ func (a *activityInstance) drain(ctx context.Context) error {
 			return a.projectDevilsLairState(ctx, c, snapshot.State)
 		}
 	}
+	wasProjecting := a.projectingCommands
+	a.projectingCommands = true
 	err := a.game.Drain(ctx, func(c game.Command) error {
 		if c.Type == "guardian.effect" {
 			s := a.sockets[0]
@@ -168,19 +172,16 @@ func (a *activityInstance) drain(ctx context.Context) error {
 			token := s.serviceToken
 			s.mu.Unlock()
 			if c.Objective == "ship-results" {
-				if err := a.sendMissionCountdown(ctx, 0); err != nil {
+				if err := a.publishGuardianCompletionCountdown(ctx); err != nil {
 					return err
 				}
 			}
-			return s.sendGuardianEffect(ctx, SelectedAccountRequest{ServiceToken: token}, c.Objective)
+			return a.sendGuardianEffectLocked(ctx, s, SelectedAccountRequest{ServiceToken: token}, c.Objective)
 		}
 		if c.Type == "activity.complete" {
 			return a.completeMissionWithProject(ctx, project)
 		}
 		if c.Type == "activity.results" {
-			if err := a.sendMissionCountdown(ctx, 0); err != nil {
-				return err
-			}
 			return project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
 		}
 		if c.Type == "activity.xp" {
@@ -199,9 +200,11 @@ func (a *activityInstance) drain(ctx context.Context) error {
 		}
 		return project(ctx, c)
 	})
+	a.projectingCommands = wasProjecting
 	if err == nil {
 		a.scheduleRestorationScan(ctx)
 		a.scheduleWarmindScan(ctx)
+		err = a.resumeGuardianCompletion(ctx)
 	}
 	return err
 }

@@ -104,14 +104,14 @@ func TestStrikeGuestRefreshResendsFullScene(t *testing.T) {
 	s := &Session{server: &Server{ExperimentalStrikePeers: true}, activity: a, restorationSocket: 2,
 		strikeGuest: true, strikeSceneReady: true, strikeSceneSent: true, outbound: make(chan outboundBatch, 1)}
 	w := &a.strikeAdmission[1]
-	w.host = &Session{selectedCoreOwned: true, selectedCore: &selectedAccountCore{Catalog: "patrol_world", Published: true, Role: SelectedAccountCurrentWorldStream, PlayerCharacterKey: 7, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}, PublicWorld: &publicWorldState{Seed: 1, PopulationBudget: 16, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]*Session{}}}}
+	w.host = &Session{selectedCoreOwned: true, selectedCore: &selectedAccountCore{Catalog: "patrol_world", Published: true, Role: SelectedAccountCurrentWorldStream, PlayerCharacterKey: 7, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}, PublicWorld: &publicWorldState{Seed: 1, PopulationBudget: 16, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]publicSceneOwner{}}}}
 	w.host.towerBubble.current = &bubbleReference{Index: 96}
 	s.restorationWire().sensorSequence = 100
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	done := make(chan error, 1)
 	go func() {
-		_, err := s.handleStrikeWorld(ctx, w, strikeSchemaRequest(SAActivityClientRequestRefresh, make([]byte, 8)))
+		_, err := s.handleStrikeWorld(ctx, w, strikeSchemaRequest(SAActivityClientRequestRefresh, []byte{0, 0, 0, 0, 0x80, 0, 0, 0}))
 		done <- err
 	}()
 	select {

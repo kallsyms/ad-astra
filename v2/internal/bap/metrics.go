@@ -35,9 +35,6 @@ func (s *Session) noteMetricsAdmission(ctx context.Context) {
 	if s.activity != nil {
 		destination = "cosmodrome"
 	} // supported story/patrol instances
-	if s.server != nil && strings.HasPrefix(s.server.ActivityAuthorityOverride, "dreadnaught") {
-		destination = "dreadnaught"
-	}
 	s.metricsDestination = destination
 	if guardian {
 		s.metricsActivity = "guardian-rises"

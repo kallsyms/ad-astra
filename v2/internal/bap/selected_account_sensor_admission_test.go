@@ -72,6 +72,13 @@ func TestSelectedAccountAdmissionInitializesOnlyOwnedGlobalSensors(t *testing.T)
 				if err != nil || !reset || board.Players == nil || len(*board.Players) != 1 || *(*board.Players)[0].CharacterKey != join.Identity.CharacterKey {
 					t.Fatal("scoreboard lost admitted player/reset", err)
 				}
+				if s.selectedCore.Definition.GameplayClockInitiallyPaused {
+					if board.ClockReference == nil || board.ClockReference.Ticks != 0 || board.ClockReference.WorldID == nil || *board.ClockReference.WorldID != join.ServiceToken {
+						t.Fatal("fresh paused gameplay clock lost its admitted world reference")
+					}
+				} else if board.ClockReference != nil {
+					t.Fatal("running social clock invented an admission sample")
+				}
 				playerCount, totalCount := 23, 20
 				if selection.ActivityType == directorActivityTypeCinematic {
 					playerCount, totalCount = 0, 0
@@ -119,7 +126,7 @@ func TestSelectedAccountSensorAdmissionRetainsResumedScoreboard(t *testing.T) {
 	rewards := []missionRewardItem{{State: BuildRuntimeItemState(RuntimeItemState{Key: 42, RawKind: 123}), Quantity: 2, Kind: 123}}
 	(*board.Players)[0].Rewards = &rewards
 	(*board.Players)[0].ClearRewards = false
-	board.Unknown4460 = &ActivityScoreboardReference{Unknown00: 456, Unknown08: resourcePointer(uint64(789))}
+	board.ClockReference = &ActivityClockReference{Ticks: 456, WorldID: resourcePointer(uint64(789))}
 	key := StorySensorKey{0x4786c0e0, 15, 0}
 	core := &selectedAccountCore{Catalog: "guardian", Definition: definition, ResumedMission: true, MissionAuthority: map[StorySensorKey]missionSensorState{key: board}}
 	records, err := core.admissionSensorRecords()

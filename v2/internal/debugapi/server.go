@@ -22,8 +22,9 @@ type Dispatcher interface {
 }
 
 type Server struct {
-	Store      *db.Store
-	Dispatcher Dispatcher
+	Store         *db.Store
+	Dispatcher    Dispatcher
+	AccountAccess *AccountAccess
 }
 
 type eventRequest struct {
@@ -221,38 +222,57 @@ func parseDebugUintParam(raw []byte, bitSize int) (uint64, bool, error) {
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimSuffix(r.URL.Path, "/")
+	if !strings.HasPrefix(path, "/debug/") {
+		http.NotFound(w, r)
+		return
+	}
+	s.ServeOperation(w, r, strings.TrimPrefix(path, "/debug/"))
+}
+
+// ServeOperation shares handler behavior without changing the request URL.
+func (s *Server) ServeOperation(w http.ResponseWriter, r *http.Request, operation string) {
+	if s.AccountAccess != nil {
+		if !IsSandboxOperation(operation) {
+			http.NotFound(w, r)
+			return
+		}
+		if err := s.validateQuery(r); err != nil {
+			s.writeError(w, http.StatusForbidden, err)
+			return
+		}
+	}
 	switch {
-	case r.Method == http.MethodGet && path == "/debug/health":
+	case r.Method == http.MethodGet && operation == "health":
 		s.writeJSON(w, http.StatusOK, map[string]any{"ok": true})
-	case r.Method == http.MethodGet && path == "/debug/sessions":
+	case r.Method == http.MethodGet && operation == "sessions":
 		s.handleSessions(w, r)
-	case r.Method == http.MethodGet && path == "/debug/accounts":
+	case r.Method == http.MethodGet && operation == "accounts":
 		s.handleAccounts(w, r)
-	case r.Method == http.MethodGet && path == "/debug/characters":
+	case r.Method == http.MethodGet && operation == "characters":
 		s.handleCharacters(w, r)
-	case r.Method == http.MethodGet && path == "/debug/items":
+	case r.Method == http.MethodGet && operation == "items":
 		s.handleItems(w, r)
-	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/bounties":
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && operation == "bounties":
 		s.handleBounties(w, r)
-	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && (path == "/debug/quests/progress" || path == "/debug/bounties/progress"):
-		s.handleQuestProgress(w, r)
-	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/quests":
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && (operation == "quests/progress" || operation == "bounties/progress"):
+		s.handleQuestProgress(w, r, operation == "bounties/progress")
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && operation == "quests":
 		s.handleQuests(w, r)
-	case r.Method == http.MethodGet && path == "/debug/unlock_flags":
+	case r.Method == http.MethodGet && operation == "unlock_flags":
 		s.handleUnlockFlags(w, r)
-	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/character_unlock_flags":
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && operation == "character_unlock_flags":
 		s.handleCharacterUnlockFlags(w, r)
-	case r.Method == http.MethodPost && path == "/debug/events":
+	case r.Method == http.MethodPost && operation == "events":
 		s.handleEvent(w, r)
-	case r.Method == http.MethodPost && path == "/debug/cutscene_play":
+	case r.Method == http.MethodPost && operation == "cutscene_play":
 		s.handleCutscenePlay(w, r)
-	case r.Method == http.MethodPost && path == "/debug/item_received":
+	case r.Method == http.MethodPost && operation == "item_received":
 		s.handleItemReceived(w, r)
-	case r.Method == http.MethodPost && path == "/debug/last_destination":
+	case r.Method == http.MethodPost && operation == "last_destination":
 		s.handleLastDestination(w, r)
-	case r.Method == http.MethodPost && path == "/debug/quest_progression":
+	case r.Method == http.MethodPost && operation == "quest_progression":
 		s.handleQuestProgression(w, r)
-	case r.Method == http.MethodPost && path == "/debug/rahool_decrypt":
+	case r.Method == http.MethodPost && operation == "rahool_decrypt":
 		s.handleRahoolDecrypt(w, r)
 	default:
 		http.NotFound(w, r)
@@ -386,9 +406,7 @@ func (s *Server) handleGetCharacterUnlockFlags(w http.ResponseWriter, r *http.Re
 
 func (s *Server) handleSetCharacterUnlockFlag(w http.ResponseWriter, r *http.Request) {
 	var req characterUnlockFlagRequest
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, true); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -729,7 +747,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req questDebugRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -848,7 +866,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleEvent(w http.ResponseWriter, r *http.Request) {
 	var req eventRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -884,7 +902,7 @@ func (s *Server) handleEvent(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCutscenePlay(w http.ResponseWriter, r *http.Request) {
 	var req cutscenePlayRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -928,7 +946,7 @@ func unsupportedCutscenePlan(cutscene string) map[string]any {
 
 func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 	var req itemReceivedRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -2065,7 +2083,7 @@ func debugDispatchContextValue(explicit bool, context uint32) any {
 
 func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
 	var req lastDestinationRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -2202,7 +2220,7 @@ func lastDestinationReason(destination string) string {
 
 func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) {
 	var req questProgressionRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -2401,7 +2419,7 @@ type preparedRahoolDecrypt struct {
 
 func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 	var req rahoolDecryptRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := s.decodeRequest(r, &req, false); err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -2669,11 +2687,7 @@ func (s *Server) applyGrantItem(ctx context.Context, payload json.RawMessage) (d
 }
 
 func (s *Server) applyEquipItem(ctx context.Context, payload json.RawMessage) (db.Item, error) {
-	var input struct {
-		CharacterID   string `json:"character_id"`
-		RuntimeKeyHex string `json:"runtime_key_hex"`
-		Bucket        string `json:"bucket"`
-	}
+	var input equipItemRequest
 	if err := json.Unmarshal(payload, &input); err != nil {
 		return db.Item{}, err
 	}
@@ -2701,10 +2715,7 @@ func (s *Server) applyEquipItem(ctx context.Context, payload json.RawMessage) (d
 }
 
 func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db.Item, error) {
-	var input struct {
-		RuntimeKeyHex string `json:"runtime_key_hex"`
-		Container     string `json:"container"`
-	}
+	var input moveItemRequest
 	if err := json.Unmarshal(payload, &input); err != nil {
 		return db.Item{}, err
 	}
@@ -2728,5 +2739,9 @@ func (s *Server) writeJSON(w http.ResponseWriter, status int, value any) {
 }
 
 func (s *Server) writeError(w http.ResponseWriter, status int, err error) {
+	if boundary, ok := err.(*requestError); ok && s.AccountAccess != nil {
+		s.AccountAccess.WriteError(w, boundary.status, boundary.message)
+		return
+	}
 	s.writeJSON(w, status, map[string]any{"error": err.Error()})
 }

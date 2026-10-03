@@ -1,0 +1,33 @@
+{
+  "artifacts": [
+    {
+      "path": "captures/ps3/traffic/20260911-214510/traffic.pcap",
+      "sha256": "907faaceb03f422544c34b4e4afb7c3326e7e488290782baa80b74c56c4524fa"
+    },
+    {
+      "path": "v2/internal/stun/testdata/retail-20260911-connections.json",
+      "sha256": "74b912fb5d918eb5339abd21885d7a2489d8d93ae7981702d72491bd9678841a"
+    },
+    {
+      "path": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+      "sha256": "c9f38cd65980787eb9750f7f1c425e5d60ca4d72c548e4084fd482f3fbe2aa39"
+    }
+  ],
+  "native_program_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_analysis": "The SHA256 identifies the original ELF. Task-owned Ghidra project copy is opened with -readOnly to discard analysis changes on exit; within analysis, register-save instructions are replaced by NOPs and incorrect no-return bitstream helper annotations corrected. The original project/ELF and gameplay binaries are not modified.",
+  "encryption_inputs": "Keys are selected by authenticating each earlier local request and frozen before the target. Captured target routing tag and transport sequence are explicit exogenous inputs; generated application plaintext is independent of target. No key material tracked.",
+  "independent_retail_runs": 1,
+  "startup_targets": [
+    509,
+    510,
+    511,
+    12945,
+    12946,
+    12947
+  ],
+  "startup_inputs": "Earlier local507/12943 and response508/12944 initialize first reliable output. Explicit owner clock9900ms accepts,10000/10100ms pumps; delay saturation/unchanged head removes fitted timing. Earlier504/12940 + refusals506/12942 + incoming507/12943 initialize retries; explicit499/500ms eligibility. Expected targets never enter state.",
+  "observed_request_retry_intervals_ms": {
+    "504_to_509": 500.105,
+    "12940_to_12945": 499.837
+  }
+}

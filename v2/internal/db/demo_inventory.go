@@ -14,8 +14,8 @@ import (
 // Materialize the old demo's implicit inventory exactly once. Only profiles
 // explicitly marked as that demo qualify; a real/new/imported account never
 // receives captured possessions. A persisted version prevents resurrection.
-func (s *Store) materializeLegacyDemoInventories(ctx context.Context) error {
-	chars, err := s.ListCharacters(ctx)
+func materializeLegacyDemoInventoriesTx(ctx context.Context, tx *transaction) error {
+	chars, err := legacyCharactersTx(ctx, tx)
 	if err != nil {
 		return err
 	}
@@ -26,25 +26,16 @@ func (s *Store) materializeLegacyDemoInventories(ctx context.Context) error {
 		if json.Unmarshal([]byte(c.AppearanceJSON), &appearance) != nil || appearance.Source != "titan-light8" {
 			continue
 		}
-		var p map[string]any
-		if err = json.Unmarshal([]byte(c.ProgressionJSON), &p); err != nil {
-			return err
-		}
-		if p["inventory_state_version"] != nil {
-			continue
-		}
-		if err = s.materializeDemoInventory(ctx, c, p); err != nil {
+		if err = materializeDemoInventoryTx(ctx, tx, c); err != nil {
 			return err
 		}
 	}
 	return nil
 }
-func (s *Store) materializeDemoInventory(ctx context.Context, c Character, p map[string]any) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
+
+func materializeDemoInventoryTx(ctx context.Context, tx *transaction, c Character) error {
+	var err error
+	var p map[string]any
 	// Serialize migration against other servers and re-read the version under lock.
 	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=progression_json WHERE id=?`, c.ID); err != nil {
 		return err
@@ -57,7 +48,7 @@ func (s *Store) materializeDemoInventory(ctx context.Context, c Character, p map
 		return err
 	}
 	if p["inventory_state_version"] != nil {
-		return tx.Commit()
+		return nil
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	seed := investment.DemoInventory(p["guardian_intro"] == true)
@@ -109,7 +100,7 @@ func (s *Store) materializeDemoInventory(ctx context.Context, c Character, p map
 				container = "backpack"
 			}
 			zero := 0
-			grant := GrantItemInput{OwnerAccountID: c.AccountID, CharacterID: c.ID, RuntimeKeyHex: key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: 320, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
+			grant := GrantItemInput{OwnerAccountID: c.AccountID, CharacterID: c.ID, RuntimeKeyHex: key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: investment.LegacyReferenceSnapshotHeader, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
 			if err = grantItemTx(ctx, tx, grant, now); err != nil {
 				return err
 			}
@@ -178,5 +169,5 @@ func (s *Store) materializeDemoInventory(ctx context.Context, c Character, p map
 	if _, err = tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?) ON CONFLICT(account_id,public_hash) DO NOTHING`, c.AccountID, 3159615086, glimmer); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }

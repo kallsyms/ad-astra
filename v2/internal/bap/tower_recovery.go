@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"time"
 )
 
 // A membership loss invalidates entity ownership independently of the peer's
@@ -179,7 +180,7 @@ func (a *towerInstance) publishMigratedSensors(ctx context.Context) error {
 			w.WriteUint(uint64(o.generation), 16)
 			w.WriteBit(o.ready)
 		}
-		b.sensorSequence++
+		b.reserveSensorSequence(time.Now())
 		w.WriteUint(uint64(b.sensorSequence), 32)
 		w.WriteBit(false)
 		w.WriteBit(false)

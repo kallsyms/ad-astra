@@ -10,40 +10,61 @@ September 26: account bootstrap, character inventory, created loadouts and all
 session/activity resource pushes use typed DB/session generators. Resource
 capture readers, destination fixture dispatch and the Mars 526-row schedule are
 retired. Typed live C03 admission supplies service bindings; current selection,
-preparation and readiness drive activation. Remote gameplay verification and
-the remaining serving audit remain tracked in
+preparation and readiness drive activation. Completed native checks and scoped
+remaining limits are tracked in
 [capture-replacement-plan.md](capture-replacement-plan.md).
 
 Patrol and Cosmodrome/Venus public-world admission, travel and entry now use
 shared generated state. Public populations use an explicit bounded local policy;
-retail scheduling and live acceptance remain unproven. Same-selection world
+retail scheduling remains unproven. September29 baseline Ishtar acceptance
+restored Current80 world/HUD and measured controller movement, remaining
+connected for397 seconds after launch without peer diagnostic flags or assists.
+Requested224 was a future preload; its later transition was not exercised.
+See [the generated Venus trial](../progress_logs/2026-09-29-generated-venus-world.md).
+This does not establish mission completion or complete wire parity. Same-selection world
 state survives refresh/reconnect; Warmind Shore incidents route through validated
 primary ownership. Raw Patrol probes and cross-catalog identity overrides are
 retired. See [public-world-generation.md](public-world-generation.md).
 
 Guardian/City admission, scenes, cues and cinematics now generate typed owned
 state. Primary replacement preserves the same in-memory mission; a new selection
-starts fresh. Their capture readers are removed, with remote acceptance still
-pending. See [guardian-intro.md](guardian-intro.md).
+starts fresh. Guardian D passed real combat, ship acquisition, results and
+Continue into City; complementary City F passed both natural movies and
+automatic playable Tower arrival. These are separate trials, not a claim of an
+uninterrupted run on one final binary. See [guardian-intro.md](guardian-intro.md).
 
-Moon/Mars/Venus core now generates startup through the first playable objective,
-using owned readiness/load/incident state and authored sensor names. Cinematic
-timing and Venus's atomic objective presentation remain provisional until the
-planned remote trials. All story and Lair serving capture readers are now removed.
+Moon/Mars/Venus core uses owned readiness/load/incident state and authored sensor
+names. October3 acceptance passed Moon/Mars natural cinematic retirement,
+playable HUD/movement and normal Orbit departure. Their NavMode showed No
+Tracked Items, so campaign objectives/completion are not established. Ishtar
+displayed FIND THE RESEARCH SITE and its waypoint, moved and returned to Orbit;
+Requested224 preload delivery does not prove running or audible map28 music.
+See [public-world-generation.md](public-world-generation.md). All story and Lair
+serving capture readers are removed.
 
 Tower selected-account admission, publication, membership, player/controller
 initialization, refresh and sensor feedback now use typed live state. Shared
 Tower guest admission also uses generated records. C08 uses the native +21
 schema body; C09 remains +17. R8's capture reader is removed. Destination and
-mission admission likewise uses generated state; all these policies still
-require remote gameplay validation.
+mission admission likewise uses generated state. October3 two-client acceptance
+passed mutual Tower visibility, guest departure/rejoin, loaded-survivor host
+migration and original-host return. Shared crossings/vendor loops and general
+cooperative mission completion remain outside that proof. See the
+[Tower evidence](../captures/rpcs3/analysis/20261003-native-shared-tower/proof.json).
+
+Dark J completed real Ghost/Gotra combat, rewards and Orbit. Lair AC completed
+the generated strike through Sepiks/results/Orbit; AD separately proved the
+checkpoint wipe/reload and renewed refinery encounter. These bounded trials do
+not establish all retail missions, encounters or fireteam behavior. Source
+manifests and accepted proof bindings are preserved in the
+[provenance index](../captures/rpcs3/analysis/source-manifests/README.md).
 
 The 31 researched reward reports now have executable policies: 15 normal story
 XP bonuses, seven once-only Marks steps, and nine package-bound vendor turn-ins.
 See [quest-reward-execution.md](quest-reward-execution.md) for coverage and limits;
 reward policy coverage does not imply all corresponding mission scripts exist.
 
-## September 18 mission adapters and local initialization
+## Mission adapters and generated initialization
 
 [Restoration](restoration-mission.md) and [The Warmind](warmind-mission.md) now
 have event-driven adapters with authored package-name bindings, observed
@@ -60,11 +81,15 @@ all three defense waves, real array destruction, results and Continue to Orbit.
 Player travel/aim/vitality assistance was used; damage and interactions came
 from actual controller input.
 
-The opt-in initializers replace 33 Restoration or 53 Warmind local sensors.
+Generated scene initialization includes the 33 Restoration and 53 Warmind local
+sensors first validated by the historical opt-in experiments; serving no longer
+depends on those experiment flags or a captured baseline.
 Package catalogs supply roster/schema/name bindings; explicit annotations
 supply member demands and object arguments. Global/resident state and later
-encounter effects now use generated named commands, pending renewed remote acceptance. These are solo first-entry results,
-not general checkpoint, revisit or fireteam replication proof. See
+encounter effects now use generated named commands. October3 Restoration W and
+Warmind X repeated their supported combat, rewards and Orbit flows on generated
+state. These are solo first-entry results, not general checkpoint, revisit or
+fireteam replication proof. See
 [mission-initialization-review.md](mission-initialization-review.md) and
 [mission-scripting.md](mission-scripting.md) for the reusable implementation
 and evidence requirements when adding another mission.
@@ -145,54 +170,71 @@ For the v2 solo Tower/Hangar authority and membership handoff, see
 
 ## Development Run
 
-Default unprivileged run:
+Run from the repository root with the current v2 entry point. Local unsigned
+profiles require the explicit insecure-local-auth option; authenticated setups
+use the RPCN public key or identity-service configuration instead.
 
 ```sh
-go run ./cmd/d1-server
+go run ./v2/cmd/d1-v2-server serve -insecure-local-auth
 ```
 
-Default listeners:
+CLI defaults: HTTP `127.0.0.1:8080`, HTTPS `127.0.0.1:8443`, BAP main
+`127.0.0.1:10000`, BAP activity `127.0.0.1:30001`, STUN
+`127.0.0.2:3478,127.0.0.2:3074`, metrics `127.0.0.1:9091`, no world UDP
+listener, and seed `none`. Set `-seed tower-solo-gold` for the explicit demo
+account. `-bap-activity external` advertises the normal handoff endpoint while
+leaving its listener to an external diagnostic service. Optional empty metrics,
+changelog and world UDP settings remain disabled.
 
-- HTTP: `127.0.0.1:8080`
-- HTTPS: `127.0.0.1:8443`
-- STUN/UDP: `127.0.0.1:3478`, `127.0.0.1:3074`
-
-For RPCS3 or PS3 capture paths that redirect real game HTTPS to local port
-443, use privileged ports:
+For a client profile already configured to trust the local SignOn certificate:
 
 ```sh
-sudo go run ./cmd/d1-server \
-  -http 127.0.0.1:80 \
-  -https 127.0.0.1:443 \
-  -cert .d1/certs/d1-local.crt \
-  -key .d1/certs/d1-local.key
+go run ./v2/cmd/d1-v2-server serve \
+  -insecure-local-auth -seed tower-solo-gold \
+  -cert .d1/certs/capture-local/signon-wildcard.crt \
+  -key .d1/certs/capture-local/signon-wildcard.key \
+  -world-udp 127.0.0.1:3074
 ```
 
-Do not bind UDP `3658` in the server. RPCS3 needs that port for its P2P socket
-and can pause with `SYS_NET_EADDRINUSE` if the local server owns it first.
+For privileged console ports, build the same command first and run the binary
+with `-http <listen-ip>:80 -https <listen-ip>:443`, appropriate advertised BAP
+addresses, and that trusted certificate. See `tools/README.md` for the current
+`ps3_custom_server_capture.py` wrapper. Do not bind UDP `3658`: it belongs to the
+client's P2P socket. The game server has no v1 lobby/replay/push-mode flags.
 
 ## Split Loopback NAT Layout
 
-For local RPCS3 NAT/STUN testing, keep fake STUN separate from the game socket:
+Keep fake STUN on `127.0.0.2` and the game/world socket on `127.0.0.1`. On macOS,
+configure the alternate loopback address before using this layout:
 
 ```sh
 sudo ifconfig lo0 alias 127.0.0.2 255.255.255.255
-python3 tools/rpcs3ctl.py network --bind-address 0.0.0.0 --swap-list 'dev-stun.demonware.net=127.0.0.2&&*.deadorbit.net=127.0.0.1&&*.demonware.net=127.0.0.1&&*.bungie.net=127.0.0.1&&*.d.net=127.0.0.1&&*.gravityshavings.net=127.0.0.1'
-sudo go run ./cmd/d1-server \
-  -http 127.0.0.1:80 \
-  -https 127.0.0.1:443 \
-  -cert .d1/certs/d1-local.crt \
-  -key .d1/certs/d1-local.key \
-  -stun 127.0.0.2:3478,127.0.0.2:3074 \
-  -lobby-tcp 127.0.0.1:3074
+python3 tools/rpcs3ctl.py network --bind-address 0.0.0.0 --swap-list 'dev-stun.demonware.net=127.0.0.2&&destiny-stun.*.demonware.net=127.0.0.2&&*.deadorbit.net=127.0.0.1&&*.demonware.net=127.0.0.1&&*.bungie.net=127.0.0.1&&*.d.net=127.0.0.1&&*.gravityshavings.net=127.0.0.1'
 ```
 
-Do not leave RPCS3's global `Net: Bind address` forced to `127.0.0.1`; that
-can break RPCN login. Use `0.0.0.0` unless deliberately testing bind behavior.
+Do not leave RPCS3's global `Net: Bind address` forced to `127.0.0.1`; that can
+break RPCN login. Use `0.0.0.0` unless deliberately testing bind behavior.
 
-## Implemented Surfaces
+Changelog history is read in process, without a Git CLI. Bare commit-only
+exports and linked worktrees with `extensions.worktreeConfig` are supported;
+common and per-worktree storage settings are validated without rewriting Git
+configuration. Unknown extensions, unsupported object/ref storage, and future
+repository formats fail startup rather than being silently ignored.
 
-The server currently handles or stubs:
+Peer-reservation, remote-host join and strike-peer flags remain explicit
+transport/admission diagnostics; reliable peer application replication remains
+unsupported. Launch overrides support only the authored Mars/Patrol choices.
+The activity-prep gate delays generated prep until a validated external service
+signals readiness. Warmind/Restoration local initialization modes retain their
+bounded first-entry diagnostic role. The retired `activity-key`,
+`activity-authority-override` and `roster-level-override` flags accept only their
+neutral values and report clear errors otherwise.
+
+## Historical v1 Surfaces
+
+The following sections retain protocol investigation context from the v1 era.
+Current serving behavior is described at the top of this note and in the
+linked domain notes. The retired v1 server handled or stubbed:
 
 - Bungie SignOn binary response
 - Demonware bdAuth JSON response, with client-side auth validation patched in
@@ -1457,6 +1499,14 @@ is contradicted by the live controls. See
 
 ### Venus Native Peer-Prep Boundary (2026-08-06)
 
+Historical finding: the August6/August10 subsections below describe superseded
+capture-backed experiments. Current serving paths generate typed state and do not
+load those replay families. The peer flags now exercise transport/control only;
+the invalid playerless world-join producer has been removed. See
+`notes/peer-connection.md` and
+`progress_logs/2026-09-29-venus-membership-causal.md` for the current local-host
+admission and offline parity boundary.
+
 The preserved peer-prep snapshot has now been validated through the native
 cross-activity authority boundary. Fresh RPCS3 runs do emit the exact hardware
 13-byte kind-`0x15` authority on both the primary and world activity sockets.
@@ -1972,10 +2022,11 @@ Runs 393--395 tested an initially incorrect mapping of the final polling
 group to bit `0x40`. Run 393 was a valid native lifecycle with zero entries to
 phase `0x00354578`; Runs 394/395 were setup-invalid attempts at phase
 `0x00354acc`. Those results remain historical evidence about the two earlier
-bit-`0x40` phases, but neither phase admits the final poll. The typed Ghidra
-finding that `0x00354acc` queries goal member 2,
-`atomic-cascade-join-data`, is still valid and now belongs to that preceding
-stage rather than the immediate target blocker.
+bit-`0x40` phases, but neither phase admits the final poll. Native reinspection on 2026-09-29 corrects the old goal-member interpretation:
+`0x00354acc` queries matchmaking/controller slot 2 through `0x00340c08`,
+not goal member 2. Its search status and local-host fallback belong to that
+preceding stage rather than the immediate target blocker. See
+`captures/ps3/analysis/peer-parity-20260929/native-role.txt`.
 
 Run 397 supplied the decisive native entry-state observation after Run 396's
 setup race. It passed every native Mars gate and captured all 21 calls to

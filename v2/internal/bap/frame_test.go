@@ -43,7 +43,7 @@ func TestReadFrameBuffersShortReads(t *testing.T) {
 }
 
 func TestEncryptedRoundTripWithSessionCrypto(t *testing.T) {
-	serverCrypto := newSessionCrypto()
+	serverCrypto := newSessionCryptoFromPlaintext(sessionPlaintext())
 	clientCrypto := newTestClientCrypto()
 	frame, err := encryptedBAPMessage(&clientCrypto, MsgKeepaliveReq, 9, []byte{0xaa})
 	if err != nil {

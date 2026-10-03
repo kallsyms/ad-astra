@@ -1,0 +1,26 @@
+{
+  "build": {
+    "source_manifest": "source-lair-filter-reset-verified-20261003-manifest.json",
+    "source_sha256": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+    "binary": "d1-v2-server-lair-native",
+    "binary_sha256": "6f2b392c6594524adc60cfc949ecc359e57b11e4a0ec97af8a22cf04185473f8",
+    "build": "CGO_ENABLED=0 go build ./v2/cmd/d1-v2-server",
+    "go": "go version go1.26.3 linux/amd64",
+    "checks": {
+      "focused": "PASS0.838s",
+      "full_bap": "PASS22.522s",
+      "focused_race": "PASS10.831s"
+    }
+  },
+  "baseline_files": {
+    "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+    "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+    "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+    "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+  },
+  "migrated_fixture_sha256": "38deaaad9fc6dc56f3b2bc20585f763fab942b77c694ec03969960ff1488db1b",
+  "starting_db_sha256": "070feec6197629081adf28dc1806eb9ae40a81777620fb90dad619beac19b915",
+  "fixture": "Normal migration of immutable preAC server-after-ab fixture; all33items/25talents/128awards preserved; slot5XP352765 and historical Striker/light335 assistance preparation retained. Only current RPCN login binding added.",
+  "assists": "Planned guarded measured player travel and bounded supported vitality/damage refresh; actual controller interactions and attacks. Actual checkpoint death and ordinary recovery required; restore player assistance before death. Supported bounded Striker refill and visible-target camera assistance disclosed.",
+  "scope": "Devils Lair AD isolated-solo Refinery checkpoint validation, SharedTower off. No capture fallback, runtime overlay or client patch."
+}

@@ -1,0 +1,104 @@
+// d1-fixture-catalog extracts explicit demo DB seeds from documented captures.
+package main
+
+import (
+	"bufio"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func main() {
+	out := flag.String("output", "v2/internal/investment/demo_inventory.json", "numeric demo seed catalog")
+	flag.Parse()
+	seeds := map[string]investment.DemoInventorySeed{}
+	for _, spec := range []struct {
+		name, path string
+		frame      int
+	}{
+		{"historical-mars-source", "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl", 10848},
+		{"historical-dark-ad", ".d1/runlogs/darkwithin-ad/traces/decrypted_bap.jsonl", 7177},
+	} {
+		name, source, frame := spec.name, spec.path, spec.frame
+		payload, err := readSeedResource(source, frame)
+		if err != nil {
+			log.Fatal(err)
+		}
+		list, err := bap.ParseResourceListPayload(payload)
+		if err != nil {
+			log.Fatal(err)
+		}
+		for i := range list.Parents {
+			kept := list.Parents[i].Children[:0]
+			for _, c := range list.Parents[i].Children {
+				if c.Token == bap.BAP7BTokenSelectedActivity && len(c.Body) < 8000 {
+					continue
+				}
+				if name == "historical-dark-ad" && c.Token == bap.BAP7BTokenRuntimeItem {
+					found := false
+					for _, item := range seeds["historical-mars-source"].Items {
+						if item.Key == fmt.Sprintf("%016x", c.Key) {
+							found = true
+						}
+					}
+					if !found {
+						continue
+					}
+				}
+				kept = append(kept, c)
+			}
+			list.Parents[i].Children = kept
+		}
+		payload, err = list.MarshalPayload()
+		if err != nil {
+			log.Fatal(err)
+		}
+		s, err := bap.DecodeDemoInventorySeed(name, payload)
+		if err != nil {
+			log.Fatal(err)
+		}
+		seeds[name] = s
+	}
+	b, err := json.MarshalIndent(seeds, "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err = os.WriteFile(*out, append(b, '\n'), 0644); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// This executable is deliberately the only production capture reader for demo
+// catalog export. Paths are explicit relative to its invocation directory.
+func readSeedResource(path string, frame int) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	scanner.Buffer(make([]byte, 64*1024), 8*1024*1024)
+	for scanner.Scan() {
+		var row struct {
+			ID      int    `json:"id"`
+			Frame   int    `json:"frame_order"`
+			Payload string `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+			return nil, err
+		}
+		if row.ID == 0x7b && row.Frame == frame {
+			return hex.DecodeString(row.Payload)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	return nil, fmt.Errorf("resource frame %d not found in %s", frame, path)
+}

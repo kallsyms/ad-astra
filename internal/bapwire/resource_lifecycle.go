@@ -148,7 +148,9 @@ type ActivitySelection struct {
 	Unknown04     int32
 	MissionLevel  int32
 	ServiceToken  uint64
-	Activated     bool
+	// Native +0x18 false-to-true edge resolves an authored successor. The
+	// observed mission lifecycle sets it on completion, not client readiness.
+	Activated bool
 }
 
 // SelectedActivityDelta owns the session fields of selected 80801714. Public

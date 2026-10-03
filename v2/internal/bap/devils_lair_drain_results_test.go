@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -56,6 +57,12 @@ func TestDevilsLairDrainCompletionAndResults(t *testing.T) {
 			primary := &Session{id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
 			a.sockets[0] = primary
 			primary.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Join: SelectedAccountJoin{ServiceToken: 1}, MissionAuthority: map[StorySensorKey]missionSensorState{}}
+			prepareMissionResourcesForTest(t, main, primary, "devils-lair")
+			if stage == "results" {
+				// This cutoff starts after completion published its countdown.
+				// Restore that owned clock alongside the mission-complete state.
+				primary.selectedCore.MissionAuthority[missionCountdownKey] = missionTimerState{missionCountdownState(300, 100)}
+			}
 			server.Registry.register(main)
 			server.Registry.register(primary)
 			var mu sync.Mutex
@@ -95,8 +102,12 @@ func TestDevilsLairDrainCompletionAndResults(t *testing.T) {
 				select {
 				case e := <-done:
 					return e
-				case <-time.After(2 * time.Second):
-					t.Fatal("a.drain blocked acquiring game snapshot during outbox delivery")
+				// Completion includes real SQLite/resource projection. Under race
+				// instrumentation that work can exceed two seconds without blocking.
+				case <-time.After(10 * time.Second):
+					stack := make([]byte, 64<<10)
+					stack = stack[:runtime.Stack(stack, true)]
+					t.Fatalf("a.drain did not finish within the test deadline:\n%s", stack)
 					return nil
 				}
 			}

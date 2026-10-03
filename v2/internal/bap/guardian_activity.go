@@ -58,7 +58,11 @@ func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccount
 			if record.Sensor.Key != 0x062dd95d || record.Sensor.Variant != 1 || record.Sensor.Index < 8 || record.Sensor.Index > 12 {
 				continue
 			}
-			if err := a.game.Dispatch(ctx, game.Event{ID: fmt.Sprintf("dock-state/%d/%d", record.Sensor.Index, record.Sequence), Type: "guardian.encounter.state", Data: map[string]any{"index": record.Sensor.Index, "state": record.NativeFields[7]}}); err != nil {
+			state, present := record.NativeFields[7]
+			if !present {
+				continue
+			}
+			if err := a.game.Dispatch(ctx, game.Event{ID: fmt.Sprintf("dock-state/%d/%d", record.Sensor.Index, record.Sequence), Type: "guardian.encounter.state", Data: map[string]any{"index": record.Sensor.Index, "state": state}}); err != nil {
 				return err
 			}
 		}

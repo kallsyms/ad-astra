@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -56,6 +57,7 @@ func TestLegacyStarterBucketRepairOnReopen(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	makeGameStoreUnversioned(t, s)
 	if err = s.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -134,5 +136,43 @@ func TestStarterRepairPreservesOtherProfilesAndLaterEquipment(t *testing.T) {
 	}
 	if item.Bucket != "ship" {
 		t.Fatal("repair touched unrelated profile")
+	}
+}
+
+// Exercise the repair independently; production runs it only as a migration.
+func (s *Store) repairLegacyStarterBuckets(ctx context.Context) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = repairLegacyStarterBucketsTx(ctx, tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func TestStarterSelectionDoesNotDependOnTemplateOrder(t *testing.T) {
+	original := starterLoadoutTemplates
+	want := map[string]map[string]starterLoadoutTemplate{}
+	for _, class := range []string{"titan", "hunter", "warlock"} {
+		want[class] = map[string]starterLoadoutTemplate{}
+		for _, item := range starterLoadoutForClass(class) {
+			want[class][item.Bucket] = item
+		}
+	}
+	starterLoadoutTemplates = append([]starterLoadoutTemplate(nil), original...)
+	defer func() { starterLoadoutTemplates = original }()
+	for i, j := 0, len(starterLoadoutTemplates)-1; i < j; i, j = i+1, j-1 {
+		starterLoadoutTemplates[i], starterLoadoutTemplates[j] = starterLoadoutTemplates[j], starterLoadoutTemplates[i]
+	}
+	for class, expected := range want {
+		got := map[string]starterLoadoutTemplate{}
+		for _, item := range starterLoadoutForClass(class) {
+			got[item.Bucket] = item
+		}
+		if !reflect.DeepEqual(got, expected) {
+			t.Fatalf("%s template order changed class selection", class)
+		}
 	}
 }

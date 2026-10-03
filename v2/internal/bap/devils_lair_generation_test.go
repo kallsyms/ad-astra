@@ -133,7 +133,7 @@ func TestStrikeGeneratedGuestAdmissionSharesWorldAndOwnsGrant(t *testing.T) {
 			if _, err := host.admitSelectedAccountCore(ctx, hostRequest, devilsLairActivity); err != nil {
 				t.Fatal(err)
 			}
-			shared := &publicWorldState{Seed: 11, PopulationBudget: 16, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]*Session{}}
+			shared := &publicWorldState{Seed: 11, PopulationBudget: 16, Scenes: map[int32]*publicSceneState{}, Owners: map[int32]publicSceneOwner{}}
 			host.selectedCore.PublicWorld = shared
 			if role == 2 {
 				host.towerBubble.current = &bubbleReference{Index: 96}
@@ -197,6 +197,13 @@ func TestStrikeGeneratedGuestAdmissionSharesWorldAndOwnsGrant(t *testing.T) {
 				return rows
 			}
 			rows := join()
+			board, ownsBoard := guest.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}].(ActivityScoreboard)
+			if role == 2 && ownsBoard {
+				t.Fatal("auxiliary guest owns an activity scoreboard")
+			}
+			if role == 1 && (!ownsBoard || board.ClockReference == nil || board.ClockReference.WorldID == nil || *board.ClockReference.WorldID != hostJoin.ServiceToken) {
+				t.Fatal("guest retained its provisional clock identity instead of the host world")
+			}
 			grants := 0
 			for _, row := range rows {
 				if row.RowKind == 0 {

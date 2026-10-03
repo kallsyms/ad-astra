@@ -158,7 +158,7 @@ func TestTowerPlayerDeltaPreservesControllerState(t *testing.T) {
 		if err != nil || decoded.Players == nil || len(*decoded.Players) != 3 {
 			t.Fatal("invalid scoreboard player delta", err)
 		}
-		if decoded.Teams != nil || decoded.Totals != nil || decoded.Unknown4460 != nil {
+		if decoded.Teams != nil || decoded.Totals != nil || decoded.ClockReference != nil {
 			t.Fatal("player delta overwrote activity state")
 		}
 		if reset {

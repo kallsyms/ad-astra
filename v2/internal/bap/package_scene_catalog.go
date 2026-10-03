@@ -50,11 +50,33 @@ var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialSt
 })
 
 type packageSceneDefinition struct {
-	EntryTag   string                    `json:"entry_tag"`
-	StateHash  string                    `json:"state_hash"`
-	StateIndex int32                     `json:"state_index"`
-	MapBubble  int32                     `json:"map_bubble"`
-	Sensors    []SensorInitialDefinition `json:"sensors"`
+	PackageName string                    `json:"-"` // Authored parent scenario name, shared by its scene slices.
+	EntryTag    string                    `json:"entry_tag"`
+	StateHash   string                    `json:"state_hash"`
+	StateIndex  int32                     `json:"state_index"`
+	Public      *bool                     `json:"public"` // scenario state+0x0c; nil means metadata was not extracted.
+	MapBubble   int32                     `json:"map_bubble"`
+	Sensors     []SensorInitialDefinition `json:"sensors"`
+}
+
+func sceneWithGlobalDefinitions(scene packageSceneDefinition, globals map[StorySensorKey]SensorInitialDefinition) (packageSceneDefinition, error) {
+	seen := make(map[StorySensorKey]bool, len(scene.Sensors))
+	for _, definition := range scene.Sensors {
+		key, err := definition.sensorKey()
+		if err != nil {
+			return packageSceneDefinition{}, err
+		}
+		seen[key] = true
+	}
+	if len(globals) != 0 {
+		scene.Sensors = append([]SensorInitialDefinition(nil), scene.Sensors...)
+	}
+	for key, definition := range globals {
+		if !seen[key] {
+			scene.Sensors = append(scene.Sensors, definition)
+		}
+	}
+	return scene, nil
 }
 
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
@@ -118,6 +140,7 @@ func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error)
 		var catalog struct {
 			FormatVersion int `json:"format_version"`
 			Scenario      struct {
+				Name   string                   `json:"name"`
 				Scenes []packageSceneDefinition `json:"scenes"`
 			} `json:"scenario"`
 		}
@@ -128,7 +151,9 @@ func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error)
 			return nil, fmt.Errorf("unsupported %s scene catalog", name)
 		}
 		seenStates := map[string]bool{}
-		for _, scene := range catalog.Scenario.Scenes {
+		for index := range catalog.Scenario.Scenes {
+			catalog.Scenario.Scenes[index].PackageName = catalog.Scenario.Name
+			scene := catalog.Scenario.Scenes[index]
 			if scene.MapBubble < 0 || scene.MapBubble >= 64 || seenStates[scene.StateHash] {
 				return nil, fmt.Errorf("invalid/duplicate %s scene %s", name, scene.StateHash)
 			}

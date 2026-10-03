@@ -7,6 +7,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) error {
@@ -42,7 +43,11 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	if main == nil {
 		return fmt.Errorf("mission XP stream unavailable")
 	}
-	_, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: owner[0], CharacterID: owner[1], Progressions: []db.ActivityProgressionAward{{Slot: 3, Amount: c.Amount}, {Slot: 5, Amount: c.Amount}}})
+	var progressions []db.ActivityProgressionAward
+	for _, progression := range investment.CharacterXPProgressions() {
+		progressions = append(progressions, db.ActivityProgressionAward{Slot: progression.Slot, Amount: c.Amount})
+	}
+	_, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: owner[0], CharacterID: owner[1], Progressions: progressions})
 	if err != nil {
 		return err
 	}

@@ -2,6 +2,9 @@ package bap
 
 import "time"
 
+// Sensor updates and activity timers use the same native 10 Hz clock.
+const sensorClockTick = 100 * time.Millisecond
+
 func towerBubbleSensorSnapshot(index int32, members ...[20]uint64) ([]byte, error) {
 	scene, err := towerPackageScene(index)
 	if err != nil {
@@ -27,10 +30,17 @@ func towerBubbleSensorSnapshot(index int32, members ...[20]uint64) ([]byte, erro
 // the sequence starts at bit 9. The entity stream following it stays opaque.
 func (b *towerBubbleState) sensorResponse(token [8]byte, body []byte) SelectedAccountResponse {
 	if len(body) >= 6 && body[1]&0x80 == 0 {
-		b.advanceSensorClock(time.Now())
-		b.sensorSequence++
+		b.reserveSensorSequence(time.Now())
 	}
 	return b.sensorResponseAtCurrentSequence(token, body)
+}
+
+// Ownership-only and record-bearing S05 rows share the same simulation clock.
+// A quiet ownership map must not publish an old packet-count sequence after
+// the world's clock has advanced. Reservation still precedes write receipt.
+func (b *towerBubbleState) reserveSensorSequence(now time.Time) {
+	b.advanceSensorClock(now)
+	b.sensorSequence++
 }
 
 // Staged effects reserve logical command ticks before allocating a response;
@@ -47,13 +57,42 @@ func (b *towerBubbleState) sensorResponseAtCurrentSequence(token [8]byte, body [
 // Native Dark Within S05 frame429 ->1796 spans136.409seconds: the
 // authoritative sequence is also a10Hz simulation clock. Sparse transport
 // updates must not slow it to one tick per outgoing packet.
+// sensorClockState snapshots the existing wire clock for shared-room ownership
+// and stream replacement. It does not introduce a second gameplay timer.
+type sensorClockState struct {
+	Sequence uint32
+	At       time.Time
+	Frame    uint32
+}
+
+func (b *towerBubbleState) sensorClock() sensorClockState {
+	return sensorClockState{b.sensorSequence, b.sensorClockAt, b.sensorClockFrame}
+}
+
+func (b *towerBubbleState) restoreSensorClock(c sensorClockState) {
+	b.sensorSequence, b.sensorClockAt, b.sensorClockFrame = c.Sequence, c.At, c.Frame
+}
+
+func (c *sensorClockState) retain(newer sensorClockState) {
+	if !newer.At.IsZero() && (c.At.IsZero() || newer.Sequence > c.Sequence) {
+		c.At, c.Frame = newer.At, newer.Frame
+	}
+	c.Sequence = max(c.Sequence, newer.Sequence)
+}
+
 func (b *towerBubbleState) advanceSensorClock(now time.Time) {
-	if b.sensorClockAt.IsZero() || now.Before(b.sensorClockAt) {
+	c := b.sensorClock()
+	c.advance(now)
+	b.sensorSequence = c.Sequence
+}
+
+func (c *sensorClockState) advance(now time.Time) {
+	if c.At.IsZero() || now.Before(c.At) {
 		return
 	}
-	ticks := uint64(now.Sub(b.sensorClockAt) / (100 * time.Millisecond))
-	frame := uint64(b.sensorClockFrame) + ticks
-	if frame < 0xffffffff && frame > uint64(b.sensorSequence) {
-		b.sensorSequence = uint32(frame)
+	ticks := uint64(now.Sub(c.At) / sensorClockTick)
+	frame := uint64(c.Frame) + ticks
+	if frame < 0xffffffff && frame > uint64(c.Sequence) {
+		c.Sequence = uint32(frame)
 	}
 }

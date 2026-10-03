@@ -1,0 +1,114 @@
+{
+  "source": "captures/ps3/traffic/20260911-214510",
+  "independent_runs": 1,
+  "packets": [
+    {
+      "frame": 504,
+      "sender": "192.168.1.195:3074",
+      "recipient": "191.99.28.30:63821",
+      "plaintext_hex": "c4002c00000088000071b8c0a801c3020c00ff00ff000000ff00ff00006b82630a767e00248d7586d403000000000000"
+    },
+    {
+      "frame": 506,
+      "sender": "191.99.28.30:63821",
+      "recipient": "192.168.1.195:3074",
+      "plaintext_hex": "c6000c00000088000071b840"
+    },
+    {
+      "frame": 507,
+      "sender": "191.99.28.30:63821",
+      "recipient": "192.168.1.195:3074",
+      "plaintext_hex": "c4002c000000940002356cc0a8640e020c00ff00ff000000ff00ff0000bf631c1e4df9280dfc8a4cbe01000000000000"
+    },
+    {
+      "frame": 508,
+      "sender": "192.168.1.195:3074",
+      "recipient": "191.99.28.30:63821",
+      "plaintext_hex": "c50034000000940002356c00000088000071b8c0a801c3020c00ff00ff000000ff00ff00006b82630a767e00248d7586d403000000000000"
+    },
+    {
+      "frame": 509,
+      "sender": "192.168.1.195:3074",
+      "recipient": "191.99.28.30:63821",
+      "plaintext_hex": "c4002c00000088000071b8c0a801c3020c00ff00ff000000ff00ff00006b82630a767e00248d7586d403000000000000"
+    },
+    {
+      "frame": 518,
+      "sender": "191.99.28.30:63821",
+      "recipient": "192.168.1.195:3074",
+      "plaintext_hex": "c5003400000088000071b8000000940002356cc0a8640e020c00ff00ff000000ff00ff0000bf631c1e4df9280dfc8a4cbe01000000000000"
+    },
+    {
+      "frame": 12940,
+      "sender": "192.168.1.195:3074",
+      "recipient": "191.99.28.30:63821",
+      "plaintext_hex": "c4002c000000980000833ac0a801c3020c00ff00ff000000ff00ff00006b82630a767e00248d7586d403000000000000"
+    },
+    {
+      "frame": 12942,
+      "sender": "191.99.28.30:63821",
+      "recipient": "192.168.1.195:3074",
+      "plaintext_hex": "c6000c000000980000833a40"
+    },
+    {
+      "frame": 12943,
+      "sender": "191.99.28.30:63821",
+      "recipient": "192.168.1.195:3074",
+      "plaintext_hex": "c4002c000000a0000246efc0a8640e020c00ff00ff000000ff00ff0000bf631c1e4df9280dfc8a4cbe01000000000000"
+    },
+    {
+      "frame": 12944,
+      "sender": "192.168.1.195:3074",
+      "recipient": "191.99.28.30:63821",
+      "plaintext_hex": "c50034000000a0000246ef000000980000833ac0a801c3020c00ff00ff000000ff00ff00006b82630a767e00248d7586d403000000000000"
+    },
+    {
+      "frame": 12945,
+      "sender": "192.168.1.195:3074",
+      "recipient": "191.99.28.30:63821",
+      "plaintext_hex": "c4002c000000980000833ac0a801c3020c00ff00ff000000ff00ff00006b82630a767e00248d7586d403000000000000"
+    },
+    {
+      "frame": 12955,
+      "sender": "191.99.28.30:63821",
+      "recipient": "192.168.1.195:3074",
+      "plaintext_hex": "c50034000000980000833a000000a0000246efc0a8640e020c00ff00ff000000ff00ff0000bf631c1e4df9280dfc8a4cbe01000000000000"
+    }
+  ],
+  "cases": [
+    {
+      "local_state_frame": 504,
+      "input_frames": [
+        506,
+        507
+      ],
+      "target_frame": 508,
+      "later_acceptance_frame": 518
+    },
+    {
+      "local_state_frame": 507,
+      "input_frames": [
+        508,
+        509
+      ],
+      "target_frame": 518
+    },
+    {
+      "local_state_frame": 12940,
+      "input_frames": [
+        12942,
+        12943
+      ],
+      "target_frame": 12944,
+      "later_acceptance_frame": 12955
+    },
+    {
+      "local_state_frame": 12943,
+      "input_frames": [
+        12944,
+        12945
+      ],
+      "target_frame": 12955
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "trial": "AC",
+  "date": "2026-10-03",
+  "result": "pass: full mission, fresh reinforcement reuse, results/rewards/ordinary Orbit",
+  "instance_id": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+  "source": {
+    "manifest": ".d1/runlogs/generated-acceptance-20260926/source-lair-filter-reset-verified-20261003-manifest.json",
+    "sha256": "e3c217a0a30ce20355f2f5fa5341570b3f3b1759746ca40c4e48a3d7cb94938c",
+    "files": 1288,
+    "binary_sha256": "6f2b392c6594524adc60cfc949ecc359e57b11e4a0ec97af8a22cf04185473f8",
+    "checks": {
+      "focused_seconds": 0.838,
+      "race_seconds": 10.831,
+      "full_seconds": 22.522
+    }
+  },
+  "runtime": {
+    "host": "a3950x",
+    "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "bulk_evidence": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-lair-ac-20261003",
+    "cleaned": true
+  },
+  "scope_limits": [
+    "Isolated-solo checkpoint countdown/reload remains a separate native test; AC SharedTower mode intentionally free-respawns.",
+    "Current authored reward policy tested; no exact random retail loot or numeric sample equality claimed."
+  ],
+  "artifacts": {
+    "README.md": "229410962b3458fef7fe918091426991eb90dc2f34bb2eec9cf4f37940ef1be4",
+    "ac-cleanup.json": "42c4c1e9f7df3086e415c95f7baef479cb95737d22cc9b98cf9795a5608e74d4",
+    "ac-final-restore.log": "ba2243e9434f0bff3750e6a43e2bde38d6b07c72f2244d41d68dd1ec305e129a",
+    "ac-launch-preflight.json": "de531ecbf5fca01273bde20512a4cec5d52c76123e1896a60e242963a3d57d4d",
+    "ac-start.sh": "b6d4d4d328ef912ff5e036b2c928edbaa6b5fddf694c79fa3f1a81cfb52f5aa3",
+    "assist-journals.json": "cbca5efa80f7a1e9281f3dd6e95e527db2c58a9e363e6678909c8410695ec94f",
+    "control-assistance.json": "309e10a8964be800ad11ddf3d3ddcb7691fbee671db2d69bdee3d834898edba0",
+    "first-hud.png": "7addbfa215ab780f2f16e1a08f86fb2ae652adeed5d5f53adbfe38df7b38b713",
+    "fixture-report.json": "218dbea8117243d92257002da2abca70ddd1cbf7a247008955d8eed7528e0a20",
+    "milestones.json": "84232501b88d0388532d19f1c736fc6b87874a9da193c7c7bd69392bbe28c448",
+    "mission-complete.png": "85b2d02cf782782de3d6a10e8fab8767c5de49abf7bef8fb624a7dfc5a24bd4e",
+    "naksis.png": "bc025de435e2706ad3582014ab93a275a7da67be7a18819d3d587e3f79151ed2",
+    "orbit.png": "747b91a80963ec7581d81640efa36b02c26d1900a880e4f76d737c99a3ba8b4f",
+    "outcome.json": "f767212dc82b97063dd262ef8ac272a5d9efc06ab0f6922e5f3c9961db31d0a0",
+    "results-inputs.json": "bc8fa7b4aee19b4e50b5fb52a8f8e24568247434fc6c1aa29256a49476959eb4",
+    "rewards.png": "f44352ed267e56082d0580e1cb25e6f0b74b2e42712c2370b75f90d74db6cea1",
+    "sepiks-live.png": "56f352088fecd5ab3650845b31fc96b4898e4afca47025478c94ffbcf81d2d37",
+    "sepiks-round1.json": "6126d9258e6eb869d188635cdae9fced7eb9cd0603f5f6766792a40984be7465",
+    "sepiks-round2.json": "8427e29fe22ed460448c49acad1e80b63a5ba7364266ba66129fb36f1e7a951e",
+    "summary.png": "2731da9672a7e02ad3077edf1a4c3d81483133091471a5069429cc992103da3d",
+    "walker-cleared.png": "a8502cc0a413ad3c3d48c47da629b5334cc8da9ad1b957c110a373b009ef57d1",
+    "walker-death.png": "89467b55f31a39ff282b5af1667e8b2121567f1670b1fa6275e2efec51ed7096",
+    "walker-live.png": "66281ea4251fab191ea52007187f8f8e153c6a878c3658e05cd8d909d76aca94"
+  }
+}

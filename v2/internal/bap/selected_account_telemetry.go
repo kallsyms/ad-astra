@@ -42,16 +42,26 @@ func (s SensorStreamStatus) Marshal() []byte {
 }
 
 func (s *Session) retireSelectedAccountCore() {
-	s.retireOwnedPeerPublication()
+	s.retireSelectedAccountCoreIfOwned(nil, 0)
+}
+
+// A completion waiter cannot retire a replacement admission.
+func (s *Session) retireSelectedAccountCoreIfOwned(expected *selectedAccountCore, generation uint64) bool {
+	s.retireOwnedPeerPublicationIfOwned(expected, generation)
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if expected != nil && (s.selectedCore != expected || s.resourceJoinGeneration != generation) {
+		return false
+	}
+	s.stopSensorIdle()
 	if s.selectedCore == nil {
-		return
+		return false
 	}
-	if s.towerBubble.pending != nil && s.towerBubble.pending.timer != nil {
-		s.towerBubble.pending.timer.Stop()
-	}
+
+	s.releasePublicSceneClaims(s.selectedCore)
+	s.selectedCore.Publication.stop()
 	s.selectedCore = nil
 	s.resourceJoin = nil
 	s.towerBubble = towerBubbleState{responseContext: s.towerBubble.responseContext}
+	return true
 }

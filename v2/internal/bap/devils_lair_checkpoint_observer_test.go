@@ -55,6 +55,9 @@ func TestDevilsCheckpointKObservedAdmissionArms(t *testing.T) {
 	a := &activityInstance{kind: "devils-lair", game: g, owner: account.ID + "/" + character.ID}
 	s := &Session{server: &Server{Store: store}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = s
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	s.selectedCoreOwned = true
+	s.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Role: SelectedAccountPrimaryStream, PlayerCharacterKey: characterKey, Published: true, Story: &storyMissionState{Kind: "devils-lair"}, MissionAuthority: map[StorySensorKey]missionSensorState{}, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}}
 	b := s.restorationWire()
 	for _, row := range checkpointKRows(t) {
 		b.observe(row)

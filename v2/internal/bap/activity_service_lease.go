@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"fmt"
+	"io"
 )
 
 // A lease is issued with the service-select response and claimed by C03. Its
@@ -44,8 +45,12 @@ func (s *Session) issueActivityServiceLease() error {
 		}
 	}
 	lease := activityServiceLease{Session: s, Generation: activity.Generation, Role: role}
+	entropy := main.activityServiceEntropy
+	if entropy == nil {
+		entropy = rand.Reader
+	}
 	for binary.BigEndian.Uint64(lease.Token[:]) == 0 {
-		if _, err := rand.Read(lease.Token[:]); err != nil {
+		if _, err := io.ReadFull(entropy, lease.Token[:]); err != nil {
 			return err
 		}
 	}

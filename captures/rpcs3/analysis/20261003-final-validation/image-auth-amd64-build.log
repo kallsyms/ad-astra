@@ -1,0 +1,67 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.03kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.3s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/golang:1.26.3-bookworm
+#4 DONE 0.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 482B 0.0s done
+#5 DONE 0.1s
+
+#6 [build 1/7] FROM docker.io/library/golang:1.26.3-bookworm@sha256:386d475a660466863d9f8c766fec64d7fdad3edac2c6a05020c09534d71edb4b
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 28.76MB 0.8s done
+#7 DONE 0.9s
+
+#8 [build 5/7] RUN mkdir -p /runtime/data /runtime/tmp && chmod 1777 /runtime/tmp
+#8 CACHED
+
+#9 [build 2/7] WORKDIR /src
+#9 CACHED
+
+#10 [build 3/7] COPY go.mod go.sum ./
+#10 CACHED
+
+#11 [build 4/7] RUN go mod download
+#11 CACHED
+
+#12 [build 6/7] COPY internal/ internal/
+#12 CACHED
+
+#13 [build 7/7] COPY v2/ v2/
+#13 DONE 0.4s
+
+#14 [build-auth 1/1] RUN --mount=type=cache,target=/root/.cache/go-build     GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/auth ./v2/cmd/ad-astra-auth
+#14 DONE 4.3s
+
+#15 [runtime 3/3] WORKDIR /app
+#15 CACHED
+
+#16 [runtime 1/3] COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#16 CACHED
+
+#17 [runtime 2/3] COPY --from=build --chown=65532:65532 /runtime/ /
+#17 CACHED
+
+#18 [runtime 3/3] WORKDIR /app
+#18 CACHED
+
+#19 [auth 1/1] COPY --from=build-auth /out/auth /usr/local/bin/ad-astra-auth
+#19 DONE 0.1s
+
+#20 exporting to image
+#20 exporting layers 0.1s done
+#20 writing image sha256:44600c75fbec38afc4d730ed9418464d81e4c4c36515ff4378d83b079eded826 done
+#20 naming to docker.io/library/d1-final-20261003:auth-amd64 done
+#20 DONE 0.1s

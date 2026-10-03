@@ -1,0 +1,89 @@
+{
+  "scope": "Bounded same-world manager pause/resume and actual Lair checkpoint publication. Guardian adapter remains next; no runtime, full mission pass or complete checkpoint-window parity.",
+  "source": {
+    "files": 1241,
+    "manifest_sha256": "77aae9c661b1748a488cbb7992c54b7da8c46a0233b81c5c3e42857b9b856923",
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-clock-pause-audit-manifest.json",
+    "preceding_accepted_manifest": "9ec2facd116568baf953d22ea6e9233d98e75c67dfc3ff03dcda1840d44b2cc4",
+    "changed_files": {
+      "v2/internal/bap/activity_gameplay_clock.go": "8c46db00e64420e20ecb700aab3cc179643d68131f5cb8be271a45ba59fa5e23",
+      "v2/internal/bap/activity_gameplay_clock_test.go": "80ef824fdb7233bc426eb94827130a7f3a9096ef7393383750cf866b7efdd96a",
+      "v2/internal/bap/devils_lair_checkpoint_clock_test.go": "7187a22408c899993cd7259a498d3f974f84504c5c739641c87c8321b6b4fdb0",
+      "v2/internal/bap/devils_lair_checkpoint_control.go": "15100a3687a88eabdfafb59a4a3e897f4cf97d8eb72c8c5b2e9a7832a67ef3b7",
+      "v2/internal/bap/devils_lair_checkpoint_observer_test.go": "a3e2dd03f9abe21d18619c7cd900423fb3dfce5ac431ca4da9498257f776ab19",
+      "v2/internal/bap/devils_lair_checkpoint_session.go": "76e1a4e59568a4e866774ecb6c48708f5727ab398639fa0e4cabb2a5469b6cce",
+      "v2/internal/bap/devils_lair_checkpoint_session_test.go": "1bc7dcfc9a2a34c696ceebf2c9fc86d1e43d8cfda2688fe250845b9e4903e91e",
+      "v2/internal/bap/devils_lair_scene_generation.go": "24afb956775759ed51b60241a37a6560f93512a89afbc6e42bca4e50de41a37a",
+      "v2/internal/bap/mission_publication_stages.go": "b0192b4a52bce35dce6f72255d13e8f266e04be68422139664581367f6e6ec46",
+      "v2/internal/bap/mission_world_publication.go": "8cb113a2c77f9cde3699dfbbf80617f824e97831c7afd2bffca9311701e202c1",
+      "v2/internal/bap/offline_gameplay_clock_lifecycle_test.go": "2401d0856d945e1d2d69f23ae8c166f0ac461e54366b614ff633ad7158282f8f",
+      "v2/internal/bap/story_delivery.go": "bfc8a4ab3f1d4dee29cebb0ac958ec9e196b1c3ca4c2bd051ddac5f228515f9d",
+      "v2/internal/bap/story_projection.go": "354357a6717ec6ec19ee74e8ece81957158b8ce0513102295924f6fb2748391d"
+    }
+  },
+  "implementation": [
+    "World scoreboard retains immutable first origin plus cumulative segment base/start/revision; Initial pauses at publication minus one, Playing resumes at publication without clock record. Repeated Initial does not advance segment. Terminal stop remains separate.",
+    "Older-segment receipts cannot change newer time. A transition behind already committed time is rejected both by pause preparation and receipt merge; no max-adjustment of segment base.",
+    "Actual Lair scene/reset and retry/resume use shared typed stage sampling. Full scoreboard supplement preserves original WorldID and cumulative ticks; scene reset leaves world-owned scoreboard intact, then decoded supplement merges through metadata preservation. Scene-local authorities still reset.",
+    "Checkpoint batches reuse exact-admission frozen writer receipt and pending result channel. Failed writes retain bytes; canceled waits retain pending delivery and late success counts. Same-socket replacement cannot commit receipt or merge checkpoint state.",
+    "Explicit checkpoint cancellation retires unfinished receipts before clearing only exact owner gate. New story and terminal preparation respect an existing publication gate; cancellation cannot release a separate publisher. Already written reset is applied before interpreting an owned respawn.",
+    "No generic cinematic pause, direct Lair sequence restart migration, or fresh-zero reconstruction introduced."
+  ],
+  "behavior_tests": [
+    "TestGameplayClockManagerPauseResumeOrdersReceipts",
+    "TestCheckpointClockLateWriteKeepsExactAdmission",
+    "TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry (Blast, Refinery, Lair; running world seeded before real reset flow)",
+    "Existing clock terminal, story retry/replacement, idle, checkpoint authority/player/release tests"
+  ],
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/gameplay-clock-lifecycle-evidence.json",
+    "sha256": "75bccacc32ab2fe9f38b8fcb2ef08b0b53b680a01db8eaa75c5f86ed979bf153",
+    "native_schema": "808008d0; existing typed parser; no new binary patch or native semantic naming"
+  },
+  "checks": {
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "commands": {
+      "clock-pause-checkpoint-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "clock-pause-checkpoint-race.log": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(GameplayClock|TerminalGameplay|DevilsCheckpoint|CheckpointClock|StoryStartup|StoryStages|StoryDelivery|StoryReplacement|SensorIdle)\" -count=1 -timeout=180s",
+      "clock-pause-checkpoint-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "clock-pause-checkpoint-preserved.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(GameplayClockManagerReinitialization|GuardianOutroClockSurvey|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|LifetimeFullResetSurvey|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s"
+    },
+    "log_sha256": {
+      "clock-pause-checkpoint-full.log": "5ee0600273e7be995f05047c6815b9f6999ba967fe7b772c29bedfa8322c116c",
+      "clock-pause-checkpoint-race.log": "85d0197e96b2e483f4923f8d442a1be9819322e62fc5c24b075ed627e03a6fb2",
+      "clock-pause-checkpoint-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "clock-pause-checkpoint-preserved.log": "9191dfec21a75df226d9d483131d15c01ac28e11fd33ab08e9ca87e5ea38e4ed"
+    },
+    "exit_status": "all four commands exited0",
+    "full_seconds": [
+      0.004,
+      11.853,
+      17.78
+    ],
+    "race_seconds": 16.104,
+    "staticcheck": "v0.8.1 empty output",
+    "preserved_seconds": 3.146,
+    "diff_check": "clean"
+  },
+  "preserved": "3/3 complete results selected windows, exact Dark controller stage, passenger causal records, full lifetime reset and bounded Venus startup comparisons pass. Existing complete Started-window failure remains open.",
+  "development_failures": [
+    {
+      "source_manifest": "91cf2a8ccdbcebbf2930fd8f3a45ae08d4b343c134265b809414b295a200dad8",
+      "log": "clock-pause-first.log",
+      "sha256": "ff7930a237e404e238219f6cc5206c92a9a15bb858f3530d6aac9c90767730f8",
+      "cause": "Observer test lacked admitted core. Fixture now declares owned primary identity instead of permitting nil production admission."
+    },
+    {
+      "source_manifest": "398a45db2d54aeb83456fbabdfcfe3393df31dc4d4daef2253fc58a806a48eb6",
+      "log": "clock-pause-behavior.log",
+      "sha256": "e2168eade410dd2ff0e491fd8b7df10f739742a750a3acbff7e222867abda715",
+      "cause": "Running-clock flow exposed resetDevilsLairScene deleting committed scoreboard before decoded supplement merge. Production reset now preserves world scoreboard."
+    }
+  ],
+  "remaining": [
+    "Guardian observed-vs-published startup and common clock stage integration; City and other direct producer scope.",
+    "Complete Dark Started4/3 output mismatch, authored local timer policy and later objective dispatch; Venus Phase2\u21923 trigger.",
+    "Original Guardian four-row membership/global boundary; companion/dependency, Ishtar retained/cross-stream, resource history, crypto/full framing and Mars exit classification.",
+    "Full historical native Guardian\u2192City\u2192Tower, Restoration/Dark/Warmind completion\u2192Orbit, full Lair including both reinforcement rounds, and shared Tower smoke."
+  ]
+}

@@ -95,7 +95,7 @@ func completeNativeHistoryTx(ctx context.Context, tx *transaction, cid string, i
 		}
 		history[index] = investment.HistoryTrue
 		if index < investment.UnlockFlagCount {
-			flags[index] = 7
+			flags[index] = investment.LegacyHistoryTrue
 		}
 	}
 	profile["native_history"], err = json.Marshal(history)

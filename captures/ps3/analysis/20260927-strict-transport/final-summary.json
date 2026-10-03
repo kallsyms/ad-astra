@@ -1,0 +1,170 @@
+{
+  "source_manifest_sha256": "057b9f6b3469b9810d4cc9ff3d1e6beb8434f3cc952c5e597f48bb1af6cfc79a",
+  "source_file_count": 1147,
+  "source_archive_sha256": "19b24887d7dcc4f7d76d29c9b76bd2b8a603ee08d66dc1464ec3158f8737cb52",
+  "remote_workspace": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "checkout": "check-strict-transport",
+  "source_manifest": "source-strict-transport-final-manifest.json",
+  "source_archive": "source-strict-transport-final.tar.gz",
+  "checks": {
+    "full_go": {
+      "passed": true,
+      "log_sha256": "ee08eb9d3d98454faf1e1b288cb5ecdd26a1a53017e6e727d931d2c4d34d10e3"
+    },
+    "staticcheck_v0_8_1": {
+      "passed": true,
+      "log_sha256": "c874d151f98fc794aad587ac2f7ee751e4f7120de5cf894660a848966d27f9b5"
+    },
+    "focused_race": {
+      "passed": true,
+      "log_sha256": "802805695b69df3870ea720d6708f7be87405c39768f6c317ab2eb3eaae2abc7"
+    },
+    "private_corpus": {
+      "passed": true,
+      "log_sha256": "203a0f6854c1f6a9c010fdc8913e770b1b0ac48d4f8b42ef6b78d6d056f90c39"
+    }
+  },
+  "formatting": "all present manifest Go files clean",
+  "diff_check": "passed",
+  "corpus": {
+    "pcap": "captures/ps3/traffic/20260911-214510/traffic.pcap",
+    "data_packets_authenticated_and_byte_exact_reencoded": 13659,
+    "key_session_directions": 4,
+    "full_blocks": 3738,
+    "typed_connect_responses": [
+      508,
+      518,
+      12944,
+      12955
+    ],
+    "common_address_cross_format_pairs": [
+      501,
+      12937,
+      15881
+    ],
+    "decoded_jsonl_sha256": "f56eabc0bb8fdf8a3c3ad6c940f529071948e8a5c10d400ebbb9e456884f5677",
+    "private_keys": "ignored only; see stage log for prerequisite"
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "stdout_archive": "strict-transport-private/evidence/native-transport-logs.tar.gz",
+    "stdout_archive_sha256": "eea5377b902fb060b070cd2bd34b569d3311fa3deb26f324424cf2dd26883f8e"
+  },
+  "cleanup": {
+    "temporary_private_audit_test_removed": true,
+    "owned_ghidra_container_absent": true,
+    "game_runtime_started": false,
+    "host_registration_changes": false,
+    "commit_push_deploy": false
+  },
+  "limits": [
+    "No current physical client/emulator handshake trial",
+    "Stateful opaque cookie binding; native stateless cookie HMAC not reproduced",
+    "Compact six-byte data-plane acknowledgements and reliable world replication unsupported",
+    "Control acceptance does not establish world admission",
+    "No PG/UI rerun for protocol-only scope"
+  ],
+  "protocol_source_files": [
+    {
+      "path": "internal/stunwire/bddtls.go",
+      "sha256": "ed23bfcfa4d20bc44cb58aa229a23f9ffa4baf2196247dc7ef59586af7c3a11d",
+      "size": 2226
+    },
+    {
+      "path": "internal/stunwire/bddtls_test.go",
+      "sha256": "5c9d821ce1891afc54fe81fa23bd36c7c1969f67fc586c6a95f838ac88a75787",
+      "size": 3586
+    },
+    {
+      "path": "internal/stunwire/binding.go",
+      "sha256": "b227e126c57aa5a9a80929c20f4b7a627b795fa9d9d0049aaf590983e57d2aa0",
+      "size": 1573
+    },
+    {
+      "path": "internal/stunwire/candidates.go",
+      "sha256": "fd77d78d38267021a0c5d643b4128e4361da4fbef7fcd85692330379baab49b3",
+      "size": 6583
+    },
+    {
+      "path": "internal/stunwire/data.go",
+      "sha256": "1ed71de591ccde9add55af181d38637f0149b931eec7272664f31e1a7d3281af",
+      "size": 3394
+    },
+    {
+      "path": "internal/stunwire/handshake.go",
+      "sha256": "c3fa2fa1c4008a81779fa6c45513063cdcfc0be3e80b4ae342a380cf1b81902b",
+      "size": 5074
+    },
+    {
+      "path": "internal/stunwire/peer_packets.go",
+      "sha256": "c7ea5369b00e84122347ba00e67dacd0f28de93d01bdf67b57202414a502d974",
+      "size": 3578
+    },
+    {
+      "path": "internal/stunwire/peer_packets_test.go",
+      "sha256": "43d82039962c4638a225721d414ed58df45a083783c4942baf8ffb3a8d8b406c",
+      "size": 1580
+    },
+    {
+      "path": "internal/stunwire/research.go",
+      "sha256": "bccb9c0b97de1cf0d5388042b6a8ff398d6b204c281758a5fb09f4747e23744e",
+      "size": 7481
+    },
+    {
+      "path": "internal/stunwire/wire.go",
+      "sha256": "b6901504841ed72d194729ff8315bf054493ad6750c073f147e30d74ff79b729",
+      "size": 14832
+    },
+    {
+      "path": "v2/internal/stun/handshake_exchange_test.go",
+      "sha256": "50c75f448bb07817c871ac1b96ceed36ee8174c057a8dc1f1c0683caae52d754",
+      "size": 9540
+    },
+    {
+      "path": "v2/internal/stun/handshake_state.go",
+      "sha256": "a3565eaed76cd2ea7113bcbc5c3745b14c83b97cc0f35c979c842787def376de",
+      "size": 7385
+    },
+    {
+      "path": "v2/internal/stun/handshake_state_test.go",
+      "sha256": "9f8586a7382b4702057e8775a0b42b624496d85995117ee006f8133a226c0ccb",
+      "size": 4809
+    },
+    {
+      "path": "v2/internal/stun/p2p_capture.go",
+      "sha256": "20aaac23dd0d0e89cb4d996398b459fb2f8f43f2ac6051a47253975ecdade826",
+      "size": 428
+    },
+    {
+      "path": "v2/internal/stun/peer_attempt.go",
+      "sha256": "77d73214e5ead61cc43c7da45964f920acdb439af5a58442d4d28d3840ca2833",
+      "size": 4848
+    },
+    {
+      "path": "v2/internal/stun/peer_attempt_test.go",
+      "sha256": "5182b9ec491dfddbcfac732b84f6b92eb724f53bc7c7e73e39885e60fae420f5",
+      "size": 9415
+    },
+    {
+      "path": "v2/internal/stun/server.go",
+      "sha256": "8d5d4d907ee42d7cccc021d4a704576ba4e95fc0bbb469724670f595c15cddf7",
+      "size": 31239
+    },
+    {
+      "path": "v2/internal/stun/server_test.go",
+      "sha256": "335f9235937345c16dbbb4a5f7672e07d4e35fefc67343c86290063aa6fc70dc",
+      "size": 14922
+    },
+    {
+      "path": "v2/internal/stun/session_regressions_test.go",
+      "sha256": "9e1a441c4783ffa2a15dfef87ec4be5609039a409a736bacfc061cb8ed78aa2a",
+      "size": 3603
+    },
+    {
+      "path": "v2/internal/stun/world_host_test.go",
+      "sha256": "2eb110dec8d06211a5adbdd25c7f9abc235778f71cfd0360b6fe5d269dd716e4",
+      "size": 3191
+    }
+  ]
+}

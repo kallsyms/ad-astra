@@ -126,3 +126,16 @@ read-only reinspection. V used this diagnostic player assistance plus measured
 travel/camera helpers and ordinary controller fire; it does not prove normal
 unassisted survival. U's erased-clear softlock is retained as historical
 evidence in `progress_logs/restoration-20260917-evidence/live-u-recovery-negative.json`.
+
+Generated-path native acceptance W (October 3, 2026) independently reproduces
+that historical scope without capture replay or a serving overlay. Both real
+Ghost scans, Dock entry/ambient clear, Riksis and three supports, earned support6
+clear across an ordinary death/respawn, results/rewards and ordinary held Continue
+to populated Orbit passed. Unfinished groups supplied fresh active witnesses;
+cleanup did not grant victory. Final13kills/12primary/6precision/3deaths,
+XP101941→104806, two items delivered, owned98b5→Talk to Zavala, pending rewards0.
+The normally migrated pre-Q fixture required no reconstructed gear/progression;
+independent earlier resource comparison verified its initial owned state.
+Player travel/vitality/damage/camera assistance is disclosed, all attacks were
+ordinary controller inputs, and owned runtime was stopped/restored. See
+`captures/rpcs3/analysis/20261003-native-restoration-w/proof.json`.

@@ -1,0 +1,158 @@
+{
+  "scope": "Destination startup lifetime/player stages and publication clock receipts. Not complete startup-window parity or scripted-mission clock migration.",
+  "source": {
+    "files": 1237,
+    "manifest_sha256": "bd2bed11279dde16f0c75a154f8af8b2edc3f43d2a63d59702c246b7da93344d",
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-startup-cinematic-manifest.json",
+    "changed_files": {
+      "v2/internal/bap/activity.go": "c7e002c9e1834ae2c49f193acad34859ddf3cc29f215d612f07047db97028bdd",
+      "v2/internal/bap/activity_gameplay_clock.go": "c580fe5557ed70a58ab69719b46d0516b1df2ae5e71511da87c57c9b69e24984",
+      "v2/internal/bap/activity_gameplay_clock_test.go": "d7aeba4ff0f87c5f00bf2e22ad2c048c9e3a18af25ad5e294000c952e15e14b7",
+      "v2/internal/bap/activity_scoreboard.go": "29e6c5e138dbc3694757608337639ef60159e9a11d21611bb9b6f031610c14f8",
+      "v2/internal/bap/activity_startup_publication.go": "b4790b9ebe83956787484fb3c02fd5022ace70c1dc74d580ce6a9719bbe1373e",
+      "v2/internal/bap/destination_feedback_publication.go": "2f2861116fdae7eebe3ac9d923aea3b2251a74c44453f0de3df973ed480734df",
+      "v2/internal/bap/destination_feedback_publication_test.go": "2e2bb3c75b577a37b8d2a152772c4c5d9d5f1c64c6647902b2a8a9753d9101c9",
+      "v2/internal/bap/destination_sensors.go": "35f6e7f8d8bebbbf52e511cf2a5429574998eb1d6335a577cc3b46e10b8d8f94",
+      "v2/internal/bap/destination_startup.go": "d6d38ae411a386733456e0fe55cc75afa49ed0f9ff3472d2dcb4c6579efa7627",
+      "v2/internal/bap/destination_startup_delivery_test.go": "bd024a60612d71597de5acc372bdfdd6694ef0f9dd5bfdcf8e07211d83a823f4",
+      "v2/internal/bap/destination_startup_test.go": "241e05a5ca42a084fadfb2aa7b358863c4e51b7703138ae2291dbf07d4dd5d91",
+      "v2/internal/bap/generated_mission_binding.go": "9e8d187b21d9167d02b7baa3fa26fd909d4aa174f7ff74c414df4f1ee9fad0d1",
+      "v2/internal/bap/mission_command_application.go": "043b55ecde667aa69fcbdbb3927e6b17e4c94531dc4433b80f369bb41b268caa",
+      "v2/internal/bap/mission_publication_stages.go": "7ead6d5107699c43889e91b22029c920020e5cd6eafa77f2282082e44895fe43",
+      "v2/internal/bap/mission_snapshot_publication.go": "a6e882051f6b2c9454bbd714548df1fb90d7ce8ed978262350d655f5b3b36671",
+      "v2/internal/bap/mission_stats.go": "0936a3e17c084351d2858fadbd87f5268665b8587e008a9b320432d450c910c0",
+      "v2/internal/bap/offline_startup_feedback_test.go": "b0e739df86f61dfeeae6df5f4bf5c7723b3089bb7991cfaa9598238b256be85a",
+      "v2/internal/bap/selected_account_core.go": "c9f9ac1beba0306cc8967e5e4a655a35fcbb856a8c35ba762b849785c629acdd",
+      "v2/internal/bap/server.go": "1a9edb6c4c9c461dfc25f13e4be53842a3723c6d7134debcd8e02b851f130c03",
+      "v2/internal/bap/story_delivery.go": "66e3c3ff3b84646e1f39089b066ea03092001fcc70f8ad3c7b532d9ee9f75a8f"
+    }
+  },
+  "checks": {
+    "go": "go1.26.8",
+    "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+    "log_sha256": {
+      "startup-cinematic.log": "c2939fb99cb047b9458ac755ade5466fa1ae628c8d39d3adc1121bc40fa3f47f",
+      "startup-full.log": "205d52f97257933682af6409d54373b67ed295647d3af352e0e906d164af5964",
+      "startup-race.log": "34339597a2d0388da1a7736b67f858058dc84e3f213e22b2cc6e43055e6e1db2",
+      "startup-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "startup-preserved.log": "43700afcb6ccf5fe717527c2399d52a33610cadd020d211b7dc4f4d7b0d85167"
+    },
+    "focused_seconds": 0.78,
+    "full_packages": [
+      "internal/bapwire",
+      "v2/internal/game",
+      "v2/internal/bap"
+    ],
+    "full_seconds": [
+      0.004,
+      12.497,
+      24.113
+    ],
+    "affected_race_seconds": 9.833,
+    "staticcheck": "v0.8.1 v2/internal/bap, empty output",
+    "preserved_seconds": 1.505,
+    "preserved": [
+      "three complete selected results windows",
+      "passenger causal records",
+      "full lifetime reset survey"
+    ],
+    "commands": {
+      "startup-cinematic.log": "GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"Test(DestinationStartup|DestinationCinematic|GameplayClock|OfflineStartupFeedbackFromPriorState|StartupFeedback|SatisfiedInitialDemand)\" -v -count=1 -timeout=90s",
+      "startup-full.log": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "startup-race.log": "GOTOOLCHAIN=go1.26.8 go test -race ./v2/internal/bap -run \"Test(DestinationStartup|DestinationCinematic|GameplayClock|StoryDelivery|GeneratedMissions|SensorIdle|Guardian.*(Publication|Delivery|Refresh)|SatisfiedInitialDemand)\" -count=1 -timeout=180s",
+      "startup-static.log": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "startup-preserved.log": "D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|LifetimeFullResetSurvey)\" -v -count=1 -timeout=120s"
+    }
+  },
+  "startup_oracle": {
+    "capture": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+    "capture_sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+    "generation": "actual C06 handler and whole local writer from earlier typed lifetime/player/scoreboard plus admitted identity; targets opened afterward",
+    "clock_input": "declared immediate dispatch at preceding sensor sequence floor, not recovered retail elapsed origin",
+    "ready": {
+      "prior": 14001,
+      "input": 14019,
+      "target": 14024,
+      "records_exact": [
+        2,
+        2
+      ],
+      "rows": [
+        1,
+        1
+      ],
+      "contexts": [
+        [
+          42,
+          42
+        ]
+      ],
+      "sequences": [
+        [
+          205,
+          207
+        ]
+      ]
+    },
+    "playing": {
+      "prior": 14024,
+      "input": 14076,
+      "target": 14081,
+      "records_exact": [
+        18,
+        19
+      ],
+      "first_row_ordered_exact": [
+        17,
+        17
+      ],
+      "rows": [
+        2,
+        2
+      ],
+      "contexts": [
+        [
+          46,
+          46
+        ],
+        [
+          47,
+          47
+        ]
+      ],
+      "sequences": [
+        [
+          298,
+          302
+        ],
+        [
+          299,
+          303
+        ]
+      ],
+      "remaining_record": "objective Phase3/2481bits versus target Phase2/21bits"
+    },
+    "complete_selected_windows_exact": [
+      0,
+      2
+    ]
+  },
+  "behavior": [
+    "real Director selection/admission/scriptless owner/replacement/retirement",
+    "partial startup write, failed replacement baseline write, successful reset and rebased full roster",
+    "Moon/Mars startup blocked in io.Copy, one-shot cinematic retirement defers controller/global/membership demand, actual later playable load starts clock",
+    "same-core different scoreboard world during blocked write cannot commit old clock receipt",
+    "terminal samples never rewind or reopen, old authority restoration preserves same-world clock, explicit new world does not inherit it"
+  ],
+  "artifacts": {
+    "captures/ps3/analysis/peer-parity-20260929/startup-state-survey.json": "aee4fa061515e58b1d79924340ff983976d3982f9302cfe30ed426de40d8f04d"
+  },
+  "remaining": [
+    "Venus Phase2-to-3 activation trigger and coupled resident sequence commands",
+    "independent startup dispatch-clock chronology",
+    "scripted Guardian/Restoration/Dark/Warmind/Lair start, liveness and completion clock consumers",
+    "shared guest startup roster/reference semantics",
+    "Guardian original common membership/global four-row window",
+    "remaining converted response and historical native mission matrix"
+  ]
+}

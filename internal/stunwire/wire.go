@@ -71,18 +71,6 @@ func TigerDigest(data []byte, tiger2 bool) []byte {
 	return h.Sum(nil)
 }
 
-func ReverseBytes(data []byte) []byte {
-	out := make([]byte, len(data))
-	for i := range data {
-		out[i] = data[len(data)-1-i]
-	}
-	return out
-}
-
-func Murmur3x64Digest(data []byte, blockOrder binary.ByteOrder, outputOrder binary.ByteOrder) []byte {
-	return Murmur3x64DigestWithTail(data, blockOrder, blockOrder, outputOrder)
-}
-
 func Murmur3x64DigestWithTail(data []byte, blockOrder binary.ByteOrder, tailOrder binary.ByteOrder, outputOrder binary.ByteOrder) []byte {
 	h1, h2 := murmur3x64_128(data, 0, blockOrder, tailOrder)
 	out := make([]byte, 16)
@@ -198,17 +186,10 @@ func HmacMurmur3x64(key, input []byte, blockOrder binary.ByteOrder, tailOrder bi
 	return Murmur3x64DigestWithTail(outerInput, blockOrder, tailOrder, outputOrder)
 }
 
-func DemonwareBDDTLSHMACInputs(packet []byte) [][]byte {
-	zeroedHMAC := append([]byte(nil), packet...)
-	clear(zeroedHMAC[8:16])
-
-	headerAndCiphertext := make([]byte, 0, len(packet)-10)
-	headerAndCiphertext = append(headerAndCiphertext, packet[:8]...)
-	headerAndCiphertext = append(headerAndCiphertext, packet[18:]...)
-	return [][]byte{DemonwareBDDTLSHMACInputWithoutTag(packet), zeroedHMAC, headerAndCiphertext}
-}
-
-func DemonwareBDDTLSHMACInputWithoutTag(packet []byte) []byte {
+// BDDTLSAuthenticationInput includes the header (including the routing tag),
+// plaintext length, and ciphertext; only the eight-byte MAC field is omitted.
+// Callers must validate the packet framing before calling it.
+func BDDTLSAuthenticationInput(packet []byte) []byte {
 	withoutHMAC := make([]byte, 0, len(packet)-8)
 	withoutHMAC = append(withoutHMAC, packet[:8]...)
 	withoutHMAC = append(withoutHMAC, packet[16:]...)
@@ -326,7 +307,7 @@ func DemonwareBDDTLSIV(block cipher.Block, tag []byte, seq uint32, kind IVKind) 
 	default:
 		seqBytes := make([]byte, 4)
 		binary.BigEndian.PutUint32(seqBytes, seq)
-		hashedSeq := fnv1a32(seqBytes)
+		hashedSeq := legacyFNV1Hash32(seqBytes)
 		binary.LittleEndian.PutUint32(ivSeed[:4], hashedSeq)
 		ivSeed[4] = tag[1]
 		ivSeed[5] = tag[0]
@@ -375,7 +356,8 @@ func reverseDigestLanes(data []byte, laneSize int) []byte {
 	return out
 }
 
-func fnv1a32(data []byte) uint32 {
+// legacyFNV1Hash32 preserves the legacy multiply-then-XOR sequence hash.
+func legacyFNV1Hash32(data []byte) uint32 {
 	h := uint32(0x811c9dc5)
 	for _, b := range data {
 		h = h*0x1000193 ^ uint32(b)

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
-	"github.com/kallsyms/ad-astra/v2/internal/signon"
 )
 
 func TestLocalSignOnIssuesFreshCredentialAcceptedByC19(t *testing.T) {

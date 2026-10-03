@@ -1,0 +1,32 @@
+--- production/v2/internal/bap/server.go
++++ diagnostic/v2/internal/bap/server.go
+@@ -1734,10 +1734,29 @@
+ 	return s.generatedTokenCounts[token]
+ }
+ 
++// Diagnostic fixture input only, absent from the production build. The first
++// manually selected Guardian request supplies a City selection to the real handler.
++// Subsequent automatic Tower selection passes through without modification.
++var nativeCityFixtureUsed atomic.Bool
++
+ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
+ 	req, err := ParseDirectorActivityRequest(plain.Payload)
+ 	if err != nil {
+ 		return err
++	}
++	if req.Subtype == DirectorActivitySubtypeDirectorSelection && directorSelectionMatches(req.SelectionRaw, guardianActivity) {
++		if nativeCityFixtureUsed.CompareAndSwap(false, true) {
++			req.SelectionRaw = cityArrivalActivity.Marshal()
++			for i := range req.Fields {
++				if req.Fields[i].Number == 11 {
++					req.Fields[i].Bytes = req.SelectionRaw
++				}
++			}
++			slog.Info("native City fixture selection", "occurrence", 1, "input", "guardian", "fixture", "city-arrival")
++		}
++	}
++	if req.Subtype == DirectorActivitySubtypeDirectorSelection && directorSelectionMatches(req.SelectionRaw, towerActivity) {
++		slog.Info("native City fixture passthrough", "selection", "tower")
+ 	}
+ 	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
+ 		if len(req.SelectionRaw) != 0 {

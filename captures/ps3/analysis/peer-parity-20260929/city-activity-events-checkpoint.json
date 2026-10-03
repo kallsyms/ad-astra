@@ -1,0 +1,126 @@
+{
+  "scope": "Shared typed S12 envelope and three event payload layouts; City first/final retirement, load-result and member-entry publication. Complete selected-response bytes/context where stated; no encrypted frame/TCP or new native gameplay claim.",
+  "source": {
+    "remote_manifest": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-peer-parity/source-city-activity-events-final-manifest.json",
+    "manifest_sha256": "f75564ccdbc7a7332304b630ce506ad8773515d81578180780e0143c18f10201",
+    "files": 1268,
+    "preceding_accepted_manifest": "1778a92bb72e96df425d6b876aa3b0cb0c4ce4aa7d00b44f216cc61dda5eedbd",
+    "changed_files": {
+      "v2/internal/bap/activity_event_inputs.go": "60c2b6bec90eb6015ad0e2b5cdf3dfda0aac733430e12ada274807250d59f062",
+      "v2/internal/bap/activity_event_publication.go": "a8c10c1f7ad031508b0a8bff1071c626362c2cdbdcee39a7d7fded33fa7fb2ca",
+      "v2/internal/bap/activity_incident.go": "554b7d9d46ba7cc0c0610bf8acc1486694be149e6b288cfc918f366fa0d8c5cf",
+      "v2/internal/bap/activity_incident_test.go": "110d0db559e3a921d4cbe2c085469b6b6270e17cbb8207485cd861050710b0b1",
+      "v2/internal/bap/city_arrival.go": "0fa095348f35d67da1a30e887a925374ed1cd41624d5566873a3a7b1300cb761",
+      "v2/internal/bap/city_entry_event_test.go": "d616a7b3f2b07b0a4be7ed2c5cbac9b238b61cfced1d54ff943975981a1b03d3",
+      "v2/internal/bap/city_publication.go": "18aeb14c425f8adb0299a51f280113fe8fd678b8e15d578fcb533307566b4099",
+      "v2/internal/bap/city_publication_test.go": "b22eb94c6314e772063a0fbdcccf3f2e70eae1f84fb0ff67a2715b173fa7ecc6",
+      "v2/internal/bap/city_result_event_test.go": "236f66559ad14a757a1786257b954265f36269c862fc9bc78afcc6bc08f1fc62",
+      "v2/internal/bap/destination_startup.go": "bd080d607e3d4bc4638142c2983bc2d10af14c3ee296a9186243e880d35fb485",
+      "v2/internal/bap/generated_mission_binding.go": "626fc3544d261fee1577df457bde925aa3ccf9cca74517ff1061984995dc5510",
+      "v2/internal/bap/guardian_startup_publication.go": "0f22eeaa1c7d3162180040b6b43fdf96eef2039360c7e33717f274933433c263",
+      "v2/internal/bap/mission_snapshot_publication.go": "79d762df5e42fce5fe4c1cf32857d552d892de658753c08b4df708e589eab0f6",
+      "v2/internal/bap/offline_activity_event_survey_test.go": "201c033ad1dd316e6740339ede4f42efeaa66f9d27ea7cc1d6540abffe399a45",
+      "v2/internal/bap/offline_activity_incident_test.go": "220f43f591ecf4e2712fa0fb6a8a698a5352d66df6dfedf2c1326ee04777f245",
+      "v2/internal/bap/offline_city_entry_event_test.go": "e4535a43e0584c0821e50d55338b5b70360527a1e47abd1219804f511afe6cb1",
+      "v2/internal/bap/offline_city_phase_event_test.go": "8ad822f243b5f23d396770ae64f69d1e9e17865bfa105fb44ec21f5850ddcec9",
+      "v2/internal/bap/offline_city_result_event_test.go": "8b462c7410a2e178347d3b3897fb3d24d79c8cedd540711a2f60fae619b8ff0a",
+      "v2/internal/bap/offline_city_unload_test.go": "e56ce8e95b130db6daa418e6dafc9ba8fed71264354af7417065f633edb759f9",
+      "v2/internal/bap/package_scene_catalog.go": "e10db3550cf584dbdcf28c6b6e001cec2c0be415db786dfb2a290131cf673afe",
+      "v2/internal/bap/selected_account_core.go": "0857ec39cdfab7c512c79daea1a8485b1bf869b366f9a97b01ef7c2072129817",
+      "v2/internal/bap/selected_account_publication.go": "9e4e1669d11ef91acb2a079e75c7265369f01ce64b6c8643ea9b12ce8e5681d5",
+      "v2/internal/bap/sensor_incident.go": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00",
+      "v2/internal/bap/story_decode.go": "36223e59ff1db15c6be720bbdb14698ae9185f2546e485dda939c2d3e8d0b577",
+      "v2/internal/bap/story_delivery.go": "8f1ce3e771869ef718b9b5c3643fb41463114f6717345e45649d435e93d3874a",
+      "v2/internal/bap/testdata/activity-incidents.json": "8215dc75af731e68376df6a5669a521ba2a38b64a21c6d0e137e4bc14def9794"
+    },
+    "local_verification": "All1268 local source file hashes match."
+  },
+  "evidence": {
+    "path": "captures/ps3/analysis/peer-parity-20260929/city-activity-events-evidence.json",
+    "sha256": "b5fa6e87c9bcaddc2e7f2746fee3d59bc6968b1f780669d3ef9e00e0ddd6d097"
+  },
+  "artifacts": [
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/activity-event-corpus-survey.json",
+      "sha256": "2eeb47b74b234b6b5cdd366b2597d9aaf988dfb6f0ebecc1959287eb52b54d05"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/activity-event-original-sites.json",
+      "sha256": "fa2a29ddfbf7b5800a61830ce8a6f345aaf2824e6cdd009693c1a7fd6e67fce3"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/activity-events-native.txt",
+      "sha256": "db6123dd81391df9632932f926d14e8f1886963f6b481954b0dab5800d92b739"
+    }
+  ],
+  "checks": {
+    "commands": {
+      "full": "GOTOOLCHAIN=go1.26.8 go test ./internal/bapwire ./v2/internal/game ./v2/internal/bap -count=1 -timeout=180s",
+      "race": "GOTOOLCHAIN=go1.26.8 go test -race -tags offlineaudit ./v2/internal/bap -run \"Test(City|ActivityIncidentsHardwareLayouts|ActivityResultUnknownFloat|IncidentOptionalArguments|StartupWaitsForLoadApplicationWrite|StartupLoadReplacement|GuardianObservedMoviesSurviveReplacement|GuardianIntroRetirementWaitsForMovieWrite|CompoundLoad)\" -count=1 -timeout=180s",
+      "static": "GOTOOLCHAIN=go1.26.8 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "causal": "D1_CITY_HISTORICAL_TRACE=/home/nickgregory/d1-generated-acceptance-20260926/historical-p-city-trace.jsonl D1_PASSENGER_CAPTURE=/home/nickgregory/d1-generated-acceptance-20260926/mission-july27.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"TestOffline(City|ActivityPlayerEventPrecursors|GuardianEncounterFromPriorState|GuardianIntroSuccessorChronology|GuardianOrderedReadyWindow|GameplayClockManagerReinitialization|GuardianStartupFromPriorState|GuardianMovieStageFromPriorStartup|ScriptedControllerStageFromPriorPlaying|StoryResultsFromEarlierLifetime|PassengerFromEarlierWorld|StartupFeedbackFromPriorState)\" -count=1 -v -timeout=120s",
+      "focused": "D1_CITY_HISTORICAL_TRACE=/home/nickgregory/d1-generated-acceptance-20260926/historical-p-city-trace.jsonl GOTOOLCHAIN=go1.26.8 go test -tags offlineaudit ./v2/internal/bap -run \"Test(City|OfflineCity|ActivityIncidentsHardwareLayouts|ActivityResultUnknownFloat|IncidentOptionalArguments)\" -count=1 -v -timeout=90s"
+    },
+    "logs": {
+      "full": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-activity-events-final-full.log",
+        "sha256": "18763eb7e742a95fe33af88ca89cf0bf53a816f181fe597a711428b8b3f1c171",
+        "tail": [
+          "ok  \tgithub.com/kallsyms/ad-astra/internal/bapwire\t0.004s",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t23.514s",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t25.791s"
+        ]
+      },
+      "race": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-activity-events-final-race.log",
+        "sha256": "9321c3c512c15b8713c40343d48f93f765dba2ec88c229ea398ffaa6beaa4d4e",
+        "tail": [
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t15.049s"
+        ]
+      },
+      "static": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-activity-events-final-static.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail": []
+      },
+      "causal": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-activity-events-final-causal.log",
+        "sha256": "47464d66179110937d9f31906653f41e8ff4ef68d7213fb4f73fdc9ef6a95c9a",
+        "tail": [
+          "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/dark-within (0.21s)",
+          "    --- PASS: TestOfflineStoryResultsFromEarlierLifetime/warmind (0.21s)",
+          "PASS",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t9.333s"
+        ]
+      },
+      "focused": {
+        "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-activity-events-final-focused.log",
+        "sha256": "2238226f9af8371fcbdd375d18ad366e6c419c755b5aaac1e8aea1ae88843c5a",
+        "tail": [
+          "    --- PASS: TestOfflineCityFinalRetirementFromPriorState/immediate (0.04s)",
+          "    --- PASS: TestOfflineCityFinalRetirementFromPriorState/supplied-dispatch (0.03s)",
+          "PASS",
+          "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.733s"
+        ]
+      }
+    },
+    "result": "All five commands exited0. Full0.004/23.514/25.791s;race15.049s;staticcheck0.8.1 empty;causal9.333s;focused2.733s.",
+    "format_diff": "gofmt and git diff --check clean",
+    "limit": "Affected packages and preserved opt-in oracles, not final whole-repository CI."
+  },
+  "behavior": [
+    "Actual C15 member write failure and real replacement with unbound C03 cannot release setup; fresh matching C15 receipt enables frozen event. Failed entry event replacement resets eligibility; event body/serial stay unchanged.",
+    "Actual applied-load operation snapshots current C16 membership identity. Failed/late write retries preserve result body; replacement with changed transport nonce preserves occurrence-time event and load queue ordering.",
+    "Retired phase announcement failure/late/replacement retains old lifetime until exact receipt; next install remains a separate stage. Final Countdown uses reserved timer sample and frozen retry.",
+    "Optional absent/present-empty arguments remain distinct; malformed extents rejected; unknown float preserves all bit patterns."
+  ],
+  "iterations": [
+    "Initial grouped run passed behavior/race/causal but staticcheck found six ST1005 capitalized error strings. Only those error strings changed in final f75564cc source; all five checks rerun."
+  ],
+  "remaining": [
+    "Initial City Ready context scheduling and full initial Cinematic movie71vs72, previously documented; this tranche does not close them.",
+    "Shared withdrawal ordering/source claim lifetime; all non-City formerly emitted event sites and direct projection-loader coverage.",
+    "Destination cinematic delivery, scripted Started-before-ready retry, direct Lair one-shots, full Dark/Venus/objective/resource/crypto windows.",
+    "Historical native gameplay matrix and final-tree CI; no runtime launched."
+  ]
+}

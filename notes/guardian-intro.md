@@ -19,6 +19,89 @@ belong to the current mission. Refresh/reentry retain progress. A validated
 replacement primary inherits the same in-memory mission before its first
 snapshot and revokes the closed owner's lease; a new selection starts fresh.
 
+Guardian startup now retains observed Ready/Started and cinematic incidents
+separately from published authority. The shared frozen writer commits only the
+matching observed revision, retains newer one-shot input, and transfers the last
+successfully written baseline on replacement. Intro Playing starts the shared
+world scoreboard clock on its successful publication; intro movies do not start
+or pause gameplay time. New cinematic activations bind Unknown00 to their final
+S05 sequence minus one. A validated Ended incident after a partial activation
+write retains that frozen sample through an earlier replacement baseline.
+
+The named intro phase object `skeleton_static_1` publishes before the first
+movie, using retained generation rather than a replayed value. This ordering is
+observed in two captures; a direct dependency reference has not been recovered.
+The causal sensor audit matches the Ready two-record and Cinematic seventeen-
+record handshakes, the complete 93-bit object record, and one complete 55-byte
+selected movie response from an earlier applied startup boundary. The C06-only
+Ready audit omits the same-frame C24/C15 inputs and remains a narrower record
+comparison. The subsequent full-handler audit restores earlier typed membership,
+load and scene state, then delivers every ordered input in the Ready frame.
+May's five responses and July30's one response match completely when the
+simulation dispatch clock is supplied explicitly. At the immediate prior-clock
+boundary, four of May's five responses and neither complete July30 response
+match; both Ready records match in each run, with only S05 sequence differing.
+This is conditional state-plus-dispatch parity, not recovery of retail scheduling,
+ciphertext or TCP framing. See [ordered Ready evidence](../captures/ps3/analysis/peer-parity-20260929/guardian-load-publication-evidence.json).
+
+Client load observation and server goal application now occupy distinct typed
+publication stages. Ready may precede load completion. The Guardian coordinator
+can include cinematic/gameplay startup inside the same owned operation before
+its final applied-membership row; published authority and clock commit only
+when the entire write succeeds. Unrelated startup remains gated. Other adapters
+resume retained Started and valid City fly-in acknowledgement after the load
+receipt pending their typed compound-stage integration. Failed/late writes
+and same-lifetime replacement preserve ordered pending goals behind an exact
+replacement-baseline receipt; new manager sensing is required. Explicit admission
+retirement clears this state. Guardian ship completion readiness latches only
+after successful completion publication, and its coordinator retry resumes the
+remaining player/movie work without another client report.
+
+The original encounter window is now accounted for by the shared coordinator:
+May732/733 contexts77–80 are observation, globals and applied Goal3; May739
+contexts81–85 are Goal0 observation, globals, Playing, then applied Goal0.
+Restoring earlier globals730 and outstanding C15 input728, then delivering every
+ordered C12/C06/C24/C15 through739 produces nine exact complete selected
+responses with explicit simulation dispatch388. Immediate prior-clock dispatch
+matches eight, with only Playing's S05 sequence different. The wider cutoff728
+still produces nine rows against eleven: standalone globals730 remain an open
+publication boundary, not filtered from that diagnostic. A separate audit
+explicitly declares an earlier queued globals refresh, freezes its typed717
+state before Current728, and drives the existing flush afterward. With that
+additional prior-state input and dispatch388, all eleven responses match.
+July30's equivalent Current transition has no old-global pair; no universal
+retransmission rule is inferred. The historical source of May's extra queued
+refresh remains unknown. See [prior queued-state audit](../captures/ps3/analysis/peer-parity-20260929/guardian-prior-global-queue-audit.json).
+Failed whole bursts,
+newer movie incidents, late receipts and same-lifetime replacement are covered;
+a lost world invalidates the frozen operation without automatic retry. See
+[compound encounter evidence](../captures/ps3/analysis/peer-parity-20260929/guardian-compound-load-evidence.json).
+
+The first intro movie's successful Retired publication makes the second movie
+eligible through the existing owned drain. They remain separate frozen writes;
+failed/late writes and replacement retain pending intent. Two capture windows
+match all four complete 55-byte selected responses with explicit simulation
+dispatch inputs; no 11/15-tick delay is encoded. July's intervening C0f is an
+activity-client keepalive. The audit queues it between receipt stages and awaits
+completion, but does not constrain its exact processing order relative to the
+successor write. May has no intervening selected-account request. See
+[intro chronology evidence](../captures/ps3/analysis/peer-parity-20260929/guardian-intro-chronology-evidence.json).
+
+Final outro retirement now retains a same-lifetime completion intent until its
+exact publication receipt, frozen zero countdown and results outbox finish.
+Ordinary admitted traffic resumes failed or late writes and replacement without
+another C12. The countdown samples its original reserved S05 sequence and keeps
+that sample when replacement framing advances. Results recovery can restore an
+affected resident global from an earlier authored slice: `seq_m_ascent` belongs
+to Dock104 (map13/state0), while the current movie105 (map13/state1) omits it.
+The shared recovery helper requires matching authored global definitions and
+prior scene/sensor registration-preparation history; that history alone is not
+a writer receipt. Frozen baseline authority remains the restoration source.
+Unknown globals and former locals do not become registered through this rule.
+Eight actual-writer recovery cases pass. Native completion and City/Tower
+acceptance are documented in the October 2 validation below. See
+[outro checkpoint](../captures/ps3/analysis/peer-parity-20260929/guardian-outro-continuation-checkpoint.json).
+
 Cinematic events structurally validate both player identities, sensor, serial
 and the active phase. Guardian's departure requires matching C11 content and
 player readiness, then movie retirement. City commits history41 idempotently,
@@ -32,12 +115,24 @@ female Awoken Titan's natural opening, playable exterior/Breach, Ghost lighting,
 owned Khvostov acquisition and controller firing (25→24 rounds), real Fallen
 rendering/attacks and ordinary death/respawn. A scoped in-mission inventory grant
 preserved selected participation fields and equipped inventory. Full Guardian
-completion, rewards and automatic City/Tower acceptance are still pending; the
+completion, rewards and automatic City/Tower acceptance were pending then; the
 first long measured travel attempt hit the client's explicit inactivity exit.
 Earlier full-playthrough results below predate this conversion. See the
 [generation log](../progress_logs/2026-09-26-guardian-city-generation.md) and
 [current acceptance log](../progress_logs/2026-09-26-generated-guardian-city-acceptance.md)
 for RE evidence, exact builds, assistance and remaining limits.
+
+September 29 trial B reached departure/results and delivered the equipped ship,
+but did not automatically select City. Its first Dock group clear follows a
+validated kill; later clears follow an unclassified incident and a player-state
+lifecycle flag, so they do not establish full combat completion. Ordinary C06
+full-scene refreshes were removed in the accepted sparse-feedback checkpoint;
+lighting and cleanup causality still require validation. The ship's full typed
+state, equipment reference and pre-City history values match the successful
+historical P run modulo owned identities. P used richer seeded starting history
+than fresh B. The preserved pre-gameplay Q database matches all 2,048 initial
+hardware history values and provides the next historical-baseline comparison.
+See [the bounded diagnosis](../progress_logs/2026-09-29-guardian-b-causal-diagnosis.md).
 
 ## Reference integrity
 
@@ -288,6 +383,70 @@ ship reward. Movie1 starts in a separate S05 after the scene's C24 acknowledgeme
 it is not part of the preceding ready-response burst. Both retirements precede
 unload and the client's ordinary Tower selection, native frame3755.
 
+City now shares the owned typed cinematic publisher. Valid phase0 Ready can
+precede load completion; cinematic activation remains gated. Phase1 fly-in
+requires C24 acknowledging the actual applied-load publication for that scene.
+Hardware3683/context73 and historical P4514/context90 explicitly publish server
+Goal0 at revision20; the preceding revision19 only echoes client state. Revision20
+is evidence, not a serving constant. Replacement binds its own frozen admission
+revision/load after the baseline write, including when no failed load remains.
+C30 is not the fly-in trigger.
+
+Observed movies remain separate from published authority. Exact retirement
+receipts release next-scene, Countdown and unload stages. Failed writes and
+replacement preserve pending incidents and bound activation lineage; timer
+sampling occurs before S05 framing. History41 refresh runs outside that owned
+sensor drain and now waits for its existing whole-batch write result before
+releasing the movie. Its durable award remains idempotent.
+
+The bounded [City checkpoint](../captures/ps3/analysis/peer-parity-20260929/city-owned-publication-checkpoint.json)
+proves separate selected S05 stages with declared prior state and dispatch:
+Ready after the preceding coordinator rows, the seventeen-record Cinematic
+handshake, the first movie after that handshake, and phase1 C24→movie in hardware
+and historical P. The immediate Ready handler still has a context gap; the full
+initial Cinematic handler still emits movie sequence71 against72 at the declared
+first-stage dispatch. The later
+[activity-event checkpoint](../captures/ps3/analysis/peer-parity-20260929/city-activity-events-checkpoint.json)
+adds the shared incident envelope and three descriptor-backed payload layouts.
+City's first retirement now publishes next-phase2938/Goal1, then installs the
+next lifetime/Goal2 only after the announcement receipt. With declared dispatch
+inputs its complete five-row window matches; the final retirement's separate
+Retired, Countdown and Phase8 rows match three of three. Immediate-clock results
+remain three of five and zero of three respectively. Final Phase8 does not
+manufacture a new load goal or S01/S0b companion.
+
+The actual second-scene C24/C15 load operation now generates all five rows,
+including result789/2305/1620/509 before applied membership, exactly without a
+dispatch adjustment. Setup2426 follows a matching published member-entry
+obligation, independently of C30. Its oracle compares the envelope/context and
+431 non-serial payload bits plus padding from an explicitly published member;
+the initial32-bit retail serial seed is unknown, so this is not full-row equality.
+Live serials are allocated once and frozen through retries. Failed replacement
+membership cannot release an unpublished entry until its own matching receipt.
+Player identity is captured from current validated membership at event occurrence;
+preserving that identity through replacement is server policy, not native receiver
+proof. Unknown payload fields remain named by offset where semantics are unresolved.
+
+The [original-site inventory](../captures/ps3/analysis/peer-parity-20260929/activity-event-original-sites.json)
+finds21 S12 occurrences in19 of331 registered pre-removal burst definitions, all
+using these three layouts. Only City's three event producers are integrated here;
+other setup/phase producers and direct projection loaders remain required work.
+The separate six-capture survey has187 total S12 rows, of which164 use these
+layouts. Other retail families are not automatically replay-conversion omissions.
+September30: the original unload loader's frame3736 is a lower boundary, not
+its end. Its complete five-row window ends at3740: ownership S05, membership,
+entity claim S17, then S01/S02 globals. The claim was already byte-exact; the
+previous two-row diagnostic incorrectly classified it as extra by stopping early.
+The shared source-qualified withdrawal now preserves that order, and C0e drains
+already-owned pending replication before retiring the exact admission. Complete
+selected-response bytes and contexts match5/5 with an explicit simulation dispatch
+input; immediate dispatch matches4/5, differing only in the S05 clock. The clock
+input does not recover retail scheduling. Same-world replacement rebuilds retained
+release intent after its fresh C03/baseline receipt, preserving processed masks
+and pending globals. Ishtar empty C20 remains ownership-only; its broader handoff
+diagnostic is still open. This September 30 static checkpoint did not establish
+native City/Tower behavior; the October 2 validation below supplies that evidence.
+
 C15 scene/current and load-goal fields may be split or combined differently
 from hardware. Process independent changes in order; do not require a captured
 packet boundary. Tests cover split unassignment and coalesced Current26/goal3.
@@ -295,8 +454,9 @@ The two live variants are preserved in
 `captures/rpcs3/analysis/20260917-guardian-city-arrival/authority-ordering.json`.
 Player identity/level/content state and active cinematic clocks are projected.
 City common-family15 uses empty statistics/reward vectors. Some optional
-admission fields remain experimental under shared constructor policy; validate
-City loading in the planned remote trial.
+admission fields remain experimental under shared constructor policy. City F
+below validates natural loading and automatic Tower arrival within its stated
+fixture scope; it does not establish every optional admission field.
 
 Activity-preparation clocks are located through the selected-character schema:
 field9 children2/3 are biased32-bit ticks, child4 and field14 child0 are64-bit
@@ -352,3 +512,64 @@ Luna's controls. No NPC health, ammunition, encounter state or completion flag
 was written. This establishes an assisted playable run, not fully autonomous
 Luna combat reliability. Rahn's observed definition is80cd05c0; flags9cc20 can
 mean teleporting, so unit-table flags alone are not kill evidence.
+
+### Prior death/completion regression (2026-09-29)
+
+Trial C used the verified historical Q pre-gameplay DB with both LLVM decoders
+and the accepted sparse-feedback source. It reached real Dock combat and
+produced one owned precision kill. Explicit player death2184 then preceded the
+remaining squad clear reports and incorrectly triggered ship departure while
+Rahn was still alive in the preceding image. Guardian's active4→clear2
+completion predicate was unchanged from69fe05b. The checked correction now
+routes owned death/respawn through the existing squad interruption helpers;
+cleanup cannot earn a clear, and later fresh activity can reopen and complete
+groups. An actual-input/whole-writer regression fails with the old script and
+passes with the correction. Native respawn/re-entry was unvalidated then; this
+does not establish conversion causality. Cleanup is not proof of combat victory.
+See `progress_logs/2026-09-29-guardian-death-lifecycle.md` and
+`captures/rpcs3/analysis/20260929-native-guardian-c/lifecycle-checkpoint.json`.
+
+C also reached shipless Orbit after ordinary Continue, despite persisted ship
+delivery/equipment and no pending reward. Historical starting history alone
+therefore does not explain fresh B's handoff failure; the death/completion
+state still differs from successful P. Both City movies and automatic Tower
+were unverified on that candidate. Matched P/C rifle/catwalk images
+show no demonstrated lighting difference at those viewpoints. See
+`captures/rpcs3/analysis/20260929-native-guardian-c/proof.json` and
+`progress_logs/2026-09-29-native-mission-matrix.md` for exact source, evidence,
+assistance and teardown. No full Guardian parity pass is claimed.
+
+### Current generated validation (2026-10-02)
+
+Trial D validates actual Guardian combat with ten kills and two deaths, retained
+earned progress across respawn, fresh activation of unfinished groups, natural
+ship departure/results, ordinary Continue and both City movies. No NPC health,
+sensor or completion counter was edited. Guarded measured travel and bounded
+player vitality assistance are disclosed in the
+[D proof](../captures/rpcs3/analysis/20261002-native-guardian-d/proof.json).
+D isolated the missing City activity-successor edge: history41 and the final
+unload were present, but the client stayed in Orbit.
+
+City now publishes that edge through the shared exact-owner whole-write
+completion receipt together with its phase-1 history refresh. Hardware3686 and
+successful P4509 establish this timing before the second movie; moving it to
+final retirement would be incorrect. The already-awarded DB path still delivers
+the edge after a failed write, without awarding history41 twice.
+
+Isolated trial F starts from legitimate historical post-Guardian state with
+history41=1 and no City award. Ordinary Gateway Launch, despite its Guardian UI
+label, produced an actual client City selector. The disclosed diagnostic server
+overlay never matched any request. Both movies retired naturally; successor=true
+at376 preceded second Started379, then the client selected Tower461 and reported
+Current24 at530. The rendered player walked 7.630 metres using ordinary inputs
+and remained connected for 91.932 seconds. History41 became 3 once, no rewards
+remained pending, and the ship stayed equipped. See the
+[F proof](../captures/rpcs3/analysis/20261002-native-city-f/proof.json) for selector
+decoding, exact source/builds, images, DB evidence and restored runtime hashes.
+
+D and F establish the Guardian→City→Tower behavior in complementary runs, not
+one uninterrupted rerun. F used no player assistance or movie skips. Its frozen
+source excludes the subsequent scripted-startup retry fix; that separate fix
+has actual-handler partial-write, dispatch/outbox and ordinary-input retry tests,
+focused race and full BAP coverage. Other destination/Lair adapters and the
+remaining mission native matrix are still separate work.

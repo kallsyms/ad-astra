@@ -1,0 +1,177 @@
+{
+  "scope": "City observed cinematic authority, receipt-owned continuation and phase1 acknowledgment; causal selected S05 stages with explicit prior state and simulation dispatch. No full City/retirement/companion window, cipher/TCP, scheduler reconstruction or native gameplay claim.",
+  "source_sha256": {
+    "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl": "852f19af680ff706366af5c1e6b222fd3bdf876653cbc326c4a798ec147659be",
+    ".d1/runlogs/city-arrival-20260917/p-traces/decrypted_bap.jsonl": "6348565a9da2a8022668331c289cd1b7def8190569fc44488879112bc9deb03f",
+    "captures/rpcs3/analysis/peer-parity-20260929/historical-p-city-startup-prefix.jsonl": "7d7033cbbd062ea58c565f3eb668ea590aaf72a611b77568eec19c88d49cd368"
+  },
+  "historical_prefix_provenance": {
+    "rows": 161,
+    "connection": 2,
+    "frames": [
+      4329,
+      4516
+    ],
+    "method": "Unmodified JSON frame objects extracted from full historical P trace; compact serialization only. No target payload mutation. All prior frames needed by second-movie oracle retained. Use this durable path as D1_CITY_HISTORICAL_TRACE for TestOfflineCityStartupFromPriorState."
+  },
+  "membership_evidence": [
+    {
+      "source": "hardware",
+      "frame": 3683,
+      "observation_context": 69,
+      "observation_revision": 19,
+      "explicit_load": false,
+      "retained_server_goal_phase": 3,
+      "application_context": 73,
+      "application_revision": 20,
+      "applied_server_goal_phase": 0,
+      "goal": {
+        "generation": 2,
+        "index": 26,
+        "hash": "811c9dc5"
+      },
+      "ack_frame": 3688,
+      "movie_frame": 3689
+    },
+    {
+      "source": "historical P",
+      "observation_frame": 4510,
+      "observation_context": 86,
+      "observation_revision": 19,
+      "explicit_load": false,
+      "retained_server_goal_phase": 3,
+      "application_frame": 4514,
+      "application_context": 90,
+      "application_revision": 20,
+      "applied_server_goal_phase": 0,
+      "goal": {
+        "generation": 2,
+        "index": 26,
+        "hash": "811c9dc5"
+      },
+      "ack_frame": 4515,
+      "movie_frame": 4516
+    }
+  ],
+  "ready_evidence": "Hardware3582/revision8 applies serverGoal3; C06 Ready3591 precedes Ready3596/context36, then serverGoal0 revision10/context37. Ready is manager readiness, independent of completed load; cinematic activation remains gated.",
+  "retirement_chronology": "Hardware first Retired3622 singleton precedes S12/S0b3625 and next-phase lifetime3629. Second Retired3719 singleton precedes timer+Countdown3721/context79 and Phase8/context80. P reproduces separate stages4465\u21924468 and4582\u21924583\u21924584; natural retirement has no Ended prerequisite.",
+  "windows": [
+    {
+      "name": "Ready immediate handler input3591",
+      "prior_prefix": "strictly before3591",
+      "input": "actual C06 Ready3591",
+      "target": "3596/context36 S05; context37 applied membership excluded",
+      "immediate_matches": "0/1",
+      "supplied_dispatch": 64,
+      "conditional_matches": "0/1",
+      "gap": "Generated context33 vs36 because earlier queued observation/globals3592/3594 are not reconstructed at this input boundary."
+    },
+    {
+      "name": "Ready pending stage after coordinator",
+      "prior_prefix": "through earlier3594 S01/S02; serverGoal3 retained",
+      "input": "declared still-pending actual C06 Ready3591",
+      "target": "3596/context36; applied membership37 excluded",
+      "immediate_matches": "0/1",
+      "supplied_dispatch": 64,
+      "conditional_matches": "1/1 complete selected response,2 records",
+      "scope": "Stage-boundary generator equality, not recovered scheduling/whole Ready handler window."
+    },
+    {
+      "name": "Initial Cinematic handler",
+      "prior_prefix": "strictly before3600",
+      "input": "actual ordered C24/C06 frame3600",
+      "target": "3602/contexts38,39",
+      "immediate_matches": "0/2",
+      "supplied_dispatch": 69,
+      "conditional_matches": "1/2",
+      "exact": "740-byte selected handshake with17 records at sequence70",
+      "gap": "Movie generated sequence71/sample70 vs target72/sample71. No delay/count added to production."
+    },
+    {
+      "name": "First movie pending stage after handshake",
+      "prior_prefix": "through earlier3602/context38, target39 remains unread",
+      "input": "actual C06 frame3600 retained pending against already-applied cinematic lifetime/roster",
+      "target": "3602/context39 only; earlier context38 excluded",
+      "immediate_matches": "0/1",
+      "supplied_dispatch": 71,
+      "conditional_matches": "1/1 complete55-byte selected response",
+      "scope": "Separate stage boundary, not full original C06 handler equality."
+    },
+    {
+      "name": "Hardware phase1 C24",
+      "prior_prefix": "typed prior before3688; last explicit applied Goal0 revision20 at3683/context73",
+      "input": "actual C24 revision20 frame3688",
+      "target": "3689/context74",
+      "immediate_matches": "0/1",
+      "supplied_dispatch": 148,
+      "conditional_matches": "1/1 complete55-byte selected response"
+    },
+    {
+      "name": "Historical P phase1 C24",
+      "prior_prefix": "typed prior before4515; last explicit applied Goal0 revision20 at4514/context90",
+      "input": "actual C24 revision20 frame4515",
+      "target": "4516/context91",
+      "immediate_matches": "0/1",
+      "supplied_dispatch": 148,
+      "conditional_matches": "1/1 complete55-byte selected response"
+    }
+  ],
+  "input_limits": [
+    "Admission credential/identity and typed lifetime, movie, player, scoreboard, membership, world/global values come from earlier traffic. Expected selected targets are opened only after generation/whole-write completion.",
+    "Phase1 history41 refresh is an explicitly established earlier main-stream prerequisite; these selected-stream oracles do not regenerate the main resource publication.",
+    "Supplied dispatch samples are exogenous stage inputs; immediate diagnostics stay separately visible. No body normalization or target-derived authority/counter/timer state."
+  ],
+  "required_companions_open": {
+    "S12_descriptor": "native server handler00e2e9ec, init0026ff78, descriptor pointer018dedc4, callback0012f2e8",
+    "structural_envelope": "Existing incident-envelope decoder parses server payload; event payload meaning/policy remains unresolved. No semantic name inferred from client0x12 or C30 adjacency.",
+    "events": [
+      {
+        "stage": "setup",
+        "tags": [
+          2426
+        ],
+        "body_bytes": 62
+      },
+      {
+        "stage": "first retirement",
+        "tags": [
+          2938
+        ],
+        "body_bytes": 31
+      },
+      {
+        "stage": "second-load ready",
+        "tags": [
+          789,
+          2305,
+          1620,
+          509
+        ],
+        "body_bytes": 87
+      }
+    ],
+    "remaining": "These are required final parity work. Existing City S01/S0b load companions are retained and not claimed equivalent to S12."
+  },
+  "causal_log": {
+    "path": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/city-owned-final-causal.log",
+    "sha256": "e23ff44718dc01538a616ba984df4f1787970c39b5d7b280018c8dfc4c38470a",
+    "selected_lines": [
+      "offline_city_startup_audit_test.go:94: membership frame3683 context69 revision19 explicitLoadfalse retainedLoad{Epoch:0 Phase:0 Counter:0 GoalPhase:3 Goal:{Unknown00:2 Index:26 Hash:2166136261}}",
+      "offline_city_startup_audit_test.go:94: membership frame3683 context73 revision20 explicitLoadtrue retainedLoad{Epoch:0 Phase:0 Counter:0 GoalPhase:0 Goal:{Unknown00:2 Index:26 Hash:2166136261}}",
+      "offline_city_startup_audit_test.go:94: membership frame4510 context86 revision19 explicitLoadfalse retainedLoad{Epoch:0 Phase:0 Counter:0 GoalPhase:3 Goal:{Unknown00:2 Index:26 Hash:2166136261}}",
+      "offline_city_startup_audit_test.go:94: membership frame4514 context90 revision20 explicitLoadtrue retainedLoad{Epoch:0 Phase:0 Counter:0 GoalPhase:0 Goal:{Unknown00:2 Index:26 Hash:2166136261}}",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchfalse; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchtrue; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchfalse; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages1/1; excluded targets outside selected stage1; explicitDispatchtrue; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/2; excluded targets outside selected stage0; explicitDispatchfalse; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages1/2; excluded targets outside selected stage0; explicitDispatchtrue; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchfalse; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages1/1; excluded targets outside selected stage1; explicitDispatchtrue; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/1; excluded targets outside selected stage0; explicitDispatchfalse; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages1/1; excluded targets outside selected stage0; explicitDispatchtrue; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages0/1; excluded targets outside selected stage0; explicitDispatchfalse; no retirement/companion-window claim",
+      "offline_city_startup_audit_test.go:349: complete selected S05 stages1/1; excluded targets outside selected stage0; explicitDispatchtrue; no retirement/companion-window claim"
+    ]
+  }
+}

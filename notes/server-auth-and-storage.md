@@ -110,16 +110,77 @@ local SQLite path when unset. Production can set the environment variable
 without putting its password into a launch command. Use PostgreSQL TLS
 verification appropriate to the deployment, e.g. `sslmode=verify-full`.
 
+`app.DefaultConfig` is the CLI default source; CLI environment overrides remain
+explicit. Direct zero-Config callers retain their historical required-field
+defaults. Optional empty metrics/changelog/world-UDP/trace settings and zero
+population budget are not overwritten. The `external` activity-listener value
+still advertises the normal handoff without binding that listener.
+
+Embedded demo inventory/account-history/native-value/offer catalogs and reverse
+customization lookup are parsed once. Demo functions return independent mutable
+copies (including inventory maps, item/talent value arrays and history slices),
+so callers cannot change later account initialization. These remain explicit
+seed data, never a runtime fallback that restores possessions.
+
 The implementation retains handwritten SQL, `database/sql` scanning and
 transactions, with pgx's stdlib driver and sqlx's placeholder rebinder only.
 There is no ORM. PostgreSQL uses 64-bit integer columns to preserve SQLite's
 integer range and unsigned game hashes, identity columns for generated IDs,
 `RETURNING`, and PostgreSQL equivalents of the quest/pending-reward triggers.
 
+Connection setup, placeholder binding, advisory-locked transactions and the
+migration engine are shared in `v2/internal/persistence`. Game and account
+services retain separate models, schemas and credentials. SQLite accepts normal
+paths, local `file:` URIs and in-memory forms; required WAL/foreign-key/busy
+settings apply to replacement connections as well as the first connection.
+SQLite identity columns retain `INTEGER PRIMARY KEY AUTOINCREMENT`; ordinary
+integer columns use `BIGINT`, compatible with both dialects. Identity/default
+expressions and triggers are explicit dialect choices, not DDL text rewrites.
+
+### Versioned startup and legacy adoption
+
+Game startup records named, contiguous versions in `schema_migrations`:
+
+1. Create missing tables and adopt known legacy shape differences:
+   `accounts.parent_key_hex` and nullable `debug_events.owner_account_id`.
+   Install dialect triggers and the PostgreSQL UTC timestamp default.
+2. Recover runtime-key watermarks from surviving rows and durable receipts.
+3. Repair duplicate legacy membership identities and install uniqueness.
+4. Repair legacy alternate-subclass/starter equipment buckets.
+5. Repair legacy imported character history.
+6. Materialize explicitly marked legacy demo inventories.
+7. Initialize missing history for legacy game-created characters.
+
+One domain write transaction covers pending steps and their records. Failure
+rolls back DDL, repairs and version changes together; concurrent startup executes
+each step once. The previous unused, empty version table is adopted. Nonempty
+unnamed history, unknown future versions, gaps or unexpected migration names fail
+clearly instead of guessing compatibility. This supports the documented old
+shapes; arbitrary externally modified schemas are not automatically reconciled.
+
+The account service independently records its initial schema adoption in
+`aa_schema_migrations`; it does not migrate game data. Completed legacy repairs
+are no longer repeated as startup scans. Explicit demo seeds run after schema
+migration, and current seed, character creation and import transactions continue
+to initialize their own inventory/history and observe allocated/imported IDs.
+Raw offline SQL that adds identities after migration must maintain the watermark;
+reopening is no longer an implicit rescan. Use the Store/import/copy paths.
+
+Historical timestamp text is retained verbatim, including old PostgreSQL
+offset/space forms. New Go timestamps remain UTC RFC3339Nano; PostgreSQL's
+`game_instances.updated_at` default now emits UTC RFC3339 with its native
+microsecond precision, matching SQLite's RFC3339 millisecond default. Neither
+historical instants nor Go nanoseconds are truncated. These strings are audit
+data, not chronological text-sort keys; expiry comparisons use existing integer
+Unix units (game login milliseconds, account/OAuth seconds).
+
 Read/modify/write transactions take a PostgreSQL transaction advisory lock,
 coordinating key allocation, quest increments, reward redemption and sequence
 allocation across independent server pools. This is deliberately coarse;
 writes serialize across accounts until narrower locking is implemented.
+The game lock is `1144083249`; account-service atomic exchanges and migrations
+use the separate domain lock `1144083250`. Schema startup uses the same respective
+lock so migrations and normal multi-step writes cannot interleave.
 SQLite mutation transactions use `BEGIN IMMEDIATE` with the existing five-second
 busy timeout so independent stores reserve the writer before dependent reads;
 they do not attempt to upgrade a stale read snapshot.
@@ -161,6 +222,13 @@ records transactionally. Live
 activity connections, login credentials, pending API authorization codes and debug commands are omitted;
 clients log in again. PostgreSQL generated item-plug IDs are advanced past
 copied IDs. Keep the source as the rollback copy.
+Migration records remain destination-owned and are not copied. A freshly migrated
+empty destination is valid; its watermark table has no rows. A destination with
+retired runtime identities is deliberately nonempty even if its inventory has
+been deleted, so copying cannot silently rewind those identities.
+
+The September 27 versioned-migration checks and exact source provenance are in
+`progress_logs/2026-09-27-versioned-persistence.md`.
 
 Verification:
 

@@ -37,11 +37,24 @@ type Client struct {
 }
 
 func (c Client) Validate() error {
-	u, e := url.Parse(c.URL)
+	if err := ValidateServiceURL(c.URL); err != nil {
+		return err
+	}
+	return ValidateClientCredentials(c.ID, c.Secret)
+}
+
+// ValidateServiceURL validates a trusted service endpoint independently of the
+// credentials used to call it. Paths are allowed for registered redirect URIs.
+func ValidateServiceURL(raw string) error {
+	u, e := url.Parse(raw)
 	if e != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1" || u.Hostname() == "::1"))) {
 		return fmt.Errorf("identity URL must use HTTPS (HTTP permitted on loopback)")
 	}
-	if c.ID == "" || len(c.Secret) < 32 {
+	return nil
+}
+
+func ValidateClientCredentials(id, secret string) error {
+	if id == "" || len(secret) < 32 {
 		return fmt.Errorf("identity client ID and a secret of at least 32 characters are required")
 	}
 	return nil

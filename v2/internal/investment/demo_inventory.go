@@ -3,6 +3,8 @@ package investment
 import (
 	_ "embed"
 	"encoding/json"
+	"maps"
+	"slices"
 )
 
 // DemoInventorySeed is explicit initial database data for the capture-derived
@@ -32,14 +34,27 @@ type DemoInventoryItem struct {
 //go:embed demo_inventory.json
 var demoInventoryJSON []byte
 
-func DemoInventory(intro bool) DemoInventorySeed {
+var demoInventories = func() map[string]DemoInventorySeed {
 	var seeds map[string]DemoInventorySeed
 	if err := json.Unmarshal(demoInventoryJSON, &seeds); err != nil {
 		panic(err)
 	}
-	name := "tower-solo-gold"
+	return seeds
+}()
+
+func demoProfileName(intro bool) string {
 	if intro {
-		name = "guardian-intro"
+		return "guardian-intro"
 	}
-	return seeds[name]
+	return "tower-solo-gold"
+}
+
+func DemoInventory(intro bool) DemoInventorySeed {
+	seed := demoInventories[demoProfileName(intro)]
+	seed.UnlockFlags = maps.Clone(seed.UnlockFlags)
+	seed.Progressions = slices.Clone(seed.Progressions)
+	seed.History = slices.Clone(seed.History)
+	// DemoInventoryItem and TalentState contain only value fields/arrays.
+	seed.Items = slices.Clone(seed.Items)
+	return seed
 }

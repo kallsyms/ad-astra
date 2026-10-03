@@ -163,3 +163,12 @@ capture fixtures in tests and durable capture files remain evidence.
 One-off comparisons checked every replacement against the pre-edit bytes;
 their temporary snapshot tests were removed. See
 `progress_logs/2026-09-21-embedded-payload-reconstruction.md` for validation.
+
+## SignOn metadata update (September 28, 2026)
+
+The remaining success field 9/root field 10 base64 blobs are now typed fields;
+content configuration has a typed protobuf envelope around its existing tagged
+stream. `notes/signon.md` records native offsets and unresolved meanings. Root
+field 14 is an observed IPv4 address and is derived from the HTTP socket peer,
+not copied from a retail response. Shared clock normalization and token envelope
+material now have one owner; the duplicate v2 SignOn adapter was removed.

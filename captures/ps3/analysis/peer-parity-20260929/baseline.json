@@ -1,0 +1,89 @@
+{
+  "baseline_revision": "69fe05b",
+  "capture_removal_revision": "a0a5019",
+  "status": "bounded_native_startup_complete_local_host_auxiliary_parity_in_progress",
+  "oracle_policy": "Reconstruct local state from messages strictly before each target; invoke production state transitions with subsequent input. Expected target bytes never initialize generation. Explicitly record exogenous session, time and random inputs.",
+  "paths": [
+    {
+      "path": "generic_peer_application",
+      "historical_functions": [
+        "v2/internal/stun/server.go:responsesForClientData",
+        "internal/stunwire/peer_packets.go:AckPayload",
+        "internal/stunwire/peer_packets.go:AckPairPayload",
+        "internal/stunwire/peer_packets.go:OpenPayload",
+        "internal/stunwire/peer_packets.go:PeerReadyPayload"
+      ],
+      "baseline": "Transport ordinal selected synthetic ACK, SHA256/copy Open and Ready responses. Not a native reliable-channel implementation.",
+      "current": "Synthetic ordinal outputs remain removed. Authenticated control and bounded initial reliable-channel state are separate, with phase/ACK/pump ownership.",
+      "gap": "Attached world modules, additional reliable message consumers, fragments/reassembly and general send/loss windows remain beyond the first-record profile; the old server never implemented these natively."
+    },
+    {
+      "path": "venus_peer_application",
+      "historical_functions": [
+        "v2/internal/stun/server.go:responsesForVenusClientData",
+        "v2/internal/stun/server.go:demonwareVenusBDDTLSPayloads"
+      ],
+      "baseline": "Fixed captured identities in typed connect/join messages, fixed pacing, connection request repeated at transport sequence 2.",
+      "current": "Owned address and native shared generation/clock allocator; correlated control,500ms opening retry, first reliable kind7, ACK retirement,7s close and same-admission reopen. Invalid playerless kind9 serving emission has been retired; default no-peer activity admission follows the native local-controller path.",
+      "gap": "Auxiliary initialization correction reached Current80 and C06 in the next default no-peer trial; HUD/movement not yet restored. That trial exposed foreign-Current scene ownership, now corrected and under independent handoff output audit."
+    },
+    {
+      "path": "connection_control",
+      "current_functions": [
+        "v2/internal/stun/peer_attempt.go:handleControl",
+        "internal/worldwire/control.go:ParsePeerControlPacket",
+        "v2/internal/stun/peer_pump.go:receivePeerData",
+        "v2/internal/stun/peer_pump.go:pumpPeer"
+      ],
+      "gap": "Soft refusal recovery corrected; initial kind7 reliable envelope and kind8 close implemented. Ten causal output targets match. Broader independent-run coverage and noninitial reliable/world attachment remain pending.",
+      "native": {
+        "registration": "0x008c8ab4",
+        "establish_writer": "0x008c9074",
+        "establish_reader": "0x008c9134",
+        "refuse_consumer": "0x0089a28c",
+        "response_consumer": "0x00899dc0"
+      }
+    },
+    {
+      "path": "join_admission",
+      "current_functions": [
+        "v2/internal/bap/selected_account_core.go:handleSelectedAccountCore",
+        "v2/internal/bap/public_world_state.go:auxiliarySceneReference"
+      ],
+      "gap": "Complete local-host auxiliary scene publication and retained world-state parity remain pending; peer control startup alone does not establish world admission.",
+      "native": {
+        "controller_dispatch": "0x008cf1b0",
+        "compatibility_gate": "0x0090d420",
+        "admission": "0x008b5ca0"
+      },
+      "current": "Native reason21 requires exactly one locally controlled joining player after compatibility checks. The former headless empty-player JoinAttempt.Request serving path was invalid and is removed; no captured player impersonation or kind10 bypass is used."
+    },
+    {
+      "path": "shared_tower_client_replication",
+      "current": "Working client-client mutual visibility, rejoin and host migration; distinct from headless server diagnostic.",
+      "evidence": "notes/shared-tower.md",
+      "gap": "Preserve existing behavior; do not classify it as absent because server-owned peer replication is incomplete."
+    }
+  ],
+  "corpora": [
+    {
+      "run": "20260911-214510",
+      "provenance": "hardware retail PS3",
+      "authenticated_packets": 13659,
+      "independent_runs": 1,
+      "response_targets": [
+        508,
+        509,
+        510,
+        511,
+        518,
+        12944,
+        12945,
+        12946,
+        12947,
+        12955
+      ],
+      "coverage": "Ten generated plaintext and encrypted targets from prior state/input. Target envelope tag/sequence remain explicit exogenous inputs; keys selected by earlier authenticated request.1033 additional roundtrips are codec-only.512/12948 unsaturated dispatch clocks unresolved."
+    }
+  ]
+}

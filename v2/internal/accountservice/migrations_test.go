@@ -1,0 +1,75 @@
+package accountservice
+
+import (
+	"bytes"
+	"context"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestLegacyAuthAdoptionPreservesEncryptedSessions(t *testing.T) {
+	path := authTestPath(t)
+	key := bytes.Repeat([]byte{7}, 32)
+	s, err := Open(path, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	if _, err := s.exec(ctx, `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES('user','old-name','unchanged-hash',1234567890)`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Commit("live-session", []byte("original encrypted session"), time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	var beforeData string
+	var beforeExpiry int64
+	if err := s.row(ctx, `SELECT data,expiry FROM aa_sessions WHERE token='live-session'`).Scan(&beforeData, &beforeExpiry); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.exec(ctx, `DROP TABLE aa_schema_migrations`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SQL.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var stores [2]*Store
+	var failures [2]error
+	var wg sync.WaitGroup
+	for i := range stores {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			stores[i], failures[i] = Open(path, key)
+		}()
+	}
+	wg.Wait()
+	for _, store := range stores {
+		if store != nil {
+			defer store.SQL.Close()
+		}
+	}
+	for i, store := range stores {
+		if failures[i] != nil {
+			t.Fatal(failures[i])
+		}
+		data, found, err := store.Find("live-session")
+		if err != nil || !found || string(data) != "original encrypted session" {
+			t.Fatalf("lost session: %q %v %v", data, found, err)
+		}
+		var encrypted string
+		var expiry int64
+		if err := store.row(ctx, `SELECT data,expiry FROM aa_sessions WHERE token='live-session'`).Scan(&encrypted, &expiry); err != nil || encrypted != beforeData || expiry != beforeExpiry {
+			t.Fatalf("adoption rewrote ciphertext/expiry: %v", err)
+		}
+		var password string
+		var created int64
+		if err := store.row(ctx, `SELECT password_hash,created_at FROM aa_users WHERE id='user'`).Scan(&password, &created); err != nil || password != "unchanged-hash" || created != 1234567890 {
+			t.Fatalf("adoption changed login identity: %v", err)
+		}
+		var versions int
+		if err := store.row(ctx, `SELECT count(*) FROM aa_schema_migrations`).Scan(&versions); err != nil || versions != 1 {
+			t.Fatalf("bad auth history: %d %v", versions, err)
+		}
+	}
+}

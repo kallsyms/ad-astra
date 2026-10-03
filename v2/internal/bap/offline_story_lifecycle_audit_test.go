@@ -72,6 +72,7 @@ func runOfflineDarkWithinLifecycleAudit(t *testing.T) {
 	if err := primary.attachGeneratedMission("dark-within"); err != nil {
 		t.Fatal(err)
 	}
+	prepareMissionResourcesForTest(t, main, primary, "dark-within")
 	primary.selectedCore.MissionSeed = 0x8123456789abcdef
 	publishInitialMissionLevelForTest(t, main, account, character)
 	var workers sync.WaitGroup

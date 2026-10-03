@@ -62,6 +62,24 @@ type Plaintext struct {
 	Payload []byte
 }
 
+// ResourceSubscriptionRequest is the shared C0c subscribe/C0e unsubscribe body.
+// The parent kind is one byte here, unlike its uint32 resource-list encoding.
+type ResourceSubscriptionRequest struct {
+	ParentKind uint8
+	ParentKey  uint64
+}
+
+func ParseResourceSubscriptionRequest(payload []byte) (ResourceSubscriptionRequest, error) {
+	if len(payload) != 9 {
+		return ResourceSubscriptionRequest{}, fmt.Errorf("resource subscription body has %d bytes, want 9", len(payload))
+	}
+	return ResourceSubscriptionRequest{ParentKind: payload[0], ParentKey: binary.BigEndian.Uint64(payload[1:])}, nil
+}
+
+func (r ResourceSubscriptionRequest) Marshal() []byte {
+	return binary.BigEndian.AppendUint64([]byte{r.ParentKind}, r.ParentKey)
+}
+
 type SelectedAccountKind uint32
 
 const (
@@ -224,12 +242,14 @@ func marshalLengthPrefixedOpaqueBody(body []byte) []byte {
 }
 
 type SelectedAccountResponse struct {
-	generated    bool // owned state; skip transitional capture projections
-	Context      uint32
-	Variant      uint8
-	ServiceToken [8]byte
-	RowKind      SelectedAccountKind
-	Body         []byte
+	missionPublication  *missionPublicationReceipt
+	selectedPublication *selectedAccountPublicationReceipt
+	generated           bool // owned state; skip transitional capture projections
+	Context             uint32
+	Variant             uint8
+	ServiceToken        [8]byte
+	RowKind             SelectedAccountKind
+	Body                []byte
 }
 
 type SelectedAccountUint32Body struct {

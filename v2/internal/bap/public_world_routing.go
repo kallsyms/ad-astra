@@ -19,7 +19,7 @@ func (a *activityInstance) ownsRoutedWorldSensor(source *Session, key StorySenso
 	sourceMap := current.Index >> 3
 	if core.PublicWorld != nil {
 		core.PublicWorld.mu.Lock()
-		owns := core.PublicWorld.Owners[current.Index] == source
+		owns := core.PublicWorld.Owners[current.Index].matches(source, core)
 		core.PublicWorld.mu.Unlock()
 		if !owns {
 			source.mu.Unlock()

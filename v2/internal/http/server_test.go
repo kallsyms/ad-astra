@@ -2,8 +2,10 @@ package http
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
+	"net"
 	nethttp "net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -11,8 +13,8 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/internal/wire"
-	"github.com/kallsyms/ad-astra/v2/internal/signon"
 )
 
 func TestSignOnHandler(t *testing.T) {
@@ -220,7 +222,16 @@ func TestDemonwareAuthMintsIndependentSessionKeys(t *testing.T) {
 // configured credential lifetime as the local branch, not captured timestamps.
 func TestSignOnHandlerLiveExpiry(t *testing.T) {
 	for _, retail := range []bool{false, true} {
-		srv := New(Config{SignOn: signon.Options{RetailRoot: retail, RetailKeys: retail, RefreshSeconds: 123}})
+		var issuedExpiry time.Time
+		credential := []byte("test-issued-credential")
+		srv := New(Config{
+			SignOn: signon.Options{RetailRoot: retail, RetailKeys: retail, RefreshSeconds: 123,
+				ServerTime: time.Unix(1, 0), SessionExpires: time.Unix(2, 0)},
+			IssueLocalLogin: func(_ context.Context, expires time.Time) ([]byte, error) {
+				issuedExpiry = expires
+				return credential, nil
+			},
+		})
 		before := time.Now().Unix()
 		rec := httptest.NewRecorder()
 		srv.ServeHTTP(rec, httptest.NewRequest(nethttp.MethodPost, "https://local/SignOn", nil))
@@ -240,6 +251,9 @@ func TestSignOnHandlerLiveExpiry(t *testing.T) {
 					t.Fatal(err)
 				}
 				for _, child := range fields {
+					if child.Number == 4 && !bytes.Equal(child.Bytes, credential) {
+						t.Fatal("issued credential changed on wire")
+					}
 					if child.Number == 5 {
 						expiry = child.Value
 					}
@@ -249,11 +263,68 @@ func TestSignOnHandlerLiveExpiry(t *testing.T) {
 				}
 			}
 		}
+		if !issuedExpiry.Equal(time.Unix(int64(expiry), 0)) {
+			t.Fatalf("persisted expiry %v differs from wire %d", issuedExpiry, expiry)
+		}
 		if lifetime != 123 || int64(expiry)-123 < before || int64(expiry)-123 > after {
 			t.Fatalf("retail=%v stale expiry=%d lifetime=%d window=%d..%d", retail, expiry, lifetime, before, after)
 		}
 		if retail && (now+123 != expiry || int64(now) < before || int64(now) > after) {
 			t.Fatalf("retail clock %d disagrees with expiry %d", now, expiry)
 		}
+	}
+}
+
+func TestSignOnObservedAddressUsesSocketPeer(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		remote  string
+		want    uint64
+		present bool
+	}{
+		{"ipv4", "107.130.99.10:12345", 0x6b82630a, true},
+		{"mapped", "[::ffff:192.0.2.27]:12345", 0xc000021b, true},
+		{"ipv6", "[2001:db8::27]:12345", 0, false},
+		{"absent", "", 0, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := New(Config{SignOn: signon.Options{
+				RetailRoot: true, RetailKeys: true,
+				BAPIP:            net.IPv4(192, 0, 2, 99),
+				ObservedClientIP: net.IPv4(198, 51, 100, 99),
+			}})
+			r := httptest.NewRequest(nethttp.MethodPost, "https://local/SignOn", nil)
+			r.RemoteAddr = tc.remote
+			r.Header.Set("X-Forwarded-For", "203.0.113.55")
+			w := httptest.NewRecorder()
+			srv.ServeHTTP(w, r)
+			root, err := wire.Parse(w.Body.Bytes())
+			if err != nil {
+				t.Fatal(err)
+			}
+			found := false
+			for _, f := range root {
+				if f.Number == 14 {
+					found = true
+					if f.Value != tc.want {
+						t.Fatalf("observed IPv4 = %x, want %x", f.Value, tc.want)
+					}
+				}
+				if f.Number == 2 {
+					success, err := wire.Parse(f.Bytes)
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, field := range success {
+						if field.Number == 6 && field.Value != 0x630200c0 {
+							t.Fatalf("advertised BAP IPv4 changed: %x", field.Value)
+						}
+					}
+				}
+			}
+			if found != tc.present {
+				t.Fatalf("observed address presence = %v, want %v", found, tc.present)
+			}
+		})
 	}
 }

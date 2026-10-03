@@ -2,10 +2,364 @@
 
 Inventory date: 2026-09-26. This is the working checklist for replacing runtime
 capture replay. Static serving conversion is complete. Remote bootstrap, creation,
-solo/shared Tower continuity, and Moon/Mars startup have passed bounded checks;
-Venus, the Mars exit stall and remaining mission gameplay remain open.
-Capture-free deployment cleanup and exact-source repository/image checks are
-complete; see the [deployment record](../progress_logs/2026-09-27-capture-free-deployment.md). See the [acceptance handoff](../progress_logs/2026-09-26-generated-bootstrap-acceptance.md)
+solo/shared Tower continuity, Moon/Mars startup, and Venus world entry/movement
+have passed bounded checks. The historical mission gameplay matrix and bounded
+solo checkpoint recovery now pass. Shared Tower join/rejoin/migration and bounded Moon/Mars/Ishtar destination
+checks also pass. Final current-tree validation and capture-free image checks
+pass. The demonstrated pre-removal parity checklist is complete; destination
+results and optional checks retain their documented scope.
+
+Acceptance clarified by the user on October 2: offline checks should establish
+that prior world state and actual inputs produce the expected behavior, state
+transitions and responses. Exact capture bytes are useful evidence, not a
+completion requirement. Fresh serials, counters and dispatch timing may differ;
+validate affected behavior in-game. Missing responses, premature state changes,
+incorrect ownership and lost writes remain defects. Do not add capture-specific
+scheduling or pursue retail random seeds solely to eliminate numeric differences.
+The historical native mission matrix and final current-tree checks below now pass.
+
+The [October 2 startup audit](../progress_logs/2026-10-02-startup-state-semantics.md)
+restores preceding sparse objectives and timers in the offline state loader.
+Dark's opening objective passes through logical Phase1, Venus and Restoration
+through Phase2, before Phase3 with waypoint data; a universal intermediate gate
+is not established. Native Ishtar now confirms the generated initial objective
+and waypoint; native Dark J confirms the initial HUD,
+real trigger/Ghost progression, combat, results and ordinary return to Orbit.
+Its two omitted local Lunar phase triggers are corrected through named
+first-entry policy that preserves live state across refresh/re-entry. The coincident Cosmodrome respawn timer rearms
+at 300-tick intervals across both Dark and Restoration, independently of their
+objectives. Its next deadline is not reached by the isolated startup audit's
+declared dispatch clock, so that comparison cannot require the captured rearm.
+Ambient respawn policy remains a separate encounter question.
+
+Current completion checklist (October 3):
+
+- [x] Restore the eight original non-City entry producers through shared typed
+  events and successful membership publication.
+- [x] Publish Current-driven phase notifications and scene initialization through
+  the existing snapshot write receipt; validate Guardian through real combat.
+- [x] Classify remaining phase-announcement differences against required
+  behavior. Guardian D completes the affected intro/inside transitions without
+  copying the captured false/false/true startup burst; its unknown flag remains
+  unnamed. Other mission Current/scene transitions use the shared typed producer
+  and remain covered by the native mission checklist below.
+- [x] Allow initial scripted scene publication before an authored phase exists;
+  commit its occurrence on delivery and emit phase notices only for selected
+  phases. Fresh Dark/Restoration/Warmind admission, failed writes and duplicates
+  pass behavioral checks. Dark J confirms the affected native path.
+- [x] Retry observed scripted startup on ordinary owned traffic, and commit its
+  Started flag only after ready-event dispatch and outbox delivery succeed.
+- [x] Correct destination cinematic and Lair countdown/respawn delivery loss
+  through existing frozen publication receipts and retained one-shot input.
+- [x] Audit remaining scripted entry gates offline and restore named local
+  Lair Rocketyard/Refinery and Warmind Shore enables. Actual entry, retained
+  authority and companion routing checks pass; native mission checks remain below.
+- [x] Share Lair's activity-wide global definitions between first admission and
+  checkpoint registration while retaining live values during travel. Preserve
+  failed first-heartbeat publication through existing baseline receipts.
+- [x] Restore four Cosmodrome first-primary globals using verified authored
+  private-area ownership, typed object tokens and retained initial timer policy.
+  Restore named Ishtar ambient music on first area registration with independent
+  July28/30 support; later stop/source/clock state survives travel and replacement.
+  Native script producers remain unrecovered; no broad group1 or autoplay rule.
+  See the October2 authored-initialization log for evidence and behavioral checks.
+- [x] Classify Dark's startup timing/grouping against independent prior state
+  and native J's initial HUD, real triggers and complete mission.
+- [x] Finish bounded Venus/Ishtar first-HUD and music-preload checks. Native
+  entry shows FIND THE RESEARCH SITE, waypoint,350 initialized sensors, movement
+  and ordinary return to Orbit. Actual Requested224 produces typed map28 music
+  Start0/Marker0/null-source authority. Its resource is not loaded in Current80,
+  so running-component/audio output remains unclaimed. Offline handoff preserves
+  all89 final sensor identities, Current, latest identity and separate ownership;
+  the intermediate retail withdrawal order remains unproven, not a fitted gate.
+- [x] Separate the optional strict Dark packet-window diagnostic from behavioral
+  acceptance. The exact handshake, required activation set, independent resolved
+  objective/tutorial state, primary ownership, retained timer/world identity,
+  delivered startup and duplicate silence remain enforced. Grouping/contexts/
+  absolute clock differences are diagnostics. Optional and existing behavior
+  checks pass; production is unchanged. See the
+  [audit cleanup](../progress_logs/2026-10-03-startup-audit-acceptance.md).
+- [x] Validate Guardian combat, ship/results, ordinary Continue, both City movies,
+  automatic Tower arrival and movement using complementary historical-state D/F
+  trials. F isolates the City-only correction after D's completed combat.
+- [x] Validate Dark Within through real triggers/Ghost, attacking enemies,
+  ordinary death/respawn, actual Wizard kill, results, two delivered rewards and
+  ordinary Continue to populated Orbit. J uses disclosed guarded player travel
+  and bounded player vitality assistance; no NPC/progression edits.
+- [x] Validate Restoration through both real Ghost scans, nine ambient kills,
+  Riksis/support combat, partial-clear retention across actual death/respawn,
+  results/rewards and ordinary Continue to populated Orbit. W completed with
+  thirteen kills, six precision kills and three deaths using disclosed player
+  travel/camera/vitality assistance. Both rewards and owned quest advancement
+  persisted; owned runtime stopped and baseline restored. See the verified
+  [W proof](../captures/rpcs3/analysis/20261003-native-restoration-w/proof.json).
+- [x] Validate Warmind through real Sparrow/amplifier/terminal interactions,
+  approach encounters, all three defense waves, rifle destruction of the Fallen
+  Tap, rewards and ordinary Continue to populated Orbit. X completed with 51 kills,
+  7 precision kills and 1 public death on the unchanged production build; disclosed player
+  travel/camera/vitality assistance. Both rewards, history 44 and owned quest
+  advancement persisted; owned runtime stopped and baseline restored. See the
+  verified [X proof](../captures/rpcs3/analysis/20261003-native-warmind-x/proof.json).
+- [x] Validate the historical Devils' Lair combat, results/rewards and departure.
+  AC completes all three mesh layers, Walker, ten guards, two fresh health-driven
+  reinforcement rounds and Sepiks through actual combat; ordinary Continue
+  reaches populated Orbit. Two rewards, history71 and mission2200XP persist.
+  Player travel/camera/vitality/super assistance is disclosed; owned runtime is
+  stopped and baseline restored. See the verified
+  [AC proof](../captures/rpcs3/analysis/20261003-native-lair-ac/proof.json).
+- [x] Validate isolated-solo Lair checkpoint countdown/reload through bounded
+  Refinery death/recovery and post-reset Ghost/enemy activation. AD preserves
+  one actual rifle kill through automatic recovery, renews player ownership,
+  and spawns ten fresh enemies after a second Ghost interaction. Its final
+  incidental death is separately recorded. See the verified
+  [AD proof](../captures/rpcs3/analysis/20261003-native-lair-ad/proof.json).
+  Six generated entry/checkpoint bodies also pass independent native decoding;
+  Blast/Lair checkpoint variants retain scoped offline coverage.
+- [x] Correct Lair's stale lifetime on authored scene entry. Native Y delivered
+  enabled Refinery triggers but retained Playing phase0/map20 after Current152;
+  historical AC delivers phase1/map19 before local reports. Verify a typed
+  Current-driven transition offline, then repeat the affected native run. Z
+  confirms the phase correction on the wire; AB now reports real Refinery entry
+  and barrier progression after the separate AI/filter corrections.
+- [x] Correct AI array encoding to native per-entry presence plus7-bit value.
+  AA initializes all four AI and all21 object controllers; independent decoding
+  consumes all179 scene records through the terminator without record skips.
+- [x] Initialize lazily loaded full object filters using the shared full-authority
+  reset policy. AA leaves only filter67 pending: its earlier global publication
+  preceded resource loading, and later reset=false updates cannot initialize it.
+  Retained predicates survive refresh; AB initializes all68 local controllers,
+  reports actual Refinery entry and reaches the ordinary Ghost interaction.
+- [x] Exercise changed shared Tower join/rejoin/migration. Both clients render
+  each other at initial entry, guest rejoin and original-host return after
+  loaded-survivor migration; fresh entity allocations preserve survivors.
+  Both clients have effective LLVM evidence and owned cleanup is complete.
+  See the [shared Tower proof](../captures/rpcs3/analysis/20261003-native-shared-tower/proof.json).
+- [x] Exercise remaining destination paths. Moon/Mars naturally retire their
+  cinematics, initialize all loaded sensors, permit actual movement and return
+  normally to populated Orbit; Ishtar likewise returns normally. See the
+  [destination proof](../captures/rpcs3/analysis/20261003-native-destinations/proof.json).
+- [x] Classify the existing Mars exit observation: present ordinary departure
+  passes without a restart; the September26 stall remains historically
+  unclassified. No earlier successful baseline or causal fix is invented.
+- [x] Fill missing legacy explicit-demo native/account baselines through additive
+  migration8 shared with fresh seed initialization. Preserve present values,
+  possessions and earned receipts; skip created/imported provenance and ambiguous
+  multi-character account baselines. SQLite/PostgreSQL17 and race checks pass.
+  This remains separate from historical fixture reconstruction or profile replay.
+- [x] Run current-tree validation and review capture-free packaging. Formatting,
+  pinned staticcheck, full SQLite/PostgreSQL17 suites, Python/Node/browser checks,
+  and game/auth AMD64/ARM64 build-and-smoke checks pass. Six optional Python
+  schema checks require a local proprietary ELF and remain explicitly skipped.
+  Source/proof manifests are durable; all owned test processes are stopped and
+  baselines restored. Final source differs from the latest native build only
+  in three test files. See the
+  [final validation](../progress_logs/2026-10-03-final-validation.md).
+
+Exact retail serial seeds, encrypted bytes and clock samples are diagnostic
+comparisons, not extra completion requirements. Reliable server-as-peer world
+replication was not part of the demonstrated pre-removal baseline.
+
+
+The September29 Guardian trial B reached weapon acquisition, an attacking ship-room
+NPC, departure movie retirement and results, but is not a parity pass. All final
+groups cleared with only one recorded kill, and Continue reached Orbit without
+automatic City selection despite a reward-delivery exchange. Repeated full-scene
+C06 replies are a confirmed difference from the prior handler. The
+[bounded feedback correction](../progress_logs/2026-09-29-sparse-feedback-publication.md)
+removes ordinary scene echoes and orders deferred changes through actual write
+receipts. Destination startup snapshots were subsequently replaced by the staged
+publication described below. The relationship of prior refreshes to
+the remaining group clearance is still under investigation. Matched catwalk and
+rifle-pickup screenshots from current trial C and historical P show comparable
+lighting; those views do not demonstrate a lighting regression.
+The first inspected group clear followed a valid kill; later group clears followed
+an unclassified combat event, which still needs native interpretation. The
+[next static comparisons](../progress_logs/2026-09-29-native-mission-matrix.md)
+cover sensed group history and the delivered ship/progression resources. B used
+a freshly created character with fewer starting history flags than the successful
+pre-removal run. Its native pre-City history40/41/610/673 and ship item agree with
+the historical counterpart; the verified original Q database provides a separate
+input baseline for the next historical-parity trial. That comparison does not
+establish a fix for fresh B's missing handoff. Trial C subsequently used that
+original Q baseline and also returned to shipless Orbit after Continue, so the
+starting-history difference alone does not explain the missing transition.
+Its combat trace records one real kill, then explicit player death followed by
+remaining group cleanup and departure while Rahn was still visibly alive.
+Guardian's completion predicate lacked death interruption before removal too.
+The [bounded lifecycle fix](../progress_logs/2026-09-29-guardian-death-lifecycle.md)
+now rejects cleanup as victory and allows fresh activity after owned respawn;
+the recorded handler regression fails with the old script and passes with the
+fix. October 2 trial D now confirms ordinary respawn and fresh activation of
+unfinished groups after re-entry, with a subsequent real kill while the prior
+earned group remains completed. Trial D then completed combat (ten kills, four precision kills, two deaths),
+received the ship reward and reached City automatically through ordinary held
+Continue. Both City movies retired naturally. After visible first-visit notices
+were acknowledged, the client remained in ship-equipped Orbit; automatic
+City-to-Tower handoff was D's remaining native gap. Hardware and successful native P
+both publish City's selected-activity successor edge with history41 before the
+second movie; D publishes the history but omits that edge. The City caller now
+uses the shared exact-admission completion receipt. Actual-writer tests cover
+partial failure, canceled waiting followed by successful delivery, retry without
+duplicate history41, and withholding the second movie until delivery. This fix
+is not in D's binary. The subsequent [native F proof](../captures/rpcs3/analysis/20261002-native-city-f/proof.json)
+closes that gap from a legitimate post-Guardian/history41-incomplete checkpoint:
+both movies retire naturally, the client automatically selects Tower, and the
+rendered character walks7.630m with91.932s of connected dwell. History41 is awarded
+once, the ship remains equipped, and no rewards are pending. The diagnostic
+selector compiled into this test binary never activates: decoded client requests
+already select City, then Tower. No gameplay assists or post-launch selection
+input were used. D/F are complementary runs, not a claimed uninterrupted run of
+the final binary. Both trials' owned processes are stopped and settings restored.
+Neither B nor C is a full mission parity pass. The [shared activity-edge correction](../progress_logs/2026-09-29-activity-completion-edge.md)
+removes a premature readiness-triggered transition that native code uses for
+authored follow-on activities. Four hardware activity fields and the complete
+23-byte status child from the successful old server now match independently
+generated completion output. D/F now establish the affected City/Tower behavior;
+full resource framing is outside those byte comparisons.
+
+The [destination startup checkpoint](../progress_logs/2026-09-29-startup-publication-stages.md)
+now gives Venus, Moon and Mars launch-owned frozen publication plans. Ready
+publishes lifetime/live player; starting publishes lifetime/configured roster;
+Playing starts a world-owned clock only after the complete write. Failed writes,
+replacement recovery and one-shot cinematic retirement during a blocked write
+have actual-handler coverage. The independent July28 oracle matches Ready 2/2
+and Playing 18/19 ordered records with matching row counts and contexts, but
+complete windows remain 0/2: dispatch sequences and the earlier fully populated
+Venus objective differ. This is not by itself proof of early gameplay progression. The subsequent scripted checkpoint extends shared
+startup stages to scripted missions and samples status/terminal clocks from the
+retained world clock. A Dark Within controller response is byte-exact from prior
+Playing state and a declared pending stage. The full startup window still differs,
+but the October 2 audit separates earlier objective presentation from an ambient
+timer deadline; neither is established as a missing startup transition. See the
+[scripted checkpoint evidence](../captures/ps3/analysis/peer-parity-20260929/startup-scripted-checkpoint.json)
+for exact source and scope. The subsequent
+[pause checkpoint](../captures/ps3/analysis/peer-parity-20260929/gameplay-clock-pause-checkpoint.json)
+adds same-world pause/resume to actual Lair checkpoint reconstruction, preserving
+accumulated time and receipt ownership. Nine clock/reference spans across three
+re-entries match captures, including three complete sparse scoreboard records;
+complete checkpoint windows remain unproven. The
+[Guardian startup checkpoint](../captures/ps3/analysis/peer-parity-20260929/guardian-startup-publication-checkpoint.json)
+separates observed cinematic intent from published authority, shares startup and
+clock stages, and preserves one-shot changes through failed writes/replacement.
+It matches nineteen handshake records, the intro object record and one complete
+movie response; complete handler windows remain 0/2. The Ready audit omits
+same-frame C24/C15 inputs, so its missing companion rows are not yet a proven
+serving omission. The [outro continuation checkpoint](../captures/ps3/analysis/peer-parity-20260929/guardian-outro-continuation-checkpoint.json)
+now retains final retirement intent through failed/late writes and replacement,
+publishes one frozen countdown, and retries results from the existing outbox.
+Shared recovery can restore affected globals from preceding authored scene
+history; missing locals and never-prepared globals remain blocked. Eight actual
+writer/replacement scenarios pass, including failure after results dispatch.
+This is same-lifetime recovery, not process-restart or complete capture parity.
+The subsequent [load-publication checkpoint](../captures/ps3/analysis/peer-parity-20260929/guardian-load-publication-checkpoint.json)
+separates client load observations from server load application. Ready can precede
+load completion. The subsequent [compound checkpoint](../captures/ps3/analysis/peer-parity-20260929/guardian-compound-load-checkpoint.json)
+corrects the overly strict separate-load-write requirement: May739 publishes
+Playing before its final server-Goal0 membership row. Guardian now prepares both
+inside one frozen operation in that order, retaining protection against unrelated
+startup overtaking failed load work. Published authority and clock commit only
+after the whole write; newer observed incidents and replacement retain their
+own intent. Pending application survives failed writes and validated replacement,
+and retained startup input resumes without repeated client reports. City and
+Guardian ship-load consumers share that boundary. Full Ready input windows from
+May and July30 match all six selected-response bodies and contexts given explicit
+simulation clock inputs; immediate-dispatch diagnostics still differ only in
+their sensor sequence. This is conditional state-plus-dispatch parity, not a
+reconstruction of retail scheduling or encrypted framing. The earlier sensor-only
+Ready audit's load0 assumption is not the actual May prior state. The
+[intro chronology checkpoint](../captures/ps3/analysis/peer-parity-20260929/guardian-intro-chronology-checkpoint.json)
+now makes the first movie's successful retirement receipt release second-movie
+intent into a separate frozen publication. Both captures' two complete responses
+match with explicit per-stage simulation samples. July's keepalive is included
+as queued concurrent input; its exact processing order relative to the second
+write is unconstrained and it is not an activation prerequisite. No fixed11/15-tick
+wait was introduced. The compound encounter oracle restores prior globals730 and
+pending actual C15 from728, then processes every request731/736/737. All nine
+complete responses and contexts match with explicit simulation sample388;
+immediate dispatch matches eight. The [wider queued-state audit](../captures/ps3/analysis/peer-parity-20260929/guardian-prior-global-queue-audit.json)
+matches all eleven responses from cutoff728 when earlier typed globals717 are
+explicitly supplied as an already prepared refresh, alongside simulation tick388.
+No serving change is needed. The historical cause of that queued refresh is
+unrecovered; without that extra prior-state input the diagnostic still lacks two
+rows. Other captures reject a universal old-global echo on Current. The subsequent
+[City checkpoint](../captures/ps3/analysis/peer-parity-20260929/city-owned-publication-checkpoint.json)
+uses the same observed/published cinematic stages and whole-write receipts.
+Second-movie startup now follows C24 acknowledgment of the actually published
+applied-load revision, correcting the unsupported C30 trigger. History41 refresh
+must finish writing before startup; its durable award remains idempotent across
+failure. Ready, cinematic handshake and each movie stage have complete selected
+response matches given explicit earlier pending state and dispatch samples.
+The combined initial movie window still differs by one tick. The subsequent
+[City event checkpoint](../captures/ps3/analysis/peer-parity-20260929/city-activity-events-checkpoint.json)
+(`f75564cc`, 1268 source files) adds typed entry, phase and result events.
+First retirement matches five complete selected responses and final retirement
+matches three with explicit dispatch samples. The phase 1 result operation
+matches all five responses without a supplied clock adjustment. Entry matches
+envelope fields and the payload after its unexplained initial 32-bit serial,
+from explicitly published membership. Native F now validates the City lifecycle
+with its fresh initial serial; recovering the retail random seed is unnecessary.
+
+The [shared withdrawal checkpoint](../captures/ps3/analysis/peer-parity-20260930/withdrawal-checkpoint.json)
+now preserves pending globals across leave and orders the complete City unload:
+ownership, membership, entity claim, then two globals. All five responses and
+contexts match with explicit dispatch tick 250; immediate dispatch matches four,
+with only the ownership-response clock differing. The earlier apparent extra
+claim came from a comparison cutoff that misunderstood the original loader's
+response floor. The claim itself was correct. Whole-write ownership, failed and
+late writes, newer membership, different-source releases, same-world replacement
+and repeated replacement now have behavior coverage. Recovery is an in-memory
+server policy; native replacement acceptance remains queued. Exact encrypted
+framing is not an acceptance requirement. Ishtar and Patrol's wider handoff
+diagnostics remain open.
+
+The [original event-site inventory](../captures/ps3/analysis/peer-parity-20260929/activity-event-original-sites.json)
+finds 21 S12 rows in 19 registered replay definitions, all using the three
+recovered layouts. The [direct-loader inventory](../captures/ps3/analysis/peer-parity-20260930/activity-event-direct-loaders.json)
+adds Guardian's inside phase event, bringing the identified total to 22 physical
+rows. Three City rows and the eight original non-City entry rows are restored
+within their documented scopes; eleven captured phase rows remain under review
+for their distinct lifecycle behavior. Their literal count is not an acceptance
+requirement. The accepted
+[shared entry checkpoint](../captures/ps3/analysis/peer-parity-20260930/shared-entry-review.json)
+(`eda94b4`, 1274 source files) derives one entry occurrence from successfully
+published member binding fields. Both split-field orders, failed writes, frozen
+retry and immediate Tower/Lair publication have behavior coverage. All eight
+entry oracles match their envelope/context and non-serial payload fields.
+Unknown category fields remain explicitly bounded to the evidenced selections
+after authored-data and native investigation. This is not a complete admission
+or native gameplay claim. Seven outstanding true phase notices accompany owned
+scene entry; Guardian's intro true notice precedes loading and is a separate
+activation case. The September inventory's assertion that all eight follow
+Current is superseded by this October 2 correction. Other inspected direct loaders filter sensor updates or consume
+record-only data, whose full-window parity remains separate. The 23 additional
+retail events in the six-source survey are outside the registered replay bursts.
+Direct destination/Lair adapters and shared-guest startup also remain open.
+The October 2 scene slice now emits typed phase notices through the existing
+frozen snapshot owner, committing scene initialization only after the whole write.
+Actual-handler tests cover failure/retry, replacement, fresh Current before
+baseline completion, duplicate/ordinal-only updates, departure/re-entry and
+matching versus unrelated purge. Full BAP and focused race checks pass. The
+fixed native candidate is source `3552b087` (1276 files), binary `ba2e0e1f`;
+Guardian trial D ran from the historical Q database and passed
+scene transitions, rifle pickup, death/respawn/re-entry, actual encounter
+completion and natural ship/City movies. Its missing City successor edge was
+subsequently fixed and validated by F's automatic Tower arrival and movement,
+as described above. Both owned trials are stopped and restored.
+
+The shared [idle publication checkpoint](../progress_logs/2026-09-29-sensor-idle-publication.md)
+now matches three complete two-row results windows (Restoration, Dark Within,
+Warmind) in the June16 run, including message order, bodies, sensor clocks and
+outer contexts. Inputs are earlier typed state and a successful publication
+receipt, with an explicitly declared clock origin. A per-admission deadline
+replaces request-driven status echoes; already-due idle work precedes a new
+story/Guardian publication, and completed gameplay clocks are not resent by
+idle updates. Seven independent captures support the 30-tick idle sequence
+interval. Original server dispatch timing, retail ciphertext and TCP grouping
+are not proven by this comparison. Full historical mission gameplay remains
+required; this checkpoint is static acceptance only.
+Capture-free deployment cleanup is complete. Repository/image checks passed
+against the source snapshot in the [deployment record](../progress_logs/2026-09-27-capture-free-deployment.md);
+the final parity tree still requires its own complete validation. See the [acceptance handoff](../progress_logs/2026-09-26-generated-bootstrap-acceptance.md)
 for exact tested source versions, evidence and stopped reusable infrastructure. The eight
 immediate fixes recorded in `progress_logs/2026-09-26-immediate-review-fixes.md`
 are already present as uncommitted work and must be preserved.
@@ -24,10 +378,15 @@ The bounded [shared admission correction](../progress_logs/2026-09-27-offline-ad
 now publishes the primary scoreboard and opens the initial sensor stream before
 scene publication; auxiliary streams start empty, and ownership acquisition
 omits the initialized optional count. Four independent Guardian runs plus one
-Tower run support this boundary. Fresh boards remain97bits short because the
-required scalar inside optional+4460 is unresolved; sequence epochs, Tower's
-41bit counter delta and later membership ordering remain unpassed. Shared guest
-admission received the bounded correction below; historical parity remains open. Duplicate admission and resumed state retain their existing lifetimes.
+Tower run support this boundary. Subsequent native analysis identifies
+optional+4460 as the world-clock tick/reference pair. Shared typed clock
+serialization and fresh paused clock initialization close the97-bit omission
+for supported fresh mission/City/strike cases; retained/shared worlds preserve
+their owner reference. Eleven complete initial records match six independent
+runs. Social/occupied-world clock history and initial external clock origins
+remain distinct gaps. Shared guest admission received the bounded correction
+below; historical parity remains open. Duplicate admission and resumed state
+retain their existing lifetimes.
 No R1/R8/R9 parity or gameplay pass is inferred from these corrections.
 
 The [cross-destination admission audit](../progress_logs/2026-09-27-offline-destination-admission.md)
@@ -36,9 +395,28 @@ empty statistic vectors from its authored cinematic-only category; stories
 starting with cinematics retain23/20 vectors. Shared Tower guest streams now
 initialize from room-owned typed state/current roster and retain it across
 rejoin, refresh and host promotion. Historical occupied roster/order/counters
-are not reconstructed. Ten actual-handler prefixes preserve the ordinal8
-ordering mismatch; Patrol/Venus/Lair stop at missing companion auxiliary leases.
-Unknown4460 remains unresolved. See the [coverage matrix](../captures/rpcs3/analysis/20260927-offline-destination-admission/README.md).
+are not reconstructed. The original ten cold-start prefixes preserve the
+ordinal8 ordering mismatch and lacked companion auxiliary history; they are
+not the current causal acceptance boundary. The September29 auxiliary audit
+uses real issued leases and earlier admission state: eleven of twelve complete
+selected-account publication rows match across three independent runs, with
+one explicit one-second external wall-clock mismatch. The shared auxiliary
+publisher no longer waits for a heartbeat absent from18 retail admissions.
+The shared auxiliary owned-reference correction preserves the source scene
+while initializing the target, supported by independent Ishtar and Patrol
+handoffs. The subsequent [native Ishtar trial](../progress_logs/2026-09-29-generated-venus-world.md)
+reaches Current80, visible world/HUD and measured controller movement, remaining
+connected for 397 seconds after launch. Requested224 is accepted as a future
+preload; transition to Current224 was not exercised. Complete target
+initialization still differs in retained state and whole-window publication.
+The later committed Ishtar snapshot has the correct 89-key roster and 26 exact
+records, including nine typed fresh monitor records; it is not a whole-message
+match. Ordinary ownership rows now share the retained world clock. Shared
+roster history and pending publication demand remain incomplete in the bounded
+window audit; see [owned-scene evidence](../progress_logs/2026-09-29-auxiliary-owned-scenes.md)
+and [the current parity record](../progress_logs/2026-09-29-replay-parity-completion.md).
+See the [auxiliary record](../progress_logs/2026-09-29-auxiliary-initial-publication.md)
+and the historical [coverage matrix](../captures/rpcs3/analysis/20260927-offline-destination-admission/README.md).
 
 The [bootstrap/resource corpus audit](../progress_logs/2026-09-27-offline-bootstrap-resource-audit.md)
 compares nine independent hardware runs. It corrected social Director policy
@@ -68,8 +446,10 @@ passed a7950x bootstrap/selection/orbit and a3950x Guardian pickup, actual early
 combat and Divide admission. That candidate's first Divide drop failed: native cohort
 generation1 and demand[3,1] settle with zero reserved troops/members for60s.
 A guarded component rebind missed86.15s of transient activation; no causal
-callback conclusion is claimed. Guardian completion, City and automatic Tower
-arrival remain unpassed. All owned gameplay runtimes are stopped after cleanup.
+callback conclusion is claimed. Subsequent fixes and D/F native acceptance now
+cover Guardian completion, City and automatic Tower arrival; this earlier trial
+is retained as diagnostic history. All owned gameplay runtimes are stopped after
+cleanup.
 Prior Tower/Moon/Mars passes above retain their earlier-build scope.
 
 The subsequent [shared application stages](../progress_logs/2026-09-27-mission-application-stages.md)
@@ -1094,6 +1474,13 @@ and reconstructed Sepiks/reward policy are unchanged.
   `8080228d` has the same shape. The scalar changes on attach/release, but its
   consumer was not recovered by Ghidra descriptor-xref/BE32/immediate searches.
   It is not identified with the actor passenger-cohort counter.
+  September29 fixes the absent-state/null-constructor comparison: fresh0,
+  attach1 and release2 now agree with the preceding-world audit. Complete
+  passenger commands carry authority reset; fresh sensed initialization is a
+  separate typed buffer, retired by validated C06 for the mission lifetime.
+  Fourteen complete fresh records across three runs and two89-bit command
+  records match literally. Whole selected-account command windows remain0/2.
+  See `progress_logs/2026-09-29-passenger-state-lifetime.md`.
 - Full `PlayerObjectiveState` (`80802a1b`, root `011b88bc`) adds optional signed
   +0c, timer core +10, bool +2c, signed +2c0/+2c4, float +2c8, uint64 +2cc,
   reference +2d4, float +2dc and hash +2e0. The large offsets follow the native

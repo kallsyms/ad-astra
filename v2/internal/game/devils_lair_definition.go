@@ -1,6 +1,14 @@
 package game
 
-import _ "embed"
+import (
+	_ "embed"
+	"time"
+)
+
+// DevilsLairSoloWipeCountdown is the supported solo recovery policy. Retail
+// July 27 displays 40 sensor ticks before its reload; this does not recover the
+// retail party/all-dead predicate. BAP owns clock conversion and reload readiness.
+const DevilsLairSoloWipeCountdown = 4 * time.Second
 
 //go:embed scripts/devils_lair.js
 var devilsLairSource string

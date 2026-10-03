@@ -1,0 +1,88 @@
+{
+  "failed_source_manifest": "5316554d646c2db5c4b14f8802a62cb91852eec7bc271e6b88cfb98496f58e78",
+  "failed_binary_sha256": "02a3085622bc94048b7abbfdb6bba61a9cbaa4a192cf314cd6eda2554442d3b2",
+  "fixed_source_manifest": "a8d7cdfad96dc0e555eecb9c196bc0bf0f96f12f5d9f33d4124a32b0f73acd68",
+  "source_files": 1225,
+  "native_attempt": {
+    "root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-guardian-20260929",
+    "trace_sha256": "29cfa846c65ef57ff9f68dc5ac5319093a6eab94b5d2bf5eacd800ff3a55f651",
+    "stack_sha256": "03be689d768bc7e63eb74dd8f210b334b6cc62c78bda9af3f2f39dfdc55ac97f",
+    "screenshot_sha256": "a87eef2f9526164f18cdea24ec9d9f90f48f9062e8cdb8f62637d534b837bad6",
+    "database_sha256": "c5acef1816fa1b66ecbd2c600226274a76813839dd0a26733170c406fd8743ca",
+    "outcome": "returned to character selection before playable camera; no route/assistance/combat",
+    "last_activity_request": {
+      "frame": 392,
+      "unix_time": 1790710879.256,
+      "kind": "C12",
+      "event": 2665,
+      "sensor": "ecf574b5:29:31"
+    },
+    "later_character_select_request": {
+      "frame": 403,
+      "unix_time": 1790710899.455,
+      "token": "01f9"
+    },
+    "input_provenance": "ordinary4second Circle holds from existing menu helper; individual repeated-hold timestamps were not recorded",
+    "teardown": "owned server/client stopped; baseline file hashes restored and verified"
+  },
+  "cause": "encounter-loaded returns zero commands; frozen Guardian plan waited for receipt of empty batch that enqueueBatchLocked never queues; writer idle and activity mutex held",
+  "fix": "omit empty Guardian batch, complete bookkeeping; drop satisfied empty snapshot demand; shared sender errors on accidental empty batch without false write receipt",
+  "behavior": "real encounter-loaded then outside through successful writer, followed by independent idle deadline; already-satisfied initial demand included",
+  "files": [
+    {
+      "path": "v2/internal/bap/guardian_projection.go",
+      "sha256": "f9a417080592a562a27b7f5e9c49fabd4375a12eb47330328530a52e203bd72a"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "81265c0bc6a34b944d914a1fc9fd227632520c46f775b40e9285e26debcdd084"
+    },
+    {
+      "path": "v2/internal/bap/mission_snapshot_publication.go",
+      "sha256": "706a6602f30c6534700b57ce73259e133b8eda07395a4c04b407cd0558529daf"
+    },
+    {
+      "path": "v2/internal/bap/guardian_delivery_test.go",
+      "sha256": "5254948706348f717cd02008983d4b4b0144b89720b5dc20fa2c8cce3601d094"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/guardian-empty-stack.txt",
+      "sha256": "949b201b0f5fe7c0bb1e3fe22ee7f8fdd4142089a1042fd92c201b782e9c2325"
+    }
+  ],
+  "checks": [
+    {
+      "log": "guardian-empty-before.log",
+      "status": "expected failure",
+      "seconds": 0.402,
+      "sha256": "a2fd6da7891b05606f2aa88821fa561e25e35c36da6a4d4959d6643d93b83472"
+    },
+    {
+      "log": "guardian-empty-focused.log",
+      "status": "race pass",
+      "seconds": 5.319,
+      "sha256": "b87123add99dc410d4d394e8bcd9064a125b9a4664d62f8ca48b6422b02a137d"
+    },
+    {
+      "log": "guardian-empty-full.log",
+      "status": "full BAP pass",
+      "seconds": 17.349,
+      "sha256": "64406dfc9d5b7e04eafecd1ec07fd8fba99bcda9cc5a7d52d14b73a09974ef58"
+    },
+    {
+      "log": "guardian-empty-static.log",
+      "status": "staticcheckv0.8.1 offlineaudit pass",
+      "seconds": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "log": "guardian-empty-audit.log",
+      "status": "3results windows and2passenger records preserved",
+      "seconds": 1.351,
+      "sha256": "f57d2e37a2f3d39f04830ce7585ec24b72c62e16b71b698991fa7348174673c9"
+    }
+  ],
+  "scope": "no new native pass yet; full historical matrix and remaining static windows stay open",
+  "checks_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "fixed_binary_sha256": "94b27525ae75b915e0c1a334d5f8f01b7d37b6cd5f51bdc0efe7549e1d6fff1f"
+}

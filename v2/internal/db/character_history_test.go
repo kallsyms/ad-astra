@@ -71,3 +71,16 @@ func TestCreatedHistoryBaselineDoesNotCopyOrResetCompletion(t *testing.T) {
 		t.Fatal("existing earned history was reset")
 	}
 }
+
+// Exercise the repair independently; production runs it only as a migration.
+func (s *Store) initializeMissingCharacterHistory(ctx context.Context) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = initializeMissingCharacterHistoryTx(ctx, tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}

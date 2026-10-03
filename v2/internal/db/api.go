@@ -191,7 +191,7 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 			return e
 		}
 	}
-	if in.Action == "TransferItem" || in.Action == "PullFromPostmaster" {
+	if in.Action == "TransferItem" {
 		if e := rebuildCharacterReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
 			return e
 		}
@@ -201,7 +201,7 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 }
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {
 	var v int
-	e := s.db.QueryRowContext(ctx, `SELECT tracked FROM api_item_state WHERE item_id=?`, id).Scan(&v)
+	e := s.db.QueryRowContext(ctx, `SELECT a.tracked FROM api_item_state a JOIN items i ON i.id=a.item_id WHERE a.item_id=? AND (?='' OR i.owner_account_id=?)`, id, s.accountID, s.accountID).Scan(&v)
 	if errors.Is(e, sql.ErrNoRows) {
 		return false, nil
 	}

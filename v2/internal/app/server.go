@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/changelog"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -32,7 +33,6 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
-	"github.com/kallsyms/ad-astra/v2/internal/signon"
 	"github.com/kallsyms/ad-astra/v2/internal/stun"
 	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
@@ -73,8 +73,8 @@ type Config struct {
 	PackageNamespace               uint32
 	ContentVersion                 string
 	HTTPSCleartextOK               bool
-	VenusPeerReservationSequence   bool
-	RemoteHostJoinSequence         bool
+	VenusPeerReservationSequence   bool // transport/control diagnostic, never a fabricated participant join
+	RemoteHostJoinSequence         bool // diagnostic transport direction; not world-host readiness
 	ActivityKeyOverride            uint64
 	ActivityLaunchOverride         string
 	ActivityAuthorityOverride      string
@@ -104,35 +104,7 @@ func Run(ctx context.Context, cfg Config) error {
 		return fmt.Errorf("RPCN authentication cannot be combined with insecure login, IP account bindings, or cleartext HTTPS")
 	}
 
-	if cfg.DBPath == "" {
-		cfg.DBPath = ".d1/v2/server.sqlite"
-	}
-	if cfg.HTTPAddr == "" {
-		cfg.HTTPAddr = "127.0.0.1:8080"
-	}
-	if cfg.HTTPSAddr == "" {
-		cfg.HTTPSAddr = "127.0.0.1:8443"
-	}
-	if cfg.BAPMainAddr == "" {
-		cfg.BAPMainAddr = "127.0.0.1:10000"
-	}
-	if cfg.BAPActivityAddr == "" {
-		cfg.BAPActivityAddr = "127.0.0.1:30001"
-	}
-	if strings.EqualFold(strings.TrimSpace(cfg.BAPActivityAddr), "external") {
-		// Keep the main BAP server's default 30001 handoff while allowing a
-		// capture-replay listener to own that endpoint during protocol bring-up.
-		cfg.BAPActivityAddr = ""
-	}
-	if cfg.STUNAddrs == "" {
-		cfg.STUNAddrs = "127.0.0.2:3478,127.0.0.2:3074"
-	}
-	if cfg.Seed == "" {
-		cfg.Seed = "none"
-	}
-	if cfg.ContentVersion == "" {
-		cfg.ContentVersion = "d1-v2-local"
-	}
+	cfg = cfg.withDefaults()
 	if cfg.RemoteHostJoinSequence {
 		// Client-originated transport uses the generated reservation owner;
 		// it does not queue an outbound server dial.
@@ -230,7 +202,10 @@ func Run(ctx context.Context, cfg Config) error {
 		return fmt.Errorf("-sandbox requires Ad Astra identity configuration")
 	}
 	if cfg.APIOrigin != "" {
-		if err := (identity.Client{URL: cfg.APIOrigin, ID: cfg.IdentityClientID, Secret: cfg.IdentityClientSecret}).Validate(); err != nil {
+		if err := identity.ValidateServiceURL(cfg.APIOrigin); err != nil {
+			return fmt.Errorf("API origin: %w", err)
+		}
+		if err := identity.ValidateClientCredentials(cfg.IdentityClientID, cfg.IdentityClientSecret); err != nil {
 			return fmt.Errorf("API origin: %w", err)
 		}
 	}
@@ -389,7 +364,6 @@ func Run(ctx context.Context, cfg Config) error {
 				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
 				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
 				RemoteHostJoinSequenceReady:       cfg.RemoteHostJoinSequence,
-				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
 				ActivityLaunchOverride:            cfg.ActivityLaunchOverride,
 				ActivityAuthorityOverride:         cfg.ActivityAuthorityOverride,
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
@@ -424,10 +398,6 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	wg.Wait()
 	return runErr
-}
-
-func shouldInitiateVenusInboundPeer(cfg Config) bool {
-	return cfg.VenusPeerReservationSequence && !cfg.RemoteHostJoinSequence
 }
 
 func validateRosterLevelOverride(level uint64) error {

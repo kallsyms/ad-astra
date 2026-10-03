@@ -1,0 +1,154 @@
+{
+  "source_manifest": "5316554d646c2db5c4b14f8802a62cb91852eec7bc271e6b88cfb98496f58e78",
+  "source_files": 1225,
+  "files": [
+    {
+      "path": "v2/internal/bap/story_decode.go",
+      "sha256": "673d54a616a4e4dd33cf8e8776edefe1c54e90846aca29d0f24726f4cb1ad19c"
+    },
+    {
+      "path": "v2/internal/bap/story_dynamic_value_test.go",
+      "sha256": "23b883524de92a25e7309b7c428d53c1eca9b490ecdc7424a9d7afb362b12786"
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "sha256": "f6e5de63a23d14606e873883bb912849c480e629c9799d24c48c1b3581bc4e34"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "sha256": "f2f475e899c76f50a40b90f393922f6607146721fb81669bda83bc36492d6559"
+    },
+    {
+      "path": "v2/internal/bap/mission_full_authority_test.go",
+      "sha256": "69b5ad7883a6995e841cc432089ba40d2dde7fa3678aefebe3d355cc4f46516b"
+    },
+    {
+      "path": "v2/internal/bap/offline_lifetime_reset_test.go",
+      "sha256": "fe213c042db2d846a1ec7157be78d2714355b39b7fbc4e9630990ff4e8dfb989"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/dynamic-value-244d.json",
+      "sha256": "baa49cc094e86f7fbd6629078e81869a7d7d3ab478b2a0bbb1ca4cef5e6a482f"
+    }
+  ],
+  "dynamic_value": {
+    "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+    "source_sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae",
+    "frame": 54007,
+    "connection": 25,
+    "C06_body_bytes": 187,
+    "schema": "8080244d",
+    "descriptor": "0115b6fc",
+    "preserved_following_records": 3,
+    "following_sequences": [
+      2,
+      2,
+      2
+    ],
+    "optional": "native+0c present-zero and absent remain distinct; raw4-bit code retained",
+    "intent_search": "no direct descriptor xrefs, rawBE32 pointers, or lis/addi materializations for descriptor/handle; gameplay meaning unresolved",
+    "corpus_recheck": "all July30 C06 decoded without error;8/8 passenger fresh records still exact"
+  },
+  "lifetime": {
+    "claim": "complete schema/reset survey only, not command causal equality",
+    "full_records": 222,
+    "independent_runs": 3,
+    "reset_true": 222,
+    "unparsed_S05": 0,
+    "runs": {
+      "20260616-161919": {
+        "count": 73,
+        "phases": {
+          "0": 12,
+          "1": 5,
+          "3": 41,
+          "4": 4,
+          "6": 7,
+          "7": 3,
+          "8": 1
+        }
+      },
+      "corrected-20260528": {
+        "count": 22,
+        "phases": {
+          "0": 2,
+          "1": 1,
+          "3": 13,
+          "4": 4,
+          "6": 1,
+          "7": 1
+        }
+      },
+      "20260730-222358": {
+        "count": 127,
+        "phases": {
+          "0": 28,
+          "1": 6,
+          "3": 69,
+          "4": 11,
+          "6": 9,
+          "7": 2,
+          "8": 2
+        }
+      }
+    },
+    "unknown4c4": "existing scoped Countdown/Results to Results retention unchanged"
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "reset_consumer": [
+      "001df644",
+      "001df7dc",
+      "001df818",
+      "001dbcbc",
+      "002785e4"
+    ]
+  },
+  "checks": [
+    {
+      "log": "decoder-lifetime-full.log",
+      "seconds": 17.605,
+      "sha256": "30b1d39e1aab30f01a3c81c160f29e1ad81824b604969cac80d38ca2c967cad0"
+    },
+    {
+      "log": "decoder-lifetime-race.log",
+      "seconds": 5.352,
+      "sha256": "cdd68a508d71488dda6f9e738d51a24f3acc862ec3345dfae9f4174e10688947"
+    },
+    {
+      "log": "decoder-lifetime-static.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "log": "decoder-lifetime-audit.log",
+      "seconds": 1.464,
+      "sha256": "7d241e89e2b45d44fb4c1e08bbdbaadcb1fbc7d20f7fca40cddec04016b5681a"
+    },
+    {
+      "log": "decoder-lifetime-c06-corpus.log",
+      "seconds": 0.809,
+      "sha256": "204a1778e59bea905487733d9ded1ad1e30b31628c871476ddf88c6c4daadbd3"
+    },
+    {
+      "log": "decoder-lifetime-passenger.log",
+      "seconds": 0.75,
+      "sha256": "724ad552de94a9c75e96916d101bdbe93a0e0895825720959d299f419b30ec10"
+    }
+  ],
+  "remote_root": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926",
+  "preserved": "three actual elapsed-results selected-account windows exact; prior scope limits remain",
+  "open": [
+    "earlier lifetime phase scalar/sample semantics",
+    "Walker attach/release companion windows",
+    "Ishtar cross-stream publication and retained local state",
+    "full BAP captured encryption/framing",
+    "historical full native mission matrix",
+    "Mars exit baseline classification"
+  ],
+  "preserved_passenger": {
+    "fresh_record_exact": true,
+    "command_records_exact": 2,
+    "whole_selected_windows_exact": 0
+  }
+}

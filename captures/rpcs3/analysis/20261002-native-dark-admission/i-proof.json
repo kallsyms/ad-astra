@@ -1,0 +1,81 @@
+{
+  "trial": "I",
+  "scope": "Opening HUD passes; actual Lunar entry exposes omitted authored objective trigger authority. No interaction/combat/results acceptance.",
+  "source_manifest": "557ea482c82ad17d601528c998157b70891b22ad4e64ce80782dbf8e28d41cc6",
+  "server_binary": "864b9d8bcca37a8b6c9b28ab67b974813c80e5d5f2bfd603bdc2ea72f1134b58",
+  "trace_sha256": "e13b3f2dd00487b64421b56c7d168dfbaca445a2d17d8a9c2349538ce1829325",
+  "opening": {
+    "frame": 333,
+    "context": 54,
+    "phase": 3,
+    "text": "HEAD TO SKYWATCH",
+    "before_travel_or_assists": true
+  },
+  "lunar": {
+    "frame": 965,
+    "trigger_keys": [
+      "ff4a0c1a:29:13",
+      "ff4a0c1a:29:14"
+    ],
+    "wire": "reset-only, no explicit authority",
+    "actual_signals": 0,
+    "residency": "authored local map8, resource group0"
+  },
+  "historical": {
+    "retail_initial": 46221,
+    "AD_initial": 8228,
+    "enabled": [
+      true,
+      true
+    ],
+    "signed_fields": [
+      428,
+      0
+    ],
+    "later14": {
+      "retail": 46419,
+      "AD": 8336,
+      "enabled": true,
+      "signed_field": 2140
+    },
+    "provenance": "AD historical successful server replay shares retail wire provenance; these are not independent codec implementations."
+  },
+  "assists": [
+    "Guarded measured player travel only; ordinary forward/strafe across boundaries. Fourth post-write owner guard stopped after relocation took effect; fresh pose/Current64 verified before continuing."
+  ],
+  "fix_source_manifest": "49e17b0e6eafc40864d84e4cda7fcd125f23e8741ee05aadd23697ee9cfd09e7",
+  "artifacts": {
+    "fix-full.log": "39b840c0344ef5620c54bda73c9648d63aecde6c36ddf3bd114cc7fb750c8e1b",
+    "fix-focused.log": "ef0d36a2dd0cab97b541c94e2ce8e86ab5fa872f47a168be56e28faa4f870c82",
+    "i-lunar-stalled.png": "5b81dec66adf028cc3c94dd6ec3b0b0cca88fa33959fb46c8b16c7d8c9c56a98",
+    "i-trigger-audit.log": "aede454a8784151bf5359f2ddb76b725cf9e9e714b48e76aa5b890b6e842fcff",
+    "trigger-fix-race.log": "9e2df763806a76fb8356317ff1b06aeb0b34e3d7274d1416b72cf17946b78bf4",
+    "admission_audit_test.go.txt": "38bcbf5c7c1aac2ac86389a789d128dd0ef7280886b95128df11828cd2846b00",
+    "retail-trigger-audit.log": "ad55d2ddb4a03f11fe04a258f252ce491580e793acc41de1a92f108fd90e76d4",
+    "h-cleanup.json": "444f34ba8b3920ee89a587967232ea629c2a971cb24fec3dc9dff0f8ab78d0f6",
+    "i-cleanup.json": "d9d1a8c01eb5d4b4471b9d6ec9460383e521882d4ee2466677121d88e6023bc4",
+    "admission-audit.log": "7f8a3b215947c1f306141dba7f179da6480af5489e258757f68c9a97df4d2386",
+    "fix-race.log": "eaa08f9f52ab4b8ce8b0ba47bac8439b4820c8284f4049acb7e26959630efee9",
+    "trigger-fix-full.log": "52e396c5d95b81dc87d1603cab368c21f19809692108145eeadad15d32552b36",
+    "ad-trigger-audit.log": "92bd1c226bdd4507601cecb63b8747b28380852dbbb0750e0febc2ecab4d2295",
+    "owned_launch_preflight.py": "29fb35303c78f2773e136cef8b6864cbe53f5d5d5b06569194624777731218b4",
+    "i-opening-objective.png": "b04613ffbe50f7c0ade6b86c40ffd9c442744e922733489345062f9d82862534",
+    "i-opening-objective-audit.log": "ebcb068af94e3b774e34ad8fe3a618d4278f00145a4fde96a579964a1ef46541",
+    "trigger-fix-focused.log": "313c5a08f338ea4288c0e2417aa7c7682e86179953796db12233b44dca8eddb7",
+    "i-current-phase-notices.log": "57e0872835a0ed41c080c6cbed959a355e091481d270867c11e3017a3d9092f8"
+  },
+  "phase_notices": [
+    {
+      "frame": 734,
+      "current": 48,
+      "activity_index": 165,
+      "phase_hash": "749b9dcf"
+    },
+    {
+      "frame": 964,
+      "current": 64,
+      "activity_index": 165,
+      "phase_hash": "749b9dcf"
+    }
+  ]
+}

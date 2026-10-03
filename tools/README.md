@@ -1,5 +1,51 @@
 # RPCS3 Automation Tools
 
+## Offline Python checks and retained research tools
+
+CI runs the general portable suite with Python 3.12 or newer, independently of
+inventory browser/model tests:
+
+```sh
+python3 -m venv .d1/tools-python
+.d1/tools-python/bin/pip install -r tools/tests/requirements.txt
+.d1/tools-python/bin/python -m unittest discover -s tools/tests
+```
+
+The pinned dependencies cover NumPy motion scans and Pillow timing-image imports.
+Tests that require a locally owned game ELF report skips on ordinary checkouts;
+the suite never fetches game binaries or starts a console. Manifest augmentation
+and timing comparison tests now live under `tools/tests` and join discovery.
+
+A lack of current server references does not make an offline tool obsolete:
+
+- `decode_stage20_pkg.py` decodes supplied package blobs; `stage20_state_report.py`
+  summarizes saved runlogs/RSP evidence. Their historical names do not imply a
+  supported live replay path. Use their `--help` to select explicit inputs.
+- `probe_udp_capture.py <pcap>` summarizes UDP traffic without needing session
+  keys. `mutate_bap7b_capture.py <input.jsonl> <output.jsonl>` makes bounded,
+  length-preserving offline resource mutations; it never sends them to a server.
+- `fp_disasm.py` decodes saved RSX shader programs. `ghidra_dump_range.py`,
+  `ghidra_find_refs.py`, and `ghidra_search_symbols.py` are Ghidra scripts, not
+  ordinary Python commands; run them through read-only Ghidra analysis as shown
+  in their headers.
+- `dump_bap_runtime_objects.py` reads the marker window defined by
+  `read_bap0b_markers.py`; use it only with the matching instrumented build.
+  `rpcs3_gdb_smoke.py` checks an explicitly configured GDB endpoint.
+  `ps3_ftp_mirror.py` remains a console-file acquisition helper with explicit
+  remote/local paths; neither tool is part of offline CI.
+
+
+## Peer transport diagnostics
+
+`d1-v2-server serve -venus-peer-reservation-sequence` advertises the owned server
+peer and initiates transport/control startup only. Adding
+`-remote-host-join-sequence` waits for client-originated transport instead. These
+flags do not originate a world JoinRequest or supply a playable server world.
+The former playerless kind9 constructor was removed after native validation
+proved its reason21 rejection. Normal solo destination acceptance uses the
+default no-peer path and current membership state; shared Tower client peers
+remain a distinct working path. See `notes/peer-connection.md`.
+
 ## Read-only mission sensor inspection
 
 Inspect decoded C06 observations in a saved or growing decrypted BAP JSONL trace:
@@ -452,10 +498,10 @@ already trust a fixed local SignOn certificate, pass `--server-cert` and
 `--server-key` together; the metadata records `server_cert_mode=fixed`.
 `--print-server-command` prints the server command without starting anything.
 
-Older examples below that pass `--bap-push-*`, `--compat-profile`,
-`--replay-capture`, `--demo-*` or endpoint launch-tail options to this script
-(or `-bap-*` flags to `d1-server`) record experiments against the removed v1
-replay server. Those options no longer exist.
+The v1 replay launcher and `tools/bootflow_probe.py` are retired. Current
+capture-wrapper examples use v2 flags; old replay/push experiments remain in
+append-only progress logs. Offline payload extraction and mutation tools below
+produce analysis inputs, not inputs accepted by the serving binary.
 
 Use
 `tools/input_examples/select_titan_inventory_primary.yml` with
@@ -1190,110 +1236,13 @@ python3 tools/build_selected_ref_push.py \
 That exact inventory shape produced `porpoise` in live replay, so treat it as
 a negative static-clear probe rather than a proven shimmer/seen-state toggle.
 
-For the optional third selected-reference metadata hypothesis, `d1-server` has
-a narrow two-packet inventory diagnostic mode:
+Historical inventory-acquisition and Black Garden push modes belonged to v1
+and are retired. Their field hypotheses and negative results remain in the June
+2026 progress logs; use the offline extractors for comparison, and the current
+typed inventory API for supported owned-item operations.
 
-```sh
--bap-push-mode inventory-acquisition-meta3-diagnostic \
--bap-push-trigger post-keepalive-75
-```
-
-It first emits the captured Sterling acquisition bundle for item
-`0x60000019d5b18807` using the live p4 sequence, then emits a selected-only
-follow-up at the next p4 sequence. The follow-up preserves the four sparse
-selected-reference entries from capture context `755` but changes slot `59`
-from `meta=1,109,-` to `meta=1,109,0`. Use it with
-`tools/input_examples/select_titan_inventory_primary.yml` as a live UI probe;
-until that run shows a visible shimmer/new difference, this is only a field
-hypothesis.
-
-For controlled follow-ups after the same captured Sterling acquisition bundle,
-use the parameterized selected-reference mode:
-
-```sh
--bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,109,0'
--bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=-,109,-'
--bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=0,109,-'
--bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,-,-'
-```
-
-Accepted options are `meta=a,b,c` for the three optional selected-reference
-metadata fields, using `-`/`nil`/`none` for absent fields, and
-`acquisition=false` to emit only the selected-reference follow-up. The default
-is equivalent to the old meta3 probe: acquisition bundle first, then slot `59`
-/ key `0x60000019d5b18807` with `meta=1,109,0`. This is for live
-field-matrix probes of the visible new/shimmer affordance; a checkbox should
-not be marked until screenshots show an isolated before/after difference.
-
-For the current Black Garden add-quest diagnostic, `d1-server` has a narrow
-push mode that emits the candidate `0x94b7/0x188f` p4 runtime row plus a
-selected-character reference using the live connection's next p4 sequence:
-
-```sh
--bap-push-mode black-garden-quest-diagnostic \
--bap-push-trigger post-keepalive-45
-```
-
-The current tuple uses the observed sparse `0x98f3` reference shape: selected
-count `94`, slot `283`, metadata `1,93,-`. A live run in
-`.d1/runlogs/black-garden-diagnostic-slot283-20260618-030934/` proves this
-shape is admitted by the client: the Quest page changed from `2/32` to `3/32`.
-It did not prove Black Garden. The new card rendered a blank title area and
-`Gloves of the Jade Rabbit`, so the current `0x94b7/0x188f` plus slot-`283`
-identity tuple is wrong for Black Garden. Use this mode with
-`tools/input_examples/select_titan_quests_page.yml` and before/after
-screenshots as a row-admission probe, not as a completed Black Garden add.
-
-The diagnostic mode also accepts a narrow query suffix so follow-up probes can
-vary only this tuple without reintroducing the broad exploratory mutation hook:
-
-```sh
--bap-push-mode 'black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0'
--bap-push-mode 'black-garden-quest-diagnostic?cluster=replace-98f3&tail-run=0x188f,0x1d4a,0x1d4b,0x1d4c&meta=1,93,0'
-```
-
-Accepted keys are `key`, `kind`, `tail`, `tail-run`/`tails`, `slot`, `count`,
-`meta`, and `cluster`.
-`tail-run` is a comma-separated set of one to seven halfwords written at the
-runtime selector run starting at body offset `0x6b`; use it only for adjacent
-selector-run probes such as captured `0x9887`-style rows.
-`meta` is a comma-separated set of the three optional selected-reference
-metadata fields; use `-`/`nil`/`none` to omit a field. Live runs under
-`.d1/runlogs/black-garden-meta0-20260618-continue1/` and
-`.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/` tested
-`meta=1,93,0` and `tail=0x188b&meta=1,93,0`. Both admitted the same third
-Quest card but still rendered `Gloves of the Jade Rabbit`, so those tuple
-variants should not be repeated as Black Garden candidates.
-
-For surrounding-state probes, use `cluster=observed` to emit the captured
-Moon-unlocked high-slot quest cluster, or `cluster=replace-98f3` to emit that
-cluster with slot `283` replaced by the diagnostic Black Garden row. The
-`replace-98f3` live run admitted a `7/32` Quest page but still rendered
-`Gloves of the Jade Rabbit` for the replacement row, so do not repeat it as a
-Black Garden proof without changing the runtime identity or surrounding state.
-Use `cluster=append&slot=285&meta=1,100,0` to preserve the same observed
-high-slot cluster and append the candidate row after `Against the Hive`. Live
-run `.d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/`
-decoded as context `61`, sequence `0x107`, selected count `101`, retained
-slot `283` kind `0x98f3`, and appended slot `285` kind `0x94b7` key
-`0x60000019d5b194b7`. The Quest UI accepted the packet (`2/32` to `8/32`) but
-still rendered the appended row as the blank/Jade Rabbit card, not
-`The Black Garden`.
-
-The readable Black Garden definition/index value is also a negative tail
-variant for this compact kind. Live run
-`.d1/runlogs/black-garden-tail1d4c-meta0-20260619/` used
-`black-garden-quest-diagnostic?tail=0x1d4c&meta=1,93,0`; it decoded as
-context `63`, sequence `0x107`, selected/runtime key
-`0x60000019d5b194b7`, kind `0x94b7`, tail `0x1d4c`, selected metadata
-`1,93,0`, and payload SHA prefix `0167998de49297e8`. The Quest UI accepted
-the row (`2/32` to `3/32`) but again rendered the blank/Jade Rabbit card. Do
-not repeat `tail=0x1d4c` with kind `0x94b7` as a Black Garden proof.
-
-`tools/extract_bap_push_hex.py` prints a captured BAP frame payload in the
-format accepted by `d1-server -bap-push-hex`. Use it for narrow replay/push
-experiments where the server should send one already-captured resource-list
-payload without adding a bespoke mutation hook:
+`tools/extract_bap_push_hex.py` prints captured BAP frame payloads for offline
+comparison. Its legacy push-hex format is not a v2 server injection interface:
 
 ```sh
 python3 tools/extract_bap_push_hex.py \
@@ -1301,17 +1250,12 @@ python3 tools/extract_bap_push_hex.py \
   --frame-order 1614
 ```
 
-The output can be paired with `-bap-push-mode hex` and a trigger such as
-`-bap-push-trigger post-keepalive-3`. Triggers can also target a specific BAP
-request id with `post-id-<bap-id>`, `post-id-<bap-id>-N`, or
-`post-id-<bap-id>-from-N`. Use `--bare` when assigning the entry to a shell
-variable for a direct `d1-server` run. Replaying a full captured p4
-progression bundle verbatim is a transport test unless the captured state is
-known to match the currently selected character.
+Use `--bare` for a machine-readable payload entry. Preserve capture state,
+connection and frame provenance when comparing it to generated current state.
 
 `tools/mutate_selected_account_push.py` starts from a captured selected-account
 `0x08`/`0x09` frame, mutates selected-account body-relative bytes, halfwords,
-or words, and emits a `-bap-push-hex` entry. Use it for NPC/Tower probes where
+or words, and emits a legacy push-hex entry for offline inspection where
 only a few candidate state-row fields should change while preserving the rest
 of the captured envelope. One already-tested Xander candidate copies the
 pre-offer row's kind-`0x05` row class, adjacent status words, lookup word, and
@@ -1364,22 +1308,8 @@ CUTSCENE_STATUS=$(
 )
 ```
 
-Then pass the extracted value through the standard capture wrapper:
-
-```sh
-sudo python3 tools/ps3_custom_server_capture.py \
-  --listen-ip <server-ip> \
-  --interface <ps3-facing-interface> \
-  --ps3-ip <ps3-or-rpcs3-ip> \
-  --bap-push-hex "$CUTSCENE_STATUS" \
-  --bap-push-rewrite-selected-account-token \
-  --bap-push-trigger post-id-0x08-39
-```
-
-`--bap-push-hex` implies `--bap-push-mode hex` unless another push mode is
-specified. `--bap-push-rewrite-selected-account-token` rewrites BAP `0x09`
-selected-account service tokens in the static push payload to the current live
-activity token before sending.
+The extracted value is an offline comparison input; the capture wrapper no
+longer accepts replay/push flags.
 
 Use `tools/analyze_bap_activity_launches.py` to summarize protobuf-like
 `0x2a/0x2b` director/activity selection pairs. This is useful for cutscene and
@@ -1411,115 +1341,8 @@ helper. Run it from the repository root: the command explicitly reads the two
 documented seed captures. Its pure BAP decoder has no filesystem discovery or
 capture loading, and the serving binary does not call this command.
 
-For the Xander Tower NPC affordance probe, frame order `79684` from
-`20260616-161919` is the immediate selected-account `0x09` kind-`0x05` state
-row before the unique Xander `0x15`/`c802` offer selector. On the current
-`tower-solo-gold` replay path, use the analogous live selected-account poll
-index `52` and rewrite the captured row's service token at send time:
-
-```sh
-XANDER_STATE=$(
-  python3 tools/extract_bap_push_hex.py \
-    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --frame-order 79684 --id 0x09 --bare
-)
-
-sudo python3 tools/ps3_custom_server_capture.py \
-  --listen-ip <server-ip> \
-  --interface <ps3-facing-interface> \
-  --ps3-ip <ps3-or-rpcs3-ip> \
-  --bap-push-hex "$XANDER_STATE" \
-  --bap-push-rewrite-selected-account-token \
-  --bap-push-trigger post-id-0x08-52
-```
-
-The expected signal is a following long `0x15` selector containing
-`0000c802000000000000`, or a visible Tower/vendor quest affordance. Frame
-order `79696` is the matching `0x0b` len-`1701` materializer for a second-stage
-vendor-panel probe.
-
-If the single-row probe does not move the client into the Xander offer branch,
-replay the three adjacent 62-byte state rows that lead into the selector. The
-default `burst` cadence sends all comma-separated `--bap-push-hex` entries on
-the first matching trigger:
-
-```sh
-XANDER_PRE0=$(
-  python3 tools/extract_bap_push_hex.py \
-    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --frame-order 79358 --context 209 --id 0x09 --bare
-)
-XANDER_PRE1=$(
-  python3 tools/extract_bap_push_hex.py \
-    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --frame-order 79542 --id 0x09 --bare
-)
-XANDER_STATE=$(
-  python3 tools/extract_bap_push_hex.py \
-    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --frame-order 79684 --id 0x09 --bare
-)
-
-sudo python3 tools/ps3_custom_server_capture.py \
-  --listen-ip <server-ip> \
-  --interface <ps3-facing-interface> \
-  --ps3-ip <ps3-or-rpcs3-ip> \
-  --bap-push-hex "$XANDER_PRE0,$XANDER_PRE1,$XANDER_STATE" \
-  --bap-push-rewrite-selected-account-token \
-  --bap-push-trigger post-id-0x08-from-27 \
-  --bap-push-delays 2903ms,2200ms
-```
-
-Frame `79358` has two captured selected-account rows with the same frame order;
-context `209` is the len-`62` pre-Xander row whose tail ends in `344d0`. The
-two delays match `79358 -> 79542 -> 79684` in the hardware capture. The older
-`--bap-push-delay` flag still applies one fixed fallback delay between pushes;
-`--bap-push-delays` is for row-specific timing probes. The current deterministic
-Tower flow has repeatedly ended before late `post-id-0x08-52` or
-`post-id-0x08-from-40` triggers fire; use `post-id-0x08-from-27` for early
-packet-admission checks unless you are explicitly testing a changed replay
-path that reaches the later captured timing.
-
-Run `.d1/runlogs/xander-state-three-row-captured-delays-from27-20260619-092056/`
-sent all three rows with captured spacing and selected-account token rewriting,
-but the client continued to the ordinary short kind-`0x15` terminal path rather
-than the decoded Xander `0x15/c802` branch. Treat this as a valid negative for
-captured-spacing replay of the three rows, not a visible NPC-toggle proof.
-
-For the focused larger pre-selector window tested on 2026-06-18, generate the
-16-row bundle directly:
-
-```sh
-XANDER_WINDOW=$(
-  python3 tools/extract_bap_push_hex.py \
-    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --start 17:12:58.6 --end 17:13:04.3 \
-    --conn-index 20 --id 0x09 --selected-account-kind 0x05 --join
-)
-```
-
-Run `.d1/runlogs/xander-state-window16-pertrigger-20260618/` sent all 16
-token-rewritten rows with `post-id-0x08-from-40` and `per-trigger` cadence, but
-the client did not emit the Xander `0000c802000000000000` selector and stayed
-in ship/loading. Treat that as a negative for this early-timed focused window,
-not as a reason to drop earlier/broader selected-account state probes.
-
-The strict captured lookback before the Xander selector is actually 17
-kind-`0x05` rows from `17:12:56.9..17:13:04.3`; the 16-row run above omitted
-frame `79226`/ctx `206`, a len-`80` row. Summarize or extract that candidate
-with:
-
-```sh
-python3 tools/extract_bap_push_hex.py \
-  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-  --start 17:12:56.9 --end 17:13:04.3 \
-  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --summary
-```
-
-The broader connection-20 pre-Xander response slice starts at the selected
-account setup/materializer burst around `17:12:23.6`. It contains 84
-selected-account `0x09` rows, including one kind-`0x05` len-`1597` row,
-large kind-`0x0b` materializers, and the later 61 kind-`0x05` state rows:
+For the historical Xander Tower offer neighborhood, inspect captured rows
+without replaying them into a current account:
 
 ```sh
 python3 tools/extract_bap_push_hex.py \
@@ -1528,43 +1351,10 @@ python3 tools/extract_bap_push_hex.py \
   --conn-index 20 --id 0x09 --summary
 ```
 
-Slice a planned ordinal range from that same window with:
-
-```sh
-python3 tools/extract_bap_push_hex.py \
-  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-  --start 17:12:23.6 --end 17:13:04.3 \
-  --conn-index 20 --id 0x09 \
-  --match-index-start 21 --match-index-end 25 --summary
-```
-
-For split/chunked replay of that broader slice, `-bap-push-cadence chunk:<n>`
-sends up to `<n>` remaining pushes each time the trigger fires. This sits
-between `burst` and `per-trigger` and is intended for Xander windows where a
-single large burst resets the client but one row per selected-account poll is
-too slow to recreate the captured pre-selector timing. Start with a small
-chunk and optional intra-chunk delay, for example:
-
-```sh
-XANDER_ALL84=$(
-  python3 tools/extract_bap_push_hex.py \
-    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --start 17:12:23.6 --end 17:13:04.3 \
-    --conn-index 20 --id 0x09 --join --bare
-)
-python3 tools/ps3_custom_server_capture.py \
-  --bap-push-hex "$XANDER_ALL84" \
-  --bap-push-rewrite-selected-account-token \
-  --bap-push-trigger post-id-0x08-from-27 \
-  --bap-push-cadence chunk:5 \
-  --bap-push-delay 50ms
-```
-
-Do not combine the temporary assignment and use in one command like
-`XANDER_ALL84=$(...) python3 ... --bap-push-hex "$XANDER_ALL84"`: shell
-expansion of `"$XANDER_ALL84"` happens before the temporary assignment is
-available, so the wrapper receives an empty push string and starts
-`d1-server` with push mode off.
+Frame `79684` precedes the distinctive Xander offer selector; frame `79696`
+is its matching materializer. Historical live row-injection experiments and
+negative results remain in the June 2026 progress logs. They are not current
+launch instructions or proof of a working vendor affordance.
 
 `tools/analyze_selected_account_offers.py` groups selected-account `0x15`
 query/offer selector requests with the preceding same-connection server rows
@@ -2497,35 +2287,10 @@ does not contain the known compact tags `0x80aa8e0e` or `0x80aa8e17`. The
 derived low-half candidate `0xbd57` was also rejected in RPCS3: the coherent
 rewrite fired, but the primary slot rendered as a corrupted/loading placeholder.
 
-```sh
-sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
-  --listen-ip 192.168.1.196 \
-  --interface en7 \
-  --ps3-ip 192.168.1.195 \
-  --dns-upstream 192.168.1.1 \
-  --compat-profile tower-20260605
-```
-
-`tower-20260605` intentionally recreates the older mixed replay profile:
-main replay from
-`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`, activity
-replay from
-`captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl` connection
-`1`, `0x12d` activity-state endpoint policy `drop`, no deferred launch-tail
-suppression, and the same selected-account compatibility flags as
-`tower-20260605-flags`. Treat this as a diagnostic branch-control profile, not
-as the source-of-truth no-peer Tower baseline.
-
-Separately, the script sets
-`-bap-replay-activity-state-udp-endpoint <listen-ip>:3074`, which rewrites any
-captured `0x12d` activity/world UDP endpoint to the Mac so the pcap can capture
-client bdDTLS/world attempts. The generated server command binds that port with
-`-world-udp <listen-ip>:3074`, not the generic STUN listener, so tokenized
-`0x12d` activity/world packets are logged separately while known Demonware
-NAT/bdDTLS packets still fall back to the existing handler. The current solo
-Tower baseline has no `0x12d` AWS/world endpoint; activity state moves through
-the selected-account BAP stream after the `0x06/0x07` activity handshake. Use
-repeated `--server-arg` flags for one-off d1-server experiments.
+The historical `tower-20260605` mixed replay profile and its endpoint rewrite
+options are retired. Current `ps3_custom_server_capture.py` serves v2 generated
+state; use its documented `--world-udp-port`, `--stun-listen-ip` and
+`--server-arg` options when constructing a diagnostic listener layout.
 
 When running under RPCS3 with local DNS/HTTP/BAP on `127.0.0.1`, use
 `--stun-listen-ip 127.0.0.2` if RPCS3 redirects Demonware STUN/NAT hosts to the
@@ -2976,8 +2741,8 @@ gdb -q -x .d1/gdb/response-dispatch.gdb
 
 That installs breakpoints at `0x008248b0`, `0x00419d90`, `0x004181cc`,
 `0x00418270`, `0x004182b4`, `0x00417740`, `0x0041865c`, and `0x004182c8`.
-Use it with a short diagnostic `-bap-0a-delay` so GDB is attached before the
-server sends generated BAP id `0x0b`. The generated command files tell GDB to
+Attach before initiating the client request whose generated BAP `0x0b`
+response is under inspection. The generated command files tell GDB to
 pass through RPCS3's recurring `SIGTRAP` at `0x000f7cf8`; if the emulator still
 pauses there, run `continue`.
 
@@ -3401,6 +3166,12 @@ player name with `--session-note`, use `--objective-survey` and
 `--selector-hex 08fbf5a0f90d10c8cb80f605`, and run one driver at a time.
 Check the other client and native replication state independently;
 a rendered name alone does not establish mutual avatar visibility.
+
+`tools/input_examples/routes/tower_arrival_movement.md` checks a rendered Plaza
+arrival with two ordinary two-second forward walks. Use the same Tower selector,
+`--objective-survey --bubble 24 --camera-mode 0 --max-steps 3`, then independently
+verify pose displacement and sustained connection traffic. It performs no menu
+selection or vendor interaction.
 
 `tools/input_examples/routes/destination_startup_observation.md` checks the
 first playable objective and marker after a destination cinematic. Supply the
@@ -5522,6 +5293,23 @@ transport policy backed by current owned credentials, not capture responses.
 
 ### Offline Guardian dispatch differential audit
 
+Peer connection generation has a separate causal audit:
+
+```sh
+go test ./v2/internal/stun -run 'TestRetail(ConnectionCausalResponses|InitialReliableAndAckCausal)' -v
+D1_TRANSPORT_CORPUS=/path/to/private/authenticated-corpus \
+  go test -tags offlineaudit ./v2/internal/stun \
+  -run TestRetailConnectionEncryptedCausalAudit -v
+```
+
+The ordinary test uses the small checked-in retail control fixture. The encrypted
+audit additionally needs the private keylog and `retail-udp.tsv`; never add keys
+to tracked fixtures. It authenticates an earlier local request to select session
+keys before comparing ten generated target ciphertexts (control replies, request
+retries, initial reliable establishment and ACKs). Initial channel targets also
+exercise the production session pump and compare every output it emits. See `notes/peer-connection.md`
+for exact coverage and remaining reliable-channel/admission work.
+
 `offline_dispatch_audit_test.go` is an opt-in diagnostic, excluded from server
 builds. It drives captured main character selection, Director selection and
 activity requests through production handlers, including real successful-write
@@ -5740,3 +5528,112 @@ native application boundary. Stages preserve repeated-key and role barriers;
 distinct dependent records are decoded together. Dynamic acceptance must still
 verify runtime allocation and actual enemies. See
 `captures/rpcs3/analysis/20260927-mission-application-stages/README.md`.
+
+### Causal Venus membership/publication audit
+
+The opt-in Go audit restores only preceding captured C03 identity, membership,
+global state and client Current/sensor-stream history, issues a real owned
+admission, then invokes the selected-account handler. It covers two independent
+retail runs. Targets never initialize generation. Run from the repo root with
+those tracked capture prerequisites available:
+
+```sh
+go test -race -tags offlineaudit ./v2/internal/bap -run '^TestOfflineMembership(CausalTransitions|TargetPackets)$' -count=1 -v
+go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineGlobalPublicationHistory$' -count=1 -v
+```
+
+The first command checks five complete S0b bodies and five complete selected-account
+row sets under declared prepare/flush events. Virtual time and joined writer
+teardown make the audit deterministic. These events do not reconstruct retail
+server dispatch times. The second command reports earlier global and scoreboard
+changes, including unchanged repeated S01 snapshots. July30's sparse target still
+has a three-context offset because an intervening globals/clock publication window
+is not generated. Service-token mapping remains explicit: these passing target
+comparisons are not literal encrypted-wire or whole-window equality. See
+`progress_logs/2026-09-29-venus-membership-causal.md` for source/check provenance.
+
+The destination admission diagnostic also includes `reference_host` and its
+`host_frame`, exposing the decoded S04 `ClockAnchorTicks`. Compare those with
+`reference_sensors[].stream.sequence` using the preceding state; the compact
+61-admission correlation is in
+`captures/ps3/analysis/peer-parity-20260929/admission-clock-corpus.json`.
+Scoreboard diagnostics now name the former `Unknown4460` block `ClockReference`
+(`Ticks`, `WorldID`), and S02's former `Unknown04` is
+`TickIntervalMilliseconds`. Historical reports retain their original field names.
+
+Auxiliary initialization and overlapping source/target attachment have separate
+offline diagnostics using real issued leases and literal earlier credentials:
+
+```sh
+go test -race -tags offlineaudit ./v2/internal/bap -run '^TestOfflineAuxiliary(InitialPublication|Handoff)$' -count=1 -v
+```
+
+`InitialPublication` restores earlier admission state and checks the missing
+heartbeat-free initialization: eleven of twelve literal selected-account rows
+match, with one explicitly classified world-creation-second uncertainty.
+`Handoff` restores prior primary/source/target admissions and membership, then
+dispatches target inputs for independent Ishtar80→224 and Patrol56→48 handoffs.
+It reports strict target and sensor-record differences; a passing diagnostic
+execution does **not** mean wire parity. Its normal flush is a declared event,
+not a recovered capture dispatch time. Target records never seed generation.
+Neither diagnostic claims full BAP framing/encryption parity. Provenance and
+remaining window differences are in
+`progress_logs/2026-09-29-auxiliary-initial-publication.md` and
+`progress_logs/2026-09-29-auxiliary-owned-scenes.md`.
+
+`TestOfflineAuxiliaryPlayerHistory` is a read-only companion survey of earlier
+player initialization, live authority updates, and occupied roster identity:
+
+```sh
+go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineAuxiliaryPlayerHistory$' -count=1 -v
+```
+
+The handoff diagnostic applies each stream's preceding observations and client
+authority in order and restores earlier typed player authority/observations.
+It still does not reconstruct all shared cross-stream resource and sensed
+metadata; that limit must remain distinct from full target-output equality.
+
+`TestOfflineAuxiliaryRegistrationHistory` compares full captured sensor key sets
+against the authored global-placement and complete scene sets, with surrounding
+Current/Requested history. It is a structural survey, not a generated-byte pass:
+
+```sh
+go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineAuxiliaryRegistrationHistory$' -count=1 -v
+```
+
+`TestOfflineAmbientDepartureAfterMembership` reconstructs July30's earlier
+occupied-player snapshots and the connected-mask removal row immediately before
+S05 in frame19363. It compares the complete empty-player record. This is a
+row-level cutoff, not generation of the same packet's membership removal.
+`TestOfflineAmbientObservationIdentity` surveys decoded ambient C06 player keys
+against preceding C03 admission identities in the July28/July30 runs.
+
+```sh
+go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineAmbient(DepartureAfterMembership|ObservationIdentity)$' -count=1 -v
+```
+
+`TestOfflineAmbientSequenceHistory` surveys earlier/full sequence-controller
+records in June16, July28, and July30 captures. It identifies retained commands
+without using a comparison target as generator input:
+
+```sh
+go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflineAmbientSequenceHistory$' -count=1 -v
+```
+
+The later Ishtar handoff diagnostic starts before C20 source abdication and
+logs each actual handler's immediate rows plus the declared normal flush.
+Known prior input kinds have explicit restoration limitations; unclassified
+kinds fail. Earlier S05 sensed buffers are counted separately from live C06
+observations. This remains an incomplete shared checkpoint, with complete
+output differences reported rather than normalized away.
+
+`TestOfflinePlayerMonitorIndependentInitialRecords` checks complete 191-bit
+monitor records from independent June16 and July30 hardware observations. It
+covers inactive fresh initialization and an explicit active authority binding;
+it is a serializer oracle, not proof that retail activation inputs were recovered.
+Ordinary tests separately exercise validated C06, retained world lifetime,
+and socket replacement without resetting known live sensed state.
+
+```sh
+go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflinePlayerMonitorIndependentInitialRecords$' -count=1 -v
+```

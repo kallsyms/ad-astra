@@ -3,7 +3,9 @@ package bap
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -85,7 +87,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	}
 	server := &Server{Store: store, Registry: NewRegistry()}
 	a := &activityInstance{id: "completion-test", owner: account.ID + "/" + character.ID, kind: kind, game: g, startedAt: time.Now().Add(-time.Minute)}
-	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
+	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	publishInitialMissionLevelForTest(t, main, account, character)
 	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	if kind == "restoration" || kind == "dark-within" || kind == "warmind" || kind == "devils-lair" {
@@ -94,6 +96,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		primary.selectedCoreOwned = true
 	}
 	a.sockets[0] = primary
+	prepareMissionResourcesForTest(t, main, primary, kind)
 	server.Registry.register(main)
 	server.Registry.register(primary)
 	var mu sync.Mutex
@@ -103,13 +106,15 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 			for {
 				select {
 				case batch := <-s.outbound:
+					var writeErr error
 					if s == main {
 						mu.Lock()
 						mainMessages = append(mainMessages, batch.messages...)
 						mu.Unlock()
+						writeErr = s.writeMessages(batch.messages)
 					}
 					if batch.done != nil {
-						batch.done <- nil
+						batch.done <- writeErr
 					}
 				case <-ctx.Done():
 					return
@@ -117,8 +122,35 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 			}
 		}(s)
 	}
-	if err = a.completeMission(ctx); err != nil {
+	if kind == "guardian-intro" {
+		core := primary.selectedCore
+		core.Guardian = &guardianMissionState{}
+		core.Load = MembershipLoadState{Goal: WorldLoadReference{Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}}
+		primary.restorationSent = map[string]bool{"guardian-effect/ship-ready": true}
+		core.Publication.startup = true
+		completionConn := &storyPartialWriteConn{fail: true}
+		main.conn = completionConn
+		if err := primary.resumeStartupAfterLoad(ctx, core); !errors.Is(err, io.ErrClosedPipe) {
+			t.Fatal("failed ship completion wakeup", err)
+		}
+		if primary.guardianShipGoalReady || !core.Publication.startup {
+			t.Fatal("failed award publication consumed ship readiness")
+		}
+		completionConn.fail = false
+		mu.Lock()
+		mainMessages = nil
+		mu.Unlock()
+		if err := primary.resumeStartupAfterLoad(ctx, core); err != nil {
+			t.Fatal("ship completion wakeup retry", err)
+		}
+		if !primary.guardianShipGoalReady || core.Publication.startup {
+			t.Fatal("successful ship completion remained due")
+		}
+	} else if err = a.completeMission(ctx); err != nil {
 		t.Fatal(err)
+	}
+	if !main.resourceActivity.Activity.Activated {
+		t.Fatal("successful completion write did not retain the activity edge")
 	}
 	if unresolvedQuest && !a.resultsScheduled {
 		t.Fatal("unknown quest baseline prevented mission countdown/results")
@@ -153,6 +185,14 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	mu.Unlock()
 	if len(messages) != 4 {
 		t.Fatalf("investment messages %d", len(messages))
+	}
+	status, err := ParseResourceListPayload(messages[1].payload)
+	if err != nil || len(status.Parents) != 1 || len(status.Parents[0].Children) != 1 {
+		t.Fatal("completion status unavailable", err)
+	}
+	statusFields, err := scanSelectedSchemaState(newBubbleReader(status.Parents[0].Children[0].Body), SchemaSelectedCharacter, -1, 0, true)
+	if err != nil || !statusFields[6].Present || statusFields[6].Children[5].Value != 1 {
+		t.Fatal("actual completion producer omitted activity edge", err)
 	}
 	for _, n := range []int{0, 2} {
 		list, err := ParseResourceListPayload(messages[n].payload)

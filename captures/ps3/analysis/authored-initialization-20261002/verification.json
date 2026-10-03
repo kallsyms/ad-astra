@@ -1,0 +1,19 @@
+{
+  "source_manifest": "source-authored-initialization-verified-20261002-manifest.json",
+  "sha256": "0ba25542980264bcb2f53db1cc039e9dcf971819347c5f4928ae7bc2c8d883c1",
+  "files": 1285,
+  "checks": {
+    "full_bap_seconds": 22.017,
+    "focused_race_seconds": 11.856,
+    "focused_behavior_seconds": 0.8,
+    "supported_offline_and_oneoff_filter_seconds": 1.614,
+    "python_extractor_tests": 14,
+    "diff_check": "clean"
+  },
+  "known_strict_diagnostic": {
+    "test": "TestOfflineScriptedStartupFromPriorState",
+    "assertions": "v2/internal/bap/offline_startup_feedback_test.go:226,231",
+    "result": "known generated4/captured3 packet grouping and sample differences; historical native DarkJ passes full mission",
+    "serving_change": "none"
+  }
+}

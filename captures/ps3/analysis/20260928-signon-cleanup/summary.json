@@ -1,0 +1,38 @@
+{
+  "source_manifest_sha256": "9d4dec9d8e3ac0030e9355765c8173ebdcf669017e6621096d18240c7a5683c1",
+  "source_files": 1167,
+  "remote_checkout": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/check-signon-cleanup",
+  "corpus_sha256": "92e44cc17bf8fe98407958b57943d6598a5d3fa5bfd93e10049b7d4f59b618bf",
+  "retail_runs": 6,
+  "responses": 9,
+  "response_origin": "real-upstream MITM; metadata, relay implementation, HTTPAPI headers and September launcher provenance",
+  "parity_cases": 17,
+  "parity_hash_lines_sha256": "f2d4dd1985462b66948cdfdf7fc74ebc82100757dda9a9c6fe0390c17fcc0f34",
+  "checks": [
+    "focused Go packages",
+    "staticcheck v0.8.1 affected packages",
+    "shared/HTTP race",
+    "BAP authenticated login and local SignOn race",
+    "manifest equality and no extra Go",
+    "gofmt",
+    "git diff --check"
+  ],
+  "native_addresses": {
+    "root_handler": "0x0028dbd4",
+    "success_handler": "0x0028d9ec",
+    "observed_address_store": "0x00132cb4",
+    "address_validator": "0x00134214",
+    "root_schema": "0x012e6850"
+  },
+  "remaining_limits": [
+    "metadata semantics listed in notes/signon.md",
+    "account-detail field4 codec unrecovered; diagnostic only",
+    "no new native client acceptance in this lane"
+  ],
+  "teardown": {
+    "owned_re_container_absent": true,
+    "owned_check_jobs_completed": true,
+    "game_runtime_started": false,
+    "console_accessed": false
+  }
+}

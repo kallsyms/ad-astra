@@ -40,7 +40,7 @@ func TestSharedTowerGuestCommitInitializesOnlyItsFreshScene(t *testing.T) {
 	board := initialActivityScoreboard([20]uint64{101}, true)
 	*(*(*board.Players)[0].Statistics)[0] = 17
 	*(*board.Totals)[0] = 29
-	board.Unknown4460 = &ActivityScoreboardReference{Unknown00: 123, Unknown08: resourcePointer(uint64(456))}
+	board.ClockReference = &ActivityClockReference{Ticks: 123, WorldID: resourcePointer(uint64(456))}
 	room.scoreboard = &board
 	observed := initialPlayerSensorState(101)
 	observed.Core.ContentOrdinal = 7
@@ -88,7 +88,7 @@ func TestSharedTowerGuestCommitInitializesOnlyItsFreshScene(t *testing.T) {
 						t.Fatal(err)
 					}
 					scoreboard, reset, err := parseActivityScoreboard(records[StorySensorKey{0x40aebf90, 15, 0}])
-					if err != nil || !reset || scoreboard.Players == nil || len(*scoreboard.Players) != 2 || *(*(*scoreboard.Players)[0].Statistics)[0] != 17 || scoreboard.Totals == nil || *(*scoreboard.Totals)[0] != 29 || scoreboard.Unknown4460 == nil || *scoreboard.Unknown4460.Unknown08 != 456 {
+					if err != nil || !reset || scoreboard.Players == nil || len(*scoreboard.Players) != 2 || *(*(*scoreboard.Players)[0].Statistics)[0] != 17 || scoreboard.Totals == nil || *(*scoreboard.Totals)[0] != 29 || scoreboard.ClockReference == nil || *scoreboard.ClockReference.WorldID != 456 {
 						t.Fatal("guest scene reset retained room scoreboard", err)
 					}
 					for slot, key := range []uint64{101, 202} {
@@ -155,8 +155,9 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 	*(*(*board.Players)[0].Statistics)[0] = 17
 	*(*(*board.Players)[1].Statistics)[0] = 41
 	*(*board.Totals)[0] = 58
-	board.Unknown4460 = &ActivityScoreboardReference{Unknown00: 123, Unknown08: resourcePointer(uint64(456))}
+	board.ClockReference = &ActivityClockReference{Ticks: 123, WorldID: resourcePointer(uint64(456))}
 	room.scoreboard = &board
+	room.clock = sensorClockState{Sequence: 1234}
 	for generation := range 2 {
 		guest := makePeer()
 		room.members[guest] = true
@@ -172,6 +173,7 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 				t.Fatal(err)
 			}
 			starts, grants := 0, 0
+			var anchor int32
 			for len(published) > 0 {
 				pub := <-published
 				if pub.peer != guest {
@@ -182,13 +184,26 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 					if err != nil {
 						t.Fatal(err)
 					}
+					if row.RowKind == 4 {
+						hostState, err := ParseSelectedAccountJoinResult(row.Body)
+						if err != nil {
+							t.Fatal(err)
+						}
+						anchor = hostState.ClockAnchorTicks
+						if anchor < 1234 {
+							t.Fatal("guest join reset room clock")
+						}
+					}
 					if row.RowKind == 0 {
 						grants++
 					}
 					if row.RowKind != SASensorAuthUpdate {
 						continue
 					}
-					records, _, _, start := admissionStreamForTest(t, row.Body)
+					records, _, sequence, start := admissionStreamForTest(t, row.Body)
+					if sequence != uint32(anchor)+1 {
+						t.Fatal("guest sensor stream does not follow room clock anchor")
+					}
 					if !start {
 						continue
 					}
@@ -210,7 +225,7 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 							t.Fatal("lost room-owned character statistics")
 						}
 					}
-					if got.Totals == nil || *(*got.Totals)[0] != 58 || got.Unknown4460 == nil || *got.Unknown4460.Unknown08 != 456 {
+					if got.Totals == nil || *(*got.Totals)[0] != 58 || got.ClockReference == nil || *got.ClockReference.WorldID != 456 {
 						t.Fatal("guest replaced room scoreboard reference/totals")
 					}
 				}

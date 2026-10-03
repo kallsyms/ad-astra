@@ -12,8 +12,8 @@ type IncidentSubject struct {
 	Key  uint64
 }
 
-// SensorIncidentHeader is8080056f. Serial belongs to the reporting client,
-// independently of the sensor clock or a server command's identity.
+// SensorIncidentHeader is8080056f, shared by client C12 and server S12.
+// Serial belongs to the event producer, independently of the sensor clock.
 type SensorIncidentHeader struct {
 	Serial  uint32
 	Subject IncidentSubject
@@ -80,11 +80,50 @@ func readSensorReference(r *bubbleReader) SensorReference {
 }
 func readSensorIncidentContext(r *bubbleReader) SensorIncidentContext {
 	var x SensorIncidentContext
-	x.Header.Serial = uint32(r.u(32))
-	x.Header.Subject = IncidentSubject{int8(r.u(3)) - 1, r.u(64)}
-	x.Player = SensorIncidentPlayer{CharacterKey: r.u(64), Team: int8(r.u(6)) - 3, Unknown10: r.u(64), Unknown18: r.u(64), Unknown20: r.bit(), Unknown21: int8(r.u(3)) - 1, Unknown22: int8(r.u(2)) - 1}
+	x.Header = readIncidentHeader(r)
+	x.Player = readIncidentPlayer(r)
 	x.Sensor = readSensorReference(r)
 	return x
+}
+
+func readIncidentHeader(r *bubbleReader) SensorIncidentHeader {
+	return SensorIncidentHeader{Serial: uint32(r.u(32)), Subject: IncidentSubject{int8(r.u(3)) - 1, r.u(64)}}
+}
+
+func readIncidentPlayer(r *bubbleReader) SensorIncidentPlayer {
+	return SensorIncidentPlayer{
+		CharacterKey: r.u(64),
+		Team:         int8(r.u(6)) - 3,
+		Unknown10:    r.u(64),
+		Unknown18:    r.u(64),
+		Unknown20:    r.bit(),
+		Unknown21:    int8(r.u(3)) - 1,
+		Unknown22:    int8(r.u(2)) - 1,
+	}
+}
+
+func (x SensorIncidentHeader) write(w *SchemaBitWriter) error {
+	if x.Subject.Kind < -1 || x.Subject.Kind > 6 {
+		return fmt.Errorf("incident subject kind exceeds native bounds")
+	}
+	w.WriteUint(uint64(x.Serial), 32)
+	w.WriteUint(uint64(x.Subject.Kind+1), 3)
+	w.WriteUint(x.Subject.Key, 64)
+	return nil
+}
+
+func (x SensorIncidentPlayer) write(w *SchemaBitWriter) error {
+	if x.Team < -3 || x.Team > 60 || x.Unknown21 < -1 || x.Unknown21 > 6 || x.Unknown22 < -1 || x.Unknown22 > 2 {
+		return fmt.Errorf("incident player enum exceeds native bounds")
+	}
+	w.WriteUint(x.CharacterKey, 64)
+	w.WriteUint(uint64(x.Team+3), 6)
+	w.WriteUint(x.Unknown10, 64)
+	w.WriteUint(x.Unknown18, 64)
+	w.WriteBit(x.Unknown20)
+	w.WriteUint(uint64(x.Unknown21+1), 3)
+	w.WriteUint(uint64(x.Unknown22+1), 2)
+	return nil
 }
 func DecodeCinematicIncident(in StoryIncident) (CinematicIncident, error) {
 	var x CinematicIncident

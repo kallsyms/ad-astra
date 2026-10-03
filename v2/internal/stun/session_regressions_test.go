@@ -3,12 +3,44 @@ package stun
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/kallsyms/ad-astra/internal/stunwire"
 	"net"
 	"sync"
 	"testing"
-	"time"
+
+	"github.com/kallsyms/ad-astra/internal/stunwire"
 )
+
+func TestBDDTLSDataRequiresMatchingEndpointAndSessionTag(t *testing.T) {
+	server := &Server{}
+	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345}
+	first := server.ensureBDDTLSSession(remote, []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	second := server.ensureBDDTLSSession(remote, []byte{8, 7, 6, 5, 4, 3, 2, 1})
+	first.keys = &stunwire.BDDTLSKeys{CipherKey: make([]byte, 16), HMACKey: make([]byte, 24)}
+	second.keys = &stunwire.BDDTLSKeys{CipherKey: bytes.Repeat([]byte{1}, 16), HMACKey: bytes.Repeat([]byte{2}, 24)}
+	packet, err := stunwire.EncryptBDDTLSData(first.keys.CipherKey, first.keys.HMACKey, first.serverTag, 1, make([]byte, 16))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name   string
+		remote *net.UDPAddr
+		tag    []byte
+	}{
+		{"wrong endpoint", &net.UDPAddr{IP: remote.IP, Port: remote.Port + 1}, first.serverTag},
+		{"unknown tag", remote, []byte{0, 0}},
+		{"other session tag", remote, second.serverTag},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := append([]byte(nil), packet...)
+			copy(bad[2:4], tc.tag)
+			// The routing tag is authenticated. Session selection must also
+			// reject endpoints/tags outside the owned transport.
+			if handled, err := server.handleDemonwareBDDTLSData(nil, tc.remote, bad); !handled || err == nil {
+				t.Fatalf("invalid session accepted: handled=%v err=%v", handled, err)
+			}
+		})
+	}
+}
 
 func TestInitAckAdvertisesObservedPeerAndDistinctSessionTags(t *testing.T) {
 	s := &Server{}
@@ -57,7 +89,7 @@ func TestConcurrentSTUNHandshakeAndLiveKeyUpdates(t *testing.T) {
 	for range 4 {
 		workers.Go(func() {
 			for range 100 {
-				session := s.ensureBDDTLSSessionWithKey(remote, id, key)
+				session := s.ensureBDDTLSSessionWithKey(remote, id, key, nil)
 				session.mu.Lock()
 				session.venusInit = true
 				session.mu.Unlock()
@@ -69,62 +101,4 @@ func TestConcurrentSTUNHandshakeAndLiveKeyUpdates(t *testing.T) {
 		})
 	}
 	workers.Wait()
-}
-
-func TestPacedInitialDataKeepsLaterRepliesInSequence(t *testing.T) {
-	serverConn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer serverConn.Close()
-	peer, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer peer.Close()
-	remote := peer.LocalAddr().(*net.UDPAddr)
-	s := &Server{}
-	id := []byte{1, 2, 3, 4, 5, 6, 7, 8}
-	session := s.ensureBDDTLSSession(remote, id)
-	candidate := demonwareBDDTLSKeyCandidate{
-		CipherKey: make([]byte, 16), HMACKey: make([]byte, 24),
-		HMACKind: stunwire.HMACMurmurBEBlocksLETailBEOut, IVKind: stunwire.IVTigerSeqLETagBE,
-	}
-	session.candidates = []demonwareBDDTLSKeyCandidate{candidate}
-	session.active = &session.candidates[0]
-	session.clientTag = []byte{0x41, 0x42}
-	session.venusInit = true
-	session.venusData = [][]byte{stunwire.AckPayload(1), stunwire.AckPayload(2), stunwire.AckPayload(3)}
-	cookieAck := make([]byte, 116)
-	cookieAck[0], cookieAck[1] = 4, 2
-	copy(cookieAck[2:4], session.serverTag)
-	copy(cookieAck[108:], id)
-	if handled, err := s.handleDemonwareBDDTLSCookieAck(serverConn, remote, cookieAck); !handled || err != nil {
-		t.Fatalf("cookie ack: %v %v", handled, err)
-	}
-	// Exercise the shared paced queue with an ordinary acknowledgement. Venus
-	// application refusals no longer trigger a fake third packet by ordinal.
-	session.venusInit = false
-	session.initial = true
-	session.opened = true
-	packet, err := stunwire.EncryptDataPacket(candidate.CipherKey, candidate.HMACKey, candidate.HMACKind, candidate.IVKind, session.serverTag, 2, stunwire.AckPayload(1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if handled, err := s.handleDemonwareBDDTLSData(serverConn, remote, packet); !handled || err != nil {
-		t.Fatalf("early reply: %v %v", handled, err)
-	}
-	if err = peer.SetReadDeadline(time.Now().Add(2 * time.Second)); err != nil {
-		t.Fatal(err)
-	}
-	for sequence := uint32(1); sequence <= 3; sequence++ {
-		buf := make([]byte, 1500)
-		n, _, err := peer.ReadFromUDP(buf)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if n < 8 || binary.LittleEndian.Uint32(buf[4:8]) != sequence {
-			t.Fatalf("out-of-order packet %x, want sequence %d", buf[:n], sequence)
-		}
-	}
 }

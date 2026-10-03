@@ -21,11 +21,11 @@ type PeerMessage interface {
 	WriteTo(*bitstream.SchemaBitWriter)
 }
 
-// MarshalPeerPacket writes the observed packet flag, linked messages, and end
+// MarshalPeerControlPacket writes the control discriminator, linked messages, and end
 // marker. Message headers carry native object size, not encoded body length.
-func MarshalPeerPacket(unknownPrefix bool, messages ...PeerMessage) []byte {
+func MarshalPeerControlPacket(messages ...PeerMessage) []byte {
 	var w bitstream.SchemaBitWriter
-	w.WriteBit(unknownPrefix)
+	w.WriteBit(true)
 	for _, message := range messages {
 		w.WriteBit(true)
 		bounded(&w, uint64(message.peerKind()), 6)
@@ -78,17 +78,19 @@ func (a PeerAddress) WriteTo(w *bitstream.SchemaBitWriter) {
 	}
 }
 
-// ConnectRequest is native 0x008c8be8's 44-byte object.
+// ConnectRequest is native 0x008c8be8's 44-byte object. Generation is
+// allocated by 008a0924; InitialSequence seeds the receive window at sequence-1
+// (008a0548). Neither field is the enclosing bdDTLS packet sequence.
 type ConnectRequest struct {
-	Unknown00, Unknown04 uint32
-	Address              PeerAddress
+	Generation, InitialSequence uint32
+	Address                     PeerAddress
 }
 
 func (ConnectRequest) peerKind() PeerMessageKind { return PeerConnectRequest }
 func (ConnectRequest) nativeSize() uint16        { return 0x2c }
 func (c ConnectRequest) WriteTo(w *bitstream.SchemaBitWriter) {
-	w.WriteUint(uint64(c.Unknown00), 32)
-	w.WriteUint(uint64(c.Unknown04), 32)
+	w.WriteUint(uint64(c.Generation), 32)
+	w.WriteUint(uint64(c.InitialSequence), 32)
 	c.Address.WriteTo(w)
 }
 

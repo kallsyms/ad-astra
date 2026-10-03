@@ -4,10 +4,10 @@ import "time"
 
 // Caller holds activityInstance.mu. This is transport liveness, not an
 // acknowledgement that the server accepted any particular sensed field.
-func (a *activityInstance) senseStatus(s *Session, req SelectedAccountRequest, now time.Time) (SelectedAccountResponse, bool) {
+func (a *activityInstance) senseStatus(s *Session, req SelectedAccountRequest, now time.Time) (SelectedAccountResponse, bool, error) {
 	n := s.restorationSocket - 1
 	if a.retired || n < 0 || n >= len(a.sockets) || a.sockets[n] != s || s.closed.Load() || req.Kind != SAKind06 {
-		return SelectedAccountResponse{}, false
+		return SelectedAccountResponse{}, false, nil
 	}
 	// Initial admission and cross-host handoffs have their own sensor-map
 	// ordering. Only enable this after the private scene has been published.
@@ -16,36 +16,11 @@ func (a *activityInstance) senseStatus(s *Session, req SelectedAccountRequest, n
 	core := s.selectedCore
 	admitted := core != nil && core.Story != nil && core.Story.Kind == a.kind && core.Published
 	if !s.claimSenseStatus(req, now, admittedMissionStatusInterval, &a.lastSenseStatus[n], admitted) {
-		return SelectedAccountResponse{}, false
+		return SelectedAccountResponse{}, false, nil
 	}
-	var body []byte
-	if n == 0 {
-		body = a.missionClockStatusBody(now)
+	if n == 0 && a.gameplayCompletedAt.IsZero() {
+		row, err := s.gameplayStatusResponse(req.ServiceToken, true)
+		return row, err == nil, err
 	}
-	return s.senseStatusResponse(req, body), true
-}
-
-// Mission time is optional content of a status response, independent of the
-// transport's admission and response cadence. Caller holds activityInstance.mu.
-func (a *activityInstance) missionClockStatusBody(now time.Time) []byte {
-	if a.gameplayStartedAt.IsZero() {
-		return nil
-	}
-	sample := now
-	if !a.gameplayCompletedAt.IsZero() {
-		sample = a.gameplayCompletedAt
-	}
-	ticks := max(time.Duration(0), sample.Sub(a.gameplayStartedAt)) / (100 * time.Millisecond)
-	if ticks > 0x7fffffff {
-		return nil
-	}
-	record, bits, err := buildMissionClockRecord(int32(ticks))
-	if err != nil {
-		return nil
-	}
-	body, err := buildMissionRecordBody(StorySensorKey{0x4786c0e0, 15, 0}, record, bits)
-	if err != nil {
-		return nil
-	}
-	return body
+	return s.senseStatusResponse(req, nil), true, nil
 }

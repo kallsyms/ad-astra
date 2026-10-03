@@ -1,0 +1,609 @@
+{
+  "result": "FAILED full Guardian baseline; independent automatic City handoff failed",
+  "source": {
+    "source_manifest": "4e458565b2da12d6d8d1c24480e52fc3568ba055072d8c04d5175294d84bccb7",
+    "binary_sha256": "9c4d7eed3989546bae4e692a7c19b7488dbc4ead223e0e113e6584b0cc412eae",
+    "historical_db_sha256": "58f203d6fe67f9365a38539adfc0436074154775d4af1ad1f8c3906260adbc9b",
+    "starting_db_sha256": "3cda7cd0f1cfab0d920a5bdc380caa37a741487fed84fbc1cf9b45954467a4d8",
+    "setup_only_change": "existing RPCN identity bound to local-account; no gameplay fields changed",
+    "baseline_files": {
+      "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+      "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+      "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+      "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+    },
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "decoder_policy": "PPU and SPU LLVM",
+    "assists_planned": "bounded player vitality100x after rifle; actual controller attacks; guarded measured travel"
+  },
+  "historical_input_limit": "Q baseline history reproduced; explicit player death remains a different input from successful historical P, so this is not an isolated resource-regression proof.",
+  "combat": {
+    "state": {
+      "groups": {
+        "10": "cleared",
+        "11": "cleared",
+        "12": "cleared",
+        "8": "cleared",
+        "9": "cleared"
+      },
+      "phase": "postgame",
+      "stats": {
+        "deaths": 1,
+        "kills": 1,
+        "precision": 1,
+        "primary": 1
+      }
+    },
+    "incidents": [
+      {
+        "frame": 3875,
+        "time": 1790719042.1714077,
+        "connection": 1,
+        "tags": [
+          606,
+          1484,
+          1893,
+          2396,
+          1948,
+          1990,
+          2547,
+          3044,
+          3053,
+          1105
+        ],
+        "args": [],
+        "bytes": 204,
+        "serial": "2d21c91e",
+        "kind": 2,
+        "subject": "200000000ef35ec8",
+        "classification": "kill"
+      },
+      {
+        "frame": 3901,
+        "time": 1790719055.458597,
+        "connection": 1,
+        "tags": [
+          606,
+          1484,
+          1662,
+          2184
+        ],
+        "args": [],
+        "bytes": 192,
+        "serial": "2d21c91f",
+        "kind": 2,
+        "subject": "200000000ef35ec8",
+        "classification": "death"
+      }
+    ],
+    "squad_transitions": [
+      {
+        "frame": 2563,
+        "time": 1790718305.0585225,
+        "index": 12,
+        "state": 1,
+        "fields": {
+          "4": 127,
+          "6": 1,
+          "7": 1,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2563,
+        "time": 1790718305.0585225,
+        "index": 11,
+        "state": 1,
+        "fields": {
+          "4": 127,
+          "6": 1,
+          "7": 1,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2563,
+        "time": 1790718305.0585225,
+        "index": 10,
+        "state": 1,
+        "fields": {
+          "4": 127,
+          "6": 1,
+          "7": 1,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2563,
+        "time": 1790718305.0585225,
+        "index": 9,
+        "state": 1,
+        "fields": {
+          "4": 127,
+          "6": 1,
+          "7": 1,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2563,
+        "time": 1790718305.0585225,
+        "index": 8,
+        "state": 1,
+        "fields": {
+          "4": 127,
+          "6": 1,
+          "7": 1,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2784,
+        "time": 1790718420.242441,
+        "index": 8,
+        "state": 3,
+        "fields": {
+          "6": 1,
+          "7": 3,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2785,
+        "time": 1790718420.6726265,
+        "index": 9,
+        "state": 3,
+        "fields": {
+          "6": 1,
+          "7": 3,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2788,
+        "time": 1790718421.091178,
+        "index": 10,
+        "state": 3,
+        "fields": {
+          "6": 1,
+          "7": 3,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2806,
+        "time": 1790718427.057287,
+        "index": 11,
+        "state": 3,
+        "fields": {
+          "6": 1,
+          "7": 3,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2827,
+        "time": 1790718432.5455878,
+        "index": 12,
+        "state": 3,
+        "fields": {
+          "6": 1,
+          "7": 3,
+          "8": 0,
+          "9": 1
+        }
+      },
+      {
+        "frame": 2863,
+        "time": 1790718444.809644,
+        "index": 9,
+        "state": 4,
+        "fields": {
+          "6": 1,
+          "7": 4,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3288,
+        "time": 1790718658.5255575,
+        "index": 12,
+        "state": 4,
+        "fields": {
+          "6": 1,
+          "7": 4,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3288,
+        "time": 1790718658.5255575,
+        "index": 8,
+        "state": 4,
+        "fields": {
+          "6": 1,
+          "7": 4,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3289,
+        "time": 1790718658.5281138,
+        "index": 11,
+        "state": 4,
+        "fields": {
+          "6": 1,
+          "7": 4,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3420,
+        "time": 1790718745.897446,
+        "index": 10,
+        "state": 4,
+        "fields": {
+          "6": 1,
+          "7": 4,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3878,
+        "time": 1790719042.1781044,
+        "index": 9,
+        "state": 2,
+        "fields": {
+          "3": 0,
+          "4": 127,
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3904,
+        "time": 1790719055.4631085,
+        "index": 8,
+        "state": 2,
+        "fields": {
+          "4": 127,
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3905,
+        "time": 1790719056.0796278,
+        "index": 10,
+        "state": 2,
+        "fields": {
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3907,
+        "time": 1790719057.136797,
+        "index": 11,
+        "state": 2,
+        "fields": {
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        }
+      },
+      {
+        "frame": 3908,
+        "time": 1790719057.5170255,
+        "index": 12,
+        "state": 2,
+        "fields": {
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        }
+      }
+    ],
+    "interpretation": "One actual kill clears group9; explicit2184 player death precedes remaining8/10/11/12 clear reports and ship departure. Rahn alive in last image. Unchanged guardian.js predicate vs69fe05b: preexisting predicate flaw unless upstream lifecycle routing differs."
+  },
+  "ship_movie_events": {
+    "2120": {
+      "frame": 3971,
+      "time": 1790719063.392709
+    },
+    "734": {
+      "frame": 4086,
+      "time": 1790719148.4059296
+    }
+  },
+  "continue": [
+    {
+      "time": 1790719166.745172,
+      "control": "triangle",
+      "seconds": 4
+    }
+  ],
+  "handoff": {
+    "city_selection": null,
+    "tower_selection": null,
+    "movies": {},
+    "tower_current": null,
+    "tower_last_client": 0,
+    "tower_left": false,
+    "observation_end": 1790719281.0713038,
+    "stop_reason": "bounded same-session Orbit observation after ordinary Continue; no manual activity selection"
+  },
+  "awards": [
+    {
+      "event": "combat/1/kill/2d21c91e/1",
+      "items": [],
+      "completed_history": []
+    },
+    {
+      "event": "mission-complete",
+      "items": [
+        {
+          "hash": 2390487994,
+          "bucket": "ship"
+        }
+      ],
+      "completed_history": [
+        40
+      ]
+    }
+  ],
+  "pending_rewards": 0,
+  "equipment": [
+    {
+      "bucket": "primary",
+      "item_id": "61cc56f69051ad17"
+    },
+    {
+      "bucket": "ship",
+      "item_id": "60dd420c9b94a12c"
+    }
+  ],
+  "assistance": "Guarded saved-route memory travel; ordinary controller combat by one Luna/low conversation; bounded vitality100x/refresh. Camera guard stopped helper after death; no stale restore write, emulator memory discarded on owned teardown. No enemy health/mission counter/sensor/selector writes.",
+  "divide": [
+    {
+      "frame": 1467,
+      "sensor": [
+        1,
+        16
+      ],
+      "field": "7",
+      "value": 1
+    },
+    {
+      "frame": 1467,
+      "sensor": [
+        1,
+        15
+      ],
+      "field": "7",
+      "value": 1
+    },
+    {
+      "frame": 1467,
+      "sensor": [
+        1,
+        14
+      ],
+      "field": "7",
+      "value": 1
+    },
+    {
+      "frame": 1877,
+      "sensor": [
+        2,
+        5
+      ],
+      "field": "2",
+      "value": 1
+    },
+    {
+      "frame": 1924,
+      "sensor": [
+        2,
+        5
+      ],
+      "field": "2",
+      "value": 2
+    },
+    {
+      "frame": 1928,
+      "sensor": [
+        2,
+        5
+      ],
+      "field": "7",
+      "value": 1
+    },
+    {
+      "frame": 1937,
+      "sensor": [
+        2,
+        11
+      ],
+      "field": "2",
+      "value": 1
+    },
+    {
+      "frame": 1961,
+      "sensor": [
+        2,
+        5
+      ],
+      "field": "7",
+      "value": 2
+    },
+    {
+      "frame": 1967,
+      "sensor": [
+        2,
+        5
+      ],
+      "field": "2",
+      "value": 3
+    },
+    {
+      "frame": 1985,
+      "sensor": [
+        2,
+        11
+      ],
+      "field": "2",
+      "value": 2
+    },
+    {
+      "frame": 1988,
+      "sensor": [
+        2,
+        11
+      ],
+      "field": "7",
+      "value": 1
+    },
+    {
+      "frame": 1996,
+      "sensor": [
+        1,
+        15
+      ],
+      "field": "7",
+      "value": 3
+    },
+    {
+      "frame": 1997,
+      "sensor": [
+        1,
+        16
+      ],
+      "field": "7",
+      "value": 3
+    },
+    {
+      "frame": 2022,
+      "sensor": [
+        2,
+        11
+      ],
+      "field": "7",
+      "value": 2
+    },
+    {
+      "frame": 2028,
+      "sensor": [
+        2,
+        11
+      ],
+      "field": "2",
+      "value": 3
+    },
+    {
+      "frame": 2434,
+      "sensor": [
+        1,
+        15
+      ],
+      "field": "7",
+      "value": 2
+    }
+  ],
+  "route_correction": {
+    "session": "Guardian C, same emulator PID182",
+    "boundary": "dock_loading_boundary",
+    "previous_route_elapsed_seconds": 215.28035402297974,
+    "failure": "destination bubble not reached; not a 215s load wait",
+    "before_camera_position": [
+      118.74742889404297,
+      -569.4120483398438,
+      6.6904497146606445
+    ],
+    "ordinary_actions": [
+      {
+        "stick": "left",
+        "x": 1,
+        "y": 0,
+        "duration_seconds": 0.6
+      },
+      {
+        "stick": "left",
+        "x": 0,
+        "y": -1,
+        "duration_seconds": 2
+      }
+    ],
+    "after_camera_position": [
+      121.65192413330078,
+      -567.0432739257812,
+      6.868800640106201
+    ],
+    "visual": "guardian-c-dock-correction.png displays DOCK13",
+    "resume_hop": "dock_loaded",
+    "replayed_boundary_memory_write": false,
+    "guard_bypass": false
+  },
+  "cleanup": {
+    "time": "2026-09-29T22:02:12.164771+00:00",
+    "containers_running": {
+      "d1-generated-client2-20260926": "false",
+      "d1-generated-server-20260926": "false"
+    },
+    "restored_baseline": {
+      "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+      "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+      "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+      "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+    },
+    "evidence_sha256": {
+      "guardian-c-after-combat.png": "9899e3aa0d893e3c546865b52a57eb2698393b88dc9271740d8a879117bbd3fa",
+      "preflight.json": "233d4b1ce717a10f7965534f0b3bd5ed886029d69aa4b898eed1677cbea27193",
+      "db-binding-proof.json": "c5e342e3802272a12cdce9efd05aab21995978f1872855c3b3ed9444bfb45c84",
+      "guardian-c-current.png": "9d2596688619f1f7e123adabb4c970831a2d92a172842d66a30d9aff5c340292",
+      "trial.sqlite": "f3c3ffe0df3942a2a5741c244d6a4455f3b0f80da9af5283a7a6ad1240932a44",
+      "RPCS3.log": "a78e6db6b8675b30d39dd39fa29da48eba4c9533c69e45d465c0fd5b0ec72da3",
+      "tested-start.sh": "09a3240f4aba3ea014504f5feed05ea7a25e23b672ecc03c2a72d2389441ddb1",
+      "guardian-c-dock-correction.png": "62334c1d40bb396c480fa31140292700228ac0b8ff0e9f3e65a33b257103bf7a",
+      "trial.jsonl": "3a8e04b9219ac6e04f64728f40a414e18a73097c0c896f8826222c98d8d58312",
+      "cleanup.py": "4aa65ebb6f9462ea36f2a2bb3e908ee326edfb0186ae881ad3cbed504b7ed989",
+      "dock-squad-senses.json": "5ad7f30752fbaedf70643e1e660911f6665085cf30c45675b5a6960ccfc741a4",
+      "divide-squad-senses.json": "61822044a527641050f315835e78616c991f8f2d57562448f75c5cae6bf81dad",
+      "divide-later-senses.json": "fcbf1d08ab0e9c9605ff11e08568914146cb65c57ab4cc69464248ea73041b2a",
+      "server.log": "9cbe0f4ea5f79a52b6a160e4e1bec421dca76b541dab9c63e3a960be6e476e32",
+      "guardian-c-after-continue.png": "0a08f407f030782dfdf50fb82fb7a68bb449c82495586eab6738e4f26033c3bc"
+    },
+    "runtime_assists": "emulator stopped; temporary memory state discarded"
+  },
+  "media_sha256": {
+    "results.png": "076cd3f0ef05a49aca0043177313fefccfb25f5ac05e33754920fb5bc729c0ac",
+    "after-continue-orbit.png": "0a08f407f030782dfdf50fb82fb7a68bb449c82495586eab6738e4f26033c3bc",
+    "trial-c-rifle-pickup.png": "86cbaa2f128d1c8e7884bb48a868f81280891673766741db2ce2d1388c329da3",
+    "living-rahn-before-death.png": "541e05b0cda7f50098cd1c72e444327c5b0b5e9c7d2e620c43c5b2880dd78496",
+    "historical-p-rifle-pickup.png": "473966a0581254888ac4f534754db17ac139489fa19d7b00fc2d1e45ef2dd3dd"
+  },
+  "death_window_sha256": "384e5540161182bf408d9b7c12c907bd63c2c50345b77c78d8dd6a6b4ac5b51a",
+  "remaining": "No Guardian combat pass, City movies or Tower admission. Startup full-window staging and remaining mission/static/crypto baseline queue remain open."
+}

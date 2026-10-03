@@ -6,8 +6,15 @@ import "fmt"
 // a neutral constructor. Population is activated separately by mission commands.
 func devilsLairEntryCommands(state string) ([]storySensorCommand, error) {
 	switch state {
-	case "aa58dac2":
+	case "16ef45fe":
+		// Independent July27/July29 Rocketyard first-entry scenes enable both
+		// authored route placements; later owned state supersedes this default.
 		return []storySensorCommand{
+			{Role: 1, Registry: 0x3c3ec728, Name: "phase00.pt_rocketyard_to_blast01", Family: 29, State: TriggerInitialState{Enabled: true}},
+			{Role: 1, Registry: 0x3c3ec728, Name: "phase00.obj_s1_phase00_m1._player_trigger", Family: 29, State: TriggerInitialState{Enabled: true}},
+		}, nil
+	case "aa58dac2":
+		commands := []storySensorCommand{
 			{
 				Role:     1,
 				Registry: 0x4c63792c,
@@ -989,7 +996,24 @@ func devilsLairEntryCommands(state string) ([]storySensorCommand, error) {
 					},
 				},
 			},
-		}, nil
+		}
+		// These scenario-registry placements are local to Refinery. Both
+		// independent July27/July29 entry snapshots enable them, including
+		// the actual trash/playfight and later Blast-approach input gates.
+		for _, name := range []string{
+			"phase01.pt_wake_trash01",
+			"phase01.pt_wake_playfight01",
+			"phase01.pt_refinery_central01",
+			"phase01.pt_play_s01_xx45",
+			"phase01.obj_s1_phase01_m1._player_trigger",
+			"phase03.obj_s1_phase03_m1._player_trigger",
+		} {
+			commands = append(commands, storySensorCommand{
+				Role: 1, Registry: 0x3c3ec728, Name: name, Family: 29,
+				State: TriggerInitialState{Enabled: true},
+			})
+		}
+		return commands, nil
 	case "e54193d4":
 		return []storySensorCommand{
 			{

@@ -19,7 +19,15 @@ type cityArrivalState struct {
 	Lifetime            ActivityLifetimeState
 	Phase               int
 	LoadReady           bool
+	StartAcknowledged   bool
 	CompletionPublished bool
+	completionPending   bool
+	countdownPending    bool
+	loadRevision        uint32
+	continuation        cityContinuation
+	observed            map[StorySensorKey]observedCinematicState
+	nextObservation     uint64
+	entryLoadPending    bool
 }
 
 func newCityArrivalState(core *selectedAccountCore) (*cityArrivalState, error) {
@@ -41,11 +49,20 @@ func newCityArrivalState(core *selectedAccountCore) (*cityArrivalState, error) {
 	}
 	state.Lifetime.Unknown02 = false
 	state.selectPhase(0)
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = make(map[StorySensorKey]missionSensorState)
+	}
+	core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}] = state.Lifetime
+	for i, key := range state.Keys {
+		core.MissionAuthority[key] = state.Movies[i]
+	}
 	return state, nil
 }
 func (state *cityArrivalState) selectPhase(phase int) {
 	state.Phase = phase
 	state.LoadReady = false
+	state.StartAcknowledged = false
+	state.loadRevision = 0
 	state.Lifetime.PhaseIndex = int32(phase)
 	state.Lifetime.MapBubble = 3
 	name := "cine_106_trv_phase"
@@ -57,19 +74,26 @@ func (state *cityArrivalState) selectPhase(phase int) {
 func (state *cityArrivalState) records(core *selectedAccountCore, reset bool) (map[StorySensorKey]initialSensorRecord, error) {
 	records := map[StorySensorKey]initialSensorRecord{}
 	for i, movie := range state.Movies {
-		record, err := movie.record(reset)
+		if published, ok := core.MissionAuthority[state.Keys[i]].(CinematicSensorState); ok {
+			movie = published
+		}
+		record, err := missionCommandRecord(movie, reset)
 		if err != nil {
 			return nil, err
 		}
 		records[state.Keys[i]] = record
 	}
-	life, err := state.Lifetime.record(reset)
+	lifetime := state.Lifetime
+	if published, ok := core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}].(ActivityLifetimeState); ok {
+		lifetime = published
+	}
+	life, err := missionCommandRecord(lifetime, reset)
 	if err != nil {
 		return nil, err
 	}
 	records[StorySensorKey{0x4786c0e0, 16, 3}] = life
-	// Cinematic activities have empty statistics vectors, unlike combat. The
-	// unresolved optional scoreboard reference retains its native absent default.
+	// Cinematic activities have empty statistics vectors, unlike combat.
+	// The admitted clock reference is retained with the owned scoreboard.
 	board := initialActivityScoreboard([20]uint64{core.Join.Identity.CharacterKey}, core.Definition.HasGameplayStatistics)
 	// Cinematic defaults apply only until this activity owns a scoreboard.
 	// Reinitializing a client scene must retain committed statistics/rewards;
@@ -84,19 +108,12 @@ func (state *cityArrivalState) records(core *selectedAccountCore, reset bool) (m
 	records[StorySensorKey{0x4786c0e0, 15, 0}] = record
 	return records, nil
 }
-func (state *cityArrivalState) advance(core *selectedAccountCore, clock uint32, startAcknowledged bool) (bool, error) {
+func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowledged bool) (bool, error) {
 	if !core.Published || state.Phase > 1 {
 		return false, nil
 	}
-	if core.Load.GoalPhase == 0 && core.Load.Goal.Index == int32(25+state.Phase) {
-		state.LoadReady = true
-	}
-	if !state.LoadReady {
-		return false, nil
-	}
-	movie := &state.Movies[state.Phase]
-	if movie.Phase != CinematicIdle {
-		return false, nil
+	if startAcknowledged && core.Load.GoalPhase == 0 && core.Load.Goal.Index == int32(25+state.Phase) {
+		state.StartAcknowledged = true
 	}
 	ready, started := false, false
 	if player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]; ok && player.PlayerState != nil {
@@ -104,23 +121,39 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, clock uint32, 
 		ready = metadata.ContentOrdinal == 3 && metadata.Ready()
 		started = ready && metadata.Started()
 	}
-	if state.Phase == 1 {
-		ready = true
-		started = startAcknowledged
-	}
 	changed := false
-	if ready && state.Lifetime.Phase == ActivityLifetimeInitial {
+	// Manager readiness precedes load application in hardware3591→3596.
+	// Only cinematic activation depends on the successfully applied load.
+	if state.Phase == 0 && ready && state.Lifetime.Phase == ActivityLifetimeInitial {
 		state.Lifetime.Phase = ActivityLifetimeReady
+		core.observeCityState(StorySensorKey{0x4786c0e0, 16, 3}, state.Lifetime)
 		changed = true
 	}
+	if core.Publication.loadPending() {
+		return changed, nil
+	}
+	if core.Load.GoalPhase == 0 && core.Load.Goal.Index == int32(25+state.Phase) {
+		state.LoadReady = true
+	}
+	if !state.LoadReady {
+		return changed, nil
+	}
+	movie := &state.Movies[state.Phase]
+	if movie.Phase != CinematicIdle {
+		return changed, nil
+	}
+	if state.Phase == 1 {
+		started = state.StartAcknowledged
+	}
 	if started {
-		if clock > 0x7fffffff {
-			return false, fmt.Errorf("city cinematic clock exceeds signed range")
-		}
+		lifetimeChanged := state.Lifetime.Phase != ActivityLifetimeCinematic
 		state.Lifetime.Phase = ActivityLifetimeCinematic
-		movie.Unknown00 = int32(clock)
 		movie.Phase = CinematicPlaying
 		movie.Unknown08 = true
+		if lifetimeChanged {
+			core.observeCityState(StorySensorKey{0x4786c0e0, 16, 3}, state.Lifetime)
+		}
+		core.observeCityState(state.Keys[state.Phase], *movie)
 		changed = true
 	}
 	return changed, nil
@@ -157,27 +190,15 @@ func (state *cityArrivalState) incident(core *selectedAccountCore, event uint16,
 			return false, nil
 		}
 		*movie = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}
-		if phase == 0 {
-			state.selectPhase(1)
-			core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
-			core.Load.GoalPhase = 2
-			core.Globals.InsertionPoint = 26
-		} else {
-			state.Phase = 2
-			state.Lifetime.Phase = ActivityLifetimePhase(8)
-			state.Lifetime.Unknown01 = 0
-			state.Lifetime.PhaseIndex = 2
-			state.Lifetime.PhaseHash = EmptyDefinitionHash
-			state.Lifetime.MapBubble = -1
-			core.Load.Goal = WorldLoadReference{Unknown00: 3, Index: -1, Hash: EmptyDefinitionHash}
-			core.Load.GoalPhase = 2
-			core.Globals.InsertionPoint = -1
-		}
-		core.Membership.Load = core.Load.Marshal()
+		// The exact retirement receipt makes the next phase eligible.
+		// Do not mutate load/lifetime ahead of this singleton publication.
 	default:
 		return false, nil
 	}
 	state.LastIncident[phase] = resourcePointer(in.Header.Serial)
+	if event != IncidentCinematicStarted {
+		core.observeCityState(key, *movie)
+	}
 	return event != IncidentCinematicStarted, nil
 }
 func (s *Session) cityArrival() bool {
@@ -222,6 +243,11 @@ func (s *Session) handleCityArrival(ctx context.Context, _ Plaintext, req Select
 			}
 		}
 	}
+	return s.publishCityArrivalInput(ctx, req)
+}
+
+// Reconsider retained input after the coordinator writes the matching load.
+func (s *Session) publishCityArrivalInput(ctx context.Context, req SelectedAccountRequest) error {
 	unlock, err := s.lockDestinationAdmission(req)
 	if err != nil {
 		return err
@@ -232,7 +258,6 @@ func (s *Session) handleCityArrival(ctx context.Context, _ Plaintext, req Select
 		return nil
 	}
 	state := core.City
-	changed, loadChanged := false, false
 	if req.Kind == SAIncident {
 		in, err := DecodeStoryIncident(req.Body)
 		if err != nil {
@@ -245,60 +270,44 @@ func (s *Session) handleCityArrival(ctx context.Context, _ Plaintext, req Select
 				unlock()
 				return err
 			}
-			previous := core.Load.Goal
-			changed, err = state.incident(core, in.Events[0], movie)
-			if err != nil {
+			if _, err := state.incident(core, in.Events[0], movie); err != nil {
 				unlock()
 				return err
 			}
-			loadChanged = previous != core.Load.Goal
 		}
 	}
 	s.towerBubble.advanceSensorClock(time.Now())
-	advanced, err := state.advance(core, s.towerBubble.sensorSequence, req.Kind == SARefreshInspirations)
-	if err != nil {
+	acknowledged := state.loadRevision != 0 && core.MembershipAcknowledged >= state.loadRevision
+	if _, err := state.advance(core, acknowledged); err != nil {
 		unlock()
 		return err
 	}
-	changed = changed || advanced
-	complete := state.Phase == 1 && state.LoadReady && !state.CompletionPublished
-	var rows []SelectedAccountResponse
-	if changed {
-		records, err := state.records(core, false)
-		if err != nil {
-			unlock()
-			return err
-		}
-		body, err := marshalSensorUpdates(records)
-		if err != nil {
-			unlock()
-			return err
-		}
-		rows = append(rows, s.towerBubble.sensorResponse(req.ServiceToken, body))
+	if state.Phase == 1 && state.LoadReady && !state.CompletionPublished {
+		state.completionPending = true
 	}
-	if loadChanged {
-		globals, err := core.Globals.Marshal()
-		if err != nil {
-			unlock()
-			return err
-		}
-		s.towerBubble.global = globals
-		core.Membership.Revision++
-		s.towerBubble.revision = core.Membership.Revision
-		rows = append(rows, s.towerBubble.generatedResponse(req.ServiceToken, SAGlobalActivityState, globals), s.towerBubble.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal()))
+	if core.Publication.loadPending() {
+		// Retain this request context for the exact baseline/application receipt
+		// to reconsider an acknowledgment received while its write was pending.
+		s.scheduleSelectedAccountPublication(ctx, core)
 	}
+	complete := state.completionPending
+	generation := s.resourceJoinGeneration
 	unlock()
+	// This outer adapter does not hold activity.mu. Award/character refresh
+	// remains independent retained work if a later movie incident changes phase.
 	if complete {
 		if err := s.completeCityArrival(ctx); err != nil {
 			return err
 		}
 		s.mu.Lock()
-		if s.selectedCore == core {
-			state.CompletionPublished = true
+		if s.selectedCore != core || s.resourceJoinGeneration != generation || s.closed.Load() {
+			s.mu.Unlock()
+			return errStoryStreamPending
 		}
+		state.CompletionPublished, state.completionPending = true, false
 		s.mu.Unlock()
 	}
-	return s.sendSelectedAccountResponsesAndWait(ctx, rows)
+	return s.sendOwnedCinematicState(ctx, req, false, "city-state")
 }
 
 // Retail records City history41 when the second scene reports load-goal ready,
@@ -328,16 +337,20 @@ func (s *Session) completeCityArrival(ctx context.Context) error {
 	if a.retired || main.missionInstance() != a || a.sockets[0] != s {
 		return fmt.Errorf("city completion belongs to retired mission")
 	}
+	completion, err := main.captureActivityCompletion(s, a)
+	if err != nil {
+		return err
+	}
 	owner := strings.SplitN(a.owner, "/", 2)
 	if len(owner) != 2 {
 		return fmt.Errorf("invalid City arrival owner")
 	}
-	_, _, err := s.server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "city-arrival", AccountID: owner[0], CharacterID: owner[1], CompletedHistory: []int{41}})
+	_, _, err = s.server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "city-arrival", AccountID: owner[0], CharacterID: owner[1], CompletedHistory: []int{41}})
 	if err != nil {
 		return err
 	}
 	if main.closed.Load() {
 		return fmt.Errorf("city arrival investment connection unavailable")
 	}
-	return main.sendOwnedCharacterRefresh(ctx)
+	return main.sendOwnedCharacterRefresh(ctx, completion)
 }

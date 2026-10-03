@@ -52,7 +52,7 @@ func generatedDevilsLairSepiksInitial(retained map[StorySensorKey]initialSensorR
 			case 3:
 				// Zero vectors are a tested constructor-compatible annotation
 				// elsewhere, not an established Sepiks objective program.
-				state.AIObjective = &AIObjectiveInitialState{}
+				state.AIObjective = zeroAIObjectiveInitialState()
 			case 1:
 				objective := "obj_bossbattle_fallen"
 				if def.Name == "sq_dropship_fallen01" {

@@ -22,6 +22,7 @@ import (
 
 	oauth "github.com/go-oauth2/oauth2/v4"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"golang.org/x/oauth2"
 )
 
@@ -49,7 +50,7 @@ func addUser(t *testing.T, s *Server, id string) {
 }
 func grantCode(t *testing.T, s *Server, uid string) (string, string) {
 	t.Helper()
-	verifier := random()
+	verifier := securetoken.New()
 	h := sha256.Sum256([]byte(verifier))
 	c := s.Config.Consumers[0]
 	ti, e := s.Manager.GenerateAuthToken(context.Background(), oauth.Code, &oauth.TokenGenerateRequest{ClientID: c.ID, UserID: uid, RedirectURI: c.RedirectURI, Scope: "destiny", CodeChallenge: base64.RawURLEncoding.EncodeToString(h[:]), CodeChallengeMethod: oauth.CodeChallengeS256})
@@ -82,7 +83,7 @@ func TestOAuthCodePKCERefreshIsolationAndRevocation(t *testing.T) {
 	}
 	code, verifier := grantCode(t, s, "alice")
 	c := s.Config.Consumers[0]
-	form := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {c.RedirectURI}, "code_verifier": {random()}}
+	form := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {c.RedirectURI}, "code_verifier": {securetoken.New()}}
 	if status, _ := tokenRequest(t, ts, c, form); status != 400 {
 		t.Fatal("accepted bad PKCE", status)
 	}
@@ -339,7 +340,7 @@ func authTestPath(t *testing.T) string {
 	if e != nil {
 		t.Fatal(e)
 	}
-	name := "auth_" + digest(t.Name() + random())[:24]
+	name := "auth_" + digest(t.Name() + securetoken.New())[:24]
 	admin, e := sql.Open("pgx", dsn)
 	if e != nil {
 		t.Fatal(e)

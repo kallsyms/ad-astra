@@ -91,10 +91,11 @@ func (s *Session) observePublicResources(payload []byte) {
 }
 
 func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) (bool, error) {
-	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || s.role != "main" || len(plain.Payload) != 9 {
+	request, err := ParseResourceSubscriptionRequest(plain.Payload)
+	if err != nil || s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || s.role != "main" {
 		return false, nil
 	}
-	typ, key := uint32(plain.Payload[0]), binary.BigEndian.Uint64(plain.Payload[1:])
+	typ, key := uint32(request.ParentKind), request.ParentKey
 	if typ != 0 && typ != 2 {
 		return false, nil
 	}

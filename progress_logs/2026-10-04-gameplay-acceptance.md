@@ -255,3 +255,49 @@ copying. A concurrent-observation regression verifies that each caller receives
 its own image and that temporary captures are removed. Both remote-helper tests
 and both Guardian orchestration tests pass. This is a tooling correction, not a
 server protocol change.
+
+### 2026-10-04 — Fresh Guardian exposes a split scene-handoff loss
+
+Created a genuinely new Awoken feminine Titan through native01f5 in a previously
+nonexistent `-seed none` database. Its initial12 items contained no weapon or
+ship. Ordinary rifle pickup1332 produced one new equipped Khvostov; publication
+1335 and visual25→24 ammunition prove native delivery and firing. The measured
+route required slightly longer corner/trigger movements, now recorded without
+relaxing any signal guard. Two Dreg deaths occurred while the original route
+orchestrator restored health after guard stops; normal respawns retained the
+same character and weapon. Separate bounded vitality maintenance then remained
+independent of route pauses.
+
+Luna used one continuous conversation. The fresh subclass has no owned supported
+super component: only jump/melee are initially selected. No talent/progression
+unlock was injected. Visual rifle/melee driving earned one kill, but repeatedly
+lost aim. Brief decision-pause assistance was also slow, so the driver was
+stopped and the existing guarded `rpcs3_mission_aim.py` performed real controller
+rifle bursts against visually identified current units. Only player camera
+angles and player vitality were assisted. No NPC health, ammunition, mission
+sensor or completion state was written. Native descriptor decoding independently
+confirms eight owned-attacker kills and two owned-victim deaths, with no decode
+errors. All five final groups reached cleared2 and the server entered `ship`.
+
+The ship scene then timed out with native pumpkin77 before movie29 began; this
+is **not** a completed fresh-character acceptance. The initial hypothesis that
+a missing inventory ship blocked loading was rejected: retail awards it after
+the cinematic/results. A static comparison found the actual ordering defect.
+The fresh run separated Requested105/flags/load observation8558 from withdrawal
+8559. A deferred old-scene snapshot consumed the first observation without
+retaining its membership publication; response8560 omitted it. The earlier
+successful run combined both observations in5079 and echoed them in5080.
+
+A behavioral regression passes the combined form and fails the split form on
+the old code. The shared selected-account path now stages the authority delta
+before deferring scene publication, so cancellation of the obsolete scene does
+not discard the observation. Immediate coupled publications reconcile it using
+the existing coordinator. Focused publication/Guardian/withdrawal tests pass.
+The filtered negative control is
+`captures/rpcs3/analysis/20261004-gameplay-acceptance/guardian-split-handoff.json`.
+Reward ordering and fresh inventory remain unchanged.
+
+RE provenance for the earlier cryptarch and the native-descriptor combat audit:
+`progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json` describes
+the local1.24 RE ELF; native gameplay uses
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.

@@ -632,6 +632,12 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if core.Published && needsDestinationScene && core.ownsPhaseScenePublication() && s.activity != nil {
 			index := sceneReference.Index
 			initialize := committed && !core.ClientSceneInitialized
+			// The scene may wait for the old source's purge, then become
+			// obsolete when Current is withdrawn. Its client authority delta
+			// still needs replication (notably a separately reported Requested
+			// and load handshake). Keep that demand in the common coordinator;
+			// an immediate coupled scene publication reconciles it normally.
+			core.Publication.stage(delta, nil)
 			if loadTransition != nil {
 				s.scheduleSelectedAccountPublication(ctx, core)
 			}

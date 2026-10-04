@@ -500,3 +500,84 @@ func assertDarkPhaseTriggerRows(t *testing.T, rows []SelectedAccountResponse, en
 		t.Fatal("Lunar publication omitted authored phase triggers", found)
 	}
 }
+
+// A handoff can report Requested before withdrawing Current. The old scene's
+// deferred snapshot may then become obsolete, but its membership input remains
+// a live client observation and must reach the peer in either packetization.
+func TestPhaseSceneWithdrawalRetainsSparseAuthority(t *testing.T) {
+	for _, split := range []bool{false, true} {
+		name := "combined"
+		if split {
+			name = "split"
+		}
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var emitted []SelectedAccountResponse
+				token := [8]byte{7: 9}
+				join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: 42, ConnectionIdentity: 33}}
+				s, req, ctx := startupSessionWithJoin(t, guardianActivity, token, join, func(batch outboundBatch) {
+					emitted = append(emitted, feedbackBatchRows(t, batch)...)
+				})
+				defer s.retireSelectedAccountCore()
+				runtime, err := game.Open(ctx, "split-handoff", "owner", "guardian-intro", game.GuardianScript, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				a := &activityInstance{kind: "guardian-intro", game: runtime}
+				a.sockets[0] = s
+				s.activity = a
+				core, wire := s.selectedCore, &s.towerBubble
+				current := phaseSceneReferenceForTest(t, core.Catalog, 104)
+				wire.current = &current
+				wire.handoff, wire.purgeReceived = true, false
+				core.ClientSceneInitialized = true
+				core.VisitedScenes[104] = true
+				core.PhaseScenes.observeCurrent(current)
+				core.PhaseScenes.published = core.PhaseScenes.occurrence
+				goal := WorldLoadReference{Unknown00: 3, Index: 105, Hash: EmptyDefinitionHash}
+				core.Load.GoalPhase, core.Load.Goal = 2, goal
+				core.Membership.Load = core.Load.Marshal()
+				requested := worldAuthority{
+					Requested: &worldReference{bubbleReference: bubbleReference{Ordinal: 105, Index: 105, Hash: EmptyDefinitionHash}},
+					Flags:     resourcePointer(byte(10)), OtherFlags: resourcePointer(byte(3)),
+					SliceTransitionState: (WorldSliceTransitionState{Phase: 1, Reference: goal, StartTick: 100}).Marshal(),
+				}
+				withdrawn := &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}
+				send := func(authority worldAuthority) {
+					t.Helper()
+					var body SchemaBitWriter
+					body.WriteBit(true)
+					writeWorldDelta(&body, authority)
+					if _, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(req.ServiceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0)); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if split {
+					send(requested)
+					send(worldAuthority{Current: withdrawn})
+				} else {
+					requested.Current = withdrawn
+					send(requested)
+				}
+				if err := s.flushSelectedAccountPublication(ctx, core); err != nil {
+					t.Fatal(err)
+				}
+				synctest.Wait()
+				var received towerMembership
+				for _, row := range emitted {
+					if row.RowKind == SAReplicateMembership {
+						delta, ok := decodeTowerMembership(row.Body)
+						if !ok {
+							t.Fatal("invalid membership")
+						}
+						mergeTowerMembership(&received, delta)
+					}
+				}
+				got := received.Slots[0].Authority
+				if got == nil || got.Current == nil || got.Current.Index != -1 || got.Requested == nil || got.Requested.Index != 105 || got.Flags == nil || *got.Flags != 10 || got.OtherFlags == nil || *got.OtherFlags != 3 || !bytes.Equal(got.SliceTransitionState, requested.SliceTransitionState) {
+					t.Fatalf("withdrawal lost preceding sparse authority: %+v", got)
+				}
+			})
+		})
+	}
+}

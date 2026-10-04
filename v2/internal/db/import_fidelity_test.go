@@ -95,7 +95,7 @@ func TestImportedQuestAndRollSurviveRestartAndFurtherProgress(t *testing.T) {
 	q, _ := investment.QuestByRawKind(0x9738)
 	nine, kills := int32(9), int32(500)
 	quest := identity.Item{Hash: q.PublicHash, ID: "quest", Stack: 1, State: 2, Objectives: []identity.ItemObjective{{Hash: q.Objectives[1].Hash, Progress: &kills, Complete: true}, {Hash: q.Objectives[0].Hash, Progress: &nine}}}
-	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "member", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "member", CharacterID: "source", ClassType: 0, RaceHash: 2803282938, GenderType: 1}, Level: 40}, Progression: json.RawMessage(`{}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{importedWeapon(t)}}}, "Item": {{Items: []identity.Item{quest}}}}}}
+	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "member", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "member", CharacterID: "source", ClassType: 0, RaceHash: 2803282938, GenderType: 1}, Level: 40}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000}}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{importedWeapon(t)}}}, "Item": {{Items: []identity.Item{quest}}}}}}
 	result, err := store.ImportBungieCharacter(ctx, snapshot)
 	if err != nil || result.ImportedItems != 2 || len(result.Skipped) != 0 {
 		t.Fatal(result, err)
@@ -210,7 +210,7 @@ func TestImportFailureRollsBackCharacterItemsAndReceipt(t *testing.T) {
 	for n := range 65 {
 		items = append(items, identity.Item{Hash: q.PublicHash, ID: fmt.Sprintf("quest-%d", n), Stack: 1, Objectives: []identity.ItemObjective{{Hash: q.Objectives[0].Hash, Complete: true}, {Hash: q.Objectives[1].Hash, Complete: true}}})
 	}
-	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "member", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "member", CharacterID: "source", ClassType: 0}, Level: 40}, Progression: json.RawMessage(`{}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Item": {{Items: items}}}}}
+	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "member", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "member", CharacterID: "source", ClassType: 0}, Level: 40}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000}}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Item": {{Items: items}}}}}
 	if _, err = store.ImportBungieCharacter(ctx, snapshot); err == nil || !strings.Contains(err.Error(), "capacity") {
 		t.Fatal("expected bounded import rollback", err)
 	}

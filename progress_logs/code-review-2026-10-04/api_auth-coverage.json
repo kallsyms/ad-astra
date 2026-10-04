@@ -1,0 +1,664 @@
+{
+  "review_date": "2026-10-04",
+  "area": "api_auth",
+  "files": 82,
+  "lines": 16368,
+  "coverage": [
+    {
+      "path": "v2/cmd/ad-astra-auth/main.go",
+      "lines": 125,
+      "sha256": "9f21f48a6ae50834bc4fd26e137a70b8369fc0cbaa53b0a94b9b5ce878561964",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-db-copy/main.go",
+      "lines": 50,
+      "sha256": "5d87ffd9dfc697e2e270aafb372cec376629f78d4cd0b3901267774a41dc7ceb",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-fixture-catalog/main.go",
+      "lines": 72,
+      "sha256": "fda01949e0f064fc1e05195d2eadbeb9d81f02227473bad7ed45ef5261649de5",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-p2p-decode/main.go",
+      "lines": 98,
+      "sha256": "52baf5bea1cea279580db8fdefb3dcf507c02f0cc17d92a77c8b77e3d72707e8",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-sensor-inspect/inspect.go",
+      "lines": 220,
+      "sha256": "05b2e75762b6da51b14da212d0c377eb0d6b5067d1db99042ec7f9cdc262c3af",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-sensor-inspect/inspect_test.go",
+      "lines": 307,
+      "sha256": "f58ae84769b91d810890dafc5e2a58ea79619bfb22c5ea145b0f037eb04a5c65",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-sensor-inspect/main.go",
+      "lines": 67,
+      "sha256": "9bf9df8ff1497d19564e09d290afc4078ce6251d6da17b54c46c9f368188b0ea",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/cmd/d1-v2-server/main.go",
+      "lines": 83,
+      "sha256": "139ac626f8b9464ca9ca7c0e2f3357142b1b5e0442764e426a6472b2c7ded252",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/apidocs/index.html",
+      "lines": 80,
+      "sha256": "1e42d38257107097a4e147d81588690103d6737c585b803fe3fcb87ff53a48de",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/apidocs/openapi.json",
+      "lines": 1850,
+      "sha256": "53a14a6e149101780ca9cce7efc0349869461010d8cfb25e23b664753564dce2",
+      "method": "complete parsed normalized JSON document review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/bungie.go",
+      "lines": 341,
+      "sha256": "f43c516daff0cc80b610761aa17b6691b4e4ac2798d77f5a6e0ad2eb7386c494",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/docs.go",
+      "lines": 47,
+      "sha256": "10e01f61e1aa07f150e5fa09b5511f62c5404ea34cd4101b59b2ab3215690fa4",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/downloads/rpcn_link_ticket.py",
+      "lines": 123,
+      "sha256": "4d16efaa901f28eed9932e8ace037dee783026a17b01f9dd8c671e551a1f6a26",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/home.html",
+      "lines": 151,
+      "sha256": "b5d42164fc493dba6cdb8b7404996bf54b0fcc75011e601096e1b30aa991360d",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/import_test.go",
+      "lines": 215,
+      "sha256": "9613dc49b4f2047efcdb87e74312c9818da9947cc66005c5f1244d6b4d9f4f6d",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/inventory.go",
+      "lines": 190,
+      "sha256": "e8be7e74510b28db741a0e7da897a5e833e061d946c08894482a597b5a649bdf",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/inventory.html",
+      "lines": 35,
+      "sha256": "b29239a3ac35e22b5b941c6df767c9c1ac90c99def665b7a493434f65793de1f",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/inventory_browser_test.go",
+      "lines": 176,
+      "sha256": "a253ee83eef39aeeb74276d15282a48df9b874f0385113104644e85a82c0b8c6",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/inventory_test.go",
+      "lines": 217,
+      "sha256": "f007024f7a09ea0eaaf23a235f2ddd42ca48a01326c3bc34c825750842b6e91b",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/metrics_test.go",
+      "lines": 43,
+      "sha256": "32efb5b120a79a9c1e1e766b826f1f80349ee0d50c89077be901dd200d48e340",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/migrations_test.go",
+      "lines": 75,
+      "sha256": "f259974fef16061f409ad14279f91abe5e1e884356a5571ddc1f30f0152d57e0",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/nav.html",
+      "lines": 11,
+      "sha256": "8ef7b4d2892b86dff61cc1a0c0db78cebdbd84b602825d3d66472c522ecf3d48",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/rpcn_test.go",
+      "lines": 116,
+      "sha256": "5823a75cce6b1b190f37fa8cee2566df0da13d9ad184d47ec3c6a115d12e7fea",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/server.go",
+      "lines": 652,
+      "sha256": "b1df5b67f4fa1608869ab6d6503f1219fa1d7b360e2882fdf4885a3b10ac55f1",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/server_test.go",
+      "lines": 382,
+      "sha256": "e74095e743fd3773ed1144cd185085e0338ef3e377713ebf96d97f926259b2c3",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/store.go",
+      "lines": 233,
+      "sha256": "8867a5b8ba695adcd49feeb02fc3d4b48a477508064860cc37b9cf2ed709d653",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/ui.go",
+      "lines": 97,
+      "sha256": "6d45bcf0181a785fc183a05b86560b9ddb436ceb45439b81ccec2f5578c4f937",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/ui_test.go",
+      "lines": 205,
+      "sha256": "7daa8ee0cbbc0d1c8f88ec7fa5804f13bedfff69dc677d06bc797510c6cee97b",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/web/import.js",
+      "lines": 40,
+      "sha256": "b8934e93858fd8a8c16639a05e0cd402c344f054b6db8a3b3d6e55f2bca2d4d9",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/web/inventory-api.mjs",
+      "lines": 69,
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/web/inventory-model.mjs",
+      "lines": 30,
+      "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/web/inventory.css",
+      "lines": 64,
+      "sha256": "c273ce301bb6972a4712fbe92a92e161d14d0f4cec5d9487a532f49a6982a173",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/web/inventory.js",
+      "lines": 221,
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/accountservice/web/site.css",
+      "lines": 8,
+      "sha256": "838d9023241d1651dc6f042d62f8757c99be08446ef507565e46145458922eb6",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/app/config.go",
+      "lines": 45,
+      "sha256": "b8409dd2e902a1e87185c64edaba55523bdcd20c912c9847c82300cdbf10dace",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/app/config_test.go",
+      "lines": 21,
+      "sha256": "8a21dcfd9f3f419f96f6218723f7dddaa4f22ef7ed5f9fd1433dd8ae6d2148e6",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/app/server.go",
+      "lines": 495,
+      "sha256": "da755206e13b6bb3665d41681bc95f8d2213993e7f965369ccf662c507714eb1",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/app/server_test.go",
+      "lines": 40,
+      "sha256": "ae27a0ca9299f4e988a551526417cfc55dfb659caf24420342728bd0b520bf65",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/changelog/history.go",
+      "lines": 138,
+      "sha256": "d2f4c64f14ec720bd47484954e898392a4f8edac09b3b2665b4237c4ebc42886",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/changelog/history_test.go",
+      "lines": 103,
+      "sha256": "e5b5d7e74e00df115b39ea3db06a7435a9755e2485eb860c0d7208ede3126c17",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/changelog/repository.go",
+      "lines": 170,
+      "sha256": "cfb425f668874f0a1972a2d648255e50c0e0e2bb3d492875706f68ba706e328e",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/changelog/repository_test.go",
+      "lines": 120,
+      "sha256": "f98c267a8cca6c37748b8843b9d6c8a470bf9a263058bb9166fac8f70b2a7ab1",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/account_identity_test.go",
+      "lines": 91,
+      "sha256": "917a01b8ffa2879f9d39c72ede4d2217aeff2bc409d35f3f63d8c32d12118c2f",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/bounties.go",
+      "lines": 84,
+      "sha256": "3e72753bf85ae44f69b1d3710d114d732a058042082dbf1a5bb670dffe477343",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/quest_progress.go",
+      "lines": 94,
+      "sha256": "c80c56f1cff5e6f9c59463a916a67454c810721ec93c0f1286946fdaeaa42486",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/quest_progress_test.go",
+      "lines": 95,
+      "sha256": "8b13769b9809c765aead90c26c2e8d09f4e155bf3d91f17ef8ffb0db22a7364e",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/quest_successor_test.go",
+      "lines": 108,
+      "sha256": "ce5b49613cd526a1e22e7ef5ee94eb6be95ca2857efbc0f2e2a19ec4bf689004",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/requests.go",
+      "lines": 196,
+      "sha256": "46039740ceacfc4862d86ceec0ba313214113a52a7e83d3516ccd14556ed0a09",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "lines": 2642,
+      "sha256": "a94f88b17ce43a2f1627b4d3dbdd31c9cae704e772f80eccda0c211ffc8ec318",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/debugapi/server_test.go",
+      "lines": 1062,
+      "sha256": "4731005ccb1b3213cf6a7e39900d2fd6109cfc91de66046afc17971012ab2ff3",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/bounties_test.go",
+      "lines": 94,
+      "sha256": "d3085baeac187d990e2fac3b91b2910bc6c05846cc0cadb45f5aba86306756d4",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/definitions.go",
+      "lines": 42,
+      "sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/equip_eligibility_test.go",
+      "lines": 100,
+      "sha256": "9fecea774a7bea4552cc626390e8d10e56269672cd0ab7c1a51e835e99cd4d7a",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/import_status.go",
+      "lines": 47,
+      "sha256": "f0011853ec215d6c473d4d310168b9e392f057754651f798a8f53f8ec63c89e8",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state.go",
+      "lines": 89,
+      "sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state_test.go",
+      "lines": 188,
+      "sha256": "22db5ffecce7948a40ca43c7854188d5cb36f16f5da7f58a4024c9f9896925e2",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/memberships.go",
+      "lines": 31,
+      "sha256": "3cc15d11ef638dad115d671535ad4ba1cb9d522729c3298c868c976b84d02ae5",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/memberships_test.go",
+      "lines": 159,
+      "sha256": "fc4d2ac63b14d1947952eee22b7d3e4f5a365eeafafc88b4142dcfc3083f0be4",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/oauth.go",
+      "lines": 69,
+      "sha256": "673b93769b423a3e0d6bd359b2463090b4a59d48df996d6cb11476952464b90b",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/projection.go",
+      "lines": 366,
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/sandbox.go",
+      "lines": 65,
+      "sha256": "29dfadaa5214e9c5fda706b6e2ebed6a1b1561b905e1ccdd7bca1e0a3ec2d080",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/sandbox_requests_test.go",
+      "lines": 76,
+      "sha256": "72bc1e77cd5d42c781966736e2c20d4886056de73680f5fc7d2babf9389e3a23",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/server.go",
+      "lines": 455,
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/destinyapi/server_test.go",
+      "lines": 194,
+      "sha256": "113a1f4e1b1077a326aa4f1af755f0873a3b2fc768582a1ba443e22c5639ba7c",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/http/auth_test.go",
+      "lines": 54,
+      "sha256": "64252faa0766b29a47bed473379eea60c25517f86f99e972caafbc6b3e4369ee",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/http/server.go",
+      "lines": 230,
+      "sha256": "f09247a7c63aafc0fb4c297d92e3ed0a008ada01e36042c1b0760cac391b23c5",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/http/server_test.go",
+      "lines": 300,
+      "sha256": "883d9cfdf4a254211d01cf1eef471597f65e26dba16ab74276b3338e6c585cab",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/http/testdata/rpcn-public.pem",
+      "lines": 4,
+      "sha256": "8074f65193b49264dbb19bfa910468ccbc821a7480a13449d447ce57e1705cf5",
+      "method": "complete public-key fixture source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/identity/client.go",
+      "lines": 232,
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/identity/validation_test.go",
+      "lines": 19,
+      "sha256": "e871efd24cc5016733f5bbac9214798e7deedfe83e9b103fb9008daa3890aee5",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/observability/metrics.go",
+      "lines": 246,
+      "sha256": "5a1f747eaf2c024278a22f818f6374160004afde0f0d7c972673c2348931a13a",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/observability/metrics_test.go",
+      "lines": 177,
+      "sha256": "de27db6063395cabaaaf0578b8bd86d67083b64eed36bc37d75d5c3738859822",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/observability/routes.go",
+      "lines": 82,
+      "sha256": "c729f630b60d2de869aa796395af43bcc23a8b6dbc79fc7a382a43b53c2367a3",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/observability/routes_serving_test.go",
+      "lines": 33,
+      "sha256": "1fcc28df46b0ce008225ca5660dbd1d5a25a93009f19f62ae31b3e016d86b3c2",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/persistence/database.go",
+      "lines": 105,
+      "sha256": "af00b03e4d4bfd48cd847942add538452772feab0e10bc032406c36f3fa044dc",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/persistence/database_test.go",
+      "lines": 114,
+      "sha256": "416e812f29b111c66bf6fedd065380c4877d0a1c2132055ea23aaa188388fdca",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/persistence/migrations.go",
+      "lines": 128,
+      "sha256": "c1e99a38b640b0015bbd96b04389bc4926861da7a111b5bb60c5fe7f3025a3d6",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/persistence/retry.go",
+      "lines": 74,
+      "sha256": "42c6a0f02f397494715b53ec9a3c28c9e562a50b5f15b3c06e165c782a2729a0",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/persistence/retry_test.go",
+      "lines": 53,
+      "sha256": "30c8dc80af1378c9e11a6e9042148e52a50e6cff73456e75bad3c0620374b412",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/rpcnauth/ticket.go",
+      "lines": 168,
+      "sha256": "c29d7b8e8427296d03055bb708fb573d57be55b757f0eb91eaf9b607d9b6d34c",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/rpcnauth/ticket_test.go",
+      "lines": 160,
+      "sha256": "ef70759e43592c9bf49d7a1ff37b425d5e9617148469d846bf856a0ac34f277c",
+      "method": "complete test source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/securetoken/token.go",
+      "lines": 17,
+      "sha256": "7a7a0f81ec0644777be610cffb00ac848e52d5033a0d3937b85e757031534207",
+      "method": "complete source review",
+      "limitations": "Read-only source review; no claim of live integration, emulator or browser execution.",
+      "unchanged_at_review_completion": true
+    }
+  ]
+}

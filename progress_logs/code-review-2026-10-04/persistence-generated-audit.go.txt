@@ -1,0 +1,49 @@
+package main
+
+import (
+	"encoding/json"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"strconv"
+)
+
+func main() {
+	out := map[string]any{}
+	for _, path := range []string{"v2/internal/investment/unlock_flags_generated.go", "v2/internal/investment/unlock_flag_usages_generated.go"} {
+		f, e := parser.ParseFile(token.NewFileSet(), path, nil, parser.AllErrors)
+		if e != nil {
+			panic(e)
+		}
+		nodes, literals, keys := 0, 0, 0
+		fields := map[string]int{}
+		ast.Inspect(f, func(n ast.Node) bool {
+			if n == nil {
+				return true
+			}
+			nodes++
+			switch v := n.(type) {
+			case *ast.BasicLit:
+				literals++
+				if v.Kind == token.STRING {
+					if _, e := strconv.Unquote(v.Value); e != nil {
+						panic(e)
+					}
+				}
+			case *ast.KeyValueExpr:
+				keys++
+				if k, ok := v.Key.(*ast.Ident); ok {
+					fields[k.Name]++
+				}
+			}
+			return true
+		})
+		out[path] = map[string]any{"ast_nodes": nodes, "literals": literals, "key_value_fields": keys, "named_fields": fields}
+	}
+	e := json.NewEncoder(os.Stdout)
+	e.SetIndent("", "  ")
+	if err := e.Encode(out); err != nil {
+		panic(err)
+	}
+}

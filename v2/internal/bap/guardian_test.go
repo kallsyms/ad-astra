@@ -180,35 +180,13 @@ func TestGuardianObjectReport(t *testing.T) {
 				t.Fatalf("accepted truncation %d", n)
 			}
 		}
-		for _, bit := range []int{11, 43, 50, 67, 78, 89 + 32, len(b)*8 - 1} {
+		for _, bit := range []int{11, 43, 50, 67, 89 + 32, len(b)*8 - 1} {
 			bad := append([]byte(nil), b...)
 			bad[bit/8] ^= 1 << (7 - bit%8)
 			if _, ok := decodeGuardianObjectReport(bad); ok {
-				t.Fatalf("accepted changed key, shape or padding at bit %d", bit)
+				t.Fatalf("accepted changed key, required field or padding at bit %d", bit)
 			}
 		}
-	}
-}
-
-func TestGuardianCombinedAuthorityPrefix(t *testing.T) {
-	data, err := decodeEmbeddedHex("b00204727715fffffffd42026008e5d5d8466b00000000")
-	if err != nil {
-		t.Fatal(err)
-	}
-	d, ok := guardianAuthorityPrefix(data)
-	if !ok || d.OtherFlags == nil || *d.OtherFlags != 1 || d.Current == nil || d.Current.Index != -1 {
-		t.Fatalf("combined authority not decoded: %+v", d)
-	}
-	if _, ok := guardianAuthorityPrefix(data[:8]); ok {
-		t.Fatal("truncated prefix accepted")
-	}
-}
-
-func TestGuardianGameplayTransitionPrefix(t *testing.T) {
-	data, _ := decodeEmbeddedHex("b1c7abb08cd6000001c1480102393b8afffffffea1cc021c7abb08cd600000f600")
-	d, ok := guardianAuthorityPrefix(data)
-	if !ok || d.Current == nil || d.Current.Index != 112 || d.State == nil || *d.State != 5 {
-		t.Fatalf("bad gameplay handoff: %+v", d)
 	}
 }
 

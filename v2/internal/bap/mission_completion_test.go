@@ -609,3 +609,46 @@ func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
 		})
 	}
 }
+
+func TestMissionResultsReplacementCannotLoseOrDuplicateCountdown(t *testing.T) {
+	for _, expired := range []bool{false, true} {
+		t.Run(fmt.Sprint("expired-", expired), func(t *testing.T) {
+			oldCtx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			g := countdownTestGame(t, nil)
+			old := &Session{}
+			a := &activityInstance{game: g, resultsDeadline: time.Now().Add(30 * time.Second)}
+			a.sockets[0] = old
+			var callbacks []func()
+			after := func(_ time.Duration, callback func()) { callbacks = append(callbacks, callback) }
+			delivered := 0
+			drain := func(ctx context.Context) error {
+				return g.Drain(ctx, func(game.Command) error { delivered++; return nil })
+			}
+			a.scheduleMissionResults(oldCtx, old, 30*time.Second, after, drain)
+			old.closed.Store(true)
+			cancel()
+			if expired {
+				callbacks[0]()
+				callbacks = callbacks[1:]
+			}
+			replacement := &Session{}
+			a.sockets[0] = replacement
+			a.scheduleMissionResults(context.Background(), replacement, 0, after, drain)
+			// A queued callback from the old owner must neither dispatch nor clear the new latch.
+			if !expired {
+				callbacks[0]()
+				callbacks = callbacks[1:]
+				if !a.resultsScheduled {
+					t.Fatal("old callback cleared replacement timer")
+				}
+			}
+			callbacks[0]()
+			callbacks = callbacks[1:]
+			a.scheduleMissionResults(context.Background(), replacement, 0, after, drain)
+			if delivered != 1 || !a.resultsDelivered || len(callbacks) != 0 || g.Snapshot().State["transitions"] != float64(1) {
+				t.Fatal("replacement lost or duplicated results", delivered, g.Snapshot())
+			}
+		})
+	}
+}

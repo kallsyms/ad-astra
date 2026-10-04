@@ -2,11 +2,12 @@ package bap
 
 import "context"
 
-// Until shared strike wipe semantics are implemented, only the isolated solo
-// admission mode may start this lifecycle. Unknown matchmaking is not solo.
+// Until shared strike wipe semantics are implemented, only an actually solo
+// admitted group may start this lifecycle. Tower configuration is unrelated;
+// unknown matchmaking is not solo.
 // Caller holds a.mu; this does not acquire another activity lock.
 func (a *activityInstance) devilsCheckpointSolo(s *Session) bool {
-	if s == nil || s.server == nil || s.server.Registry == nil || s.server.SharedTower || a.sockets[0] != s || s.closed.Load() {
+	if s == nil || s.server == nil || s.server.Registry == nil || a.sockets[0] != s || s.closed.Load() {
 		return false
 	}
 	main := s.associatedMain()

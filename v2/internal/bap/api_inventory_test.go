@@ -23,7 +23,7 @@ func TestAPIMembershipKeepsSlotRemoval(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	count, entries, present, e := apiMembershipPrefix(body)
+	count, entries, present, e := decodeSelectedReferencePrefix(body)
 	if e != nil || !present || count == nil || *count != 100 || len(entries) != 1 || entries[0].Slot != 93 || entries[0].Key == nil || *entries[0].Key != 0 {
 		t.Fatal(count, entries, present, e)
 	}
@@ -67,7 +67,7 @@ func TestAPIInventoryProjectsLock(t *testing.T) {
 				if ch.Token != selectedCharacterSummaryChildToken {
 					continue
 				}
-				_, refs, _, err := apiMembershipPrefix(ch.Body)
+				_, refs, _, err := decodeSelectedReferencePrefix(ch.Body)
 				if err != nil {
 					t.Fatal(err)
 				}

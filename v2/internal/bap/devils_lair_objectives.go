@@ -10,27 +10,22 @@ import (
 )
 
 type devilsSceneBinding struct {
-	id, state, registry string
-	index               int32
-	hash                uint32
-	squads              map[StorySensorKey]string
-	console             StorySensorKey
+	devilsSceneIdentity
+	squads  map[StorySensorKey]string
+	console StorySensorKey
 }
 
 var devilsBindings = sync.OnceValues(func() (map[string]devilsSceneBinding, error) {
 	out := map[string]devilsSceneBinding{}
-	for _, b := range []devilsSceneBinding{
-		{id: "refinery", state: "aa58dac2", registry: "4c63792c", index: 152, hash: 0x3b7ef6f6},
-		{id: "blast", state: "e54193d4", registry: "634863c2", index: 16, hash: 0xf70c9918},
-		{id: "lair", state: "9c04bad4", registry: "fe8501fa", index: 168, hash: 0x37565730},
-	} {
+	for _, id := range []string{"refinery", "blast", "lair"} {
+		b := devilsSceneBinding{devilsSceneIdentity: devilsSceneIdentities[id]}
 		scene, err := packageScene("devils-lair", b.state)
 		if err != nil {
 			return nil, err
 		}
 		b.squads = map[StorySensorKey]string{}
 		for _, d := range scene.Sensors {
-			if d.Key != b.registry || d.Variant != 1 {
+			if d.Key != fmt.Sprintf("%08x", b.registry) || d.Variant != 1 {
 				continue
 			}
 			key, err := d.sensorKey()
@@ -39,8 +34,8 @@ var devilsBindings = sync.OnceValues(func() (map[string]devilsSceneBinding, erro
 			}
 			b.squads[key] = d.Name
 		}
-		if b.id == "refinery" {
-			d, err := scene.sensorNamed(b.registry, "sp_placement_array._object", 4)
+		if id == "refinery" {
+			d, err := scene.sensorNamed(fmt.Sprintf("%08x", b.registry), "sp_placement_array._object", 4)
 			if err != nil {
 				return nil, err
 			}
@@ -49,7 +44,7 @@ var devilsBindings = sync.OnceValues(func() (map[string]devilsSceneBinding, erro
 				return nil, err
 			}
 		}
-		out[b.id] = b
+		out[id] = b
 	}
 	return out, nil
 })

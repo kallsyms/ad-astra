@@ -17,7 +17,35 @@ type publicPeerSelection struct {
 	Generation         uint64
 	Current, Requested *bubbleReference
 	References         map[bubbleReference]publicPeerReference
+	Sources            map[uint64]publicPeerSource
 }
+type publicPeerSource struct {
+	Current, Requested *bubbleReference
+}
+
+// Keep sparse descriptors only while a live stream still names their exact
+// reference. Each admitted source owns at most its Current and Requested;
+// this preserves target-before-primary staging without retaining travel history.
+func (state *publicPeerSelection) retainLiveReferences(live func(uint64) bool) {
+	needed := map[bubbleReference]bool{}
+	for token, source := range state.Sources {
+		if !live(token) {
+			delete(state.Sources, token)
+			continue
+		}
+		for _, reference := range []*bubbleReference{source.Current, source.Requested} {
+			if reference != nil && reference.Index >= 0 {
+				needed[*reference] = true
+			}
+		}
+	}
+	for key := range state.References {
+		if !needed[key] {
+			delete(state.References, key)
+		}
+	}
+}
+
 type publicPeerReference struct {
 	Descriptor                  worldwire.JoinDescriptor
 	OriginService, OwnerService uint64
@@ -56,6 +84,9 @@ func (s *Session) publishGeneratedWorldPeer(ctx context.Context, authority world
 	if state.Generation != scope.Generation {
 		*state = publicPeerSelection{Generation: scope.Generation, References: map[bubbleReference]publicPeerReference{}}
 	}
+	if state.Sources == nil {
+		state.Sources = map[uint64]publicPeerSource{}
+	}
 	live := func(token uint64) bool {
 		main.mu.Lock()
 		defer main.mu.Unlock()
@@ -66,6 +97,16 @@ func (s *Session) publishGeneratedWorldPeer(ctx context.Context, authority world
 		}
 		return false
 	}
+	source := state.Sources[origin]
+	if authority.Current != nil {
+		current := authority.Current.bubbleReference
+		source.Current = &current
+	}
+	if authority.Requested != nil {
+		requested := authority.Requested.bubbleReference
+		source.Requested = &requested
+	}
+	state.Sources[origin] = source
 	for _, reference := range []*worldReference{authority.Current, authority.Requested} {
 		if reference == nil || reference.Index < 0 || reference.Peer == nil || len(reference.Peer.Record) == 0 {
 			continue
@@ -93,6 +134,7 @@ func (s *Session) publishGeneratedWorldPeer(ctx context.Context, authority world
 			state.Requested = &reference
 		}
 	}
+	state.retainLiveReferences(live)
 	preferred := state.Current
 	if state.Requested != nil && state.Requested.Index >= 0 {
 		preferred = state.Requested
@@ -122,6 +164,10 @@ func (s *Session) retirePublicPeerSource(main *Session, generation, token uint64
 	if state.Generation != generation {
 		return
 	}
+	defer func() {
+		delete(state.Sources, token)
+		state.retainLiveReferences(func(uint64) bool { return true })
+	}()
 	preferred := state.Current
 	if state.Requested != nil && state.Requested.Index >= 0 {
 		preferred = state.Requested

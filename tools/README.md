@@ -5582,3 +5582,24 @@ and socket replacement without resetting known live sensed state.
 ```sh
 go test -tags offlineaudit ./v2/internal/bap -run '^TestOfflinePlayerMonitorIndependentInitialRecords$' -count=1 -v
 ```
+
+### Combat and checkpoint descriptor audit
+
+`audit_combat_checkpoint.py` reads the supplied retail ELF's descriptors and
+audits event606 candidates, complete C15 messages, and family4/family40 S05
+authority prefixes. It reports ambiguous candidates and failures, preserves
+separate logical frame indices, and records input hashes. It does not authorize
+combat events or change the server. Type35's 64-bit interpretation is contextual;
+S05 sensed suffixes are not part of this audit.
+
+```sh
+python3 tools/audit_combat_checkpoint.py \
+  --elf .d1/ps3-capture/EBOOT.1.24.ca.elf \
+  --output .d1/combat-checkpoint-audit.json \
+  captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl
+```
+
+The October 3 reference report is in
+`captures/ps3/analysis/20261003-workaround-research/combat-checkpoint-audit.json`;
+interpretation and native callback/clock provenance are in
+`notes/combat-checkpoint-protocol.md`.

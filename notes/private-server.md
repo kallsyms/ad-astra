@@ -1,5 +1,14 @@
 # Local Private Server
 
+October4 repair status: the reviewed transport, API/persistence, live inventory,
+Tower observation/crossing and mission lifecycle defects have source fixes and
+behavioral regressions. The repair log records current validation and remaining
+cleanup: [October4 repairs](../progress_logs/2026-10-04-review-fixes.md). Native
+acceptance is component-specific: the two-client Tower crossing proof below
+validates its pinned repair candidate. Earlier proofs retain their original
+source manifests and do not establish unrelated repairs. Production tracing is
+now opt-in.
+
 The default content manifest now serializes embedded typed metadata and verifies
 its retained RSA-PSS signature. It preserves the exact registered PS3 content
 set without reading captures or discovering a local game install. Custom content
@@ -30,8 +39,11 @@ Guardian/City admission, scenes, cues and cinematics now generate typed owned
 state. Primary replacement preserves the same in-memory mission; a new selection
 starts fresh. Guardian D passed real combat, ship acquisition, results and
 Continue into City; complementary City F passed both natural movies and
-automatic playable Tower arrival. These are separate trials, not a claim of an
-uninterrupted run on one final binary. See [guardian-intro.md](guardian-intro.md).
+automatic playable Tower arrival. Those historical trials were separate. The October 4 final repair candidate
+now also passes one continuous death/respawn, nine-kill completion, ship results,
+City movies and automatic playable Tower arrival; its exact source and assistance
+are pinned in [the new proof](../captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/README.md).
+See [guardian-intro.md](guardian-intro.md).
 
 Moon/Mars/Venus core uses owned readiness/load/incident state and authored sensor
 names. October3 acceptance passed Moon/Mars natural cinematic retirement,
@@ -48,9 +60,20 @@ Tower guest admission also uses generated records. C08 uses the native +21
 schema body; C09 remains +17. R8's capture reader is removed. Destination and
 mission admission likewise uses generated state. October3 two-client acceptance
 passed mutual Tower visibility, guest departure/rejoin, loaded-survivor host
-migration and original-host return. Shared crossings/vendor loops and general
-cooperative mission completion remain outside that proof. See the
-[Tower evidence](../captures/rpcs3/analysis/20261003-native-shared-tower/proof.json).
+migration and original-host return. See the
+[October3 Tower evidence](../captures/rpcs3/analysis/20261003-native-shared-tower/proof.json).
+October4 separately passed host and guest Plaza/Hangar roundtrips while the
+other stayed in Plaza: both load completions, sixty-second dwells, visible
+Amanda/Rahool models and labels, and mutual named avatars afterward. Typed
+wire verification confirms resident sensor ownership and native entity epochs;
+the known-failing capture remains a negative control. See the pinned
+[October4 crossing proof](../captures/rpcs3/analysis/20261004-review-repairs/shared-crossing/proof.json).
+Travel used guarded player relocation plus ordinary boundary-crossing input.
+The same candidate separately passed deferred early host-reservation release
+and guest rejoin with reciprocal named avatars; its UDP-fault/emulator limit is
+explicit in the [rejoin proof](../captures/rpcs3/analysis/20261004-review-repairs/reservation-rejoin/proof.json).
+Other shared destinations, vendor transactions and general cooperative mission
+completion remain outside these bounded proofs.
 
 Dark J completed real Ghost/Gotra combat, rewards and Orbit. Lair AC completed
 the generated strike through Sepiks/results/Orbit; AD separately proved the

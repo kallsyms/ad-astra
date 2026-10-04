@@ -1,0 +1,80 @@
+{
+  "status": "passed_bounded_native_interruption_acceptance",
+  "source_manifest_sha256": "e338af625be199e04e6c70f74e2e74c10126819423360cc0068f4566a1dc89bc",
+  "server_sha256": "859858274ded4c2a7b70c351aad81621cf1d7e33d01aedfec3ad0e1af9d5c4f6",
+  "source_manifest": "../source-manifest.json",
+  "static_validation": "../static-validation.json",
+  "patch_manifest": "../../../../../progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "source_trace_sha256": "f9a28a3dac74be5f42e8cb4cc984c35b059c4cb64e84ccd904571a129ecdd9e5",
+  "instance_id": "warmind-7f0e0203b629df45fe895e39095f2d8c",
+  "checks": {
+    "owned_primary_kill_frames": [
+      2845,
+      3059,
+      3179
+    ],
+    "first_room_active_clear_frames": [
+      2685,
+      3062
+    ],
+    "earned_door_revision": 80,
+    "earned_door_sequence": 34,
+    "monitor_activation_frame": 3252,
+    "first_death_frame": 3418,
+    "first_cleanup_frames": [
+      3422,
+      3460
+    ],
+    "first_respawn_frame": 3569,
+    "stale_inactive_uncleared_revision": 157,
+    "first_fresh_active_frames": [
+      3713,
+      3715
+    ],
+    "first_reentry_revision": 166,
+    "second_death_frame": 3759,
+    "second_cleanup_frames": [
+      3762,
+      3796
+    ],
+    "second_respawn_frame": 3920,
+    "second_fresh_active_frames": [
+      4039,
+      4041
+    ],
+    "final_revision": 219,
+    "final_stats": {
+      "kills": 3,
+      "primary": 3,
+      "precision": 0,
+      "deaths": 2
+    },
+    "final_door_opened": true,
+    "final_room02_states": [
+      4,
+      3
+    ],
+    "final_room02_sequences": [
+      82,
+      42
+    ],
+    "final_room02_cleared": [
+      false,
+      false
+    ],
+    "final_reinforced": false,
+    "final_pending": []
+  },
+  "assistance": [
+    "Signed RPCN; custom RPCS3 and LLVM PPU/SPU, existing tracked client patch.",
+    "Prepared historical Warmind fixture retained; normal Director restart created the fresh instance. Stale pre-restart launch snapshot excluded.",
+    "Guarded measured travel and bounded 100x player vitality/maintenance during approach and actual rifle combat. Original65/65/85/85 limits restored before first real death.",
+    "Ordinary Square respawn and measured return. Second actual melee death was retained, not hidden. A second ordinary respawn used bounded60-second player protection only for final visual recovery, then original limits were restored.",
+    "No enemy health, mission sensors, completion counters or progression edits. Final camera helper only aimed; no additional attack."
+  ],
+  "limits": [
+    "Warmind infiltration interruption/door retention only; no full mission completion, later reinforcement/terminal/defense/wave/reward rerun claimed.",
+    "Ordinary respawn preserves existing enemy identities; fresh evidence means newer native active witnesses, not newly created NPC owners.",
+    "Capture-supported encounter rules remain supported local policy, not a recovered complete retail scheduling graph."
+  ]
+}

@@ -7,16 +7,17 @@ import (
 )
 
 type guardianMissionState struct {
-	MovieKeys           [3]StorySensorKey
-	Movie               int
-	Started             map[StorySensorKey]bool
-	LastIncident        map[StorySensorKey]uint32
-	PlayableRequested   bool
-	Gameplay            bool
-	observed            map[StorySensorKey]observedCinematicState
-	nextObservation     uint64
-	completionPending   bool
-	completionPublished bool
+	weaponDeliveryPending bool
+	MovieKeys             [3]StorySensorKey
+	Movie                 int
+	Started               map[StorySensorKey]bool
+	LastIncident          map[StorySensorKey]uint32
+	PlayableRequested     bool
+	Gameplay              bool
+	observed              map[StorySensorKey]observedCinematicState
+	nextObservation       uint64
+	completionPending     bool
+	completionPublished   bool
 }
 
 type observedCinematicState struct {

@@ -34,7 +34,7 @@ func TestAPIImportedLightUsesTakenKingCap(t *testing.T) {
 	snap := identity.Snapshot{MembershipType: 1, MembershipID: "source", Character: identity.Character{
 		Base: identity.CharacterBase{MembershipID: "source", CharacterID: "one", PowerLevel: 400}, Level: 40,
 		Raw: json.RawMessage(`{"characterBase":{"powerLevel":400,"stats":{"STAT_LIGHT":{"value":400}}}}`),
-	}, Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{weapon}}}}}}
+	}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000}}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{weapon}}}}}}
 	result, err := store.ImportBungieCharacter(ctx, snap)
 	if err != nil {
 		t.Fatal(err)

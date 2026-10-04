@@ -18,7 +18,11 @@ activity connections. Durable summaries are under
 
 C08 inner12 carries individual incidents during gameplay. The kill family is
 606/1484/1893; 1948 and 3053 accompany precision kills. Death reports contain
-606/1662/2184. Companion incident tags are not additional kills. Dark Within's
+606/1662/2184 in this capture; native Guardian deaths can instead carry2185.
+The shared typed combat decoder now requires an owned victim for terminal1662,
+and an owned attacker for kills;2184 is not a required death discriminator.
+See [combat attribution](combat-checkpoint-protocol.md#october4-owned-death-attribution).
+Companion incident tags are not additional kills. Dark Within's
 kills mostly have tag1910 where the July bounty trial had3044; requiring3044
 would silently discard most mission kills. Some companion tags correlate with victim classes (see XP policy below); damage
 and arbitrary incident arguments remain undecoded.
@@ -233,3 +237,17 @@ has delivered the mission's items. Reconnect currently recovers pending loot,
 not abandoned quest advancement: a new launch receives a new instance ID, and
 0068 does not scan old mission receipts for unprocessed quest credit. This is
 not automatic reconnect recovery or permission to infer historical counters.
+
+
+## Results owner replacement (October 4)
+
+The countdown deadline is the durable award receipt's completion time plus the
+existing30-second policy. The live activity retains that deadline after its
+completion command drains. A replacement primary of the same admitted activity
+rearms against the remaining time; it does not start another30-second wait.
+Generation checks keep old callbacks from clearing the new owner's timer.
+The stable `results-countdown` event and durable outbox preserve exactly-once
+state transition and retryable publication. Behavior tests cover replacement
+before and after the old callback, retired activities, persistence failures and
+failed publication. This is same-activity recovery, not server-restart selection
+rediscovery or proof of general cooperative results.

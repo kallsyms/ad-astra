@@ -1,0 +1,200 @@
+{
+  "review_date": "2026-10-04",
+  "area": "deployment",
+  "files": 24,
+  "lines": 3278,
+  "coverage": [
+    {
+      "path": ".dockerignore",
+      "lines": 18,
+      "sha256": "614432f4392540261c59dcf03a4b26614e588ac7322c155a41990c3a33c7c6a7",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "lines": 201,
+      "sha256": "194421208f378f34db11eabd06c752cbf323bc956649cc5e7c05a135f094b191",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "lines": 75,
+      "sha256": "c8ee158647505e942d8b6a59672e280dc427f479739d02d916fa0a215198e547",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "Dockerfile",
+      "lines": 48,
+      "sha256": "d636a82dd377e774c4b1bcc6fc2b25a753433ea2db712fb01d23fbf5415df8c4",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/README.md",
+      "lines": 181,
+      "sha256": "f7819760ee0a48ed01837d5d25889aa0a9d27bc0c76d5e4a32fded11791dd780",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/monitoring/alerts.yml",
+      "lines": 28,
+      "sha256": "b42890422adb1dfff82905dbfc6e5a819d467f121c8ac0e0021448ab1279015b",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/monitoring/grafana.json",
+      "lines": 656,
+      "sha256": "04eb093877c852b4a60165fd5926715201650ce9b63f58acf617944847b5f68d",
+      "method": "full JSON parse and complete normalized document review, including every panel and metric expression",
+      "limitations": "No live Grafana or Prometheus execution.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/monitoring/prometheus.yml",
+      "lines": 27,
+      "sha256": "35fdffcc6e6290cd32b6de4ab1a1290c47445dc30b3e26c924a9470edacf3707",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/Caddyfile",
+      "lines": 33,
+      "sha256": "567e62cdbe12650e00a606827946f6827db0908076beb513f93951017dd2e9fa",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/README.md",
+      "lines": 162,
+      "sha256": "21f90eb1125eab47f47bff706023a8d6d8743068e7bec2061f2a35b9b7b688f0",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/ad-astra-backup.service",
+      "lines": 8,
+      "sha256": "41180368ea62dc707d0a05a9369a31e9f6e11134ff41d1192f8729190290b38a",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/ad-astra-backup.timer",
+      "lines": 8,
+      "sha256": "7ca9cd8b8ab183874cb14071a9f1552a770f931ae0ac860b6368ac869d3f2831",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/alerts.yml",
+      "lines": 42,
+      "sha256": "ea377f782270552cadff59b2599f42e3cbf5cbfb40a050d6c4c879d4f5d1eed3",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/backup.sh",
+      "lines": 11,
+      "sha256": "890d0b082a5ab90485e337ad4fa70e2d2f55f5522883bcde5050b58ea7b2eb9e",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/check.sh",
+      "lines": 20,
+      "sha256": "5e5d00a3fb73287f61cefc9d3e1cf419edc8f1f9a0e1e336bd18b28796c89c54",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/compose.yml",
+      "lines": 155,
+      "sha256": "9e200f4a28c7b997a5abc17099533a7bae0e79b7ef8b2451e663c6ec9858cefc",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/deploy-from-ci.py",
+      "lines": 52,
+      "sha256": "4cee5605a42678b3315c60180a1ca88426022cc5a2cd4a63470ee13ea8cfe867",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/deployment.env.example",
+      "lines": 8,
+      "sha256": "66b37a5083d0601347a4c56138ab8abfcdfe374f92994c2f0f9b69e39cab1284",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "deploy/vm/prometheus.yml",
+      "lines": 14,
+      "sha256": "66da17bafb37a8b02013cb32b4df915e67c7b8a0506a31d0b8183fdf1f57e966",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "go.mod",
+      "lines": 66,
+      "sha256": "2df60de3dadefac2c91812ae0fe37e63fcce1f30748bd2deef61134cc18d6e7b",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "go.sum",
+      "lines": 278,
+      "sha256": "4bc38a42eaa95319e1ef2bb337a2361768b50bd71d882be5cafe17c910aede69",
+      "method": "complete module checksum verification using go mod verify; dependency manifest inspected",
+      "limitations": "Not a dependency vulnerability audit or third-party source review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/IMPLEMENTATION_PLAN.md",
+      "lines": 1015,
+      "sha256": "e143d4401c2f55313d6afbd6d05adae289b2af59d21b8cc30b91dd999ddc9126",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "tools/check_container_image.py",
+      "lines": 118,
+      "sha256": "d6d3cca313998f6302bacceaeb740295b82780fb5df08827711fb165bfcf4770",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "tools/export_git_history.py",
+      "lines": 54,
+      "sha256": "e94c71404b365b1df22d34a2ad626d085ff3c4ce5ba735dd9e70ec3998be152f",
+      "method": "complete source/configuration/document read and cross-check with application/deployment wiring",
+      "limitations": "No Docker runtime, live deployment, backup restore, or emulator trial in this review.",
+      "unchanged_at_review_completion": true
+    }
+  ]
+}

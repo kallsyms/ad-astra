@@ -1,0 +1,119 @@
+{
+  "result": "pass for bounded two-client Plaza/Hangar crossing and reunion",
+  "date": "2026-10-04",
+  "scope": "Host connection1 and guest connection3 each complete Plaza24 to Hangar16 to Plaza24 while the other remains in Plaza. Frozen before later UDP fault/departure/rejoin trial.",
+  "tower_source_manifest": "tower-source-manifest.json",
+  "tower_source_manifest_sha256": "d4bd58ac7ca3fcb90c7918d90cd19db1f9a699481c4045c45da62151229ce9e1",
+  "tower_server_sha256": "4da57a2d498976b5b59129f4dc8193fb7cb00294211a3b3dbaeb512af16db996",
+  "source_scope_note": "Native Tower used the reservation candidate. Later combat source changes were not running in this trial. Codec hashes in wire reports identify the analysis tree, not this serving binary.",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "emulator": "Custom RPCS3 0.0.42-1-8c36f4a6, PPU/SPU LLVM, two isolated owned a3950x containers; UUID PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "wire": {
+    "report": "repaired-report.json",
+    "rows": 141,
+    "original_and_compact_reports_equal_excluding_input_and_provenance": true,
+    "invariants_passed": true,
+    "both_roundtrips_state2_complete": true,
+    "active_connections": [
+      1,
+      3
+    ],
+    "final_ownership_and_epochs_settled": true
+  },
+  "negative_control": {
+    "report": "negative-report.json",
+    "rows": 131,
+    "native_failure_context": "../tower-failure-evidence.json",
+    "failures": [
+      "resident_simulator_count twice",
+      "native_epoch_sequence twice",
+      "owner_generation_disagreement once"
+    ],
+    "both_roundtrips_complete_despite_failures": true
+  },
+  "native": {
+    "guest": {
+      "connection": 3,
+      "driver_status": "unverified",
+      "legs": [
+        {
+          "destination": 16,
+          "load_completed": 1791128073.305088,
+          "dwell_completed": 1791128134.966673,
+          "dwell_seconds": 61.66158485412598,
+          "npc": "Amanda Holliday, Shipwright",
+          "ocr_matched": true,
+          "model_and_label_visually_confirmed": true
+        },
+        {
+          "destination": 24,
+          "load_completed": 1791128157.716956,
+          "dwell_completed": 1791128220.171114,
+          "dwell_seconds": 62.45415806770325,
+          "npc": "Rahool, Cryptarch",
+          "ocr_matched": false,
+          "model_and_label_visually_confirmed": true
+        }
+      ]
+    },
+    "host": {
+      "connection": 1,
+      "driver_status": "unverified",
+      "legs": [
+        {
+          "destination": 16,
+          "load_completed": 1791128255.232254,
+          "dwell_completed": 1791128316.904844,
+          "dwell_seconds": 61.672590017318726,
+          "npc": "Amanda Holliday, Shipwright",
+          "ocr_matched": true,
+          "model_and_label_visually_confirmed": true
+        },
+        {
+          "destination": 24,
+          "load_completed": 1791128341.3002172,
+          "dwell_completed": 1791128403.5347729,
+          "dwell_seconds": 62.23455572128296,
+          "npc": "Rahool, Cryptarch",
+          "ocr_matched": true,
+          "model_and_label_visually_confirmed": true
+        }
+      ]
+    },
+    "post_roundtrip_mutual_named_rendered_avatars": true,
+    "screenshots_directly_reviewed": true
+  },
+  "assists": {
+    "travel": "Guarded player relocation to measured boundary/inspection poses, then ordinary forward controller input crosses each boundary. Four boundary and four inspection relocations total. No mission sensors, authority, entity epochs or enemy state modified.",
+    "visual_driver": "Luna low reasoning using screenshots and bounded pad actions for mutual avatar framing; no concurrent controllers.",
+    "native_geometry_limit": "Existing emulator rendering artifacts are visible in screenshots. NPC and remote-avatar models and names remain identifiable; no claim of graphics correctness."
+  },
+  "automation_limits": {
+    "solo_protocol_oracle": "Original driver summaries remain unverified because solo source-reacquisition/same-stream-purge assumptions do not apply to shared room. No solo assertion was weakened.",
+    "ocr": "Guest returned Rahool OCR failed; original false result preserved. Independent direct screenshot review clearly identifies model and Master Rahool/Cryptarch label.",
+    "late_fault": "A later one-way UDP fault exposed emulator EPERM handling and is outside this frozen crossing acceptance; reservation ordering/rejoin evidence is recorded separately."
+  },
+  "artifact_sha256": {
+    "guest-amanda.png": "ce3b9069f780131dd0aea5a26ea7119812744499a9f43554535776ed114d8313",
+    "guest-driver-summary.json": "2e1fbf6222e67f29ce0ae12316570cf5b42cc6358687aec39ca3d0296d2a9bb5",
+    "guest-rahool.png": "306fa57a6915b842b725ca47a1f76080a655a71bc67c5e3a9d2f7b2e3be84449",
+    "guest-sees-host.png": "d1c7467dc48777e0bfc8ec7f9fcf2df1f4ab8751c6a2d8a7fdf9cdb482e04c12",
+    "guest-visual-summary.json": "7a49abe757683f504979a73c8a09ce543d8b2b7c6b3397b1cf26c29953b1e836",
+    "host-amanda.png": "79ec53939db39f50b75528d0418a5028909628428bbb47dc122484f9de39eb74",
+    "host-driver-summary.json": "a87520763a28552c968c3da9ac521cf821800fc59f3eebd2aa7dcc5fb521277c",
+    "host-rahool.png": "91e6b5f8e2ccd5857673337089a913b70cba51823c10f9c44ae3a6987100b56b",
+    "host-sees-guest.png": "41d453a04e60ae11e4a6600ca9ac4bf77549715ca3b2d496cac8af92ae349677",
+    "host-visual-summary.json": "d3a989c400294d077004cdd1c98b6c17a2291dbd5f7d83becb2fff74b297d07d",
+    "negative-report.json": "d3a5451fe9c23ad6c109bbb3af841d4960f6897c8980340d1014885ff345f17e",
+    "negative-wire.jsonl": "de224b3e073256b90bc02160f65eb553b30703c7864d6cc69ece6995ba29a3e1",
+    "negative-wire.jsonl.manifest.json": "64b9a597c95f4711c2a63a51b8c31ec7e401f8b288e06ef1b714c629efbcf038",
+    "repaired-report.json": "46128e77116b78cc901fdfe97fe76c78e1d91650db206ea867a466f17093b8a3",
+    "repaired-wire.jsonl": "d7f50a62cbc50f9a9611b2cf5199514c8d6b4dc95a767e1e7290a16b7a049b21",
+    "repaired-wire.jsonl.manifest.json": "b4cc28bf49e57c787e05da3e23df19f04553f7ac2f6027fb0e12ebb51828d602",
+    "run.py": "84cb49fd2d158e8994ab2965767cfe1b629eda683f858c357ace2bfb676e9582",
+    "tower-source-manifest.json": "d4bd58ac7ca3fcb90c7918d90cd19db1f9a699481c4045c45da62151229ce9e1",
+    "tower-static-validation.json": "387a4851a1eabb7e9a23be46f15d6c34a7f292da02170c8fbe575a531f79712e",
+    "verifier.go.txt": "5e8c33759608dfedefa2308aa80df31e814296853a3127fca913503b60497250",
+    "README.md": "45234fce9f8660e6b2ec58ef7d1e064de6ccc48bc21953ee88c810c3bb9c6a9b"
+  }
+}

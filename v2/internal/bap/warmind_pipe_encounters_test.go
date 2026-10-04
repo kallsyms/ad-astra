@@ -169,38 +169,6 @@ func TestWarmindPipeEncounterAdmission(t *testing.T) {
 	}
 }
 
-func TestWarmindPipeEncounterProjectionRows(t *testing.T) {
-	for _, tc := range []struct {
-		name        string
-		frame, size int
-		indices     []int
-	}{
-		{"warmind_pipe_room02", 58536, 80, []int{13, 15}},
-		{"warmind_pipe_reinforcement", 58597, 50, []int{16}},
-	} {
-		rows := storyObjectiveRows["encounter.activate/"+tc.name]
-		if len(rows) != 1 || rows[0] != (storyProjectionRow{1, tc.frame, tc.size}) {
-			t.Fatal(rows)
-		}
-		parsed, err := parseSensorInitializationRecords(nativeInitialFrameForReplacement(t, tc.frame, tc.size))
-		if err != nil {
-			t.Fatal(err)
-		}
-		var indices []int
-		for _, r := range parsed.Records {
-			if keepLiveMissionEffect(r.Key) {
-				if r.Key.Key != 0x85639451 || r.Key.Variant != 1 {
-					t.Fatal("unrelated projected record", r.Key)
-				}
-				indices = append(indices, r.Key.Index)
-			}
-		}
-		if fmt.Sprint(indices) != fmt.Sprint(tc.indices) {
-			t.Fatalf("native effect roster%v want%v", indices, tc.indices)
-		}
-	}
-}
-
 func TestWarmindMonitorNativeCodecBounds(t *testing.T) {
 	var bodies [][]byte
 	for i, raw := range []string{"0030ac728a27600c7c0000000c0000000000000008", "0030ac728a27600c64000000040000000000000010"} {

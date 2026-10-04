@@ -16,7 +16,7 @@ func DefaultConfig() Config {
 		ContentVersion:        "d1-v2-local",
 		ChangelogGitDir:       ".",
 		MetricsAddr:           "127.0.0.1:9091",
-		TraceDir:              ".d1/v2/traces",
+		TraceDir:              "",
 		RPCNServiceID:         "UP0002-BLUS31181_00",
 		WorldPopulationBudget: 16,
 	}

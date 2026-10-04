@@ -444,15 +444,6 @@ func (s *Server) handleSetCharacterUnlockFlag(w http.ResponseWriter, r *http.Req
 		s.writeError(w, http.StatusBadRequest, fmt.Errorf("unsupported action %q; use set or clear", req.Action))
 		return
 	}
-	encoded, err := investment.EncodeCharacterUnlockFlags(values)
-	if err != nil {
-		s.writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	var progressionValue any = encoded
-	if len(encoded) == 0 {
-		progressionValue = nil
-	}
 	result := map[string]any{
 		"status":          "dry_run",
 		"dry_run":         req.DryRun,
@@ -475,20 +466,24 @@ func (s *Server) handleSetCharacterUnlockFlag(w http.ResponseWriter, r *http.Req
 		s.writeJSON(w, http.StatusOK, result)
 		return
 	}
-	updated, err := s.Store.UpdateCharacterProgression(r.Context(), character.ID, map[string]any{
-		investment.UnlockFlagProgressionKey: progressionValue,
-	})
+	updated, old, err := s.Store.UpdateCharacterUnlockFlag(r.Context(), character.ID, definition.SourceSlot, current)
 	if err != nil {
 		s.writeError(w, http.StatusInternalServerError, err)
 		return
 	}
+	result["has_previous"] = old != nil
+	result["previous_value"] = old
 	result["status"] = "persisted"
 	result["character"] = updated
+	var loggedValue any
+	if current != nil {
+		loggedValue = *current
+	}
 	slog.Info("debug character unlock flag persisted",
 		"character_id", character.ID,
 		"source_slot", definition.SourceSlot,
 		"action", action,
-		"value", current)
+		"value", loggedValue)
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -800,9 +795,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 			"old_runtime_key", prepared.BundleInput.OldRuntimeKeyHex,
 			"runtime_key", prepared.BundleInput.RuntimeKeyHex,
 			"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.BundleInput.RawBAPKind),
-			"packet_id", "0x7b",
-			"payload_len", packetPlan["payload_len"],
-			"payload_sha256", packetPlan["payload_sha256"])
+			"packet_id", "0x7b")
 		s.writeJSON(w, http.StatusOK, result)
 		return
 	}
@@ -846,9 +839,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 		"runtime_key", prepared.BundleInput.RuntimeKeyHex,
 		"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.BundleInput.RawBAPKind),
 		"dispatch", prepared.Dispatch,
-		"packet_id", "0x7b",
-		"payload_len", packetPlan["payload_len"],
-		"payload_sha256", packetPlan["payload_sha256"])
+		"packet_id", "0x7b")
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -875,13 +866,23 @@ func (s *Server) handleEvent(w http.ResponseWriter, r *http.Request) {
 	status := "sent"
 	if err != nil {
 		status = "failed"
-		result = map[string]any{"error": err.Error()}
+		result["error"] = err.Error()
+		if persisted, _ := result["persisted"].(bool); persisted {
+			status = "persisted_dispatch_failed"
+		}
+	}
+	// The audit row tracks delivery; the result separately records whether the
+	// mutation committed. Preserve the existing delivery-status schema.
+	result["status"] = status
+	deliveryStatus := status
+	if status == "persisted_dispatch_failed" {
+		deliveryStatus = "failed"
 	}
 	resultJSON, _ := json.Marshal(result)
-	if markErr := s.Store.MarkDebugEvent(r.Context(), eventID, status, string(resultJSON)); markErr != nil {
+	if markErr := s.Store.MarkDebugEvent(r.Context(), eventID, deliveryStatus, string(resultJSON)); markErr != nil {
 		slog.Warn("failed to update debug event", "event_id", eventID, "err", markErr)
 	}
-	if err != nil {
+	if err != nil && status == "failed" {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -951,9 +952,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 			"runtime_key", itemInput.RuntimeKeyHex,
 			"raw_bap_kind", fmt.Sprintf("0x%04x", itemInput.RawBAPKind),
 			"packet_id", "0x7b",
-			"child_tokens", "0xeb4b8439,0x0eb6ac38",
-			"payload_len", packetPlan["payload_len"],
-			"payload_sha256", packetPlan["payload_sha256"])
+			"child_tokens", "0xeb4b8439,0x0eb6ac38")
 		s.writeJSON(w, http.StatusOK, result)
 		return
 	}
@@ -1004,9 +1003,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		"container", itemInput.Container,
 		"dispatch_constructed_inventory", req.DispatchConstructedInventory,
 		"packet_id", "0x7b",
-		"child_tokens", "0xeb4b8439,0x0eb6ac38",
-		"payload_len", packetPlan["payload_len"],
-		"payload_sha256", packetPlan["payload_sha256"])
+		"child_tokens", "0xeb4b8439,0x0eb6ac38")
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -1893,20 +1890,18 @@ func questUpdateKnownIncomplete() []string {
 }
 
 func (s *Server) dispatchAndRecordDebugEvent(ctx context.Context, eventType, sessionID string, payload any) (map[string]any, error) {
+	result := map[string]any{"requested": true, "sent": false, "type": eventType}
 	raw, err := json.Marshal(payload)
 	if err != nil {
-		return nil, err
+		result["error"] = err.Error()
+		return result, err
 	}
 	eventID, err := s.Store.InsertDebugEvent(ctx, eventType, sessionID, string(raw))
 	if err != nil {
-		return nil, err
+		result["error"] = err.Error()
+		return result, err
 	}
-	result := map[string]any{
-		"requested": true,
-		"sent":      false,
-		"event_id":  eventID,
-		"type":      eventType,
-	}
+	result["event_id"] = eventID
 	status := "sent"
 	if s.Dispatcher == nil {
 		result["sessions"] = 0
@@ -2200,9 +2195,7 @@ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) 
 		"character_id", character.ID,
 		"marker", marker,
 		"sequence", sequence,
-		"packet_id", "0x7b",
-		"payload_len", packetPlan["payload_len"],
-		"payload_sha256", packetPlan["payload_sha256"])
+		"packet_id", "0x7b")
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -2376,9 +2369,7 @@ func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
 		"decoded_runtime_key", prepared.DecodedItem.RuntimeKeyHex,
 		"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.DecodedItem.RawBAPKind),
 		"sequence", prepared.Sequence,
-		"packet_id", "0x7b",
-		"payload_len", packetPlan["payload_len"],
-		"payload_sha256", packetPlan["payload_sha256"])
+		"packet_id", "0x7b")
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -2500,21 +2491,25 @@ func (s *Server) applyEvent(ctx context.Context, eventID int64, req eventRequest
 			return result, err
 		}
 		result["item"] = item
+		result["persisted"] = true
 	case "equip_item":
 		item, err := s.applyEquipItem(ctx, req.Payload)
 		if err != nil {
 			return result, err
 		}
 		result["item"] = item
+		result["persisted"] = true
 	case "move_item":
 		item, err := s.applyMoveItem(ctx, req.Payload)
 		if err != nil {
 			return result, err
 		}
 		result["item"] = item
+		result["persisted"] = true
 	}
 	if s.Dispatcher == nil {
 		result["sessions"] = 0
+		result["sent"] = false
 		return result, nil
 	}
 	dispatchResult, err := s.Dispatcher.DispatchDebugEvent(ctx, bap.DebugEvent{
@@ -2524,8 +2519,10 @@ func (s *Server) applyEvent(ctx context.Context, eventID int64, req eventRequest
 		Payload:   req.Payload,
 	})
 	if err != nil {
+		result["sent"] = false
 		return result, err
 	}
+	result["sent"] = true
 	for key, value := range dispatchResult {
 		result[key] = value
 	}

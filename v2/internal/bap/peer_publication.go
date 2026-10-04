@@ -323,8 +323,6 @@ func (s *Session) retireOwnedPeerPublicationIfOwned(expected *selectedAccountCor
 // different peers cannot be treated as one local transport admission.
 func (s *Session) publishAuthorityPeer(ctx context.Context, authority worldAuthority) error {
 	if handled, err := s.publishGeneratedWorldPeer(ctx, authority); handled || err != nil {
-		if err == nil {
-		}
 		return err
 	}
 	var record []byte

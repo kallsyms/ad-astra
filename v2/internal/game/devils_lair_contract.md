@@ -107,7 +107,10 @@ presence→clear transition before the script publishes the distinct boss object
 `fe8501fa:1:3` named `sq_bossbattle_boss01` fresh4→2 completes it. Initial clear2
 cannot complete either boss. Sepiks lowering its shield, guard activation and
 support routing require adapter policy; no full native Sepiks fight/completion
-was present in the partial captures. There is no claim of live completion proof.
+was present in the original hardware captures. The generated solo path has
+subsequently completed in-game, including results and rewards; see
+`notes/devils-lair-runtime.md` for acceptance evidence and remaining retail-policy
+limits.
 
 ## Interruption, durability and limits
 
@@ -163,12 +166,12 @@ not claim automatic NPC checkpoint recovery or replay missed reports after death
 The native route74/75 references are family56 package paths. Initial8813
 actor6's type38 list has key selectors0/9/3/3, values0/0/0/0; departure8895
 has3/8/3/9, values0/0/0/0. The minimized fixtures retain these complete native
-authorities, with no sensed payloads. `devils_lair_projection_actor.go` validates
+authorities, with no sensed payloads. the test-only `devils_lair_actor_fixture_decode_test.go` validates
 bounded array sizes, selector codecs and exact extents. The manifest records
 static ELF/patch provenance, the read-only live codec registry and seven full
 C06 receipts used by decoder tests. The native gap8914→8929 is approximately
-3.56seconds; this policy waits on its observed report, not a replay timer, so
-arrival pacing still requires live validation. Native cleanup9042 is deliberately
+3.56seconds; this policy waits on its observed report, not a replay timer.
+The live arrival path is validated, while exact retail pacing remains inferred. Native cleanup9042 is deliberately
 unprojected: no reliable report predicate was established. Support9054 retains
 its explicit tank→squad18/19 references and desired counts[2]/[2].
 
@@ -176,7 +179,9 @@ Scene initial8770 contains all23 authored `634863c2` local sensors. Two other
 scene-specific records belong to other registries/family33 and are not missing
 Walker locals. No defaults are synthesized to reach a supposed25-local count.
 Walker defeat, the pre-admission route-to-Sepiks objective, guard/boss
-activation and results have explicit adapter policies, but still require live
-end-to-end qualification. Lair door26's activation and Lair checkpoint recovery
-remain unsupported. Unknown projection commands fail explicitly rather than
-fabricate completion.
+activation and results have explicit adapter policies with solo end-to-end
+validation. Lair door26 retains an inferred opening command without isolated
+native confirmation. The adapter implements reconstructed Lair guard-entry
+checkpoint recovery; retail checkpoint placement and shared-party wipes remain
+unrecovered. Unknown projection commands fail explicitly rather than fabricate
+completion.

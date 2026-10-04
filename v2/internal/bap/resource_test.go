@@ -1,32 +1,8 @@
 package bap
 
 import (
-	"bytes"
 	"testing"
 )
-
-func TestResourceChildBuildersCopyOpaqueBodies(t *testing.T) {
-	raw := []byte{0xaa, 0xbb, 0xcc}
-	child := BuildRuntimeItemChild(RuntimeItem0EB6{
-		RuntimeKey: 0x60000019d4579372,
-		Raw:        raw,
-	})
-	raw[0] = 0xff
-
-	if child.Token != BAP7BTokenRuntimeItem || child.Key != 0x60000019d4579372 {
-		t.Fatalf("runtime item child selector = %#x/%#x", child.Token, child.Key)
-	}
-	if !bytes.Equal(child.Body, []byte{0xaa, 0xbb, 0xcc}) {
-		t.Fatalf("runtime item body = %x", child.Body)
-	}
-
-	child.Body[1] = 0xee
-	roundTrip := OpaqueBitstream{Bytes: child.Body}.SchemaBits()
-	child.Body[1] = 0xdd
-	if !bytes.Equal(roundTrip, []byte{0xaa, 0xee, 0xcc}) {
-		t.Fatalf("opaque schema bits were not copied: %x", roundTrip)
-	}
-}
 
 func TestBuildZeroLengthResourceUpdate(t *testing.T) {
 	child := BuildZeroLengthResourceUpdate(BAP7BTokenRuntimeItem, 0x60000019d42416a9)
@@ -43,10 +19,7 @@ func TestBuildZeroLengthResourceUpdate(t *testing.T) {
 		Sequence: 0x6f,
 		Children: []ResourceChild{
 			child,
-			BuildAccountContainerChild(AccountContainerB5DF{
-				AccountKey: defaultAccountParentKey,
-				Raw:        []byte{0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-			}),
+			{Token: BAP7BTokenAccountContainer, Key: defaultAccountParentKey, Body: []byte{0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
 		},
 	}}}).MarshalPayload()
 	if err != nil {

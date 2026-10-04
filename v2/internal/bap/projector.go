@@ -35,10 +35,8 @@ const (
 	DestinationProjectionModeReefInventory                   = "reef_20260731_inventory"
 )
 
-const ()
-
 func ProjectCharacterInventory(ctx context.Context, store *db.Store, characterID string, sequence uint32) ([]byte, error) {
-	return BuildCharacterInvestmentResources(ctx, store, characterID, sequence, true)
+	return BuildCharacterInvestmentResources(ctx, store, characterID, sequence, false)
 }
 
 func CharacterDestinationProjectionMode(ctx context.Context, store *db.Store, characterID string) string {

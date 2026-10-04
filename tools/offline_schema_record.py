@@ -38,14 +38,18 @@ class NativeSchemaReader:
                         value = self.read(reader, field.nested_handle,
                                           previous if field.aux0 == 0x01000000 else None, depth+1)
                         previous = None
-                    elif field.type_id in (23, 41):
+                    elif field.type_id in (23, 34, 41):
                         selector_present = bool(reader.u(1))
                         handle_value = reader.u(32) if selector_present else 0xffffffff
                         value = dict(selector_present=selector_present, handle=f"{handle_value:08x}")
-                        if field.type_id == 41 and handle_value != 0xffffffff:
+                        # Type 34's native decoder (00e45604) reads the
+                        # optional 80800046 selector, then the selected body.
+                        # Its destination differs from type 41, not its wire
+                        # representation. See notes/bap-schema-bitstream.md.
+                        if field.type_id in (34, 41) and handle_value != 0xffffffff:
                             value["fields"] = self.read(reader, handle_value, depth=depth+1)
                         previous = handle_value
-                    elif field.type_id in (34, 38):
+                    elif field.type_id == 38:
                         raise ValueError(f"unsupported dynamic type{field.type_id} at {handle:08x}+{field.object_offset:x}")
                     else:
                         width = field.bit_width

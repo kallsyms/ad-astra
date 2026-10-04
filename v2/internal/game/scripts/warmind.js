@@ -12,6 +12,17 @@
         if (ctx.state.phase === "postgame") return;
         if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.storyCombat)) return;
         if (event.kind === "death") {
+            if (ctx.state.phase === "infiltrate_skywatch") {
+                ctx.state.infiltrationInterrupted = true;
+                if (ctx.state.pipeRoom) ctx.state.pipeRoom.active = false;
+                var pipes = ctx.state.pipeEncounters;
+                if (pipes) Object.keys(pipes.squads).forEach(function(name) {
+                    var squad = pipes.squads[name];
+                    squad.active = !!squad.active || !!squad.present;
+                    MissionCommon.interruptSquad(squad, "completedBeforeInterruption");
+                    delete squad.present;
+                });
+            }
             var wave = defenseWaves[ctx.state.phase];
             if (wave) {
                 ctx.state.defenseInterrupted = true;
@@ -28,6 +39,13 @@
     // Go admits only the owned primary respawn incident. This resumes observation,
     // not NPC spawning or a retail checkpoint rollback.
     ctx.on("player.respawned", function() {
+        if (ctx.state.infiltrationInterrupted) {
+            ctx.state.infiltrationInterrupted = false;
+            var pipes = ctx.state.pipeEncounters;
+            if (pipes) Object.keys(pipes.squads).forEach(function(name) {
+                MissionCommon.resumeSquad(pipes.squads[name], "completedBeforeInterruption");
+            });
+        }
         var wave = defenseWaves[ctx.state.phase];
         if (!wave || !ctx.state.defenseInterrupted) return;
         ctx.state.defenseInterrupted = false;
@@ -100,6 +118,8 @@
         var room = ctx.state.pipeRoom || {sequence:0, active:false, opened:false};
         if (room.opened || event.sequence <= room.sequence) return;
         room.sequence = event.sequence;
+        ctx.state.pipeRoom = room;
+        if (ctx.state.infiltrationInterrupted) { room.active = false; return; }
         if (event.state === 4) room.active = true;
         if (event.state === 2 && room.active) {
             room.opened = true;
@@ -116,6 +136,8 @@
         var room = ctx.state.pipeEncounters || {monitorSequence:0, activated:false, reinforced:false, squads:{}};
         if (event.sequence <= room.monitorSequence) return;
         room.monitorSequence = event.sequence;
+        ctx.state.pipeEncounters = room;
+        if (ctx.state.infiltrationInterrupted) return;
         if (event.present === true && !room.activated) {
             room.activated = true;
             ctx.emit("encounter.activate", {id:"warmind_pipe_room02"});
@@ -129,13 +151,18 @@
             !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
         var room = ctx.state.pipeEncounters;
         if (!room || !room.activated || room.reinforced) return;
-        var squad = room.squads[event.sensor] || {sequence:0, present:false, cleared:false};
-        if (!MissionCommon.newerSequence(squad, event.sequence)) return;
-        squad.sequence = event.sequence;
+        var squad = room.squads[event.sensor] || {sequence:0, active:false, cleared:false};
+        if (!MissionCommon.observeState(squad, event)) return;
+        room.squads[event.sensor] = squad;
+        if (ctx.state.infiltrationInterrupted) { squad.active = false; squad.cleared = false; return; }
+        if (squad.present) { squad.active = true; delete squad.present; }
         // Native room02b reaches3 then2 without a4 report in this encounter.
-        if (event.state === 3 || event.state === 4) squad.present = true;
+        if (event.state === 3 || event.state === 4) {
+            squad.active = true;
+            squad.completedBeforeInterruption = false;
+        }
         // Clear must describe the latest observation, not a historical latch.
-        squad.cleared = event.state === 2 && squad.present;
+        squad.cleared = event.state === 2 && squad.active;
         room.squads[event.sensor] = squad;
         if (["pipe_room02a", "pipe_room02b"].every(function(name) { return room.squads[name] && room.squads[name].cleared; })) {
             room.reinforced = true;

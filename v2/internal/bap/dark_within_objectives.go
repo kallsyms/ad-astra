@@ -39,7 +39,7 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 		}
 	case SAKind06:
 		x, err := DecodeStorySense(req.Body)
-		if err != nil || x.Prefix != 0 {
+		if err != nil {
 			return nil
 		}
 		for _, r := range x.Records {

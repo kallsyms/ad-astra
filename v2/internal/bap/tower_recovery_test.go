@@ -59,7 +59,7 @@ func TestTowerRecoveryWaitsForAllSurvivors(t *testing.T) {
 	defer cancel()
 	host := &Session{outbound: make(chan outboundBatch, 1)}
 	host.sharedTowerMain = host
-	peer := &Session{}
+	peer := &Session{outbound: make(chan outboundBatch, 1)}
 	peer.sharedTowerMain = peer
 	a := &towerInstance{world: host, streams: map[*Session]int{host: 1, peer: 2}, members: map[*Session]bool{host: true, peer: true}, recovery: &towerRecovery{query: 9, waiting: map[*Session]bool{host: true, peer: true}}}
 	for _, bit := range []int{0, 1, 2} {
@@ -83,6 +83,17 @@ func TestTowerRecoveryWaitsForAllSurvivors(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	go func() { _, err := peer.handleTowerRecovery(ctx, a, 0x1f, report(1)); done <- err }()
+	select {
+	case batch := <-peer.outbound:
+		row, err := ParseSelectedAccountResponse(batch.messages[0].payload)
+		if err != nil || row.RowKind != 0x2a || len(row.Body) != 2 || row.Body[0] != 1 {
+			t.Fatalf("missing survivor epoch-only barrier: %+v %v", row, err)
+		}
+		batch.done <- nil
+	case <-ctx.Done():
+		t.Fatal("survivor epoch barrier not published")
+	}
+
 	select {
 	case batch := <-host.outbound:
 		row, err := ParseSelectedAccountResponse(batch.messages[0].payload)

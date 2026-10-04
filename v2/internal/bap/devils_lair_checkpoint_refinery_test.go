@@ -30,12 +30,12 @@ func checkpointAuthorityForScene(t *testing.T, raw []byte, policy devilsCheckpoi
 			ref.Ordinal = policy.Index
 		}
 	}
-	if len(d.GoalState) > 0 {
-		phase, counter, err := decodeDevilsCheckpointGoal(d.GoalState, old)
+	if len(d.SliceTransitionState) > 0 {
+		phase, counter, err := decodeDevilsCheckpointGoal(d.SliceTransitionState, old)
 		if err != nil {
 			t.Fatal(err)
 		}
-		d.GoalState = devilsCheckpointGoal(phase, target, counter)
+		d.SliceTransitionState = devilsCheckpointGoal(phase, target, counter)
 	}
 	var w SchemaBitWriter
 	w.WriteBit(true)
@@ -203,7 +203,7 @@ func TestDevilsCheckpointRefineryRetainsMembershipAndMasks(t *testing.T) {
 			t.Fatal(err)
 		}
 		apply(plan)
-		if row.Frame == 9818 && len(d.GoalState) > 0 {
+		if row.Frame == 9818 && len(d.SliceTransitionState) > 0 {
 			plan, err = c.advance(live, devilsCheckpointReport{Released: true, Purged: true}, generate)
 			if err != nil {
 				t.Fatal(err)

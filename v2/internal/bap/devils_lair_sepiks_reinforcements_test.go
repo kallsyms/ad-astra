@@ -3,8 +3,10 @@ package bap
 import (
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"math"
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -86,32 +88,24 @@ func TestDevilsLairSepiksVitalityAA(t *testing.T) {
 	}
 }
 func TestDevilsLairSepiksReinforcementAuthority(t *testing.T) {
-	for _, round := range []uint32{1, 2} {
-		body, err := devilsLairSepiksReinforcementEffect(round)
-		if err != nil {
-			t.Fatal(err)
-		}
-		records, err := readInitialSensorRecords(body)
-		if err != nil || len(records) != 2 {
-			t.Fatal("reinforcement scope", len(records), err)
+	core := &selectedAccountCore{Catalog: "devils-lair", MissionSeed: 77}
+	for round := 1; round <= 2; round++ {
+		records := devilsLatePolicyRecords(t, core, fmt.Sprintf("encounter.activate/devils_lair_sepiks_reinforcements_%d", round))
+		if len(records) != 2 {
+			t.Fatal("reinforcement scope", len(records))
 		}
 		for _, index := range []int{5, 6} {
-			record, ok := records[StorySensorKey{0xfe8501fa, 1, index}]
-			if !ok {
-				t.Fatal("wrong add key")
+			key := StorySensorKey{0xfe8501fa, 1, index}
+			if _, ok := records[key]; !ok {
+				t.Fatal("wrong reinforcement key")
 			}
-			r := newBubbleReader(record.Data)
-			if r.bit() || !r.bit() || !r.bit() || r.u(32) != 0xfe8501fa || r.u(7) != 4 || r.u(16) != 0x8001 || r.u(2) != 0 || !r.bit() || r.u(4) != 2 || r.u(16) != 0x8001 || r.u(16) != 0x8001 || r.bit() || !r.bit() || r.u(31) != uint64(round) {
-				t.Fatal("demand/reset/operation mismatch")
+			state := core.MissionAuthority[key].(SquadSensorState)
+			if state.AIObjective == nil || *state.AIObjective != (SensorReference{0xfe8501fa, 3, 1}) || state.DesiredMemberCounts == nil || !reflect.DeepEqual(*state.DesiredMemberCounts, []int16{1, 1}) {
+				t.Fatal("wrong authored reinforcement demand", state)
 			}
-			if r.u(6) != 0 || !r.bit() || r.u(6) != uint64(index+8) || !r.bit() || r.u(5) != uint64(index+4) || r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != record.Bits {
-				t.Fatal("routing/tail mismatch")
+			if state.Generation == nil || *state.Generation != uint32(round) || state.Unknown68 == nil || *state.Unknown68 != int32(index+7) || state.ObjectiveAttachment == nil || *state.ObjectiveAttachment != int32(index+3) {
+				t.Fatal("round did not restart owned squad/routing", state)
 			}
-		}
-	}
-	for _, round := range []uint32{0, 3, 0x80000000} {
-		if _, err := devilsLairSepiksReinforcementEffect(round); err == nil {
-			t.Fatal("unbounded operation")
 		}
 	}
 }

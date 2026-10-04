@@ -17,37 +17,23 @@ type missionStats struct {
 	Primary   int `json:"primary"`
 }
 
-// June 16 solo missions: these reports reconcile with the authoritative
-// family-15 counters. Companion medal/damage tags do not count as extra kills.
+// Terminal combat tags describe the event; typed actor identities determine
+// whether it belongs to the reporting character. Damage/medal companions do
+// not count again. Tail ambiguity does not affect the shared actor prefix.
 func classifyMissionCombat(in StoryIncident) (kind, serial string, precision bool) {
-	if len(in.Arguments) != 0 || len(in.Payload) < 168 || len(in.Payload) > 220 || len(in.Payload)%4 != 0 || readMSBUintBits(in.Payload, 32, 3) != 2 {
+	report, err := DecodeCombatIncident(in)
+	if err != nil {
 		return "", "", false
 	}
-	has := func(v uint16) bool {
-		for _, x := range in.Events {
-			if x == v {
-				return true
-			}
-		}
-		return false
-	}
-	if !has(606) {
-		return "", "", false
-	}
-	// Live Devils' Lair J: a fatal fall reports Misadventure with168 bytes,
-	// rather than the176+ byte enemy damage class. Keep this short form
-	// restricted to its observed death tags; it must never credit a kill.
-	if len(in.Payload) < 176 && !(len(in.Payload) == 168 && has(1165) && has(1662) && has(2658) && has(2184) && !has(1484)) {
-		return "", "", false
-	}
-	if has(1484) && has(1893) && !has(1662) {
-		kind, precision = "kill", has(1948) && has(3053)
-	} else if has(1662) && has(2184) {
+	subject := report.Context.Header.Subject
+	if incidentHasEvent(in, 1662) && report.Victim.ownedBy(subject) {
 		kind = "death"
+	} else if incidentHasEvent(in, 1484) && incidentHasEvent(in, 1893) && !incidentHasEvent(in, 1662) && report.Attacker.ownedBy(subject) {
+		kind, precision = "kill", incidentHasEvent(in, 1948) && incidentHasEvent(in, 3053)
 	} else {
 		return "", "", false
 	}
-	return kind, hex.EncodeToString(in.Payload[:4]), precision
+	return kind, fmt.Sprintf("%08x", report.Context.Header.Serial), precision
 }
 
 // Tag2396 matches the native player-stat10 primary-weapon count in all three
@@ -68,6 +54,10 @@ func missionPrimaryWeaponKill(in StoryIncident) bool {
 
 // Native Warmind56885/57627 and Restoration T's actual Square respawn
 // report this exact incident class. Initial spawn469/2841/1623 is different.
+// Schema80802ddb fits all36 audited spawn reports (606 wire bits): header,
+// enum at native+18, player records at+20/+48, then a vector at+70. Respawns
+// have enum2; initial/join reports have0/1, whose distinction is unresolved.
+// This adapter still checks tags/size; producer binding remains unrecovered.
 func classifyMissionRespawn(in StoryIncident) (string, bool) {
 	if len(in.Arguments) != 0 || len(in.Payload) != 76 || readMSBUintBits(in.Payload, 32, 3) != 2 || len(in.Events) != 3 {
 		return "", false

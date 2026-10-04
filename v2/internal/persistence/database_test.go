@@ -3,12 +3,34 @@ package persistence
 import (
 	"context"
 	"net/url"
+	"os"
 	"path/filepath"
 	"sync"
 	"testing"
 
 	"github.com/jmoiron/sqlx"
 )
+
+func TestExistingCopySourceUnderstandsSQLiteConnectionStrings(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "source database.sqlite")
+	if err := os.WriteFile(filename, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, source := range []string{filename, filename + "?mode=rw", "file:" + (&url.URL{Path: filename}).EscapedPath() + "?mode=ro"} {
+		if err := ExistingSource(source); err != nil {
+			t.Fatalf("existing source %q rejected: %v", source, err)
+		}
+	}
+	missing := filepath.Join(t.TempDir(), "missing.sqlite")
+	for _, source := range []string{missing, "file:" + missing + "?mode=rw", ":memory:", "file::memory:", "file:named?mode=memory"} {
+		if err := ExistingSource(source); err == nil {
+			t.Fatalf("invalid durable source accepted: %q", source)
+		}
+	}
+	if _, err := os.Stat(missing); !os.IsNotExist(err) {
+		t.Fatal("source validation created database", err)
+	}
+}
 
 func TestSQLiteFileURIAndMemoryStores(t *testing.T) {
 	ctx := context.Background()

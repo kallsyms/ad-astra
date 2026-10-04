@@ -33,8 +33,12 @@ type ObjectFilterArgument struct {
 }
 
 // ObjectArgumentFields is schema8080279a: three signed-int/signed-int/float
-// triples. Native door and terminal updates use these fields, but their exact
-// meanings are not established. Do not label them transforms or completion.
+// triplets used by doors, terminals and FX objects. Retail FX updates advance
+// the third triplet's first integer through71 while its float remains0, and
+// other updates repeat floats0.4/0.6/0.9/0 with increasing integers. This
+// suggests a command revision and parameter, but the consumer is unresolved:
+// retain unknown names, and do not interpret these as a door-state enum or
+// assume float1 universally means open. See notes/combat-checkpoint-protocol.md.
 type ObjectArgumentFields struct {
 	Unknown00 int32   `json:"field0"`
 	Unknown04 int32   `json:"field1"`

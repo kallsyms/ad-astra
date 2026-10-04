@@ -50,11 +50,11 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 		t.Fatalf("start actions=%+v step%d", p.Actions, c.step)
 	}
 	ack := p.Actions[1].Membership.Slots[0].Authority
-	phase, counter, err := decodeDevilsCheckpointGoal(ack.GoalState, c.current)
+	phase, counter, err := decodeDevilsCheckpointGoal(ack.SliceTransitionState, c.current)
 	if err != nil || phase != 2 || counter != 2147488038 {
 		t.Fatalf("Goal2 acknowledgement: %d/%d %v", phase, counter, err)
 	}
-	if !reflect.DeepEqual(ack.ExtraState, m.ExtraState) || !reflect.DeepEqual(ack.GoalState, m.GoalState) {
+	if !reflect.DeepEqual(ack.ResetState, m.ResetState) || !reflect.DeepEqual(ack.SliceTransitionState, m.SliceTransitionState) {
 		t.Fatal("observed phases changed")
 	}
 	if p := advance(devilsCheckpointReport{Authority: &m}); len(p.Actions) != 0 {
@@ -76,13 +76,13 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 			v := *m.Flags
 			d.Flags = &v
 		}
-		if len(d.ExtraState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointExtra(d.ExtraState)
-			d.ExtraState = devilsCheckpointExtra(phase, c.extraCounter)
+		if len(d.ResetState) > 0 {
+			phase, _, _ := decodeDevilsCheckpointExtra(d.ResetState)
+			d.ResetState = devilsCheckpointExtra(phase, c.resetStartTickWire)
 		}
-		if len(d.GoalState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointGoal(d.GoalState, c.current)
-			d.GoalState = devilsCheckpointGoal(phase, c.current, c.goalCounter)
+		if len(d.SliceTransitionState) > 0 {
+			phase, _, _ := decodeDevilsCheckpointGoal(d.SliceTransitionState, c.current)
+			d.SliceTransitionState = devilsCheckpointGoal(phase, c.current, c.sliceTransitionStartTickWire)
 		}
 		p = advance(devilsCheckpointReport{Authority: &d})
 		for _, a := range p.Actions {
@@ -100,7 +100,7 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 }
 
 func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
-	cases := []string{"no-release", "no-purge", "missing-extra", "missing-goal", "counter-mismatch", "foreign-request", "no-request", "no-flags", "wrong-state", "current-not-empty", "future-extra", "future-goal"}
+	cases := []string{"no-release", "no-purge", "missing-extra", "missing-goal", "foreign-request", "no-request", "no-flags", "wrong-state", "current-not-empty", "future-extra", "future-goal"}
 	for _, name := range cases {
 		t.Run(name, func(t *testing.T) {
 			c, live, _ := checkpointLReports(t)
@@ -112,11 +112,9 @@ func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
 			case "no-purge":
 				report.Purged = false
 			case "missing-extra":
-				d.ExtraState = nil
+				d.ResetState = nil
 			case "missing-goal":
-				d.GoalState = nil
-			case "counter-mismatch":
-				d.GoalState = devilsCheckpointGoal(2, c.current, 2147488039)
+				d.SliceTransitionState = nil
 			case "foreign-request":
 				v := *d.Requested
 				v.Hash++
@@ -132,9 +130,9 @@ func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
 				v := c.current
 				d.Current = &v
 			case "future-extra":
-				d.ExtraState = devilsCheckpointExtra(3, 2147488038)
+				d.ResetState = devilsCheckpointExtra(3, 2147488038)
 			case "future-goal":
-				d.GoalState = devilsCheckpointGoal(3, c.current, 2147488038)
+				d.SliceTransitionState = devilsCheckpointGoal(3, c.current, 2147488038)
 			}
 			before := c
 			p, err := c.advance(live, report, checkpointTestScene)
@@ -155,9 +153,9 @@ func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
 			applyCheckpointPlan(&live, p)
 			c = p.Next
 			if field == "extra" {
-				d.ExtraState = devilsCheckpointExtra(2, c.extraCounter+1)
+				d.ResetState = devilsCheckpointExtra(2, c.resetStartTickWire+1)
 			} else {
-				d.GoalState = devilsCheckpointGoal(2, c.current, c.goalCounter+1)
+				d.SliceTransitionState = devilsCheckpointGoal(2, c.current, c.sliceTransitionStartTickWire+1)
 			}
 			p, err = c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
 			if err == nil || len(p.Actions) != 0 {

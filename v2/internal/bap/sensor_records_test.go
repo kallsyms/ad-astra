@@ -83,3 +83,39 @@ func TestMissionResultsRetainControllerTransitionWithoutCapturedClock(t *testing
 		}
 	}
 }
+
+// Filtering removes records by identity without imposing initialization rules
+// on opaque records. Preserve repeated identities and unknown/empty payloads.
+func TestSensorFilterRetainsOpaqueFramingPolicy(t *testing.T) {
+	var source SchemaBitWriter
+	source.WriteUint(7, 8)
+	source.WriteBit(false)
+	source.WriteUint(123, 32)
+	source.WriteBit(false)
+	for _, extent := range []int{0, 3} {
+		source.WriteBit(true)
+		source.WriteUint(0x12345678, 32)
+		source.WriteUint(127, 7) // Unknown family, still valid opaque framing.
+		source.WriteUint(0, 16)  // Biased negative index is not an initializer slot.
+		source.WriteUint(uint64(extent), 32)
+		if extent != 0 {
+			source.WriteUint(5, extent)
+		}
+	}
+	source.WriteBit(false)
+	body := source.Bytes()
+	got, count, err := filterSensorRecordKeys(body, map[uint32]bool{0x12345678: true})
+	if err != nil || count != 2 || !bytes.Equal(got, body) {
+		t.Fatalf("opaque records changed: count=%d err=%v", count, err)
+	}
+	if _, err := parseSensorInitializationRecords(body); err == nil {
+		t.Fatal("initialization accepted opaque-only identities")
+	}
+	withOwnership, err := marshalSensorStream(SensorStreamHeader{Ownership: &SensorOwnershipDelta{}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := filterSensorRecordKeys(withOwnership, nil); err == nil {
+		t.Fatal("filter accepted inline ownership")
+	}
+}

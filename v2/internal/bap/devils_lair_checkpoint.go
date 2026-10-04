@@ -18,9 +18,10 @@ type devilsLairCheckpoint struct {
 	current                                            worldReference
 	deathID                                            string
 	step                                               int
-	stamp                                              int32
-	extraCounter, goalCounter                          uint32
-	extraField1                                        byte // Opaque schema80800c21 scalar; stable within this operation.
+	publicationClock                                   int32  // Outgoing S05 clock retained for S04 Load publication.
+	resetStartTickWire, sliceTransitionStartTickWire   uint32 // Independently sampled signed ticks, still biased by 0x80000000 on the wire.
+	sliceReferenceUnknown00                            byte
+	resetUnknown01                                     byte // 80800c21+01: copied from server control byte0; meaning unresolved.
 	haveExtra, haveGoal, released, purged, goalPending bool
 	extraReady                                         bool
 	playerReadyAck                                     bool // Extra3 Load2/phase0 delivered; fresh player may still be pending.
@@ -79,7 +80,7 @@ func (c devilsLairCheckpoint) begin(live devilsCheckpointLive, generate devilsCh
 	if err := c.validate(live, true); err != nil {
 		return p, err
 	}
-	p.Next.stamp = live.Clock
+	p.Next.publicationClock = live.Clock
 	p.Next.step = 1
 	if err := p.membership(live, nil, 1, 0, false, nil); err != nil {
 		return devilsCheckpointPlan{}, err
@@ -145,27 +146,29 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 				return devilsCheckpointPlan{}, fmt.Errorf("foreign checkpoint world reference")
 			}
 		}
-		if len(d.ExtraState) > 0 {
-			phase, field1, counter, err := decodeDevilsCheckpointExtraFields(d.ExtraState)
+		if len(d.ResetState) > 0 {
+			phase, unknown01, startTickWire, err := decodeDevilsCheckpointExtraFields(d.ResetState)
 			if err != nil {
 				return devilsCheckpointPlan{}, err
 			}
 			extra = phase
-			if p.Next.haveExtra && (counter != p.Next.extraCounter || field1 != p.Next.extraField1) {
-				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra operation changed: field1=%d want=%d counter=%d want=%d", field1, p.Next.extraField1, counter, p.Next.extraCounter)
+			if p.Next.haveExtra && (startTickWire != p.Next.resetStartTickWire || unknown01 != p.Next.resetUnknown01) {
+				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra operation changed: unknown01=%d want=%d startTickWire=%d want=%d", unknown01, p.Next.resetUnknown01, startTickWire, p.Next.resetStartTickWire)
 			}
-			p.Next.haveExtra, p.Next.extraField1, p.Next.extraCounter = true, field1, counter
+			p.Next.haveExtra, p.Next.resetUnknown01, p.Next.resetStartTickWire = true, unknown01, startTickWire
 		}
-		if len(d.GoalState) > 0 {
-			phase, counter, err := decodeDevilsCheckpointGoal(d.GoalState, c.current)
+		if len(d.SliceTransitionState) > 0 {
+			transition, err := decodeDevilsCheckpointTransition(d.SliceTransitionState, c.current)
+			phase, startTickWire := transition.Phase, uint32(transition.StartTick)^0x80000000
 			if err != nil {
 				return devilsCheckpointPlan{}, err
 			}
 			goal = phase
-			if p.Next.haveGoal && counter != p.Next.goalCounter {
+			if p.Next.haveGoal && (startTickWire != p.Next.sliceTransitionStartTickWire || transition.Reference.Unknown00 != p.Next.sliceReferenceUnknown00) {
 				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal operation changed")
 			}
-			p.Next.haveGoal, p.Next.goalCounter = true, counter
+			p.Next.haveGoal, p.Next.sliceTransitionStartTickWire = true, startTickWire
+			p.Next.sliceReferenceUnknown00 = transition.Reference.Unknown00
 		}
 	}
 	// Build a private accumulated view only after the operation has supplied
@@ -185,13 +188,14 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 	// M's first report was Extra2+Goal2 after both actual release masks.
 	// Phase1 is transient and need not be emitted. Admit only this observed
 	// complete, scene-bound snapshot; do not accept arbitrary future phases.
+	// Reset and transition start ticks identify separate machines. Each remains
+	// stable within its operation, but the two clocks need not be equal.
 	phaseTwo := func() bool {
 		return extra == 2 && goal == 2 && c.step <= 3 &&
 			p.Next.released && p.Next.purged && d != nil &&
 			observed.State != nil && *observed.State == 2 && observed.Flags != nil &&
 			checkpointReference(observed.Requested, c.current) &&
-			(observed.Current == nil || observed.Current.Index == -1 && observed.Current.Ordinal == -1) &&
-			p.Next.extraCounter == p.Next.goalCounter
+			(observed.Current == nil || observed.Current.Index == -1 && observed.Current.Ordinal == -1)
 	}
 	intermediate := phaseTwo()
 	observedStart := c.step == 1 && intermediate
@@ -205,16 +209,16 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 	incomingExtra, incomingGoal := extra, goal
 	// Retain absent phase fields as well as the reference/state fields. This
 	// lets independently split ready reports converge without replaying a stage.
-	if len(observed.ExtraState) > 0 {
-		extra, _, _ = decodeDevilsCheckpointExtra(observed.ExtraState)
+	if len(observed.ResetState) > 0 {
+		extra, _, _ = decodeDevilsCheckpointExtra(observed.ResetState)
 	}
-	if len(observed.GoalState) > 0 {
-		goal, _, _ = decodeDevilsCheckpointGoal(observed.GoalState, c.current)
+	if len(observed.SliceTransitionState) > 0 {
+		goal, _, _ = decodeDevilsCheckpointGoal(observed.SliceTransitionState, c.current)
 	}
 	intermediate = phaseTwo()
 	// Goal1 and Extra2 are independent sparse fields: retail coalesced them,
 	// but live Refinery L sent Goal1 with Extra1, then Extra2 with Goal3.
-	// Retain each witnessed phase within the already counter-validated operation.
+	// Retain each witnessed phase after validating its machine's start tick.
 	if c.step == 1 && (goal == 1 || observedStart) {
 		p.Next.goalPending = true
 	}
@@ -229,7 +233,7 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		if intermediate {
 			goalPhase = 2
 		} // Echo M's observed phase, not an invented phase1.
-		ack := worldAuthority{WorldPresent: true, Current: &current, ExtraState: devilsCheckpointExtraFields(2, p.Next.extraField1, p.Next.extraCounter), GoalState: devilsCheckpointGoal(goalPhase, c.current, p.Next.goalCounter)}
+		ack := worldAuthority{WorldPresent: true, Current: &current, ResetState: devilsCheckpointExtraFields(2, p.Next.resetUnknown01, p.Next.resetStartTickWire), SliceTransitionState: devilsCheckpointGoalFields(goalPhase, c.current, p.Next.sliceReferenceUnknown00, p.Next.sliceTransitionStartTickWire)}
 		if err := p.membership(live, &ack, 2, 2, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
@@ -344,11 +348,11 @@ func mergeDevilsCheckpointAuthority(old, delta worldAuthority) (worldAuthority, 
 	if delta.State != nil {
 		next.State = delta.State
 	}
-	if delta.ExtraState != nil {
-		next.ExtraState = delta.ExtraState
+	if delta.ResetState != nil {
+		next.ResetState = delta.ResetState
 	}
-	if delta.GoalState != nil {
-		next.GoalState = delta.GoalState
+	if delta.SliceTransitionState != nil {
+		next.SliceTransitionState = delta.SliceTransitionState
 	}
 	var w SchemaBitWriter
 	w.WriteBit(true)
@@ -425,84 +429,68 @@ func (p *devilsCheckpointPlan) membership(live devilsCheckpointLive, d *worldAut
 			}
 		}
 	}
-	m.Load = devilsCheckpointLoad(p.Next.epoch, state, p.Next.stamp, phase, p.Next.current, target || p.Next.step >= 2)
+	m.Load = devilsCheckpointLoad(p.Next.epoch, state, p.Next.publicationClock, phase, p.Next.current, target || p.Next.step >= 2)
 	p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "membership", Membership: &m, SensorEpoch: p.Next.epoch})
 	return nil
 }
 
-func devilsCheckpointLoad(epoch byte, state int8, stamp int32, phase int8, current worldReference, target bool) []byte {
-	var w SchemaBitWriter
-	w.WriteUint(uint64(epoch), 8)
-	w.WriteUint(uint64(state+1), 3)
-	w.WriteUint(uint64(uint32(stamp)^0x80000000), 32)
-	w.WriteUint(uint64(phase+1), 3)
+func devilsCheckpointLoad(epoch byte, state int8, publicationClock int32, phase int8, current worldReference, target bool) []byte {
+	reference := WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}
 	if target {
-		w.WriteUint(1, 8)
-		w.WriteUint(uint64(current.Index+1), 10)
-		w.WriteUint(uint64(current.Hash), 32)
-	} else {
-		w.WriteUint(0, 8)
-		w.WriteUint(0, 10)
-		w.WriteUint(EmptyDefinitionHash, 32)
+		reference = WorldLoadReference{Unknown00: 1, Index: current.Index, Hash: current.Hash}
 	}
-	return w.Bytes()
+	return (MembershipLoadState{Epoch: epoch, Phase: state, Counter: publicationClock, GoalPhase: phase, Goal: reference}).Marshal()
 }
 
-// Schema80800c21 is three mandatory scalar fields (3/8/32 bits), not an
-// array. Z's second checkpoint changes field1 from1 to2 independently of the
-// Goal reference's byte. Retain it as opaque, including all valid uint8 values.
+// Schema80800c21 is WorldResetState (historically Extra), with mandatory
+// phase/Unknown01/StartTick fields. This checkpoint adapter retains StartTick
+// as its biased32 wire value. Native00391100 copies Unknown01 from server
+// control byte0; preserve it independently of the Goal reference's byte.
 func decodeDevilsCheckpointExtraFields(b []byte) (int8, byte, uint32, error) {
-	r := newBubbleReader(b)
-	p := int8(r.u(3)) - 1
-	field1 := byte(r.u(8))
-	c := uint32(r.u(32))
-	if len(b) != 6 || !r.padding() || p < 0 || p > 4 {
-		return 0, 0, 0, fmt.Errorf("unsupported checkpoint extra state: bytes=%d phase=%d field1=%d", len(b), p, field1)
+	state, err := ParseWorldResetState(b)
+	if err != nil || state.Phase < 0 || state.Phase > 4 {
+		return 0, 0, 0, fmt.Errorf("unsupported checkpoint reset state")
 	}
-	return p, field1, c, nil
+	return state.Phase, state.Unknown01, uint32(state.StartTick) ^ 0x80000000, nil
 }
+
 func decodeDevilsCheckpointExtra(b []byte) (int8, uint32, error) {
-	phase, _, counter, err := decodeDevilsCheckpointExtraFields(b)
-	return phase, counter, err
+	phase, _, startTickWire, err := decodeDevilsCheckpointExtraFields(b)
+	return phase, startTickWire, err
 }
 func decodeDevilsCheckpointGoal(b []byte, current worldReference) (int8, uint32, error) {
-	r := newBubbleReader(b)
-	p := int8(r.u(3)) - 1
-	k := r.u(8)
-	i := int32(r.u(10)) - 1
-	h := uint32(r.u(32))
-	c := uint32(r.u(32))
-	if len(b) != 11 || !r.padding() || p < 0 || p > 3 || k != 1 || i != current.Index || h != current.Hash {
-		return 0, 0, fmt.Errorf("unsupported checkpoint goal")
+	s, err := decodeDevilsCheckpointTransition(b, current)
+	return s.Phase, uint32(s.StartTick) ^ 0x80000000, err
+}
+
+func decodeDevilsCheckpointTransition(b []byte, current worldReference) (WorldSliceTransitionState, error) {
+	s, err := ParseWorldSliceTransitionState(b)
+	if err != nil || s.Phase < 0 || s.Phase > 3 || s.Reference.Index != current.Index || s.Reference.Hash != current.Hash {
+		return WorldSliceTransitionState{}, fmt.Errorf("unsupported checkpoint transition")
 	}
-	return p, c, nil
+	return s, nil
 }
 
 // Native first-operation fixture convenience. Live acknowledgement must use
-// devilsCheckpointExtraFields with the operation's observed field1 value.
-func devilsCheckpointExtra(phase int8, counter uint32) []byte {
-	return devilsCheckpointExtraFields(phase, 1, counter)
+// devilsCheckpointExtraFields with the operation's observed unknown01 value.
+func devilsCheckpointExtra(phase int8, startTickWire uint32) []byte {
+	return devilsCheckpointExtraFields(phase, 1, startTickWire)
 }
-func devilsCheckpointExtraFields(phase int8, field1 byte, counter uint32) []byte {
-	var w SchemaBitWriter
-	w.WriteUint(uint64(phase+1), 3)
-	w.WriteUint(uint64(field1), 8)
-	w.WriteUint(uint64(counter), 32)
-	return w.Bytes()
+func devilsCheckpointExtraFields(phase int8, unknown01 byte, startTickWire uint32) []byte {
+	return (WorldResetState{Phase: phase, Unknown01: unknown01, StartTick: int32(startTickWire ^ 0x80000000)}).Marshal()
 }
-func devilsCheckpointGoal(phase int8, current worldReference, counter uint32) []byte {
-	var w SchemaBitWriter
-	w.WriteUint(uint64(phase+1), 3)
-	w.WriteUint(1, 8)
-	w.WriteUint(uint64(current.Index+1), 10)
-	w.WriteUint(uint64(current.Hash), 32)
-	w.WriteUint(uint64(counter), 32)
-	return w.Bytes()
+func devilsCheckpointGoal(phase int8, current worldReference, startTickWire uint32) []byte {
+	return devilsCheckpointGoalFields(phase, current, 1, startTickWire)
+}
+func devilsCheckpointGoalFields(phase int8, current worldReference, unknown00 byte, startTickWire uint32) []byte {
+	return (WorldSliceTransitionState{Phase: phase, Reference: WorldLoadReference{Unknown00: unknown00, Index: current.Index, Hash: current.Hash}, StartTick: int32(startTickWire ^ 0x80000000)}).Marshal()
 }
 
-// buildDevilsLairWipeCountdown matches 9774's 808004a4/80800ab3 authority.
+// devilsLairWipeCountdown matches 9774's 808004a4/80800ab3 authority.
 // Forty 100ms sensor ticks imply a four-second solo preservation policy, not
 // recovery of the retail all-dead predicate. The timer sample is outer-1.
+// This server initiation delay is separate from WorldResetState's client-side
+// phase3 wait, whose deadline uses simulation ticks and parameter1965982f.
 func devilsLairWipeCountdown(outgoingClock int32) (HardWipeState, error) {
 	if outgoingClock <= 0 {
 		return HardWipeState{}, fmt.Errorf("invalid checkpoint countdown clock")

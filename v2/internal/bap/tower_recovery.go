@@ -28,10 +28,16 @@ func towerJoinResultEpoch(body []byte, epoch byte) ([]byte, error) {
 }
 
 func (a *towerInstance) publishRows(ctx context.Context, kind SelectedAccountKind, body []byte) error {
+	return a.publishRowsExcept(ctx, kind, body, nil)
+}
+
+func (a *towerInstance) publishRowsExcept(ctx context.Context, kind SelectedAccountKind, body []byte, exclude *Session) error {
 	a.mu.Lock()
 	var peers []*Session
 	for peer := range a.streams {
-		peers = append(peers, peer)
+		if peer != exclude {
+			peers = append(peers, peer)
+		}
 	}
 	a.mu.Unlock()
 	for _, peer := range peers {
@@ -109,9 +115,12 @@ func (s *Session) handleTowerRecovery(ctx context.Context, a *towerInstance, kin
 		if host == nil {
 			return true, nil
 		}
+		epoch := a.reserveEntityEpoch()
+		if err := a.publishEpochBarrier(ctx, epoch, host); err != nil {
+			return true, err
+		}
 		host.mu.Lock()
-		host.towerBubble.epoch++
-		claim := EntityAuthorityClaim{Epoch: host.towerBubble.epoch, UnknownKind: 4}
+		claim := EntityAuthorityClaim{Epoch: epoch, UnknownKind: 4}
 		copy(claim.Entities[:], mask)
 		body, err := claim.marshal()
 		if err != nil {
@@ -120,19 +129,17 @@ func (s *Session) handleTowerRecovery(ctx context.Context, a *towerInstance, kin
 		}
 		row := host.towerBubble.response(host.serviceToken, 0x17, body)
 		host.mu.Unlock()
-		if err := a.publishToPeer(ctx, host, []SelectedAccountResponse{row}); err != nil {
+		if err := a.publishEntityEpochRows(ctx, host, []SelectedAccountResponse{row}); err != nil {
+			return true, nil // The failed host is retired; survivors recover next.
+		}
+		if err := a.publishMigratedSensors(ctx); err != nil {
 			return true, err
 		}
-		return true, a.publishMigratedSensors(ctx)
+		return true, a.reconcileSensorOwnership(ctx)
 	case 0x1a:
-		if len(data) != entityMaskBytes+1 {
-			return true, fmt.Errorf("invalid Tower purge request")
-		}
-		r := newBubbleReader(data)
-		authorityKind := r.u(3)
-		mask := readOpaqueBits(r, entityMaskBytes*8)
-		if !r.padding() {
-			return true, fmt.Errorf("invalid Tower purge padding")
+		purge, err := parseEntityAuthorityPurge(data)
+		if err != nil {
+			return true, err
 		}
 		a.mu.Lock()
 		host := a.world
@@ -140,15 +147,9 @@ func (s *Session) handleTowerRecovery(ctx context.Context, a *towerInstance, kin
 		if s != host {
 			return true, nil
 		}
-		host.mu.Lock()
-		host.towerBubble.epoch++
-		epoch := host.towerBubble.epoch
-		host.mu.Unlock()
-		var w SchemaBitWriter
-		w.WriteUint(authorityKind, 3)
-		w.WriteUint(uint64(epoch), 8)
-		writeOpaqueBits(&w, mask, entityMaskBytes*8)
-		return true, a.publishRows(ctx, 0x18, w.Bytes())
+		epoch := a.reserveEntityEpoch()
+		a.publishEntityEpochExcept(ctx, 0x18, purge.acknowledgement(epoch), nil)
+		return true, nil
 	}
 	return false, nil
 }
@@ -170,26 +171,20 @@ func (a *towerInstance) publishMigratedSensors(ctx context.Context) error {
 	for peer, identity := range peers {
 		peer.mu.Lock()
 		b := &peer.towerBubble
-		var w SchemaBitWriter
-		w.WriteUint(uint64(b.sensorEpoch), 8)
-		w.WriteBit(true)
-		for _, o := range owners {
-			w.WriteBit(o.owner == identity && identity != 0)
-		}
-		w.WriteBit(true)
-		w.WriteBit(false)
-		for _, o := range owners {
-			w.WriteBit(true)
-			w.WriteUint(o.owner, 64)
-			w.WriteBit(true)
-			w.WriteUint(uint64(o.generation), 16)
-			w.WriteBit(o.ready)
+		ownership := &SensorOwnershipDelta{State: &SensorOwnershipState{}}
+		for i, owner := range owners {
+			ownership.Changed[i] = owner.owner == identity && identity != 0
+			ownership.State.Slots[i] = SensorOwner{
+				Peer: resourcePointer(owner.owner), Generation: resourcePointer(owner.generation), Ready: owner.ready,
+			}
 		}
 		b.reserveSensorSequence(time.Now())
-		w.WriteUint(uint64(b.sensorSequence), 32)
-		w.WriteBit(false)
-		w.WriteBit(false)
-		row := b.response(peer.serviceToken, 5, w.Bytes())
+		body, err := marshalSensorStream(SensorStreamHeader{Epoch: b.sensorEpoch, Ownership: ownership, Sequence: b.sensorSequence}, nil)
+		if err != nil {
+			peer.mu.Unlock()
+			return err
+		}
+		row := b.response(peer.serviceToken, SASensorAuthUpdate, body)
 		peer.mu.Unlock()
 		if err := a.publishToPeer(ctx, peer, []SelectedAccountResponse{row}); err != nil {
 			return err

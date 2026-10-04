@@ -37,7 +37,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:   "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective",
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 3,
-					Waypoints: guardianWaypoints(ObjectiveWaypoint{Kind: 1,
+					Waypoints: objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 						Unknown01: 0,
 						Source:    nullSensorReference(),
 						MapBubble: 14,
@@ -51,7 +51,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "inside":
 		return []storySensorCommand{
-			{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: guardianWaypoints()}},
+			{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: objectiveWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_drone_2", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000003}, Source: nullSensorReference()}},
@@ -98,7 +98,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:   "cosmo_m0_phase01_breach.obj_investigate_wall._player_objective",
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 3,
-					Waypoints: guardianWaypoints(ObjectiveWaypoint{Kind: 1,
+					Waypoints: objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 						Unknown01: 0,
 						Source:    nullSensorReference(),
 						MapBubble: 3,
@@ -372,7 +372,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 0,
 					Unknown04: resourcePointer(nullSensorReference()),
-					Waypoints: guardianWaypoints()}},
+					Waypoints: objectiveWaypoints()}},
 			{Registry: 0xfc0e45a3,
 				Name:   "nux_ghost",
 				Family: 40,
@@ -753,7 +753,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:   "cosmo_m0_phase01b_breach.obj_goto_graveyard._player_objective",
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 3,
-					Waypoints: guardianWaypoints(ObjectiveWaypoint{Kind: 1,
+					Waypoints: objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 						Unknown01: 0,
 						Source:    nullSensorReference(),
 						MapBubble: 12,
@@ -1338,7 +1338,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:   "cosmo_m0_phase01b_breach.obj_goto_graveyard._player_objective",
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 0,
-					Waypoints: guardianWaypoints()}},
+					Waypoints: objectiveWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o4_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x4786c0e0,
 				Name:   "lifetime",
@@ -1604,7 +1604,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:   "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective",
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 3,
-					Waypoints: guardianWaypoints(ObjectiveWaypoint{Kind: 1,
+					Waypoints: objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 						Unknown01: 0,
 						Source:    nullSensorReference(),
 						MapBubble: 12,
@@ -1894,7 +1894,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "dock-objective":
 		return []storySensorCommand{
-			{Registry: 0x992bb471, Name: "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: guardianWaypoints()}},
+			{Registry: 0x992bb471, Name: "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: objectiveWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x4786c0e0,
 				Name:   "lifetime",
@@ -1935,7 +1935,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:   "cosmo_m0_phase03_hangar.obj_m0_m04a._player_objective",
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 3,
-					Waypoints: guardianWaypoints(ObjectiveWaypoint{Kind: 1,
+					Waypoints: objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 						Unknown01: 0,
 						Source:    nullSensorReference(),
 						MapBubble: 13,
@@ -1981,7 +1981,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "ship-objective":
 		return []storySensorCommand{
-			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04a._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: guardianWaypoints()}},
+			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04a._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: objectiveWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_20", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue2", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04b._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
@@ -2025,7 +2025,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 					Unknown04: resourcePointer(SensorReference{Registry: 0x992bb471,
 						Family: 58,
 						Index:  51}),
-					Waypoints: guardianWaypoints(ObjectiveWaypoint{Kind: 1,
+					Waypoints: objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 						Unknown01: 0,
 						Source:    nullSensorReference(),
 						MapBubble: 13,
@@ -2058,7 +2058,7 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 				Family: 32,
 				State: PlayerObjectiveState{Phase: 0,
 					Unknown04: resourcePointer(nullSensorReference()),
-					Waypoints: guardianWaypoints()}},
+					Waypoints: objectiveWaypoints()}},
 			{Registry: 0x4786c0e0,
 				Name:   "lifetime",
 				Family: 16,
@@ -2208,13 +2208,4 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 	default:
 		return nil, fmt.Errorf("unknown Guardian effect %q", effect)
 	}
-}
-
-func guardianWaypoints(active ...ObjectiveWaypoint) *[10]ObjectiveWaypoint {
-	var points [10]ObjectiveWaypoint
-	for i := range points {
-		points[i] = ObjectiveWaypoint{Source: nullSensorReference(), MapBubble: -1, Target: nullSensorReference()}
-	}
-	copy(points[:], active)
-	return &points
 }

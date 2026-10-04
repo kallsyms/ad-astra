@@ -58,7 +58,7 @@ func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]
 func startupLoadRequest(req SelectedAccountRequest, phase int8, goal WorldLoadReference) SelectedAccountRequest {
 	var w SchemaBitWriter
 	w.WriteBit(true)
-	writeWorldDelta(&w, worldAuthority{GoalState: (WorldAuthorityGoal{Phase: phase, Reference: goal, Counter: 915}).Marshal()})
+	writeWorldDelta(&w, worldAuthority{SliceTransitionState: (WorldSliceTransitionState{Phase: phase, Reference: goal, StartTick: 915}).Marshal()})
 	return NewSelectedAccountRequest(req.ServiceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0)
 }
 

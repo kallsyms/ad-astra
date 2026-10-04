@@ -203,7 +203,7 @@ func TestFreshAdmissionDrivesCinematicLoadWithoutRestarting(t *testing.T) {
 				emitted = nil
 				var w SchemaBitWriter
 				w.WriteBit(true)
-				writeWorldDelta(&w, worldAuthority{GoalState: (WorldAuthorityGoal{Phase: phase, Reference: reference, Counter: 791}).Marshal()})
+				writeWorldDelta(&w, worldAuthority{SliceTransitionState: (WorldSliceTransitionState{Phase: phase, Reference: reference, StartTick: 791}).Marshal()})
 				handled, err := s.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, w.Bytes(), 0))
 				if err != nil || !handled {
 					t.Fatal("load acknowledgment", err)

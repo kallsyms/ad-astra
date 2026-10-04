@@ -1,0 +1,83 @@
+{
+  "status": "passed_bounded_native_checkpoint_acceptance",
+  "source_manifest_sha256": "e338af625be199e04e6c70f74e2e74c10126819423360cc0068f4566a1dc89bc",
+  "server_sha256": "859858274ded4c2a7b70c351aad81621cf1d7e33d01aedfec3ad0e1af9d5c4f6",
+  "source_manifest": "../source-manifest.json",
+  "static_validation": "../static-validation.json",
+  "patch_manifest": "../../../../../progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "source_trace_sha256": "030e5d7d9973d8f07339414d295c78dd1637c712a04f74dfe12701594b11101e",
+  "instance_id": "devils-lair-4760db2ed4deda770f8195de76badc08",
+  "shared_tower_enabled": true,
+  "checks": {
+    "first_ghost_revision": 74,
+    "owned_primary_precision_kill_frame": 1354,
+    "owned_death_frame": 1439,
+    "no_ordinary_respawn_incidents": true,
+    "checkpoint_retry_revision": 252,
+    "first_reset_scene_epoch": [
+      1,
+      2
+    ],
+    "first_recovered_stats": {
+      "kills": 1,
+      "deaths": 1,
+      "primary": 1,
+      "precision": 1
+    },
+    "original_player_limits": [
+      65,
+      65,
+      85,
+      85
+    ],
+    "player_owners": [
+      1945862856,
+      1727758410
+    ],
+    "native_extra_phases": [
+      2,
+      3,
+      4,
+      0
+    ],
+    "native_goal_phases": [
+      2,
+      3,
+      0
+    ],
+    "native_start_ticks": {
+      "extra": 9163,
+      "goal": 9163
+    },
+    "native_goal_reference_byte": 1,
+    "current_refinery_frame": 1476,
+    "second_ghost_revision": 287,
+    "fresh_enemy_owners": 10,
+    "reused_enemy_owners": []
+  },
+  "second_death_scope": {
+    "frame": 2236,
+    "time": 1791134182.0291388,
+    "final_scene_epoch": 3,
+    "final_stats": {
+      "kills": 1,
+      "deaths": 2,
+      "precision": 1,
+      "primary": 1
+    },
+    "note": "A second enemy death occurred after the fresh-enemy observation during teardown. Wire/DB show another automatic reset. Only the first full visual countdown/recovered-player cycle and subsequent fresh-enemy check are claimed."
+  },
+  "assistance": [
+    "Signed RPCN, custom RPCS3 with LLVM PPU/SPU; same existing client patch.",
+    "Prepared historical Titan fixture retained. Only current signed account binding changed for setup.",
+    "Guarded measured travel and bounded player vitality for approach/actual kill. Exact original limits restored before real death; no Square or other respawn input during countdown/reload.",
+    "Luna claimed an early kill, but no owned incident or DB credit existed; rejected. A subsequent supervised guarded aim plus actual controller rifle fire produced the credited kill.",
+    "Second Ghost used measured travel and ordinary held Square after reset. No enemy health, sensor, counter or progression writes."
+  ],
+  "limits": [
+    "Solo Refinery checkpoint with shared Tower configuration, not a multiplayer strike or general all-dead policy.",
+    "This trial does not repeat full strike completion, Blast/Lair checkpoints or boss policy; earlier AC/AD proofs retain their original candidates.",
+    "Both native start ticks happen to equal9163 here; independent tick identity and other reference values retain separate retail/static coverage.",
+    "Existing RPCS3 rendering artifacts remain."
+  ]
+}

@@ -9,35 +9,43 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
-func TestPublicPeerCacheKeepsSnapshotAndSparseUpdates(t *testing.T) {
-	for name, server := range map[string]*Server{"tower": {SharedTower: true}} {
-		t.Run(name, func(t *testing.T) {
-			s := &Session{role: "main", server: server}
-			put := func(parents ...ResourceParent) {
-				t.Helper()
-				payload, err := (ResourceList{Parents: parents}).MarshalPayload()
-				if err != nil {
-					t.Fatal(err)
-				}
-				s.observePublicResources(payload)
-			}
-			put(ResourceParent{Type: 0, Key: 11, Sequence: 5, Flags: 1, Children: []ResourceChild{{Token: 1, Key: 12, Body: []byte{1, 2}}}},
-				ResourceParent{Type: 4, Key: 11, Flags: 1, Children: []ResourceChild{{Token: BAP7BTokenRuntimeItem, Key: 13, Body: []byte{9}}}})
-			put(ResourceParent{Type: 0, Key: 11, Sequence: 6, Children: []ResourceChild{{Token: 1, Key: 12, Body: []byte{3}}}})
-			p := s.publicResources[publicResourceKey{0, 11}]
-			if len(s.publicResources) != 1 || p.Sequence != 6 || p.Flags != 1 || len(p.Children) != 2 || p.Children[0].Body[0] != 1 || p.Children[1].Body[0] != 3 {
-				t.Fatal("lost base/delta order or leaked private page", s.publicResources)
-			}
-			put(ResourceParent{Type: 0, Key: 11, Sequence: 7, Flags: 1, Children: []ResourceChild{{Token: 1, Key: 14, Body: []byte{4}}}})
-			p = s.publicResources[publicResourceKey{0, 11}]
-			if len(p.Children) != 1 || p.Children[0].Key != 14 {
-				t.Fatal("new full snapshot retained obsolete character")
-			}
-
-		})
+func TestPublicPeerCacheKeepsCurrentSparseState(t *testing.T) {
+	s := &Session{role: "main", server: &Server{SharedTower: true}}
+	record := func(fields bapwire.SchemaFields) []byte {
+		body, err := (bapwire.SchemaRecord{Schema: 0x80801810, Fields: fields}).Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return body
+	}
+	put := func(flags byte, sequence uint32, body []byte) {
+		payload, err := (ResourceList{Parents: []ResourceParent{{Type: 2, Key: 11, Flags: flags, Sequence: sequence, Children: []ResourceChild{{Token: BAP7BTokenCompactActivity, Key: 12, Body: body}}}}}).MarshalPayload()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = s.observePublicResources(payload); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(1, 0, record(bapwire.SchemaFields{0: {Scalar: 12}, 1: {Scalar: 0x8000}}))
+	for i := range 1000 {
+		put(0, uint32(i+1), record(bapwire.SchemaFields{2: {Scalar: uint64(i % 256)}}))
+	}
+	p := s.publicResources[publicResourceKey{2, 11}]
+	if len(p.Children) != 1 || p.Sequence != 1000 {
+		t.Fatal("retained update history", p)
+	}
+	fields, err := schemaFieldSpans(p.Children[0].Body, 0x80801810)
+	if err != nil || fields[0].Value != 12 || fields[1].Value != 0x8000 || fields[2].Value != 999%256 {
+		t.Fatal("sparse merge lost current fields", fields, err)
+	}
+	put(0, 1001, nil)
+	if len(s.publicResources[publicResourceKey{2, 11}].Children) != 0 {
+		t.Fatal("tombstone retained child")
 	}
 }
 

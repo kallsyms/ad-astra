@@ -19,9 +19,9 @@ func TestBDDTLSFramingAndAuthentication(t *testing.T) {
 	copy(padded, plain)
 	block, _ := aes.NewCipher(key)
 	// Direct construction follows b5a7a0: Tiger(sequenceLE || wireTag), first16.
-	iv := TigerDigest([]byte{4, 0, 0, 0, 0x42, 0xdf}, false)[:16]
+	iv := TigerDigest([]byte{4, 0, 0, 0, 0x42, 0xdf})[:16]
 	cipher.NewCBCEncrypter(block, iv).CryptBlocks(packet[18:], padded)
-	copy(packet[8:16], PacketMAC(macKey, BDDTLSAuthenticationInput(packet), HMACMurmurBEBlocksLETailBEOut))
+	copy(packet[8:16], PacketMAC(macKey, BDDTLSAuthenticationInput(packet)))
 	got, err := DecodeBDDTLSData(packet, key, macKey)
 	if err != nil || !bytes.Equal(got, plain) {
 		t.Fatal(got, err)
@@ -55,7 +55,7 @@ func TestBDDTLSFramingAndAuthentication(t *testing.T) {
 	for _, size := range []uint16{0, 17} {
 		bad := append([]byte(nil), packet...)
 		binary.LittleEndian.PutUint16(bad[16:18], size)
-		copy(bad[8:16], PacketMAC(macKey, BDDTLSAuthenticationInput(bad), HMACMurmurBEBlocksLETailBEOut))
+		copy(bad[8:16], PacketMAC(macKey, BDDTLSAuthenticationInput(bad)))
 		if _, err := DecodeBDDTLSData(bad, key, macKey); err == nil {
 			t.Fatal("invalid authenticated length accepted")
 		}
@@ -63,7 +63,7 @@ func TestBDDTLSFramingAndAuthentication(t *testing.T) {
 	bad := append([]byte(nil), packet...)
 	clear(padded[len(plain):])
 	cipher.NewCBCEncrypter(block, iv).CryptBlocks(bad[18:], padded)
-	copy(bad[8:16], PacketMAC(macKey, BDDTLSAuthenticationInput(bad), HMACMurmurBEBlocksLETailBEOut))
+	copy(bad[8:16], PacketMAC(macKey, BDDTLSAuthenticationInput(bad)))
 	if _, err := DecodeBDDTLSData(bad, key, macKey); err == nil {
 		t.Fatal("authenticated zero padding accepted")
 	}

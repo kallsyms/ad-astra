@@ -76,7 +76,7 @@ func TestSettingsWritePersistsOnlyOwnedPreferences(t *testing.T) {
 			}
 		}
 	}
-	if _, err = mergePreferences(settings, append(settings, 1), SchemaAccountPreferences); err == nil {
+	if _, err = mergeSparseSchema(settings, append(settings, 1), SchemaAccountPreferences); err == nil {
 		t.Fatal("trailing data accepted")
 	}
 	// A newly opened connection reads the same account-owned value.

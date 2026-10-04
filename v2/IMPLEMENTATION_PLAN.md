@@ -1,3 +1,5 @@
+> Historical implementation/run record from June 2026. Replay-era requirements and status below are obsolete. See [current server direction](../notes/private-server.md) and the current `notes/` references for supported behavior and deployment.
+
 # Destiny 1 v2 Stateful Server Implementation Plan
 
 This checklist tracks the new `v2` server effort. The first milestone is a

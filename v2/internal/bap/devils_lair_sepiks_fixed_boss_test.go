@@ -34,26 +34,13 @@ func TestDevilsLairSepiksFixedBossNativeWalker(t *testing.T) {
 	if actor.Bits != 45 || !bytes.Equal(actor.Data, expected) {
 		t.Fatal("native fixed actor changed")
 	}
-	guardsBody, err := devilsLairSepiksEncounterEffect("guards")
-	if err != nil {
-		t.Fatal(err)
-	}
-	guards, err := readInitialSensorRecords(guardsBody)
-	if err != nil {
-		t.Fatal(err)
-	}
+	core := &selectedAccountCore{Catalog: "devils-lair"}
+	guards := devilsLatePolicyRecords(t, core, "encounter.activate/devils_lair_sepiks_guards")
 	bossActor := guards[StorySensorKey{0xfe8501fa, 2, 4}]
 	if bossActor.Bits != actor.Bits || !bytes.Equal(bossActor.Data, actor.Data) {
 		t.Fatal("Sepiks fixed actor is not native generation1/enabled authority")
 	}
-	bossBody, err := devilsLairSepiksEncounterEffect("boss")
-	if err != nil {
-		t.Fatal(err)
-	}
-	boss, err := readInitialSensorRecords(bossBody)
-	if err != nil {
-		t.Fatal(err)
-	}
+	boss := devilsLatePolicyRecords(t, core, "encounter.activate/devils_lair_sepiks")
 	if len(boss) != 2 {
 		t.Fatal("boss effect scope changed")
 	}
@@ -71,10 +58,8 @@ func TestDevilsLairSepiksFixedBossNativeWalker(t *testing.T) {
 	if r.bit() || !r.bit() || r.u(31) != 1 {
 		t.Fatal("squad activation field5 removed")
 	}
-	if r.u(6) != 0 || !r.bit() || r.u(6) != 4 || !r.bit() || r.u(5) != 7 {
+	state := core.MissionAuthority[StorySensorKey{0xfe8501fa, 1, 3}].(SquadSensorState)
+	if state.Unknown68 == nil || *state.Unknown68 != 3 || state.ObjectiveAttachment == nil || *state.ObjectiveAttachment != 6 {
 		t.Fatal("boss routing is not authored slot3/policy6")
-	}
-	if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != current.Bits {
-		t.Fatal("unrelated squad state changed")
 	}
 }

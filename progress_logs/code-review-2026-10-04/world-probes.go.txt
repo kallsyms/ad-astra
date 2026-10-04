@@ -1,0 +1,167 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
+	"testing"
+	"time"
+)
+
+func reviewWorldSense(t *testing.T, keys []StorySensorKey, adjustment bool) []byte {
+	t.Helper()
+	var w SchemaBitWriter
+	w.WriteUint(0, 10)
+	for _, key := range keys {
+		w.WriteBit(true)
+		w.WriteUint(uint64(key.Key), 32)
+		w.WriteUint(uint64(key.Variant+1), 7)
+		w.WriteUint(uint64(key.Index+32768), 16)
+		w.WriteBit(true)
+		p := initialPlayerSensorState(11)
+		p.Core.ContentOrdinal = 3
+		p.Core.Unknown08 = true
+		if adjustment {
+			p.Adjustments = []PlayerAdjustment{{Unknown00: 1, Unknown04: 2}}
+		}
+		if err := p.write(&w); err != nil {
+			t.Fatal(err)
+		}
+		w.WriteUint(1, 32)
+	}
+	w.WriteBit(false)
+	return w.Bytes()
+}
+
+func TestReview1004UnknownTowerSensors(t *testing.T) {
+	main := newPeerPublicationSession(t, NewRegistry(), nil, "review-world-sense")
+	_, _ = main.resourceActivity.selectActivity(towerActivity)
+	s, _ := admitGeneratedMissionForTest(t, main, "tower", towerActivity)
+	s.selectedCore.Published = true
+	for i := 0; i < 128; i++ {
+		body := reviewWorldSense(t, []StorySensorKey{{uint32(0x01000000 + i), 12, 4}}, false)
+		handled, err := s.handleSelectedAccountCore(context.Background(), NewSelectedAccountRequest(s.serviceToken, SAKind06, body, 0))
+		if !handled || err != nil {
+			t.Fatalf("%d: handled=%v err=%v", i, handled, err)
+		}
+	}
+	t.Logf("valid C06s with unknown Tower registry keys accepted; retained senses=%d", len(s.selectedCore.Senses))
+}
+
+func TestReview1004SharedTowerPlayerShapes(t *testing.T) {
+	key := StorySensorKey{0x40aebf90, 12, 4}
+	for _, tc := range []struct {
+		name   string
+		keys   []StorySensorKey
+		adjust bool
+	}{{"baseline", []StorySensorKey{key}, false}, {"adjustment", []StorySensorKey{key}, true}, {"batch", []StorySensorKey{key, {0x40aebf90, 12, 5}}, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := reviewWorldSense(t, tc.keys, tc.adjust)
+			decoded, err := DecodeStorySense(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			host := &Session{}
+			room := &towerInstance{world: host, streams: map[*Session]int{host: 0}}
+			room.state.Counters[0] = resourcePointer(uint32(3))
+			_, fresh := room.observePlayerSense(host, body)
+			t.Logf("complete structural decode records=%d bytes=%d shared player observation accepted=%v", len(decoded.Records), len(body), fresh)
+		})
+	}
+}
+
+func TestReview1004PublicPeerHistory(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	main := newPeerPublicationSession(t, NewRegistry(), nil, "review-peer-history")
+	_, _ = main.resourceActivity.selectActivity(cosmodromePatrolActivity)
+	primary, _ := admitGeneratedMissionForTest(t, main, "primary", cosmodromePatrolActivity)
+	source, _ := admitGeneratedMissionForTest(t, main, "source", cosmodromePatrolActivity)
+	primary.outbound = make(chan outboundBatch, 64)
+	go func() {
+		for {
+			select {
+			case batch := <-primary.outbound:
+				if batch.done != nil {
+					batch.done <- nil
+				}
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+	defer primary.selectedCore.Publication.stop()
+	for i := 0; i < 128; i++ {
+		ref := &worldReference{bubbleReference: bubbleReference{Index: 56, Ordinal: 56, Hash: uint32(i), Kind: 1}, Peer: &worldPeer{Owner: binary.BigEndian.Uint64(source.serviceToken[:]), Record: (worldwire.JoinDescriptor{Peer: liveTestPeer(7)}).Marshal()}}
+		var w SchemaBitWriter
+		w.WriteBit(true)
+		writeWorldDelta(&w, worldAuthority{Current: ref})
+		handled, err := primary.handleSelectedAccountCore(ctx, NewSelectedAccountRequest(primary.serviceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0))
+		if !handled || err != nil {
+			t.Fatalf("%d handled=%v err=%v", i, handled, err)
+		}
+	}
+	t.Logf("validated admitted C15s, one scene index; retained full-reference descriptors=%d", len(main.publicPeers.References))
+}
+
+func TestReview1004SharedTowerCrossing(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	registry := NewRegistry()
+	server := &Server{Registry: registry, SharedTower: true}
+	main := &Session{role: "main", server: server}
+	host := &Session{role: "activity", server: server, sharedTowerMain: main, outbound: make(chan outboundBatch, 8)}
+	room := &towerInstance{host: main, world: host, managed: true, members: map[*Session]bool{main: true}, streams: map[*Session]int{host: 0}}
+	main.sharedTower, main.sharedTowerMain, host.sharedTower = room, main, room
+	registry.towers = []*towerInstance{room}
+	room.state = initialSelectedAccountMembership(SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 11}})
+	room.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Count: 1, Ready: true}
+	room.state.Slots[0].Authority.Current = &worldReference{bubbleReference: bubbleReference{Index: 24, Ordinal: 24}}
+	host.towerBubble = towerBubbleState{tower: true, active: true, snapshotSent: true, current: &bubbleReference{Index: 24, Ordinal: 24}}
+	for _, auth := range []worldAuthority{{Requested: &worldReference{bubbleReference: bubbleReference{Index: 16, Ordinal: 16}}}, {Current: &worldReference{bubbleReference: bubbleReference{Index: 16, Ordinal: 16}}}} {
+		var w SchemaBitWriter
+		w.WriteBit(true)
+		writeWorldDelta(&w, auth)
+		done := make(chan error, 1)
+		go func() {
+			handled, err := host.handleSharedTower(ctx, NewSelectedAccountRequest(host.serviceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0), 1, 0)
+			if !handled && err == nil {
+				t.Error("not handled")
+			}
+			done <- err
+		}()
+		rows := 0
+		sensors := 0
+	wait:
+		for {
+			select {
+			case batch := <-host.outbound:
+				for _, m := range batch.messages {
+					r, err := ParseSelectedAccountResponse(m.payload)
+					if err != nil {
+						t.Fatal(err)
+					}
+					rows++
+					if r.RowKind == SASensorAuthUpdate {
+						sensors++
+					}
+				}
+				if batch.done != nil {
+					batch.done <- nil
+				}
+			case err := <-done:
+				if err != nil {
+					t.Fatal(err)
+				}
+				break wait
+			case <-ctx.Done():
+				t.Fatal(ctx.Err())
+			}
+		}
+		hangar := false
+		for _, m := range room.state.Members {
+			hangar = hangar || m.Index == 16
+		}
+		t.Logf("requested16=%v current16=%v: emitted rows=%d sensor snapshots=%d membership includes Hangar=%v", auth.Requested != nil, auth.Current != nil, rows, sensors, hangar)
+	}
+}

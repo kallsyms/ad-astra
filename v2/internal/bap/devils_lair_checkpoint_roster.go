@@ -44,7 +44,11 @@ func devilsLairGlobalDefinitions() (map[StorySensorKey]SensorInitialDefinition, 
 	for _, scene := range scenes["devils-lair"] {
 		// The catalog also contains other Cosmodrome activities. Only the three
 		// authored strike encounter states define this shared reset union.
-		if scene.StateHash != "aa58dac2" && scene.StateHash != "e54193d4" && scene.StateHash != "9c04bad4" {
+		owned := false
+		for _, identity := range devilsSceneIdentities {
+			owned = owned || scene.StateHash == identity.state
+		}
+		if !owned {
 			continue
 		}
 		for _, def := range scene.Sensors {
@@ -81,16 +85,16 @@ func devilsLairSceneWithGlobals(scene packageSceneDefinition) (packageSceneDefin
 func devilsCheckpointCompleteScene(scene string) ([]byte, error) {
 	var body []byte
 	var err error
-	var state string
+	identity, ok := devilsSceneIdentities[scene]
+	if !ok {
+		return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
+	}
 	switch scene {
 	case "blast":
-		state = "e54193d4"
 		body, err = devilsBlastScene()
 	case "refinery":
-		state = "aa58dac2"
 		body, err = devilsRefineryCheckpointScene()
 	case "lair":
-		state = "9c04bad4"
 		body, err = devilsLairCheckpointScene()
 	default:
 		return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
@@ -98,7 +102,7 @@ func devilsCheckpointCompleteScene(scene string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return devilsCheckpointCompleteRoster(state, body)
+	return devilsCheckpointCompleteRoster(identity.state, body)
 }
 
 func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {

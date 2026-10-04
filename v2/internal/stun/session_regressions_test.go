@@ -8,13 +8,14 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/internal/stunwire"
+	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
 
 func TestBDDTLSDataRequiresMatchingEndpointAndSessionTag(t *testing.T) {
 	server := &Server{}
 	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345}
-	first := server.ensureBDDTLSSession(remote, []byte{1, 2, 3, 4, 5, 6, 7, 8})
-	second := server.ensureBDDTLSSession(remote, []byte{8, 7, 6, 5, 4, 3, 2, 1})
+	first := server.ensureBDDTLSSessionWithKey(remote, []byte{1, 2, 3, 4, 5, 6, 7, 8}, make([]byte, 16), nil)
+	second := server.ensureBDDTLSSessionWithKey(remote, []byte{8, 7, 6, 5, 4, 3, 2, 1}, make([]byte, 16), nil)
 	first.keys = &stunwire.BDDTLSKeys{CipherKey: make([]byte, 16), HMACKey: make([]byte, 24)}
 	second.keys = &stunwire.BDDTLSKeys{CipherKey: bytes.Repeat([]byte{1}, 16), HMACKey: bytes.Repeat([]byte{2}, 24)}
 	packet, err := stunwire.EncryptBDDTLSData(first.keys.CipherKey, first.keys.HMACKey, first.serverTag, 1, make([]byte, 16))
@@ -52,6 +53,8 @@ func TestInitAckAdvertisesObservedPeerAndDistinctSessionTags(t *testing.T) {
 	} {
 		var previousTag []byte
 		for _, id := range [][]byte{firstID, secondID} {
+			s.WorldHost = &worldhost.Identity{}
+			copy(s.WorldHost.Record.SecurityID[:], id)
 			request := demonwareBDDTLSInitRequest([]byte{0x12, 0x34}, id)
 			ack, ok := s.demonwareBDDTLSInitAckResponse(remote, request)
 			if !ok || len(ack) != 52 {
@@ -84,6 +87,8 @@ func TestConcurrentSTUNHandshakeAndLiveKeyUpdates(t *testing.T) {
 	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345}
 	id := []byte{1, 2, 3, 4, 5, 6, 7, 8}
 	key := make([]byte, 16)
+	s.WorldHost = &worldhost.Identity{}
+	copy(s.WorldHost.Record.SecurityID[:], id)
 	request := demonwareBDDTLSInitRequest([]byte{0x12, 0x34}, id)
 	var workers sync.WaitGroup
 	for range 4 {

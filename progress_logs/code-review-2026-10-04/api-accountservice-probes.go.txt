@@ -1,0 +1,29 @@
+package accountservice
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestReview1004AnonymousRequestsPersistSessions(t *testing.T) {
+	s, _ := testService(t)
+	for _, path := range []string{"/docs/openapi.json", "/internal/introspect", "/.well-known/oauth-authorization-server"} {
+		w := httptest.NewRecorder()
+		method := http.MethodGet
+		if path == "/internal/introspect" {
+			method = http.MethodPost
+		}
+		s.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader("token=invalid")))
+		t.Logf("path=%s status=%d cookie=%v", path, w.Code, w.Header().Get("Set-Cookie") != "")
+	}
+	var count int
+	if err := s.Store.SQL.QueryRow("SELECT count(*) FROM aa_sessions").Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("persisted sessions for 3 stateless requests: %d", count)
+	if count != 3 {
+		t.Fatalf("got %d", count)
+	}
+}

@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -205,3 +206,5 @@ func TestMissionProgressionWorldBaselineScopesAndRefresh(t *testing.T) {
 		t.Fatal("new initialization did not replace baseline", got, known)
 	}
 }
+
+func (c *missionLevelWriteConn) SetWriteDeadline(time.Time) error { return nil }

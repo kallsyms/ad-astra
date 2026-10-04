@@ -1,0 +1,265 @@
+# Combat, checkpoint and object-state research
+
+October 3 follow-up to [the workaround audit](server-workaround-research.md).
+The October3 findings below are static RE and hardware-capture analysis.
+The October4 serving decoder and native death regression are described below. Reproducible descriptor output, representative records and native
+instruction evidence live in
+`captures/ps3/analysis/20261003-workaround-research/`.
+
+## Combat incidents: two compact candidate layouts
+
+The earlier audit missed indirectly derived incident schemas. Type25 in
+`80800e70` was not the blocker for these captured combat records. Two other
+native layouts consume every event606 payload in the 22 standard decrypted
+capture files, including final zero padding:
+
+| Capture | Reports | Only `80803021` | Only `80803023` | Both |
+| --- | ---: | ---: | ---: | ---: |
+| May 28, `20260528-235922` | 55 | 55 | 0 | 0 |
+| June 16, `20260616-161919` | 128 | 108 | 20 | 0 |
+| July 28, `20260728-122404` | 125 | 125 | 0 | 0 |
+| July 30, `20260730-222358` | 381 | 301 | 79 | 1 |
+| Total | 689 | 589 | 99 | 1 |
+
+The other standard files contain no event606 reports. This scope excludes
+alternative/merged decryption outputs. Native roots are `011ee740` and
+`011a7784`. Sizes vary from 164 to 220 bytes. Length alone is not a discriminator.
+The ambiguous July 30 frame33890/connection14 has 204 bytes and both candidates
+consume it completely. Do not silently pick the first compatible schema.
+
+Both layouts share this native prefix:
+
+| Offset | Structure | Understood contents |
+| --- | --- | --- |
+| `+00` | `80803024` | Common combat context, including incident header |
+| `+60` | `80803020` or `8080301e` | First actor; these descriptors have the same wire layout |
+| `+90` | Same actor schema | Second actor |
+
+The common context embeds `808009c2`: incident serial/subject, two optional
+signed bytes, a three-float vector, optional signed16 and float32, and a u32.
+The enclosing `80803024` adds signed32, a biased enum, optional `80802ab8`, a
+boolean, and three seven-byte `808040fe` arrays. Field names beyond the shared
+incident header remain unresolved; in particular the optional float is **not**
+established as damage or XP.
+
+Each actor embeds `80800986` (three flags, a u32 hash, two enums, and a biased
+six-bit value), then another enum, two optional u32s, a contextual type35 at
+`+14`, and two optional u64s. Reading type35 as a 64-bit player key here is
+supported by independent subject-key matches; this does not establish a
+universal type35 width for other schemas.
+
+Among the 688 uniquely fitting records:
+
+- All 645 with the server's current owned-kill tag predicate
+  (`1484` and `1893`, without `1662`) have the owned subject key in the first
+  actor's `+14`, and not the second actor's.
+- All eight with death tags `1662` and `2184` have it in the second actor,
+  and not the first.
+- There are 21 other reports with neither actor matching the subject. The
+  incident subject alone therefore cannot establish kill credit.
+
+This supports first/second actor as attacker/victim in these kill/death
+reports. It does not recover precision, weapon, species, assists or XP policy.
+The two 164-byte July 30 frame36711 reports have tags606/1165 and do not meet
+the owned-kill predicate; their rejection by a kill-specific size filter is not
+by itself a gameplay bug.
+
+The layout difference starts after the shared actors. `80803023` has two extra
+optional u32s at `+c0/+c4`; its counted contributor block begins at `+c8`
+instead of `80803021`'s `+c0`. Their following float, three counted u32 arrays,
+and final two u32s are correspondingly shifted by eight native bytes. These
+offsets describe native objects, not fixed byte offsets on the bitstream.
+Producer/event registration remains unrecovered. The serving decoder retains
+all compatible tails and bases attribution only on their identical shared
+prefix; it never chooses an ambiguous tail or uses its unknown fields as policy.
+
+### October4: owned death attribution
+
+A native Guardian trial exposed why tag2184 cannot be mandatory for deaths.
+Two visually confirmed enemy deaths (frames2341 and3557) carry
+`606/1484/1662/2185`. Each consumes1531 bits as80803021 plus five zero padding
+bits. The second actor's native+14 equals the subject character; the first is
+zero. The actual melee kill3524 has the subject only in the first actor. The
+unrelated606/1165 report970 has it in neither actor. Minimal native incidents
+and the actual encounter teardown are retained in
+`v2/internal/bap/testdata/combat-actor-reports.json` and
+`v2/internal/bap/testdata/guardian-death-20261004.json`.
+
+`DecodeCombatIncident` now reads typed context, actors, contributor records and
+both complete candidate tails, checking native array bounds and final padding.
+All689 retail reports agree with the independent ELF-descriptor audit, including
+the one ambiguous report. Mission and Patrol policies share this decoder:
+terminal1662 counts a death only with an owned victim;1484/1893 without1662
+counts a kill only with an owned attacker. The same character must still match
+the admitted DB owner. Precision/primary/XP tag policies remain unchanged.
+This removes the old length gates and misadventure-specific tag exception.
+
+Ghidra's read-only1.24 inspection reconfirmed the contextual type35 dispatch at
+00e45664..00e456cc; it does not establish a universal64-bit width. Attacker/victim
+semantics are supported by the independent retail corpus and these actual
+native deaths, not newly recovered producer names. Tag2184 versus2185 remains
+unexplained and no longer decides whether a character died.
+
+The serving lifecycle regression feeds the actual death followed by sensed
+Dock cleanup. It must retain dock_combat with encounterInterrupted=true and
+must not publish ship-ready. Existing runtime tests also require fresh active
+witnesses after respawn. October 4 native acceptance now verifies an actual
+1662/2185 death, harmless teardown, ordinary respawn, all five fresh active
+witnesses, nine actual kills, ship results and automatic playable Tower arrival.
+See [the pinned combat proof](../captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/README.md)
+for the exact source, assistance and limits.
+
+## C15: independent reset and slice-transition state machines
+
+All 1,406 C15 bodies in that corpus decode completely as optional `80800c56`,
+including its `Extra` (`+200`, `80800c21`) and `Goal` (`+208`, `80800d9e`).
+Goal appears during ordinary travel as well as checkpoint resets. The observed
+Goal reference byte takes values 1, 2 and 3; it is not a constant.
+
+The native link is established by following the actual builder and callbacks:
+
+1. `0033c098..0033c18c` copies activity-manager `+488/+490` into the outgoing
+   C15 snapshot's `+200/+208`. `00338858..00338898` fills those from an activity
+   object's `+18/+20`, returned by `001d56d0`.
+2. `001da1d4` updates those two records through interface slots `+7c/+84`.
+   Interface registration is `003ad438 -> 00156150`; constructor `003ade3c`
+   installs vtable `013eca48` at that interface.
+3. Those slots resolve through OPDs `0185d628/0185d638` to wrappers
+   `0057c458/0057c4b0`, which call **`00391100` for Extra** and
+   **`003adf8c` for Goal**. This is not a guessed static schema-to-BSS mapping.
+
+Both machines write their timestamp from `0012fc8c -> 002b9de8`, which reads
+the simulation clock's signed tick counter at `(*01ab6710)+c`. Extra records
+it on entering phase1; Goal records its own on entering phase1. Extra's timeout
+check at `001da274..001da2c4` subtracts that timestamp from the same clock and
+compares against converted 120 seconds. These are start ticks, not a shared
+operation serial, and they must not be conflated with the outgoing S05 clock.
+
+### Extra (`00391100`)
+
+| Client phase | Native behavior |
+| --- | --- |
+| 0 | If server control byte1 is neither 0 nor 4, copy server byte0 into Extra byte1, record the start tick, enter1; conditionally initiate transition channel `c446e77c` toward1. |
+| 1 | Perform the player-side reset action when applicable, advance to2, invoke interface callback `+5c`. The player/action meaning still needs further tracing. |
+| 2 | Wait while transition channel `c446e77c` is active and its value differs from1 by at least0.0001; otherwise enter3. |
+| 3 | Wait until the deadline below, then enter4. |
+| 4 | Wait for server control byte1=4 and `00c07e2c()` returning3 or4, invoke completion callbacks, release the transition channel, return0. |
+
+The byte previously called `extraField1` is therefore copied from the server's
+control record, not manufactured from the phase enum. Its wider meaning and
+rollover policy are not yet recovered.
+
+The phase3 deadline is precisely:
+
+```text
+extra.startTick
+  + simulationTicks(1.0)                    // 0012fccc -> 002ba598
+  + int(delay * (1000 / activity.tickMS))   // 001da3b8, activity+14
+```
+
+`delay` defaults to3.0, but a correctly typed float returned for parameter hash
+**`1965982f`** overrides it. The hash assignment is `0028efd8`; the lookup is
+`00391344..00391378`. Do not simplify this into a universal four-second sleep:
+there are two conversion paths, an override, and separate readiness gates.
+No matching parameter entry was found in the inspected extracted Guardian,
+Lair, story and destination tag subsets. The parameter's authored name, retail
+value and the transition channel's visual meaning remain unresolved.
+
+### Goal (`003adf8c`)
+
+| Client phase | Native behavior |
+| --- | --- |
+| 0 | On server phase other than0 or3, copy its reference byte/index/hash, record a start tick, enter1. |
+| 1 | Wait for `00350a50` and `003509fc`; submit the copied reference through `0035097c`, enter2. |
+| 2 | Wait for `00350a8c`'s current slice index to equal the copied index (`00158e1c`), enter3. |
+| 3 | Wait for server phase3, perform completion work, return0. |
+
+The phase1 helpers require a valid slice index and an active local slice-state
+record whose byte1 is not6. The request helper writes index/hash/reference byte
+into the slice-set manager (`+3a4/+3a8/+3ac`). The reference byte's precise
+meaning remains unknown. Phase2's inspected comparison is the index alone;
+this is not permission for the server to omit its own scene/hash validation.
+
+### Capture consequences and remaining implementation defects
+
+July 28/connection2's first reset has Extra start tick14502 and Goal14504.
+The second has Extra21092 and Goal21095, and Goal reference byte2. Each
+machine retains its own start tick through its phases. Extra's start ticks
+advance6590 over220.109462 wall seconds, consistent with roughly30Hz in this
+trial; no fixed rate should be inferred for every clock domain.
+
+The first reset's Extra1 and Extra2 are distinct logical records in the same
+capture frame17403. Goal2 is absent from that observed sequence. The second
+reset reports Goal2 and Goal3 together in frame18737. A frame number or one
+socket read is not one state-machine step.
+
+The October 4 repair removes both contrary server restrictions. Checkpoint
+operations preserve the slice-reference byte and independently bind each
+machine's start tick. Coalesced phase-two admission no longer requires equal
+ticks; later changes to either operation's identity still fail. Reset,
+transition and membership serialization share the typed world-load codecs.
+Behavior tests cover unequal ticks, reference bytes1/2/3 and rejection of an
+operation changing its reference. This does not extend checkpoint party policy.
+
+The server-side all-dead predicate, multiplayer coordination, S04 Load phases,
+and the separate four-second solo-wipe initiation policy remain unrecovered.
+
+## Door arguments: repeated commands, not a boolean enum
+
+Adding the already recovered type34 dynamic-body wire handling to the offline
+reader allows 3,378 family4 and 1,576 family40 authoritative prefixes to be
+inspected without failures. These are prefix counts, not complete sensed-tail
+round trips. `8080279a` is three repeated signed32/signed32/float32 triplets.
+Across the corpus their first integers range0..71, second integers0..2, and
+floats0..1.
+
+July 30/connection13 object `c5394763:4:32`, named
+`taken_invasion_party[2].taken_area_fx_object` in the authored catalog, repeats
+the following third-triplet cycle while its first two triplets remain unchanged:
+
+```text
+S05 clock 1765: [1, 0, 0.4]   1780: [2, 0, 0.6]   1795: [3, 0, 0.9]
+          1956: [4, 0, 0.0]
+          2096: [5, 0, 0.4]   2111: [6, 0, 0.6]   2126: [7, 0, 0.9]
+          2237: [8, 0, 0.0]
+          2297: [9, 0, 0.4]   2312: [10,0, 0.6]   2327: [11,0, 0.9]
+```
+
+Connection16's `972b0f9c:4:1`, catalog name `taken_fx_objects[1]`, advances that
+integer from5 through71 even with the float unchanged at0; most updates are20
+S05 ticks apart. These are FX objects using the same schema as the door controls,
+which further argues against assigning a door-specific enum to the layout. This strongly
+supports a command/revision role, rather than a small door-state enum or a
+counter incremented only when the value changes. The second integer may
+participate in reset/acknowledgement, but its consumer has not been established.
+Keep the unknown-field names until that consumer is recovered.
+
+This narrows the interpretation of the known Warmind and Lair door writes:
+the float is a better candidate for the commanded parameter, and the leading
+integer distinguishes successive commands. It still does not establish that
+1 means open for every authored object, or independently validate the hangar
+door26 write. See [object/interaction evidence](mission-player-interaction-state.md).
+
+## Mission timing: preserve separate mechanisms
+
+There are at least three distinct mechanisms, which should not share one
+mission wall-clock timer:
+
+- Native checkpoint state-machine ticks and readiness gates, recovered above.
+- Family5 authored sequence activation clocks. The existing concrete consumer
+  `00c8e164` reacts to a changed marker; `00c8d988` computes elapsed activity
+  time. Mode2 bypasses the expiry test, not elapsed-time advancement. See
+  `progress_logs/2026-09-17-sequence-clock-consumer.md`.
+- Server-published performance commands and argument lists. July 30 Guardian
+  `fc0e45a3:40:125` starts its command at clock1624, publishes argument
+  `100e2b1d` at1665, then retains that argument while appending `7a3e66d9`,
+  `5429fb79`, and `72f6a4a4` at1837/1907/1915. These are **server outputs**,
+  not evidence of client completion callbacks or an authored duration table.
+
+The package's `nux_ghost` performance descriptor binds actor
+`fc0e45a3:2:95`; its nearby relative-name offset is not a duration. This pass
+did not recover an authored source for Guardian's 2.3/5.3/etc. delays or
+Restoration's 28/30/36-second mission stages. A safe next replacement must
+identify each start input, consumer completion/readiness condition, and clock
+domain, then compare multiple capture histories. Similar observed delays alone
+do not establish a general timing policy.

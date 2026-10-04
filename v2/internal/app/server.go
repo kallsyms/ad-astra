@@ -205,7 +205,7 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 
 	if cfg.HTTPAddr != "" {
-		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ConnState: metrics.HTTPConnState("http"), ReadHeaderTimeout: 10 * time.Second}
+		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ConnState: metrics.HTTPConnState("http"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second}
 		httpServers = append(httpServers, srv)
 		wg.Add(1)
 		go func() {
@@ -223,7 +223,7 @@ func Run(ctx context.Context, cfg Config) error {
 			return err
 		}
 		tlsConfig := legacyTLSConfig(cert)
-		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: handler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, TLSConfig: tlsConfig}
+		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: handler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, TLSConfig: tlsConfig}
 		httpServers = append(httpServers, srv)
 		wg.Add(1)
 		go func() {
@@ -317,7 +317,9 @@ func Run(ctx context.Context, cfg Config) error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	for _, srv := range httpServers {
-		_ = srv.Shutdown(shutdownCtx)
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			_ = srv.Close()
+		}
 	}
 	wg.Wait()
 	return runErr
@@ -361,7 +363,6 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 			BAPIP:                bapIP,
 			BAPPort:              bapPort,
 			RetailContent:        true,
-			RetailKeys:           true,
 			RetailRoot:           true,
 			RetailContentBaseURL: contentBaseURL,
 			RetailContentPath:    strings.TrimSpace(cfg.ContentPath),

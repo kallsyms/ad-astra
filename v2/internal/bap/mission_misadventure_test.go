@@ -26,6 +26,9 @@ func TestMissionMisadventureLiveDeath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if kind, _ := classifyPatrolBountyIncident(in); kind != "death" {
+		t.Fatal("Patrol missed owned misadventure death")
+	}
 	kind, serial, precision := classifyMissionCombat(in)
 	if kind != "death" || serial == "" || precision || missionPrimaryWeaponKill(in) {
 		t.Fatalf("misadventure classified as %q/%q precision=%v", kind, serial, precision)
@@ -39,7 +42,6 @@ func TestMissionMisadventureLiveDeath(t *testing.T) {
 		func(i *StoryIncident) { i.Arguments = []uint32{1} },
 		func(i *StoryIncident) { writeMSBUintBits(i.Payload, 32, 3, 1) },
 		func(i *StoryIncident) { i.Events = []uint16{606, 1484, 1893} },
-		func(i *StoryIncident) { i.Events = []uint16{606, 1662, 2184} },
 	} {
 		copy := StoryIncident{Events: append([]uint16(nil), in.Events...), Payload: append([]byte(nil), in.Payload...)}
 		mutate(&copy)

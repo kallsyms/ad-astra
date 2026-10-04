@@ -7,7 +7,7 @@ func TestDevilsCheckpointExtra3AcknowledgedBeforeFreshPlayer(t *testing.T) {
 	current := c.current
 	empty := worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}
 	ready := int8(5)
-	d := worldAuthority{WorldPresent: true, Current: &current, Requested: &empty, State: &ready, GoalState: devilsCheckpointGoal(0, c.current, c.goalCounter), ExtraState: devilsCheckpointExtra(3, c.extraCounter)}
+	d := worldAuthority{WorldPresent: true, Current: &current, Requested: &empty, State: &ready, SliceTransitionState: devilsCheckpointGoal(0, c.current, c.sliceTransitionStartTickWire), ResetState: devilsCheckpointExtra(3, c.resetStartTickWire)}
 	live.WaitForPlayer = true // Session requires fresh core after this plan's reset.
 	plan, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
 	if err != nil {
@@ -85,7 +85,7 @@ func TestDevilsCheckpointExtra3AcknowledgedBeforeFreshPlayer(t *testing.T) {
 	if resume.Actions[0].Membership.Revision != live.Membership.Revision+1 {
 		t.Fatal("resume used stale held revision")
 	}
-	if resume.Next.extraCounter != c.extraCounter || resume.Next.goalCounter != c.goalCounter {
+	if resume.Next.resetStartTickWire != c.resetStartTickWire || resume.Next.sliceTransitionStartTickWire != c.sliceTransitionStartTickWire {
 		t.Fatal("operation counter changed")
 	}
 }

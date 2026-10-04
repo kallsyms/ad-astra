@@ -22,7 +22,7 @@ func TestLocalSignOnIssuesFreshCredentialAcceptedByC19(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	handler := d1http.New(d1http.Config{IssueLocalLogin: store.IssueLocalLogin, SignOn: signon.Options{RetailContent: true, RetailKeys: true}})
+	handler := d1http.New(d1http.Config{IssueLocalLogin: store.IssueLocalLogin, SignOn: signon.Options{RetailContent: true}})
 	var previous []byte
 	for range 2 {
 		rec := httptest.NewRecorder()

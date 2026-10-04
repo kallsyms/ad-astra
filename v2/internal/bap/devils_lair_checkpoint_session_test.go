@@ -211,7 +211,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			if scene == "refinery" {
 				var w SchemaBitWriter
 				w.WriteBit(true)
-				writeWorldDelta(&w, worldAuthority{ExtraState: devilsCheckpointExtra(4, c.state.extraCounter)})
+				writeWorldDelta(&w, worldAuthority{ResetState: devilsCheckpointExtra(4, c.state.resetStartTickWire)})
 				request(SAClientAuthoritativeDataUpdate, w.Bytes())
 				if c.state.step != 4 || g.Snapshot().State["retries"] != float64(0) {
 					t.Fatal("early Extra4 resumed without player")
@@ -234,7 +234,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			}
 		}
 		d, _ := decodeWorldAuthority(raw)
-		if r.Frame == 9818 && len(d.GoalState) > 0 {
+		if r.Frame == 9818 && len(d.SliceTransitionState) > 0 {
 			for _, v := range x.Release {
 				if v.Kind == 0x18 {
 					continue
@@ -413,7 +413,7 @@ func TestDevilsCheckpointSessionCancellationAndScope(t *testing.T) {
 			t.Fatal("invalid/wrapped lifetime admitted")
 		}
 	}
-	future := worldAuthority{ExtraState: devilsCheckpointExtra(3, 99)}
+	future := worldAuthority{ResetState: devilsCheckpointExtra(3, 99)}
 	p, err := c.begin(live, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)

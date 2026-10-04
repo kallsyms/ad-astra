@@ -41,6 +41,34 @@ func testService(t *testing.T) (*Server, *httptest.Server) {
 	t.Cleanup(ts.Close)
 	return s, ts
 }
+
+func TestStatelessRoutesDoNotCreateBrowserSessions(t *testing.T) {
+	s, _ := testService(t)
+	for _, request := range []struct{ method, path string }{
+		{"GET", "/docs/openapi.json"}, {"GET", "/.well-known/oauth-authorization-server"},
+		{"POST", "/internal/introspect"}, {"POST", "/internal/import"},
+		{"POST", "/oauth/token"}, {"POST", "/oauth/revoke"},
+		{"GET", "/assets/missing.js"}, {"GET", "/unknown"},
+	} {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest(request.method, request.path, nil))
+		if len(w.Result().Cookies()) != 0 {
+			t.Fatalf("stateless %s created cookies", request.path)
+		}
+	}
+	var count int
+	if err := s.Store.row(context.Background(), `SELECT count(*) FROM aa_sessions`).Scan(&count); err != nil || count != 0 {
+		t.Fatal("stateless requests persisted sessions", count, err)
+	}
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, httptest.NewRequest("GET", "/account", nil))
+	if len(w.Result().Cookies()) == 0 {
+		t.Fatal("browser flow lost its CSRF session")
+	}
+	if err := s.Store.row(context.Background(), `SELECT count(*) FROM aa_sessions`).Scan(&count); err != nil || count != 1 {
+		t.Fatal(count, err)
+	}
+}
 func addUser(t *testing.T, s *Server, id string) {
 	t.Helper()
 	_, e := s.Store.exec(context.Background(), `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, id, id, string(dummyHash), time.Now().Unix())

@@ -6,16 +6,19 @@ package persistence
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
-	_ "modernc.org/sqlite"
+	"modernc.org/sqlite"
+	sqlite3 "modernc.org/sqlite/lib"
 )
 
 func Open(ctx context.Context, path string, directoryMode fs.FileMode) (*sqlx.DB, error) {
@@ -26,31 +29,9 @@ func Open(ctx context.Context, path string, directoryMode fs.FileMode) (*sqlx.DB
 	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
 		driver = "pgx"
 	} else {
-		parts := strings.SplitN(path, "?", 2)
-		query := url.Values{}
-		if len(parts) == 2 {
-			var err error
-			query, err = url.ParseQuery(parts[1])
-			if err != nil {
-				return nil, err
-			}
-		}
-		filename := parts[0]
-		if strings.HasPrefix(filename, "file:") {
-			uri, err := url.Parse(filename)
-			if err != nil {
-				return nil, err
-			}
-			if uri.Host != "" && uri.Host != "localhost" {
-				return nil, fmt.Errorf("unsupported SQLite URI host %q", uri.Host)
-			}
-			filename = uri.Path
-			if uri.Opaque != "" {
-				filename, err = url.PathUnescape(uri.Opaque)
-				if err != nil {
-					return nil, err
-				}
-			}
+		filename, query, err := sqliteLocation(path)
+		if err != nil {
+			return nil, err
 		}
 		if filename != ":memory:" && query.Get("mode") != "memory" {
 			if err := os.MkdirAll(filepath.Dir(filename), directoryMode); err != nil {
@@ -63,7 +44,7 @@ func Open(ctx context.Context, path string, directoryMode fs.FileMode) (*sqlx.DB
 		query.Add("_pragma", "busy_timeout(5000)")
 		query.Add("_pragma", "foreign_keys(ON)")
 		query.Add("_pragma", "journal_mode(WAL)")
-		path = parts[0] + "?" + query.Encode()
+		path = strings.SplitN(path, "?", 2)[0] + "?" + query.Encode()
 	}
 	db, err := sqlx.Open(driver, path)
 	if err != nil {
@@ -75,11 +56,38 @@ func Open(ctx context.Context, path string, directoryMode fs.FileMode) (*sqlx.DB
 	} else {
 		db.SetMaxOpenConns(16)
 	}
-	if err := db.PingContext(ctx); err != nil {
+	if driver == "sqlite" {
+		err = pingSQLite(ctx, db)
+	} else {
+		err = db.PingContext(ctx)
+	}
+	if err != nil {
 		db.Close()
 		return nil, err
 	}
 	return db, nil
+}
+
+// Initial journal-mode setup can return SQLITE_BUSY immediately when another
+// process opens the same fresh file, even with busy_timeout installed. Retry
+// only connection setup, before any application transaction can have committed.
+func pingSQLite(ctx context.Context, db *sqlx.DB) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	for {
+		err := db.PingContext(ctx)
+		var busy *sqlite.Error
+		if !errors.As(err, &busy) || busy.Code()&0xff != sqlite3.SQLITE_BUSY && busy.Code()&0xff != sqlite3.SQLITE_LOCKED {
+			return err
+		}
+		timer := time.NewTimer(20 * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return fmt.Errorf("initialize SQLite connection: %w", errors.Join(err, ctx.Err()))
+		case <-timer.C:
+		}
+	}
 }
 
 func Bind(query string, postgres bool) string {
@@ -102,4 +110,60 @@ func BeginTx(ctx context.Context, db *sql.DB, postgres bool, options *sql.TxOpti
 		options = &copied
 	}
 	return db.BeginTx(ctx, options)
+}
+
+// ExistingSource checks an offline copy source without creating it. URI parsing
+// is shared with Open; in-memory stores cannot be durable copy sources.
+func ExistingSource(path string) error {
+	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
+		return nil
+	}
+	filename, query, err := sqliteLocation(path)
+	if err != nil {
+		return err
+	}
+	if filename == ":memory:" || query.Get("mode") == "memory" {
+		return fmt.Errorf("copy source must be a persistent database")
+	}
+	info, err := os.Stat(filename)
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("copy source must be a regular database file")
+	}
+	return nil
+}
+
+func sqliteLocation(path string) (string, url.Values, error) {
+	parts := strings.SplitN(path, "?", 2)
+	query := url.Values{}
+	if len(parts) == 2 {
+		var err error
+		query, err = url.ParseQuery(parts[1])
+		if err != nil {
+			return "", nil, err
+		}
+	}
+	filename := parts[0]
+	if strings.HasPrefix(filename, "file:") {
+		uri, err := url.Parse(filename)
+		if err != nil {
+			return "", nil, err
+		}
+		if uri.Host != "" && uri.Host != "localhost" {
+			return "", nil, fmt.Errorf("unsupported SQLite URI host %q", uri.Host)
+		}
+		filename = uri.Path
+		if uri.Opaque != "" {
+			filename, err = url.PathUnescape(uri.Opaque)
+			if err != nil {
+				return "", nil, err
+			}
+		}
+	}
+	if filename == "" {
+		return "", nil, fmt.Errorf("database path is required")
+	}
+	return filename, query, nil
 }

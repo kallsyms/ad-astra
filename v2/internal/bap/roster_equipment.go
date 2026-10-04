@@ -18,14 +18,9 @@ var rosterEquipmentSlots = map[string]int{
 }
 
 func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) error {
-	type entry struct {
-		key                        uint64
-		dyes                       []db.ItemDye
-		kind, pattern, arrangement int
-	}
-	var slots [20]entry
+	var slots [20]equipmentRecord
 	for i := range slots {
-		slots[i] = entry{kind: 0x7fff, pattern: -1, arrangement: -1}
+		slots[i] = equipmentRecord{kind: 0x7fff, pattern: -1, arrangement: -1}
 	}
 	// The fresh Warlock in hardware frame389 (20260528-235221) has
 	// key-zero default ship/Sparrow visuals. These are not inventory grants.
@@ -34,7 +29,7 @@ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) e
 		if !ok || d.Visual == nil {
 			return fmt.Errorf("missing default vehicle visual %04x", kind)
 		}
-		slots[slot] = entry{kind: kind, pattern: d.Visual.WeaponPattern, arrangement: d.Visual.ArrangementForClass(c.Class)}
+		slots[slot] = equipmentRecord{kind: kind, pattern: d.Visual.WeaponPattern, arrangement: d.Visual.ArrangementForClass(c.Class)}
 	}
 	for _, item := range items {
 		if item.CharacterID != c.ID || item.OwnerAccountID != c.AccountID || item.Container != "equipped" {
@@ -51,32 +46,15 @@ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) e
 		if slots[slot].key != 0 {
 			return fmt.Errorf("duplicate roster equipment slot %d for %s", slot, c.ID)
 		}
-		e := entry{key: key, kind: item.RawBAPKind, pattern: -1, arrangement: -1, dyes: resolvedEquipmentDyes(item, items)}
-		if d, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind)); ok && d.Visual != nil {
-			e.pattern, e.arrangement = d.Visual.WeaponPattern, d.Visual.ArrangementForClass(c.Class)
-		}
-		if e.pattern < -1 || e.pattern > 32767 || e.arrangement < -1 || e.arrangement > 32767 {
-			return fmt.Errorf("invalid visual indices for roster equipment %04x", item.RawBAPKind)
+		e, err := equipmentRecordForItem(item, items, c.Class)
+		if err != nil {
+			return err
 		}
 		slots[slot] = e
 	}
 	w.WriteBit(true)
 	for _, e := range slots {
-		w.WriteBit(true)
-		w.WriteUint(e.key, 64)
-		for _, v := range []int{e.kind, 0x8000 + e.pattern, 0x8000 + e.arrangement} {
-			w.WriteBit(true)
-			w.WriteUint(uint64(v), 16)
-		}
-		// 80801069 initial metadata: the captured FNV offset-basis value
-		// and zero. Presence matters for loading a fresh preview; the full
-		// semantics of this pair are not yet established.
-		w.WriteBit(true)
-		w.WriteBit(true)
-		w.WriteUint(EmptyDefinitionHash, 32)
-		w.WriteBit(true)
-		w.WriteUint(0x80000000, 32)
-		writeEquipmentDyes(w, e.dyes)
+		e.write(w)
 	}
 	return nil
 }

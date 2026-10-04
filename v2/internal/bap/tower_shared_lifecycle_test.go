@@ -16,7 +16,7 @@ func TestSharedTowerGuestCommitInitializesOnlyItsFreshScene(t *testing.T) {
 	}
 	published := make(chan publication, 32)
 	makePeer := func() *Session {
-		s := &Session{outbound: make(chan outboundBatch, 8), towerBubble: towerBubbleState{generated: true, snapshotSent: true}}
+		s := &Session{outbound: make(chan outboundBatch, 8), towerBubble: towerBubbleState{snapshotSent: true}}
 		s.sharedTowerMain = s
 		go func() {
 			for {
@@ -146,8 +146,9 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 		return s
 	}
 	host := makePeer()
-	host.towerBubble.generated = true
+
 	host.towerBubble.active = true
+	host.towerBubble.epoch = 253
 	hostJoin := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 101}}
 	guestJoin := SelectedAccountJoin{ServiceToken: 777, Identity: SelectedAccountJoinIdentity{CharacterKey: 202}}
 	room := &towerInstance{world: host, host: host, members: map[*Session]bool{host: true}, streams: map[*Session]int{host: 0}, state: initialSelectedAccountMembership(hostJoin)}
@@ -159,6 +160,9 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 	room.scoreboard = &board
 	room.clock = sensorClockState{Sequence: 1234}
 	for generation := range 2 {
+		if err := room.advanceEpoch(ctx); err != nil {
+			t.Fatal(err)
+		}
 		guest := makePeer()
 		room.members[guest] = true
 		room.state.Slots[1] = newSelectedAccountGroup(guestJoin)
@@ -188,6 +192,9 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 						hostState, err := ParseSelectedAccountJoinResult(row.Body)
 						if err != nil {
 							t.Fatal(err)
+						}
+						if hostState.ReplicationEpoch != room.currentEntityEpoch() || guest.towerBubble.epoch != room.currentEntityEpoch() {
+							t.Fatal("late join reset room entity epoch")
 						}
 						anchor = hostState.ClockAnchorTicks
 						if anchor < 1234 {

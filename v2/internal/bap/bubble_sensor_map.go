@@ -22,45 +22,39 @@ func sensorSlotForBubble(index int32) (int, bool) {
 }
 
 func (b *towerBubbleState) observeSensorMap(body []byte) {
-	if len(body) < 10 || body[1]&0x80 == 0 {
-		return
-	}
 	r := newBubbleReader(body)
-	r.u(8)
-	r.u(1)
-	owners := b.sensorOwners
-	count, countPresent := b.sensorCount, b.sensorCountPresent
-	for i := range owners {
-		owners[i].enabled = r.bit()
-	}
-	if r.bit() { // Schema delta present.
-		if r.bit() {
-			count, countPresent = uint32(r.u(32)), true
-		}
-		for i := range owners {
-			if r.bit() {
-				owners[i].owner = r.u(64)
-			}
-			if r.bit() {
-				owners[i].generation = uint16(r.u(16))
-			}
-			owners[i].ready = r.bit()
-		}
-	}
-	sequence := uint32(r.u(32))
-	if r.err != nil {
+	header := readSensorHeader(r)
+	if r.err != nil || header.Ownership == nil {
 		return
+	}
+	owners := b.sensorOwners
+	for i, enabled := range header.Ownership.Changed {
+		owners[i].enabled = enabled
+	}
+	if state := header.Ownership.State; state != nil {
+		if state.Unknown00 != nil {
+			b.sensorCount = uint32(*state.Unknown00) ^ 0x80000000
+			b.sensorCountPresent = true
+		}
+		for i, owner := range state.Slots {
+			if owner.Peer != nil {
+				owners[i].owner = *owner.Peer
+			}
+			if owner.Generation != nil {
+				owners[i].generation = *owner.Generation
+			}
+			owners[i].ready = owner.Ready
+		}
 	}
 	b.sensorOwners = owners
-	b.sensorCount, b.sensorCountPresent = count, countPresent
 	for _, owner := range owners {
 		if owner.enabled && owner.owner != 0 {
 			b.sensorOwner = owner.owner
 			break
 		}
 	}
-	if sequence > b.sensorSequence {
-		b.sensorSequence = sequence
+	if header.Sequence > b.sensorSequence {
+		b.sensorSequence = header.Sequence
 	}
 }
 
@@ -72,30 +66,19 @@ func (b *towerBubbleState) sensorMapResponse(token [8]byte, slot int, acquire bo
 		owner.owner = b.sensorOwner
 		owner.generation++
 	}
-	var w SchemaBitWriter
-	w.WriteUint(uint64(b.sensorEpoch), 8)
-	w.WriteBit(true)
-	for _, entry := range b.sensorOwners {
-		w.WriteBit(entry.enabled)
-	}
-	w.WriteBit(true)  // Schema delta present.
-	w.WriteBit(false) // Count unchanged.
+	ownership := &SensorOwnershipDelta{State: &SensorOwnershipState{}}
 	for i, entry := range b.sensorOwners {
-		w.WriteBit(i == slot)
-		if i == slot {
-			w.WriteUint(entry.owner, 64)
-		}
-		w.WriteBit(i == slot && acquire)
-		if i == slot && acquire {
-			w.WriteUint(uint64(entry.generation), 16)
-		}
-		w.WriteBit(entry.ready)
+		ownership.Changed[i] = entry.enabled
+		ownership.State.Slots[i].Ready = entry.ready
+	}
+	ownership.State.Slots[slot].Peer = resourcePointer(owner.owner)
+	if acquire {
+		ownership.State.Slots[slot].Generation = resourcePointer(owner.generation)
 	}
 	b.reserveSensorSequence(time.Now())
-	w.WriteUint(uint64(b.sensorSequence), 32)
-	// 0x1df644 reads the stream-start bit, then a record-present bit when
-	// an earlier stream is already active. Keep both even at a byte boundary.
-	w.WriteBit(false)
+	var w SchemaBitWriter
+	(SensorStreamHeader{Epoch: b.sensorEpoch, Ownership: ownership, Sequence: b.sensorSequence}).write(&w)
+	// An active stream still carries its terminating record-present bit.
 	w.WriteBit(false)
 	return b.response(token, SASensorAuthUpdate, w.Bytes())
 }

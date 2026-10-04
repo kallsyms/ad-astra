@@ -83,10 +83,7 @@ func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantIte
 	if err := grantItemTx(ctx, tx, item, now); err != nil {
 		return false, err
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE items SET container='backpack', updated_at=? WHERE character_id=? AND bucket=? AND container='equipped' AND runtime_key_hex<>?`, now, item.CharacterID, item.Bucket, item.RuntimeKeyHex); err != nil {
-		return false, err
-	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO character_equipment(character_id,bucket,item_id,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(character_id,bucket) DO UPDATE SET item_id=excluded.item_id,updated_at=excluded.updated_at`, item.CharacterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
+	if err := setCharacterEquipmentTx(ctx, tx, item.CharacterID, item.RuntimeKeyHex, item.Bucket, now); err != nil {
 		return false, err
 	}
 	if err := rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now); err != nil {

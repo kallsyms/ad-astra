@@ -18,26 +18,30 @@ import (
 // towerInstance owns admission and the lifetime of the client's world host.
 // Host departure promotes a loaded survivor, or retires an empty/unready room.
 type towerInstance struct {
-	mu               sync.Mutex
-	events           sync.Mutex // serialize state changes and their wire publication
-	host             *Session
-	members          map[*Session]bool
-	retired          bool
-	world            *Session
-	state            towerMembership
-	streams          map[*Session]int
-	admissions       map[*Session]SelectedAccountJoin
-	scoreboard       *ActivityScoreboard // room-owned; survives host replacement
-	clock            sensorClockState    // same world clock across guests and host promotion
-	allocated        [entityMaskBytes]byte
-	playerSense      [20]*towerPlayerSense
-	departed         uint32 // pending membership removals, published by the activity loop
-	heldReservations uint32 // departed slots awaiting the native C0d release
-	managed          bool   // once peers join, never fall back to solo replay after departure
-	authorityQuery   uint32
-	recovery         *towerRecovery
-	promoted         bool
-	migratedSensors  *[65]bubbleSensorOwner
+	mu                         sync.Mutex
+	events                     sync.Mutex // serialize state changes and their wire publication
+	host                       *Session
+	members                    map[*Session]bool
+	retired                    bool
+	world                      *Session
+	state                      towerMembership
+	streams                    map[*Session]int
+	admissions                 map[*Session]SelectedAccountJoin
+	scoreboard                 *ActivityScoreboard // room-owned; survives host replacement
+	clock                      sensorClockState    // same world clock across guests and host promotion
+	allocated                  [entityMaskBytes]byte
+	playerSense                [20]*towerPlayerSense
+	departed                   uint32 // pending membership removals, published by the activity loop
+	reservationRevision        [20]uint32
+	deferredReservationRelease [20]*deferredTowerReservationRelease
+	heldReservations           uint32 // departed slots awaiting the native C0d release
+	managed                    bool   // once peers join, never fall back to solo replay after departure
+	authorityQuery             uint32
+	recovery                   *towerRecovery
+	promoted                   bool
+	migratedSensors            *[65]bubbleSensorOwner
+	entityEpoch                *byte                  // Serialized room epoch shared by claims, purges and barriers.
+	sensorOwnership            *[65]bubbleSensorOwner // Room authority; per-stream enabled bits are projections.
 }
 
 func connectionHost(address string) string {
@@ -203,11 +207,10 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 	world := a.world
 	a.mu.Unlock()
 	var owners [65]bubbleSensorOwner
-	var epoch byte
 	var clock sensorClockState
 	if world != nil {
 		world.mu.Lock()
-		owners, epoch = world.towerBubble.sensorOwners, world.towerBubble.epoch
+		owners = world.towerBubble.sensorOwners
 		clock = world.towerBubble.sensorClock()
 		world.mu.Unlock()
 	}
@@ -236,6 +239,9 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 		r.towers = slices.DeleteFunc(r.towers, func(room *towerInstance) bool { return room == a })
 	} else {
 		if successor != nil {
+			if a.sensorOwnership != nil {
+				owners = *a.sensorOwnership
+			}
 			oldSlot, newSlot := a.streams[a.world], a.streams[successor]
 			oldOwner := binary.BigEndian.Uint64(a.state.Slots[oldSlot].Identity[:8])
 			newOwner := binary.BigEndian.Uint64(a.state.Slots[newSlot].Identity[:8])
@@ -248,6 +254,8 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 				}
 			}
 			a.migratedSensors = &owners
+			canonical := owners
+			a.sensorOwnership = &canonical
 
 			a.host, a.world = successor.sharedTowerMain, successor
 			a.promoted, a.managed = true, true
@@ -301,7 +309,6 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 	if successor != nil {
 		successor.mu.Lock()
 		clock.retain(successor.towerBubble.sensorClock())
-		successor.towerBubble.epoch = epoch
 		successor.towerBubble.restoreSensorClock(clock)
 		successor.mu.Unlock()
 	}

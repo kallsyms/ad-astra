@@ -47,3 +47,19 @@ outside the normal-difficulty policy.
 
 Compact source evidence and static schema provenance:
 [`warmind-pipe-encounters.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-pipe-encounters.json).
+
+## Native interruption acceptance (October 4)
+
+The final review-repair candidate passed two actual enemy deaths and ordinary
+respawns during unfinished room02. Three actual rifle kills earned the first
+pipe-room door before interruption. Both room02 squads' cleanup raw 2 reports
+remained inactive/uncleared, including newer reports after respawn; fresh raw 4
+for 13 and raw 3 for 15 re-established active witnesses on return. The earned door
+remained open, reinforcement remained false, and final stats retained 3 kills and
+2 deaths. A final native view shows a live attacking Vandal after the second
+recovery. Ordinary respawn retained existing NPC identities; this is distinct
+from checkpoint recreation. See the compact
+[interruption proof](../captures/rpcs3/analysis/20261004-review-repairs/warmind-interruption/README.md).
+Player-only vitality/travel assistance and original-limit restoration are
+recorded there. This bounded check does not repeat full mission completion or
+recover additional retail scheduling semantics.

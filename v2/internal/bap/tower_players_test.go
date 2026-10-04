@@ -9,6 +9,18 @@ import (
 	"testing"
 )
 
+func decodeTowerPlayerSenseForTest(body []byte, slot int) (*towerPlayerSense, bool) {
+	update, err := DecodeStorySense(body)
+	if err != nil || len(update.Records) != 1 {
+		return nil, false
+	}
+	r := update.Records[0]
+	if r.Sensor != (StorySensorKey{0x40aebf90, 12, slot + 4}) || r.PlayerState == nil {
+		return nil, false
+	}
+	return &towerPlayerSense{State: *r.PlayerState, Sequence: r.Sequence}, true
+}
+
 func TestTowerPlayerSceneUsesMembershipSlots(t *testing.T) {
 	a := &towerInstance{}
 	mask := uint32(3)
@@ -96,7 +108,7 @@ func TestTowerPlayerReadinessRetailMirror(t *testing.T) {
 			sense, _ = hex.DecodeString(row.Sense)
 		}
 	}
-	x, ok := decodeTowerPlayerSense(sense, 0)
+	x, ok := decodeTowerPlayerSenseForTest(sense, 0)
 	if !ok || x.Sequence != 13 {
 		t.Fatal("retail readiness decoding", ok, x)
 	}
@@ -120,11 +132,11 @@ func TestTowerPlayerReadinessRetailMirror(t *testing.T) {
 		t.Fatal("readiness reflection differs from retail auth record")
 	}
 	for _, bad := range [][]byte{nil, sense[:42], append(append([]byte(nil), sense...), 0)} {
-		if _, ok := decodeTowerPlayerSense(bad, 0); ok {
+		if _, ok := decodeTowerPlayerSenseForTest(bad, 0); ok {
 			t.Fatal("accepted malformed readiness")
 		}
 	}
-	if _, ok := decodeTowerPlayerSense(sense, 1); ok {
+	if _, ok := decodeTowerPlayerSenseForTest(sense, 1); ok {
 		t.Fatal("client can write another player's sensor")
 	}
 }
@@ -182,27 +194,27 @@ func TestTowerWorldHostReportsGuestSense(t *testing.T) {
 	mask := uint32(3)
 	a := &towerInstance{world: host, streams: map[*Session]int{host: 0, guest: 1}}
 	a.state.Counters[0] = &mask
-	if _, ok := a.observePlayerSense(stranger, data); ok {
+	if _, err := a.observePlayerSenses(stranger, data); err == nil {
 		t.Fatal("unregistered sender")
 	}
 	mask = 1
-	if _, ok := a.observePlayerSense(host, data); ok {
+	if _, err := a.observePlayerSenses(host, data); err == nil {
 		t.Fatal("host changed inactive guest")
 	}
 	mask = 3
-	if slot, ok := a.observePlayerSense(host, data); !ok || slot != 1 {
-		t.Fatal("host guest report lost", slot, ok)
+	if slots, err := a.observePlayerSenses(host, data); err != nil || len(slots) != 1 || slots[0] != 1 {
+		t.Fatal("host guest report lost", slots, err)
 	}
-	if _, ok := a.observePlayerSense(host, data); ok {
+	if slots, err := a.observePlayerSenses(host, data); err != nil || len(slots) != 0 {
 		t.Fatal("duplicate revision")
 	}
 	a.playerSense[1] = nil
-	if slot, ok := a.observePlayerSense(guest, data); !ok || slot != 1 {
+	if slots, err := a.observePlayerSenses(guest, data); err != nil || len(slots) != 1 || slots[0] != 1 {
 		t.Fatal("guest own report rejected")
 	}
 	// Move the reported index to the host's sensor. A guest cannot write it.
 	writeMSBUintBits(data, 50, 16, 32768+4)
-	if _, ok := a.observePlayerSense(guest, data); ok {
+	if _, err := a.observePlayerSenses(guest, data); err == nil {
 		t.Fatal("guest changed host")
 	}
 }

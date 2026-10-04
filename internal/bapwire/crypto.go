@@ -170,19 +170,6 @@ func SealCBCRecord(plaintext, iv, key, macKey []byte) ([]byte, error) {
 	return payload, nil
 }
 
-func SessionPlaintext() []byte {
-	const marker = "d1-local-bap-session"
-	const ciphertextLen = 0x20
-
-	plaintext := make([]byte, ciphertextLen)
-	copy(plaintext, []byte(marker))
-	pad := aes.BlockSize - (len(marker) % aes.BlockSize)
-	for i := len(plaintext) - pad; i < len(plaintext); i++ {
-		plaintext[i] = byte(pad)
-	}
-	return plaintext
-}
-
 func SessionMaterial(plaintext []byte) (key, rxNonce, txNonce []byte) {
 	key = append([]byte(nil), plaintext[0x0c:0x1c]...)
 	nonce := append([]byte(nil), plaintext[:bapNonceSize]...)

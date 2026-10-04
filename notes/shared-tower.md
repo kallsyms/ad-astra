@@ -12,6 +12,52 @@ and `progress_logs/2026-10-03-shared-tower-native-parity.md` for exact source,
 fixture, screenshots and restoration hashes. This closes the bounded Plaza
 publication/rejoin path; it does not add shared crossing or vendor-loop scope.
 
+October4 source regressions now cover managed host and guest bubble crossings:
+room membership retains other participants' references, the moving stream's
+current scene advances, and destination initialization waits for source purge
+when required. Crossing snapshots preserve activity-wide player/cinematic
+registries; failed writes do not mark the destination initialized. These are
+protocol/state regressions complemented by the bounded native trial below. Tower observations
+now use the common C06 decoder, validate complete batches against authored
+scene ownership, and authorize all player slots before committing any state.
+
+Native crossing validation subsequently exposed two distinct missing invariants.
+A guest alone in Hangar loaded its scene but lacked Amanda because its sensor
+map still named the Plaza host and its local authority bit remained disabled.
+Map authority now belongs to one loaded resident per map, retaining that owner
+while it remains resident. Transfers revoke the previous simulator before
+granting the replacement; Requested overlap does not displace a current
+resident. Source release/reacquisition uses this room ledger so a returning
+stream cannot steal another resident's authority. Domain authority stays with
+the world host.
+
+The original host crossing also triggered native `incorrect epoch sequence`:
+its private S17 advanced only its own entity epoch, then the room-wide S18
+skipped an epoch on the guest. Native S2a dispatch `0092f034` calls `008e5738`,
+which advances exactly one byte epoch without claiming or purging entities.
+Shared claims now send S2a to other peers before S17 to the claimant. A single
+room counter covers claims, purge acknowledgements, and departure/recovery
+barriers; later fragments use its current epoch. Native S2a/S18 require exactly
+current+1 with byte wrap; S17 accepts current or current+1. Behavioral regressions
+cover these rules across interleaved senders and wraparound.
+
+October4 native acceptance now confirms both repairs for two clients. The host
+and guest each completed Plaza24 → Hangar16 → Plaza24 while the other remained
+in Plaza. Every leg reached state2 and a sixty-second loaded dwell; Amanda and
+Rahool rendered with their names on both clients. After both roundtrips, each
+client still displayed the other named avatar. The independent room verifier
+passed seven loaded-scene checks, four private crossing claims and native epoch
+rules through epoch7 on both streams. Its compact negative control still detects
+the original absent Hangar simulator and skipped epochs. See
+[crossing proof](../captures/rpcs3/analysis/20261004-review-repairs/shared-crossing/proof.json)
+and [offline verifier](../captures/rpcs3/analysis/20261004-review-repairs/shared-crossing/README.md).
+The exact Tower source/binary are pinned there; later combat changes were not
+running in this trial. Guarded player relocation assisted measured travel and
+inspection poses; ordinary controller input crossed each boundary. Original
+solo-oracle and OCR failures remain disclosed separately from direct visual and
+shared-room verification. This proves the two-client Hangar roundtrip and NPC
+visibility, not vendor transactions or arbitrary shared destinations.
+
 The opt-in v2 `-shared-tower` path admits authenticated profiles to one Tower.
 Signed RPCN sessions bind main/activity streams by verified account, including
 clients behind the same NAT. See `notes/server-auth-and-storage.md`.
@@ -107,6 +153,27 @@ Departure first invalidates the complete authority record, including peer
 revision sentinels and current/requested references. A separate reservation
 release restores empty-slot defaults, matching retail frames 2084/2086.
 The server retains the departed reservation until the world host sends C0d.
+The request can precede TCP departure: an unresponsive peer can disappear from
+the host's native transport while its BAP connection remains open. C0d carries
+the observed membership generation and revision followed by the hardware ID
+(native `00274154` copies membership+4, membership+0, then eight identity bytes).
+The server defers that validated release for the exact reservation/admission
+lifetime without evicting its connected stream. After real departure it emits
+the separate invalidation, authority-reset query, and reusable-slot release.
+Replacement identities or newer admission revisions invalidate deferred/stale
+requests; the strict C03 reservation identity check remains in force.
+October4 native acceptance now exercises this early ordering: host C0d arrived
+while the paused guest still had established main/activity TCP streams and
+connected/reserved masks3/3. After standard guest stop, separate invalidation,
+S1b query and reusable-slot rows removed the reservation without another C0d.
+A fresh host reservation admitted the restarted guest at epoch10; both native
+clients again rendered one another with names while the original host stream
+survived. See [early-release/rejoin proof](../captures/rpcs3/analysis/20261004-review-repairs/reservation-rejoin/proof.json).
+The attempted UDP-loss probe hit an RPCS3 EPERM socket-error failure, so fresh
+guest BAP after C0d was not demonstrated; explicit TCP/server admission evidence
+establishes the narrower early-ordering claim. This is not graceful packet-loss
+acceptance. The unique fault rule was removed before guest restart.
+
 Native 275690 caches reservations by MAC; 2758a8 only removes an entry after
 C0d was sent and the reserved bit disappears. Eagerly clearing that bit leaves
 a stale cache entry that suppresses future C0c requests. The C0d-driven path
@@ -140,8 +207,9 @@ window and2512/2512 local packets. That proves transport decoding, not correct
 entity application by itself. Session keys and bulk local traces stay ignored.
 
 Limitations: this is a shared Tower prototype; arbitrary activity matchmaking,
-shared bubble crossings, complete public-profile update subscriptions, and
-graceful in-game host departures are not established. Migration and rejoining
+shared crossings beyond the two-client Plaza/Hangar roundtrip, vendor
+transactions, complete public-profile update subscriptions, and graceful
+in-game host departures are not established. Migration and rejoining
 are verified with two clients and emulator termination; larger survivor sets
 are covered only by focused authority-union tests. Most gameplay/investment behavior
 continues to use existing solo paths. Do not generalize the local IP binding

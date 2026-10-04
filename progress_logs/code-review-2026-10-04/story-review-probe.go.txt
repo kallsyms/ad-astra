@@ -1,0 +1,160 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestReviewStoryPrefix(t *testing.T) {
+	for _, prefix := range []uint64{0, 2, 512} {
+		def := game.WarmindDefinition()
+		def.Source = `(function(ctx){ctx.on("setup",function(){ctx.state.phase="destroy_array";});ctx.on("warmind.array.destroyed",function(){ctx.state.received=true;});})`
+		g, e := game.OpenDefinition(context.Background(), fmt.Sprint(prefix), "owner", def, nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = g.Dispatch(context.Background(), game.Event{ID: "setup", Type: "setup"}); e != nil {
+			t.Fatal(e)
+		}
+		a := &activityInstance{kind: "warmind", game: g}
+		body, _ := hex.DecodeString("0030ac728a21600c300000002800000000000000100000000000000010")
+		writeMSBUintBits(body, 0, 10, prefix)
+		d, e := DecodeStorySense(body)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = a.warmindObjectiveInput(context.Background(), &Session{restorationSocket: 1}, SelectedAccountRequest{Kind: SAKind06, Body: body}); e != nil {
+			t.Fatal(e)
+		}
+		t.Logf("validPrefix=%d decodedRecords=%d adapterReceived=%v", prefix, len(d.Records), g.Snapshot().State["received"])
+	}
+}
+func TestReviewGuardianMixedObject(t *testing.T) {
+	b, _ := hex.DecodeString("003f81c8b460e016eb78108000000200")
+	original, e := DecodeStorySense(b)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Logf("original=%+v", original)
+	var w SchemaBitWriter
+	w.WriteUint(0, 10)
+	for n := 0; n < 2; n++ {
+		other := append([]byte(nil), b...)
+		if n == 1 {
+			writeMSBUintBits(other, 50, 16, 0x8000+87)
+		}
+		for bit := 10; bit < 121; bit++ {
+			w.WriteBit(bitAt(other, bit) != 0)
+		}
+	}
+	w.WriteBit(false)
+	d, e := DecodeStorySense(w.Bytes())
+	if e != nil {
+		t.Fatal(e)
+	}
+	_, accepted := decodeGuardianObjectReport(w.Bytes())
+	t.Logf("mixed complete stream records=%d reportKeys=%v,%v narrowAccepted=%v", len(d.Records), d.Records[0].Sensor, d.Records[1].Sensor, accepted)
+	if accepted || len(d.Records) != 2 {
+		t.Fatal("unexpected probe result")
+	}
+	for _, prefix := range []uint64{0, 2, 512} {
+		body := append([]byte(nil), b...)
+		writeMSBUintBits(body, 0, 10, prefix)
+		_, e := DecodeStorySense(body)
+		_, ok := decodeGuardianObjectReport(body)
+		t.Logf("single prefix=%d decoderErr=%v narrowAccepted=%v", prefix, e, ok)
+	}
+}
+func TestReviewAllStoryTableEntries(t *testing.T) {
+	raw, e := os.ReadFile("../../../.d1/review-2026-10-04/story-table-cases.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var cases map[string][]string
+	if e = json.Unmarshal(raw, &cases); e != nil {
+		t.Fatal(e)
+	}
+	type summary struct {
+		Effect   string
+		Catalog  string
+		Count    int
+		Families map[int]int
+		Errors   []string
+	}
+	var reports []summary
+	audit := func(effect, catalog string, commands []storySensorCommand) {
+		r := summary{Effect: effect, Catalog: catalog, Count: len(commands), Families: map[int]int{}}
+		for i, c := range commands {
+			r.Families[c.Family]++
+			if _, e := c.sensorKey(catalog); e != nil {
+				r.Errors = append(r.Errors, fmt.Sprintf("%d key: %v", i, e))
+			}
+			if c.State != nil {
+				record, e := missionCommandRecord(c.State, true)
+				if e != nil || record.Bits == 0 {
+					r.Errors = append(r.Errors, fmt.Sprintf("%d state %T: %v bits=%d", i, c.State, e, record.Bits))
+				}
+			} else if c.PlayerTokens == nil {
+				r.Errors = append(r.Errors, fmt.Sprintf("%d no state", i))
+			}
+		}
+		reports = append(reports, r)
+	}
+	for _, effect := range cases["guardian_effect_commands"] {
+		commands, e := guardianEffectCommands(effect)
+		if e != nil {
+			t.Fatal(e)
+		}
+		audit(effect, "guardian", commands)
+	}
+	for _, effect := range cases["story_effect_commands"] {
+		commands, e := storyEffectCommands(effect)
+		if e != nil {
+			t.Fatal(e)
+		}
+		catalog := "restoration"
+		if strings.Contains(effect, "warmind") {
+			catalog = "warmind"
+		} else if strings.Contains(effect, "dark") {
+			catalog = "dark-within"
+		}
+		audit(effect, catalog, commands)
+	}
+	for _, index := range []int32{113, 112, 24, 96, 104} {
+		audit(fmt.Sprint("guardian scene ", index), "guardian", guardianSceneEntryCommands(index))
+	}
+	audit("guardian cinematic phase", "guardian", guardianPhaseEntryCommands(ActivityLifetimeState{Phase: ActivityLifetimeCinematic, PhaseHash: authoredPhaseHash("cosmo_m0_phase00_highway_intro")}))
+	raw, e = json.MarshalIndent(reports, "", "  ")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile("../../../.d1/review-2026-10-04/story-table-audit.json", raw, 0600); e != nil {
+		t.Fatal(e)
+	}
+	total, errors := 0, 0
+	for _, r := range reports {
+		total += r.Count
+		errors += len(r.Errors)
+		if len(r.Errors) > 0 {
+			t.Logf("%s: %v", r.Effect, r.Errors)
+		}
+	}
+	t.Logf("audited %d command sets, %d entries, %d errors", len(reports), total, errors)
+	for _, path := range []string{"testdata/guardian-breach-initial-sense.bin", "testdata/guardian-holder-sense.bin"} {
+		raw, e := os.ReadFile(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		d, e := DecodeStorySense(raw)
+		if e != nil {
+			t.Fatal(e)
+		}
+		t.Logf("fixture %s bytes=%d records=%d", path, len(raw), len(d.Records))
+	}
+}

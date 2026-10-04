@@ -86,7 +86,7 @@ func TestOwnedResourceSnapshotsWithoutCaptures(t *testing.T) {
 		if !fields[11].Present || fields[6].Present {
 			t.Fatal("history missing or stale activity preparation installed")
 		}
-		_, refs, present, err := apiMembershipPrefix(selected.Body)
+		_, refs, present, err := decodeSelectedReferencePrefix(selected.Body)
 		if err != nil || !present {
 			t.Fatal("membership", err)
 		}

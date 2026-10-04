@@ -622,9 +622,17 @@ func (s *Store) SelectedAccount(ctx context.Context) (Account, Character, error)
 	return account, character, err
 }
 
+type rowQuery interface {
+	QueryRowContext(context.Context, string, ...any) persistence.Scanner
+}
+
 func (s *Store) Character(ctx context.Context, id string) (Character, error) {
+	return s.readCharacter(ctx, s.db, id)
+}
+
+func (s *Store) readCharacter(ctx context.Context, q rowQuery, id string) (Character, error) {
 	var character Character
-	err := s.db.QueryRowContext(ctx, `
+	err := q.QueryRowContext(ctx, `
 SELECT id, account_id, runtime_key_hex, class, race, gender, level, light, power,
        appearance_json, progression_json, created_at, updated_at
 FROM characters
@@ -651,15 +659,19 @@ func (s *Store) updateCharacterProgressionAttempt(ctx context.Context, character
 		return Character{}, err
 	}
 	defer tx.Rollback()
-	var progression string
-	if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&progression); err != nil {
+	character, err := s.readCharacter(ctx, tx, characterID)
+	if err != nil {
 		return Character{}, err
 	}
-	current := map[string]any{}
+	progression := character.ProgressionJSON
+	current := map[string]json.RawMessage{}
 	if progression != "" {
 		if err := json.Unmarshal([]byte(progression), &current); err != nil {
 			return Character{}, fmt.Errorf("progression_json for %s: %w", characterID, err)
 		}
+	}
+	if current == nil {
+		current = map[string]json.RawMessage{}
 	}
 	for key, value := range patch {
 		if key == "" {
@@ -669,7 +681,11 @@ func (s *Store) updateCharacterProgressionAttempt(ctx context.Context, character
 			delete(current, key)
 			continue
 		}
-		current[key] = value
+		encoded, err := json.Marshal(value)
+		if err != nil {
+			return Character{}, err
+		}
+		current[key] = encoded
 	}
 	encoded, err := json.Marshal(current)
 	if err != nil {
@@ -687,7 +703,8 @@ UPDATE characters SET progression_json = ?, updated_at = ? WHERE id = ?`,
 	if err := tx.Commit(); err != nil {
 		return Character{}, err
 	}
-	return s.Character(ctx, characterID)
+	character.ProgressionJSON, character.UpdatedAt = string(encoded), now
+	return character, nil
 }
 
 func (s *Store) ItemsForCharacter(ctx context.Context, characterID string) ([]Item, error) {
@@ -951,10 +968,25 @@ func (s *Store) grantItemAttempt(ctx context.Context, item GrantItemInput) (Item
 	if err := grantItemTx(ctx, tx, item, now); err != nil {
 		return Item{}, err
 	}
+	if item.Container == "equipped" {
+		if item.CharacterID == "" {
+			return Item{}, errors.New("equipped item requires a character")
+		}
+		if err := setCharacterEquipmentTx(ctx, tx, item.CharacterID, item.RuntimeKeyHex, item.Bucket, now); err != nil {
+			return Item{}, err
+		}
+		if err := rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now); err != nil {
+			return Item{}, err
+		}
+	}
+	result, err := s.readItemByRuntimeKey(ctx, tx, item.RuntimeKeyHex)
+	if err != nil {
+		return Item{}, err
+	}
 	if err := tx.Commit(); err != nil {
 		return Item{}, err
 	}
-	return s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	return result, nil
 }
 
 // NextItemRuntimeKey previews an identity without reserving it. Mutation callers
@@ -1010,9 +1042,9 @@ func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantIte
 	if err := observeRuntimeKeyTx(ctx, tx, itemRuntimeKeys, item.RuntimeKeyHex); err != nil {
 		return err
 	}
-	var existingOwner string
+	var existingOwner, existingCharacter, existingContainer, existingBucket string
 	var existingKind, existingCount int
-	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind,stack_count FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind, &existingCount)
+	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,coalesce(character_id,''),container,bucket,raw_bap_kind,stack_count FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingCharacter, &existingContainer, &existingBucket, &existingKind, &existingCount)
 	if err == nil && existingOwner != item.OwnerAccountID {
 		return errors.New("runtime item belongs to another account")
 	}
@@ -1059,6 +1091,18 @@ ON CONFLICT(id) DO UPDATE SET
 		item.Name, item.Bucket, item.Container, item.PowerLevel, item.StackCount, item.Locked, now, now,
 	); err != nil {
 		return err
+	}
+	// Replacing an identity can move it out of its old equipment slot. Keep
+	// both characters' membership consistent with the committed item row.
+	if existingOwner != "" && (existingCharacter != item.CharacterID || existingContainer != item.Container || existingBucket != item.Bucket) {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=?`, id); err != nil {
+			return err
+		}
+	}
+	if existingCharacter != "" && existingCharacter != item.CharacterID {
+		if err := rebuildCharacterReferencesTx(ctx, tx, existingCharacter, now); err != nil {
+			return err
+		}
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM item_plugs WHERE item_id = ?`, id); err != nil {
 		return err
@@ -1169,8 +1213,12 @@ INSERT INTO selected_item_references (
 }
 
 func (s *Store) ItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (Item, error) {
+	return s.readItemByRuntimeKey(ctx, s.db, runtimeKeyHex)
+}
+
+func (s *Store) readItemByRuntimeKey(ctx context.Context, q rowQuery, runtimeKeyHex string) (Item, error) {
 	var item Item
-	err := s.db.QueryRowContext(ctx, `
+	err := q.QueryRowContext(ctx, `
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
        raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at
 FROM items
@@ -1255,8 +1303,23 @@ func (s *Store) equipItemAttempt(ctx context.Context, characterID string, runtim
 		return errors.New("equipment bucket differs from item bucket")
 	}
 	bucket = storedBucket
-	// Research equip may transfer between owned characters, but the item can
-	// occupy only one character's equipment and selected references.
+	if err := setCharacterEquipmentTx(ctx, tx, characterID, runtimeKeyHex, bucket, now); err != nil {
+		return err
+	}
+	if previousCharacter != "" && previousCharacter != characterID {
+		if err := rebuildCharacterReferencesTx(ctx, tx, previousCharacter, now); err != nil {
+			return err
+		}
+	}
+	if err := rebuildCharacterReferencesTx(ctx, tx, characterID, now); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// setCharacterEquipmentTx keeps the equipped item and bucket index together.
+// Callers reconcile membership for both characters when changing ownership.
+func setCharacterEquipmentTx(ctx context.Context, tx *transaction, characterID, runtimeKeyHex, bucket, now string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=(SELECT id FROM items WHERE runtime_key_hex=?)`, runtimeKeyHex); err != nil {
 		return err
 	}
@@ -1282,15 +1345,7 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 		characterID, bucket, runtimeKeyHex, now, now); err != nil {
 		return err
 	}
-	if previousCharacter != "" && previousCharacter != characterID {
-		if err := rebuildCharacterReferencesTx(ctx, tx, previousCharacter, now); err != nil {
-			return err
-		}
-	}
-	if err := rebuildCharacterReferencesTx(ctx, tx, characterID, now); err != nil {
-		return err
-	}
-	return tx.Commit()
+	return nil
 }
 
 func (s *Store) MoveItem(ctx context.Context, runtimeKeyHex string, container string) error {

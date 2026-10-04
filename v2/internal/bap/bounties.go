@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -11,62 +10,6 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
-
-// Bounty rows have no gear plugs. Reusing the inventory's first armor row
-// would carry unrelated talent references into the bounty.
-// This neutral 80801732 row matches July 30 frame 11323 byte-for-byte.
-func buildBountyRuntimeRow(key uint64, kind uint16) ([]byte, bool) {
-	selector := uint64(0)
-	switch kind {
-	case investment.BountyKindInvincible:
-		selector = 388
-	case investment.BountyKindEliksniHunting:
-		selector = 377
-	default:
-		return nil, false
-	}
-	var w SchemaBitWriter
-	optional := func(v uint64, n int) { w.WriteBit(true); w.WriteUint(v, n) }
-	optional(key, 64)
-	w.WriteBit(true)
-	w.WriteUint(0, 64)
-	w.WriteUint(1, 2)
-	w.WriteBit(true)
-	optional(0x80000000, 32)
-	optional(0x80000000, 32)
-	optional(0x8000, 16)
-	optional(uint64(kind), 16)
-	w.WriteBit(true)
-	w.WriteBit(true)
-	for i := 0; i < 3; i++ {
-		optional(0x80000000, 32)
-	}
-	optional(0x7fff, 16)
-	w.WriteBit(true)
-	for i := 0; i < 5; i++ {
-		w.WriteUint(0x7f7f7f, 24)
-	}
-	optional(0x7fff, 16)
-	w.WriteBit(true)
-	for i := 0; i < 36; i++ {
-		w.WriteUint(0, 8)
-	}
-	w.WriteBit(true)
-	for i := 0; i < 8; i++ {
-		w.WriteUint(0, 8)
-	}
-	optional(0, 8)
-	w.WriteBit(true)
-	w.WriteUint(0x8000+selector, 16)
-	for i := 1; i < 8; i++ {
-		w.WriteUint(0x7fff, 16)
-	}
-	w.WriteBit(true)
-	for i := 0; i < 8; i++ {
-		w.WriteUint(0x80000000, 32)
-	}
-	return w.Bytes(), true
-}
 
 func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) error {
 	r, ok := ParseUseRewardPackageRequest(plain.Payload)
@@ -176,33 +119,14 @@ func selectedProgressionPresent(body []byte) bool {
 	return r.err == nil && present
 }
 
-// Capture-supported solo Patrol adapter, not a general combat decoder.
-// The client world authority reports a kill once with the 606/1484/1893
-// family. Damage/medal companion incidents are not additional kills.
+// Patrol shares actor ownership and terminal-event decoding with missions.
+// Its bounty policy additionally requires the native3044 kill category.
 func classifyPatrolBountyIncident(in StoryIncident) (string, string) {
-	has := func(want uint16) bool {
-		for _, v := range in.Events {
-			if v == want {
-				return true
-			}
-		}
-		return false
-	}
-	if len(in.Arguments) != 0 || len(in.Payload) < 176 || len(in.Payload) > 220 || len(in.Payload)%4 != 0 || readMSBUintBits(in.Payload, 32, 3) != 2 || !has(606) {
+	kind, serial, _ := classifyMissionCombat(in)
+	if kind == "kill" && !incidentHasEvent(in, 3044) {
 		return "", ""
 	}
-	event := ""
-	if has(1484) && has(1893) && has(3044) && !has(1662) {
-		event = "kill"
-	} else if has(1662) && has(2184) && !has(1893) {
-		event = "death"
-	}
-	if event == "" {
-		return "", ""
-	}
-	// Four-byte report serial is stable across retransmitted incident bodies.
-	// Its session scope is the admitted launch, shared across bubble sockets.
-	return event, hex.EncodeToString(in.Payload[:4])
+	return kind, serial
 }
 func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityInstance, req SelectedAccountRequest) error {
 	if req.Kind != SAIncident || s.restorationSocket < 2 {

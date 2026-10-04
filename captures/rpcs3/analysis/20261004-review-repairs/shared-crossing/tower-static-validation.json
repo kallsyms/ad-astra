@@ -1,0 +1,28 @@
+{
+  "source_manifest_sha256": "d4bd58ac7ca3fcb90c7918d90cd19db1f9a699481c4045c45da62151229ce9e1",
+  "server_sha256": "4da57a2d498976b5b59129f4dc8193fb7cb00294211a3b3dbaeb512af16db996",
+  "checks": {
+    "staticcheck": {
+      "exit_code": 0,
+      "log_sha256": "c874d151f98fc794aad587ac2f7ee751e4f7120de5cf894660a848966d27f9b5"
+    },
+    "go-sqlite": {
+      "exit_code": 0,
+      "log_sha256": "e216f8c3ff6921f1eea7a2b8a6760a44718bbe999dc9fe8f90bc6f9a79425d2f"
+    },
+    "go-postgres": {
+      "exit_code": 0,
+      "log_sha256": "24377af2c52cf940bfdb27556ffe1908d482fdf5def29cf5a7e1a6ad17f89e19"
+    },
+    "build": {
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build-auth": {
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "unchanged_tools_ui": "tools-ui-validation.json (no tools/API/UI/dependency changes since those passing checks)",
+  "additional_race": "Full BAP/game and API/DB race checks earlier; subsequent shared-Tower/cancellation/reservation focused race checks pass."
+}

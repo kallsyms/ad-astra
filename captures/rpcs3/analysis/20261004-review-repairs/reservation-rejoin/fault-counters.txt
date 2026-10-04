@@ -1,0 +1,6 @@
+table inet d1_review_c0d_20261004 {
+	chain output {
+		type filter hook output priority filter; policy accept;
+		ip saddr 172.29.26.22 ip daddr 172.29.26.21 udp sport 3074 udp dport 3074 counter packets 1 bytes 1182 drop
+	}
+}

@@ -1,0 +1,23 @@
+=== RUN   TestReview1004UnknownTowerSensors
+    review_1004_world_probe_test.go:35: valid C06s with unknown Tower registry keys accepted; retained senses=128
+--- PASS: TestReview1004UnknownTowerSensors (0.14s)
+=== RUN   TestReview1004SharedTowerPlayerShapes
+=== RUN   TestReview1004SharedTowerPlayerShapes/baseline
+    review_1004_world_probe_test.go:47: complete structural decode records=1 bytes=43 shared player observation accepted=true
+=== RUN   TestReview1004SharedTowerPlayerShapes/adjustment
+    review_1004_world_probe_test.go:47: complete structural decode records=1 bytes=51 shared player observation accepted=false
+=== RUN   TestReview1004SharedTowerPlayerShapes/batch
+    review_1004_world_probe_test.go:47: complete structural decode records=2 bytes=84 shared player observation accepted=false
+--- PASS: TestReview1004SharedTowerPlayerShapes (0.00s)
+    --- PASS: TestReview1004SharedTowerPlayerShapes/baseline (0.00s)
+    --- PASS: TestReview1004SharedTowerPlayerShapes/adjustment (0.00s)
+    --- PASS: TestReview1004SharedTowerPlayerShapes/batch (0.00s)
+=== RUN   TestReview1004PublicPeerHistory
+    review_1004_world_probe_test.go:67: validated admitted C15s, one scene index; retained full-reference descriptors=128
+--- PASS: TestReview1004PublicPeerHistory (0.02s)
+=== RUN   TestReview1004SharedTowerCrossing
+    review_1004_world_probe_test.go:87: requested16=true current16=false: emitted rows=1 sensor snapshots=0 membership includes Hangar=false
+    review_1004_world_probe_test.go:87: requested16=false current16=true: emitted rows=1 sensor snapshots=0 membership includes Hangar=false
+--- PASS: TestReview1004SharedTowerCrossing (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	1.013s

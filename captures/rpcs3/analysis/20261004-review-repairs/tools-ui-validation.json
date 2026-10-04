@@ -1,0 +1,41 @@
+{
+  "source_manifest": "2d2c0dba60c01c7ec5f10b032e0a42579cf5c7eeba4e80eb7873874fc5f1f2e9",
+  "checks": {
+    "node": {
+      "exit": 0,
+      "log_sha256": "697550be870b7c529b880cbb465c66e7374f17140ff3f20df145c53a50171099"
+    },
+    "python": {
+      "exit": 0,
+      "log_sha256": "798bee63351fdb60939e79bbc9d7689b59622a37d665fa48ad2b217cc5b8e2f5"
+    },
+    "browser": {
+      "exit": 0,
+      "log_sha256": "ae2994cfee9acacfcdc25895ba4a825ef36a4a7ddb23119a7f8b748d1239ffd9"
+    }
+  },
+  "scope": "Python/tools/UI and dependencies are byte-identical in the final candidate. Manifest comparison finds subsequent changes only in BAP Go implementation/tests and combat fixtures; final Go suites/builds have separate static-validation.json.",
+  "source_manifest_path": "tools-ui-source-manifest.json",
+  "final_source_manifest_sha256": "e338af625be199e04e6c70f74e2e74c10126819423360cc0068f4566a1dc89bc",
+  "changed_files_since_tools_ui_checks": [
+    "v2/internal/bap/bounties.go",
+    "v2/internal/bap/bounties_test.go",
+    "v2/internal/bap/combat_incident.go",
+    "v2/internal/bap/combat_incident_test.go",
+    "v2/internal/bap/guardian_lifecycle_test.go",
+    "v2/internal/bap/mission_misadventure_test.go",
+    "v2/internal/bap/mission_stats.go",
+    "v2/internal/bap/testdata/combat-actor-reports.json",
+    "v2/internal/bap/testdata/guardian-death-20261004.json",
+    "v2/internal/bap/testdata/guardian-death-cleanup.json",
+    "v2/internal/bap/tower_crossing.go",
+    "v2/internal/bap/tower_entity_epoch.go",
+    "v2/internal/bap/tower_epoch_delivery_test.go",
+    "v2/internal/bap/tower_instance.go",
+    "v2/internal/bap/tower_recovery.go",
+    "v2/internal/bap/tower_reservation_release.go",
+    "v2/internal/bap/tower_reservation_release_test.go",
+    "v2/internal/bap/tower_shared_lifecycle_test.go",
+    "v2/internal/bap/tower_shared_state.go"
+  ]
+}

@@ -1,0 +1,597 @@
+package bap
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+)
+
+type sharedAuditPeer struct {
+	RequestedIdentity    SelectedAccountJoinIdentity `json:"-"`
+	RequestedCorrelation uint32                      `json:"-"`
+	Requested            bool                        `json:"-"`
+	Connection           int                         `json:"connection"`
+	Identity             string                      `json:"identity"`
+	Epoch                byte                        `json:"last_epoch"`
+	Joined               bool                        `json:"joined"`
+	Active               bool                        `json:"active"`
+	Current              int32                       `json:"current"`
+	CurrentFrame         int                         `json:"current_frame"`
+	Transitions          []map[string]any            `json:"transitions"`
+	EpochEvents          []map[string]any            `json:"epoch_events"`
+	Loads                []map[string]any            `json:"loads"`
+	Owners               [65]bubbleSensorOwner       `json:"-"`
+	SceneKeys            map[StorySensorKey]bool     `json:"-"`
+	SceneFrame           int                         `json:"-"`
+	Pending              [entityMaskBytes]byte       `json:"-"`
+}
+
+type sharedAuditFailure struct {
+	Kind       string `json:"kind"`
+	Frame      int    `json:"frame"`
+	Connection int    `json:"connection"`
+	Detail     string `json:"detail"`
+}
+
+func TestOfflineSharedRoomVerifier(t *testing.T) {
+	input, output := os.Getenv("SHARED_AUDIT_INPUT"), os.Getenv("SHARED_AUDIT_OUTPUT")
+	if input == "" || output == "" {
+		t.Fatal("missing audit input/output")
+	}
+	file, err := os.Open(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	peers := map[int]*sharedAuditPeer{}
+	var failures []sharedAuditFailure
+	var pendingPurges []struct {
+		Value EntityAuthorityPurge
+		Ack   map[int]bool
+	}
+	var ownershipEvents []map[string]any
+	privateClaims, unverifiedClaims, loadChecks := 0, 0, 0
+	slots := [20]uint64{}
+	fail := func(kind string, frame, conn int, detail string) {
+		failures = append(failures, sharedAuditFailure{kind, frame, conn, detail})
+	}
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 65536), 64<<20)
+	connection := -1
+	for scanner.Scan() {
+		var frame struct {
+			Kind       string  `json:"kind"`
+			Connection *int    `json:"conn_index"`
+			Direction  string  `json:"direction"`
+			ID         uint16  `json:"id"`
+			Order      int     `json:"frame_order"`
+			Time       float64 `json:"frame_ts"`
+			Payload    string  `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &frame); err != nil {
+			fail("trace_json", 0, connection, err.Error())
+			continue
+		}
+		if frame.Kind == "bap_connection" {
+			connection++
+			continue
+		}
+		if frame.Kind != "bap_frame" || (frame.ID != MsgSelectedAccountReq && frame.ID != MsgSelectedAccountResp) {
+			continue
+		}
+		conn := connection
+		if frame.Connection != nil {
+			conn = *frame.Connection
+		}
+		peer := peers[conn]
+		if peer == nil {
+			peer = &sharedAuditPeer{Connection: conn, Current: -1}
+			peers[conn] = peer
+		}
+		payload, e := hex.DecodeString(frame.Payload)
+		if e != nil {
+			fail("decode", frame.Order, conn, e.Error())
+			continue
+		}
+		if frame.Direction == "client_to_server" {
+			req, e := ParseSelectedAccountRequest(payload)
+			if e != nil {
+				fail("decode", frame.Order, conn, e.Error())
+				continue
+			}
+			_, body, ok := selectedAccountSchemaBody(req)
+			if !ok {
+				continue
+			}
+			switch req.Kind {
+			case SAJoinRequest:
+				_, join, e := ParseSelectedAccountJoinRequest(payload)
+				if e != nil {
+					fail("join_decode", frame.Order, conn, e.Error())
+					continue
+				}
+				peer.RequestedIdentity = join.Identity
+				peer.RequestedCorrelation = join.CorrelationID
+				peer.Requested = true
+				peer.Identity = hex.EncodeToString(join.Identity.HardwareID[:])
+				peer.Active = true
+				for _, old := range peers {
+					if old != peer && old.Identity == peer.Identity {
+						old.Active = false
+					}
+				}
+			case SAPeerLeaveRequest:
+				peer.Active = false
+			case SAClientAuthoritativeDataUpdate:
+				auth, ok := decodeWorldAuthority(body)
+				if !ok {
+					fail("authority_decode", frame.Order, conn, "typed C15 decoder rejected frame")
+					continue
+				}
+				if auth.Current != nil && auth.Current.Ordinal >= 0 && auth.Current.Index >= 0 && auth.Current.Index != peer.Current {
+					peer.Current = auth.Current.Index
+					peer.CurrentFrame = frame.Order
+					peer.Transitions = append(peer.Transitions, map[string]any{"frame": frame.Order, "time": frame.Time, "current": peer.Current})
+					peer.SceneKeys = nil
+					peer.SceneFrame = 0
+				}
+				if auth.State == nil || *auth.State != 2 || peer.Current < 0 {
+					continue
+				}
+				loadChecks++
+				index := int(peer.Current >> 3)
+				var simulators, residents []int
+				var ownerID uint64
+				var generation uint16
+				for otherConn, other := range peers {
+					if !other.Active || !other.Joined {
+						continue
+					}
+					if other.Current >= 0 && int(other.Current>>3) == index {
+						residents = append(residents, otherConn)
+					}
+					owner := other.Owners[index]
+					if owner.enabled && other.Current >= 0 && int(other.Current>>3) == index {
+						simulators = append(simulators, otherConn)
+						ownerID = owner.owner
+						generation = owner.generation
+						if fmt.Sprintf("%016x", owner.owner) != other.Identity {
+							fail("owner_identity", frame.Order, otherConn, "enabled owner is not recipient hardware identity")
+						}
+					}
+				}
+				sort.Ints(simulators)
+				sort.Ints(residents)
+				if len(simulators) != 1 {
+					fail("resident_simulator_count", frame.Order, conn, fmt.Sprintf("loaded map%d has %d resident simulators; residents=%v simulators=%v", index, len(simulators), residents, simulators))
+				}
+				if len(simulators) == 1 {
+					for otherConn, other := range peers {
+						if other.Active && other.Joined && other.Epoch != peer.Epoch {
+							fail("room_epoch_disagreement_at_load", frame.Order, otherConn, fmt.Sprintf("loaded conn%d epoch%d differs from conn%d epoch%d", conn, peer.Epoch, otherConn, other.Epoch))
+						}
+						if other.Active && other.Joined && other.Owners[index].generation != generation {
+							fail("owner_generation_disagreement", frame.Order, otherConn, fmt.Sprintf("map%d generation%d differs from simulator generation%d", index, other.Owners[index].generation, generation))
+						}
+						if other.Active && other.Joined && other.Owners[index].owner != ownerID {
+							fail("owner_disagreement", frame.Order, otherConn, fmt.Sprintf("map%d owner%x differs from simulator%x", index, other.Owners[index].owner, ownerID))
+						}
+					}
+				}
+				definition, e := towerPackageScene(peer.Current)
+				missing := 0
+				if e != nil {
+					fail("unknown_scene", frame.Order, conn, e.Error())
+				} else {
+					for _, def := range definition.Sensors {
+						if def.Global {
+							continue
+						}
+						key, e := def.sensorKey()
+						if e != nil {
+							t.Fatal(e)
+						}
+						if !peer.SceneKeys[key] {
+							missing++
+						}
+					}
+					if missing != 0 {
+						fail("destination_initialization", frame.Order, conn, fmt.Sprintf("Current%d state2 missing %d authored local sensor records after Current frame%d", peer.Current, missing, peer.CurrentFrame))
+					}
+				}
+				peer.Loads = append(peer.Loads, map[string]any{"frame": frame.Order, "time": frame.Time, "current": peer.Current, "map": index, "resident_simulators": simulators, "residents": residents, "scene_frame": peer.SceneFrame, "missing_authored_local_records": missing})
+			case 0x19, 0x20:
+				mask, e := parseEntityAuthorityMask(body, req.Kind == 0x19)
+				if e != nil {
+					fail("release_decode", frame.Order, conn, e.Error())
+					continue
+				}
+				for i, b := range mask.Entities {
+					peer.Pending[i] |= b
+				}
+			case 0x1a:
+				purge, e := parseEntityAuthorityPurge(body)
+				if e != nil {
+					fail("purge_decode", frame.Order, conn, e.Error())
+					continue
+				}
+				pendingPurges = append(pendingPurges, struct {
+					Value EntityAuthorityPurge
+					Ack   map[int]bool
+				}{purge, map[int]bool{}})
+			}
+			continue
+		}
+		row, e := ParseSelectedAccountResponse(payload)
+		if e != nil {
+			fail("decode", frame.Order, conn, e.Error())
+			continue
+		}
+		switch row.RowKind {
+		case 4:
+			result, e := ParseSelectedAccountJoinResult(row.Body)
+			if e != nil {
+				fail("join_decode", frame.Order, conn, e.Error())
+				continue
+			}
+			if result.Result != 0 {
+				fail("join_result", frame.Order, conn, fmt.Sprintf("result=%d", result.Result))
+				continue
+			}
+			if !peer.Requested || peer.RequestedIdentity != result.Join.Identity || peer.RequestedCorrelation != result.Join.CorrelationID {
+				fail("join_correlation_identity", frame.Order, conn, "S04 does not echo the preceding C03 identity/correlation")
+			}
+			for otherConn, other := range peers {
+				if other != peer && other.Joined && other.Active && other.Epoch != result.ReplicationEpoch {
+					fail("late_join_epoch", frame.Order, conn, fmt.Sprintf("S04 epoch%d differs from active conn%d epoch%d", result.ReplicationEpoch, otherConn, other.Epoch))
+				}
+			}
+			if peer.Joined && peer.Epoch != result.ReplicationEpoch {
+				fail("join_epoch_reset", frame.Order, conn, fmt.Sprintf("duplicate join reset %d to%d", peer.Epoch, result.ReplicationEpoch))
+			}
+			peer.Identity = hex.EncodeToString(result.Join.Identity.HardwareID[:])
+			peer.Joined = true
+			peer.Active = true
+			peer.Epoch = result.ReplicationEpoch
+			peer.EpochEvents = append(peer.EpochEvents, map[string]any{"frame": frame.Order, "kind": "join", "epoch": peer.Epoch})
+		case SAReplicateMembership:
+			membership, ok := decodeTowerMembership(row.Body)
+			if !ok {
+				fail("membership_decode", frame.Order, conn, "typed S0b decoder rejected frame")
+				continue
+			}
+			for slot, group := range membership.Slots {
+				if len(group.Identity) == 40 {
+					slots[slot] = binary.BigEndian.Uint64(group.Identity[:8])
+				}
+				if group.DisconnectReason != nil && *group.DisconnectReason == towerDisconnectRemoved {
+					identity := fmt.Sprintf("%016x", slots[slot])
+					for _, other := range peers {
+						if other.Identity == identity {
+							other.Active = false
+						}
+					}
+				}
+			}
+		case 0x17, 0x18, 0x2a:
+			var epoch byte
+			if row.RowKind == 0x2a {
+				if len(row.Body) != 2 || row.Body[1] != 0 {
+					fail("epoch_barrier_decode", frame.Order, conn, "invalid/failed S2a")
+					continue
+				}
+				epoch = row.Body[0]
+			} else if row.RowKind == 0x17 {
+				r := newBubbleReader(row.Body)
+				epoch = byte(r.u(8))
+				var mask [entityMaskBytes]byte
+				for i := range mask {
+					mask[i] = byte(r.u(8))
+				}
+				r.u(3)
+				if !r.padding() {
+					fail("claim_decode", frame.Order, conn, "invalid typed S17")
+					continue
+				}
+				hasPending, subset := false, true
+				for i, b := range mask {
+					hasPending = hasPending || peer.Pending[i] != 0
+					if b & ^peer.Pending[i] != 0 {
+						subset = false
+					}
+				}
+				if hasPending && !subset {
+					fail("private_claim_mask", frame.Order, conn, "S17 includes entities not released by recipient")
+				}
+				if hasPending && subset {
+					privateClaims++
+					for i, b := range mask {
+						peer.Pending[i] &^= b
+					}
+				} else {
+					unverifiedClaims++
+				}
+			} else {
+				r := newBubbleReader(row.Body)
+				purge := EntityAuthorityPurge{UnknownKind: byte(r.u(3))}
+				epoch = byte(r.u(8))
+				for i := range purge.Entities {
+					purge.Entities[i] = byte(r.u(8))
+				}
+				if !r.padding() {
+					fail("purge_ack_decode", frame.Order, conn, "invalid typed S18")
+					continue
+				}
+				matched := false
+				for i := range pendingPurges {
+					pending := &pendingPurges[i]
+					if !pending.Ack[conn] && pending.Value == purge {
+						pending.Ack[conn] = true
+						matched = true
+						break
+					}
+				}
+				if !matched {
+					fail("room_purge_without_request", frame.Order, conn, "S18 mask/enum has no prior room C1a")
+				}
+			}
+			valid := peer.Joined && (epoch == peer.Epoch+1 || row.RowKind == 0x17 && epoch == peer.Epoch)
+			if !valid {
+				fail("native_epoch_sequence", frame.Order, conn, fmt.Sprintf("S%02x native epoch%d ->%d, expected next%d", row.RowKind, peer.Epoch, epoch, peer.Epoch+1))
+			}
+			peer.EpochEvents = append(peer.EpochEvents, map[string]any{"frame": frame.Order, "kind": fmt.Sprintf("S%02x", row.RowKind), "before": peer.Epoch, "epoch": epoch, "valid": valid})
+			peer.Epoch = epoch
+		case SASensorAuthUpdate:
+			reader := newBubbleReader(row.Body)
+			header := readSensorHeader(reader)
+			if reader.err != nil {
+				fail("sensor_header_decode", frame.Order, conn, reader.err.Error())
+				continue
+			}
+			if ownership := header.Ownership; ownership != nil {
+				var changed []map[string]any
+				for index := range peer.Owners {
+					before := peer.Owners[index]
+					owner := &peer.Owners[index]
+					owner.enabled = ownership.Changed[index]
+					if ownership.State != nil {
+						state := ownership.State.Slots[index]
+						if state.Peer != nil {
+							owner.owner = *state.Peer
+						}
+						if state.Generation != nil {
+							owner.generation = *state.Generation
+						}
+						owner.ready = state.Ready
+					}
+					if *owner != before {
+						changed = append(changed, map[string]any{"slot": index, "enabled": owner.enabled, "owner": fmt.Sprintf("%016x", owner.owner), "generation": owner.generation})
+					}
+					if owner.enabled {
+						for otherConn, other := range peers {
+							if otherConn != conn && other.Active && other.Joined && other.Owners[index].enabled {
+								fail("duplicate_simulators", frame.Order, conn, fmt.Sprintf("map%d granted before conn%d revoked", index, otherConn))
+							}
+						}
+					}
+				}
+				if len(changed) != 0 {
+					ownershipEvents = append(ownershipEvents, map[string]any{"frame": frame.Order, "connection": conn, "changes": changed})
+				}
+			}
+			parsed, e := parseSensorInitializationRecords(row.Body)
+			if e != nil {
+				fail("sensor_record_decode", frame.Order, conn, e.Error())
+				continue
+			}
+			if parsed.Header.StreamStart && len(parsed.Records) > 1 {
+				peer.SceneFrame = frame.Order
+				peer.SceneKeys = map[StorySensorKey]bool{}
+				for _, record := range parsed.Records {
+					peer.SceneKeys[record.Key] = true
+				}
+			}
+		}
+	}
+	if e := scanner.Err(); e != nil {
+		t.Fatal(e)
+	}
+	var summaries []*sharedAuditPeer
+	var unansweredJoins []int
+	for _, peer := range peers {
+		if !peer.Joined && peer.Identity != "" {
+			unansweredJoins = append(unansweredJoins, peer.Connection)
+		}
+		if peer.Joined {
+			summaries = append(summaries, peer)
+		}
+	}
+	sort.Slice(summaries, func(i, j int) bool { return summaries[i].Connection < summaries[j].Connection })
+	sort.Ints(unansweredJoins)
+	var settledFailures []string
+	var settledEpoch *byte
+	occupied := map[int]bool{}
+	for _, peer := range summaries {
+		if !peer.Active {
+			continue
+		}
+		if settledEpoch == nil {
+			value := peer.Epoch
+			settledEpoch = &value
+		} else if peer.Epoch != *settledEpoch {
+			settledFailures = append(settledFailures, fmt.Sprintf("conn%d epoch%d differs from settled room epoch%d", peer.Connection, peer.Epoch, *settledEpoch))
+		}
+		if peer.Current >= 0 {
+			occupied[int(peer.Current>>3)] = true
+		}
+	}
+	for index := range occupied {
+		var simulator *sharedAuditPeer
+		count := 0
+		for _, peer := range summaries {
+			if peer.Active && peer.Current >= 0 && int(peer.Current>>3) == index && peer.Owners[index].enabled {
+				count++
+				simulator = peer
+			}
+		}
+		if count != 1 {
+			settledFailures = append(settledFailures, fmt.Sprintf("occupied map%d has%d resident simulators", index, count))
+			continue
+		}
+		owner := simulator.Owners[index]
+		for _, peer := range summaries {
+			if peer.Active && (peer.Owners[index].owner != owner.owner || peer.Owners[index].generation != owner.generation) {
+				settledFailures = append(settledFailures, fmt.Sprintf("conn%d settled map%d owner/generation disagrees with simulator conn%d", peer.Connection, index, simulator.Connection))
+			}
+		}
+	}
+	if len(unansweredJoins) > 0 {
+		settledFailures = append(settledFailures, fmt.Sprintf("unanswered joins:%v", unansweredJoins))
+	}
+	sort.Strings(settledFailures)
+	result := map[string]any{"final_snapshot": map[string]any{"active_occupied_maps": len(occupied), "settled_failures": settledFailures, "settled": len(settledFailures) == 0 && len(occupied) > 0}, "input": input, "checked_invariants_passed": len(failures) == 0 && loadChecks > 0, "load_checks": loadChecks, "unanswered_join_connections": unansweredJoins, "failures": failures, "peers": summaries, "ownership_events": ownershipEvents, "private_crossing_claims_verified": privateClaims, "claims_outside_release_correlation": unverifiedClaims, "scope": "Offline typed wire decode with independent native epoch and resident-owner checks. Does not establish rendering, controller response or dwell. Claims outside C19/C20 correlation require separate recovery/allocation audit."}
+	data, e := json.MarshalIndent(result, "", "  ")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile(output, append(data, '\n'), 0644); e != nil {
+		t.Fatal(e)
+	}
+	t.Logf("loads=%d failures=%d report=%s", loadChecks, len(failures), output)
+}
+
+// The durable extract excludes authentication and all unrelated application rows.
+// Routing service tokens are structurally redacted; the retained schema fields
+// are otherwise identical to the captured rows. This is transformed evidence.
+func TestOfflineSharedRoomCompact(t *testing.T) {
+	input, output := os.Getenv("SHARED_AUDIT_INPUT"), os.Getenv("SHARED_AUDIT_OUTPUT")
+	file, err := os.Open(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	out, err := os.Create(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	encoder := json.NewEncoder(out)
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 65536), 64<<20)
+	conn := -1
+	for scanner.Scan() {
+		var row struct {
+			Kind       string  `json:"kind"`
+			Connection *int    `json:"conn_index"`
+			Direction  string  `json:"direction"`
+			ID         uint16  `json:"id"`
+			Order      int     `json:"frame_order"`
+			Time       float64 `json:"frame_ts"`
+			Payload    string  `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+			t.Fatal(err)
+		}
+		if row.Kind == "bap_connection" {
+			conn++
+			continue
+		}
+		if row.Kind != "bap_frame" || row.ID != MsgSelectedAccountReq && row.ID != MsgSelectedAccountResp {
+			continue
+		}
+		if row.Connection == nil {
+			value := conn
+			row.Connection = &value
+		}
+		payload, err := hex.DecodeString(row.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if row.Direction == "client_to_server" && row.ID == MsgSelectedAccountReq {
+			req, err := ParseSelectedAccountEnvelope(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch req.Kind {
+			case SAJoinRequest, SAPeerLeaveRequest, SAClientAuthoritativeDataUpdate, SARequestPeerReservation, SAReleasePeerReservation, 0x19, 0x20, 0x1a:
+			default:
+				continue
+			}
+			if !bytes.Equal(req.Marshal(), payload) {
+				t.Fatalf("noncanonical envelope at frame%d", row.Order)
+			}
+			req.ServiceToken = [8]byte{}
+			if req.Kind == SAJoinRequest {
+				join, err := ParseSelectedAccountJoin(req.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				original, err := join.Marshal()
+				if err != nil || !bytes.Equal(original, req.Body) {
+					t.Fatalf("noncanonical join at frame%d: %v", row.Order, err)
+				}
+				join.ServiceToken = 0
+				req.Body, err = join.Marshal()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			payload = req.Marshal()
+		} else if row.Direction == "server_to_client" && row.ID == MsgSelectedAccountResp {
+			resp, err := ParseSelectedAccountResponse(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch resp.RowKind {
+			case 4, SASensorAuthUpdate, SAReplicateMembership, 0x17, 0x18, 0x2a, 0x1b:
+			default:
+				continue
+			}
+			if !bytes.Equal(resp.Marshal(), payload) {
+				t.Fatalf("noncanonical response at frame%d", row.Order)
+			}
+			resp.ServiceToken = [8]byte{}
+			if resp.RowKind == 4 {
+				join, err := ParseSelectedAccountJoinResult(resp.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				original, err := join.Marshal()
+				if err != nil || !bytes.Equal(original, resp.Body) {
+					t.Fatalf("noncanonical join result at frame%d: %v", row.Order, err)
+				}
+				join.Join.ServiceToken = 0
+				resp.Body, err = join.Marshal()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if resp.RowKind == SASensorAuthUpdate {
+				r := newBubbleReader(resp.Body)
+				header := readSensorHeader(r)
+				if r.err != nil {
+					t.Fatal(r.err)
+				}
+				if header.Ownership == nil && !header.StreamStart {
+					continue
+				}
+			}
+			payload = resp.Marshal()
+		} else {
+			t.Fatalf("unexpected direction/id at frame%d", row.Order)
+		}
+		row.Payload = hex.EncodeToString(payload)
+		if err := encoder.Encode(row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+}

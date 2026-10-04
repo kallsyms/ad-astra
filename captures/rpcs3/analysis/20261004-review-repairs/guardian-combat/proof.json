@@ -1,0 +1,138 @@
+{
+  "status": "passed_bounded_native_acceptance",
+  "source_manifest_sha256": "e338af625be199e04e6c70f74e2e74c10126819423360cc0068f4566a1dc89bc",
+  "server_sha256": "859858274ded4c2a7b70c351aad81621cf1d7e33d01aedfec3ad0e1af9d5c4f6",
+  "source_manifest": "../source-manifest.json",
+  "static_validation": "../static-validation.json",
+  "patch_manifest": "../../../../../progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "runtime": "a3950x, customRPCS3 0.0.42-1-8c36f4a6, LLVM PPU/SPU, signedRPCN auth",
+  "instance_id": "guardian-intro-fea1578bf3bf45a659670b5de35d8e85",
+  "source_trace_sha256": "9e10c1978f2065148945bb082f2f7af95d13a6b8d5aa3180cc5a67800ba0c831",
+  "checks": {
+    "actual_owned_death": {
+      "frame": 2454,
+      "events": [
+        606,
+        1484,
+        1662,
+        2185
+      ],
+      "bytes": 188,
+      "native_schema": "80803021",
+      "bits": 1499,
+      "zero_padding_bits": 5,
+      "subject_and_victim": "2000000010f35fc8"
+    },
+    "death_cleanup_not_victory": {
+      "revision": 175,
+      "phase": "dock_combat",
+      "encounterInterrupted": true,
+      "deaths": 1,
+      "kills": 0,
+      "all_groups_uncleared": true
+    },
+    "ordinary_respawn": {
+      "frame": 2622,
+      "revision": 229,
+      "stale_state2_did_not_clear_groups": true
+    },
+    "fresh_active_then_clear": {
+      "8": [
+        3007,
+        5062
+      ],
+      "9": [
+        3059,
+        3280
+      ],
+      "10": [
+        3136,
+        4127
+      ],
+      "11": [
+        3003,
+        4545
+      ],
+      "12": [
+        3139,
+        4816
+      ]
+    },
+    "actual_combat": {
+      "kill_frames": [
+        3277,
+        4124,
+        4322,
+        4426,
+        4540,
+        4633,
+        4727,
+        4811,
+        5059
+      ],
+      "kills": 9,
+      "deaths": 1,
+      "precision": 5,
+      "primary": 8,
+      "all_native_actor_reports_match_persisted_credit": true
+    },
+    "natural_departure_retirement": {
+      "started": 5129,
+      "retired": 5240,
+      "postgame_revision": 863
+    },
+    "reward": {
+      "mission_complete_receipts": 1,
+      "kill_awards": 9,
+      "ship_key": "6b55a26dec7570f7",
+      "ship_name": "Arcadia Class Jumpship",
+      "guardian_intro": false,
+      "first_run_cinematics_played": true
+    },
+    "no_duplicate_first_rifle": {
+      "key": "6dc0510af45e9055",
+      "count": 1,
+      "stack": 1,
+      "unchanged_created_and_updated_timestamps": true
+    },
+    "automatic_city_and_tower": {
+      "city_selection": 5289,
+      "city_movie_retirements": [
+        5407,
+        5478
+      ],
+      "tower_selection": 5500,
+      "tower_current24": 5571,
+      "helper_live_dwell_seconds": 60.43670654296875,
+      "ordinary_movement": true
+    }
+  },
+  "negative_control": {
+    "source_manifest": "8400d672a6704ad09451eecd962812edd06830ca3c964660d12979f03064bd22",
+    "server": "39383f48986fc952b6a437d1189fa0a7f226281af222a5559c47aea21f190fd2",
+    "actual_death_frame": 3557,
+    "cleanup_frames": [
+      3558,
+      3559,
+      3560
+    ],
+    "incorrect_persisted_phase": "ship",
+    "incorrect_stats": {
+      "deaths": 0,
+      "kills": 1
+    },
+    "fixture": "../../../../../v2/internal/bap/testdata/guardian-death-20261004.json"
+  },
+  "assistance": [
+    "Guarded relocation along measured travel route, with ordinary movement across triggers/boundaries.",
+    "Bounded player-only100x vitality plus damage refresh for travel/combat. Originallimits restored before deliberate actual enemydeath. Fresh ownership resolved after normalrespawn. No enemyhealth, counters, sensors or progression writes.",
+    "One Luna fast/low controller conversation for combat, followed by bounded guarded camera aiming at observed enemies and real controller fire/melee. Target disappearance/guardexit was not treated as a kill.",
+    "OrdinaryresultsContinue and nativeCity cinematic skip inputs; no destinationselection or completionstate edits."
+  ],
+  "limits": [
+    "This is a single-character Guardian death/recovery/completion plus automaticarrival acceptance, not everymission or multiplayercombat.",
+    "Firstrifle was legitimately earned in priorcandidate; this retest proves identityreuse/no duplicate. Originalfreshgrant evidence is adjacentguardian-first-weapon.json.",
+    "ArrivalCurrent24, actor, continuouswire and movement observed. Do not claim an unobserved C15state2.",
+    "Visualdriver exhausted its306-second budget afteronekill; supervisor completed remaining realcombat. ExistingRPCS3 render artifacts remain."
+  ]
+}

@@ -504,3 +504,5 @@ func TestDestinationRetirementReplacementRecoversPendingLoad(t *testing.T) {
 		t.Fatal("replacement did not restore baseline then deliver one-shot playable load")
 	}
 }
+
+func (c *startupBlockedConn) SetWriteDeadline(time.Time) error { return nil }

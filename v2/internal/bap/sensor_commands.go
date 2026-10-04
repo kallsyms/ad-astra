@@ -5,6 +5,8 @@ import "fmt"
 // SequenceSensorState is family5/schema808029a1. Native00c8e164 applies a
 // changed Marker;255 stops it.00c8d988 computes playback age from StartTick
 // using the owning activity's tick interval. Refresh must retain both values.
+// Native playback mode2 bypasses expiry, not elapsed-time advancement; these
+// activation ticks are separate from checkpoint ticks and mission wall time.
 const SequenceStoppedMarker uint8 = 255
 
 type SequenceSensorState struct {
@@ -53,6 +55,9 @@ type PerformanceArgument struct {
 // PerformanceSensorState is family40/schema80800556. Absent fields retain
 // existing state; an explicit empty Arguments vector clears it. Lighting and
 // animation updates commonly change arguments without restarting the task.
+// Guardian captures append argument pairs while retaining earlier pairs.
+// These are server-published commands, not client completion callbacks or a
+// recovered duration table; neither hash in PerformanceArgument has a proven role.
 type PerformanceSensorState struct {
 	Command   *PerformanceCommand
 	Arguments *[]PerformanceArgument

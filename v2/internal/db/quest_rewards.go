@@ -256,7 +256,7 @@ func consumeQuestCostTx(ctx context.Context, tx *transaction, account, cid strin
 }
 
 func (s *Store) ListQuestRewardClaims(ctx context.Context, cid string) ([]QuestRewardClaim, error) {
-	rows, e := s.db.QueryContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? ORDER BY step_hash`, cid)
+	rows, e := s.db.QueryContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?)) ORDER BY step_hash`, cid, s.accountID, s.accountID)
 	if e != nil {
 		return nil, e
 	}

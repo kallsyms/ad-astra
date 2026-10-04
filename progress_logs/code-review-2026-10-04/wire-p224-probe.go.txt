@@ -1,0 +1,25 @@
+package stunwire
+
+import (
+	"crypto/elliptic"
+	"math/big"
+	"testing"
+)
+
+func TestReview1004ValidTrailingZeroPublicKey(t *testing.T) {
+	curve := elliptic.P224()
+	for scalar := int64(1); scalar < 10000; scalar++ {
+		x, y := curve.ScalarBaseMult(big.NewInt(scalar).Bytes())
+		if y.Bit(0) != 0 || y.Bytes()[len(y.Bytes())-1] != 0 {
+			continue
+		}
+		encoded := EncodeBDDTLSP224PublicKey(x, y)
+		_, _, err := DecodeBDDTLSP224PublicKey(encoded)
+		t.Logf("scalar=%d on_curve=%t der_len=%d y_last=%02x decode_error=%v", scalar, curve.IsOnCurve(x, y), int(encoded[1])+2, y.Bytes()[len(y.Bytes())-1], err)
+		if err == nil {
+			t.Fatal("expected reviewed failure disappeared")
+		}
+		return
+	}
+	t.Fatal("no fixture found")
+}

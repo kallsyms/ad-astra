@@ -43,13 +43,13 @@ func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
 	if c.step != 4 || !c.playerReadyAck {
 		t.Fatal("lost waiting stage")
 	}
-	extra, _, err := decodeDevilsCheckpointExtra(c.observed.ExtraState)
+	extra, _, err := decodeDevilsCheckpointExtra(c.observed.ResetState)
 	if err != nil || extra != 4 {
 		t.Fatal("Extra4 not retained")
 	}
 	// A duplicate or an unrelated sparse update cannot dispatch a retry, and
 	// the core's later arrival does not need the client to repeat Extra4.
-	for _, d := range []worldAuthority{{ExtraState: devilsCheckpointExtra(4, c.extraCounter)}, {State: c.observed.State}} {
+	for _, d := range []worldAuthority{{ResetState: devilsCheckpointExtra(4, c.resetStartTickWire)}, {State: c.observed.State}} {
 		plan, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
@@ -78,7 +78,7 @@ func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
 		}
 	}
 	// Counter and scene changes still cannot combine separate operations.
-	bad := worldAuthority{ExtraState: devilsCheckpointExtra(4, c.extraCounter+1)}
+	bad := worldAuthority{ResetState: devilsCheckpointExtra(4, c.resetStartTickWire+1)}
 	if _, err := c.advance(live, devilsCheckpointReport{Authority: &bad}, checkpointTestScene); err == nil {
 		t.Fatal("foreign counter admitted")
 	}

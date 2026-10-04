@@ -1,0 +1,14 @@
+=== RUN   TestReviewPersistenceRegrant
+    review_persistence_probe_test.go:22: Regrant relocated 60000019d4484597 (primary) from titan-light8 to character-200000000ef38648 but old equipment=1 old references=1
+--- PASS: TestReviewPersistenceRegrant (0.02s)
+=== RUN   TestReviewPersistenceImportedLevel
+    review_persistence_probe_test.go:35: Accepted incomplete import: level before=40, after +1000 level XP=2 applied=true
+--- PASS: TestReviewPersistenceImportedLevel (0.03s)
+=== RUN   TestReviewPersistenceForeignAward
+    review_persistence_probe_test.go:46: Store scoped to rpcn-bf226e32e2d23e818c18121054384e23 successfully applied foreign award to local-account: true
+--- PASS: TestReviewPersistenceForeignAward (0.02s)
+=== RUN   TestReviewPersistenceProgressionPrecision
+    review_persistence_probe_test.go:55: Unrelated metadata after update: {"guardian_intro":false,"metadata":{"instanceId":18446744073709552000}}
+--- PASS: TestReviewPersistenceProgressionPrecision (0.02s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/db	0.686s

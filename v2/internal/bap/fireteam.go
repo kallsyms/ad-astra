@@ -185,7 +185,7 @@ func decodePublicJoinState(body, previous []byte) ([]byte, error) {
 			if len(previous) == 0 {
 				previous = []byte{0}
 			}
-			return mergePreferences(previous, w.Bytes(), handle)
+			return mergeSparseSchema(previous, w.Bytes(), handle)
 		}
 	}
 	return previous, nil

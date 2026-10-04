@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/binary"
+	"io"
 	"net"
+	"strings"
 	"testing"
 	"time"
 
@@ -39,7 +41,7 @@ func TestSuccessResponseShape(t *testing.T) {
 		t.Fatalf("parse success: %v", err)
 	}
 	assertFieldCount(t, success, 8)
-	assertBytesField(t, success[0], 1)
+	assertBytesEqual(t, success[0], 1, nil)
 	assertBytesField(t, success[1], 2)
 	assertBytesField(t, success[2], 3)
 	assertBytesEqual(t, success[3], 4, []byte("authority"))
@@ -87,7 +89,7 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 }
 
 func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
-	const baseURL = "http://127.0.0.1:8080"
+	baseURL := "http://127.0.0.1:8080/" + strings.Repeat("x", 130)
 	const path = "/m"
 	resp := SuccessResponse(Options{
 		ObservedClientIP:     net.IPv4(107, 130, 99, 10),
@@ -107,26 +109,56 @@ func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse retail content config: %v", err)
 	}
-	payload := config[2].Bytes
-	idx := bytes.Index(payload, []byte(baseURL))
-	if idx < 4 {
-		t.Fatalf("override base URL not found in retail content config")
+	reader := bytes.NewReader(config[2].Bytes)
+	var magic uint32
+	if err := binary.Read(reader, binary.LittleEndian, &magic); err != nil || magic != 0x123456 {
+		t.Fatal("invalid configuration header", err)
 	}
-	if bytes.Contains(payload, []byte(retailContentBaseURL)) {
-		t.Fatalf("default retail content base URL still present")
+	values := map[uint32]string{}
+	readString := func() string {
+		n, err := binary.ReadUvarint(reader)
+		if err != nil || n > uint64(reader.Len()) {
+			t.Fatal("invalid native string length", n, err)
+		}
+		body := make([]byte, int(n))
+		if _, err := io.ReadFull(reader, body); err != nil {
+			t.Fatal(err)
+		}
+		return string(body)
 	}
-	if bytes.Contains(payload, []byte(retailContentPath)) {
-		t.Fatalf("default retail content path still present")
+	for {
+		var tag uint32
+		if err := binary.Read(reader, binary.LittleEndian, &tag); err != nil {
+			t.Fatal(err)
+		}
+		if tag == 0 {
+			break
+		}
+		switch tag {
+		case 0x33b, 0x65, 0x64, 0x66:
+			values[tag] = readString()
+		case 0xe8331:
+			for range 8 {
+				readString()
+			}
+		case 0x92, 0x90, 0x91, 0x8f, 0x428, 0x429, 0x427, 0x449, 0x44a:
+			if _, err := io.CopyN(io.Discard, reader, 4); err != nil {
+				t.Fatal(err)
+			}
+		case 0x1a0:
+			if _, err := io.CopyN(io.Discard, reader, 8); err != nil {
+				t.Fatal(err)
+			}
+		case 0x93, 0x4e997c, 0x86, 0xf1048, 0x452, 0x453, 0x451, 0x443, 0x447, 0x43e, 0x44b, 0x450, 0x44d, 0x454, 0x448, 0x44c, 0x4e6, 0x4e5, 0x442:
+			if _, err := reader.ReadByte(); err != nil {
+				t.Fatal(err)
+			}
+		default:
+			t.Fatalf("unknown configuration tag %x", tag)
+		}
 	}
-	if got := binary.BigEndian.Uint32(payload[idx-4 : idx]); got != uint32(len(baseURL)) {
-		t.Fatalf("override base URL length prefix = %d, want %d", got, len(baseURL))
-	}
-	pathIdx := bytes.Index(payload, []byte(path))
-	if pathIdx < 4 {
-		t.Fatalf("override path not found in retail content config")
-	}
-	if got := binary.BigEndian.Uint32(payload[pathIdx-4 : pathIdx]); got != uint32(len(path)) {
-		t.Fatalf("override path length prefix = %d, want %d", got, len(path))
+	if reader.Len() != 0 || values[0x66] != baseURL || values[0x64] != path {
+		t.Fatal("native URL configuration did not round trip", values)
 	}
 }
 
@@ -161,7 +193,6 @@ func TestSuccessResponseCanUseRetailKeysWithoutRetailContentConfig(t *testing.T)
 		SessionBlob:      []byte("local-authority"),
 		BAPIP:            net.IPv4(127, 0, 0, 1),
 		BAPPort:          10000,
-		RetailKeys:       true,
 	})
 
 	root, err := wire.Parse(resp)
@@ -191,7 +222,6 @@ func TestSuccessResponseCanUseRetailRootMetadataWithoutRetailContentConfig(t *te
 		SessionBlob:      []byte("local-authority"),
 		BAPIP:            net.IPv4(127, 0, 0, 1),
 		BAPPort:          10000,
-		RetailKeys:       true,
 		RetailRoot:       true,
 	})
 
@@ -223,7 +253,6 @@ func TestResponseForRequestSuppressesRetailRootFlagsOnOptOut(t *testing.T) {
 		SessionBlob:      []byte("local-authority"),
 		BAPIP:            net.IPv4(127, 0, 0, 1),
 		BAPPort:          10000,
-		RetailKeys:       true,
 		RetailRoot:       true,
 	}, req.BytesValue())
 

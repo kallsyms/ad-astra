@@ -52,7 +52,7 @@ func assertStoredInventory(t *testing.T, store *db.Store, cid string, payload []
 				seen[ch.Key] = true
 			}
 			if ch.Token == selectedCharacterSummaryChildToken {
-				_, refs, present, e := apiMembershipPrefix(ch.Body)
+				_, refs, present, e := decodeSelectedReferencePrefix(ch.Body)
 				if e != nil {
 					t.Fatal(e)
 				}

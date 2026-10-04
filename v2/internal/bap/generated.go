@@ -1,8 +1,6 @@
 package bap
 
 import (
-	"bytes"
-
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -24,25 +22,11 @@ const (
 	GeneratedTokenQuestProgression      uint16 = 0x0388
 )
 
-var rahoolDecryptionEngramTo8149RequestPayload = []byte{0x03, 0x85, 0x91, 0x80, 0x71, 0x80, 0x00, 0x00, 0x00, 0x35, 0x18, 0xf3, 0x3e, 0x80}
-var questProgressionZavalaRestorationRequestPayload = []byte{0x03, 0x88, 0x89, 0x80, 0x23, 0x80, 0x00, 0x7f, 0xff, 0xff, 0xff, 0x00}
-var questProgressionInitial975BTo98B4RequestPayload = []byte{0x03, 0x88, 0x96, 0x80, 0x01, 0x80, 0x00, 0x80, 0x00, 0x00, 0x44, 0x00}
-
 type CreateCharacterRequest struct {
 	Class   string
 	Race    string
 	Gender  string
 	RawBody []byte
-}
-
-type QuestProgressionRequest struct {
-	Marker     string
-	RawPayload []byte
-}
-
-type RahoolDecryptionRequest struct {
-	Marker     string
-	RawPayload []byte
 }
 
 type EquipItemRequest = bapwire.EquipItemRequest
@@ -67,32 +51,6 @@ func GeneratedRequestToken(payload []byte) (uint16, bool) {
 
 func ParseEquipItemRequest(payload []byte) (EquipItemRequest, bool) {
 	return bapwire.ParseEquipItemRequest(payload)
-}
-
-func ParseQuestProgressionRequest(payload []byte) (QuestProgressionRequest, bool) {
-	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenQuestProgression {
-		return QuestProgressionRequest{}, false
-	}
-	request := QuestProgressionRequest{RawPayload: append([]byte(nil), payload...)}
-	if bytes.Equal(payload, questProgressionInitial975BTo98B4RequestPayload) {
-		request.Marker = QuestProgressionInitial975BTo98B4
-	} else if bytes.Equal(payload, questProgressionZavalaRestorationRequestPayload) {
-		request.Marker = QuestProgressionZavalaRestoration
-	}
-	return request, true
-}
-
-func ParseRahoolDecryptionRequest(payload []byte) (RahoolDecryptionRequest, bool) {
-	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenRahoolDecryption {
-		return RahoolDecryptionRequest{}, false
-	}
-	request := RahoolDecryptionRequest{RawPayload: append([]byte(nil), payload...)}
-	if bytes.Equal(payload, rahoolDecryptionEngramTo8149RequestPayload) {
-		request.Marker = RahoolDecryptionEngramTo8149
-	}
-	return request, true
 }
 
 func ParseUseRewardPackageRequest(payload []byte) (UseRewardPackageRequest, bool) {

@@ -12,6 +12,12 @@ import (
 )
 
 func TestGuardianOwnedDeathCleanupCannotPublishDeparture(t *testing.T) {
+	for _, name := range []string{"guardian-death-cleanup.json", "guardian-death-20261004.json"} {
+		t.Run(name, func(t *testing.T) { testGuardianOwnedDeathCleanup(t, name) })
+	}
+}
+
+func testGuardianOwnedDeathCleanup(t *testing.T, fixtureName string) {
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "guardian-death")
@@ -77,7 +83,7 @@ func TestGuardianOwnedDeathCleanupCannotPublishDeparture(t *testing.T) {
 	if err := a.game.Dispatch(ctx, game.Event{ID: "earlier-boss", Type: "guardian.boss.started"}); err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile("testdata/guardian-death-cleanup.json")
+	data, err := os.ReadFile("testdata/" + fixtureName)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,10 +107,16 @@ func TestGuardianOwnedDeathCleanupCannotPublishDeparture(t *testing.T) {
 			if err != nil || len(in.Arguments) != 0 {
 				t.Fatalf("frame%d incident: %v", row.Frame, err)
 			}
-			// Rebind the independently captured subject, leaving tags, serial,
-			// victim and every sensed state unchanged.
-			ownerBit := 5 + len(in.Events)*12 + 1 + 9 + 35
-			writeMSBUintBits(body, ownerBit, 64, s.selectedCore.Join.Identity.CharacterKey)
+			// Rebind every occurrence of this captured character identity,
+			// including the subject and owned combat actor. Other actors,
+			// tags, serials and sensed states remain captured evidence.
+			subject := readIncidentHeader(newBubbleReader(in.Payload)).Subject.Key
+			payloadBit := 5 + len(in.Events)*12 + 1 + 9
+			for bit := 0; bit+64 <= len(in.Payload)*8; bit++ {
+				if readMSBUintBits(in.Payload, bit, 64) == subject {
+					writeMSBUintBits(body, payloadBit+bit, 64, s.selectedCore.Join.Identity.CharacterKey)
+				}
+			}
 		}
 		req := NewSelectedAccountRequest(join.ServiceToken, row.Kind, body, 0)
 		if err := s.guardianActivityInput(ctx, req); err != nil {

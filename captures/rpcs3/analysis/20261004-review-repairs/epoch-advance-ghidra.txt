@@ -1,0 +1,47 @@
+Read-only Ghidra 12.0.4, retail US1.24 ELF. PPC register-save helpers had incorrect noreturn metadata; temporarily corrected in a read-only project. Register/argument attribution remains imperfect; instruction-level control flow independently checked. No game binary patched.
+
+INFO  GhidraDecompileFunction.java> function FUN_008e5738 @ 008e5738 (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+void FUN_008e5738(undefined8 param_1,ulonglong param_2)
+
+{
+  byte bVar1;
+  short sVar2;
+  int iVar3;
+  int iVar4;
+  int iVar5;
+  
+  iVar3 = FUN_00d98a1c();
+  if (((param_2 ^ (ulonglong)(byte)_opd_FUN_00013568[iVar3 + 4] + 1) & 0xff) != 0) {
+    if (DAT_018920b8 == (undefined4 *)0x0) {
+      FUN_000ba5f0("incorrect epoch sequence");
+      uRam00000001 = 0x2a;
+    }
+    else {
+      (*(code *)*DAT_018920b8)(0);
+    }
+  }
+  iVar5 = 0;
+  iVar4 = iVar3;
+  do {
+    sVar2 = *(short *)(iVar4 + 0x5c);
+    *(undefined1 *)(iVar4 + 0x60) = 0;
+    if (sVar2 != -1) {
+      bVar1 = g_aReplicationEntityStorage[0].pUnknown02[sVar2 * 0x40 + sVar2 * 0x18 + -1];
+      if ((char)bVar1 < -2) {
+        if (-4 < (char)bVar1) {
+          *(undefined1 *)(iVar4 + 0x60) = 1;
+        }
+      }
+      else if (bVar1 == 0xff) {
+        *(undefined1 *)(iVar4 + 0x60) = 2;
+      }
+    }
+    iVar5 = iVar5 + 1;
+    iVar4 = iVar4 + 6;
+  } while (iVar5 < 0x3000);
+  _opd_FUN_00013568[iVar3 + 4] = SUB81(param_2,0);
+  return;
+}
+
+ (GhidraScript)  

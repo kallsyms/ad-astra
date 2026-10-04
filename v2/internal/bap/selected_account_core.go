@@ -74,7 +74,7 @@ func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership 
 
 func (b *towerBubbleState) generatedResponse(token [8]byte, kind SelectedAccountKind, body []byte) SelectedAccountResponse {
 	row := b.response(token, kind, body)
-	row.generated = true
+
 	return row
 }
 
@@ -257,7 +257,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	s.selectedCoreOwned = true
 	b := &s.towerBubble
 	b.tower = selection == towerActivity
-	b.generated = true
+
 	if !core.ResumedMission {
 		b.sensorClockAt = time.Now()
 		b.sensorClockFrame = b.sensorSequence
@@ -358,7 +358,7 @@ func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAcc
 	}
 	if scene != nil {
 		row := b.sensorResponse(token, scene)
-		row.generated = true
+
 		rows = append(rows, row)
 		b.snapshotSent = true
 		core.VisitedScenes[index] = true
@@ -453,7 +453,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if !ok {
 			return true, fmt.Errorf("invalid activity authority update")
 		}
-		if active && core.Catalog == "" && authority.GoalState == nil {
+		if active && core.Catalog == "" && authority.SliceTransitionState == nil {
 			if handled, err := s.handleTowerBubble(ctx, req, 0, 0); handled || err != nil {
 				return handled, err
 			}
@@ -475,9 +475,9 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if err := s.publishAuthorityPeer(ctx, authority); err != nil {
 			return true, err
 		}
-		var goal *WorldAuthorityGoal
-		if authority.GoalState != nil {
-			parsed, err := ParseWorldAuthorityGoal(authority.GoalState)
+		var goal *WorldSliceTransitionState
+		if authority.SliceTransitionState != nil {
+			parsed, err := ParseWorldSliceTransitionState(authority.SliceTransitionState)
 			if err != nil {
 				return true, err
 			}
@@ -775,7 +775,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		status := newSelectedAccountMinimalStatusResponse(req)
 		row := s.towerBubble.sensorResponse(req.ServiceToken, status.Body)
-		row.generated = true
+
 		s.mu.Unlock()
 		return true, s.sendGeneratedAccountResponses(ctx, []SelectedAccountResponse{row})
 	case SARefreshInspirations:

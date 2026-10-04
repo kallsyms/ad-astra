@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -97,9 +98,6 @@ func run() error {
 		for {
 			select {
 			case <-ctx.Done():
-				c, stop := context.WithTimeout(context.Background(), 10*time.Second)
-				defer stop()
-				srv.Shutdown(c)
 				return
 			case <-ticker.C:
 				if e := store.Cleanup(ctx); e != nil {
@@ -117,9 +115,30 @@ func run() error {
 		}
 	}()
 	log.Printf("Ad Astra accounts listening on %s; Bungie callback %s/oauth/bungie/callback", *addr, *origin)
-	e = srv.ListenAndServe()
-	if e == http.ErrServerClosed {
-		return nil
+	return serveHTTP(ctx, srv, srv.ListenAndServe, 10*time.Second)
+}
+
+// Keep ownership of shared state until serving and the request drain finish.
+func serveHTTP(ctx context.Context, srv *http.Server, serve func() error, grace time.Duration) error {
+	served := make(chan error, 1)
+	go func() { served <- serve() }()
+	select {
+	case err := <-served:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
 	}
-	return e
+	shutdown, cancel := context.WithTimeout(context.Background(), grace)
+	defer cancel()
+	err := srv.Shutdown(shutdown)
+	if err != nil {
+		err = errors.Join(err, srv.Close())
+	}
+	serveErr := <-served
+	if errors.Is(serveErr, http.ErrServerClosed) {
+		serveErr = nil
+	}
+	return errors.Join(err, serveErr)
 }

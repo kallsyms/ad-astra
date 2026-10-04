@@ -274,6 +274,17 @@ func (core *selectedAccountCore) resetDevilsLairScene(sceneName string) error {
 	if err := core.initializeDevilsLairScene(scene); err != nil {
 		return err
 	}
+	if sceneName == "lair" {
+		def, err := scene.sensorNamed("3c3ec728", devilsLairHangarDoorName, 4)
+		if err != nil {
+			return err
+		}
+		key, err := def.sensorKey()
+		if err != nil {
+			return err
+		}
+		core.MissionAuthority[key] = devilsLairHangarDoorState()
+	}
 	globals, err := devilsLairGlobalDefinitions()
 	if err != nil {
 		return err

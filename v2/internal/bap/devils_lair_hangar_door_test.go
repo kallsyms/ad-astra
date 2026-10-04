@@ -45,31 +45,14 @@ func TestDevilsLairHangarDoorMatchesNativeWarmindAuthority(t *testing.T) {
 }
 
 func TestDevilsLairHangarGuardAndCheckpointConsistency(t *testing.T) {
-	body, err := devilsLairSepiksEncounterEffect("guards")
-	if err != nil {
-		t.Fatal(err)
-	}
-	guards, err := readInitialSensorRecords(body)
-	if err != nil {
-		t.Fatal(err)
-	}
+	core := &selectedAccountCore{Catalog: "devils-lair"}
+	guards := devilsLatePolicyRecords(t, core, "encounter.activate/devils_lair_sepiks_guards")
 	key := StorySensorKey{0x3c3ec728, 4, 26}
 	door, ok := guards[key]
-	if !ok || len(guards) != 8 || door.Bits != 414 || bitAt(door.Data, 0) != 1 {
+	if !ok || len(guards) != 8 || door.Bits != 414 || bitAt(door.Data, 0) != 0 {
 		t.Fatal("guard door scope")
 	}
-	again, err := devilsLairSepiksEncounterEffect("guards")
-	if err != nil || !bytes.Equal(body, again) {
-		t.Fatal("guard retry changes door operation", err)
-	}
-	boss, err := devilsLairSepiksEncounterEffect("boss")
-	if err != nil {
-		t.Fatal(err)
-	}
-	bossRecords, err := readInitialSensorRecords(boss)
-	if err != nil {
-		t.Fatal(err)
-	}
+	bossRecords := devilsLatePolicyRecords(t, core, "encounter.activate/devils_lair_sepiks")
 	if _, ok := bossRecords[key]; ok || len(bossRecords) != 2 {
 		t.Fatal("boss stage rewrites door")
 	}

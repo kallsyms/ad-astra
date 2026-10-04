@@ -105,7 +105,8 @@ launch RPCS3 or claim to test gameplay.
 
 Both images are static Go binaries with CA certificates, run as UID/GID 65532,
 and contain no shell. `/data` is writable state; mount a volume there for
-SQLite/traces. PostgreSQL can instead be selected with `D1_DATABASE_URL`
+SQLite. Decrypted BAP tracing is disabled by default; enable `-trace-dir`
+explicitly for a bounded diagnostic run. PostgreSQL can instead be selected with `D1_DATABASE_URL`
 (game) or `AD_ASTRA_DATABASE_URL` (auth). Mounted configuration and certificates
 must be readable by UID 65532. Scratch images support overriding arguments;
 `docker run --rm ad-astra:d1-server -h` and `ad-astra:auth -h` list all flags.
@@ -147,7 +148,7 @@ docker run --rm --name ad-astra-game \
   -bap-main 0.0.0.0:10000 -bap-activity 0.0.0.0:30001 \
   -stun 0.0.0.0:3478,0.0.0.0:3074 \
   -cert /config/signon.crt -key /config/signon.key \
-  -rpcn-public-key /config/rpcn-public.pem -seed none -trace-dir /data/traces
+  -rpcn-public-key /config/rpcn-public.pem -seed none
 ```
 
 Passing any arguments replaces the image's default argument list, so include

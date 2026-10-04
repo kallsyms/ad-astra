@@ -63,7 +63,7 @@ func TestDevilsCheckpointZSecondExtraScalar(t *testing.T) {
 	_, row := zCheckpointReports(t)
 	d := zCheckpointAuthority(t, row)
 	// The old decoder rejects this exact second-reset report solely on field1=2.
-	phase, counter, err := decodeDevilsCheckpointExtra(d.ExtraState)
+	phase, counter, err := decodeDevilsCheckpointExtra(d.ResetState)
 	if err != nil || phase != 1 || counter != 2147557106 {
 		t.Fatalf("Z frame12517 Extra: phase%d counter%d %v", phase, counter, err)
 	}
@@ -97,7 +97,7 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if c.haveExtra || c.haveGoal || c.observed.ExtraState != nil || c.extraField1 != 0 {
+			if c.haveExtra || c.haveGoal || c.observed.ResetState != nil || c.resetUnknown01 != 0 {
 				t.Fatal("new operation inherited old state")
 			}
 			p, err := c.begin(live, checkpointTestScene)
@@ -109,14 +109,14 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 			counter = uint32(2147557106 + iteration - 1)
 			start := zCheckpointAuthority(t, second)
 			if iteration > 1 {
-				start.ExtraState = devilsCheckpointExtraFields(1, field1, counter)
-				start.GoalState = devilsCheckpointGoal(1, c.current, counter)
+				start.ResetState = devilsCheckpointExtraFields(1, field1, counter)
+				start.SliceTransitionState = devilsCheckpointGoal(1, c.current, counter)
 			}
 			advance(start)
 			before := c
 			for _, bad := range []worldAuthority{
-				{ExtraState: devilsCheckpointExtraFields(2, field1^1, counter)},
-				{ExtraState: devilsCheckpointExtraFields(2, field1, counter-1)},
+				{ResetState: devilsCheckpointExtraFields(2, field1^1, counter)},
+				{ResetState: devilsCheckpointExtraFields(2, field1, counter-1)},
 			} {
 				if _, err := c.advance(live, devilsCheckpointReport{Authority: &bad}, checkpointTestScene); err == nil {
 					t.Fatal("mixed Extra operation accepted")
@@ -130,16 +130,16 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 		for _, row := range rows {
 			d := zCheckpointAuthority(t, row)
 			if iteration > 0 {
-				if len(d.ExtraState) > 0 {
-					phase, _, _ := decodeDevilsCheckpointExtra(d.ExtraState)
-					d.ExtraState = devilsCheckpointExtraFields(phase, field1, counter)
+				if len(d.ResetState) > 0 {
+					phase, _, _ := decodeDevilsCheckpointExtra(d.ResetState)
+					d.ResetState = devilsCheckpointExtraFields(phase, field1, counter)
 				}
-				if len(d.GoalState) > 0 {
-					phase, _, err := decodeDevilsCheckpointGoal(d.GoalState, c.current)
+				if len(d.SliceTransitionState) > 0 {
+					phase, _, err := decodeDevilsCheckpointGoal(d.SliceTransitionState, c.current)
 					if err != nil {
 						t.Fatal(err)
 					}
-					d.GoalState = devilsCheckpointGoal(phase, c.current, counter)
+					d.SliceTransitionState = devilsCheckpointGoal(phase, c.current, counter)
 				}
 			}
 			p := advance(d)
@@ -161,8 +161,8 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 					continue
 				}
 				ack := wire.Slots[0].Authority
-				if len(ack.ExtraState) > 0 {
-					phase, k, n, err := decodeDevilsCheckpointExtraFields(ack.ExtraState)
+				if len(ack.ResetState) > 0 {
+					phase, k, n, err := decodeDevilsCheckpointExtraFields(ack.ResetState)
 					if err != nil || k != field1 || n != counter {
 						t.Fatalf("serialized Extra echo%d/%d/%d: %v", phase, k, n, err)
 					}
@@ -170,8 +170,8 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 						echoes++
 					}
 				}
-				if len(ack.GoalState) > 0 {
-					if _, _, err := decodeDevilsCheckpointGoal(ack.GoalState, c.current); err != nil {
+				if len(ack.SliceTransitionState) > 0 {
+					if _, _, err := decodeDevilsCheckpointGoal(ack.SliceTransitionState, c.current); err != nil {
 						t.Fatal("Goal reference byte changed", err)
 					}
 				}
@@ -189,8 +189,8 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 				}
 			}
 		}
-		if c.step != 7 || c.extraField1 != field1 || retries != 1 || echoes == 0 {
-			t.Fatalf("iteration%d step%d field1%d retries%d echoes%d", iteration, c.step, c.extraField1, retries, echoes)
+		if c.step != 7 || c.resetUnknown01 != field1 || retries != 1 || echoes == 0 {
+			t.Fatalf("iteration%d step%d field1%d retries%d echoes%d", iteration, c.step, c.resetUnknown01, retries, echoes)
 		}
 	}
 }

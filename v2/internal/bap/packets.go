@@ -64,6 +64,9 @@ type Plaintext struct {
 
 // ResourceSubscriptionRequest is the shared C0c subscribe/C0e unsubscribe body.
 // The parent kind is one byte here, unlike its uint32 resource-list encoding.
+// June16/July28/July30 begin with kinds4/0/2 for one account, then repeat0/2
+// for other keys. These carry resource identity; receiving two requests does
+// not by itself establish an acknowledgement or recovered readiness condition.
 type ResourceSubscriptionRequest struct {
 	ParentKind uint8
 	ParentKey  uint64
@@ -244,12 +247,12 @@ func marshalLengthPrefixedOpaqueBody(body []byte) []byte {
 type SelectedAccountResponse struct {
 	missionPublication  *missionPublicationReceipt
 	selectedPublication *selectedAccountPublicationReceipt
-	generated           bool // owned state; skip transitional capture projections
-	Context             uint32
-	Variant             uint8
-	ServiceToken        [8]byte
-	RowKind             SelectedAccountKind
-	Body                []byte
+
+	Context      uint32
+	Variant      uint8
+	ServiceToken [8]byte
+	RowKind      SelectedAccountKind
+	Body         []byte
 }
 
 type SelectedAccountUint32Body struct {

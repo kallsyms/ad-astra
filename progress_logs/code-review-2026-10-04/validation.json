@@ -1,0 +1,15 @@
+{
+  "go_test": "passed (SQLite/default configuration)",
+  "staticcheck_v0.8.1": "passed",
+  "go_test_race_v2_internal": "passed",
+  "postgres": "not run",
+  "docker": "daemon unavailable; image smoke test not run",
+  "deadcode_entrypoints": [
+    "./v2/cmd/d1-v2-server",
+    "./v2/cmd/ad-astra-auth"
+  ],
+  "deadcode_candidates": 129,
+  "go_mod_verify": "passed",
+  "gofmt_all_tracked_go": "passed",
+  "inventory_model_tests": "11 passed"
+}

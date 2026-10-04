@@ -12,6 +12,10 @@ import (
 // that family 4:0 responds without a controller interaction. The second phase
 // waits for that live state acknowledgment; neither elapsed login time nor a teleport
 // grants the weapon. The pickup still requires its separate live incident.
+// The authored nux_ghost descriptor binds actor fc0e45a3:2:95, but supplies no
+// recovered durations for this table. Captured performance argument appends
+// are server outputs, not client completion events. These remain empirical
+// wall-clock delays, distinct from family5 sequence activation ticks.
 type guardianSceneCue struct {
 	after  time.Duration
 	effect string
@@ -87,8 +91,11 @@ func guardianGhostStateAcknowledged(data []byte) bool {
 	return false
 }
 
-// Active C06 traffic suppresses the client's idle keepalive requests. Replying
-// only to those requests left a 20-second server-silent interval in runs Z/AA,
+// Active C06 traffic suppresses the client's idle keepalive requests:
+// native00272570 checks last-send+de8 against interval+6bac, and successful
+// C06 sends update that same timestamp (00272bc4). This is transport behavior
+// shared by activities. The receive-timeout condition remains unrecovered.
+// Replying only to those requests left a 20-second server-silent interval in runs Z/AA,
 // followed by baboon (world-controller error 0x68). Keep the existing empty
 // S05 status alive during sensed traffic too; unknown C06 payloads are not
 // echoed or treated as mission progress.

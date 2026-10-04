@@ -21,6 +21,10 @@ For Prometheus endpoints, service metrics, and deployment examples, see
 ## Identity and authorization
 
 - Local account registration/login uses bcrypt and SCS persistent sessions.
+  Browser flows create CSRF sessions; OAuth token/revocation, internal service
+  authentication, discovery, docs and assets do not persist browser sessions.
+  Account-service shutdown drains active requests before closing its store,
+  with a ten-second grace period and forced connection close on expiry.
   Passwords are 12–72 bytes. There is no email dependency or password-recovery
   service yet. Session cookies are HttpOnly, SameSite=Lax and Secure for HTTPS
   origins. Form actions require a session CSRF token; login rotates the session.
@@ -152,6 +156,11 @@ not add that protocol flow. Existing characters are never automatically removed.
 Imports create a new character transactionally, retain an existing selected
 character, enforce the three-character limit, allocate fresh runtime IDs, and
 record a unique receipt for the source membership/character in that environment.
+New imports require an explicit character-level XP counter consistent with the
+exported level. Incomplete successful provider responses are rejected atomically;
+existing legacy imports missing that baseline cannot receive level XP until a
+complete import repairs it. No zero baseline is invented for an imported veteran.
+
 Retries retain the original character and can fill missing account/progression
 components without resetting gameplay. The source cannot be imported into another
 RPCN account in the same environment, and deleting a character does not erase
@@ -264,6 +273,13 @@ transaction. Account, character/item references, quest progress and durable
 receipt retries are checked at the scoped Store boundary, independently of the
 Sandbox typed request checks. A grant's nested selected reference must identify
 that exact item and character; mismatches roll back allocation and mutation.
+
+Committed event mutations return their persisted item and event identity even if
+live delivery fails, with `persisted_dispatch_failed` and delivery error details.
+Such a response is not a rejected grant and must not be retried as a new grant.
+Independent unlock-slot edits merge inside a retried transaction; unrelated
+profile fields retain their original JSON number precision.
+
 Debug event ownership comes from the scoped Store, not request JSON or a mutable
 session owner. Legacy events with no recorded account remain operator-only.
 The nullable owner column is now adopted by the recorded game-schema migration;

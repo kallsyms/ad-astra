@@ -1,0 +1,13 @@
+=== RUN   TestReview1004CheckpointRetainedScene
+=== RUN   TestReview1004CheckpointRetainedScene/lair
+    review_1004_checkpoint_probe_test.go:23: filter {Key:4270129658 Variant:33 Index:38} checkpoint=2:80 refresh=6:c0
+    review_1004_checkpoint_probe_test.go:27: hangar checkpoint=414 bits refresh=3 bits equal=false
+    review_1004_checkpoint_probe_test.go:28: hangar commanded parameter checkpoint=3f800000 refresh=00000000
+=== RUN   TestReview1004CheckpointRetainedScene/refinery
+=== RUN   TestReview1004CheckpointRetainedScene/blast
+--- PASS: TestReview1004CheckpointRetainedScene (0.13s)
+    --- PASS: TestReview1004CheckpointRetainedScene/lair (0.12s)
+    --- PASS: TestReview1004CheckpointRetainedScene/refinery (0.01s)
+    --- PASS: TestReview1004CheckpointRetainedScene/blast (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	0.984s

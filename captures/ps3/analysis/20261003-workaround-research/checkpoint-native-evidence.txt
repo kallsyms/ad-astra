@@ -1,0 +1,594 @@
+Native checkpoint evidence, 2026-10-03
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Manifest: progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json
+Read-only Ghidra 12.1.2 inspection using tools/GhidraForceDisasmDump.java.
+Addresses are native virtual addresses; initialized bytes use file offset VA-0x10000.
+Decompiler experiments are excluded: old analysis marks some returning calls as nonreturning.
+
+Range 0033c098..0033c0b4
+0033c098 lbz r7,0x488(r22)
+0033c09c lbz r8,0x489(r22)
+0033c0a0 lwz r9,0x48c(r22)
+0033c0a4 lbz r10,0x490(r22)
+0033c0a8 lbz r11,0x494(r22)
+0033c0ac lwz r12,0x498(r22)
+0033c0b0 lwz r27,0x49c(r22)
+0033c0b4 lwz r24,0x4a0(r22)
+
+Range 0033c16c..0033c18c
+0033c16c stb r7,0x270(r1)
+0033c170 stb r3,0x26a(r1)
+0033c174 stb r8,0x271(r1)
+0033c178 stw r9,0x274(r1)
+0033c17c stb r10,0x278(r1)
+0033c180 stb r11,0x27c(r1)
+0033c184 stw r12,0x280(r1)
+0033c188 stw r27,0x284(r1)
+0033c18c stw r24,0x288(r1)
+
+Range 00338850..00338898
+00338850 cmpwi r3,-0x1
+00338854 beq 0x0033889c
+00338858 bl 0x001d56d0
+0033885c lbz r4,0x18(r3)
+00338860 stb r4,0x488(r31)
+00338864 lbz r4,0x19(r3)
+00338868 stb r4,0x489(r31)
+0033886c lwz r4,0x1c(r3)
+00338870 stw r4,0x48c(r31)
+00338874 lbz r4,0x20(r3)
+00338878 stb r4,0x490(r31)
+0033887c lbz r4,0x24(r3)
+00338880 stb r4,0x494(r31)
+00338884 lwz r4,0x28(r3)
+00338888 stw r4,0x498(r31)
+0033888c lwz r4,0x2c(r3)
+00338890 stw r4,0x49c(r31)
+00338894 lwz r3,0x30(r3)
+00338898 stw r3,0x4a0(r31)
+
+Range 001da148..001da234
+001da148 mfspr r0,LR
+001da14c bl 0x00d98a24
+001da150 stdu r1,-0x80(r1)
+001da154 std r0,0x90(r1)
+001da158 ori r31,r3,0x0
+001da15c lbz r3,0x5(r31)
+001da160 cmpwi r3,0x0
+001da164 beq 0x001da194
+001da168 bl 0x0015616c
+001da16c lwz r4,0x0(r3)
+001da170 addic r5,r31,0x5078
+001da174 addic r6,r31,0x18
+001da178 lwz r7,0x80(r4)
+001da17c ori r4,r31,0x0
+001da180 lwz r7,0x0(r7)
+001da184 mtspr CTR,r7
+001da188 bctrl
+001da18c li r3,0x0
+001da190 stb r3,0x5(r31)
+001da194 addi r1,r1,0x80
+001da198 b 0x00d98a88
+001da19c li r5,0x0
+001da1a0 li r6,0x1
+001da1a4 stw r5,0x38(r3)
+001da1a8 stw r5,0x3c(r3)
+001da1ac stw r5,0x40(r3)
+001da1b0 stb r6,0x4(r3)
+001da1b4 stw r4,0x34(r3)
+001da1b8 ori r3,r6,0x0
+001da1bc blr
+001da1c0 li r4,0x0
+001da1c4 li r5,-0x1
+001da1c8 stb r4,0x4(r3)
+001da1cc stw r5,0x34(r3)
+001da1d0 blr
+001da1d4 mfspr r0,LR
+001da1d8 bl 0x00d98a24
+001da1dc stdu r1,-0x80(r1)
+001da1e0 std r0,0x90(r1)
+001da1e4 ori r31,r3,0x0
+001da1e8 bl 0x0015616c
+001da1ec lwz r7,0x0(r3)
+001da1f0 addic r5,r31,0x5078
+001da1f4 ori r4,r31,0x0
+001da1f8 addic r6,r31,0x18
+001da1fc lwz r7,0x7c(r7)
+001da200 lwz r7,0x0(r7)
+001da204 mtspr CTR,r7
+001da208 bctrl
+001da20c bl 0x0015616c
+001da210 lwz r7,0x0(r3)
+001da214 addic r5,r31,0x5080
+001da218 ori r4,r31,0x0
+001da21c addic r6,r31,0x20
+001da220 lwz r7,0x84(r7)
+001da224 lwz r7,0x0(r7)
+001da228 mtspr CTR,r7
+001da22c bctrl
+001da230 addi r1,r1,0x80
+001da234 b 0x00d98a88
+
+Range 003ade28..003ade3c
+003ade28 lis r10,0x13f
+003ade2c subic r7,r10,0x35b8
+003ade30 stw r3,-0x3dac(r9)
+003ade34 stw r8,-0x3da4(r4)
+003ade38 stw r6,0x4(r5)
+003ade3c stw r7,0xc(r5)
+
+Range 0057c458..0057c4d8
+0057c458 stdu r1,-0x70(r1)
+0057c45c mfspr r0,LR
+0057c460 std r0,0x80(r1)
+0057c464 ori r3,r4,0x0
+0057c468 ori r4,r5,0x0
+0057c46c ori r5,r6,0x0
+0057c470 bl 0x00391100
+0057c474 ld r0,0x80(r1)
+0057c478 mtspr LR,r0
+0057c47c addi r1,r1,0x70
+0057c480 blr
+0057c484 stdu r1,-0x70(r1)
+0057c488 mfspr r0,LR
+0057c48c std r0,0x80(r1)
+0057c490 ori r3,r4,0x0
+0057c494 ori r4,r5,0x0
+0057c498 ori r5,r6,0x0
+0057c49c bl 0x00391488
+0057c4a0 ld r0,0x80(r1)
+0057c4a4 mtspr LR,r0
+0057c4a8 addi r1,r1,0x70
+0057c4ac blr
+0057c4b0 stdu r1,-0x70(r1)
+0057c4b4 mfspr r0,LR
+0057c4b8 std r0,0x80(r1)
+0057c4bc ori r3,r4,0x0
+0057c4c0 ori r4,r5,0x0
+0057c4c4 ori r5,r6,0x0
+0057c4c8 bl 0x003adf8c
+0057c4cc ld r0,0x80(r1)
+0057c4d0 mtspr LR,r0
+0057c4d4 addi r1,r1,0x70
+0057c4d8 blr
+
+Range 00391100..0039147c
+00391100 mfspr r0,LR
+00391104 subic r12,r1,0x10
+00391108 bl 0x00d98acc
+0039110c bl 0x00d98b24
+00391110 stdu r1,-0xd0(r1)
+00391114 std r0,0xe0(r1)
+00391118 ori r30,r5,0x0
+0039111c ori r29,r4,0x0
+00391120 li r6,0x0
+00391124 ori r28,r3,0x0
+00391128 ori r31,r6,0x0
+0039112c lbz r7,0x0(r30)
+00391130 lbz r8,0x1(r29)
+00391134 extsb r7,r7
+00391138 extsb r8,r8
+0039113c cmpwi cr6,r7,0x0
+00391140 cmpwi r8,0x0
+00391144 beq 0x00391158
+00391148 subic r3,r8,0x4
+0039114c cmpwi r3,0x0
+00391150 beq 0x00391158
+00391154 li r6,0x1
+00391158 cmpwi cr1,r6,0x0
+0039115c bne cr6,0x00391164
+00391160 beq cr1,0x00391470
+00391164 lis r3,0x39
+00391168 lis r27,0x1ad
+0039116c addi r3,r3,0x10f4
+00391170 cmpwi cr1,r6,0x0
+00391174 cmpwi r7,0x0
+00391178 crorc eq,4*cr1+eq,eq
+0039117c subic r27,r27,0x4240
+00391180 lfs f30,0x0(r3)
+00391184 beq 0x003911d0
+00391188 li r3,0x1
+0039118c lbz r4,0x0(r29)
+00391190 stb r3,0x0(r30)
+00391194 stb r4,0x1(r30)
+00391198 bl 0x0012fc8c
+0039119c stw r3,0x4(r30)
+003911a0 bl 0x00350910
+003911a4 cmpwi r3,0x0
+003911a8 beq 0x00391470
+003911ac bl 0x0038a980
+003911b0 lis r6,0x1ad
+003911b4 fmr f1,f30
+003911b8 addic r4,r1,0x70
+003911bc ori r5,r27,0x0
+003911c0 lwz r6,-0x4248(r6)
+003911c4 stw r6,0x70(r1)
+003911c8 bl 0x0038aad0
+003911cc b 0x00391470
+003911d0 subic r3,r7,0x1
+003911d4 cmpwi r3,0x0
+003911d8 bne 0x003912a0
+003911dc addic r3,r1,0x74
+003911e0 bl 0x00136b68
+003911e4 lwz r3,0x74(r1)
+003911e8 cmpwi r3,-0x1
+003911ec beq 0x00391264
+003911f0 lis r4,0x1ab
+003911f4 addic r3,r1,0x88
+003911f8 lwz r4,-0x6ae4(r4)
+003911fc stw r4,0x88(r1)
+00391200 bl 0x00213e58
+00391204 lwz r4,0x74(r1)
+00391208 cmpwi r3,0x0
+0039120c beq 0x00391238
+00391210 lis r5,0x18f
+00391214 lwz r5,0xb70(r5)
+00391218 lwz r6,0x4(r3)
+0039121c lwz r5,0x0(r5)
+00391220 subfc r5,r5,r6
+00391224 cmpwi r5,0x0
+00391228 bne 0x00391238
+0039122c lbz r3,0x8(r3)
+00391230 cmpwi r3,0x0
+00391234 bne 0x00391264
+00391238 lis r3,0x1a2
+0039123c rlwinm r4,r4,0x0,0x13,0x1f
+00391240 subic r3,r3,0x28e0
+00391244 lwz r5,0xc(r3)
+00391248 mullw r5,r4,r5
+0039124c lwz r3,0x8(r3)
+00391250 li r4,0x1
+00391254 addc r3,r3,r5
+00391258 rldicl r3,r3,0x0,0x20
+0039125c lwz r3,0x54(r3)
+00391260 bl 0x0012e79c
+00391264 lbz r3,0x0(r30)
+00391268 addic r3,r3,0x1
+0039126c extsb r4,r3
+00391270 subic r4,r4,0x5
+00391274 stb r3,0x0(r30)
+00391278 cmpwi r4,0x0
+0039127c bne 0x00391284
+00391280 stb r31,0x0(r30)
+00391284 bl 0x0015616c
+00391288 lwz r4,0x0(r3)
+0039128c lwz r4,0x5c(r4)
+00391290 lwz r4,0x0(r4)
+00391294 mtspr CTR,r4
+00391298 bctrl
+0039129c b 0x00391470
+003912a0 subic r3,r7,0x2
+003912a4 cmpwi r3,0x0
+003912a8 bne 0x00391328
+003912ac bl 0x0038a980
+003912b0 lis r5,0x1ad
+003912b4 addic r4,r1,0x78
+003912b8 lwz r5,-0x4248(r5)
+003912bc stw r5,0x78(r1)
+003912c0 bl 0x0038b334
+003912c4 cmpwi r3,0x0
+003912c8 beq 0x00391304
+003912cc bl 0x0038a980
+003912d0 lis r5,0x1ad
+003912d4 addic r4,r1,0x7c
+003912d8 lwz r5,-0x4248(r5)
+003912dc stw r5,0x7c(r1)
+003912e0 bl 0x0038b2e0
+003912e4 fsubs f1,f1,f30
+003912e8 lis r3,0x39
+003912ec addi r3,r3,0x10f4
+003912f0 lfs f2,0x4(r3)
+003912f4 fabs f1,f1
+003912f8 fcmpu cr0,f1,f2
+003912fc cror 4*cr1+eq,gt,eq
+00391300 beq cr1,0x00391470
+00391304 lbz r3,0x0(r30)
+00391308 addic r3,r3,0x1
+0039130c extsb r4,r3
+00391310 subic r4,r4,0x5
+00391314 stb r3,0x0(r30)
+00391318 cmpwi r4,0x0
+0039131c bne 0x00391470
+00391320 stb r31,0x0(r30)
+00391324 b 0x00391470
+00391328 subic r3,r7,0x3
+0039132c cmpwi r3,0x0
+00391330 bne 0x003913d0
+00391334 lis r3,0x39
+00391338 lis r4,0x1ab
+0039133c addi r5,r3,0x10f4
+00391340 addic r3,r1,0x84
+00391344 lwz r4,-0x6b1c(r4)
+00391348 lfs f31,0x8(r5)
+0039134c stw r4,0x84(r1)
+00391350 bl 0x00213e58
+00391354 cmpwi r3,0x0
+00391358 beq 0x0039137c
+0039135c lis r4,0x18f
+00391360 lwz r4,0xb94(r4)
+00391364 lwz r5,0x4(r3)
+00391368 lwz r4,0x0(r4)
+0039136c subfc r4,r4,r5
+00391370 cmpwi r4,0x0
+00391374 bne 0x0039137c
+00391378 lfs f31,0x8(r3)
+0039137c ori r3,r28,0x0
+00391380 fmr f1,f31
+00391384 bl 0x001da3b8
+00391388 ori r29,r3,0x0
+0039138c fmr f1,f30
+00391390 bl 0x0012fccc
+00391394 lwz r4,0x4(r30)
+00391398 addc r3,r4,r3
+0039139c addc r29,r3,r29
+003913a0 bl 0x0012fc8c
+003913a4 cmpw r3,r29
+003913a8 blt 0x00391470
+003913ac lbz r3,0x0(r30)
+003913b0 addic r3,r3,0x1
+003913b4 extsb r4,r3
+003913b8 subic r4,r4,0x5
+003913bc stb r3,0x0(r30)
+003913c0 cmpwi r4,0x0
+003913c4 bne 0x00391470
+003913c8 stb r31,0x0(r30)
+003913cc b 0x00391470
+003913d0 subic r3,r7,0x4
+003913d4 cmpwi r3,0x0
+003913d8 bne 0x00391470
+003913dc bl 0x00c07e2c
+003913e0 ori r6,r31,0x0
+003913e4 cmpwi r3,0x3
+003913e8 beq 0x003913f4
+003913ec cmpwi r3,0x4
+003913f0 bne 0x003913f8
+003913f4 li r6,0x1
+003913f8 lbz r3,0x1(r29)
+003913fc cmpwi cr1,r6,0x0
+00391400 extsb r3,r3
+00391404 subic r3,r3,0x4
+00391408 cmpwi r3,0x0
+0039140c crorc eq,4*cr1+eq,eq
+00391410 beq 0x00391470
+00391414 bl 0x0015616c
+00391418 lwz r4,0x0(r3)
+0039141c lwz r4,0x28(r4)
+00391420 lwz r4,0x0(r4)
+00391424 mtspr CTR,r4
+00391428 bctrl
+0039142c bl 0x0072932c
+00391430 bl 0x0038a980
+00391434 lis r6,0x1ad
+00391438 fmr f1,f30
+0039143c addic r4,r1,0x80
+00391440 ori r5,r27,0x0
+00391444 lwz r6,-0x4248(r6)
+00391448 stw r6,0x80(r1)
+0039144c bl 0x0038ac50
+00391450 lbz r3,0x0(r30)
+00391454 addic r3,r3,0x1
+00391458 extsb r4,r3
+0039145c stb r3,0x0(r30)
+00391460 subic r3,r4,0x5
+00391464 cmpwi r3,0x0
+00391468 bne 0x00391470
+0039146c stb r31,0x0(r30)
+00391470 addi r1,r1,0xd0
+00391474 subic r12,r1,0x10
+00391478 bl 0x00d98b68
+0039147c b 0x00d98bd4
+
+Range 003adf8c..003ae118
+003adf8c mfspr r0,LR
+003adf90 bl 0x00d98a20
+003adf94 stdu r1,-0x90(r1)
+003adf98 std r0,0xa0(r1)
+003adf9c ori r30,r5,0x0
+003adfa0 lbz r5,0x0(r4)
+003adfa4 li r3,0x0
+003adfa8 extsb r5,r5
+003adfac ori r31,r3,0x0
+003adfb0 cmpwi r5,0x0
+003adfb4 lbz r6,0x0(r30)
+003adfb8 subic r5,r5,0x3
+003adfbc extsb r6,r6
+003adfc0 cmpwi cr1,r5,0x0
+003adfc4 cror eq,eq,4*cr1+eq
+003adfc8 cmpwi cr7,r6,0x0
+003adfcc beq 0x003adfd4
+003adfd0 li r3,0x1
+003adfd4 cmpwi cr6,r3,0x0
+003adfd8 bne cr7,0x003ae024
+003adfdc beq cr6,0x003ae110
+003adfe0 lbz r3,0x4(r4)
+003adfe4 stb r3,0x4(r30)
+003adfe8 lwz r3,0x8(r4)
+003adfec stw r3,0x8(r30)
+003adff0 lwz r3,0xc(r4)
+003adff4 stw r3,0xc(r30)
+003adff8 bl 0x0012fc8c
+003adffc lbz r4,0x0(r30)
+003ae000 stw r3,0x10(r30)
+003ae004 addic r3,r4,0x1
+003ae008 extsb r4,r3
+003ae00c subic r4,r4,0x4
+003ae010 stb r3,0x0(r30)
+003ae014 cmpwi r4,0x0
+003ae018 bne 0x003ae110
+003ae01c stb r31,0x0(r30)
+003ae020 b 0x003ae110
+003ae024 subic r3,r6,0x1
+003ae028 cmpwi r3,0x0
+003ae02c bne 0x003ae08c
+003ae030 bl 0x00350a50
+003ae034 cmpwi r3,0x0
+003ae038 beq 0x003ae110
+003ae03c bl 0x003509fc
+003ae040 cmpwi r3,0x0
+003ae044 beq 0x003ae110
+003ae048 lwz r3,0x8(r30)
+003ae04c addic r4,r1,0x70
+003ae050 lwz r5,0xc(r30)
+003ae054 lbz r6,0x4(r30)
+003ae058 extsw r3,r3
+003ae05c stw r5,0x70(r1)
+003ae060 ori r5,r6,0x0
+003ae064 bl 0x0035097c
+003ae068 lbz r3,0x0(r30)
+003ae06c addic r3,r3,0x1
+003ae070 extsb r4,r3
+003ae074 subic r4,r4,0x4
+003ae078 stb r3,0x0(r30)
+003ae07c cmpwi r4,0x0
+003ae080 bne 0x003ae110
+003ae084 stb r31,0x0(r30)
+003ae088 b 0x003ae110
+003ae08c subic r3,r6,0x2
+003ae090 cmpwi r3,0x0
+003ae094 bne 0x003ae0d0
+003ae098 bl 0x00350a8c
+003ae09c addic r4,r30,0x8
+003ae0a0 bl 0x00158e1c
+003ae0a4 cmpwi r3,0x0
+003ae0a8 beq 0x003ae110
+003ae0ac lbz r3,0x0(r30)
+003ae0b0 addic r3,r3,0x1
+003ae0b4 extsb r4,r3
+003ae0b8 stb r3,0x0(r30)
+003ae0bc subic r3,r4,0x4
+003ae0c0 cmpwi r3,0x0
+003ae0c4 bne 0x003ae110
+003ae0c8 stb r31,0x0(r30)
+003ae0cc b 0x003ae110
+003ae0d0 subic r3,r6,0x3
+003ae0d4 cmpwi r3,0x0
+003ae0d8 bne 0x003ae110
+003ae0dc bne cr1,0x003ae110
+003ae0e0 bl 0x00391068
+003ae0e4 cmpwi r3,0x0
+003ae0e8 bne 0x003ae0f0
+003ae0ec bl 0x0072932c
+003ae0f0 lbz r3,0x0(r30)
+003ae0f4 addic r3,r3,0x1
+003ae0f8 extsb r4,r3
+003ae0fc subic r4,r4,0x4
+003ae100 stb r3,0x0(r30)
+003ae104 cmpwi r4,0x0
+003ae108 bne 0x003ae110
+003ae10c stb r31,0x0(r30)
+003ae110 addi r1,r1,0x90
+003ae114 b 0x00d98a84
+003ae118 lis r3,0x1ad
+
+Range 001da274..001da2c4
+001da274 lbz r3,0x18(r31)
+001da278 extsb r3,r3
+001da27c cmpwi r3,0x0
+001da280 beq 0x001da2c4
+001da284 bl 0x0012fc8c
+001da288 lis r4,0x1e
+001da28c lwz r5,0x1c(r31)
+001da290 subi r4,r4,0x5db8
+001da294 subfc r31,r5,r3
+001da298 lfs f1,0x0(r4)
+001da29c bl 0x0012fccc
+001da2a0 cmpw r31,r3
+001da2a4 ble 0x001da2c4
+001da2a8 lis r3,0x10a
+001da2ac li r4,0x1
+001da2b0 addic r3,r3,0x76c0
+001da2b4 bl 0x001da970
+001da2b8 cmpwi r3,0x0
+001da2bc beq 0x001da2c4
+001da2c0 li r30,0x1
+001da2c4 ori r3,r30,0x0
+
+Range 001da3b8..001da3dc
+001da3b8 lis r4,0x12
+001da3bc lfs f2,0x14(r3)
+001da3c0 addi r4,r4,0x1e30
+001da3c4 lfs f3,0x0(r4)
+001da3c8 fdivs f2,f3,f2
+001da3cc fmuls f1,f1,f2
+001da3d0 fctiwz f1,f1
+001da3d4 stfd f1,-0x10(r1)
+001da3d8 lwz r3,-0xc(r1)
+001da3dc extsw r3,r3
+
+Range 0012fc8c..0012fca8
+0012fc8c stdu r1,-0x70(r1)
+0012fc90 mfspr r0,LR
+0012fc94 std r0,0x80(r1)
+0012fc98 bl 0x002b9de8
+0012fc9c ld r0,0x80(r1)
+0012fca0 mtspr LR,r0
+0012fca4 addi r1,r1,0x70
+0012fca8 blr
+
+Range 0012fccc..0012fce8
+0012fccc stdu r1,-0x70(r1)
+0012fcd0 mfspr r0,LR
+0012fcd4 std r0,0x80(r1)
+0012fcd8 bl 0x002ba598
+0012fcdc ld r0,0x80(r1)
+0012fce0 mtspr LR,r0
+0012fce4 addi r1,r1,0x70
+0012fce8 blr
+
+Range 002b9de8..002b9df8
+002b9de8 lis r3,0x1ab
+002b9dec lwz r3,0x6710(r3)
+002b9df0 lwz r3,0xc(r3)
+002b9df4 extsw r3,r3
+002b9df8 blr
+
+Range 002ba598..002ba5d8
+002ba598 stdu r1,-0x40(r1)
+002ba59c lis r3,0x1ab
+002ba5a0 lwz r3,0x6710(r3)
+002ba5a4 lwz r3,0x4(r3)
+002ba5a8 extsw r3,r3
+002ba5ac std r3,-0x10(r1)
+002ba5b0 lfd f2,-0x10(r1)
+002ba5b4 fcfid f2,f2
+002ba5b8 frsp f2,f2
+002ba5bc fmuls f1,f1,f2
+002ba5c0 fctiw f1,f1
+002ba5c4 stfd f1,0x30(r1)
+002ba5c8 ld r3,0x30(r1)
+002ba5cc rlwinm r3,r3,0x0,0x0,0x1f
+002ba5d0 extsw r3,r3
+002ba5d4 addi r1,r1,0x40
+002ba5d8 blr
+
+Range 0028efb4..0028efd8
+0028efb4 lis r4,0x1965
+0028efb8 ori r6,r10,0x5603
+0028efbc lis r9,0x1ab
+0028efc0 stw r3,-0x6b24(r7)
+0028efc4 lis r8,0x1ab
+0028efc8 ori r3,r4,0x982f
+0028efcc stw r6,-0x6b20(r5)
+0028efd0 lis r4,0x150
+0028efd4 lis r10,0x4592
+0028efd8 stw r3,-0x6b1c(r9)
+
+Range 00391b0c..00391b30
+00391b0c lis r11,-0x3bba
+00391b10 xori r5,r5,0x1
+00391b14 lis r4,0x1ad
+00391b18 addi r3,r3,0x5850
+00391b1c ori r8,r11,0xe77c
+00391b20 lis r6,0x1ad
+00391b24 stw r5,-0x4250(r9)
+00391b28 li r10,-0x4240
+00391b2c stw r5,-0x424c(r7)
+00391b30 stw r8,-0x4248(r4)
+
+vtable 013eca48+7c -> OPD 0185d628 -> code 0057c458
+vtable 013eca48+80 -> OPD 0185d630 -> code 0057c484
+vtable 013eca48+84 -> OPD 0185d638 -> code 0057c4b0
+float 001da248 = 120.0
+float 003910f4 = 1.0
+float 003910f8 = 9.999999747378752e-05
+float 003910fc = 3.0

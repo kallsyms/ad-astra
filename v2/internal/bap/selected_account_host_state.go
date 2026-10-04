@@ -129,8 +129,8 @@ func newSelectedAccountGroup(join SelectedAccountJoin) towerGroup {
 	authority.Current, authority.Requested = empty(), empty()
 	authority.Flags, authority.OtherFlags, authority.State = &zero, &zero, &state
 	authority.WorldPresent = true
-	authority.ExtraState = (WorldAuthorityExtra{}).Marshal()
-	authority.GoalState = (WorldAuthorityGoal{Reference: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}).Marshal()
+	authority.ResetState = (WorldResetState{}).Marshal()
+	authority.SliceTransitionState = (WorldSliceTransitionState{Reference: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}).Marshal()
 	none := towerDisconnectNone
 	return towerGroup{Identity: join.Identity.Marshal(), Authority: &authority, DisconnectReason: &none}
 }

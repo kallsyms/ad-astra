@@ -1,7 +1,5 @@
 package bap
 
-import "math"
-
 // These area/navpoint transforms and family44 references come from the paired
 // 808003e0/808005da arrays in config80cc3b82 (scenario80cb80a8). They are HUD
 // targets, never validated player landings. Late marker policy is reconstructed:
@@ -30,43 +28,4 @@ func devilsLateWaypoint(name string) *devilsObjectiveWaypoint {
 		return nil
 	}
 	return &point
-}
-
-// Only schema80802a1b fields0/8 are present. Native route presentation uses
-// state3 with a populated marker; retirement uses state0 and ten neutral
-// entries, so an old target cannot survive a sparse state-only retirement.
-func buildDevilsObjectiveWaypoint(point *devilsObjectiveWaypoint) initialSensorRecord {
-	var w SchemaBitWriter
-	w.WriteBit(false)
-	w.WriteBit(true)
-	w.WriteBit(true)
-	state := uint64(0)
-	if point != nil {
-		state = 3
-	}
-	w.WriteUint(state+1, 3)
-	w.WriteUint(0, 7) // fields1..7 absent
-	w.WriteBit(true)  // field8 fixed ten-entry array
-	ref := func(key StorySensorKey) {
-		w.WriteUint(uint64(key.Key), 32)
-		w.WriteUint(uint64(key.Variant+1), 7)
-		w.WriteUint(uint64(key.Index+32768), 16)
-	}
-	empty := StorySensorKey{0x811c9dc5, -1, -1}
-	for i := range 10 {
-		kind, value, target, position := uint64(0), int32(-1), empty, [3]float32{}
-		if i == 0 && point != nil {
-			kind, value, target, position = point.kind, point.mapBubble, point.target, point.position
-		}
-		w.WriteUint(kind+1, 5)
-		w.WriteUint(1, 3) // decoded mode0
-		ref(empty)
-		w.WriteUint(uint64(uint32(value)^0x80000000), 32)
-		for _, v := range position {
-			w.WriteUint(uint64(math.Float32bits(v)), 32)
-		}
-		ref(target)
-	}
-	w.WriteUint(0, 7) // fields9..15 absent; no sensed schema
-	return initialSensorRecord{Data: w.Bytes(), Bits: w.BitLen()}
 }

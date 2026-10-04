@@ -128,7 +128,7 @@ There is no ORM. PostgreSQL uses 64-bit integer columns to preserve SQLite's
 integer range and unsigned game hashes, identity columns for generated IDs,
 `RETURNING`, and PostgreSQL equivalents of the quest/pending-reward triggers.
 
-Connection setup, placeholder binding, advisory-locked transactions and the
+Connection setup, placeholder binding, serializable transaction retries and the
 migration engine are shared in `v2/internal/persistence`. Game and account
 services retain separate models, schemas and credentials. SQLite accepts normal
 paths, local `file:` URIs and in-memory forms; required WAL/foreign-key/busy
@@ -174,13 +174,12 @@ historical instants nor Go nanoseconds are truncated. These strings are audit
 data, not chronological text-sort keys; expiry comparisons use existing integer
 Unix units (game login milliseconds, account/OAuth seconds).
 
-Read/modify/write transactions take a PostgreSQL transaction advisory lock,
-coordinating key allocation, quest increments, reward redemption and sequence
-allocation across independent server pools. This is deliberately coarse;
-writes serialize across accounts until narrower locking is implemented.
-The game lock is `1144083249`; account-service atomic exchanges and migrations
-use the separate domain lock `1144083250`. Schema startup uses the same respective
-lock so migrations and normal multi-step writes cannot interleave.
+Read/modify/write transactions use PostgreSQL serializable isolation and retry
+whole transactions on serialization conflicts or deadlocks. Reads, decisions,
+and commit are retried together; validation failures and uncertain commit
+outcomes are not retried. Ordinary writes do not acquire a domain-wide advisory
+lock. Schema adoption alone takes the game lock `1144083249` or account-service
+lock `1144083250` to serialize concurrent migration attempts.
 SQLite mutation transactions use `BEGIN IMMEDIATE` with the existing five-second
 busy timeout so independent stores reserve the writer before dependent reads;
 they do not attempt to upgrade a stale read snapshot.

@@ -38,7 +38,7 @@ COPY --from=build-d1 /out/d1-server /usr/local/bin/d1-server
 ENV D1_DATABASE_URL=/data/server.sqlite
 EXPOSE 8080 8443 10000 30001 3074/udp 3478/udp
 ENTRYPOINT ["/usr/local/bin/d1-server", "serve"]
-CMD ["-http", "0.0.0.0:8080", "-https", "0.0.0.0:8443", "-bap-main", "0.0.0.0:10000", "-bap-activity", "0.0.0.0:30001", "-stun", "0.0.0.0:3478,0.0.0.0:3074", "-trace-dir", "/data/traces", "-seed", "none"]
+CMD ["-http", "0.0.0.0:8080", "-https", "0.0.0.0:8443", "-bap-main", "0.0.0.0:10000", "-bap-activity", "0.0.0.0:30001", "-stun", "0.0.0.0:3478,0.0.0.0:3074", "-seed", "none"]
 
 FROM runtime AS auth
 COPY --from=build-auth /out/auth /usr/local/bin/ad-astra-auth

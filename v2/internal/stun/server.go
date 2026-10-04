@@ -139,7 +139,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
 				"bytes", n,
-				"hex", hex.EncodeToString(packet),
+
 				"err", err,
 			)
 		}
@@ -166,10 +166,9 @@ func (s *Server) isWorldRole() bool {
 
 func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
 	if looksLikeDemonwareNATTraversalKeepAlive(packet) {
-		slog.Info("demonware nat traversal keepalive",
+		slog.Debug("demonware nat traversal keepalive",
 			"local", conn.LocalAddr().String(),
 			"remote", remote.String(),
-			"hex", hex.EncodeToString(packet),
 		)
 		return nil
 	}
@@ -198,11 +197,10 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 
 		_, err := s.writePacket(source, response, remote)
 		if err == nil {
-			slog.Info("demonware signon nat probe response",
+			slog.Debug("demonware signon nat probe response",
 				"local", conn.LocalAddr().String(),
 				"source", source.LocalAddr().String(),
 				"remote", remote.String(),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -210,10 +208,9 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 	if response, ok := demonwareNATTraversalResponse(packet); ok {
 		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
-			slog.Info("demonware nat traversal response",
+			slog.Debug("demonware nat traversal response",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -221,10 +218,9 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 	if response, ok := demonwarePeerIntroResponse(packet); ok {
 		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
-			slog.Info("demonware peer intro response",
+			slog.Debug("demonware peer intro response",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -232,11 +228,9 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 	if response, ok := s.demonwarePeerProbeResponse(packet); ok {
 		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
-			slog.Info("demonware peer probe response",
+			slog.Debug("demonware peer probe response",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
-				"request_hex", hex.EncodeToString(packet),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -250,10 +244,9 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 	if response, ok := s.demonwareBDDTLSInitAckResponse(remote, packet); ok {
 		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
-			slog.Info("demonware bddtls init ack",
+			slog.Debug("demonware bddtls init ack",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -261,10 +254,9 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 	if response, ok := s.demonwareBDDTLSCookieAckResponse(remote, packet); ok {
 		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
-			slog.Info("demonware bddtls cookie ack",
+			slog.Debug("demonware bddtls cookie ack",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -285,7 +277,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 
 	_, err = s.writePacket(conn, response, remote)
 	if err == nil {
-		slog.Info("stun binding response", "remote", remote.String())
+		slog.Debug("stun binding response", "remote", remote.String())
 	}
 	return err
 }
@@ -294,7 +286,7 @@ func (s *Server) handleWorldActivityPacket(conn *net.UDPConn, remote *net.UDPAdd
 	if !s.isWorldRole() || !stunwire.LooksLikeWorldActivityPacket(packet) {
 		return false
 	}
-	slog.Info("world activity udp packet", stunwire.WorldActivityLogAttributes(conn.LocalAddr().String(), remote.String(), packet)...)
+	slog.Debug("world activity udp packet", "local", conn.LocalAddr().String(), "remote", remote.String(), "length", len(packet))
 	return true
 }
 
@@ -379,16 +371,6 @@ func demonwarePeerProbeResponseWithSuffix(packet, longSuffix []byte) ([]byte, bo
 	return response, true
 }
 
-func demonwareBDDTLSInitRequest(tag, securityID []byte) []byte {
-	if len(tag) != 2 || len(securityID) != 8 {
-		return nil
-	}
-	request := stunwire.Init{}
-	copy(request.InitTag[:], tag)
-	copy(request.SecurityID[:], securityID)
-	return request.Marshal()
-}
-
 func (s *Server) handleDemonwareBDDTLSInitAck(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) (bool, error) {
 	ack, err := stunwire.ParseInitAck(packet)
 	if err != nil {
@@ -431,12 +413,11 @@ func (s *Server) handleDemonwareBDDTLSInitAck(conn *net.UDPConn, remote *net.UDP
 	if _, err := s.writePacket(conn, echo, remote); err != nil {
 		return true, err
 	}
-	slog.Info("demonware initiator bddtls cookie echo sent",
+	slog.Debug("demonware initiator bddtls cookie echo sent",
 		"local", conn.LocalAddr().String(),
 		"remote", remote.String(),
 		"security_id", hex.EncodeToString(securityID),
 		"tag", hex.EncodeToString(session.clientTag),
-		"hex", hex.EncodeToString(echo),
 	)
 	return true, nil
 }
@@ -531,6 +512,21 @@ func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *de
 	} else if s.WorldHost != nil && bytes.Equal(securityID, s.WorldHost.Record.SecurityID[:]) {
 		key = s.WorldHost.Record.SecurityKey[:]
 		identity = s.WorldHost
+	}
+	// A transport without an admitted world key can never authenticate. Reject
+	// it before consuming the shared handshake budget or generating an EC key.
+	if len(key) != 16 {
+		// A crossed Init may target an already admitted outgoing association.
+		// Its credentials came from the owned peer descriptor, not this packet.
+		if existing := s.findBDDTLSSessionForSecurityID(remote, securityID); existing != nil {
+			existing.mu.Lock()
+			admitted := existing.currentAdmission() && len(existing.securityKey) == 16
+			existing.mu.Unlock()
+			if admitted {
+				return existing
+			}
+		}
+		return nil
 	}
 	var ownerContext context.Context
 	if owner != nil {
@@ -649,8 +645,8 @@ func (s *demonwareBDDTLSSession) deriveKeys(clientPublicKey []byte) error {
 	shared28 := stunwire.LeftPadBytes(sharedX.Bytes(), 28)
 	cipherInput := demonwareObservedKeyHash(securityKey, shared28, []byte("cypherKeySuffix\x00"), "cipher")
 	hmacInput := demonwareObservedKeyHash(securityKey, shared28, []byte("SuffixForHMACKey\x00"), "hmac")
-	cipherDigest := stunwire.TigerDigest(cipherInput, false)
-	hmacDigest := stunwire.TigerDigest(hmacInput, false)
+	cipherDigest := stunwire.TigerDigest(cipherInput)
+	hmacDigest := stunwire.TigerDigest(hmacInput)
 	s.keys = &stunwire.BDDTLSKeys{
 		CipherKey: append([]byte(nil), cipherDigest[:aes.BlockSize]...),
 		HMACKey:   append([]byte(nil), hmacDigest...),
@@ -697,13 +693,12 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 		return true, err
 	}
 	session.lastActivity = time.Now()
-	slog.Info("demonware bddtls data decrypted",
+	slog.Debug("demonware bddtls data decrypted",
 		"local", conn.LocalAddr().String(),
 		"remote", remote.String(),
 		"tag", hex.EncodeToString(packet[2:4]),
 		"seq", binary.LittleEndian.Uint32(packet[4:8]),
 		"plaintext_len", len(plaintext),
-		"plaintext_hex", hex.EncodeToString(plaintext),
 	)
 
 	now := int64(s.peerConnections.NowMillis())
@@ -720,14 +715,12 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 			return true, err
 		}
 
-		slog.Info("demonware bddtls data response",
+		slog.Debug("demonware bddtls data response",
 			"local", conn.LocalAddr().String(),
 			"remote", remote.String(),
 			"tag", hex.EncodeToString(response[2:4]),
 			"seq", binary.LittleEndian.Uint32(response[4:8]),
 			"plaintext_len", len(responsePlaintext),
-			"plaintext_hex", hex.EncodeToString(responsePlaintext),
-			"hex", hex.EncodeToString(response),
 		)
 	}
 	return true, nil
@@ -772,20 +765,18 @@ func (s *demonwareBDDTLSSession) encryptData(plaintext []byte) ([]byte, error) {
 }
 
 func (s *Server) handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
-	slog.Info("demonware nat packet",
+	slog.Debug("demonware nat packet",
 		"local", conn.LocalAddr().String(),
 		"remote", remote.String(),
-		"hex", hex.EncodeToString(packet),
 	)
 
 	if len(packet) == 3 && packet[0] == demonwareIPDiscoveryPacket && packet[1] == 0x03 && packet[2] == 0x00 {
 		response := stunwire.BuildDemonwareIPDiscoveryResponse(remote)
 		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
-			slog.Info("demonware ip discovery response",
+			slog.Debug("demonware ip discovery response",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
-				"hex", hex.EncodeToString(response),
 			)
 		}
 		return err
@@ -821,12 +812,11 @@ func (s *Server) handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr
 
 	_, err := s.writePacket(source, response, remote)
 	if err == nil {
-		slog.Info("demonware nat discovery response",
+		slog.Debug("demonware nat discovery response",
 			"local", conn.LocalAddr().String(),
 			"source", source.LocalAddr().String(),
 			"remote", remote.String(),
 			"test", packet[3],
-			"hex", hex.EncodeToString(response),
 		)
 	}
 	return err

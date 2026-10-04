@@ -1,0 +1,60 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"testing"
+)
+
+func TestReview1004CheckpointRetainedScene(t *testing.T) {
+	for _, sceneName := range []string{"lair", "refinery", "blast"} {
+		t.Run(sceneName, func(t *testing.T) {
+			policy, _ := devilsCheckpointPolicy(sceneName)
+			core := &selectedAccountCore{Catalog: "devils-lair", Role: SelectedAccountPrimaryStream, PlayerCharacterKey: 9, VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}}
+			if _, err := core.destinationSensorSnapshot(policy.Index, true); err != nil {
+				t.Fatal(err)
+			}
+			body, err := devilsCheckpointCompleteScene(sceneName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			baseline, err := readInitialSensorRecords(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			session := &Session{selectedCore: core}
+			owner := &storyDeliveryOwner{target: session, core: core}
+			checkpoint := devilsCheckpointSession{state: &devilsLairCheckpoint{scene: sceneName}, pending: &devilsCheckpointDelivery{owner: owner, plan: devilsCheckpointPlan{Next: devilsLairCheckpoint{scene: sceneName, step: 1}, Actions: []devilsCheckpointAction{{Kind: "scene", Scene: body}}}, rows: []SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: body}}}}
+			if err := checkpoint.flush(context.Background(), &activityInstance{}, session); err != nil {
+				t.Fatal(err)
+			}
+			refresh, err := core.destinationSensorSnapshot(policy.Index, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			refreshed, err := readInitialSensorRecords(refresh)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for key, before := range baseline {
+				if key.Variant != 33 {
+					continue
+				}
+				after := refreshed[key]
+				if !bytes.Equal(before.Data, after.Data) {
+					t.Logf("filter %+v checkpoint=%d:%x refresh=%d:%x", key, before.Bits, before.Data, after.Bits, after.Data)
+				}
+			}
+			if sceneName != "lair" {
+				return
+			}
+			key := StorySensorKey{0x3c3ec728, 4, 26}
+			before, after := baseline[key], refreshed[key]
+			t.Logf("hangar checkpoint=%d bits refresh=%d bits equal=%t", before.Bits, after.Bits, bytes.Equal(before.Data, after.Data))
+			t.Logf("hangar commanded parameter checkpoint=%08x refresh=%08x", readMSBUintBits(before.Data, 381, 32), readMSBUintBits(after.Data, 381, 32))
+			if bytes.Equal(before.Data, after.Data) {
+				t.Fatal("unexpected equal state")
+			}
+		})
+	}
+}

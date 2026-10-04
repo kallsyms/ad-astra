@@ -299,8 +299,8 @@ func TestOfflineStartupReadinessLoadSurvey(t *testing.T) {
 							state = *authority.State
 						}
 						t.Logf("C15 frame%d authority current%+v requested%+v state%v", frame.Order, authority.Current, authority.Requested, state)
-						if authority.GoalState != nil {
-							goal, err := ParseWorldAuthorityGoal(authority.GoalState)
+						if authority.SliceTransitionState != nil {
+							goal, err := ParseWorldSliceTransitionState(authority.SliceTransitionState)
 							if err != nil {
 								t.Fatal(err)
 							}
@@ -338,10 +338,10 @@ func TestOfflineStartupReadinessLoadSurvey(t *testing.T) {
 						}
 					}
 					if frame.Order >= sample.cutoff-100 {
-						var reported *WorldAuthorityGoal
+						var reported *WorldSliceTransitionState
 						for _, slot := range delta.Slots {
-							if slot.Authority != nil && slot.Authority.GoalState != nil {
-								goal, err := ParseWorldAuthorityGoal(slot.Authority.GoalState)
+							if slot.Authority != nil && slot.Authority.SliceTransitionState != nil {
+								goal, err := ParseWorldSliceTransitionState(slot.Authority.SliceTransitionState)
 								if err != nil {
 									t.Fatal(err)
 								}

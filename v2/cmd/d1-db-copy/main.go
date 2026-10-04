@@ -7,9 +7,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
 
 func main() {
@@ -26,10 +26,8 @@ func main() {
 	}
 }
 func run(source, target string) error {
-	if !strings.HasPrefix(source, "postgres://") && !strings.HasPrefix(source, "postgresql://") {
-		if _, err := os.Stat(source); err != nil {
-			return fmt.Errorf("source database: %w", err)
-		}
+	if err := persistence.ExistingSource(source); err != nil {
+		return fmt.Errorf("source database: %w", err)
 	}
 	ctx := context.Background()
 	s, err := db.Open(ctx, source, "none")

@@ -154,75 +154,78 @@ func zeroScoreboardStatistics(count int) *[]*float32 {
 	return &values
 }
 
-// Both family-12 schemas begin with the same 110-bit core when the
-// four-element adjustment array is empty. Retail frame1335 mirrors exactly
-// this portion of C06 frame1317, retaining server-owned character assignment
-// and the remaining auth fields from frame1291.
+// Retain the complete decoded player observation, including variable arrays.
+// Authority projection copies the client-owned fields while preserving the
+// server's character assignment and the remaining authority fields.
 type towerPlayerSense struct {
 	State    PlayerSensorState
 	Sequence uint32
 }
 
-func towerPlayerSenseIndex(data []byte) (int, bool) {
-	return worldPlayerSenseIndex(data, 0x40aebf90, 4)
-}
-func worldPlayerSenseIndex(data []byte, key uint32, first int) (int, bool) {
-	if len(data) != 43 {
-		return 0, false
+// Decode the common C06 stream before applying room ownership. A native player
+// record may contain adjustment/object arrays and share a batch with other
+// families; framing is owned by DecodeStorySense.
+func (a *towerInstance) observePlayerSenses(sender *Session, data []byte) ([]int, error) {
+	update, err := DecodeStorySense(data)
+	if err != nil {
+		return nil, err
 	}
-	r := newBubbleReader(data)
-	prefix := r.u(10)
-	if prefix != 0 && prefix != 512 || !r.bit() || r.u(32) != uint64(key) || r.u(7) != 13 {
-		return 0, false
-	}
-	slot := int(r.u(16)) - 32768 - first
-	return slot, slot >= 0 && slot < 20
-}
-
-func decodeTowerPlayerSense(data []byte, slot int) (*towerPlayerSense, bool) {
-	return decodeWorldPlayerSense(data, slot, 0x40aebf90, 4)
-}
-func decodeWorldPlayerSense(data []byte, slot int, key uint32, first int) (*towerPlayerSense, bool) {
-	if len(data) != 43 || slot < 0 || slot >= 20 {
-		return nil, false
-	}
-	r := newBubbleReader(data)
-	prefix := r.u(10)
-	if prefix != 0 && prefix != 512 || !r.bit() || r.u(32) != uint64(key) || r.u(7) != 13 || int(r.u(16))-32768 != slot+first || !r.bit() {
-		return nil, false
-	}
-	if readMSBUintBits(data, 139, 3) != 0 || readMSBUintBits(data, 255, 4) != 0 {
-		return nil, false
-	}
-	state := readPlayerSensorState(r)
-	seq := uint32(r.u(32))
-	if r.bit() || !r.padding() {
-		return nil, false
-	}
-	return &towerPlayerSense{State: state, Sequence: seq}, true
-}
-
-// The simulation host sends senses for remote players as well as itself.
-// Authorize the reported slot before decoding or changing shared state.
-func (a *towerInstance) observePlayerSense(sender *Session, data []byte) (int, bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	slot, mapped := a.streams[sender]
-	if sender == a.world {
-		slot, mapped = a.streams[sender]
-		if target, ok := towerPlayerSenseIndex(data); ok && a.state.Counters[0] != nil && *a.state.Counters[0]&(1<<target) != 0 {
-			slot = target
+	local, joined := a.streams[sender]
+	if !joined {
+		return nil, fmt.Errorf("tower observation from unjoined stream")
+	}
+	indices := map[int32]bool{}
+	for slot, group := range a.state.Slots {
+		if slot != local && sender != a.world {
+			continue
+		}
+		if group.Authority == nil {
+			continue
+		}
+		for _, ref := range []*worldReference{group.Authority.Current, group.Authority.Requested} {
+			if ref != nil && ref.Index >= 0 {
+				indices[ref.Index] = true
+			}
 		}
 	}
-	sense, ok := decodeTowerPlayerSense(data, slot)
-	if !mapped || !ok {
-		return 0, false
+	if len(indices) == 0 {
+		indices[24] = true
 	}
-	if old := a.playerSense[slot]; old != nil && sense.Sequence <= old.Sequence {
-		return slot, false
+	definitions, err := towerObservationDefinitions(indices)
+	if err != nil {
+		return nil, err
 	}
-	a.playerSense[slot] = sense
-	return slot, true
+	next := a.playerSense
+	changed := map[int]bool{}
+	for _, record := range update.Records {
+		if _, owned := definitions[record.Sensor]; !owned {
+			return nil, fmt.Errorf("tower observation outside admitted scenes: %v", record.Sensor)
+		}
+		if record.Sensor.Variant != 12 {
+			continue
+		}
+		slot := record.Sensor.Index - 4
+		if record.Sensor.Key != 0x40aebf90 || slot < 0 || slot >= len(next) ||
+			a.state.Counters[0] == nil || *a.state.Counters[0]&(1<<slot) == 0 ||
+			sender != a.world && slot != local || record.PlayerState == nil {
+			return nil, fmt.Errorf("tower player observation outside admitted slot")
+		}
+		if old := next[slot]; old != nil && record.Sequence <= old.Sequence {
+			continue
+		}
+		next[slot] = &towerPlayerSense{State: *record.PlayerState, Sequence: record.Sequence}
+		changed[slot] = true
+	}
+	a.playerSense = next
+	var slots []int
+	for slot := range next {
+		if changed[slot] {
+			slots = append(slots, slot)
+		}
+	}
+	return slots, nil
 }
 
 // scoreboardRecordLocked projects only connected members. The retained board is

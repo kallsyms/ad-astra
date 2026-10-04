@@ -1,5 +1,11 @@
 # Per-player interaction-object token state
 
+October 3's [incident research](server-workaround-research.md) joins these target
+tokens to native `+40` of the 58-byte client event2805 payload. All22 reports in
+four captures fit descriptor80802f35. This supplies target identity for future
+structural interaction validation; the current tag/length handlers have not yet
+been replaced.
+
 Native Restoration's authoritative player schema `808022a5` includes a counted
 u32 list at `root.2.3`: child `80800646` → `8080419a` → `80804345`, capacity 8.
 The authoritative object stores the count at `+0x48` and inline elements at
@@ -241,3 +247,9 @@ music start is not interpreted as a door or combat prerequisite.
 
 Exact source rows and observed ordering are in
 [`warmind-piperoom-terminal.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-piperoom-terminal.json).
+
+The October 3 [cross-capture object audit](combat-checkpoint-protocol.md)
+shows the same triplet layout advancing its first integer through71, including
+repeated identical float values and repeated fractional-value cycles. This
+supports command/revision semantics over a small door-state enum. The native
+consumer and the second integer's meaning remain unresolved.

@@ -231,3 +231,5 @@ func TestActivityCompletionLateWriteAfterWaiterCancellation(t *testing.T) {
 		})
 	}
 }
+
+func (c *completionBlockedConn) SetWriteDeadline(time.Time) error { return nil }

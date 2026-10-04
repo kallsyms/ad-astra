@@ -11,16 +11,11 @@ type devilsCheckpointScenePolicy struct {
 }
 
 func devilsCheckpointPolicy(scene string) (devilsCheckpointScenePolicy, bool) {
-	switch scene {
-	case "blast":
-		return devilsCheckpointScenePolicy{16, 0xf70c9918, 0x634863c2, 4}, true
-	case "refinery":
-		return devilsCheckpointScenePolicy{152, 0x3b7ef6f6, 0x4c63792c, 1}, true
-	case "lair":
-		return devilsCheckpointScenePolicy{168, 0x37565730, 0xfe8501fa, 5}, true
-	default:
+	identity, ok := devilsSceneIdentities[scene]
+	if !ok {
 		return devilsCheckpointScenePolicy{}, false
 	}
+	return devilsCheckpointScenePolicy{identity.index, identity.hash, identity.registry, identity.entryPhase}, true
 }
 
 func devilsCheckpointPhase(scene, phase string) bool {
@@ -36,4 +31,6 @@ func devilsCheckpointPhase(scene, phase string) bool {
 	}
 }
 
-func devilsRefineryCheckpointScene() ([]byte, error) { return generatedDevilsLairScene("aa58dac2") }
+func devilsRefineryCheckpointScene() ([]byte, error) {
+	return generatedDevilsLairScene(devilsSceneIdentities["refinery"].state)
+}

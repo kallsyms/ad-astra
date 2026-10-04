@@ -1,0 +1,125 @@
+package db
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestReviewPersistenceRegrant(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t, ctx)
+	defer s.Close()
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := s.CreateCharacter(ctx, CreateCharacterInput{AccountID: a.ID, Class: "hunter"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var key string
+	if err = s.db.QueryRowContext(ctx, `SELECT runtime_key_hex FROM items WHERE character_id=? AND container='equipped' AND bucket='primary' LIMIT 1`, c.ID).Scan(&key); err != nil {
+		t.Fatal(err)
+	}
+	item, err := s.ItemByRuntimeKey(ctx, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.EquipItem(ctx, c.ID, key, item.Bucket); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.GrantItem(ctx, GrantItemInput{OwnerAccountID: a.ID, CharacterID: other.Character.ID, RuntimeKeyHex: key, RawBAPKind: item.RawBAPKind, PublicHash: item.PublicHash, Bucket: item.Bucket, Container: "backpack", PowerLevel: item.PowerLevel, StackCount: item.StackCount})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var equipment, refs int
+	if err = s.db.QueryRowContext(ctx, `SELECT count(*) FROM character_equipment WHERE character_id=? AND item_id=?`, c.ID, item.ID).Scan(&equipment); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.db.QueryRowContext(ctx, `SELECT count(*) FROM selected_item_references WHERE character_id=? AND runtime_key_hex=?`, c.ID, key).Scan(&refs); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Regrant relocated %s (%s) from %s to %s but old equipment=%d old references=%d", key, item.Bucket, c.ID, other.Character.ID, equipment, refs)
+	if equipment != 1 || refs != 1 {
+		t.Fatalf("suspected stale ownership not reproduced: equipment=%d refs=%d", equipment, refs)
+	}
+}
+
+func TestReviewPersistenceImportedLevel(t *testing.T) {
+	ctx := context.Background()
+	root := openTestStore(t, ctx)
+	defer root.Close()
+	scoped, _ := foreignAccountView(t, root)
+	snap := accountImportSnapshot(t)
+	snap.Progression = json.RawMessage(`{}`)
+	imported, err := scoped.ImportBungieCharacter(ctx, snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := scoped.Character(ctx, imported.CharacterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, _ := json.Marshal(map[string]string{"owner": before.AccountID + "/" + before.ID})
+	if err = root.CommitGameState(ctx, "review-imported-level", 0, state, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	_, applied, err := scoped.ApplyActivityAward(ctx, ActivityAward{InstanceID: "review-imported-level", EventID: "xp", AccountID: before.AccountID, CharacterID: before.ID, Progressions: []ActivityProgressionAward{{Slot: 5, Amount: 1000}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := scoped.Character(ctx, before.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Accepted incomplete import: level before=%d, after +1000 level XP=%d applied=%v", before.Level, after.Level, applied)
+	if before.Level != 40 || after.Level >= 40 {
+		t.Fatal("level regression not reproduced")
+	}
+}
+
+func TestReviewPersistenceForeignAward(t *testing.T) {
+	ctx := context.Background()
+	root := openTestStore(t, ctx)
+	defer root.Close()
+	a, c, err := root.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scoped, other := foreignAccountView(t, root)
+	state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID})
+	if err = root.CommitGameState(ctx, "review-foreign-award", 0, state, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	_, applied, err := scoped.ApplyActivityAward(ctx, ActivityAward{InstanceID: "review-foreign-award", EventID: "xp", AccountID: a.ID, CharacterID: c.ID, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 1000}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Store scoped to %s successfully applied foreign award to %s: %v", other.AccountID, a.ID, applied)
+	if !applied {
+		t.Fatal("foreign scoped mutation not reproduced")
+	}
+}
+
+func TestReviewPersistenceProgressionPrecision(t *testing.T) {
+	ctx := context.Background()
+	root := openTestStore(t, ctx)
+	defer root.Close()
+	_, c, err := root.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = root.db.ExecContext(ctx, `UPDATE characters SET progression_json=? WHERE id=?`, `{"metadata":{"instanceId":18446744073709551615}}`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err := root.UpdateCharacterProgression(ctx, c.ID, map[string]any{"guardian_intro": false})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Unrelated metadata after update: %s", got.ProgressionJSON)
+	if strings.Contains(got.ProgressionJSON, "18446744073709551615") {
+		t.Fatal("precision loss not reproduced")
+	}
+}

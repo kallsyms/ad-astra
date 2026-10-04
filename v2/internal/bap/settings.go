@@ -10,60 +10,6 @@ import (
 
 const SchemaAccountPreferences uint32 = 0x80801716
 
-// C02bd is exactly the client-writable schema at account root.5, not an
-// unrestricted account update. Retail July 30 frame 2466 is 8718 bits plus
-// two zero padding bits after the two-byte token. Sparse updates merge by
-// presence; they cannot erase unrelated preferences.
-func mergePreferences(previous, update []byte, handle uint32) ([]byte, error) {
-	old, err := schemaFieldSpans(previous, handle)
-	if err != nil {
-		return nil, err
-	}
-	next, err := schemaFieldSpans(update, handle)
-	if err != nil {
-		return nil, err
-	}
-	if len(old) != len(next) {
-		return nil, fmt.Errorf("preferences shape changed")
-	}
-	var w SchemaBitWriter
-	for i, span := range next {
-		f := selectedSchemas[handle].Fields[i%len(selectedSchemas[handle].Fields)]
-		if f.Counted {
-			return nil, fmt.Errorf("counted preferences unsupported")
-		}
-		switch {
-		case !span.Present:
-			copySchemaBits(&w, previous, old[i].Start, old[i].End)
-		case f.Nested != 0 && old[i].Present:
-			extract := func(data []byte, s selectedFieldSpan) []byte {
-				var v SchemaBitWriter
-				start := s.Start
-				if f.Presence {
-					start++
-				}
-				copySchemaBits(&v, data, start, s.End)
-				return v.Bytes()
-			}
-			merged, err := mergePreferences(extract(previous, old[i]), extract(update, span), f.Nested)
-			if err != nil {
-				return nil, err
-			}
-			fields, err := schemaFieldSpans(merged, f.Nested)
-			if err != nil {
-				return nil, err
-			}
-			if f.Presence {
-				w.WriteBit(true)
-			}
-			copySchemaBits(&w, merged, 0, fields[len(fields)-1].End)
-		default:
-			copySchemaBits(&w, update, span.Start, span.End)
-		}
-	}
-	return w.Bytes(), nil
-}
-
 func accountPreferencesDelta(settings []byte) ([]byte, error) {
 	var w SchemaBitWriter
 	for field := range selectedSchemas[SchemaAccountInvestment].Fields {
@@ -141,7 +87,7 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 		if len(previous) == 0 {
 			previous = []byte{0}
 		}
-		return mergePreferences(previous, update, SchemaAccountPreferences)
+		return mergeSparseSchema(previous, update, SchemaAccountPreferences)
 	}, helmetMode...)
 	if err != nil {
 		return err

@@ -30,7 +30,7 @@ func TestCreationAndImportShareCharacterLimit(t *testing.T) {
 		}
 	}
 	snapshot := func(id string) identity.Snapshot {
-		return identity.Snapshot{MembershipType: 1, MembershipID: "source", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source", CharacterID: id, ClassType: 0}, Level: 1}, Progression: json.RawMessage(`{}`)}
+		return identity.Snapshot{MembershipType: 1, MembershipID: "source", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source", CharacterID: id, ClassType: 0}, Level: 1}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`)}
 	}
 	// Competing API imports and in-game creation must share the last available slot.
 	const attempts = 8

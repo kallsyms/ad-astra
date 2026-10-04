@@ -29,6 +29,8 @@ import (
 )
 
 const (
+	maxPendingAuthentications            = 64
+	outboundWriteTimeout                 = 15 * time.Second
 	defaultGeneratedSequenceStart uint32 = 0x370
 	defaultGeneratedSequenceStep  uint32 = 0x10
 	defaultResourceSequenceStart  uint32 = 0x37
@@ -441,6 +443,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		_ = ln.Close()
 	}()
 
+	pending := make(chan struct{}, maxPendingAuthentications)
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
@@ -449,11 +452,26 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			}
 			return err
 		}
-		go s.handleConn(ctx, conn)
+		if !s.RequireAuthentication {
+			go s.handleConn(ctx, conn)
+			continue
+		}
+		select {
+		case pending <- struct{}{}:
+			go s.handleAdmittedConn(ctx, conn, func() { <-pending })
+		default:
+			_ = conn.Close()
+		}
 	}
 }
 
 func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
+	s.handleAdmittedConn(ctx, conn, func() {})
+}
+
+func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseAdmission func()) {
+	release := sync.OnceFunc(releaseAdmission)
+	defer release()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	transport := "bap_" + normalizedRole(s.Role)
@@ -496,6 +514,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		s.Metrics.Auth("bap", "success")
 	}
 
+	release()
 	if !s.RequireAuthentication {
 		s.Metrics.Auth("bap", "bypassed")
 	}
@@ -539,6 +558,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}
 	if s.Tracer != nil {
 		session.connIndex = s.Tracer.RecordConnection(session.remote, session.local)
+		defer s.Tracer.RetireConnection(session.connIndex)
 	}
 	if s.Store != nil {
 		account, character, err := s.selectedAccount(ctx)
@@ -593,6 +613,9 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	registry.register(session)
 	defer func() {
 		session.closed.Store(true)
+		// Release blocked writers and foreign publishers before taking retirement locks.
+		cancel()
+		_ = conn.Close()
 		session.mu.Lock()
 		session.stopSensorIdle()
 		if session.selectedCore != nil {
@@ -622,6 +645,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	slog.Info("v2 bap client connected", "session_id", session.id, "role", session.role, "remote", session.remote)
 	go func() {
 		session.writer(ctx)
+		cancel()
 		// A failed writer cannot leave admission timers queueing to an
 		// abandoned consumer while the read loop waits for another packet.
 		_ = conn.Close()
@@ -722,10 +746,8 @@ func (s *Session) writer(ctx context.Context) {
 	}
 }
 
-// writeMessages preserves an outbound batch as one transport write. Captured
-// selected-account setup bursts carry several independently framed BAP
-// messages in one TCP payload, and the client can reject the transition if it
-// observes only the first row before the remainder of that logical burst.
+// writeMessages preserves batch ordering and commits receipts only after every
+// byte was written. TCP does not make a batch atomic at the receiver.
 func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	defer func() {
 		if writeErr != nil {
@@ -776,6 +798,10 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	for _, wire := range wires {
 		transportPayload = append(transportPayload, wire...)
 	}
+	if err := s.conn.SetWriteDeadline(time.Now().Add(outboundWriteTimeout)); err != nil {
+		return err
+	}
+	defer s.conn.SetWriteDeadline(time.Time{})
 	if _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {
 		return err
 	}
@@ -822,6 +848,8 @@ func (s *Session) enqueueBatchAndWait(ctx context.Context, batch []outboundMessa
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-s.connectionDone():
+		return net.ErrClosed
 	case err := <-done:
 		return err
 	}
@@ -852,8 +880,12 @@ func (s *Session) enqueueBatchLocked(ctx context.Context, batch []outboundMessag
 					return err
 				}
 			}
-			s.observeOutboundResourcePayload(ctx, msg.payload)
-			s.observePublicResources(msg.payload)
+			if !msg.publicPeerResource {
+				s.observeOutboundResourcePayload(ctx, msg.payload)
+				if err := s.observePublicResources(msg.payload); err != nil {
+					return err
+				}
+			}
 		}
 
 		msg.payload = append([]byte(nil), msg.payload...)
@@ -873,6 +905,8 @@ func (s *Session) enqueueBatchLocked(ctx context.Context, batch []outboundMessag
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-s.connectionDone():
+		return net.ErrClosed
 	case s.outbound <- outboundBatch{messages: copied, done: done}:
 		return nil
 	}
@@ -1147,26 +1181,12 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 					"package_key", fmt.Sprintf("0x%016x", req.PackageKey),
 					"tail", fmt.Sprintf("0x%x", req.Tail))
 			}
-		case GeneratedTokenQuestProgression:
-			if req, ok := ParseQuestProgressionRequest(plain.Payload); ok && req.Marker != "" {
-				slog.Info("v2 generated quest progression request",
-					"session_id", s.id,
-					"context", plain.Context,
-					"marker", req.Marker)
-			}
-		case GeneratedTokenRahoolDecryption:
-			if req, ok := ParseRahoolDecryptionRequest(plain.Payload); ok && req.Marker != "" {
-				slog.Info("v2 generated Rahool decryption request",
-					"session_id", s.id,
-					"context", plain.Context,
-					"marker", req.Marker)
-			}
 		case GeneratedTokenSelectCharacter:
 			if req, ok := ParseSelectCharacterRequest(plain.Payload); ok {
 				if err := s.selectCharacterByRuntimeKey(ctx, req.CharacterKey); err != nil {
 					return err
 				}
-				if err := s.pushCharacterInventory(ctx); err != nil {
+				if err := s.pushInitialCharacterInventory(ctx); err != nil {
 					return err
 				}
 			}
@@ -1291,6 +1311,10 @@ func (s *Session) markAckGateResourcesPending() {
 	s.ackGateSeen = 0
 }
 
+// noteGeneratedAckGate retains the historical two-request publication gate.
+// ResourceSubscriptionRequest preserves distinct kind/key pairs; this count
+// does not yet track their identity or duplicates. Native readiness semantics
+// remain unrecovered (notes/server-workaround-research.md).
 func (s *Session) noteGeneratedAckGate(ctx context.Context) error {
 	s.mu.Lock()
 	if s.ackGateResourcePending {
@@ -1342,6 +1366,9 @@ func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
 
 func (s *Session) handleClientConfig12(ctx context.Context, plain Plaintext) error {
 	if context20, ok := s.consumePendingDirectorStatus20(); ok {
+		// Preserve the observed publication order. Batching does not guarantee
+		// atomic receipt over TCP; the native reason for this deferral remains
+		// unresolved and a replacement must also tolerate segmented delivery.
 		resourceMessages, err := s.selectedSessionResourceMessages(ctx, s.resourceClockDelta(time.Now()), false)
 		if err != nil {
 			return err
@@ -2097,7 +2124,15 @@ func (s *Session) pushCharacterInventory(ctx context.Context) error {
 	return s.pushConstructedCharacterInventory(ctx, "")
 }
 
+func (s *Session) pushInitialCharacterInventory(ctx context.Context) error {
+	return s.pushInvestmentSnapshot(ctx, "", true)
+}
+
 func (s *Session) pushConstructedCharacterInventory(ctx context.Context, characterID string) error {
+	return s.pushInvestmentSnapshot(ctx, characterID, false)
+}
+
+func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string, initialize bool) error {
 	if strings.TrimSpace(characterID) == "" {
 		var err error
 		characterID, err = s.selectedCharacterID(ctx)
@@ -2109,7 +2144,7 @@ func (s *Session) pushConstructedCharacterInventory(ctx context.Context, charact
 	if err != nil {
 		return err
 	}
-	payload, err := ProjectCharacterInventory(ctx, s.server.Store, characterID, sequence)
+	payload, err := BuildCharacterInvestmentResources(ctx, s.server.Store, characterID, sequence, initialize)
 	if err != nil {
 		return err
 	}
@@ -2232,4 +2267,13 @@ func (r *Registry) DispatchAccountEvent(ctx context.Context, account string, eve
 		}
 	}
 	return result, nil
+}
+
+// A nil lifetime is permitted for detached codec/test sessions. Live sessions
+// always carry the recipient connection lifetime, independent of the publisher.
+func (s *Session) connectionDone() <-chan struct{} {
+	if s.lifetime == nil {
+		return nil
+	}
+	return s.lifetime.Done()
 }

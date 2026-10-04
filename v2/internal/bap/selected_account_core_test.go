@@ -270,7 +270,7 @@ func TestSharedTowerRefreshUsesCurrentMembersAndSenses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := towerBubbleState{sensorEpoch: 9, sensorSequence: 100, generated: true}
+	b := towerBubbleState{sensorEpoch: 9, sensorSequence: 100}
 	row := b.sensorResponse([8]byte{}, scene)
 	if row.Body[0] != 9 || b.sensorEpoch != 9 || b.sensorSequence != 101 || bitAt(row.Body, 41) != 0 {
 		t.Fatal("refresh changed epoch or restarted stream")

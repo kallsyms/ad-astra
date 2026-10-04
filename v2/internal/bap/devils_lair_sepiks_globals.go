@@ -39,17 +39,5 @@ func devilsLairSepiksNeutralSequence(def SensorInitialDefinition) (initialSensor
 	if !def.Global || def.Variant != 5 || def.AuthSchema == nil || *def.AuthSchema != "808029a1" || def.SenseSchema != nil {
 		return initialSensorRecord{}, fmt.Errorf("unsupported sepiks global sequence %q", def.Name)
 	}
-	// Schema808029a1: mandatory int32 clock, byte marker, capacity-three
-	// uint32 arguments, sensor reference. Native neutral state is clock-1,
-	// marker255, empty arguments and invalid reference, with reset=true.
-	var w SchemaBitWriter
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteUint(0x7fffffff, 32)
-	w.WriteUint(255, 8)
-	w.WriteUint(0, 2)
-	w.WriteUint(0x811c9dc5, 32)
-	w.WriteUint(0, 7)
-	w.WriteUint(0x7fff, 16)
-	return initialSensorRecord{Data: w.Bytes(), Bits: w.BitLen()}, nil
+	return (SequenceSensorState{StartTick: -1, Marker: 255, Source: nullSensorReference()}).record(true)
 }

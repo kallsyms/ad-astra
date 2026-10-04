@@ -2,27 +2,32 @@ package bap
 
 import "fmt"
 
-// WorldAuthorityExtra is 80800c21. Unknown01 is an operation-owned byte, not
-// an array count or sequence: repeated checkpoint operations use 0..255.
-// Counter is the native signed field at +04; its clock/id intent is unresolved.
-type WorldAuthorityExtra struct {
+// WorldResetState is 80800c21, historically called Extra at 80800c56+200.
+// Native00391100 advances phases0..4 through reset, transition-channel wait,
+// deadline wait and server/client readiness, then returns to0. The deadline
+// includes parameter1965982f; it is separate from our solo-wipe countdown.
+// See notes/combat-checkpoint-protocol.md for the phase conditions.
+type WorldResetState struct {
 	Phase     int8
-	Unknown01 byte
-	Counter   int32
+	Unknown01 byte  // Copied from server control byte0; meaning and rollover unresolved.
+	StartTick int32 // Native+04: simulation tick sampled on entry to phase1, not S05 time.
 }
 
-func (s WorldAuthorityExtra) write(w *SchemaBitWriter) {
+func (s WorldResetState) write(w *SchemaBitWriter) {
 	w.WriteUint(uint64(s.Phase+1), 3)
 	w.WriteUint(uint64(s.Unknown01), 8)
-	w.WriteUint(uint64(uint32(s.Counter)^0x80000000), 32)
+	w.WriteUint(uint64(uint32(s.StartTick)^0x80000000), 32)
 }
-func (s WorldAuthorityExtra) Marshal() []byte {
+func (s WorldResetState) Marshal() []byte {
 	var w SchemaBitWriter
 	s.write(&w)
 	return w.Bytes()
 }
 
 // WorldLoadReference is 80800e0a. Index is a ten-bit biased slice ordinal.
+// Native003adf8c copies all three fields from the server's requested reference.
+// Unknown00 varies across resets and ordinary travel (retail1/2/3); its precise
+// meaning is unresolved. It is neither a constant nor the reset's Unknown01.
 type WorldLoadReference struct {
 	Unknown00 byte
 	Index     int32
@@ -35,32 +40,36 @@ func (s WorldLoadReference) write(w *SchemaBitWriter) {
 	w.WriteUint(uint64(s.Hash), 32)
 }
 
-// WorldAuthorityGoal is 80800d9e. Its counter must follow the current client
-// operation; replaying another run's value leaves the goal unacknowledged.
-type WorldAuthorityGoal struct {
+// WorldSliceTransitionState is 80800d9e, historically Goal at 80800c56+208.
+// Native003adf8c uses phase0 idle,1 waiting to submit the slice request,
+// 2 waiting for the current slice index, and3 waiting for server completion.
+// This machine runs during ordinary travel as well as checkpoint resets.
+// Its start tick is sampled independently of WorldResetState.StartTick through
+// 0012fc8c -> 002b9de8; equality between the two is not a protocol invariant.
+type WorldSliceTransitionState struct {
 	Phase     int8
 	Reference WorldLoadReference
-	Counter   int32
+	StartTick int32 // Native+10: simulation tick on entry to phase1; retain when acknowledging.
 }
 
-func (s WorldAuthorityGoal) write(w *SchemaBitWriter) {
+func (s WorldSliceTransitionState) write(w *SchemaBitWriter) {
 	w.WriteUint(uint64(s.Phase+1), 3)
 	s.Reference.write(w)
-	w.WriteUint(uint64(uint32(s.Counter)^0x80000000), 32)
+	w.WriteUint(uint64(uint32(s.StartTick)^0x80000000), 32)
 }
-func (s WorldAuthorityGoal) Marshal() []byte {
+func (s WorldSliceTransitionState) Marshal() []byte {
 	var w SchemaBitWriter
 	s.write(&w)
 	return w.Bytes()
 }
 
-func ParseWorldAuthorityGoal(body []byte) (WorldAuthorityGoal, error) {
+func ParseWorldSliceTransitionState(body []byte) (WorldSliceTransitionState, error) {
 	r := newBubbleReader(body)
-	s := WorldAuthorityGoal{Phase: int8(r.u(3)) - 1}
+	s := WorldSliceTransitionState{Phase: int8(r.u(3)) - 1}
 	s.Reference = WorldLoadReference{Unknown00: byte(r.u(8)), Index: int32(r.u(10)) - 1, Hash: uint32(r.u(32))}
-	s.Counter = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.StartTick = int32(uint32(r.u(32)) ^ 0x80000000)
 	if !r.padding() {
-		return WorldAuthorityGoal{}, fmt.Errorf("invalid world load goal")
+		return WorldSliceTransitionState{}, fmt.Errorf("invalid world load goal")
 	}
 	return s, nil
 }
@@ -96,4 +105,13 @@ func (s MembershipLoadState) Marshal() []byte {
 	var w SchemaBitWriter
 	s.write(&w)
 	return w.Bytes()
+}
+
+func ParseWorldResetState(body []byte) (WorldResetState, error) {
+	r := newBubbleReader(body)
+	s := WorldResetState{Phase: int8(r.u(3)) - 1, Unknown01: byte(r.u(8)), StartTick: int32(uint32(r.u(32)) ^ 0x80000000)}
+	if !r.padding() {
+		return WorldResetState{}, fmt.Errorf("invalid world reset state")
+	}
+	return s, nil
 }

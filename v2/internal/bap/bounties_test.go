@@ -29,27 +29,6 @@ func TestCapturedBountyClaimBitPacking(t *testing.T) {
 		}
 	}
 }
-func TestPatrolBountyClassifierDoesNotCountCompanionDamage(t *testing.T) {
-	payload := make([]byte, 200)
-	copy(payload[4:8], []byte{0x44, 0, 0, 0})
-	in := StoryIncident{Events: []uint16{606, 1484, 1893, 1990, 658, 3044, 667}, Payload: payload}
-	if event, _ := classifyPatrolBountyIncident(in); event != "kill" {
-		t.Fatal(event)
-	}
-	in.Events = []uint16{2994, 1262, 2979}
-	if event, _ := classifyPatrolBountyIncident(in); event != "" {
-		t.Fatal("damage counted")
-	}
-	in.Events = []uint16{606, 1484, 1662, 2184}
-	if event, _ := classifyPatrolBountyIncident(in); event != "death" {
-		t.Fatal(event)
-	}
-	in.Arguments = []uint32{1}
-	if event, _ := classifyPatrolBountyIncident(in); event != "" {
-		t.Fatal("unknown argument schema accepted")
-	}
-}
-
 func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 	data, err := os.ReadFile("../../../captures/ps3/analysis/20260912-bounties/invincible.json")
 	if err != nil {
@@ -116,14 +95,6 @@ func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 		t.Fatal("wrote beyond declared count")
 	}
 
-}
-
-func TestBountyRowMatchesNativeWithoutArmorTalents(t *testing.T) {
-	expected, _ := hex.DecodeString("b000000cebebdd84c0000000000000001e00000003000000018000cb7f780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fbfffc000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100c0c23fffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000")
-	got, ok := buildBountyRuntimeRow(0x60000019d7d7bb09, 0x96fe)
-	if !ok || !bytes.Equal(expected, got) {
-		t.Fatalf("row %x", got)
-	}
 }
 
 func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
@@ -276,11 +247,7 @@ func TestBountyLiveKillAndSparseProgressionPrefixes(t *testing.T) {
 	if selectedProgressionPresent(refs) || selectedProgressionPresent(nil) {
 		t.Fatal("introduced progression during membership initialization")
 	}
-	in := StoryIncident{Events: []uint16{606, 1165, 1662, 2658, 2184}, Payload: make([]byte, 176)}
-	in.Payload[4] = 0x44
-	if e, _ := classifyPatrolBountyIncident(in); e != "death" {
-		t.Fatal("missed short death report")
-	}
+
 }
 
 func TestProgressionAfterActivityCompletionStatus(t *testing.T) {

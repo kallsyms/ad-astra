@@ -180,7 +180,7 @@ func TestDevilsCheckpointNativeRoundtrip(t *testing.T) {
 		applyCheckpointPlan(&live, p)
 		c = p.Next
 		// Native C20/C19 follow both coalesced 9818 C15 reports.
-		if row.Frame == 9818 && len(d.GoalState) > 0 {
+		if row.Frame == 9818 && len(d.SliceTransitionState) > 0 {
 			p, e = c.advance(live, devilsCheckpointReport{Released: true, Purged: true}, checkpointTestScene)
 			if e != nil {
 				t.Fatal(e)
@@ -236,15 +236,15 @@ func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
 		if !ok {
 			continue
 		}
-		if len(d.GoalState) > 0 {
-			for n := 0; n < len(d.GoalState); n++ {
-				if _, _, e := decodeDevilsCheckpointGoal(d.GoalState[:n], c.current); e == nil {
+		if len(d.SliceTransitionState) > 0 {
+			for n := 0; n < len(d.SliceTransitionState); n++ {
+				if _, _, e := decodeDevilsCheckpointGoal(d.SliceTransitionState[:n], c.current); e == nil {
 					t.Fatal("truncated goal accepted")
 				}
 			}
 			foreign := c.current
 			foreign.Hash++
-			if _, _, e := decodeDevilsCheckpointGoal(d.GoalState, foreign); e == nil {
+			if _, _, e := decodeDevilsCheckpointGoal(d.SliceTransitionState, foreign); e == nil {
 				t.Fatal("foreign goal accepted")
 			}
 		}

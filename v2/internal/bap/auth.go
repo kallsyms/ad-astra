@@ -12,6 +12,8 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
+const maxLoginFrameBody = 64 << 10
+
 // Authenticate before allocating account state or registering a public peer.
 // Retail C19 is a protobuf whose field 1 echoes SignOn's opaque session blob.
 func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Frame, string, error) {
@@ -22,8 +24,12 @@ func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Fra
 		return Frame{}, "", err
 	}
 	defer conn.SetDeadline(time.Time{})
+	limit := maxLoginFrameBody
+	if s.MaxFrameBody > 0 && s.MaxFrameBody < limit {
+		limit = s.MaxFrameBody
+	}
 	for i := 0; i < 2; i++ {
-		frame, err := ReadFrame(conn, s.MaxFrameBody)
+		frame, err := ReadFrame(conn, limit)
 		if err != nil {
 			return Frame{}, "", err
 		}

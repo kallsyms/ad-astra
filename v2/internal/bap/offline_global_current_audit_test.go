@@ -52,9 +52,9 @@ func TestOfflineGlobalsAroundCurrentObservation(t *testing.T) {
 					if authority.Current == nil || authority.Current.Index < 0 || !haveGlobals {
 						continue
 					}
-					var goal *WorldAuthorityGoal
-					if authority.GoalState != nil {
-						value, err := ParseWorldAuthorityGoal(authority.GoalState)
+					var goal *WorldSliceTransitionState
+					if authority.SliceTransitionState != nil {
+						value, err := ParseWorldSliceTransitionState(authority.SliceTransitionState)
 						if err != nil {
 							t.Fatal(err)
 						}

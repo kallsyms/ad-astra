@@ -25,11 +25,11 @@ func DecodeBDDTLSData(packet, cipherKey, hmacKey []byte) ([]byte, error) {
 	if length < 1 || length > len(packet)-18 || len(packet)-18-length >= 16 {
 		return nil, fmt.Errorf("invalid bdDTLS encrypted length")
 	}
-	mac := PacketMAC(hmacKey, BDDTLSAuthenticationInput(packet), HMACMurmurBEBlocksLETailBEOut)
+	mac := PacketMAC(hmacKey, BDDTLSAuthenticationInput(packet))
 	if !hmac.Equal(packet[8:16], mac) {
 		return nil, fmt.Errorf("bdDTLS authentication failed")
 	}
-	out, err := DecryptDataBlocks(cipherKey, packet[2:4], binary.LittleEndian.Uint32(packet[4:8]), IVTigerSeqLETagBE, packet[18:])
+	out, err := decryptDataBlocks(cipherKey, packet[2:4], binary.LittleEndian.Uint32(packet[4:8]), packet[18:])
 	if err != nil {
 		return nil, err
 	}
@@ -50,5 +50,5 @@ func EncryptBDDTLSData(cipherKey, hmacKey, tag []byte, sequence uint32, plaintex
 	if len(cipherKey) != 16 || len(hmacKey) != 24 {
 		return nil, fmt.Errorf("bdDTLS requires 16-byte cipher and 24-byte MAC keys")
 	}
-	return EncryptDataPacket(cipherKey, hmacKey, HMACMurmurBEBlocksLETailBEOut, IVTigerSeqLETagBE, tag, sequence, plaintext)
+	return encryptDataPacket(cipherKey, hmacKey, tag, sequence, plaintext)
 }

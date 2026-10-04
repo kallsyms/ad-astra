@@ -7,6 +7,13 @@ its input contract and conservative gates are in
 `captures/ps3/analysis/20260918-devils-lair/`, from July27/29 hardware captures.
 Those recordings do not establish a complete Sepiks fight or strike ending.
 
+October 3 RE recovered the client Extra/Goal phase machines and their separate
+start ticks. Retail second-reset Goal references also use byte2, exposing the
+remaining fixed1 decoder/acknowledgement and coalesced-start counter-equality
+limitations. See [combat/checkpoint protocol](combat-checkpoint-protocol.md).
+This new evidence does not recover server-side party wipe initiation or replace
+the existing solo policy, and no serving behavior changed in that research pass.
+
 September 26: all serving admission, travel, encounter effects, private scenes,
 checkpoint globals and postgame controller responses are generated. The current
 code uses named typed commands and the manifest-selected authored roster;
@@ -252,3 +259,16 @@ validates entry applicability; AB later ended at the client idle watchdog during
 wave3, so full mission/checkpoint acceptance remains open. See
 `captures/rpcs3/analysis/20261003-native-lair-aa/proof.json` and
 `captures/rpcs3/analysis/20261003-native-lair-ab/proof.json`.
+
+## Shared Tower configuration and solo checkpoint acceptance (October 4)
+
+The unrelated shared-Tower configuration no longer disables the solo strike
+checkpoint adapter. A native trial on the final October 4 candidate, explicitly
+started with `-shared-tower`, completed an actual precision/primary kill, enemy
+death, countdown and automatic Refinery reload without respawn input. The
+scene epoch advanced1→2 and retained all earned statistics. A second Ghost
+interaction produced ten fresh enemy owners and visibly attacking enemies.
+The later teardown death and second wire/DB reset are retained honestly.
+See [the pinned proof](../captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/README.md)
+for native phase ordering, player ownership, assistance and exact scope. This
+is a solo Refinery acceptance, not cooperative strike or full-strike coverage.

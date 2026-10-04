@@ -142,7 +142,7 @@ func cloneMembershipDelta(value towerMembership) towerMembership {
 		if authority.State != nil {
 			authority.State = resourcePointer(*authority.State)
 		}
-		authority.ExtraState, authority.GoalState = bytes.Clone(authority.ExtraState), bytes.Clone(authority.GoalState)
+		authority.ResetState, authority.SliceTransitionState = bytes.Clone(authority.ResetState), bytes.Clone(authority.SliceTransitionState)
 		copy.Slots[i].Authority = &authority
 	}
 	for i, counter := range value.Counters {

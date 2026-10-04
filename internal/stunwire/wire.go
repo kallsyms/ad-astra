@@ -5,11 +5,7 @@ package stunwire
 import (
 	"bytes"
 	"crypto/aes"
-	"crypto/cipher"
 	"crypto/elliptic"
-	"crypto/md5"
-	"crypto/sha1"
-	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"math/big"
@@ -27,46 +23,8 @@ const (
 	demonwareSockAddrWireLen      = 6
 )
 
-type IVKind int
-
-const (
-	IVLegacyFNV IVKind = iota
-	IVSeqBETagBE
-	IVSeqBETagLE
-	IVSeqLETagBE
-	IVSeqLETagLE
-	IVSeqLEMinus1TagLE
-	IVSeqLEPlus1TagLE
-	IVRawSeqLETagLE
-	IVMurmurBEBlocksBEOutSeqLETagLE
-	IVMurmurBEBlocksLEOutSeqLETagLE
-	IVMurmurBEBlocksLETailBEOutSeqLETagLE
-	IVMurmurBEBlocksLETailLEOutSeqLETagLE
-	IVMurmurLEBlocksBEOutSeqLETagLE
-	IVMurmurLEBlocksLEOutSeqLETagLE
-	IVMurmurBEBlocksLETailBEOutSeqLETagBE
-	IVMurmurBEBlocksLETailLEOutSeqLETagBE
-	IVTigerSeqLETagLE
-	IVTiger2SeqLETagLE
-	IVTigerLaneBESeqLETagLE
-	IVTiger2LaneBESeqLETagLE
-	IVSHA1SeqLETagLE
-	IVSHA256SeqLETagLE
-	IVMD5SeqLETagLE
-	IVTigerSeqLETagBE
-	IVTiger2SeqLETagBE
-	IVTigerLaneBESeqLETagBE
-	IVTiger2LaneBESeqLETagBE
-	IVSHA1SeqLETagBE
-	IVSHA256SeqLETagBE
-	IVMD5SeqLETagBE
-)
-
-func TigerDigest(data []byte, tiger2 bool) []byte {
+func TigerDigest(data []byte) []byte {
 	h := tiger.New()
-	if tiger2 {
-		h = tiger.New2()
-	}
 	_, _ = h.Write(data)
 	return h.Sum(nil)
 }
@@ -196,173 +154,12 @@ func BDDTLSAuthenticationInput(packet []byte) []byte {
 	return withoutHMAC
 }
 
-func DemonwareBDDTLSIV(block cipher.Block, tag []byte, seq uint32, kind IVKind) []byte {
-	ivSeed := make([]byte, aes.BlockSize)
-	switch kind {
-	case IVMurmurBEBlocksBEOutSeqLETagLE:
-		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.BigEndian, binary.BigEndian)
-	case IVMurmurBEBlocksLEOutSeqLETagLE:
-		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.BigEndian, binary.LittleEndian)
-	case IVMurmurBEBlocksLETailBEOutSeqLETagLE:
-		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.LittleEndian, binary.BigEndian)
-	case IVMurmurBEBlocksLETailLEOutSeqLETagLE:
-		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.LittleEndian, binary.LittleEndian)
-	case IVMurmurLEBlocksBEOutSeqLETagLE:
-		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.LittleEndian, binary.LittleEndian, binary.BigEndian)
-	case IVMurmurLEBlocksLEOutSeqLETagLE:
-		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.LittleEndian, binary.LittleEndian, binary.LittleEndian)
-	case IVMurmurBEBlocksLETailBEOutSeqLETagBE:
-		return demonwareBDDTLSMurmurIVSeedWithTagOrder(tag, seq, false, binary.BigEndian, binary.LittleEndian, binary.BigEndian)
-	case IVMurmurBEBlocksLETailLEOutSeqLETagBE:
-		return demonwareBDDTLSMurmurIVSeedWithTagOrder(tag, seq, false, binary.BigEndian, binary.LittleEndian, binary.LittleEndian)
-	case IVTigerSeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			return TigerDigest(seed, false)
-		})
-	case IVTiger2SeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			return TigerDigest(seed, true)
-		})
-	case IVTigerLaneBESeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			return reverseDigestLanes(TigerDigest(seed, false), 8)
-		})
-	case IVTiger2LaneBESeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			return reverseDigestLanes(TigerDigest(seed, true), 8)
-		})
-	case IVSHA1SeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			sum := sha1.Sum(seed)
-			return sum[:]
-		})
-	case IVSHA256SeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			sum := sha256.Sum256(seed)
-			return sum[:]
-		})
-	case IVMD5SeqLETagLE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
-			sum := md5.Sum(seed)
-			return sum[:]
-		})
-	case IVTigerSeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			return TigerDigest(seed, false)
-		})
-	case IVTiger2SeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			return TigerDigest(seed, true)
-		})
-	case IVTigerLaneBESeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			return reverseDigestLanes(TigerDigest(seed, false), 8)
-		})
-	case IVTiger2LaneBESeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			return reverseDigestLanes(TigerDigest(seed, true), 8)
-		})
-	case IVSHA1SeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			sum := sha1.Sum(seed)
-			return sum[:]
-		})
-	case IVSHA256SeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			sum := sha256.Sum256(seed)
-			return sum[:]
-		})
-	case IVMD5SeqLETagBE:
-		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
-			sum := md5.Sum(seed)
-			return sum[:]
-		})
-	case IVSeqBETagBE:
-		binary.BigEndian.PutUint32(ivSeed[:4], seq)
-		copy(ivSeed[4:6], tag)
-	case IVSeqBETagLE:
-		binary.BigEndian.PutUint32(ivSeed[:4], seq)
-		ivSeed[4] = tag[1]
-		ivSeed[5] = tag[0]
-	case IVSeqLETagBE:
-		binary.LittleEndian.PutUint32(ivSeed[:4], seq)
-		copy(ivSeed[4:6], tag)
-	case IVSeqLETagLE:
-		binary.LittleEndian.PutUint32(ivSeed[:4], seq)
-		ivSeed[4] = tag[1]
-		ivSeed[5] = tag[0]
-	case IVSeqLEMinus1TagLE:
-		binary.LittleEndian.PutUint32(ivSeed[:4], seq-1)
-		ivSeed[4] = tag[1]
-		ivSeed[5] = tag[0]
-	case IVSeqLEPlus1TagLE:
-		binary.LittleEndian.PutUint32(ivSeed[:4], seq+1)
-		ivSeed[4] = tag[1]
-		ivSeed[5] = tag[0]
-	case IVRawSeqLETagLE:
-		binary.LittleEndian.PutUint32(ivSeed[:4], seq)
-		ivSeed[4] = tag[1]
-		ivSeed[5] = tag[0]
-		return ivSeed
-	default:
-		seqBytes := make([]byte, 4)
-		binary.BigEndian.PutUint32(seqBytes, seq)
-		hashedSeq := legacyFNV1Hash32(seqBytes)
-		binary.LittleEndian.PutUint32(ivSeed[:4], hashedSeq)
-		ivSeed[4] = tag[1]
-		ivSeed[5] = tag[0]
-	}
-	out := make([]byte, aes.BlockSize)
-	block.Encrypt(out, ivSeed)
-	return out
-}
-
-func demonwareBDDTLSMurmurIVSeed(tag []byte, seq uint32, blockOrder, tailOrder, outputOrder binary.ByteOrder) []byte {
-	return demonwareBDDTLSMurmurIVSeedWithTagOrder(tag, seq, true, blockOrder, tailOrder, outputOrder)
-}
-
-func demonwareBDDTLSMurmurIVSeedWithTagOrder(tag []byte, seq uint32, reverseTag bool, blockOrder, tailOrder, outputOrder binary.ByteOrder) []byte {
-	seed := make([]byte, 6)
-	binary.LittleEndian.PutUint32(seed[:4], seq)
-	if reverseTag {
-		seed[4] = tag[1]
-		seed[5] = tag[0]
-	} else {
-		copy(seed[4:6], tag)
-	}
-	return Murmur3x64DigestWithTail(seed, blockOrder, tailOrder, outputOrder)
-}
-
-func demonwareBDDTLSDigestIVSeed(tag []byte, seq uint32, reverseTag bool, digest func([]byte) []byte) []byte {
-	seed := make([]byte, 6)
-	binary.LittleEndian.PutUint32(seed[:4], seq)
-	if reverseTag {
-		seed[4] = tag[1]
-		seed[5] = tag[0]
-	} else {
-		copy(seed[4:6], tag)
-	}
-	sum := digest(seed)
-	return append([]byte(nil), sum[:aes.BlockSize]...)
-}
-
-func reverseDigestLanes(data []byte, laneSize int) []byte {
-	out := append([]byte(nil), data...)
-	for start := 0; start+laneSize <= len(out); start += laneSize {
-		for left, right := start, start+laneSize-1; left < right; left, right = left+1, right-1 {
-			out[left], out[right] = out[right], out[left]
-		}
-	}
-	return out
-}
-
-// legacyFNV1Hash32 preserves the legacy multiply-then-XOR sequence hash.
-func legacyFNV1Hash32(data []byte) uint32 {
-	h := uint32(0x811c9dc5)
-	for _, b := range data {
-		h = h*0x1000193 ^ uint32(b)
-	}
-	return h
+// bddtlsIV follows native b5a7a0: Tiger(sequenceLE || on-wire tag), first 16 bytes.
+func bddtlsIV(tag []byte, sequence uint32) []byte {
+	var seed [6]byte
+	binary.LittleEndian.PutUint32(seed[:4], sequence)
+	copy(seed[4:], tag)
+	return TigerDigest(seed[:])[:aes.BlockSize]
 }
 
 func EncodeBDDTLSP224PublicKey(x, y *big.Int) []byte {
@@ -393,7 +190,9 @@ func encodePositiveInteger(v *big.Int, width int) []byte {
 }
 
 func DecodeBDDTLSP224PublicKey(data []byte) (*big.Int, *big.Int, error) {
-	der := bytes.TrimRight(data, "\x00")
+	// The DER envelope, not trailing zero bytes, determines the key length.
+	// A valid coordinate may itself end in zero.
+	der := data
 	if len(der) < 13 || der[0] != 0x30 || int(der[1])+2 > len(der) {
 		return nil, nil, fmt.Errorf("invalid P-224 public key envelope")
 	}

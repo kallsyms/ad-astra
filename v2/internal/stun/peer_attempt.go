@@ -6,7 +6,6 @@ import (
 
 	"github.com/kallsyms/ad-astra/internal/peerprofile"
 	"github.com/kallsyms/ad-astra/internal/worldwire"
-	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
 
 type peerConnectionPhase uint8
@@ -36,32 +35,6 @@ type peerConnectionAttempt struct {
 	establishmentAcknowledged bool
 	establishmentCarrier      *uint32
 	closePending              *worldwire.ConnectClosed
-}
-
-func newPeerConnectionAttempt(host *worldhost.Identity, destination worldwire.PeerRecord, allocator *peerprofile.ConnectionAllocator, slotCounter *uint32) (*peerConnectionAttempt, error) {
-	if host == nil {
-		return nil, fmt.Errorf("peer initiation requires the advertised local host")
-	}
-	if destination.SecurityID == ([8]byte{}) || destination.SecurityKey == ([16]byte{}) {
-		return nil, fmt.Errorf("peer initiation requires live destination credentials")
-	}
-	return &peerConnectionAttempt{
-		admittedDestination: &destination.Address,
-		connection:          allocator.Next(slotCounter, host.Record.Address),
-	}, nil
-}
-
-func (a *peerConnectionAttempt) initialPayloads(now int64) ([][]byte, error) {
-	if a == nil {
-		return nil, fmt.Errorf("peer handshake has no owned application attempt")
-	}
-	a.requestPublished = true
-	a.lastRequestTime = now
-	// The owned server has no local participant operation to originate kind9.
-	// Native00900a54 rejects the former playerless request with reason21.
-	// Transport diagnostics stop at connection startup; membership-owned world
-	// joining requires an actual native role, not a fabricated participant.
-	return [][]byte{worldwire.MarshalPeerControlPacket(a.connection.Request())}, nil
 }
 
 func (a *peerConnectionAttempt) handleControl(body []byte, now int64) [][]byte {
@@ -151,9 +124,7 @@ func (a *peerConnectionAttempt) handleControlMessages(messages []worldwire.PeerM
 
 		}
 	}
-	// The application replication protocol is not implemented by this diagnostic
-	// initiator. A control reply does not justify replaying a connection request,
-	// and acceptance here is not exposed as world/gameplay readiness.
+	// Control acceptance alone does not establish world/gameplay readiness.
 	return responses
 }
 
@@ -304,4 +275,17 @@ func (a *peerConnectionAttempt) close(reason uint8, notify bool) {
 	a.phase = peerClosed
 	a.establishmentPending = false
 	a.establishmentCarrier = nil
+}
+
+func (a *peerConnectionAttempt) initialPayloads(now int64) ([][]byte, error) {
+	if a == nil {
+		return nil, fmt.Errorf("peer handshake has no owned application attempt")
+	}
+	a.requestPublished = true
+	a.lastRequestTime = now
+	// The owned server has no local participant operation to originate kind9.
+	// Native00900a54 rejects the former playerless request with reason21.
+	// Transport diagnostics stop at connection startup; membership-owned world
+	// joining requires an actual native role, not a fabricated participant.
+	return [][]byte{worldwire.MarshalPeerControlPacket(a.connection.Request())}, nil
 }

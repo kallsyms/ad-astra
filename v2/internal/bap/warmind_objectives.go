@@ -67,7 +67,7 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 		}
 	case SAKind06:
 		in, err := DecodeStorySense(req.Body)
-		if err != nil || in.Prefix != 0 {
+		if err != nil {
 			return nil
 		}
 		for _, r := range in.Records {

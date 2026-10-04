@@ -19,6 +19,9 @@ type runtimeKeySpace struct {
 // Starting suffixes and the character stride are retained server allocation
 // policy, not recovered retail identity subfields. The client transports and
 // compares the full keys; imports and durable watermarks remain authoritative.
+// Captures use different account suffixes, and projection also works with newly
+// allocated identities. Uniqueness, type domains and references are required;
+// this evidence does not justify deleting migration aliases or changing stride.
 var (
 	characterRuntimeKeys = runtimeKeySpace{2, 0x200000000ef38648, 0x100, 0x2fffffffffffffff}
 	itemRuntimeKeys      = runtimeKeySpace{6, 0x60000019d457b198, 1, 0x6fffffffffffffff}

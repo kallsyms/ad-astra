@@ -96,23 +96,4 @@ func TestStoryCoalescedSense(t *testing.T) {
 	}
 }
 
-func TestStoryProjectionCaptureAvailable(t *testing.T) {
-	rows, err := loadStoryProjection()
-	if err != nil {
-		t.Fatal(err)
-	}
-	wanted := 0
-	for _, list := range storyObjectiveRows {
-		wanted += len(list)
-	}
-	if len(rows) != wanted {
-		t.Fatalf("rows=%d", len(rows))
-	}
-	for key, row := range rows {
-		if row.Body[1]&0x80 != 0 {
-			t.Fatalf("unexpected authority map %+v", key)
-		}
-	}
-}
-
 // Real request decoding through the adapter, with two independent writers.

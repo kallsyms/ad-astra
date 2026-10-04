@@ -1,0 +1,696 @@
+{
+  "review_date": "2026-10-04",
+  "area": "wire_transport",
+  "files": 86,
+  "lines": 16755,
+  "coverage": [
+    {
+      "path": "internal/bapwire/activity_state.go",
+      "lines": 141,
+      "sha256": "0515c077b99e85c93a4920c58655168adaec51f0fd6caac24a95731ba321d87d",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/activity_state_test.go",
+      "lines": 22,
+      "sha256": "ea3823aebce8b25b59e3a76a3b2c4a7d93a36215a2c161b8e201f19fc3430bf1",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/appearance.go",
+      "lines": 114,
+      "sha256": "6399b200ac87bf7b5aa3fe67cd9490a80fb776fc14cbda96267e8b68987052be",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/appearance_test.go",
+      "lines": 52,
+      "sha256": "85a0ca716e54ab8b5e2a8d5529b206cb33f865714efe34cce8619ad8fb6ec6c6",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/challenge.go",
+      "lines": 36,
+      "sha256": "ec2d300d4727e3ae234c66c1c1c3e389013ef07c99e76a0bf67f4409df43b42e",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/crypto.go",
+      "lines": 198,
+      "sha256": "d2b17b6e4f1c43f715363bea46878324ada6239a78fad661726df9c34f63c2b7",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/director.go",
+      "lines": 133,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/generated.go",
+      "lines": 72,
+      "sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/generated_profile.go",
+      "lines": 148,
+      "sha256": "70065591f202084c015f0d6e7fe22ffaad271f9c44da858fd831bda80fe9272a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/generated_profile_test.go",
+      "lines": 21,
+      "sha256": "d9f70d02463f8cff41fb9b5207a04d1602b6e578d1eec59563ff931c0be9a80e",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/local_session.go",
+      "lines": 25,
+      "sha256": "d02adfea4d726c80f717129a3a881546acb73cb5738361ef9bb66c70b49e5b03",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/resource.go",
+      "lines": 167,
+      "sha256": "7f46a95dab766ee6ae3f39829ad325a858fc05d8560b41f6543b2d8563ec7a5a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "lines": 417,
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/schema.go",
+      "lines": 179,
+      "sha256": "91c6622eb9546b8b5ce28506fc17eb969d33075ee483cc989008fc7d2c54f313",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/schema.json",
+      "lines": 1,
+      "sha256": "6544e69998aac5c41fb09d654e78aebdabf7ab017e16f592b4154c5b9d1f3f70",
+      "method": "complete JSON parse, duplicate-key and whole-entry structural validation",
+      "limitations": "All generated entries structurally checked, not manually semantically recovered; manifest signature already validated by baseline Go test.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/schema_count_test.go",
+      "lines": 61,
+      "sha256": "5679da8652bf8ed5de3e431a5d9405aaff6723d7882e6bd6623975219f0b5dac",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/sense.go",
+      "lines": 45,
+      "sha256": "a04d7f64bf21d9f52123141cf4390a9e50bfce010bd7837775f4ac6ede3b84f1",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/token_keys.go",
+      "lines": 29,
+      "sha256": "e7f7da8f395b60644dfafd9f0e8098ba2eea2060d053cd8de507613ba5c23b31",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bapwire/token_keys_test.go",
+      "lines": 13,
+      "sha256": "de68124cdbb9d72bc2b034ab0ede4372dec5d0738411cb1f670cf3f519b1848a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bitstream/bits.go",
+      "lines": 20,
+      "sha256": "91d974722c3a0604c64024d15304976ddfe45cbeaca33d3cf2cf8dd42e26e3f2",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bitstream/schema.go",
+      "lines": 116,
+      "sha256": "b85c1236fcbc7847676a8df0cc2cccda97bdb6f0ceb21a697c16d012271ccec3",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/bitstream/schema_test.go",
+      "lines": 46,
+      "sha256": "ee652337ce97dbb902824f3d75befaa044e298d86702a2b96f751ce00bfdcbc1",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/demonware/auth.go",
+      "lines": 106,
+      "sha256": "17006f96366b110b55307e9315f195b068c083f6d739931890b8c7a220e5103e",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/demonware/tickets.go",
+      "lines": 81,
+      "sha256": "92f97c72629c8d89b3728774369dc5061cd36e15ea182c5f26e08ca4d497635d",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/httpcommon/handlers.go",
+      "lines": 145,
+      "sha256": "c9fc98548c10f5eab984d1d07bd5fdd66ae0b5dcca7f37aecd69e91a01a4e506",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/manifest/content/README.md",
+      "lines": 23,
+      "sha256": "21d8451f954e3a01755c47258b0b7c5b77c16ef7c3db279b0692c0a04ff620c5",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/manifest/content/manifest-signing-public.pem",
+      "lines": 9,
+      "sha256": "3d2b0496c405522585a9723398caaf99c0200ea21f48c28135d0988ed157c251",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/manifest/content/ps3-51273.json",
+      "lines": 5530,
+      "sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+      "method": "complete JSON parse, duplicate-key and whole-entry structural validation",
+      "limitations": "All generated entries structurally checked, not manually semantically recovered; manifest signature already validated by baseline Go test.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/manifest/document.go",
+      "lines": 398,
+      "sha256": "6db222bc2b5896d806b2203774d291b1994ba2cd3dc0aaa85f60b68fc5a62956",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/manifest/manifest.go",
+      "lines": 178,
+      "sha256": "9eec24522255e02eb070aa5cde5900f4fcab47095ae89ff61c18f8eb529ac6c8",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/manifest/manifest_test.go",
+      "lines": 198,
+      "sha256": "5338961fe33a60e6761329d7bdcd6d20970a93a51ad0ba8c473bbbdbfc155fb4",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/channel_policy.go",
+      "lines": 70,
+      "sha256": "37b6066a4caf8f2f7ed3b4f402fd5ead5891a4da37156f996f6c103bd7f5d939",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/channel_policy_test.go",
+      "lines": 38,
+      "sha256": "dd22f6914d194ad1aaab46c3961f5b6040d2864e3839735a27f80ac810683a69",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/channel_window.go",
+      "lines": 269,
+      "sha256": "8027633715fcc94bd0c81607e3e0abfe316837d422b033461eedd1c1115a517a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/channel_window_test.go",
+      "lines": 125,
+      "sha256": "4db3223c25783e86a8b3bb989259d7dd7697fa90ce9b68e53e46c4d0f639f89f",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/connection.go",
+      "lines": 16,
+      "sha256": "325f88d84ff19be0fb5a7adb4ccd98a2051acface5f4b9d84c32457855fc36b2",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/probe.go",
+      "lines": 94,
+      "sha256": "3ac96068a1fe8f63b501daa3ad0781d31bf1df4e95a92b2b89926d64803fa691",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/peerprofile/probe_test.go",
+      "lines": 41,
+      "sha256": "68cb2761ffc4167df3d03d91ccb6a5592fae4858f11c2c1b6ef64a5759eff88e",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/signon/content_config.go",
+      "lines": 181,
+      "sha256": "48777ae896f922ef1320444c79f8d4dc40cce9655163974e7f97c5b9b7312e83",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/signon/metadata.go",
+      "lines": 60,
+      "sha256": "3d4f196c4d6e0ac7df027fda068a0f8404edd3be7fe3e827a449f536942a6de3",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/signon/options.go",
+      "lines": 28,
+      "sha256": "9634d71e73f2f30b1574b1f51932ed6d74c05d384e3f0b5c259fc304da896bd1",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/signon/options_test.go",
+      "lines": 106,
+      "sha256": "8481d9aa716921cfa027b98a1fe0d61f779b4490d9100272b026d8160533fa2a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/signon/signon.go",
+      "lines": 209,
+      "sha256": "d33e0f152ed5856dee0ccbb5cdfeeb16f8fdcc498901a149526db830a25c0fa4",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/signon/signon_test.go",
+      "lines": 315,
+      "sha256": "26accffa680cc98d1394a291b820671f7ddc7a2d2cd25b90a9b5a6bba8410362",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/bddtls.go",
+      "lines": 54,
+      "sha256": "ed23bfcfa4d20bc44cb58aa229a23f9ffa4baf2196247dc7ef59586af7c3a11d",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/bddtls_test.go",
+      "lines": 91,
+      "sha256": "5c9d821ce1891afc54fe81fa23bd36c7c1969f67fc586c6a95f838ac88a75787",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/binding.go",
+      "lines": 53,
+      "sha256": "b227e126c57aa5a9a80929c20f4b7a627b795fa9d9d0049aaf590983e57d2aa0",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/data.go",
+      "lines": 97,
+      "sha256": "1ed71de591ccde9add55af181d38637f0149b931eec7272664f31e1a7d3281af",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/handshake.go",
+      "lines": 170,
+      "sha256": "c3fa2fa1c4008a81779fa6c45513063cdcfc0be3e80b4ae342a380cf1b81902b",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/peer_packets.go",
+      "lines": 117,
+      "sha256": "c7ea5369b00e84122347ba00e67dacd0f28de93d01bdf67b57202414a502d974",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/peer_packets_test.go",
+      "lines": 47,
+      "sha256": "43d82039962c4638a225721d414ed58df45a083783c4942baf8ffb3a8d8b406c",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/sockaddr_test.go",
+      "lines": 16,
+      "sha256": "5cf82ee4fe63eba18bae772beb217230a4c04b826281a8efe0430e8eff8178ff",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/stunwire/wire.go",
+      "lines": 475,
+      "sha256": "2e2c727b4930825c17804b06413f74ade5da909a1517fd9b52ec8555d0e2ac0d",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/wire/raw.go",
+      "lines": 37,
+      "sha256": "5417079b20db4ba377d77b793e3bf416e74c418786107c07d0691c7a54551ce7",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/wire/raw_test.go",
+      "lines": 41,
+      "sha256": "54ee7480ef2c80a9a0fa942df9b3d0ee8abdf2a9ad8b6ec32dd76c5389f8817c",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/wire/wire.go",
+      "lines": 167,
+      "sha256": "4aa86e6c09172855d7924ece6c35e32e4050fde760c6499bd5f383b7453a7770",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/wire/wire_test.go",
+      "lines": 34,
+      "sha256": "8ab705e352720e2ac905c96e9b1a9afd55fcb7cd5bb92200b3bd049264c37cac",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/worldwire/channel.go",
+      "lines": 332,
+      "sha256": "d3a5134672aaeba4f931bd482ef091d1e612f3196ae773db0692164fd1e5a675",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/worldwire/connection.go",
+      "lines": 182,
+      "sha256": "b211b318bbc5678cf620ca334532eb95a7d486007165730ea362dbfc8a460617",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "lines": 339,
+      "sha256": "9c9607b2dc22bb99d318e0aee067aee6d4dd4f96e857a169e20b2a674da220e8",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/worldwire/control_test.go",
+      "lines": 50,
+      "sha256": "dc3c1d98d8323080f7466179476a8fe6e6731629979896d351d8b4a7b789b680",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/worldwire/peer_record.go",
+      "lines": 73,
+      "sha256": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "internal/worldwire/probe.go",
+      "lines": 145,
+      "sha256": "a4871bf32d26b9ca16945190e99b752ada01785f86e4ce63eef08f7000a32207",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/handshake_exchange_test.go",
+      "lines": 271,
+      "sha256": "479d1ab30fe6f0476cdac6eb60a97883c72c1f8665151b890f0dae4b6c99f17e",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/handshake_state.go",
+      "lines": 233,
+      "sha256": "4107b21a20aaa2570235149b323c55de55a6863ce2e73c03ded42837b331468b",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/handshake_state_test.go",
+      "lines": 120,
+      "sha256": "789d1456216543871a74156dc4ee955b11ee9c340965ef7e665b87e90148d6a4",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/p2p_capture.go",
+      "lines": 10,
+      "sha256": "20aaac23dd0d0e89cb4d996398b459fb2f8f43f2ac6051a47253975ecdade826",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_attempt.go",
+      "lines": 307,
+      "sha256": "270bf2e7b8fbd46473cc5fa9e738fc7d6935fec744637147b7ac7403f2f62079",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_attempt_test.go",
+      "lines": 251,
+      "sha256": "59e6e0d403589f28d047a62c1026a8e5522b1c872646691aee3f8c49ecaf58d4",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_causal_test.go",
+      "lines": 92,
+      "sha256": "49dbf2f6303df0b844e6d834bf4733651cc5525ec9ba9ee43f4598f0fb06e563",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_channel_causal_test.go",
+      "lines": 212,
+      "sha256": "64cd8050bcf1207459a5ba3b975b0eea22d174215044eb42526fa109d5ca3490",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_encrypted_audit_test.go",
+      "lines": 121,
+      "sha256": "9df1d81d02cdf4ac6d60dde52cbde645491a555d7253ce482d55ca7e23633daf",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_pump.go",
+      "lines": 133,
+      "sha256": "80f34f48bcae15898b5c99d92bd72260c3bf6897e0696a9fede4f2f373cca12e",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/peer_pump_test.go",
+      "lines": 216,
+      "sha256": "5650416e6899b6d9221841cc30aaa419c505a7506676b2a1b13cbaa3b2a9983a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/server.go",
+      "lines": 905,
+      "sha256": "4ce83452338614c2763b910ed4886d51b8ff0b747869d789d9aaf8b9b6503700",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/server_test.go",
+      "lines": 385,
+      "sha256": "e3c58a875653d7b648aa3e74ee7044ef56077ce57f3e8ea24c3fc449feb6a328",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/session_limits.go",
+      "lines": 69,
+      "sha256": "1d25b42143d9554ca86739b617532df1da2fa9eb51fef3781ea1a19930c3ac56",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/session_limits_test.go",
+      "lines": 47,
+      "sha256": "3d7118b8fc27f63c49f45306870afa3223972f8296462d5e71a689175e224ff8",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/session_regressions_test.go",
+      "lines": 104,
+      "sha256": "6d2a68e038b62e626ba4453a9f91942d952d4cf74773129f43cd867814709d8a",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/testdata/retail-20260911-connections.json",
+      "lines": 114,
+      "sha256": "74b912fb5d918eb5339abd21885d7a2489d8d93ae7981702d72491bd9678841a",
+      "method": "complete JSON parse, duplicate-key and whole-entry structural validation",
+      "limitations": "All generated entries structurally checked, not manually semantically recovered; manifest signature already validated by baseline Go test.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/stun/world_host_test.go",
+      "lines": 66,
+      "sha256": "b97111200f98624cc1d44c06e65526762e9c87b4df8ec6bcf9f691ff0e3322b5",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/worldhost/advertisement.go",
+      "lines": 63,
+      "sha256": "03022881b241976771c73b3c86140fad6fb3f0506a0f7286dcf0ffba7943da73",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/worldhost/advertisement_test.go",
+      "lines": 73,
+      "sha256": "0e6e5cff5380cd4c0b4dddbfc6e6a43edda4f932223cb5c941fa14ab41173ce9",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/worldhost/directory.go",
+      "lines": 100,
+      "sha256": "20dd2fae84d5b5256601275a0f99c097971b9948caf77d0bb655f653d587d506",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/worldhost/identity.go",
+      "lines": 39,
+      "sha256": "18a390c1a7b75144f608082874042bf67a6675ee4aeb9c4510ce52a4d67ffe0f",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/worldhost/identity_test.go",
+      "lines": 28,
+      "sha256": "937f231b98ac2c94ecc84bdfd57e3e4bd7d2ce6059c2f113475402c77ca5ebe9",
+      "method": "complete source/test/text read and semantic review",
+      "limitations": "Static review; no emulator or live-network trial.",
+      "unchanged_at_review_completion": true
+    }
+  ]
+}

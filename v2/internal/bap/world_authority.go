@@ -5,7 +5,7 @@ import "errors"
 var errWorldPeerCapacity = errors.New("world peer record exceeds schema capacity")
 
 // Selected-account authority80800c56 includes references with80800b18 peer
-// records, optional80800b1f identity, and typed extra/goal tails. Fixed identity
+// records, optional80800b1f identity, and reset/slice-transition tails. Fixed identity
 // arrays retain their schema-bounded bytes. The Tower bubble adapter
 // uses this decoder and rejects fields outside its reference-only update subset.
 // Hardware anchors: June 16 frames 45012, 45263, 45453 and 45454.
@@ -24,14 +24,14 @@ type worldReference struct {
 }
 
 type worldAuthority struct {
-	Identity           map[int]uint64
-	IdentityArrays     map[int][]byte
-	Current, Requested *worldReference
-	Flags, OtherFlags  *byte
-	State              *int8
-	WorldPresent       bool
-	ExtraState         []byte
-	GoalState          []byte
+	Identity             map[int]uint64
+	IdentityArrays       map[int][]byte
+	Current, Requested   *worldReference
+	Flags, OtherFlags    *byte
+	State                *int8
+	WorldPresent         bool
+	ResetState           []byte // 80800c21 (historical Extra): 43 wire bits; see WorldResetState.
+	SliceTransitionState []byte // 80800d9e (historical Goal): 85 wire bits; see WorldSliceTransitionState.
 }
 
 func readWorldReference(r *bubbleReader) *worldReference {
@@ -95,10 +95,10 @@ func readWorldDelta(r *bubbleReader) worldAuthority {
 		}
 	}
 	if r.bit() {
-		d.ExtraState = readOpaqueBits(r, 43)
+		d.ResetState = readOpaqueBits(r, 43)
 	}
 	if r.bit() {
-		d.GoalState = readOpaqueBits(r, 85)
+		d.SliceTransitionState = readOpaqueBits(r, 85)
 	}
 	return d
 }
@@ -157,12 +157,12 @@ func writeWorldDelta(w *SchemaBitWriter, d worldAuthority) {
 			w.WriteUint(uint64(*d.State+1), 3)
 		}
 	}
-	w.WriteBit(d.ExtraState != nil)
-	if d.ExtraState != nil {
-		writeOpaqueBits(w, d.ExtraState, 43)
+	w.WriteBit(d.ResetState != nil)
+	if d.ResetState != nil {
+		writeOpaqueBits(w, d.ResetState, 43)
 	}
-	w.WriteBit(d.GoalState != nil)
-	if d.GoalState != nil {
-		writeOpaqueBits(w, d.GoalState, 85)
+	w.WriteBit(d.SliceTransitionState != nil)
+	if d.SliceTransitionState != nil {
+		writeOpaqueBits(w, d.SliceTransitionState, 85)
 	}
 }

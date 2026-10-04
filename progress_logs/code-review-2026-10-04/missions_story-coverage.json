@@ -1,0 +1,1376 @@
+{
+  "review_date": "2026-10-04",
+  "area": "missions_story",
+  "files": 171,
+  "lines": 30762,
+  "coverage": [
+    {
+      "path": "v2/internal/bap/cosmodrome_combat_xp.go",
+      "lines": 59,
+      "sha256": "dadd7da02ee449e4c5c028ab81e0754258f38a6c6ffa5264890f7855743cae3b",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/cosmodrome_combat_xp_test.go",
+      "lines": 110,
+      "sha256": "aa0e4efb63040a4e6d58be4f141811f64b99007ed1f750cf667046b03e9fb1e7",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/dark_within_objectives.go",
+      "lines": 67,
+      "sha256": "d9d5aa54be6c595a8405d29538bcb258e0456b8f1ef5494a268493703a6174cf",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/dark_within_test.go",
+      "lines": 36,
+      "sha256": "eaac8974c52cc3a60a1162411764519344dda58130e5ff4eec4f926c6717cbd8",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian.go",
+      "lines": 260,
+      "sha256": "59d2f8681b76ef6e712313056e77be64f86bb4f1c036c541ec3f4eaa53c179a9",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_activity.go",
+      "lines": 71,
+      "sha256": "6a4429a336a603dfa120f19a5a5e8c8efc3cc1651813182723eb2753ec4a1d68",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_bubble.go",
+      "lines": 142,
+      "sha256": "2105e4e6e7a51520d02dac45a310deb2e9b282776cc1939802dae3245e2603a9",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_bubble_test.go",
+      "lines": 23,
+      "sha256": "d05bb73da323919099e00eb857eb74908f6fa74131b6f9f840a1dcceffbb03db",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_capture_test.go",
+      "lines": 4,
+      "sha256": "56d1bdec88d25472396e2c608f5808454f415c6d7b10d7fb2993371e55632ebf",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_cinematic_state_test.go",
+      "lines": 44,
+      "sha256": "3594ddfee70044f9bcb3c41ed939d6573cf13a70cdf61a5d601724270e82a984",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_combat.go",
+      "lines": 59,
+      "sha256": "3e1a2b7aede2f3bcb15f0d4b4ced7750bf1c779d4fab17b91b413f5a1ab5e9d8",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_combat_test.go",
+      "lines": 58,
+      "sha256": "c44772a0d6ea3b9b71951e5584dfbe3a161ddf6b03ededb8a9eac31c8b15cc87",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "lines": 364,
+      "sha256": "d4f9fb96ea9fe195fe0411f2b61c94eb5ceca513a10bfe5b84a5ec2d2bd4891e",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_common_framing_test.go",
+      "lines": 79,
+      "sha256": "7e0abd7612c4f0a58ad24d2fd27b5312d4710270d1baf31b86f7f3d3d95884dd",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_completion_delivery_test.go",
+      "lines": 320,
+      "sha256": "2f7837a78183d251ad0a6051b98bca64ed6bd16e5e2af39ae0f74c0e77bd428b",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_delivery_test.go",
+      "lines": 283,
+      "sha256": "9bb1d62346c5585f4badfb266696c749da6884a11430d058cb824fa1f1fd8e4d",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_dropships.go",
+      "lines": 85,
+      "sha256": "3b74ab3de91c9e7ef3caa926c2681ba6c9a5f366687053be18edc4b817c00d2d",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_dropships_test.go",
+      "lines": 105,
+      "sha256": "a2b7f799e2c3b49cdadd8bf931965cfa1d8a49a62e2a7cb4458f7553fd250a31",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "lines": 2220,
+      "sha256": "a5b150ce0a6c54a40d72dcaf0b9a7123ef9b2f002fdd2fca8e107ae428b0a70b",
+      "method": "Full-entry structural audit: invoked every case; resolved all command identities against authored catalog; serialized every typed state; reviewed declaration/loop/helper structure.",
+      "limitations": "612 total entries across three files; no claim of line-by-line semantic re-RE of each numeric literal. See story-table-audit.json.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "lines": 267,
+      "sha256": "d1249d68882c2afdaca386053ab596c93b9a28e217b88dd8ce87d8799c9c9385",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_final_test.go",
+      "lines": 86,
+      "sha256": "c87d021399915e98038da14da148e8909f8027c8a227883685dd478d45c59078",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation.go",
+      "lines": 333,
+      "sha256": "4d0507a86a0da702386e58462397a51b3d4054ddf35a6d0273a434ed887f36e8",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation_test.go",
+      "lines": 152,
+      "sha256": "f33e2ec9b126c031dfb121ff3201175ca4279bb899d155ba6377c83a42b72e9b",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_identity.go",
+      "lines": 13,
+      "sha256": "2db4f95f34f9ef85f8d517624fda5ba3c5d74e7abe5c5d8fb55872c3d9d5d6d5",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_identity_test.go",
+      "lines": 38,
+      "sha256": "2b76ca40565fd2098e29762e426c7aceb9dd874d98bd86055aa30fc17bb63747",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_lifecycle_test.go",
+      "lines": 125,
+      "sha256": "cf3d6d112b6d9a51bc93fdfcdd234dc2f3d0972a8d3e358a8b738020579abf01",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_object.go",
+      "lines": 37,
+      "sha256": "729e43e34e3624f9e2809c10de4beb97c0d285cbd917e0a7115224482a1e34cd",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_projection.go",
+      "lines": 216,
+      "sha256": "2c51d936760fdaceaeb7cdefaf3a33c1d7aa2d78c26a39489bb63cee644cdb4e",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_scene.go",
+      "lines": 111,
+      "sha256": "cf2ac0688c9cfd7dde987828d6886a5aa6592bf11c4f6a796b5655af6fa90a29",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_scene_commands.go",
+      "lines": 796,
+      "sha256": "bfaca72fd4b516a51f48f3736c47ed0677e9883fd06c21a3189f816bd8e78ec5",
+      "method": "Full-entry structural audit: invoked every case; resolved all command identities against authored catalog; serialized every typed state; reviewed declaration/loop/helper structure.",
+      "limitations": "612 total entries across three files; no claim of line-by-line semantic re-RE of each numeric literal. See story-table-audit.json.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_sense_test.go",
+      "lines": 36,
+      "sha256": "15e65c2695e7ff1d3fe6d98316913b70417c6a86d685667e71a9d498651275ac",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_startup_publication.go",
+      "lines": 296,
+      "sha256": "c6bc0844925841860c9d017fc97893a69b17c572488bbe48b9bfc362f5bdbbbd",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_startup_publication_test.go",
+      "lines": 549,
+      "sha256": "7b1c1b26f405b5b4d31c90492d34308bf4e852be78e64ed4687d7dd5f0f8fa70",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/guardian_test.go",
+      "lines": 309,
+      "sha256": "c4f0dd999f68e11105e9fba1dd1df497b99cc843ac77038f989bcfc8df13ac29",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_command_application.go",
+      "lines": 82,
+      "sha256": "043b55ecde667aa69fcbdbb3927e6b17e4c94531dc4433b80f369bb41b268caa",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_command_publication_test.go",
+      "lines": 271,
+      "sha256": "99eeeb81ccaeed123358220af72fefa3a9ba85fd58983b6503971e7496b44014",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_completion.go",
+      "lines": 450,
+      "sha256": "03b22832ceb9a308bcfdfa3651e8d6f0c2001cb077fd4ba61a77c45b41357de3",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_completion_test.go",
+      "lines": 611,
+      "sha256": "f9b21a275403f1026e172a1a3dd3d61f35cc928e89fba0a3622d8905bf11ed3a",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_control.go",
+      "lines": 57,
+      "sha256": "80994b452ee16c7a79d4f8fd3d9df9581d30d4f55b15ed6d401f555b0ea973e1",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_control_sensors.go",
+      "lines": 120,
+      "sha256": "d23aba043c951c9281939510dc3f3a7408f0ed0f8733fe3540a8024b4150d77d",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_control_test.go",
+      "lines": 73,
+      "sha256": "462abe1df2f5ce0393f9f434abfa27758ab99d759b40086161b4a8b9980ebef4",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_delivery.go",
+      "lines": 124,
+      "sha256": "fc234b552e4e7aabe4e43125f103128b9135c589dcab01d3acb60cf9ed7d9700",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_entry_gates_test.go",
+      "lines": 108,
+      "sha256": "d8e49013d57598b91925e4d8f299c42607a1e143b6d15854a7e00f99fee8564a",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_full_authority_test.go",
+      "lines": 40,
+      "sha256": "408be41466c49ce44d9a574e71f4a09f45a07d066b5fa8cffc52b2b8c9f7c026",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_liveness.go",
+      "lines": 26,
+      "sha256": "bbb31426cd3540c4c15c6f804ea8c4ccb6d5476caec8e995a0c31f890cb25404",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_liveness_test.go",
+      "lines": 172,
+      "sha256": "2db499cd73e88af29d21daf0ca97c788dce49c5299569c15a4a82cf763ae8288",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_misadventure_test.go",
+      "lines": 50,
+      "sha256": "fd12fc0b08db4bafb242f417faa9fd43de79dfa869c8b0d808947b5ae7f30d49",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_player_initial.go",
+      "lines": 51,
+      "sha256": "2a36f421b85f9c2de81abbdb9c204b34a6e388d5d265a497328f4ae3e873e7b3",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_progression_baseline.go",
+      "lines": 62,
+      "sha256": "f3070c73736c266fd84ae8dda31e570de1818f33ca7e89343f1649c3dd69dc6f",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_progression_world.go",
+      "lines": 89,
+      "sha256": "d28bc5b35b2eb87a2c717cffe0ed563cc7e48fae9eff6f41558cb20aa6300732",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_progression_world_test.go",
+      "lines": 207,
+      "sha256": "5d573e801bcb68a8c8adb8aa53d90366d514a15be830938f16e35fde612410ef",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_publication_stages.go",
+      "lines": 252,
+      "sha256": "8ac93924e5a4152db9afb32e6eadf61246035a01383a410dfe3159ad709b9679",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_publication_stages_test.go",
+      "lines": 158,
+      "sha256": "d5ba6b11c33755db760ae8a79fc29cb4cd99ff66b153e707cea5637906b4a847",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_quests.go",
+      "lines": 79,
+      "sha256": "6ef2f7b6e2c1329c66d4daab8de2faa19ec21a0b662bd6d913ff7dd4039b350b",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_quests_test.go",
+      "lines": 95,
+      "sha256": "4eb260f336eb6d80f595b8adb6b425c54573eb01f54147b628f0c76e2fa15a6b",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_respawn_test.go",
+      "lines": 107,
+      "sha256": "8e43cc0480592363cddf50504396173e5586da5cf7e10caa7a7939eaac90b388",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_results_publication_test.go",
+      "lines": 109,
+      "sha256": "5434429fb4cae6ef1c6c7e1ad669df144c46f0e359e2d2d467965575b1aa3e23",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_rewards.go",
+      "lines": 73,
+      "sha256": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_rewards_test.go",
+      "lines": 77,
+      "sha256": "08de6f48bf35cb0317ff2ce48b6c04d759cd161c3a9a269cdb69c3eb35d4b350",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "lines": 26,
+      "sha256": "02fe0036ee1380bce71a994febebe83905dc635f443ac76b7ba19998ee6247c0",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_snapshot_publication.go",
+      "lines": 306,
+      "sha256": "86423830871e5fa107d2ec765d48c3f10b948b2d01b01c7ada049b03d4cb3c1a",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "lines": 318,
+      "sha256": "b939838199e7158fc4108de61d9361f640f180725e1b43d5e94daf62b0d8ae37",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_stats_test.go",
+      "lines": 280,
+      "sha256": "fa6e3d466d010cfcde887cc9833a15c1fef9a8b5778d018b95d05833ea3059ac",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "lines": 146,
+      "sha256": "2f60bbfba12ac51e26a5d3a9c49fe5a38c4ec4a8f63bb5b8622de450f85df00a",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_xp.go",
+      "lines": 75,
+      "sha256": "75ebd71b05a1180282bc57b29ef164901ced726f7f6e4808c627eb33a4429fb4",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/mission_xp_bounds_test.go",
+      "lines": 40,
+      "sha256": "96338c2d789c3ddbe86d06b81fd91b07f639eb36cfd4be2941d88e2270af448c",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_guardian_encounter_test.go",
+      "lines": 345,
+      "sha256": "305e6c01928d9d3b2245dd107a73ed10d667dcd5e8e8f0ef916d9a1f8bb2027e",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_guardian_intro_chronology_test.go",
+      "lines": 282,
+      "sha256": "0f6a3c5cbf000babcc6836f89d07930fbb7df7b2b09710fed2d3611f314ffeca",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_guardian_ordered_startup_test.go",
+      "lines": 380,
+      "sha256": "bf4ac37887f00fb7b6bfd2cb326a9b250f6b50586292ed2482998c436783fc8a",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_guardian_startup_audit_test.go",
+      "lines": 215,
+      "sha256": "7e6a4b0d76e40c6c6ff33e0b6b50b5bf64e14d19157bf09c4d586e174dad8970",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_mission_scene_audit_test.go",
+      "lines": 187,
+      "sha256": "87e2d2bb1281af57004398c178ed467cc1bbe24d2a9b262776ae79f55e7adc89",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_story_lifecycle_audit_test.go",
+      "lines": 178,
+      "sha256": "99d138ac9c5b5a9c4cd13e91e2c39e6bfbd3aec0b8c8d725518e0be174f456a4",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/offline_story_results_causal_test.go",
+      "lines": 290,
+      "sha256": "96f20f2d4204c664d0c43a89e71b7f17299d1d8906b89645999aed012b21cbe6",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_initialization.go",
+      "lines": 64,
+      "sha256": "f9cf791ff2994aa7cd7f6ff9605d50b778e1b86402b58766a1dccca7530b89f0",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_initialization_test.go",
+      "lines": 105,
+      "sha256": "6d62b4c519475ca5fe7c1faf1655d98de9ad7e0a7db140175cc1e5fe5ed8787f",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_mission.go",
+      "lines": 134,
+      "sha256": "c61aa9ad5facdedbdadca52442f09ca8fc568c6691b371ce551f3e28ea3cf544",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_mission_test.go",
+      "lines": 346,
+      "sha256": "1915216284978a193d9bbb4d396623b4e8ef4fd17d6a08c795c1ed520816d9d2",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_network_closure_test.go",
+      "lines": 132,
+      "sha256": "21093c29eb7e6ad8765bbf0868015fa9c384b0b2e87ec513352c50efcc1be76b",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_private_transition_test.go",
+      "lines": 50,
+      "sha256": "028ebd998a106e548bf986c341d207cc2f0f93a9c5b8768ebb02d29dc0ade2bc",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_scan.go",
+      "lines": 64,
+      "sha256": "025882f6ceab26505ad0fbb4b6962da88deb9a4863fa8dbc47719a1365570267",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_scan_test.go",
+      "lines": 72,
+      "sha256": "43cf3fc559c688c47782f5a9e17c7385d9ed3713228f8a91f87ca918d6d78f17",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_scene.go",
+      "lines": 46,
+      "sha256": "db077ff3e31e94668dfd88591fc7aa58e08efa127407bcf85f9e7b413a187e09",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/restoration_test.go",
+      "lines": 57,
+      "sha256": "0995078bf7c1a2e7390c58106ac758ea8ebbb507a492b837856a0203c2cffd96",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_array_sense_test.go",
+      "lines": 123,
+      "sha256": "9b46aee63edf4c0a4042d45b1291fe9c3d6337ef74b24478942256cc9480742f",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_capture_evidence_test.go",
+      "lines": 339,
+      "sha256": "cd8ea66fc92721d8864f6201047965284eef9fb1f5c74f060efc7a1b5b169594",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "lines": 50,
+      "sha256": "cf5bf57f2045b50cbad90c157903b1602a6e99c21018d859816e870f5cac3992",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_decode.go",
+      "lines": 297,
+      "sha256": "07bd5b0a1bc96029d59fe09879fa173fb774a735434faf158f5404166e612c24",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "lines": 588,
+      "sha256": "2056a3670d35849d130c9b2f2454a8189017db9ba456e35ae21a52c675be9a3c",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_delivery_test.go",
+      "lines": 488,
+      "sha256": "1001ef2dbba8a796dbcb4d06d532e1966fbe494fbaeadf3c772c95140d9cc2ef",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_dynamic_value_test.go",
+      "lines": 83,
+      "sha256": "23b883524de92a25e7309b7c428d53c1eca9b490ecdc7424a9d7afb362b12786",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "lines": 3307,
+      "sha256": "f4d9d62aa69a6d1f8aa61af6634567d2f7153b5c45cbd60db05ea88a18a11c39",
+      "method": "Full-entry structural audit: invoked every case; resolved all command identities against authored catalog; serialized every typed state; reviewed declaration/loop/helper structure.",
+      "limitations": "612 total entries across three files; no claim of line-by-line semantic re-RE of each numeric literal. See story-table-audit.json.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "lines": 344,
+      "sha256": "51dc1ed7c448f5ea1e9056a4de308bebb7b68b0ab036e55219a746f8d4084c2d",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_generation_test.go",
+      "lines": 217,
+      "sha256": "eba56ee2d8ec417725a82ed90cdff55c5a9f41903d75fdd32d36288d7100179a",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_global_initialization.go",
+      "lines": 145,
+      "sha256": "a434ed4deb6f843f910693c1809e2185ca77524ea518fe0d92c34c884bbdacaf",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_global_initialization_test.go",
+      "lines": 161,
+      "sha256": "322d5d428688631c5fb90394def7c719282f083990df4a2f5c353781092eefde",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "lines": 308,
+      "sha256": "9fd4629e9ffa2750e52db7235ff5bf367ba10c80d901ff7f5b410b34875d60c6",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_projection_preflight_test.go",
+      "lines": 36,
+      "sha256": "5d3621a2d4cfed4d50d67de3833caafeb3b432da716959db010933e487e299d4",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_scene_commands.go",
+      "lines": 196,
+      "sha256": "b5e22db929f1f798dcd0a47ebcf8c31bc9e3fc9b8fc7950386abe6b36eecc993",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_sense_batch_test.go",
+      "lines": 192,
+      "sha256": "cc3fabdfec8c26a76e5dc83c35a427702d47ba318af2aed70fe7f94bdd6ea42e",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_startup_publication_test.go",
+      "lines": 338,
+      "sha256": "8d1756ba468fa8f028850241b2a0770087b11c0ae1f16b6e5de98f69ab15eac7",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_startup_retry_test.go",
+      "lines": 165,
+      "sha256": "85b84e45b04d1454a4edd66aa3ce244420c3286ae59b25327acb56ba449086c7",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/story_test.go",
+      "lines": 118,
+      "sha256": "3f2cb659feb397a5017745996df6f97ecaa2006f22f927cf258ada2497801683",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/strike_generation.go",
+      "lines": 47,
+      "sha256": "67063a3562aa42645f7f9d2ab0b6324025014e935c12d4a80ecfa2f8d1f041a4",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/strike_sense_test.go",
+      "lines": 108,
+      "sha256": "ba246522589ff3c8ac3f5e83b4a41fcf9ef4d53e419d82a9e536dc608caade81",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_aa_sepiks_vitality.json",
+      "lines": 23,
+      "sha256": "98cbc7d2a7b8919a735b3d3abe3ca7d1268607d477facfb5199173b52e1f9948",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_k_membership.json",
+      "lines": 12,
+      "sha256": "c51c68d97819f8decdebff4d3fee0b07fe81f6a51aaa5032d4f3f210ec69ee4a",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_l_checkpoint_authority.json",
+      "lines": 12,
+      "sha256": "233344b4475687fc652c1ce75705c42cfa373c9a7341eedfd9e6a35a6d82b50e",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_m_checkpoint_authority.json",
+      "lines": 5,
+      "sha256": "5a1ade852a154fbf9717839e66a5cecb35383ce82af7c3a5047b10720fec8321",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_n_checkpoint_authority.json",
+      "lines": 12,
+      "sha256": "00ff953df91776e7f4b7469447e9e6a5c9538e2897ea99f0adf522835494a7d8",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_p_checkpoint_authority.json",
+      "lines": 37,
+      "sha256": "0c58b912e33197daed80b2f1dcba5b88ec4e9808fc8267240ad01ac3a6f71e75",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/devils_lair_z_checkpoint_repeat.json",
+      "lines": 75,
+      "sha256": "96c75e5d09923b4da4254820bca4dba85de54d6b17145b83fbffc3d16651e78b",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/guardian-breach-initial-sense.bin",
+      "lines": 6,
+      "sha256": "53c97304071c71895ddadbb429d82781db17a365d6d94d3a8ac9f0031c330d00",
+      "method": "Complete binary DecodeStorySense parse plus adjacent provenance metadata read.",
+      "limitations": "Independent captured fixture, not production replay; binary line counts are manifest newline counts.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/guardian-breach-initial-sense.json",
+      "lines": 17,
+      "sha256": "a2a86d8755afb95051a28f5c561b2c083588e5d7ab227e0f51c118f43e230607",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/guardian-death-cleanup.json",
+      "lines": 72,
+      "sha256": "ab7269367a529b9d39b16365ce749fdc6298bdf32816a75eb30227cfd4382ea3",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/guardian-holder-sense.bin",
+      "lines": 0,
+      "sha256": "4f5c7ac7623d6d7c37d10fe4f12e9aef2826c8b1f869eb372ddd7dbd41dd1ad0",
+      "method": "Complete binary DecodeStorySense parse plus adjacent provenance metadata read.",
+      "limitations": "Independent captured fixture, not production replay; binary line counts are manifest newline counts.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/testdata/guardian-holder-sense.json",
+      "lines": 16,
+      "sha256": "6b5b69cc428af9abc60fa7b676a26f91bc9a5d5231cc5e8327567c0ded824e40",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_amplifier_projection.go",
+      "lines": 99,
+      "sha256": "f29bb9826e5af208331924dba6287bb1658667230214a3160494acdb4c1108a9",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_amplifier_projection_test.go",
+      "lines": 74,
+      "sha256": "93acfdb79e8238156fb7a8fd43e0e7e91514aed187ed122f47ebe45972e8a8bb",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_bindings.go",
+      "lines": 41,
+      "sha256": "9e0ac40f435ca2717c61c219b47c251236f802d120e9683fd02da7ede5239ee5",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_defense.go",
+      "lines": 41,
+      "sha256": "b94f6346ba95a4655fd1084a9b97a745ccc6dcaa1b81d24713688ae800c0d2ee",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_defense_test.go",
+      "lines": 71,
+      "sha256": "3d20ff2207bbc4dbbc43fdc79dcbd63a6bfe88f42ea379546038b22e81108a0a",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_initialization.go",
+      "lines": 103,
+      "sha256": "67e2571bdac69266d645421cc608b0a596a52c2356f1f917e707436a8bfc9704",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_initialization_test.go",
+      "lines": 152,
+      "sha256": "51263eab29627a8eb66f1c55857bdcd2bc7793b820169494fe00d96b9c334abb",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_objectives.go",
+      "lines": 120,
+      "sha256": "077dad4700f5f705bccf763f691aec2fd594ef37d6afb1603e3cb5490158b087",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_pipe_encounters.go",
+      "lines": 43,
+      "sha256": "6a6c7e3e56cf30d459b6e47a82ef9925201cf1c1854e5ca52fe95fc762b560d2",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_pipe_encounters_test.go",
+      "lines": 241,
+      "sha256": "15518859e5395b838b275904aed3e67238dba9a270e0c72c76796fcf3e4cd376",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_piperoom.go",
+      "lines": 21,
+      "sha256": "f785fe6e6db5de00067f90d1a40756d946c253c6c3b6f58337fd6c363474aea2",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_piperoom_test.go",
+      "lines": 115,
+      "sha256": "89823133db67f8904fddbc0890f65e6ef47027418886ac1a2d3f63f884a1031d",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_scan.go",
+      "lines": 75,
+      "sha256": "6ee32c4c293d4724ff15f3011c044e41366f7ce8f022b606e164655fbccf3789",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_scan_test.go",
+      "lines": 84,
+      "sha256": "21654180fc58c12c0680913044cd50c0175bd86ac51c4d04e809b515593564b0",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_sparrow.go",
+      "lines": 66,
+      "sha256": "125d1e022cd210d5a1a009671789a2ff7d2aca9d640e51a3d5992bde47496a71",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_sparrow_test.go",
+      "lines": 104,
+      "sha256": "d66c437b7d2366a56e0537781fb26096fd00c96eb67eda1a31cd1b1b31ad8653",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/warmind_test.go",
+      "lines": 70,
+      "sha256": "2aad576ca4bba348577d5139264cfd24c0a2f54ea33d7b7ae5a90eb5ae36814d",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/builtin_definitions.go",
+      "lines": 39,
+      "sha256": "f1c383d58ae77070b38e82862bbe4aaf088d7b6a78294cc802c9681f56977ce1",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/definition.go",
+      "lines": 112,
+      "sha256": "981bf7a80df0eab57bb13b589730b6aed4af78b98403a31358ef1206a7d3aea3",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/definition_test.go",
+      "lines": 276,
+      "sha256": "aaa1608ad87fc01eb6efd4e1a6f5797c549707cf8bfa5835206c348249be2530",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_approach_test.go",
+      "lines": 68,
+      "sha256": "9ec183c39e6439e1c35f91c12ba6c952a4bc8a1a2c351784b48ff4461026b48d",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_contract.md",
+      "lines": 182,
+      "sha256": "cae87be71ff8be98c0896cd9ef5c122574c06e191effec2921ae4569321779ca",
+      "method": "Full document read and cross-reference against current production policies/notes.",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_definition.go",
+      "lines": 29,
+      "sha256": "db408c5d3e4cf9f4bf164e0933b4a3401c37334ab280552d9c245fa308f86567",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_guard_presence_test.go",
+      "lines": 189,
+      "sha256": "df24ca08737976d1c46bdbfc41836e93d237caefa18254b4f836be096bb88445",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_independent_four_test.go",
+      "lines": 122,
+      "sha256": "873b512e7bc5f561d4a6004c6358888b9906c1bec96ae0478e48e6a950758dce",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_presence_test.go",
+      "lines": 163,
+      "sha256": "f29366d38e0dc91b3e39e6dbe1c690a19cb48daac91544fe8f45f266d8be3c9a",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_reinforcements_test.go",
+      "lines": 172,
+      "sha256": "3519ee73f517cc10e82382253d72c96c23e978c065bb555d74a52bedc2ac515c",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_sparse_four_test.go",
+      "lines": 143,
+      "sha256": "bbbfb16724d7127026721bb41183803aa8095c6032433927ee7bc960a8172dbf",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_test.go",
+      "lines": 380,
+      "sha256": "c8c1cc09f3671b501991b60178f30bc3d984539362becd40e58e4d02e3e64be7",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_walker_presence_test.go",
+      "lines": 149,
+      "sha256": "29a309b4b62563cfcb9b2cf6dd2764645682119427924f6d3117ebe75085db52",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/devils_lair_walker_test.go",
+      "lines": 119,
+      "sha256": "c945030d72ff1f1cbd4cedf2fc75e07d900369bc1fd013717680312e0bbc02f1",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/event_history_test.go",
+      "lines": 104,
+      "sha256": "291f030832274154b59df6270a735a0023e4979bed1b4fb80be90c75a23672a2",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/guardian_test.go",
+      "lines": 149,
+      "sha256": "26e63499e290d58e33c3207fb7981ca62a4b5c67cb65bd5514e1a422bec6bb1f",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/mission_common.go",
+      "lines": 6,
+      "sha256": "8c0e296395fc9dd1e14c0f5f25e019ab17f4ba898a9461d8d7a0157115bf81ec",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/restoration_definition.go",
+      "lines": 14,
+      "sha256": "2b59b4506e5fc2d6706c19d623168af31ef5b751f24f2f0ee151f5f05a725be1",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/restoration_respawn_test.go",
+      "lines": 214,
+      "sha256": "e434b93be44d1456371cc267241408f58db785a0ccba7c596df0deec8e0f1a1d",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/restoration_scan_test.go",
+      "lines": 112,
+      "sha256": "3ebb4a7602bf071a23e8b9a1361deae3af18f90b91812e340d3ef0d08bc26bab",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/runtime.go",
+      "lines": 399,
+      "sha256": "e7f8bbc540ad79353009b945b7b19163f0177ea05e2df333f8ad7ad63740366b",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/runtime_test.go",
+      "lines": 386,
+      "sha256": "78a289599772b9d2127aaab3910a8188399e34bf032001da316976dfb2dbba86",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/scripts/dark_within.js",
+      "lines": 52,
+      "sha256": "2dbd4c10d3a49e8fa226f7451c3751cb3302a011c3108f81175678e570e3eb4a",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/scripts/devils_lair.js",
+      "lines": 275,
+      "sha256": "83845fa272d851a94fd641365a216a5f4b815051d0f18be29ffa263ce45fc795",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/scripts/guardian.js",
+      "lines": 61,
+      "sha256": "37260bf4c0dd64be8c1ad32be5fdfa715a6ff25ee241e794abdb17e7c21b383e",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "lines": 83,
+      "sha256": "9a1ea89081e9afaf6120caf341feff3e0f870031dd55441aeba9f6ca6c93f50d",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/scripts/restoration.js",
+      "lines": 123,
+      "sha256": "6d459d23fa7a98c3de01eda667bcc69ef4280302aba0ee63a4decd1fee1f5ba5",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/scripts/warmind.js",
+      "lines": 183,
+      "sha256": "e520a234034fb47c4474938ec91cb1c5c2375a4c99a557c8023f4b94809cc1b8",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/testdata/devils_lair_j_sparse_four.json",
+      "lines": 70,
+      "sha256": "497743218ae6d8639fb7165e5fc3e41ff1bb2a80ad4a5868b123e63e27bdb284",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/testdata/devils_lair_w_walker_presence.json",
+      "lines": 533,
+      "sha256": "52f45dae85c0d68e56f32967f0b985e5e76165f944e58393a4679ab3c071787e",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/testdata/devils_lair_x_hive02.json",
+      "lines": 155,
+      "sha256": "abf18f87b91fceec53e4f477c4396ae64e5d6804ad99faf817d6d1c79f520085",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/testdata/devils_lair_z_lair_presence.json",
+      "lines": 124,
+      "sha256": "3091211e6cbf8f10e5ddbc34d9e76386457426c818d652b757daa08a8c6c81fe",
+      "method": "Parsed entire JSON and inspected all entries/metadata; traced fixture consumer tests.",
+      "limitations": "Embedded captured hex retained as independent test evidence; not individually re-REd.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/warmind_definition.go",
+      "lines": 20,
+      "sha256": "a1854b5f6bdce0963f5dfa3d111b2ec00a3e10fb38195b8004445610294eaea8",
+      "method": "Full contiguous source read; call-path and state/ownership analysis",
+      "limitations": "No independent Ghidra re-derivation or dynamic gameplay run.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/warmind_pipe_encounters_test.go",
+      "lines": 133,
+      "sha256": "46753a3cb75a7468cd2776575c9aa9bf79a754ed7f8aa618eb6b25c48a37485b",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/warmind_piperoom_test.go",
+      "lines": 109,
+      "sha256": "dd6d45adbbc573a7d531e37dd8a273242ea444a1f9b2fbd70b570376bae69378",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/warmind_respawn_test.go",
+      "lines": 204,
+      "sha256": "09d33003c743622e7f5bbf54978b79f962b256ac0ddc21476ee6a7179323d2c2",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/warmind_scan_test.go",
+      "lines": 91,
+      "sha256": "4b2c44a2849485f4cd4f3b468906222245cc65cf93fd68e11d2936d2a9001872",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/game/warmind_test.go",
+      "lines": 128,
+      "sha256": "a7799ca66dd8f5c2308628e238e77896f733d0de30e574cc5947e67ebea0706d",
+      "method": "Full contiguous line-by-line test read, all setup/assertions/fixtures; inspected relation to live implementation.",
+      "limitations": "Focused new probes only; full suite already run by root.",
+      "unchanged_at_review_completion": true
+    }
+  ]
+}

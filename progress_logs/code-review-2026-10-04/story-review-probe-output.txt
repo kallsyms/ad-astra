@@ -1,0 +1,19 @@
+=== RUN   TestReviewStoryPrefix
+    story_review_probe_test.go:25: validPrefix=0 decodedRecords=1 adapterReceived=true
+    story_review_probe_test.go:25: validPrefix=2 decodedRecords=1 adapterReceived=<nil>
+    story_review_probe_test.go:25: validPrefix=512 decodedRecords=1 adapterReceived=<nil>
+--- PASS: TestReviewStoryPrefix (0.12s)
+=== RUN   TestReviewGuardianMixedObject
+    story_review_probe_test.go:31: original={Prefix:0 Records:[{SchemaFields:map[1:{Value:222 Children:map[]} 6:{Value:1 Children:map[]} 10:{Value:0 Children:map[]} 11:{Value:1 Children:map[]}] PlayerCore:[] PlayerState:<nil> NativeFields:map[1:222 6:1 10:0 11:1] Sensor:{Key:4228793763 Variant:2 Index:91} State:0 Enabled:false Counter:0 Words:[0 0] Values:[] Sequence:4}]}
+    story_review_probe_test.go:37: mixed complete stream records=2 reportKeys={4228793763 2 91},{4228793763 2 87} narrowAccepted=false
+    story_review_probe_test.go:39: single prefix=0 decoderErr=<nil> narrowAccepted=true
+    story_review_probe_test.go:39: single prefix=2 decoderErr=<nil> narrowAccepted=false
+    story_review_probe_test.go:39: single prefix=512 decoderErr=<nil> narrowAccepted=true
+--- PASS: TestReviewGuardianMixedObject (0.00s)
+=== RUN   TestReviewAllStoryTableEntries
+    story_review_probe_test.go:56: audited 126 command sets, 612 entries, 0 errors
+    story_review_probe_test.go:57: fixture testdata/guardian-breach-initial-sense.bin bytes=1289 records=76
+    story_review_probe_test.go:57: fixture testdata/guardian-holder-sense.bin bytes=17 records=1
+--- PASS: TestReviewAllStoryTableEntries (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	0.938s

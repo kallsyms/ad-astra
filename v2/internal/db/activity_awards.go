@@ -38,7 +38,7 @@ type ActivityProgressionAward struct {
 // delivery retries proceed even if no new inventory reference slots are free.
 func (s *Store) ActivityAwardReceipt(ctx context.Context, instanceID, eventID, characterID string) (ActivityAward, bool, error) {
 	var encoded string
-	err := s.db.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`, instanceID, eventID, characterID).Scan(&encoded)
+	err := s.db.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=? AND (?='' OR character_id IN (SELECT id FROM characters WHERE account_id=?))`, instanceID, eventID, characterID, s.accountID, s.accountID).Scan(&encoded)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ActivityAward{}, false, nil
 	}
@@ -63,6 +63,9 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 
 func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAward) (ActivityAward, bool, error) {
 	fail := func(err error) (ActivityAward, bool, error) { return ActivityAward{}, false, err }
+	if s.accountID != "" && s.accountID != award.AccountID {
+		return fail(fmt.Errorf("activity award account ownership mismatch"))
+	}
 	if award.InstanceID == "" || award.EventID == "" || len(award.EventID) > 256 {
 		return fail(fmt.Errorf("activity award identity required"))
 	}
@@ -237,7 +240,7 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 
 // PendingActivityAwards survives a disconnect between results and Director return.
 func (s *Store) PendingActivityAwards(ctx context.Context, characterID string) ([]ActivityAward, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT a.receipt_json FROM activity_awards a WHERE a.character_id=? AND EXISTS(SELECT 1 FROM activity_pending_rewards p WHERE p.instance_id=a.instance_id AND p.event_id=a.event_id AND p.character_id=a.character_id) ORDER BY a.instance_id,a.event_id`, characterID)
+	rows, err := s.db.QueryContext(ctx, `SELECT a.receipt_json FROM activity_awards a WHERE a.character_id=? AND (?='' OR a.character_id IN (SELECT id FROM characters WHERE account_id=?)) AND EXISTS(SELECT 1 FROM activity_pending_rewards p WHERE p.instance_id=a.instance_id AND p.event_id=a.event_id AND p.character_id=a.character_id) ORDER BY a.instance_id,a.event_id`, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -272,6 +275,10 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 		return false, err
 	}
 	defer tx.Rollback()
+	var owned string
+	if err = tx.QueryRowContext(ctx, `SELECT id FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&owned); err != nil {
+		return false, err
+	}
 	// Serialize delivery with other character inventory mutations on PostgreSQL.
 	if tx.postgres {
 		var locked string

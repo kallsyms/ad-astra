@@ -89,30 +89,6 @@ func TestGeneratedRequestParsers(t *testing.T) {
 	if !ok || usePackage.PackageKey != 0 || hex.EncodeToString(usePackage.Tail) != "4af14000000080" {
 		t.Fatalf("use-package parser = %+v ok=%v", usePackage, ok)
 	}
-	questProgressionPayload, err := hex.DecodeString("038896800180008000004400")
-	if err != nil {
-		t.Fatal(err)
-	}
-	questProgression, ok := ParseQuestProgressionRequest(questProgressionPayload)
-	if !ok || questProgression.Marker != QuestProgressionInitial975BTo98B4 {
-		t.Fatalf("quest-progression parser = %+v ok=%v", questProgression, ok)
-	}
-	otherQuestProgression, ok := ParseQuestProgressionRequest([]byte{0x03, 0x88, 0x89, 0x80, 0x23, 0x80, 0x00, 0x7f, 0xff, 0xff, 0xff, 0x00})
-	if !ok || otherQuestProgression.Marker != QuestProgressionZavalaRestoration {
-		t.Fatalf("other quest-progression parser = %+v ok=%v, want Zavala marker", otherQuestProgression, ok)
-	}
-	rahoolPayload, err := hex.DecodeString("0385918071800000003518f33e80")
-	if err != nil {
-		t.Fatal(err)
-	}
-	rahool, ok := ParseRahoolDecryptionRequest(rahoolPayload)
-	if !ok || rahool.Marker != RahoolDecryptionEngramTo8149 {
-		t.Fatalf("rahool parser = %+v ok=%v", rahool, ok)
-	}
-	otherRahool, ok := ParseRahoolDecryptionRequest([]byte{0x03, 0x85, 0x91, 0x80, 0xc6, 0x80, 0x00, 0x00, 0x00, 0x35, 0x18, 0xf3, 0x3a, 0x80})
-	if !ok || otherRahool.Marker != "" {
-		t.Fatalf("other rahool parser = %+v ok=%v, want unrecognized marker", otherRahool, ok)
-	}
 	equip, ok := ParseEquipItemRequest([]byte{0x01, 0x93, 0x60, 0x00, 0x00, 0x19, 0xd4, 0x57, 0x93, 0x72, 0x00})
 	if !ok || equip.ItemKey != 0x60000019d4579372 || equip.Tail != 0 {
 		t.Fatalf("equip parser = %+v ok=%v", equip, ok)

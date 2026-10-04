@@ -1,0 +1,45 @@
+package stun
+
+import (
+	"bytes"
+	"encoding/hex"
+	"github.com/kallsyms/ad-astra/internal/stunwire"
+	"net"
+	"testing"
+	"time"
+)
+
+func TestReview1004RekeyRouting(t *testing.T) {
+	s := &Server{}
+	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074}
+	id, key := []byte{1, 2, 3, 4, 5, 6, 7, 8}, bytes.Repeat([]byte{0x49}, 16)
+	session := s.ensureBDDTLSSessionWithKey(remote, id, key, nil)
+	originalTag := append([]byte(nil), session.serverTag...)
+	now := time.Now()
+	for i := 0; i < 2; i++ {
+		peer := newBDDTLSSessionWithKey(id, key)
+		packet, ok := s.issueBDDTLSChallenge(session, remote, peer.serverTag, now.Add(time.Duration(i)*time.Second))
+		if !ok {
+			t.Fatal("challenge rejected")
+		}
+		ack, err := stunwire.ParseInitAck(packet)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fields, ok := stunwire.ParseCookieEcho(stunwire.MarshalCookieEcho(ack, peer.commonAddress, peer.publicKey))
+		if !ok {
+			t.Fatal("echo parse")
+		}
+		if _, ok = s.acceptBDDTLSChallenge(session, remote, fields, now.Add(time.Duration(i)*time.Second)); !ok {
+			t.Fatal("valid echo rejected")
+		}
+	}
+	if bytes.Equal(originalTag, session.serverTag) {
+		t.Fatal("did not rekey")
+	}
+	t.Logf("after rekey: current tag routes=%t; retired tag routes=%t", s.findBDDTLSSession(remote, session.serverTag) == session, s.findBDDTLSSession(remote, originalTag) == session)
+	s.bddtlsMu.Lock()
+	s.removeBDDTLSSessionLocked(remote.String()+"/"+hex.EncodeToString(id), session)
+	t.Logf("after removal: sessions=%d; retained remote tags=%d", len(s.bddtlsSessions), len(s.bddtlsTags[remote.String()]))
+	s.bddtlsMu.Unlock()
+}

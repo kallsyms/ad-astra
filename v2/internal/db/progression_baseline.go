@@ -18,15 +18,27 @@ func initializeMissingRewardProgressionTx(ctx context.Context, tx *transaction, 
 	if slot < 0 || slot >= count {
 		return fmt.Errorf("unknown reward progression slot %d", slot)
 	}
+	var exists int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM reward_progressions WHERE character_id=? AND slot=?`, cid, slot).Scan(&exists); err != nil {
+		return err
+	}
+	if exists != 0 {
+		return nil
+	}
 	var raw string
 	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, cid).Scan(&raw); err != nil {
 		return err
 	}
 	var p struct {
-		Initial [][3]int32 `json:"initial_progressions"`
+		Initial   [][3]int32 `json:"initial_progressions"`
+		CreatedBy string     `json:"created_by"`
 	}
 	if err := json.Unmarshal([]byte(raw), &p); err != nil {
 		return err
+	}
+	level, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+	if ok && slot == level.Slot && p.CreatedBy == "bungie-import" && slot >= len(p.Initial) {
+		return fmt.Errorf("imported character level XP baseline is missing")
 	}
 	var v [3]int32
 	if slot < len(p.Initial) {

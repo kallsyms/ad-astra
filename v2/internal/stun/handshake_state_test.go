@@ -84,9 +84,15 @@ func TestCookieChallengeBindingFreshnessAndDuplicate(t *testing.T) {
 	if restart.LocalTag == ack.LocalTag || restart.LocalTieTag != ack.LocalTag || restart.PeerTieTag != ack.PeerTag || session.keys != previousKeys || session.sendSeq != 7 {
 		t.Fatal("restart changed live state before validation")
 	}
+	if server.findBDDTLSSession(remote, ack.LocalTag[:]) != session || server.findBDDTLSSession(remote, restart.LocalTag[:]) != nil {
+		t.Fatal("unvalidated restart changed routing")
+	}
 	restartFields, _ := stunwire.ParseCookieEcho(stunwire.MarshalCookieEcho(restart, replacement.commonAddress, replacement.publicKey))
 	if _, accepted = server.acceptBDDTLSChallenge(session, remote, restartFields, now.Add(59*time.Second)); !accepted {
 		t.Fatal("valid restart rejected")
+	}
+	if server.findBDDTLSSession(remote, restart.LocalTag[:]) != session || server.findBDDTLSSession(remote, ack.LocalTag[:]) != nil {
+		t.Fatal("accepted restart did not replace routing")
 	}
 	if session.keys == previousKeys || session.sendSeq != 0 || !bytes.Equal(session.serverTag, restart.LocalTag[:]) {
 		t.Fatal("restart did not install new transport")
@@ -97,13 +103,21 @@ func TestCookieChallengeBindingFreshnessAndDuplicate(t *testing.T) {
 	if _, err := session.decryptData(oldPacket); err == nil {
 		t.Fatal("old encrypted packet accepted after rekey")
 	}
+	server.bddtlsMu.Lock()
+	for key := range server.bddtlsSessions {
+		server.removeBDDTLSSessionLocked(key, session)
+	}
+	server.bddtlsMu.Unlock()
+	if len(server.bddtlsTags) != 0 {
+		t.Fatal("retired rekey retains routing")
+	}
 }
 
 func TestSessionPrivateKeysAndChallengesAreFresh(t *testing.T) {
 	server := &Server{}
 	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074}
-	first := server.ensureBDDTLSSession(remote, []byte{1, 2, 3, 4, 5, 6, 7, 8})
-	second := server.ensureBDDTLSSession(remote, []byte{8, 7, 6, 5, 4, 3, 2, 1})
+	first := server.ensureBDDTLSSessionWithKey(remote, []byte{1, 2, 3, 4, 5, 6, 7, 8}, bytes.Repeat([]byte{0x49}, 16), nil)
+	second := server.ensureBDDTLSSessionWithKey(remote, []byte{8, 7, 6, 5, 4, 3, 2, 1}, bytes.Repeat([]byte{0x49}, 16), nil)
 	if bytes.Equal(first.publicKey, second.publicKey) || bytes.Equal(first.serverTag, second.serverTag) {
 		t.Fatal("sessions share transport identity")
 	}

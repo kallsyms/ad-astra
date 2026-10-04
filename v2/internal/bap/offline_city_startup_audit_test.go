@@ -43,9 +43,9 @@ func TestOfflineCityPublicationInventory(t *testing.T) {
 						if !ok {
 							t.Fatal("C15", frame.Order)
 						}
-						var goal *WorldAuthorityGoal
-						if authority.GoalState != nil {
-							value, err := ParseWorldAuthorityGoal(authority.GoalState)
+						var goal *WorldSliceTransitionState
+						if authority.SliceTransitionState != nil {
+							value, err := ParseWorldSliceTransitionState(authority.SliceTransitionState)
 							if err != nil {
 								t.Fatal(err)
 							}

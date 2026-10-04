@@ -200,6 +200,12 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 // 8080097d: up to 25 12-bit event IDs; optional argument list (25 u32s);
 // a nine-bit byte length (capacity 500), and the event-specific payload.
 // The payload is retained, not assigned guessed field names.
+// Retail2934 fits header-only80800c87 (99 bits), with no target identity.
+// Retail2805 fits80802f35 (463 bits): header, player at native+18, authored
+// target token+40, vector+50 and unknown u32+60. These are native offsets,
+// not fixed wire offsets. Independent package-token matches favor this layout
+// over an equally consuming five-u32 tail; producer binding is unresolved.
+// See notes/server-workaround-research.md for the target matches and limits.
 type StoryIncident struct {
 	Events    []uint16 `json:"events"`
 	Arguments []uint32 `json:"arguments,omitempty"`

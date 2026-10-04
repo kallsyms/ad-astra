@@ -486,3 +486,5 @@ func TestStoryAuxiliaryRecoveryWaitsForLocalRegistration(t *testing.T) {
 		t.Fatal("auxiliary replacement lost or reapplied activation")
 	}
 }
+
+func (c *storyPartialWriteConn) SetWriteDeadline(time.Time) error { return nil }

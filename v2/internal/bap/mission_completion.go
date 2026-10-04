@@ -309,6 +309,7 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		return nil
 	} // Results follow the ship cinematic's live retirement.
 	deadline := time.UnixMilli(receipt.CompletedAtUnixMilli).Add(30 * time.Second)
+	a.resultsDeadline = deadline
 	remaining := max(int32(0), int32((time.Until(deadline)+100*time.Millisecond-1)/(100*time.Millisecond)))
 	if err = a.sendMissionCountdown(ctx, remaining); err != nil {
 		return err
@@ -322,21 +323,28 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 
 // Caller holds the activity lock. after must queue callbacks, never run them
 // inline. Injection keeps failure/retry tests independent of the 30-second wait.
-// This is same-session recovery only: no retired instance or replacement stream
-// inherits this timer. Successful dispatch is durable under the stable event ID.
+// The deadline comes from the durable award receipt and belongs to this activity.
+// Replacement owners re-arm it without extending the countdown; retired launches
+// never transfer it. Successful dispatch uses a stable durable event ID.
 func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *Session, delay time.Duration, after func(time.Duration, func()), drain func(context.Context) error) {
 	stopped := func() bool {
 		return ctx.Err() != nil || a.retired || primary == nil || primary.closed.Load() || a.sockets[0] != primary
 	}
-	if a.resultsScheduled || stopped() {
+	if a.resultsDelivered || (a.resultsScheduled && a.resultsOwner == primary) || stopped() {
 		return
 	}
 	a.resultsScheduled = true
+	a.resultsOwner = primary
+	a.resultsGeneration++
+	generation := a.resultsGeneration
 	retryDelay := time.Second
 	var attempt func()
 	attempt = func() {
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		if generation != a.resultsGeneration {
+			return
+		}
 		if stopped() {
 			a.resultsScheduled = false
 			return
@@ -346,6 +354,7 @@ func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *
 			err = drain(ctx)
 		}
 		if err == nil {
+			a.resultsDelivered = true
 			return // Completed latch prevents subsequent completion retries.
 		}
 		if stopped() {
@@ -357,6 +366,17 @@ func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *
 		retryDelay = min(2*retryDelay, 30*time.Second)
 	}
 	after(max(time.Duration(0), delay), attempt)
+}
+
+// Called after a successful drain under the activity lock. The normal admitted
+// input path reaches this after replacement, even when completion was already
+// drained and cannot emit another scheduling command.
+func (a *activityInstance) resumeMissionResults(ctx context.Context) {
+	if a.resultsDeadline.IsZero() || a.resultsDelivered {
+		return
+	}
+	primary := a.sockets[0]
+	a.scheduleMissionResults(ctx, primary, time.Until(a.resultsDeadline), func(delay time.Duration, callback func()) { time.AfterFunc(delay, callback) }, a.drain)
 }
 
 func buildMissionCompletedStatusFor(token [8]byte, activity uint16, state uint32) []byte {

@@ -14,6 +14,10 @@
             ctx.state.phase = "ship_scan";
             ctx.state.shipScanStartedAt = event.atUnixMilli || 0;
             ctx.state.shipScanStage = "return";
+            // The 28/30/36-second stages below are empirical mission wall-time
+            // policy. Neither authored durations nor client completion gates
+            // have been recovered; performance argument updates are server
+            // outputs, not evidence of those gates. See notes/combat-checkpoint-protocol.md.
             ctx.state.shipScanDeadline = ctx.state.shipScanStartedAt + 28000;
             ctx.state.crashSiteInteracted = true;
             ctx.emit("objective.complete", {id: "crash_site"});
@@ -56,20 +60,19 @@
         if (ctx.state.phase !== "dock_combat" && ctx.state.phase !== "archon_combat") return;
         if (ctx.state.phase === "dock_combat" && event.group.indexOf("dock_") !== 0 || ctx.state.phase === "archon_combat" && event.group.indexOf("archon_") !== 0) return;
         if (!ctx.state.groups) ctx.state.groups = {};
-        var old = ctx.state.groups[event.group];
-        if (old && old.sequence >= event.sequence) return;
-        ctx.state.groups[event.group] = {state: event.state, sequence: event.sequence,
-            active: !ctx.state.encounterInterrupted && (event.state === 4 || !!(old && old.active)),
-            // A genuinely cleared support remains earned across ordinary
-            // respawn. A new live active report reopens that group instead.
-            completedBeforeInterruption: !!(old && old.completedBeforeInterruption) &&
-                (ctx.state.encounterInterrupted || event.state !== 4)};
-        // A dead solo player's cleanup also reports active squads as clear.
-        // Keep sequence observations, but do not treat teardown as victory.
-        if (ctx.state.encounterInterrupted) return;
+        var group = ctx.state.groups[event.group] || {sequence:0, active:false, cleared:false};
+        if (!MissionCommon.observeState(group, event)) return;
+        ctx.state.groups[event.group] = group;
+        // Keep watermarks during teardown, without turning cleanup into victory.
+        if (ctx.state.encounterInterrupted) {
+            group.active = false;
+            group.cleared = false;
+            return;
+        }
+        MissionCommon.observeSimpleClear(group, event, "completedBeforeInterruption");
         var cleared = function (name) {
-            var g = ctx.state.groups[name];
-            return g && g.active && g.state === 2;
+            var current = ctx.state.groups[name];
+            return current && current.active && current.state === 2;
         };
         if (ctx.state.phase === "dock_combat" && cleared("dock_5") && cleared("dock_6")) {
             ctx.state.phase = "archon_combat";
@@ -91,9 +94,9 @@
                 ctx.state.encounterInterrupted = true;
                 Object.keys(ctx.state.groups || {}).forEach(function (name) {
                     var group = ctx.state.groups[name];
-                    group.completedBeforeInterruption = !!group.completedBeforeInterruption ||
-                        (group.active && group.state === 2);
-                    group.active = false;
+                    // Persisted pre-shared-helper groups have no cleared field.
+                    if (group.cleared === undefined) group.cleared = group.active && group.state === 2;
+                    MissionCommon.interruptSquad(group, "completedBeforeInterruption");
                 });
             }
         }
@@ -108,7 +111,7 @@
         // reopens them. Respawn alone neither completes nor restarts squads.
         Object.keys(ctx.state.groups || {}).forEach(function (name) {
             var group = ctx.state.groups[name];
-            group.active = !!group.completedBeforeInterruption;
+            MissionCommon.resumeSquad(group, "completedBeforeInterruption");
         });
     });
     ctx.on("mission.countdown.elapsed", function () {

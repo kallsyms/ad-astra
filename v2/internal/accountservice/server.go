@@ -216,20 +216,11 @@ func New(store *Store, cfg Config) (*Server, error) {
 	mux.HandleFunc("POST /internal/introspect", s.introspect)
 	mux.HandleFunc("POST /internal/import", s.snapshot)
 	mux.HandleFunc("GET /.well-known/oauth-authorization-server", s.discovery)
-	s.handler = s.Sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "strict-origin")
-		formTargets := "'self' " + s.Config.BungieAuthorizeURL
-		for _, c := range s.Config.Consumers {
-			formTargets += " " + c.RedirectURI
-		}
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.bungie.net; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action "+formTargets)
-		r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
+	browser := s.Sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if s.Sessions.GetString(r.Context(), "csrf") == "" {
 			s.Sessions.Put(r.Context(), "csrf", securetoken.New())
 		}
-		if r.Method == "POST" && !strings.HasPrefix(r.URL.Path, "/internal/") && r.URL.Path != "/oauth/token" && r.URL.Path != "/oauth/revoke" {
+		if r.Method == "POST" {
 			if r.Header.Get("Origin") != "" && r.Header.Get("Origin") != cfg.Origin {
 				http.Error(w, "invalid origin", http.StatusForbidden)
 				return
@@ -241,8 +232,36 @@ func New(store *Store, cfg Config) (*Server, error) {
 		}
 		mux.ServeHTTP(w, r)
 	}))
+	s.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin")
+		formTargets := "'self' " + s.Config.BungieAuthorizeURL
+		for _, c := range s.Config.Consumers {
+			formTargets += " " + c.RedirectURI
+		}
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.bungie.net; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action "+formTargets)
+		r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
+		if browserSessionRoute(r.URL.Path) {
+			browser.ServeHTTP(w, r)
+		} else {
+			mux.ServeHTTP(w, r)
+		}
+	})
 	return s, nil
 }
+
+// Only browser flows need cookies and CSRF state. Machine authentication,
+// discovery and static resources must not create persistent sessions.
+func browserSessionRoute(path string) bool {
+	switch path {
+	case "/", "/account", "/inventory", "/inventory/api", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/imports/status", "/tokens", "/tokens/revoke", "/oauth/authorize":
+		return true
+	default:
+		return false
+	}
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.handler.ServeHTTP(w, r) }
 func (s *Server) uid(r *http.Request) string                       { return s.Sessions.GetString(r.Context(), "uid") }
 func (s *Server) require(w http.ResponseWriter, r *http.Request) string {

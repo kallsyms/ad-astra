@@ -32,7 +32,7 @@ func TestNormalizeOptionsPrecedence(t *testing.T) {
 func TestSharedBuildersResolveCurrentLease(t *testing.T) {
 	for _, retail := range []bool{false, true} {
 		before := time.Now().Unix()
-		root, err := wire.Parse(SuccessResponse(Options{RetailRoot: retail, RetailKeys: retail}))
+		root, err := wire.Parse(SuccessResponse(Options{RetailRoot: retail}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -72,7 +72,7 @@ func TestSharedBuildersResolveCurrentLease(t *testing.T) {
 // independent of the retail-compatible key/configuration options.
 func TestNetworkProfileVectorIsExplicit(t *testing.T) {
 	for _, retail := range []bool{false, true} {
-		opts := Options{RetailKeys: retail, SessionBlob: []byte("owned bearer")}
+		opts := Options{RetailContent: retail, SessionBlob: []byte("owned bearer")}
 		for _, vector := range []*NetworkProfileVector{nil, {X: 1.5, Y: -2.25, Z: 0}} {
 			opts.NetworkProfileVector = vector
 			root, err := wire.Parse(SuccessResponse(opts))

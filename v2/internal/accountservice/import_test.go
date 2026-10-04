@@ -73,7 +73,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 			response = map[string]any{"data": map[string]any{"buckets": []any{map[string]any{"bucketHash": uint32(4046403665), "items": []any{vaultWeapon}}}}}
 
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Progression/":
-			response = map[string]any{"data": map[string]any{"progressions": []any{map[string]any{"progressionHash": uint32(3233510749), "currentProgress": 1500, "dailyProgress": 50, "weeklyProgress": 100, "level": 1}}}}
+			response = map[string]any{"data": map[string]any{"levelProgression": map[string]any{"progressionHash": uint32(1716568313), "currentProgress": 150000}, "progressions": []any{map[string]any{"progressionHash": uint32(3233510749), "currentProgress": 1500, "dailyProgress": 50, "weeklyProgress": 100, "level": 1}}}}
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Activities/":
 			response = map[string]any{"data": map[string]any{"available": []any{map[string]any{"activityHash": uint32(123), "canLead": true, "isCompleted": true}}}}
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Advisors/V2/":
@@ -143,7 +143,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		t.Fatal(balances, e)
 	}
 	reputation, e := scoped.ListRewardProgressions(ctx, chars[0].ID)
-	if e != nil || len(reputation) != 1 || reputation[0].Slot != 17 || reputation[0].Values != [3]int32{1500, 50, 100} {
+	if e != nil || len(reputation) != 2 || reputation[0].Slot != 5 || reputation[0].Values != [3]int32{150000, 0, 0} || reputation[1].Slot != 17 || reputation[1].Values != [3]int32{1500, 50, 100} {
 		t.Fatal(reputation, e)
 	}
 	history, e := scoped.ImportedQuestHistory(ctx, chars[0].ID)

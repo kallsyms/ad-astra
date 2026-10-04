@@ -85,7 +85,7 @@ func readBubbleDelta(r *bubbleReader) bubbleDelta {
 	d := bubbleDelta{Flags: authority.Flags, OtherFlags: authority.OtherFlags, State: authority.State}
 	// The reference-only adapter intentionally rejects richer authority changes.
 	// The shared decoder still validates every nested field before this policy.
-	if len(authority.Identity) != 0 || len(authority.IdentityArrays) != 0 || authority.ExtraState != nil || authority.GoalState != nil {
+	if len(authority.Identity) != 0 || len(authority.IdentityArrays) != 0 || authority.ResetState != nil || authority.SliceTransitionState != nil {
 		r.err = fmt.Errorf("unsupported bubble authority fields")
 	}
 	reference := func(v *worldReference) *bubbleReference {
@@ -182,9 +182,9 @@ func writeBubbleMember(w *SchemaBitWriter, m bubbleMember) {
 }
 
 type towerBubbleState struct {
-	admittedGroup             bool // Core-bound cache; legacy shared-room observers retain their solo guard.
-	localGroup                int  // Admitted membership slot; legacy solo construction owns slot zero.
-	generated                 bool
+	admittedGroup bool // Core-bound cache; legacy shared-room observers retain their solo guard.
+	localGroup    int  // Admitted membership slot; legacy solo construction owns slot zero.
+
 	tower, active             bool
 	membersDirty              bool
 	handoff                   bool
@@ -203,6 +203,7 @@ type towerBubbleState struct {
 	sensorOwner               uint64
 	purgeReceived             bool // C1a request received and the server S18 purge queued.
 	pendingScene              []byte
+	sharedScene               *bubbleReference // Last successfully initialized shared client scene.
 	current, requested        *bubbleReference
 	members                   []bubbleMember
 	global, world             []byte
@@ -234,6 +235,10 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 		}
 	case 0x02:
 		b.world = append([]byte(nil), resp.Body...)
+	case 0x2a:
+		if len(resp.Body) == 2 {
+			b.epoch = resp.Body[0]
+		}
 	case 0x17:
 		if len(resp.Body) == 1538 {
 			b.epoch = resp.Body[0]
@@ -420,7 +425,7 @@ func (b *towerBubbleState) response(token [8]byte, kind SelectedAccountKind, bod
 	b.responseContext++
 	r := NewSelectedAccountResponse(token, kind, body)
 	r.Context = b.responseContext
-	r.generated = b.generated
+
 	return r
 }
 

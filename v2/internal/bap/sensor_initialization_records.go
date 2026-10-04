@@ -5,9 +5,8 @@ import (
 	"sort"
 )
 
-// Keep the serialized ownership map opaque: its optional count is a biased
-// schema scalar, not a wire-controlled number of entries. The map always has
-// 65 slots. HeaderBits includes epoch, map, sequence and stream-start bit.
+// HeaderBits includes epoch, typed ownership, sequence and stream-start bit.
+// Ownership always has 65 slots; its optional scalar is not an array length.
 type sensorInitializationRecords struct {
 	HeaderBits int
 	Header     SensorStreamHeader
@@ -35,32 +34,51 @@ func parseSensorInitializationRecords(body []byte) (sensorInitializationRecords,
 		return out, fmt.Errorf("invalid initial sensor header: %w", r.err)
 	}
 	out.HeaderBits = r.BitOffset()
+	var err error
+	out.Records, err = readSensorRecords(r, body)
+	if err != nil {
+		return out, err
+	}
 	seen := map[StorySensorKey]bool{}
-	// Each record consumes at least 89 bits including presence and one data bit.
-	// This limit is derived from the available bytes, never an untrusted count.
-	maxRecords := (len(body)*8 - out.HeaderBits) / 89
-	for r.bit() && r.err == nil {
-		key := StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}
-		n := r.u(32)
-		if r.err != nil || n == 0 || n > uint64(len(body)*8-r.BitOffset()) {
-			return out, fmt.Errorf("invalid initial sensor extent")
-		}
-		if key.Variant < 0 || key.Variant > 125 || key.Index < 0 {
-			return out, fmt.Errorf("invalid initial sensor key %+v", key)
+	for _, record := range out.Records {
+		key := record.Key
+		if key.Variant < 0 || key.Variant > 125 || key.Index < 0 || record.Bits == 0 {
+			return out, fmt.Errorf("invalid initial sensor %+v", key)
 		}
 		if seen[key] {
 			return out, fmt.Errorf("duplicate initial sensor %+v", key)
 		}
-		if len(out.Records) >= maxRecords {
-			return out, fmt.Errorf("initial sensor record count exceeds framing")
-		}
 		seen[key] = true
-		out.Records = append(out.Records, orderedInitialSensorRecord{key, initialSensorRecord{readOpaqueBits(r, int(n)), int(n)}})
-	}
-	if !r.padding() {
-		return out, fmt.Errorf("invalid initial sensor padding")
 	}
 	return out, nil
+}
+
+// readSensorRecords owns S05 record framing independently of initializer policy.
+// Opaque filtering preserves empty records and repeated/unknown identities;
+// initialization validates its stronger identity and extent rules separately.
+func readSensorRecords(r *bubbleReader, body []byte) ([]orderedInitialSensorRecord, error) {
+	var records []orderedInitialSensorRecord
+	for r.bit() && r.err == nil {
+		key := StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}
+		n := r.u(32)
+		if r.err != nil || n > uint64(len(body)*8-r.BitOffset()) {
+			return nil, fmt.Errorf("sensor record exceeds body")
+		}
+		records = append(records, orderedInitialSensorRecord{key, initialSensorRecord{readOpaqueBits(r, int(n)), int(n)}})
+	}
+	if !r.padding() {
+		return nil, fmt.Errorf("invalid sensor record tail")
+	}
+	return records, nil
+}
+
+func (record orderedInitialSensorRecord) write(w *SchemaBitWriter) {
+	w.WriteBit(true)
+	w.WriteUint(uint64(record.Key.Key), 32)
+	w.WriteUint(uint64(record.Key.Variant+1), 7)
+	w.WriteUint(uint64(record.Key.Index+32768), 16)
+	w.WriteUint(uint64(record.Bits), 32)
+	writeOpaqueBits(w, record.Data, record.Bits)
 }
 
 // replaceInitialSensorRecords preserves the full source header, record order
@@ -136,12 +154,7 @@ func marshalSensorStream(header SensorStreamHeader, records []orderedInitialSens
 		if key.Variant < 0 || key.Variant > 125 || key.Index < 0 || key.Index > 32767 || record.Bits <= 0 || record.Bits > len(record.Data)*8 {
 			return nil, fmt.Errorf("invalid sensor update %v", key)
 		}
-		w.WriteBit(true)
-		w.WriteUint(uint64(key.Key), 32)
-		w.WriteUint(uint64(key.Variant+1), 7)
-		w.WriteUint(uint64(key.Index+32768), 16)
-		w.WriteUint(uint64(record.Bits), 32)
-		writeOpaqueBits(&w, record.Data, record.Bits)
+		entry.write(&w)
 	}
 	w.WriteBit(false)
 	return w.Bytes(), nil

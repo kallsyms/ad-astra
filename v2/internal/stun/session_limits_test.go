@@ -45,3 +45,19 @@ func TestRetiredAdmissionRemovesTransportIndexes(t *testing.T) {
 		t.Fatal("retired transport still indexed")
 	}
 }
+
+func TestUnknownSecurityIDDoesNotConsumeAdmission(t *testing.T) {
+	server := &Server{}
+	remote := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 1), Port: 4000}
+	for range maxBDDTLSHandshakesPerSecond + 1 {
+		if server.ensureBDDTLSSession(remote, make([]byte, 8)) != nil {
+			t.Fatal("unknown world admitted")
+		}
+	}
+	if server.handshakeCount != 0 || len(server.bddtlsSessions) != 0 {
+		t.Fatal("unknown world consumed budget")
+	}
+	if server.ensureBDDTLSSessionWithKey(remote, make([]byte, 8), make([]byte, 16), nil) == nil {
+		t.Fatal("unknown traffic blocked admitted world")
+	}
+}

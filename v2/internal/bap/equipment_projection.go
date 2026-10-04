@@ -169,50 +169,24 @@ func skipSelectedAppearancePrefix(r *bubbleReader) {
 }
 
 func selectedReferencePrefix(body []byte) (map[uint64]SelectedReferenceEntry, error) {
-	r := newBubbleReader(body)
-	skipSelectedAppearancePrefix(r)
+	_, references, _, err := decodeSelectedReferencePrefix(body)
+	if err != nil {
+		return nil, err
+	}
 	entries := map[uint64]SelectedReferenceEntry{}
-	if r.bit() {
-		if r.bit() {
-			r.u(32)
-		}
-		if r.bit() {
-			for slot := 0; slot < investment.SelectedReferenceCapacity; slot++ {
-				e := SelectedReferenceEntry{Slot: slot}
-				if r.bit() {
-					v := uint16(r.u(16))
-					e.Kind = &v
-				}
-				if r.bit() {
-					v := r.u(64)
-					e.Key = &v
-				}
-				for i := range e.Meta {
-					if r.bit() {
-						v := int32(uint32(r.u(32)) ^ 0x80000000)
-						e.Meta[i] = &v
-					}
-				}
-				if e.Key != nil && *e.Key != 0 && e.Kind != nil {
-					entries[*e.Key] = e
-				}
-			}
+	for _, entry := range references {
+		if entry.Key != nil && *entry.Key != 0 && entry.Kind != nil {
+			entries[*entry.Key] = entry
 		}
 	}
-	return entries, r.err
+	return entries, nil
 }
 
 // Page0 token30d274d2 uses schema808017fd, not selector-card80801954.
 // Its field3.6 is twenty sparse gameplay equipment records8080183c. Inventory
 // membership alone does not update these world-facing key/kind pairs.
 func buildGameplayEquipmentBody(items []db.Item, classes ...string) ([]byte, error) {
-	type weapon struct {
-		key                  uint64
-		kind                 uint16
-		dyes                 []db.ItemDye
-		pattern, arrangement int
-	}
-	slots := map[int]weapon{}
+	slots := map[int]equipmentRecord{}
 	for _, item := range items {
 		slot, ok := rosterEquipmentSlots[item.Bucket]
 		if !ok || item.Container != "equipped" {
@@ -225,13 +199,13 @@ func buildGameplayEquipmentBody(items []db.Item, classes ...string) ([]byte, err
 		if _, exists := slots[slot]; exists {
 			return nil, fmt.Errorf("duplicate gameplay equipment slot%d", slot)
 		}
-		v := weapon{key: key, kind: uint16(item.RawBAPKind), dyes: resolvedEquipmentDyes(item, items), pattern: -1, arrangement: -1}
 		class := investment.ClassTitan.String()
 		if len(classes) > 0 {
 			class = classes[0]
 		}
-		if d, ok := investment.APIItemByRawKind(v.kind); ok && d.Visual != nil {
-			v.pattern, v.arrangement = d.Visual.WeaponPattern, d.Visual.ArrangementForClass(class)
+		v, err := equipmentRecordForItem(item, items, class)
+		if err != nil {
+			return nil, err
 		}
 		slots[slot] = v
 	}
@@ -250,23 +224,10 @@ func buildGameplayEquipmentBody(items []db.Item, classes ...string) ([]byte, err
 			v.kind, v.pattern, v.arrangement = 0x7fff, -1, -1
 			v.dyes = []db.ItemDye{}
 		}
-		w.WriteBit(true)
-		w.WriteUint(v.key, 64)
-		w.WriteBit(true)
-		w.WriteUint(uint64(v.kind), 16)
-		for _, value := range []int{v.pattern, v.arrangement} {
-			w.WriteBit(true)
-			w.WriteUint(uint64(uint16(value)^0x8000), 16)
-		}
-		w.WriteBit(true)
-		w.WriteBit(true)
-		w.WriteUint(EmptyDefinitionHash, 32)
-		w.WriteBit(true)
-		w.WriteUint(0x80000000, 32)
 		if v.dyes == nil {
 			v.dyes = []db.ItemDye{}
 		}
-		writeEquipmentDyes(&w, v.dyes)
+		v.write(&w)
 	}
 	for range 9 {
 		w.WriteBit(false)

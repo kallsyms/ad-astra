@@ -33,11 +33,11 @@ type Options struct {
 	BAPIP             net.IP
 	// ObservedClientIP is root field 14, in network byte order. Unlike the
 	// advertised BAP endpoint, it has no default and is omitted unless IPv4.
-	ObservedClientIP     net.IP
-	BAPPort              uint16
-	DisableBAP           bool
-	RetailContent        bool
-	RetailKeys           bool
+	ObservedClientIP net.IP
+	BAPPort          uint16
+	DisableBAP       bool
+	RetailContent    bool
+
 	RetailRoot           bool
 	RetailContentBaseURL string
 	RetailContentPath    string
@@ -121,39 +121,15 @@ func SuccessResponse(opts Options) []byte {
 
 func successPayload(opts Options) []byte {
 	success := wire.NewEncoder()
-	if opts.RetailContent || opts.RetailKeys {
-		success.Bytes(1, nil)
-		key, macKey := bapwire.DefaultTokenKeys()
-		if opts.TokenKeys != nil {
-			key, macKey = opts.TokenKeys.Key[:], opts.TokenKeys.MACKey[:]
-		}
-		success.Bytes(2, key)
-		success.Bytes(3, macKey)
-		success.Bytes(4, opts.SessionBlob)
-		success.Varint(5, uint64(opts.SessionExpires.Unix()))
-		if opts.DisableBAP {
-			success.Varint(6, 0)
-			success.Varint(7, 0)
-		} else {
-			success.Varint(6, uint64(signOnIPv4(opts.BAPIP)))
-			success.Varint(7, uint64(opts.BAPPort))
-		}
-		if opts.NetworkProfileVector != nil {
-			success.Bytes(9, opts.NetworkProfileVector.marshal())
-		}
-		success.Varint(11, opts.RetailRefreshSeconds)
-		return success.BytesValue()
+	success.Bytes(1, nil)
+	key, macKey := bapwire.DefaultTokenKeys()
+	if opts.TokenKeys != nil {
+		key, macKey = opts.TokenKeys.Key[:], opts.TokenKeys.MACKey[:]
 	}
-
-	success.Bytes(1, fixedBytes("d1-local-token-a", 0x10))
-	success.Bytes(2, fixedBytes("d1-local-token-b", 0x10))
-	success.Bytes(3, fixedBytes("d1-local-token-c", 0x10))
+	success.Bytes(2, key)
+	success.Bytes(3, macKey)
 	success.Bytes(4, opts.SessionBlob)
-	expires := uint64(0)
-	if !opts.SessionExpires.IsZero() {
-		expires = uint64(opts.SessionExpires.Unix())
-	}
-	success.Varint(5, expires)
+	success.Varint(5, uint64(opts.SessionExpires.Unix()))
 	if opts.DisableBAP {
 		success.Varint(6, 0)
 		success.Varint(7, 0)
@@ -164,7 +140,7 @@ func successPayload(opts Options) []byte {
 	if opts.NetworkProfileVector != nil {
 		success.Bytes(9, opts.NetworkProfileVector.marshal())
 	}
-	success.Varint(11, opts.RefreshSeconds)
+	success.Varint(11, opts.RetailRefreshSeconds)
 	return success.BytesValue()
 }
 
@@ -200,10 +176,4 @@ func defaultSessionBlob() []byte {
 		panic(err)
 	}
 	return blob
-}
-
-func fixedBytes(s string, size int) []byte {
-	out := make([]byte, size)
-	copy(out, []byte(s))
-	return out
 }

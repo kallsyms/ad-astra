@@ -7,13 +7,13 @@ import (
 )
 
 func TestSepiksActorFilterNativeGuardian1069(t *testing.T) {
-	auth := "80800750"
-	def := SensorInitialDefinition{Variant: 33, AuthSchema: &auth}
 	actor := StorySensorKey{Key: 0xfc0e45a3, Variant: 2, Index: 95}
 	// Raw authoritative record from reassembled-through-first-weapon.jsonl,
 	// frame1069, fc0e45a3:33:124; includes reset and authority, no sensed schema.
 	want, _ := hex.DecodeString("c70100123afe0722d183805f")
-	got, bits, err := encodeDevilsLairSepiksActorFilter(def, true, actor)
+	state := ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{actor.Key, int8(actor.Variant), int16(actor.Index)}}}}
+	record, err := missionCommandRecord(state, true)
+	got, bits := record.Data, record.Bits
 	if err != nil || bits != 96 || !bytes.Equal(got, want) {
 		t.Fatalf("native filter got%x/%d err%v want%x", got, bits, err, want)
 	}
@@ -28,22 +28,9 @@ func TestSepiksActorFilterNativeGuardian1069(t *testing.T) {
 	}
 	// A later complete filter publication keeps initialization enabled while
 	// retaining the exact actor selection.
-	got, bits, err = encodeDevilsLairSepiksActorFilter(def, false, actor)
+	record, err = missionCommandRecord(state, false)
+	got, bits = record.Data, record.Bits
 	if err != nil || bits != 96 || !bytes.Equal(got, want) {
 		t.Fatal("complete filter update lost reset or retained actor", err)
-	}
-}
-
-func TestSepiksActorFilterRejectsUnsupportedReferences(t *testing.T) {
-	auth, sense := "80800750", "8080048a"
-	def := SensorInitialDefinition{Variant: 33, AuthSchema: &auth}
-	for _, ref := range []StorySensorKey{{Key: 1, Variant: 1, Index: 4}, {Key: 1, Variant: 2, Index: -1}, {Key: 1, Variant: 2, Index: 32768}, {Key: 0x811c9dc5, Variant: 2, Index: 4}} {
-		if _, _, err := encodeDevilsLairSepiksActorFilter(def, false, ref); err == nil {
-			t.Fatal("invalid actor accepted", ref)
-		}
-	}
-	def.SenseSchema = &sense
-	if _, _, err := encodeDevilsLairSepiksActorFilter(def, false, StorySensorKey{Key: 1, Variant: 2, Index: 4}); err == nil {
-		t.Fatal("sensed filter accepted")
 	}
 }

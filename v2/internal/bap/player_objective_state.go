@@ -46,6 +46,12 @@ func emptyObjectiveWaypoints() [10]ObjectiveWaypoint {
 	}
 	return out
 }
+func objectiveWaypoints(active ...ObjectiveWaypoint) *[10]ObjectiveWaypoint {
+	points := emptyObjectiveWaypoints()
+	copy(points[:], active)
+	return &points
+}
+
 func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 	if s.Phase < -1 || s.Phase > 6 {
 		return initialSensorRecord{}, fmt.Errorf("objective phase outside native bounds")
@@ -146,7 +152,7 @@ func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 // a normal sparse objective command instead preserves omitted fields.
 func initialPlayerObjectiveState() PlayerObjectiveState {
 	return PlayerObjectiveState{
-		Waypoints:  storyObjectiveWaypoints(),
+		Waypoints:  objectiveWaypoints(),
 		Unknown04:  resourcePointer(nullSensorReference()),
 		Unknown0C:  resourcePointer(int32(0)),
 		Timer:      resourcePointer(inactiveActivityTimer()),

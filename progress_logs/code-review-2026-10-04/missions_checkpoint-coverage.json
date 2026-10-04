@@ -1,0 +1,584 @@
+{
+  "review_date": "2026-10-04",
+  "area": "missions_checkpoint",
+  "files": 72,
+  "lines": 14855,
+  "coverage": [
+    {
+      "path": "v2/internal/bap/devils_lair_approach.go",
+      "lines": 38,
+      "sha256": "092ba8fea84aab14690b16d9e9278f925c9de266cd435d36be8c81cfc59c5ad2",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_approach_test.go",
+      "lines": 65,
+      "sha256": "b6841629858c48dafd5832897a08223fdf7afaa9e4f3b673c1e85dcbda4d52eb",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_blast_door.go",
+      "lines": 54,
+      "sha256": "e20580377dde1436610116d402be9c0808e833810681be56ab43a15bf5e8b27d",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_blast_door_test.go",
+      "lines": 114,
+      "sha256": "ee10b3b4e466203783d60b90209d817ac43fdc0fbd74581870f8879d27d1a2fb",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_bubble.go",
+      "lines": 36,
+      "sha256": "3e1450d45424f2bd5ddf5eb8fc34ce9ef8c655da53b70af7851aa17127aef22e",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint.go",
+      "lines": 544,
+      "sha256": "ed7d6b5dda526e27ad41bf6d1de1731cc4df1f8bd4d27195eccf9f731e32cc00",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_clock_test.go",
+      "lines": 394,
+      "sha256": "44bb4f9608d4f3a7fa862fcdcedf76e6773afdec137caae2553ca249c2396f60",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_coalesced_test.go",
+      "lines": 188,
+      "sha256": "253d42e0c339c1563a6d981ae9d3e8f65c94a074e08f658154455ec5104bef0a",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_control.go",
+      "lines": 102,
+      "sha256": "e38d13b40f43ece1d2874d66bc5fa6bc5dc0c095515cefe83465e598810d6e04",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_hooks.go",
+      "lines": 54,
+      "sha256": "8ec35b99a1727d124c8fcad375722a0b91dca784b53cd8f7ce14d1edc09cf0a8",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_hooks_test.go",
+      "lines": 40,
+      "sha256": "3871b3d4e06384f00d60ccaf061eb5af77425b48859c5071f949af601c22717f",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_initial_phase_test.go",
+      "lines": 168,
+      "sha256": "2bc03eb3a87556dbd42a12a5fd1976d755696f423dd1a0f2dda77429cb5add1f",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_lair.go",
+      "lines": 73,
+      "sha256": "57503b54f66c9b9dd2d650b65bfbe2467cac0b292d951541d56ef03a61576641",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_lair_test.go",
+      "lines": 198,
+      "sha256": "413a8bb31df7c393a11a417d4e37e1d8fb8b56ab10833c01b4cf56bc1e337011",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_observer_test.go",
+      "lines": 180,
+      "sha256": "a3e2dd03f9abe21d18619c7cd900423fb3dfce5ac431ca4da9498257f776ab19",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_player.go",
+      "lines": 169,
+      "sha256": "4f2fe34e39a7ad3416c7986cbab63ffd0499c537d5ce2331b7d9e22935285a74",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_player_phase_test.go",
+      "lines": 89,
+      "sha256": "f5b5bf08882cd8f2d31e4018249babfa6ff72613e533b53696deaa5ecf2adf22",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_player_split_test.go",
+      "lines": 91,
+      "sha256": "84cfdc8a13c5bf0df276173e9d0c5c3da9471adc095841a9d3452adaaa05bf8f",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_player_test.go",
+      "lines": 212,
+      "sha256": "991093f00a2ac285f2107c12bd71c924402139b2c8554772e9a9d696bf1d8f10",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_refinery_test.go",
+      "lines": 217,
+      "sha256": "6d53c8843213ca0d3d14d6b38f85c6bd434215a8e24ff0831d13f44aa0978118",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_release.go",
+      "lines": 50,
+      "sha256": "d9ca7ef3235064362b30bfb7b33e05539fdb85f1f3704ab20f4ff62bedd0e2af",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_release_test.go",
+      "lines": 62,
+      "sha256": "7904d47564412c5c5184d4ea99f7b95d1108739129d9c65dc475be7c425d711a",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_repeat_test.go",
+      "lines": 222,
+      "sha256": "7bf8a6999f240e6211dbb01171be64ab54155ec124216de4aeaf060a9cc5d111",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_roster.go",
+      "lines": 204,
+      "sha256": "fd623e72e354dc2271c83079026822f11ff9daf6be563a7ffc41d01105bbca58",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_roster_test.go",
+      "lines": 185,
+      "sha256": "9cbb2ec39383bb791bf5084c220d995eb8f776252bade1671f41daba5109428c",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_scene.go",
+      "lines": 39,
+      "sha256": "44696871c72939e4e99a1a3d2b126d0132e2deb7c5efa5add5c3115a71bcc2cd",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_session.go",
+      "lines": 759,
+      "sha256": "1cf17dfcd7936dc5e50ff8f82e0a754e51004ac4465de456ab40228293953bff",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_session_test.go",
+      "lines": 445,
+      "sha256": "616e8775d6fa6f3528e11677fc81b491e2609f943005fb9464e0ebf0b1008e60",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_sparse_test.go",
+      "lines": 266,
+      "sha256": "0529bc7210511d19a74ffa836e300e4e0786a177c2293ea2931e2314e10f0465",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_checkpoint_test.go",
+      "lines": 301,
+      "sha256": "b8eccf56aab9b819cd518d6f7eb5c37b559179763d1ed30c4a8cc3bd6b7e6c76",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_completion_test.go",
+      "lines": 278,
+      "sha256": "3a7f65b2d568f064eca1c534d6dbee3c7011753869514dafa1a82dc9ad5498a5",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_drain_results_test.go",
+      "lines": 204,
+      "sha256": "861e26489a8fadf95395f3f1e26cc653a3c91fad9172366bfb02d85f3a2c0761",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "lines": 3270,
+      "sha256": "bf64667835a2dc14589816ffc4e777ffbfabdb787da9662d8e5fc79c11744ec8",
+      "method": "Read all entries and every line in contiguous chunks; inspected typed command/field values, sensor keys and repeated objective/waypoint structures against their consumers. Did not independently re-RE every authored package constant.",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_entry_commands.go",
+      "lines": 1394,
+      "sha256": "d08799d6668b2534ac01b5039a16acd4c1116438038c8c88f0825784f3ad4a2b",
+      "method": "Read all entries and every line in contiguous chunks; inspected typed command/field values, sensor keys and repeated objective/waypoint structures against their consumers. Did not independently re-RE every authored package constant.",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_entry_phase_test.go",
+      "lines": 139,
+      "sha256": "7facdc1269544b3bb846768aa1d965b824017a530c81e70ae4dfb767b2dfbc8e",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_generation_test.go",
+      "lines": 136,
+      "sha256": "a89a751f5115fab56d47d46171a43edfd6c6102879f35e221f09f4d28836e960",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_global_lifetime_test.go",
+      "lines": 168,
+      "sha256": "2302974f3cf340a9ce1bd8e696fdf1f3eaad74e7c06765609cc516cd595d9e3a",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_hangar_door.go",
+      "lines": 33,
+      "sha256": "cc73f003508c2ced3fbb03c0de264a2a8165b54c1d18a552e1d64f64ab892065",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_hangar_door_test.go",
+      "lines": 127,
+      "sha256": "5101ae508f0dd7a2367fa368283ca5fa043c1fd4b9d7554d928a5eed896e69b4",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_late_objectives.go",
+      "lines": 32,
+      "sha256": "6e2583e520b902730611e4dda3c257d86206bd04c00a38d2c49d21e4bfc0b4e9",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_late_objectives_test.go",
+      "lines": 76,
+      "sha256": "a8f291f481389f4ee59bb812437f58ddd43cf9a1f7cc3b85baa9d622e0f54dc6",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_late_phase.go",
+      "lines": 84,
+      "sha256": "cc4ed6e72ea3a6cafefdf216601af3a7089a9ac3957e67551f4a040883915b03",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_late_phase_test.go",
+      "lines": 122,
+      "sha256": "12d3eee09a34e9a8e286cd8c80cb0daed9a7d8a7d68833b6ff73d47338908249",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_objectives.go",
+      "lines": 233,
+      "sha256": "e002e1215e79b6c398b9f5b5b8eb87d42d34aaf49c277948f66946f9a30eb445",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_objectives_test.go",
+      "lines": 39,
+      "sha256": "22b676f1ca4883fa8f918b7751c0912602894ecf5f1358af1221c032b55e628d",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_phase.go",
+      "lines": 110,
+      "sha256": "6f18af1139a3085c793b8db7286e8b819208f0f963ec2ee8e6279e5d9d2c9701",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_phase_test.go",
+      "lines": 129,
+      "sha256": "815479cd7efb7a6264276c97b3ee88c1521038be58ab703eeb7bfd65a458b362",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_projection.go",
+      "lines": 154,
+      "sha256": "21627cf638b7f59b979ac62a8d4c2a044a13a65644dc6290f321215f200d545f",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_projection_actor.go",
+      "lines": 111,
+      "sha256": "1d2b8415f201cf9e726cb3c7884131fac619e09f98f49cf3bb293e47f3d4a472",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_projection_actor_test.go",
+      "lines": 116,
+      "sha256": "d1dfd9bb3edfee16bfcc3416d5211c784a066fc5357774988098a792e50884c1",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_projection_fixture_test.go",
+      "lines": 213,
+      "sha256": "e6e063d7d7145684a1385d56b61bb50778dfa676f91fabe98d7d37e283a483ba",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_projection_test.go",
+      "lines": 138,
+      "sha256": "e88d3b686fd71226a71112c5cc6fe99ae635387589fc8b29134dbf32761e9acb",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_results.go",
+      "lines": 68,
+      "sha256": "511feed83d022865be3c04de9aba3879bc59ca831fc012cad956fe1c98c5253e",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_results_test.go",
+      "lines": 95,
+      "sha256": "b01c93b801c84b86081338a1e2d1f36b7348fa410c5f12e9e3c317ef86990dda",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_scene_generation.go",
+      "lines": 299,
+      "sha256": "66266b88b954d472e04c140683d729454fd163ecf5469ce5e36964b743dadcd2",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_filter.go",
+      "lines": 20,
+      "sha256": "1ffb6d7780662fc5811224acd0045d677ae4b4aa432591f15bd77d2b9dbc0df6",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_filter_test.go",
+      "lines": 49,
+      "sha256": "6f4bb0bd6f29eaf794bfb76117f11d4f87409f9443f04b3d206b74fcf50078e0",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_fixed_boss_test.go",
+      "lines": 80,
+      "sha256": "8263f6daa7cfd9aed47e002d9a2d9845de06af7200c25006f164c5e4a8d86dbe",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_globals.go",
+      "lines": 55,
+      "sha256": "d9844cdd348a426f09b787ac5ea660fdf47bef4a1735c1f9bf6fa551972c4eb6",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_globals_test.go",
+      "lines": 173,
+      "sha256": "b7d50803db0f21dc287b16af0e616def6b620ab0e04babeca0b0fe83d32fc7e0",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_initialization.go",
+      "lines": 231,
+      "sha256": "b7726285f82a0ad467c2b62885174e6cff26edd2ee81017d2fb73777b7eb54df",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_initialization_test.go",
+      "lines": 263,
+      "sha256": "b8a9a10e1a5de4238c65542c65e02c4304ae0772bd28eed670e557ec0351ac02",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_reinforcements.go",
+      "lines": 65,
+      "sha256": "bed5c9d16c35dd9526fa3ddd9f0b9d56f0d66db4ffb69598d92073bf26363d80",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_reinforcements_test.go",
+      "lines": 117,
+      "sha256": "a405f3522795d376ac82041ea8452d2370a36cf944ae381af6c11a3bb8811268",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_stream_test.go",
+      "lines": 80,
+      "sha256": "4f43d8e48dda14e3c9762ac07ea8494700787c8aad0b7ae7bf0faa4c0c0c9ee5",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_squad_data.go",
+      "lines": 12,
+      "sha256": "930385f1dc0abc8cca6d03bcbf2eefb1dd5d18fc0f76516256ad433eee9db17d",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_squad_data_test.go",
+      "lines": 54,
+      "sha256": "a404cfa863c177e795d31e11fcc0827a2201838e3d329749e3417364b49b8ce7",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_travel_test.go",
+      "lines": 52,
+      "sha256": "9e6938fd06510697690da9be4bb202abfdd8155740e3fd8766653049c133c608",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_waypoints.go",
+      "lines": 72,
+      "sha256": "2e807965a9a3c6282c55d38defd021e159cf05e5aa327e70750c6f1e66559aba",
+      "method": "Read every line and followed relevant cross-file callers/state ownership",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_waypoints_test.go",
+      "lines": 96,
+      "sha256": "63ec200a94aeac651f14f730938d2e6005479717fcd67bf7cd3cade029e57632",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_x_hive02_test.go",
+      "lines": 53,
+      "sha256": "9a0f3673ef5f4a9aa15a7e14cfc0d8e4eacf88533c7c6942453be7f81f391eed",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_z_guard_presence_test.go",
+      "lines": 56,
+      "sha256": "ee84c70557bbaea6f3afabc7b95a012838c2e5cbc8bd836dcc28121381849456",
+      "method": "Read every line, followed relevant runtime callers and state transitions; inspected fixtures and behavioral assertions",
+      "limitations": "Static review; no new emulator run or Ghidra analysis. Existing current notes/captures supply native-semantics evidence.",
+      "unchanged_at_review_completion": true
+    }
+  ]
+}

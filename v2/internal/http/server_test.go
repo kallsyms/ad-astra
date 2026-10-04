@@ -62,7 +62,6 @@ func TestSignOnHandlerOptOutSuppressesRootFlags(t *testing.T) {
 		SignOn: signon.Options{
 			ContentVersion: "test-content",
 			SessionBlob:    []byte("authority"),
-			RetailKeys:     true,
 			RetailRoot:     true,
 		},
 	})
@@ -195,7 +194,7 @@ func TestSignOnHandlerLiveExpiry(t *testing.T) {
 		var issuedExpiry time.Time
 		credential := []byte("test-issued-credential")
 		srv := New(Config{
-			SignOn: signon.Options{RetailRoot: retail, RetailKeys: retail, RefreshSeconds: 123,
+			SignOn: signon.Options{RetailRoot: retail, RefreshSeconds: 123,
 				ServerTime: time.Unix(1, 0), SessionExpires: time.Unix(2, 0)},
 			IssueLocalLogin: func(_ context.Context, expires time.Time) ([]byte, error) {
 				issuedExpiry = expires
@@ -259,8 +258,7 @@ func TestSignOnObservedAddressUsesSocketPeer(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			srv := New(Config{SignOn: signon.Options{
-				RetailRoot: true, RetailKeys: true,
-				BAPIP:            net.IPv4(192, 0, 2, 99),
+				RetailRoot: true, BAPIP: net.IPv4(192, 0, 2, 99),
 				ObservedClientIP: net.IPv4(198, 51, 100, 99),
 			}})
 			r := httptest.NewRequest(nethttp.MethodPost, "https://local/SignOn", nil)

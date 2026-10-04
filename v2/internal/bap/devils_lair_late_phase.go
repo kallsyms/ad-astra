@@ -82,3 +82,8 @@ func rewriteDevilsLairPhaseController(baseline initialSensorRecord, phaseIndex i
 	life.PhaseIndex, life.PhaseHash, life.MapBubble = phaseIndex, phaseHash, mapBubble
 	return life.record(false)
 }
+
+func validDevilsLairController(baseline initialSensorRecord) bool {
+	state, err := readActivityLifetimeRecord(baseline)
+	return err == nil && len(state.Parameters) == 0 && len(state.Unknown4E8) == 0
+}

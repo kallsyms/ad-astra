@@ -1,0 +1,150 @@
+package bap
+
+import (
+	"bufio"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+// A chronology decoder, not a serving implementation test or an automated
+// native acceptance claim. README/proof describe the independently observed
+// TCP lifetime, departure ordering and reciprocal rendering.
+func TestOfflineReservationEvents(t *testing.T) {
+	f, err := os.Open(os.Getenv("RESERVATION_INPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	scanner.Buffer(make([]byte, 65536), 64<<20)
+	states := map[int]*towerMembership{}
+	var events []map[string]any
+	for scanner.Scan() {
+		var row struct {
+			Connection int     `json:"conn_index"`
+			ID         uint16  `json:"id"`
+			Order      int     `json:"frame_order"`
+			Time       float64 `json:"frame_ts"`
+			Payload    string  `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+			t.Fatal(err)
+		}
+		payload, err := hex.DecodeString(row.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		event := map[string]any{"frame": row.Order, "time": row.Time, "connection": row.Connection}
+		if row.ID == MsgSelectedAccountReq {
+			req, err := ParseSelectedAccountEnvelope(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch req.Kind {
+			case SAJoinRequest:
+				join, err := ParseSelectedAccountJoin(req.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				event["kind"] = "C03"
+				event["hardware"] = hex.EncodeToString(join.Identity.HardwareID[:])
+				event["session_identity"] = hex.EncodeToString(join.Identity.Unknown08[:])
+				event["correlation"] = join.CorrelationID
+			case SARequestPeerReservation:
+				_, body, ok := selectedAccountSchemaBody(req)
+				if !ok {
+					t.Fatal("missing reservation body")
+				}
+				seq, identities, ok := decodeTowerReservations(body)
+				if !ok {
+					t.Fatal("invalid reservation")
+				}
+				var ids []string
+				for _, id := range identities {
+					ids = append(ids, hex.EncodeToString(id))
+				}
+				event["kind"] = "C0c"
+				event["sequence"] = seq
+				event["identities"] = ids
+			case SAReleasePeerReservation:
+				_, body, ok := selectedAccountSchemaBody(req)
+				if !ok {
+					t.Fatal("missing release body")
+				}
+				release, err := parseTowerReservationRelease(body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				event["kind"] = "C0d"
+				event["generation"] = release.Generation
+				event["revision"] = release.Revision
+				event["hardware"] = hex.EncodeToString(release.HardwareID[:])
+			default:
+				continue
+			}
+		} else if row.ID == MsgSelectedAccountResp {
+			resp, err := ParseSelectedAccountResponse(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch resp.RowKind {
+			case 4:
+				join, err := ParseSelectedAccountJoinResult(resp.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				event["kind"] = "S04"
+				event["result"] = join.Result
+				event["epoch"] = join.ReplicationEpoch
+				event["hardware"] = hex.EncodeToString(join.Join.Identity.HardwareID[:])
+				event["correlation"] = join.Join.CorrelationID
+			case SAReplicateMembership:
+				delta, ok := decodeTowerMembership(resp.Body)
+				if !ok {
+					t.Fatal("invalid membership")
+				}
+				state := states[row.Connection]
+				if state == nil {
+					state = &towerMembership{}
+					states[row.Connection] = state
+				}
+				mergeTowerMembership(state, delta)
+				identities := map[int]string{}
+				for i, slot := range state.Slots {
+					if len(slot.Identity) == 40 {
+						identities[i] = hex.EncodeToString(slot.Identity)
+					}
+				}
+				event["kind"] = "S0b"
+				event["generation"] = state.Groups
+				event["revision"] = state.Revision
+				event["identities_by_slot"] = identities
+				names := []string{"connected", "reserved", "replication"}
+				for i, name := range names {
+					if state.Counters[i] != nil {
+						event[name] = *state.Counters[i]
+					}
+				}
+			case 0x1b:
+				event["kind"] = "S1b"
+			default:
+				continue
+			}
+		} else {
+			continue
+		}
+		events = append(events, event)
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.MarshalIndent(events, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("RESERVATION_OUTPUT"), append(data, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+}

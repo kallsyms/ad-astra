@@ -16,7 +16,7 @@ func buildDevilsLairHangarDoor(def SensorInitialDefinition, reset bool) (initial
 	if def.Name != devilsLairHangarDoorName || key != (StorySensorKey{0x3c3ec728, 4, 26}) || def.Global || def.AuthSchema == nil || *def.AuthSchema != "808007d9" || def.SenseSchema == nil || *def.SenseSchema != "80800387" {
 		return initialSensorRecord{}, fmt.Errorf("unsupported authored Lair hangar door binding")
 	}
-	data, bits, err := encodeSensorState(def, SensorInitialState{Object: &ObjectInitialState{Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}}}}}, reset)
+	data, bits, err := encodeSensorState(def, SensorInitialState{Object: resourcePointer(devilsLairHangarDoorState())}, reset)
 	if err != nil {
 		return initialSensorRecord{}, err
 	}
@@ -30,4 +30,9 @@ func devilsLairHangarDoor(scene packageSceneDefinition, reset bool) (SensorIniti
 	}
 	r, err := buildDevilsLairHangarDoor(def, reset)
 	return def, r, err
+}
+
+// Shared by checkpoint publication and retained authority for later refreshes.
+func devilsLairHangarDoorState() ObjectInitialState {
+	return ObjectInitialState{Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}}}}
 }

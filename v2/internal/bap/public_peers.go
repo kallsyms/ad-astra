@@ -54,17 +54,15 @@ type publicResourceKey struct {
 	Account uint64
 }
 
-// These pages are the public account/character views requested by C0c types
-// 0 and 2. Keep a full snapshot followed by its sparse child updates, in wire
-// order; replacing a sparse body would erase fields absent from that delta.
-// Private inventory page4 and roster page3 must never enter this cache.
-func (s *Session) observePublicResources(payload []byte) {
+// Public pages retain current schema state, never the historical delta stream.
+// Private pages and resources forwarded from another account do not enter it.
+func (s *Session) observePublicResources(payload []byte) error {
 	if s.server == nil || !s.server.SharedTower || s.role != "main" {
-		return
+		return nil
 	}
 	list, err := ParseResourceListPayload(payload)
 	if err != nil {
-		return
+		return err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -76,18 +74,58 @@ func (s *Session) observePublicResources(payload []byte) {
 			continue
 		}
 		key := publicResourceKey{p.Type, p.Key}
-		old, ok := s.publicResources[key]
+		old, exists := s.publicResources[key]
 		if p.Flags&1 != 0 {
 			s.publicResources[key] = p
 			continue
 		}
-		if !ok || old.Key != p.Key {
+		if !exists {
 			continue
 		}
-		old.Sequence = p.Sequence
-		old.Children = append(old.Children, p.Children...)
+		// Work on a copy so malformed updates cannot partially modify the cache.
+		children := append([]ResourceChild(nil), old.Children...)
+		for _, child := range p.Children {
+			index := -1
+			for i, prior := range children {
+				if prior.Token == child.Token && prior.Key == child.Key {
+					index = i
+					break
+				}
+			}
+			if len(child.Body) == 0 {
+				if index >= 0 {
+					children = append(children[:index], children[index+1:]...)
+				}
+				continue
+			}
+			if index < 0 {
+				children = append(children, child)
+				continue
+			}
+			var schema uint32
+			switch child.Token {
+			case BAP7BTokenCharacterState:
+				schema = SchemaWorldCharacter
+			case BAP7BTokenCompactActivity:
+				schema = 0x80801810
+			case BAP7BTokenType0Link:
+				schema = 0x80801921
+			case BAP7BTokenType2Link:
+				schema = 0x808018b7
+			default:
+				return fmt.Errorf("unknown public resource token %08x", child.Token)
+			}
+			merged, err := mergeSparseSchema(children[index].Body, child.Body, schema)
+			if err != nil {
+				return fmt.Errorf("merge public resource: %w", err)
+			}
+			child.Body = merged
+			children[index] = child
+		}
+		old.Children, old.Sequence = children, p.Sequence
 		s.publicResources[key] = old
 	}
+	return nil
 }
 
 func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) (bool, error) {
@@ -214,6 +252,8 @@ func (s *Session) unsubscribePublicPeer(p []byte) {
 	s.publicPeerSendMu.Lock()
 	defer s.publicPeerSendMu.Unlock()
 	s.mu.Lock()
-	delete(s.publicPeerSubscriptions, publicResourceKey{uint32(p[0]), binary.BigEndian.Uint64(p[1:])})
+	key := publicResourceKey{uint32(p[0]), binary.BigEndian.Uint64(p[1:])}
+	delete(s.publicPeerSubscriptions, key)
+	delete(s.resourceSequences, key)
 	s.mu.Unlock()
 }

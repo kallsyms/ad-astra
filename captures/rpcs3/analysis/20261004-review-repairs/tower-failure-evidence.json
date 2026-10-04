@@ -1,0 +1,75 @@
+{
+  "status": "native failures confirmed; repaired candidate acceptance pending",
+  "failed_source_manifest_sha256": "913125ba0b980be9fb96b8221e23f65e910c6395316a6159e8aa4b234e4001e5",
+  "failed_server_sha256": "6d82af2104201e3da5b3f0fbc3f32e51e02ab3e16587a78711d24a60a2e15e68",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "missing_simulator": {
+    "guest_connection": 3,
+    "initial_ownership_frame": 605,
+    "map_slots": [
+      2,
+      3
+    ],
+    "current_bubbles": [
+      24,
+      16,
+      24
+    ],
+    "current_frames": [
+      763,
+      1540,
+      1798
+    ],
+    "subsequent_ownership_updates": 0,
+    "guest_amanda_visible": false,
+    "host_amanda_same_pose_visible": true
+  },
+  "epoch_failure": {
+    "guest_crash_pc": "00743bac",
+    "caller": "008e76c0",
+    "assertion": "incorrect epoch sequence",
+    "guest_initial_epoch": 0,
+    "host_claims": [
+      {
+        "frame": 2079,
+        "epoch": 1
+      },
+      {
+        "frame": 2084,
+        "epoch": 1
+      }
+    ],
+    "guest_purges": [
+      {
+        "frame": 2111,
+        "epoch": 2
+      },
+      {
+        "frame": 2114,
+        "epoch": 3
+      }
+    ],
+    "guest_intervening_s17_or_s2a": false
+  },
+  "native_rules": {
+    "s17": {
+      "consumer": "008e674c",
+      "epoch": "current or next modulo256",
+      "effect": "claim mask plus epoch flags"
+    },
+    "s18": {
+      "consumer": "008e6c84",
+      "epoch": "next modulo256 only",
+      "effect": "purge mask plus epoch flags"
+    },
+    "s2a": {
+      "decoder": "00e2f390",
+      "queue": "0092bf40",
+      "event": "16",
+      "dispatch": "0092c6a8 -> 0092f034",
+      "consumer": "008e5738",
+      "epoch": "next modulo256 only",
+      "effect": "epoch flags only; no claim or purge"
+    }
+  }
+}

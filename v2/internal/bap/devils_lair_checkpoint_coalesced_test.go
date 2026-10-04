@@ -94,13 +94,13 @@ func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
 		raw, _ := hex.DecodeString(r.Hex)
 		raw = checkpointAuthorityForScene(t, raw, policy)
 		d, _ := decodeWorldAuthority(raw)
-		if len(d.ExtraState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointExtra(d.ExtraState)
-			d.ExtraState = devilsCheckpointExtra(phase, c.extraCounter)
+		if len(d.ResetState) > 0 {
+			phase, _, _ := decodeDevilsCheckpointExtra(d.ResetState)
+			d.ResetState = devilsCheckpointExtra(phase, c.resetStartTickWire)
 		}
-		if len(d.GoalState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointGoal(d.GoalState, c.current)
-			d.GoalState = devilsCheckpointGoal(phase, c.current, c.goalCounter)
+		if len(d.SliceTransitionState) > 0 {
+			phase, _, _ := decodeDevilsCheckpointGoal(d.SliceTransitionState, c.current)
+			d.SliceTransitionState = devilsCheckpointGoal(phase, c.current, c.sliceTransitionStartTickWire)
 		}
 		advance(devilsCheckpointReport{Authority: &d})
 	}
@@ -113,9 +113,9 @@ func TestDevilsCheckpointIndependentSparseReadiness(t *testing.T) {
 	for _, goalFirst := range []bool{false, true} {
 		t.Run(map[bool]string{true: "goal-before-extra2", false: "extra2-before-goal"}[goalFirst], func(t *testing.T) {
 			c, live, ds := checkpointLReports(t)
-			extra1 := worldAuthority{ExtraState: ds[0].ExtraState}
-			goal1 := worldAuthority{GoalState: ds[0].GoalState}
-			extra2 := worldAuthority{ExtraState: ds[1].ExtraState}
+			extra1 := worldAuthority{ResetState: ds[0].ResetState}
+			goal1 := worldAuthority{SliceTransitionState: ds[0].SliceTransitionState}
+			extra2 := worldAuthority{ResetState: ds[1].ResetState}
 			first, second := goal1, extra2
 			if !goalFirst {
 				first, second = second, first
@@ -152,7 +152,7 @@ func TestDevilsCheckpointLRejectsMixedOperationsAndIncompleteRejoin(t *testing.T
 			c, live, ds := checkpointLReports(t)
 			first := ds[0]
 			if bad == "no-goal1" {
-				first.GoalState = nil
+				first.SliceTransitionState = nil
 			}
 			p, err := c.advance(live, devilsCheckpointReport{Authority: &first}, checkpointTestScene)
 			if err != nil {
@@ -164,9 +164,9 @@ func TestDevilsCheckpointLRejectsMixedOperationsAndIncompleteRejoin(t *testing.T
 			report := devilsCheckpointReport{Authority: &d, Released: true, Purged: true}
 			switch bad {
 			case "extra-counter":
-				d.ExtraState = devilsCheckpointExtra(2, c.extraCounter+1)
+				d.ResetState = devilsCheckpointExtra(2, c.resetStartTickWire+1)
 			case "goal-counter":
-				d.GoalState = devilsCheckpointGoal(3, c.current, c.goalCounter+1)
+				d.SliceTransitionState = devilsCheckpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
 			case "no-release":
 				report.Released = false
 			case "no-purge":
@@ -176,7 +176,7 @@ func TestDevilsCheckpointLRejectsMixedOperationsAndIncompleteRejoin(t *testing.T
 				ref.Index = 16
 				d.Requested = &ref
 			case "no-extra2":
-				d.ExtraState = nil
+				d.ResetState = nil
 			}
 			before := c
 			p, err = c.advance(live, report, checkpointTestScene)

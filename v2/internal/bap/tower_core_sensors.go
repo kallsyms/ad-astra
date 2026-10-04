@@ -2,6 +2,44 @@ package bap
 
 import "fmt"
 
+// A Tower manager may observe resident globals and the scenes it currently
+// holds or is loading. Package membership, not a decodable family alone,
+// establishes authority over a sensor identity.
+func towerObservationDefinitions(indices map[int32]bool) (map[StorySensorKey]SensorInitialDefinition, error) {
+	scenes, err := loadPackageScenes()
+	if err != nil {
+		return nil, err
+	}
+	definitions := map[StorySensorKey]SensorInitialDefinition{}
+	for _, scene := range scenes["tower"] {
+		local := indices[scene.MapBubble<<3|scene.StateIndex]
+		for _, def := range scene.Sensors {
+			if !def.Global && !local {
+				continue
+			}
+			key, err := def.sensorKey()
+			if err != nil {
+				return nil, err
+			}
+			definitions[key] = def
+		}
+	}
+	return definitions, nil
+}
+
+func towerObservedScenes(current, requested *bubbleReference, initial int32) map[int32]bool {
+	indices := map[int32]bool{}
+	for _, reference := range []*bubbleReference{current, requested} {
+		if reference != nil && reference.Index >= 0 {
+			indices[reference.Index] = true
+		}
+	}
+	if len(indices) == 0 {
+		indices[initial] = true
+	}
+	return indices
+}
+
 func (s *Session) towerCoreSensorSnapshot(req SelectedAccountRequest) ([]SelectedAccountResponse, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -30,7 +68,7 @@ func (s *Session) towerCoreSensorSnapshot(req SelectedAccountRequest) ([]Selecte
 		return nil, err
 	}
 	row := s.towerBubble.sensorResponse(req.ServiceToken, scene)
-	row.generated = true
+
 	return []SelectedAccountResponse{row}, nil
 }
 
@@ -79,23 +117,9 @@ func (s *Session) towerCoreSensorFeedback(req SelectedAccountRequest) ([]Selecte
 	if err != nil {
 		return nil, err
 	}
-	scenes, err := loadPackageScenes()
-	if err != nil {
-		return nil, err
-	}
 	defaults, err := loadTowerSensorDefaults()
 	if err != nil {
 		return nil, err
-	}
-	definitions := map[StorySensorKey]SensorInitialDefinition{}
-	for _, scene := range scenes["tower"] {
-		for _, def := range scene.Sensors {
-			key, err := def.sensorKey()
-			if err != nil {
-				return nil, err
-			}
-			definitions[key] = def
-		}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -103,18 +127,27 @@ func (s *Session) towerCoreSensorFeedback(req SelectedAccountRequest) ([]Selecte
 	if core == nil || !core.Published {
 		return nil, fmt.Errorf("tower sensor observation before publication")
 	}
-	if core.Senses == nil {
-		core.Senses = map[StorySensorKey]StorySenseRecord{}
+	definitions, err := towerObservationDefinitions(towerObservedScenes(s.towerBubble.current, s.towerBubble.requested, core.Definition.InitialInsertion))
+	if err != nil {
+		return nil, err
 	}
 	records := map[StorySensorKey]initialSensorRecord{}
+	senses := map[StorySensorKey]StorySenseRecord{}
 	for _, record := range update.Records {
+		def, owned := definitions[record.Sensor]
+		if !owned {
+			return nil, fmt.Errorf("tower observation outside admitted scenes: %v", record.Sensor)
+		}
+		if record.Sensor.Variant == 12 && (record.Sensor.Key != 0x40aebf90 || record.Sensor.Index != 4 || record.PlayerState == nil) {
+			return nil, fmt.Errorf("tower player observation outside admitted slot")
+		}
 		if old, ok := core.Senses[record.Sensor]; ok && record.Sequence <= old.Sequence {
 			continue
 		}
+		if old, ok := senses[record.Sensor]; ok && record.Sequence <= old.Sequence {
+			continue
+		}
 		if record.Sensor.Key == 0x40aebf90 && record.Sensor.Variant == 12 {
-			if record.Sensor.Index != 4 || record.PlayerState == nil {
-				return nil, fmt.Errorf("tower player observation outside admitted slot")
-			}
 			authority := initialPlayerSensorState(core.Join.Identity.CharacterKey)
 			live := record.PlayerState
 			authority.Core, authority.Adjustments, authority.Level = live.Core, live.Adjustments, live.Level
@@ -124,23 +157,29 @@ func (s *Session) towerCoreSensorFeedback(req SelectedAccountRequest) ([]Selecte
 				return nil, err
 			}
 			records[record.Sensor] = value
-		} else if def, ok := definitions[record.Sensor]; ok && def.AuthSchema != nil {
+		} else if def.AuthSchema != nil {
 			data, bits, err := encodeSensorState(def, defaults[def.Key+":"+def.Name], false)
 			if err != nil {
 				return nil, err
 			}
 			records[record.Sensor] = initialSensorRecord{Data: data, Bits: bits}
 		}
-		core.Senses[record.Sensor] = record
-	}
-	if len(records) == 0 {
-		return nil, nil
+		senses[record.Sensor] = record
 	}
 	body, err := marshalSensorUpdates(records)
 	if err != nil {
 		return nil, err
 	}
+	if core.Senses == nil {
+		core.Senses = map[StorySensorKey]StorySenseRecord{}
+	}
+	for key, record := range senses {
+		core.Senses[key] = record
+	}
+	if len(records) == 0 {
+		return nil, nil
+	}
 	row := s.towerBubble.sensorResponse(req.ServiceToken, body)
-	row.generated = true
+
 	return []SelectedAccountResponse{row}, nil
 }

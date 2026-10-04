@@ -29,7 +29,7 @@ func TestWorldHostAdvertisementKeyReachesDTLS(t *testing.T) {
 	}
 	// A client-initiated identity must not inherit this server host's key.
 	other := server.ensureBDDTLSSession(remote, []byte{1, 2, 3, 4, 5, 6, 7, 8})
-	if bytes.Equal(other.securityKey, host.Record.SecurityKey[:]) {
+	if other != nil {
 		t.Fatal("foreign ID inherited host credentials")
 	}
 }

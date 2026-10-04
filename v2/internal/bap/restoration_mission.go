@@ -42,8 +42,10 @@ var restorationBindings = sync.OnceValues(func() (map[string]StorySensorKey, err
 	return result, nil
 })
 
-// Inputs are scoped to the admitted stream and decoded in full before they can
-// change mission state. Resource names are local to Restoration's package.
+// Inputs are scoped to the admitted stream. Trigger and sense inputs are
+// structurally decoded; interaction incidents below still use tag/size/subject
+// checks and do not yet validate2805's authored target token (see StoryIncident).
+// Resource names are local to Restoration's package.
 func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	bindings, err := restorationBindings()
 	if err != nil {
@@ -84,7 +86,7 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		}
 	case SAKind06:
 		x, err := DecodeStorySense(schema)
-		if err != nil || x.Prefix != 0 {
+		if err != nil {
 			return nil
 		}
 		for _, r := range x.Records {

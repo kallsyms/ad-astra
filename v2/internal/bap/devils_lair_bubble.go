@@ -4,7 +4,9 @@ import (
 	"fmt"
 )
 
-func devilsBlastScene() ([]byte, error) { return generatedDevilsLairScene("e54193d4") }
+func devilsBlastScene() ([]byte, error) {
+	return generatedDevilsLairScene(devilsSceneIdentities["blast"].state)
+}
 
 // Local constructors and named global dependencies come from the authored
 // roster. Global sequences are initialized without starting them.

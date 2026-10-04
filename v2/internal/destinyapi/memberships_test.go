@@ -69,7 +69,7 @@ func TestImportStatusUsesOwnedHistoryAndCurrentRoster(t *testing.T) {
 	ctx := context.Background()
 	for _, c := range []db.Character{alice, bob} {
 		scoped, _ := s.Store.WithAccount(ctx, c.AccountID)
-		_, err := scoped.ImportBungieCharacter(ctx, identity.Snapshot{MembershipType: 1, MembershipID: "source-" + c.AccountID, Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source-" + c.AccountID, CharacterID: "source-" + c.ID, ClassType: 0}, Level: 1}})
+		_, err := scoped.ImportBungieCharacter(ctx, identity.Snapshot{MembershipType: 1, MembershipID: "source-" + c.AccountID, Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source-" + c.AccountID, CharacterID: "source-" + c.ID, ClassType: 0}, Level: 1}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`)})
 		if err != nil {
 			t.Fatal(err)
 		}

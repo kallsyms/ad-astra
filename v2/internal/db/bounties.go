@@ -86,6 +86,10 @@ func (s *Store) initializeRewardProgressionAttempt(ctx context.Context, characte
 		return err
 	}
 	defer tx.Rollback()
+	var owned string
+	if err = tx.QueryRowContext(ctx, `SELECT id FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&owned); err != nil {
+		return err
+	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO reward_progression_layouts(character_id,entry_count) VALUES(?,?) ON CONFLICT(character_id) DO NOTHING`, characterID, p.EntryCount); err != nil {
 		return err
 	}
@@ -114,6 +118,9 @@ func (s *Store) ClaimBounty(ctx context.Context, accountID, characterID, key str
 
 func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, key string, rawKind uint16) (BountyClaim, bool, error) {
 	fail := func(e error) (BountyClaim, bool, error) { return BountyClaim{}, false, e }
+	if s.accountID != "" && s.accountID != accountID {
+		return fail(fmt.Errorf("character ownership mismatch"))
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fail(err)

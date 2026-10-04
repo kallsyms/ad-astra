@@ -212,6 +212,11 @@ misorder application frames. Do not infer server silence from the old output.
   reference, grant Khvostov and equip it. The later event 2280 already contains
   the weapon key; it is not the initiating grant request.
 
+October 3 native RE confirms why active C06 suppresses idle requests: successful
+sense sends update the same last-send timestamp that gates C0f. This is a general
+activity transport condition; the receiving watchdog remains unrecovered. See
+[workaround research](server-workaround-research.md).
+
 Run AA reproduced lighting without debug injection but hit Baboon after about
 20 seconds without an activity reply (controller error `0x68`). Dense C06
 traffic suppressed idle client keepalives. The handler now sends a paced empty
@@ -573,3 +578,18 @@ source excludes the subsequent scripted-startup retry fix; that separate fix
 has actual-handler partial-write, dispatch/outbox and ordinary-input retry tests,
 focused race and full BAP coverage. Other destination/Lair adapters and the
 remaining mission native matrix are still separate work.
+
+The October4 native Dock failure also exposed a combat-admission error: actual
+Vandal deaths report1662/2185, while the old tag predicate required2184. The
+shared typed combat decoder now identifies the owned victim before dispatching
+death, so subsequent encounter teardown cannot count as a victory. See
+[combat attribution](combat-checkpoint-protocol.md#october4-owned-death-attribution)
+and the independent native lifecycle fixture. The failed trial remains a negative
+control. A continuous October 4 retest on the final repair candidate now passes
+actual enemy death, ordinary respawn, fresh observations of all five groups,
+nine real kills, natural departure retirement, ship results, both City movies
+and automatic playable Tower arrival. Results show nine kills, five precision
+kills and one death. The existing rifle identity is reused without a duplicate;
+one mission-complete receipt grants the ship. Measured travel, bounded player
+vitality and supervised camera aiming assisted real controller combat; no enemy
+or progression state was written. See [the exact evidence and scope](../captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/README.md).

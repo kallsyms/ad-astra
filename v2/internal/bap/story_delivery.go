@@ -528,7 +528,7 @@ func (s *Session) sendStoryBaseline(ctx context.Context, recovery *storyRecovery
 			return fmt.Errorf("%w: replacement baseline awaits registered local placements", errStoryStreamPending)
 		}
 		row := s.restorationWire().sensorResponse(s.serviceToken, body)
-		row.generated, row.missionPublication = true, recovery.receipt
+		row.missionPublication = recovery.receipt
 		recovery.rows = []SelectedAccountResponse{row}
 	}
 	if recovery.batch == nil {

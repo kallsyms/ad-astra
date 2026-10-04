@@ -115,7 +115,7 @@ func TestBDDTLSInitiatorCancellationAndSingleLoop(t *testing.T) {
 	local, remote := handshakeSocket(t), handshakeSocket(t)
 	server := &Server{}
 	addr := remote.LocalAddr().(*net.UDPAddr)
-	session := server.ensureBDDTLSSession(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	session := server.ensureBDDTLSSessionWithKey(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8}, make([]byte, 16), nil)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	init := demonwareBDDTLSInitRequest(session.serverTag, session.securityID)
@@ -150,7 +150,7 @@ func TestBDDTLSNativeRetryLimit(t *testing.T) {
 	local, remote := handshakeSocket(t), handshakeSocket(t)
 	server := &Server{}
 	addr := remote.LocalAddr().(*net.UDPAddr)
-	session := server.ensureBDDTLSSession(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	session := server.ensureBDDTLSSessionWithKey(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8}, make([]byte, 16), nil)
 	init := demonwareBDDTLSInitRequest(session.serverTag, session.securityID)
 	synctest.Test(t, func(t *testing.T) {
 		start := time.Now()
@@ -221,7 +221,7 @@ func TestBDDTLSOldDeadlineDoesNotImmediatelyRetryEcho(t *testing.T) {
 	local, remote := handshakeSocket(t), handshakeSocket(t)
 	server := &Server{}
 	addr := remote.LocalAddr().(*net.UDPAddr)
-	session := server.ensureBDDTLSSession(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	session := server.ensureBDDTLSSessionWithKey(addr, []byte{1, 2, 3, 4, 5, 6, 7, 8}, make([]byte, 16), nil)
 	session.initiator = true
 	init := demonwareBDDTLSInitRequest(session.serverTag, session.securityID)
 	var echo []byte

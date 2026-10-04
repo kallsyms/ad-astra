@@ -114,23 +114,52 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 	if fmt.Sprintf("%016x", characterKey) != character.RuntimeKeyHex {
 		return nil
 	}
+	s.mu.Lock()
+	if s.selectedCore != nil && s.selectedCore.Guardian != nil {
+		s.selectedCore.Guardian.weaponDeliveryPending = true
+	}
+	s.mu.Unlock()
+	return s.deliverGuardianWeapon(ctx, req, account, character)
+}
+
+func (s *Session) retryGuardianWeapon(ctx context.Context, req SelectedAccountRequest) error {
+	s.mu.Lock()
+	pending := s.selectedCore != nil && s.selectedCore.Guardian != nil && s.selectedCore.Guardian.weaponDeliveryPending
+	s.mu.Unlock()
+	if !pending {
+		return nil
+	}
+	account, character, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return err
+	}
+	return s.deliverGuardianWeapon(ctx, req, account, character)
+}
+
+func (s *Session) deliverGuardianWeapon(ctx context.Context, req SelectedAccountRequest, account db.Account, character db.Character) error {
 	keyHash := sha256.Sum256([]byte("guardian-first-weapon/" + account.ID + "/" + character.ID))
 	key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(keyHash[:8])&0x0fffffffffffffff|0x6000000000000000)
-	// Upgrade a previous local demo grant without duplicating its item.
-	if old, e := s.server.Store.ItemByRuntimeKey(ctx, "60000019d4579372"); e == nil && old.CharacterID == character.ID && old.OwnerAccountID == account.ID {
-		key = old.RuntimeKeyHex
+	// Reuse an owned Khvostov from an older grant; showcase keys are not item identities.
+	items, err := s.server.Store.ItemsForCharacter(ctx, character.ID)
+	if err != nil {
+		return err
 	}
-	meta0 := 1
+	for _, item := range items {
+		if item.OwnerAccountID == account.ID && item.RawBAPKind == 0x8e0e && item.PublicHash == 0x1cba8a98 {
+			key = item.RuntimeKeyHex
+			break
+		}
+	}
 	granted, err := s.server.Store.GrantMissionWeaponOnce(ctx, db.GrantItemInput{
 		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
 		PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Name: "KHVOSTOV 7G-02", Bucket: "primary", PowerLevel: 5, StackCount: 1,
-		SelectedRef: &db.SelectedItemReferenceInput{Slot: 93, Meta0: &meta0, Source: "guardian-intro/first-weapon"},
 	})
 	if err != nil {
 		return err
 	}
 	// Investment lives on the main connection even though the cue arrived from
 	// the activity. Publish grant, selected-item reference, and equip in order.
+	delivered := false
 	for _, main := range s.server.Registry.sessionsForRole("main") {
 		if main.registryAccountID() != s.registryAccountID() || main.closed.Load() {
 			continue
@@ -146,13 +175,30 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 		data, _ := json.Marshal(map[string]string{"character_id": character.ID})
 		if err := main.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: data}); err != nil {
 			slog.Warn("guardian inventory delivery failed", "session_id", main.id, "err", err)
+			continue
 		}
+		delivered = true
+	}
+	if !delivered {
+		// The admitted core retains the pending grant. Subsequent accepted traffic
+		// retries publication, including after replacement of the main connection.
+		return nil
+	}
+	if err := s.sendGuardianEffect(ctx, req, "weapon-acquired"); err != nil {
+		return err
 	}
 	s.mu.Lock()
+	if !s.restorationSent["guardian-effect/weapon-acquired"] {
+		s.mu.Unlock()
+		return nil
+	}
 	s.restorationSent["guardian-weapon-granted"] = true
+	if s.selectedCore != nil && s.selectedCore.Guardian != nil {
+		s.selectedCore.Guardian.weaponDeliveryPending = false
+	}
 	s.mu.Unlock()
 	slog.Info("guardian first weapon granted", "character", character.ID, "new_item", granted)
-	return s.sendGuardianEffect(ctx, req, "weapon-acquired")
+	return nil
 }
 
 func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) error {
@@ -179,6 +225,9 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 	unlock()
 	if !admitted {
 		return fmt.Errorf("guardian request before admission")
+	}
+	if err := s.retryGuardianWeapon(ctx, req); err != nil {
+		return err
 	}
 	if req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a {
 		if handled, err := s.handlePrivateBubble(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil }); handled || err != nil {
@@ -237,21 +286,4 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 		return s.handleGuardianIncident(ctx, req, req.Body)
 	}
 	return nil
-}
-
-func guardianAuthorityPrefix(schema []byte) (bubbleDelta, bool) {
-	d, ok := decodeWorldAuthority(schema)
-	if !ok {
-		return bubbleDelta{}, false
-	}
-	out := bubbleDelta{Flags: d.Flags, OtherFlags: d.OtherFlags, State: d.State}
-	if d.Current != nil {
-		v := d.Current.bubbleReference
-		out.Current = &v
-	}
-	if d.Requested != nil {
-		v := d.Requested.bubbleReference
-		out.Requested = &v
-	}
-	return out, true
 }

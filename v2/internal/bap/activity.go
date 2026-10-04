@@ -25,6 +25,10 @@ type activityInstance struct {
 	startedAt                 time.Time
 	gameplayCompletedAt       time.Time
 	resultsScheduled          bool
+	resultsDeadline           time.Time
+	resultsOwner              *Session
+	resultsGeneration         uint64
+	resultsDelivered          bool
 	lastSenseStatus           [4]time.Time // activity lock; bounded liveness during active simulation
 	sockets                   [4]*Session
 	streams                   [4]towerBubbleState // accessed with the corresponding Session.mu held
@@ -184,6 +188,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	if err == nil {
 		a.scheduleRestorationScan(ctx)
 		a.scheduleWarmindScan(ctx)
+		a.resumeMissionResults(ctx)
 		err = a.resumeGuardianCompletion(ctx)
 	}
 	return err

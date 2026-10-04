@@ -35,7 +35,7 @@ var authRoutes = []string{"/", "/account", "/inventory", "/inventory/api", "/ass
 func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
 
 var apiRoutes = []string{
-	"/SearchDestinyPlayer/*/*", "/2/Account/*", "/2/Account/*/Summary", "/2/Account/*/Items", "/2/Account/*/Character/*", "/2/Account/*/Character/*/Inventory", "/2/Account/*/Character/*/Inventory/Summary", "/2/Account/*/Character/*/Inventory/*", "/2/Account/*/Character/*/Progression", "/2/MyAccount/Vault", "/2/MyAccount/Vault/Summary",
+	"/SearchDestinyPlayer/*/*", "/2/Account/*", "/2/Account/*/Summary", "/2/Account/*/Items", "/2/Account/*/Character/*", "/2/Account/*/Character/*/Inventory", "/2/Account/*/Character/*/Inventory/Summary", "/2/Account/*/Character/*/Inventory/*", "/2/Account/*/Character/*/Progression", "/2/Account/*/Character/*/Activities", "/2/MyAccount/Vault", "/2/MyAccount/Vault/Summary",
 	"/EquipItem", "/EquipItems", "/TransferItem", "/SetLockState", "/SetQuestTrackedState",
 }
 var sandboxRoutes = []string{"/characters", "/items", "/quests", "/quests/progress", "/bounties", "/bounties/progress", "/unlock_flags", "/character_unlock_flags", "/item_received", "/quest_progression", "/last_destination", "/events"}

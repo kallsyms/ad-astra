@@ -9,29 +9,18 @@ type guardianObjectReport struct {
 }
 
 func decodeGuardianObjectReport(data []byte) (guardianObjectReport, bool) {
-	r := newBubbleReader(data)
-	prefix := r.u(10)
-	if (prefix != 0 && prefix != 512) || !r.bit() || r.u(32) != 0xfc0e45a3 || r.u(7) != 3 || r.u(16) != 0x805b || !r.bit() {
+	update, err := DecodeStorySense(data)
+	if err != nil {
 		return guardianObjectReport{}, false
 	}
-	r.absent()    // Field 0.
-	if !r.bit() { // Field 1.
-		return guardianObjectReport{}, false
+	for _, record := range update.Records {
+		if record.Sensor != (StorySensorKey{0xfc0e45a3, 2, 91}) {
+			continue
+		}
+		code, present := record.NativeFields[1]
+		if present {
+			return guardianObjectReport{Code: uint16(code), Sequence: record.Sequence}, true
+		}
 	}
-	x := guardianObjectReport{Code: uint16(r.u(9))}
-	for range 4 {
-		r.absent()
-	} // Fields 2..5.
-	if r.u(2) != 1 { // Field 6, biased enum zero.
-		return guardianObjectReport{}, false
-	}
-	for range 3 {
-		r.absent()
-	} // Fields 7..9.
-	if r.bit() || !r.bit() { // Fields 10 and 11 in this observed report.
-		return guardianObjectReport{}, false
-	}
-	x.Sequence = uint32(r.u(32))
-	r.absent() // No second record; mixed batches are unsupported here.
-	return x, r.padding()
+	return guardianObjectReport{}, false
 }

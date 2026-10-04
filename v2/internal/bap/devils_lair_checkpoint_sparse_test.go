@@ -64,7 +64,7 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 			empty := worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}
 			ready := int8(5)
 			fields := []worldAuthority{
-				{GoalState: devilsCheckpointGoal(0, c.current, c.goalCounter), ExtraState: devilsCheckpointExtra(3, c.extraCounter)},
+				{SliceTransitionState: devilsCheckpointGoal(0, c.current, c.sliceTransitionStartTickWire), ResetState: devilsCheckpointExtra(3, c.resetStartTickWire)},
 				{WorldPresent: true, Current: &current},
 				{WorldPresent: true, Requested: &empty},
 				{WorldPresent: true, State: &ready},
@@ -98,7 +98,7 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 				t.Fatal("coalesced ready duplicate", err)
 			}
 			for _, phase := range []int8{4, 0} {
-				d := worldAuthority{ExtraState: devilsCheckpointExtra(phase, c.extraCounter)}
+				d := worldAuthority{ResetState: devilsCheckpointExtra(phase, c.resetStartTickWire)}
 				p, err = c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
 				if err != nil {
 					t.Fatal(err)
@@ -124,7 +124,7 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 				v := byte(5)
 				d.Flags = &v
 			case "counter":
-				d.GoalState = devilsCheckpointGoal(3, c.current, c.goalCounter+1)
+				d.SliceTransitionState = devilsCheckpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
 			case "foreign-current":
 				v := c.current
 				v.Hash++
@@ -136,7 +136,7 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 			case "scene-epoch":
 				l.SceneEpoch++
 			case "skip-extra3":
-				d.ExtraState = devilsCheckpointExtra(4, c.extraCounter)
+				d.ResetState = devilsCheckpointExtra(4, c.resetStartTickWire)
 			}
 			before := c
 			p, err := c.advance(l, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
@@ -175,7 +175,7 @@ func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
 	}
 	*d.Flags = 99
 	d.Requested.Hash++
-	d.GoalState[0] ^= 0x80
+	d.SliceTransitionState[0] ^= 0x80
 	if !reflect.DeepEqual(c, before) || *p.Next.observed.Flags != 4 || p.Next.observed.Requested.Hash != 0x3b7ef6f6 {
 		t.Fatal("input/prior state alias")
 	}
@@ -194,8 +194,8 @@ func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
 func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
 	c, live, _ := checkpointLReports(t)
 	counter := uint32(77)
-	first := worldAuthority{ExtraState: devilsCheckpointExtra(1, counter), GoalState: devilsCheckpointGoal(1, c.current, counter)}
-	next := worldAuthority{ExtraState: devilsCheckpointExtra(2, counter)}
+	first := worldAuthority{ResetState: devilsCheckpointExtra(1, counter), SliceTransitionState: devilsCheckpointGoal(1, c.current, counter)}
+	next := worldAuthority{ResetState: devilsCheckpointExtra(2, counter)}
 	for _, d := range []worldAuthority{first, next} {
 		p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 		if err != nil {
@@ -212,7 +212,7 @@ func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
 	flags := byte(4)
 	state := int8(2)
 	reports := []worldAuthority{
-		{GoalState: devilsCheckpointGoal(3, c.current, counter)},
+		{SliceTransitionState: devilsCheckpointGoal(3, c.current, counter)},
 		{WorldPresent: true, Current: &empty},
 		{WorldPresent: true, Requested: &request},
 		{WorldPresent: true, Flags: &flags},

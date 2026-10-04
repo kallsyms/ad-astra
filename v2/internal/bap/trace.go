@@ -62,11 +62,14 @@ func NewFrameTracer(path string) (*FrameTracer, error) {
 }
 
 func (t *FrameTracer) Close() error {
-	if t == nil || t.file == nil {
+	if t == nil {
 		return nil
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.file == nil {
+		return nil
+	}
 	var firstErr error
 	for index, file := range t.connFiles {
 		if err := file.Close(); err != nil && firstErr == nil {
@@ -76,15 +79,20 @@ func (t *FrameTracer) Close() error {
 	if err := t.file.Close(); err != nil && firstErr == nil {
 		firstErr = err
 	}
+	t.file = nil
+	clear(t.connFiles)
 	return firstErr
 }
 
 func (t *FrameTracer) RecordConnection(client, server string) int {
-	if t == nil || t.file == nil {
+	if t == nil {
 		return -1
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.file == nil {
+		return -1
+	}
 	index := t.nextConn
 	t.nextConn++
 	record := traceConnection{
@@ -116,11 +124,14 @@ func (t *FrameTracer) RecordConnection(client, server string) int {
 }
 
 func (t *FrameTracer) RecordFrame(connIndex int, direction string, frameKind int, msgID uint16, context uint32, payload []byte) {
-	if t == nil || t.file == nil {
+	if t == nil {
 		return
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.file == nil {
+		return
+	}
 	order := t.nextOrder
 	t.nextOrder++
 	record := traceFrame{
@@ -142,11 +153,14 @@ func (t *FrameTracer) RecordFrame(connIndex int, direction string, frameKind int
 }
 
 func (t *FrameTracer) RecordEvent(kind string, event string, sessionID string, connIndex int, attrs map[string]any) {
-	if t == nil || t.file == nil {
+	if t == nil {
 		return
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.file == nil {
+		return
+	}
 	record := traceEvent{
 		Kind:      kind,
 		Event:     event,
@@ -168,4 +182,20 @@ func (t *FrameTracer) writeLocked(file *os.File, record any) {
 		return
 	}
 	_, _ = file.Write(append(data, '\n'))
+}
+
+// RetireConnection releases the live handle without discarding its diagnostic
+// file. Later asynchronous events can still be recorded in the aggregate trace.
+func (t *FrameTracer) RetireConnection(index int) error {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	file := t.connFiles[index]
+	delete(t.connFiles, index)
+	if file == nil {
+		return nil
+	}
+	return file.Close()
 }

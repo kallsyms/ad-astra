@@ -1,14 +1,51 @@
 package observability_test
 
 import (
+	"context"
+	"fmt"
 	"net/http/httptest"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/internal/signon"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
 	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 )
+
+func TestActivitiesServingRouteHasBoundedMetricLabel(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "activities.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, err := strconv.ParseUint(account.ParentKeyHex, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	characterKey, err := strconv.ParseUint(character.RuntimeKeyHex, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := &destinyapi.Server{Store: store}
+	for _, prefix := range []string{"/Platform/Destiny", "/D1/Platform/Destiny"} {
+		r := httptest.NewRequest("GET", fmt.Sprintf("%s/2/Account/%d/Character/%d/Activities/", prefix, accountKey, characterKey), nil)
+		surface, route := observability.GameRoute(r)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		if w.Code != 200 || surface != "api" || route != "/2/Account/*/Character/*/Activities" {
+			t.Fatalf("Activities response=%d label=%s/%s body=%s", w.Code, surface, route, w.Body.String())
+		}
+	}
+}
 
 func TestGameMetricRouteFollowsEscapedServingPathAndFallback(t *testing.T) {
 	handler := d1http.New(d1http.Config{SignOn: signon.Options{ContentVersion: "test-version"}})

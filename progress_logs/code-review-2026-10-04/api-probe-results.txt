@@ -1,0 +1,58 @@
+=== RUN   TestReview1004DeliveryFailureDuplicates
+    review_1004_probe_test.go:20: status=400 body={"error":"connection closed"}
+    review_1004_probe_test.go:20: status=400 body={"error":"connection closed"}
+    review_1004_probe_test.go:21: inventory delta after two reported failures: 2
+--- PASS: TestReview1004DeliveryFailureDuplicates (0.02s)
+=== RUN   TestReview1004ConcurrentUnlocksLoseUpdates
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=19 action=set value=0x45a9b3ed6b98
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=30 action=set value=0x45a9b3ed6238
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=31 action=set value=0x45a9b4820a18
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=8 action=set value=0x45a9b49216e0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=26 action=set value=0x45a9b4920aa8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=10 action=set value=0x45a9b3ed7ce8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=14 action=set value=0x45a9b3ed68f8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=25 action=set value=0x45a9b4920eb0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=0 action=set value=0x45a9b4921850
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=16 action=set value=0x45a9b4921f48
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=6 action=set value=0x45a9b3ed63a0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=20 action=set value=0x45a9b3ed79e8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=9 action=set value=0x45a9b4820b98
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=11 action=set value=0x45a9b4920d48
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=17 action=set value=0x45a9b4709ad8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=21 action=set value=0x45a9b4820fb8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=18 action=set value=0x45a9b3ed7b68
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=2 action=set value=0x45a9b3ed6618
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=5 action=set value=0x45a9b4921dc0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=29 action=set value=0x45a9b4c86438
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=7 action=set value=0x45a9b4c86718
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=13 action=set value=0x45a9b47989d0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=1 action=set value=0x45a9b4821270
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=27 action=set value=0x45a9b3ed7e68
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=23 action=set value=0x45a9b4458730
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=22 action=set value=0x45a9b3ed6e78
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=12 action=set value=0x45a9b3ed74b0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=3 action=set value=0x45a9b49212b0
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=28 action=set value=0x45a9b4c86b58
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=4 action=set value=0x45a9b3ed6440
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=15 action=set value=0x45a9b48204f8
+2026/10/04 00:15:33 INFO debug character unlock flag persisted character_id=titan-light8 source_slot=24 action=set value=0x45a9b3ed6ff0
+    review_1004_probe_test.go:26: 32 successful independent flag changes left 3 flags
+--- PASS: TestReview1004ConcurrentUnlocksLoseUpdates (0.03s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/debugapi	0.794s
+=== RUN   TestReview1004AnonymousRequestsPersistSessions
+    review_1004_probe_test.go:15: path=/not-found status=403 cookie=true
+    review_1004_probe_test.go:15: path=/internal/introspect status=401 cookie=true
+    review_1004_probe_test.go:15: path=/.well-known/oauth-authorization-server status=403 cookie=true
+    review_1004_probe_test.go:21: persisted sessions for 3 stateless requests: 3
+--- PASS: TestReview1004AnonymousRequestsPersistSessions (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/accountservice	0.862s
+=== RUN   TestReview1004AnonymousRequestsPersistSessions
+    review_1004_probe_test.go:19: path=/docs/openapi.json status=200 cookie=true
+    review_1004_probe_test.go:19: path=/internal/introspect status=401 cookie=true
+    review_1004_probe_test.go:19: path=/.well-known/oauth-authorization-server status=200 cookie=true
+    review_1004_probe_test.go:25: persisted sessions for 3 stateless requests: 3
+--- PASS: TestReview1004AnonymousRequestsPersistSessions (0.01s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/accountservice	0.862s

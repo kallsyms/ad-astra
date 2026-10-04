@@ -1,0 +1,14 @@
+=== RUN   TestReview1004ForeignEnqueueBlocksRetirement
+    review_1004_core_probe_test.go:30: target closed and own lifetime canceled; foreign enqueue and outbound retirement both remain blocked
+--- PASS: TestReview1004ForeignEnqueueBlocksRetirement (0.03s)
+=== RUN   TestReview1004PublicCacheHistory
+    review_1004_core_probe_test.go:42: same page + same sparse child updated 1000 times: retained children=1001
+--- PASS: TestReview1004PublicCacheHistory (0.00s)
+=== RUN   TestReview1004QuestSyncReinitializesParticipation
+2026/10/04 01:30:31 WARN v2 bap typed resource sequence persistence failed session_id=probe parent_type=4 parent_key=0x4000000007bad13f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/04 01:30:31 WARN v2 bap app sequence persistence failed session_id=probe err="sql: no rows in result set"
+2026/10/04 01:30:31 INFO v2 bap sending constructed inventory resource session_id=probe character_id=titan-light8 bap_id=0x7b context=0 parent_count=1 child_count=23 payload_len=16561 payload_sha256=f2e26c24fb3b0e11fdbf012017a86a614009b499dcc16ffa29b8aaa3c785ddc7 children="[p0.c0 token=0xb5df2907 key=0x4000000007bad13f len=12 p0.c1 token=0xeb4b8439 key=0x200000000ef35ec8 len=12901 p0.c2 token=0x0eb6ac38 key=0x60000019d42416a6 len=155 p0.c3 token=0x0eb6ac38 key=0x60000019d42416af len=155 p0.c4 token=0x0eb6ac38 key=0x60000019d4579a7f len=155 p0.c5 token=0x0eb6ac38 key=0x60000019d4579372 len=155 p0.c6 token=0x0eb6ac38 key=0x60000019d45798ec len=155 p0.c7 token=0x0eb6ac38 key=0x60000019d457a51a len=155 p0.c8 token=0x0eb6ac38 key=0x60000019d42416aa len=155 p0.c9 token=0x0eb6ac38 key=0x60000019d457a789 len=155 p0.c10 token=0x0eb6ac38 key=0x60000019d42416a8 len=155 p0.c11 token=0x0eb6ac38 key=0x60000019d42416ad len=155 p0.c12 token=0x0eb6ac38 key=0x60000019d457b32e len=155 p0.c13 token=0x0eb6ac38 key=0x60000019d42416a5 len=155 p0.c14 token=0x0eb6ac38 key=0x60000019d42416ab len=155 p0.c15 token=0x0eb6ac38 key=0x60000019d42416a4 len=155 p0.c16 token=0x0eb6ac38 key=0x60000019d424127f len=155 p0.c17 token=0x0eb6ac38 key=0x60000019d42416a7 len=155 p0.c18 token=0x0eb6ac38 key=0x60000019d4484597 len=155 p0.c19 token=0x0eb6ac38 key=0x60000019d42416ae len=155 p0.c20 token=0x0eb6ac38 key=0x60000019d4579597 len=155 p0.c21 token=0x0eb6ac38 key=0x60000019d42416a9 len=155 p0.c22 token=0x0eb6ac38 key=0x6e9e22f582de3d34 len=155]"
+    review_1004_core_probe_test.go:58: quest progress sync with historical claims=1 emits initialization participation field7=true
+--- PASS: TestReview1004QuestSyncReinitializesParticipation (0.02s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	0.890s

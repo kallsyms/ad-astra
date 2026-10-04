@@ -38,6 +38,22 @@ func importProgressionsTx(ctx context.Context, tx *transaction, snapshot identit
 			}
 			continue
 		}
+		if p.Hash == investment.ProgressionCharacterLevel {
+			var counter struct {
+				Current *int32 `json:"currentProgress"`
+			}
+			if err := json.Unmarshal(raw, &counter); err != nil || counter.Current == nil {
+				return fmt.Errorf("imported character level requires an explicit XP baseline")
+			}
+			definition, ok := investment.ProgressionByHash(p.Hash)
+			if !ok {
+				return fmt.Errorf("character level progression definition unavailable")
+			}
+			level, _, _ := definition.Rank(int64(p.Current))
+			if min(40, max(1, level)) != snapshot.Character.Level {
+				return fmt.Errorf("imported character level does not match its XP baseline")
+			}
+		}
 		seen[p.Hash] = p
 		if _, err := tx.ExecContext(ctx, `INSERT INTO imported_progressions(character_id,public_hash,source_json) VALUES(?,?,?) ON CONFLICT(character_id,public_hash) DO NOTHING`, cid, p.Hash, string(raw)); err != nil {
 			return err
@@ -59,6 +75,9 @@ func importProgressionsTx(ctx context.Context, tx *transaction, snapshot identit
 			}
 			result.ImportedProgressions += int(n)
 		}
+	}
+	if _, ok := seen[investment.ProgressionCharacterLevel]; !ok {
+		return fmt.Errorf("imported character level progression is missing; fetch a complete snapshot before importing")
 	}
 	var activities struct {
 		Available []json.RawMessage `json:"available"`

@@ -70,11 +70,11 @@ func mergeWorldAuthority(dst *worldAuthority, d worldAuthority) {
 		dst.State = d.State
 	}
 	dst.WorldPresent = dst.WorldPresent || d.WorldPresent
-	if d.ExtraState != nil {
-		dst.ExtraState = d.ExtraState
+	if d.ResetState != nil {
+		dst.ResetState = d.ResetState
 	}
-	if d.GoalState != nil {
-		dst.GoalState = d.GoalState
+	if d.SliceTransitionState != nil {
+		dst.SliceTransitionState = d.SliceTransitionState
 	}
 }
 func (s *Session) towerRoom() *towerInstance {
@@ -194,16 +194,23 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	if req.Kind == SAClientAuthoritativeDataUpdate && isWorld && hostLoaded && !shared {
 		_, data, valid := selectedAccountSchemaBody(req)
 		auth, decoded := decodeWorldAuthority(data)
-		if valid && decoded && !auth.WorldPresent && auth.ExtraState == nil && auth.GoalState == nil && (len(auth.Identity) != 0 || len(auth.IdentityArrays) != 0) {
+		if valid && decoded && !auth.WorldPresent && auth.ResetState == nil && auth.SliceTransitionState == nil && (len(auth.Identity) != 0 || len(auth.IdentityArrays) != 0) {
 			d := towerMembership{}
 			d.Slots[hostSlot].Authority = &auth
 			return true, a.emitMembership(ctx, d)
 		}
 	}
-	if req.Kind == SAKind06 {
-		_, data, _ := selectedAccountSchemaBody(req)
-		if slot, fresh := a.observePlayerSense(s, data); fresh {
-			if shared {
+	if req.Kind == SAKind06 && joined {
+		_, data, ok := selectedAccountSchemaBody(req)
+		if !ok {
+			return true, fmt.Errorf("missing Tower sensor stream")
+		}
+		slots, err := a.observePlayerSenses(s, data)
+		if err != nil {
+			return true, err
+		}
+		if shared {
+			for _, slot := range slots {
 				body, err := towerBubbleSensorSnapshot(24)
 				if err != nil {
 					return true, err
@@ -212,21 +219,11 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 				if err != nil {
 					return true, err
 				}
-				a.mu.Lock()
-				var targets []*Session
-				for peer := range a.streams {
-					targets = append(targets, peer)
-				}
-				a.mu.Unlock()
-				for _, peer := range targets {
-					peer.mu.Lock()
-					row := peer.towerBubble.sensorResponse(peer.serviceToken, body)
-					peer.mu.Unlock()
-					if err := a.publishToPeer(ctx, peer, []SelectedAccountResponse{row}); err != nil {
-						return true, err
-					}
+				if err := a.publishPlayerScene(ctx, body); err != nil {
+					return true, err
 				}
 			}
+			return true, nil
 		}
 	}
 	if req.Kind == SAJoinRequest && isGuest {
@@ -273,6 +270,19 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	resp := s.towerBubble.response(req.ServiceToken, SAReplicateMembership, m.marshal())
 	s.mu.Unlock()
 	s.bubbleMu.Unlock()
+	a.mu.Lock()
+	for slot, group := range m.Slots {
+		if len(group.Identity) != 40 {
+			continue
+		}
+		oldReserved := a.state.Counters[1] != nil && *a.state.Counters[1]&(1<<slot) != 0
+		if !oldReserved || len(a.state.Slots[slot].Identity) != 40 || !bytes.Equal(a.state.Slots[slot].Identity[:32], group.Identity[:32]) {
+			a.reservationRevision[slot] = m.Revision
+			a.deferredReservationRelease[slot] = nil
+		}
+	}
+	a.mu.Unlock()
+
 	slog.Info("shared Tower reserved peers", "session", s.id, "request", seq, "mask", *m.Counters[1])
 	s.traceSelectedAccountResolution(req, ordinal, requestContext, "shared_tower_reservation", []SelectedAccountResponse{resp})
 	return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{resp})
@@ -431,53 +441,10 @@ func (a *towerInstance) flushDepartures(ctx context.Context) error {
 			return err
 		}
 	}
-	return a.beginRecovery(ctx)
-}
-
-// The native host remembers reservations by MAC (275690/271174). It only
-// removes that cache entry after sending C0d and observing reservation loss
-// (2758a8). Clearing the mask at TCP loss suppresses every future C0c for it.
-func (s *Session) releaseTowerReservation(ctx context.Context, a *towerInstance, req SelectedAccountRequest) error {
-	_, data, ok := selectedAccountSchemaBody(req)
-	if !ok || len(data) != 16 {
-		return fmt.Errorf("invalid Tower reservation release")
+	if err := a.beginRecovery(ctx); err != nil {
+		return err
 	}
-	a.mu.Lock()
-	if a.world != s {
-		// A fireteam follower can retire its old peer-reservation cache after
-		// joining (live C0d targets the still-connected leader). It has no
-		// authority to revoke another world's reservations. Ignore this stale
-		// cleanup instead of tearing down its healthy activity and main streams.
-		a.mu.Unlock()
-		return nil
-	}
-	reserved, connected := uint32(0), uint32(0)
-	if a.state.Counters[1] != nil {
-		reserved = *a.state.Counters[1]
-	}
-	if a.state.Counters[0] != nil {
-		connected = *a.state.Counters[0]
-	}
-	d := towerMembership{}
-	found := false
-	for slot, group := range a.state.Slots {
-		bit := uint32(1) << slot
-		if reserved&bit == 0 || connected&bit != 0 || len(group.Identity) != 40 || !bytes.Equal(group.Identity[:8], data[8:16]) {
-			continue
-		}
-		reserved &^= bit
-		d.Slots[slot].Identity = make([]byte, 40)
-		d.Slots[slot].Authority = releasedTowerAuthority()
-		none := towerDisconnectNone
-		d.Slots[slot].DisconnectReason = &none
-		found = true
-	}
-	a.mu.Unlock()
-	if !found {
-		return nil
-	}
-	d.Counters[1] = &reserved
-	return a.emitMembership(ctx, d)
+	return a.publishDeferredReservationReleases(ctx, mask)
 }
 
 // Retail frame 2086 follows invalidation (2084) with an empty reusable slot.
@@ -486,7 +453,7 @@ func releasedTowerAuthority() *worldAuthority {
 	return &worldAuthority{
 		Identity: map[int]uint64{5: 0, 6: 0x80000000, 7: 0x80000000},
 		Current:  &worldReference{}, Requested: &worldReference{}, WorldPresent: true,
-		GoalState: (WorldAuthorityGoal{}).Marshal(),
+		SliceTransitionState: (WorldSliceTransitionState{}).Marshal(),
 	}
 }
 
@@ -523,29 +490,8 @@ func (a *towerInstance) publishPlayerScene(ctx context.Context, body []byte) err
 }
 
 func (a *towerInstance) advanceEpoch(ctx context.Context) error {
-	a.mu.Lock()
-	var targets []*Session
-	for peer := range a.streams {
-		targets = append(targets, peer)
-	}
-	world := a.world
-	a.mu.Unlock()
-	if world == nil {
-		return nil
-	}
-	world.mu.Lock()
-	epoch := world.towerBubble.epoch + 1
-	world.mu.Unlock()
-	for _, peer := range targets {
-		peer.mu.Lock()
-		peer.towerBubble.epoch = epoch
-		row := peer.towerBubble.response(peer.serviceToken, 0x2a, []byte{epoch, 0})
-		peer.mu.Unlock()
-		if err := a.publishToPeer(ctx, peer, []SelectedAccountResponse{row}); err != nil {
-			return err
-		}
-	}
-	return nil
+	epoch := a.reserveEntityEpoch()
+	return a.publishEpochBarrier(ctx, epoch, nil)
 }
 
 func (a *towerInstance) emitMembership(ctx context.Context, d towerMembership) error {
@@ -560,8 +506,17 @@ func (a *towerInstance) emitMembership(ctx context.Context, d towerMembership) e
 	if a.state.enableRequestedRecipients() {
 		d.Counters[2] = a.state.Counters[2]
 	}
+	a.mu.Unlock()
+	return a.publishMembership(ctx, d, nil)
+}
+
+func (a *towerInstance) publishMembership(ctx context.Context, d towerMembership, exclude *Session) error {
+	a.mu.Lock()
 	targets := make([]*Session, 0, len(a.streams))
 	for s := range a.streams {
+		if s == exclude {
+			continue
+		}
 		targets = append(targets, s)
 	}
 	a.mu.Unlock()
@@ -655,6 +610,8 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	}
 	a.state.Counters[1] = &reserved
 	a.state.Revision++
+	a.reservationRevision[slot] = a.state.Revision
+	a.deferredReservationRelease[slot] = nil
 	if a.streams == nil {
 		a.streams = map[*Session]int{a.world: 0}
 	}
@@ -714,15 +671,13 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	s.mu.Lock()
 	b := &s.towerBubble
 	s.selectedCoreOwned = true
-	b.generated = true
+
+	b.admittedGroup, b.localGroup = true, slot
 	b.revision = snapshot.Revision
 	b.epoch = epoch
 	b.restoreSensorClock(clock)
 	b.sensorSequence++
 	responses := []SelectedAccountResponse{b.response(req.ServiceToken, 4, joinResult), b.response(req.ServiceToken, 5, sensorBody), b.response(req.ServiceToken, 0, shifted), b.response(req.ServiceToken, SAReplicateMembership, snapshot.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
-	for i := 0; i < 4; i++ {
-		responses[i].generated = true
-	}
 	s.mu.Unlock()
 	slog.Info("shared Tower joined existing world", "session", s.id, "host", host.id, "slot", slot)
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
@@ -757,10 +712,12 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 	}
 	a.mu.Lock()
 	slot, joined := a.streams[s]
-	isWorld := s == a.world
 	a.mu.Unlock()
 	if !joined {
 		return false, nil
+	}
+	if handled, err := s.handleSharedTowerCrossingControl(ctx, a, slot, req, data); handled || err != nil {
+		return handled, err
 	}
 	if handled, err := s.handleTowerRecovery(ctx, a, req.Kind, data); handled || err != nil {
 		return handled, err
@@ -771,71 +728,7 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		if !ok {
 			return true, fmt.Errorf("unsupported shared Tower authority update")
 		}
-		d := towerMembership{}
-		d.Slots[slot].Authority = &auth
-		if auth.Current != nil || auth.Requested != nil || auth.Flags != nil {
-			a.mu.Lock()
-			d.Members = append([]bubbleMember(nil), a.state.Members...)
-			d.Load = append([]byte(nil), a.state.Load...)
-			current, requested := a.state.Slots[slot].Authority.Current, a.state.Slots[slot].Authority.Requested
-			if auth.Current != nil {
-				current = auth.Current
-			}
-			if auth.Requested != nil {
-				requested = auth.Requested
-			}
-			for i := range d.Members {
-				m := &d.Members[i]
-				if m.Index < 0 {
-					continue
-				}
-				used := current != nil && current.Index == m.Index || requested != nil && requested.Index == m.Index
-				if used {
-					m.Count |= 1 << slot
-					if auth.Flags != nil {
-						m.GroupStates[slot] = *auth.Flags
-					}
-				} else {
-					m.Count &^= 1 << slot
-				}
-			}
-			a.mu.Unlock()
-		}
-		if err := a.emitMembership(ctx, d); err != nil {
-			return true, err
-		}
-		s.mu.Lock()
-		b := &s.towerBubble
-		committed := auth.Current != nil && auth.Current.Index >= 0
-		needsScene := !isWorld && (!b.snapshotSent || committed && !b.active)
-		b.snapshotSent = true
-		if committed && !isWorld {
-			// Loading constructs a new local sensor manager (001de590).
-			// Its stream-start gate is independent of the already active
-			// shared world and the guest's pre-load snapshot.
-			b.active = true
-			current := auth.Current.bubbleReference
-			b.current = &current
-		}
-		index := int32(24)
-		if b.current != nil && b.current.Index >= 0 {
-			index = b.current.Index
-		}
-		s.mu.Unlock()
-		if needsScene {
-			body, err := towerBubbleSensorSnapshot(index)
-			if err == nil {
-				body, err = a.playerScene(body, -1)
-			}
-			if err != nil {
-				return true, err
-			}
-			s.mu.Lock()
-			r := s.towerBubble.sensorResponse(req.ServiceToken, body)
-			s.mu.Unlock()
-			return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
-		}
-		return true, nil
+		return true, s.updateSharedTowerAuthority(ctx, a, slot, auth, req.ServiceToken)
 	case SAActivityClientRequestRefresh:
 		if _, err := ParseActivityClientRefresh(req.Body); err != nil {
 			return true, err

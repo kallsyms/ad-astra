@@ -75,14 +75,18 @@ func startupLoad(t *testing.T, s *Session, req SelectedAccountRequest, ctx conte
 }
 func startupPlayerRequest(t *testing.T, req SelectedAccountRequest, ordinal int32, sequence uint32, ready, started bool) SelectedAccountRequest {
 	t.Helper()
+	return startupPlayerSensorRequest(t, req, StorySensorKey{0x4786c0e0, 12, 5}, ordinal, sequence, ready, started)
+}
+func startupPlayerSensorRequest(t *testing.T, req SelectedAccountRequest, key StorySensorKey, ordinal int32, sequence uint32, ready, started bool) SelectedAccountRequest {
+	t.Helper()
 	state := initialPlayerSensorState(0)
 	state.Core = PlayerCore{ContentOrdinal: ordinal, DefinitionHash: EmptyDefinitionHash, Unknown08: ready, Unknown09: started}
 	var w SchemaBitWriter
 	w.WriteUint(0, 10)
 	w.WriteBit(true)
-	w.WriteUint(0x4786c0e0, 32)
-	w.WriteUint(13, 7)
-	w.WriteUint(32773, 16)
+	w.WriteUint(uint64(key.Key), 32)
+	w.WriteUint(uint64(key.Variant+1), 7)
+	w.WriteUint(uint64(key.Index+32768), 16)
 	w.WriteBit(true)
 	if err := state.write(&w); err != nil {
 		t.Fatal(err)

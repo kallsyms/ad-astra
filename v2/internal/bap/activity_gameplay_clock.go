@@ -7,13 +7,13 @@ import (
 	"math"
 )
 
-func gameplayClockStage(commands uint32, stop bool) (missionPublicationStage, error) {
+func gameplayClockStage(key StorySensorKey, commands uint32, stop bool) (missionPublicationStage, error) {
 	record, bits, err := buildMissionClockRecord(0)
 	if err != nil {
 		return missionPublicationStage{}, err
 	}
 	stage := missionPublicationStage{commands: commands, stopsGameplay: stop, clockRecord: resourcePointer(0),
-		records: []orderedInitialSensorRecord{{Key: activityScoreboardKey, initialSensorRecord: initialSensorRecord{record, bits}}}}
+		records: []orderedInitialSensorRecord{{Key: key, initialSensorRecord: initialSensorRecord{record, bits}}}}
 	stage.body, err = marshalOrderedSensorRecords(stage.records, false)
 	return stage, err
 }
@@ -33,7 +33,7 @@ func (s *Session) gameplayStatusResponse(token [8]byte, reserve bool) (SelectedA
 		clock, world = s.selectedCore.publicationGameplayClock()
 		if clock.started && !clock.stopped && !clock.paused {
 			var err error
-			stage, err = gameplayClockStage(commands, false)
+			stage, err = gameplayClockStage(s.selectedCore.scoreboardSensorKey(), commands, false)
 			if err != nil {
 				return SelectedAccountResponse{}, err
 			}
@@ -83,7 +83,7 @@ func (a *activityInstance) publishTerminalGameplayClock(ctx context.Context) err
 		s.mu.Unlock()
 		return nil
 	}
-	stage, err := gameplayClockStage(1, true)
+	stage, err := gameplayClockStage(core.scoreboardSensorKey(), 1, true)
 	if err != nil {
 		s.mu.Unlock()
 		return err
@@ -95,11 +95,11 @@ func (a *activityInstance) publishTerminalGameplayClock(ctx context.Context) err
 		return err
 	}
 	stage.frozenClock = candidate
-	board := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
+	board := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
 	receipt := &missionPublicationReceipt{core: core, generation: s.resourceJoinGeneration, clock: candidate}
 	row.missionPublication = receipt
 	owner := &storyDeliveryOwner{target: s, core: core, generation: s.resourceJoinGeneration,
-		baseline: map[StorySensorKey]missionSensorState{activityScoreboardKey: board}, initial: maps.Clone(core.SensorAuthority)}
+		baseline: map[StorySensorKey]missionSensorState{core.scoreboardSensorKey(): board}, initial: maps.Clone(core.SensorAuthority)}
 	core.MissionPublishing = true
 	*s.restorationWire() = wire
 	s.mu.Unlock()
@@ -231,10 +231,13 @@ func (s gameplayClockState) retain(candidate gameplayClockState) (gameplayClockS
 	return candidate, nil
 }
 
-var activityScoreboardKey = StorySensorKey{0x4786c0e0, 15, 0}
+var (
+	activityScoreboardKey       = StorySensorKey{0x4786c0e0, 15, 0}
+	socialActivityScoreboardKey = StorySensorKey{0x40aebf90, 15, 0}
+)
 
 func (core *selectedAccountCore) publicationGameplayClock() (gameplayClockState, uint64) {
-	board, ok := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
+	board, ok := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
 	if !ok || board.ClockReference == nil || board.ClockReference.WorldID == nil {
 		return gameplayClockState{}, 0
 	}
@@ -245,7 +248,7 @@ func (core *selectedAccountCore) validateGameplayClock(candidate gameplayClockSt
 	if !candidate.started {
 		return nil
 	}
-	board, ok := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
+	board, ok := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
 	if !ok || board.ClockReference == nil || board.ClockReference.WorldID == nil || *board.ClockReference.WorldID != candidate.worldID {
 		return fmt.Errorf("gameplay clock publication lost its scoreboard world reference")
 	}
@@ -258,7 +261,7 @@ func (core *selectedAccountCore) commitGameplayClock(candidate gameplayClockStat
 	if !candidate.started || core.validateGameplayClock(candidate) != nil {
 		return
 	}
-	board := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
+	board := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
 	clock, err := board.gameplayClock.retain(candidate)
 	if err != nil {
 		return
@@ -267,7 +270,7 @@ func (core *selectedAccountCore) commitGameplayClock(candidate gameplayClockStat
 	reference := *board.ClockReference
 	reference.Ticks = clock.ticks
 	board.ClockReference = &reference
-	core.MissionAuthority[activityScoreboardKey] = board
+	core.MissionAuthority[core.scoreboardSensorKey()] = board
 }
 
 // Older authority baselines may predate a successfully published clock. Its

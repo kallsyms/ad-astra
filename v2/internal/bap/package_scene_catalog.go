@@ -14,11 +14,19 @@ import (
 // Only normalized content identifiers/names/schema bindings are embedded.
 // Raw package assets are not needed by the server.
 //
-//go:embed content/*_sensor_catalog.json content/tower_sensor_defaults.json content/*_world_encounters.json
+//go:embed content/*_sensor_catalog.json content/*_sensor_defaults.json content/*_world_encounters.json
 var sensorCatalogFiles embed.FS
 
 var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialState, error) {
-	blob, err := sensorCatalogFiles.ReadFile("content/tower_sensor_defaults.json")
+	return loadSensorDefaults("tower")
+})
+
+var loadReefSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialState, error) {
+	return loadSensorDefaults("reef")
+})
+
+func loadSensorDefaults(catalog string) (map[string]SensorInitialState, error) {
+	blob, err := sensorCatalogFiles.ReadFile("content/" + catalog + "_sensor_defaults.json")
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +41,7 @@ var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialSt
 		return nil, err
 	}
 	definitions := map[string]SensorInitialDefinition{}
-	for _, scene := range scenes["tower"] {
+	for _, scene := range scenes[catalog] {
 		for _, def := range scene.Sensors {
 			definitions[def.Key+":"+def.Name] = def
 		}
@@ -41,14 +49,14 @@ var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialSt
 	for name, state := range data.Defaults {
 		def, ok := definitions[name]
 		if !ok {
-			return nil, fmt.Errorf("tower default has no package sensor: %s", name)
+			return nil, fmt.Errorf("%s default has no package sensor: %s", catalog, name)
 		}
 		if _, _, err := encodeSensorInitial(def, state); err != nil {
 			return nil, err
 		}
 	}
 	return data.Defaults, nil
-})
+}
 
 type packageSceneDefinition struct {
 	PackageName string                    `json:"-"` // Authored parent scenario name, shared by its scene slices.

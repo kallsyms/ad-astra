@@ -8,7 +8,7 @@ import (
 
 func TestDestinationsPublishOwnedSceneWithoutCaptureFiles(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity, cityArrivalActivity, guardianActivity, devilsLairActivity, restorationActivity, darkWithinActivity, warmindActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
+	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity, cityArrivalActivity, guardianActivity, devilsLairActivity, restorationActivity, darkWithinActivity, warmindActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, reefActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
 			join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{CharacterKey: 0x123456, ConnectionIdentity: 88}}
 			body, err := join.Marshal()
@@ -36,13 +36,27 @@ func TestDestinationsPublishOwnedSceneWithoutCaptureFiles(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			player, err := parsePlayerSensorRecord(sensors[StorySensorKey{0x4786c0e0, 12, 5}])
+			playerKey := StorySensorKey{0x4786c0e0, 12, 5}
+			if selection == reefActivity {
+				playerKey = StorySensorKey{0x40aebf90, 12, 4}
+				// Retail July30 frame37247 admits the resident controllers on
+				// this primary, despite their authored resource group1.
+				if len(sensors) != 101 {
+					t.Fatalf("Reef admission omitted resident controllers: %d sensors", len(sensors))
+				}
+				for _, key := range []StorySensorKey{{0xe525f723, 2, 7}, {0xe525f723, 2, 28}, {0xe525f723, 40, 55}} {
+					if _, ok := sensors[key]; !ok {
+						t.Fatalf("Reef admission omitted resident %+v", key)
+					}
+				}
+			}
+			player, err := parsePlayerSensorRecord(sensors[playerKey])
 			if err != nil || player.Authority == nil || player.Authority.CharacterKey != join.Identity.CharacterKey {
 				t.Fatal("destination lost admitted player", err)
 			}
 			for key := range sensors {
-				if key.Key == 0x40aebf90 || key.Key == 0xf2d88bd0 {
-					t.Fatal("Tower registry leaked into destination")
+				if (key.Key == 0x40aebf90 && selection != reefActivity) || key.Key == 0xf2d88bd0 || (selection == reefActivity && key.Key == 0x4786c0e0) {
+					t.Fatal("foreign common registry leaked into destination")
 				}
 			}
 			if repeated, err := s.publishSelectedAccountCore(req); err != nil || len(repeated) != 0 {
@@ -59,9 +73,25 @@ func TestDestinationsPublishOwnedSceneWithoutCaptureFiles(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			player, err = parsePlayerSensorRecord(refreshed[StorySensorKey{0x4786c0e0, 12, 5}])
+			player, err = parsePlayerSensorRecord(refreshed[playerKey])
 			if err != nil || player.Reset || player.Sense != nil {
 				t.Fatal("refresh reset observed player", err)
+			}
+			if selection == reefActivity {
+				otherScene, err := s.selectedCore.destinationSensorSnapshot(8, true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				otherSensors, err := readInitialSensorRecords(otherScene)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, leaked := otherSensors[StorySensorKey{0xe525f723, 2, 7}]; leaked {
+					t.Fatal("local Reef resident leaked across authored map slices")
+				}
+				if _, resident := otherSensors[StorySensorKey{0xe525f723, 6, 38}]; !resident {
+					t.Fatal("Reef crossing dropped resident global controller")
+				}
 			}
 		})
 	}

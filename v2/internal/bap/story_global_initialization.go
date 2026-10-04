@@ -10,11 +10,13 @@ import (
 // See captures/ps3/analysis/authored-initialization-20261002/evidence.json.
 const blastTransitionInitialRespawnTicks int32 = 300
 
-// These authored Cosmodrome activity roots share a primary simulation for
-// their private areas. Public areas have a separately hosted ambient service.
+// These authored activities host resident private-area globals on the primary
+// simulation. Reef uses the same ownership split (July30 frame37247); its
+// social residents are in resource group1 despite having no ambient host.
+// Public areas have a separately hosted ambient service.
 // Keep this explicit activity policy separate from the original resource groups.
 func storyPrivateGlobalCatalog(catalog string) bool {
-	return catalog == "restoration" || catalog == "dark-within" || catalog == "warmind" || catalog == "patrol"
+	return catalog == "restoration" || catalog == "dark-within" || catalog == "warmind" || catalog == "patrol" || catalog == "reef"
 }
 
 var loadStoryPrivateGlobals = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
@@ -35,12 +37,42 @@ var loadStoryPrivateGlobals = sync.OnceValues(func() (map[string]map[StorySensor
 	return result, nil
 })
 
+// A private social space owns local controllers as well as resident globals.
+// Keep local definitions out of initializeStoryPrivateGlobals: visiting another
+// map slice must not instantiate the previous slice's local residents.
+var loadPrimaryPrivateResources = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
+	catalogs, err := loadPackageScenes()
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[string]map[StorySensorKey]SensorInitialDefinition)
+	for _, definition := range activityDefinitions {
+		if !definition.PrimaryHostsPrivateAreas {
+			continue
+		}
+		result[definition.Catalog], err = privateResourceDefinitions(catalogs[definition.Catalog], false)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return result, nil
+})
+
 // Publication and delivery recovery use the same primary ownership decision.
-// These four controllers have no sensed schema; this grants no player/incident
-// authority or permission to report a resource owned by another service.
+// Inbound player and incident reports still validate their separate ownership;
+// this does not grant permission to report a resource owned by another service.
 func (core *selectedAccountCore) ownsSensorResource(def SensorInitialDefinition) bool {
 	if sensorResourceScopeAllows(def, core.Role) {
 		return true
+	}
+	if core.Role == SelectedAccountPrimaryStream && activityDefinitions[core.Selection].PrimaryHostsPrivateAreas {
+		all, err := loadPrimaryPrivateResources()
+		if err != nil {
+			return false
+		}
+		key, err := def.sensorKey()
+		_, owned := all[core.Catalog][key]
+		return err == nil && owned
 	}
 	if core.Role != SelectedAccountPrimaryStream || !def.Global || !storyPrivateGlobalCatalog(core.Catalog) {
 		return false
@@ -55,6 +87,10 @@ func (core *selectedAccountCore) ownsSensorResource(def SensorInitialDefinition)
 }
 
 func storyPrivateGlobalDefinitions(scenes []packageSceneDefinition) (map[StorySensorKey]SensorInitialDefinition, error) {
+	return privateResourceDefinitions(scenes, true)
+}
+
+func privateResourceDefinitions(scenes []packageSceneDefinition, globalsOnly bool) (map[StorySensorKey]SensorInitialDefinition, error) {
 	globals := map[StorySensorKey]SensorInitialDefinition{}
 	for _, scene := range scenes {
 		if scene.Public == nil {
@@ -64,7 +100,7 @@ func storyPrivateGlobalDefinitions(scenes []packageSceneDefinition) (map[StorySe
 			continue
 		}
 		for _, def := range scene.Sensors {
-			if !def.Global || sensorResourceScopeAllows(def, SelectedAccountPrimaryStream) || !sensorResourceScopeAllows(def, SelectedAccountCurrentWorldStream) {
+			if globalsOnly && !def.Global || sensorResourceScopeAllows(def, SelectedAccountPrimaryStream) || !sensorResourceScopeAllows(def, SelectedAccountCurrentWorldStream) {
 				continue
 			}
 			key, err := def.sensorKey()

@@ -216,7 +216,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		for index := range publication.stages {
 			stage := &publication.stages[index]
 			if p.core.Role == SelectedAccountPrimaryStream {
-				if err := stage.includeGameplayClock(p.clock); err != nil {
+				if err := stage.includeGameplayClock(p.clock, p.core.scoreboardSensorKey()); err != nil {
 					for _, held := range locked {
 						held.target.mu.Unlock()
 					}

@@ -146,7 +146,7 @@ func TestGameplayClockRetainsReferenceAndFreezesThroughReset(t *testing.T) {
 	if err := s.writeMessages(selectedAccountResponseBatch([]SelectedAccountResponse{row})); err != nil {
 		t.Fatal(err)
 	}
-	stage, err := gameplayClockStage(0, true)
+	stage, err := gameplayClockStage(activityScoreboardKey, 0, true)
 	if err != nil {
 		t.Fatal(err)
 	}

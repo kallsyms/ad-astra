@@ -65,10 +65,14 @@ func (s missionPublicationStage) bindCinematicPublications(records []orderedInit
 // A running primary world publishes one sampled gameplay clock with each
 // application stage. Controller count does not advance that world clock.
 // Startup's Playing row establishes the origin without adding a clock record.
-func (s *missionPublicationStage) includeGameplayClock(clock gameplayClockState) error {
+func (s *missionPublicationStage) includeGameplayClock(clock gameplayClockState, scoreboardKey StorySensorKey) error {
 	if clock.started && !clock.stopped {
 		for _, record := range s.records {
-			if record.Key != (StorySensorKey{activityScoreboardKey.Key, 16, 3}) {
+			lifetimeKey := StorySensorKey{scoreboardKey.Key, 16, 3}
+			if scoreboardKey == socialActivityScoreboardKey {
+				lifetimeKey.Index = 2
+			}
+			if record.Key != lifetimeKey {
 				continue
 			}
 			life, err := readActivityLifetimeRecord(record.initialSensorRecord)
@@ -89,7 +93,7 @@ func (s *missionPublicationStage) includeGameplayClock(clock gameplayClockState)
 		return nil
 	}
 	for index, record := range s.records {
-		if record.Key == activityScoreboardKey {
+		if record.Key == scoreboardKey {
 			s.clockRecord = &index
 			return nil
 		}
@@ -99,7 +103,7 @@ func (s *missionPublicationStage) includeGameplayClock(clock gameplayClockState)
 		return err
 	}
 	index := len(s.records)
-	s.records = append(append([]orderedInitialSensorRecord(nil), s.records...), orderedInitialSensorRecord{Key: activityScoreboardKey, initialSensorRecord: record})
+	s.records = append(append([]orderedInitialSensorRecord(nil), s.records...), orderedInitialSensorRecord{Key: scoreboardKey, initialSensorRecord: record})
 	s.clockRecord = &index
 	return nil
 }

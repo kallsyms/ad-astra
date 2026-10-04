@@ -70,6 +70,7 @@ var (
 	moonPatrolActivity        = DirectorSelection{ActivityHash: 1234230734, ActivityType: directorActivityTypePatrol}
 	venusPatrolActivity       = DirectorSelection{ActivityHash: 2045385030, ActivityType: directorActivityTypePatrol}
 	marsPatrolActivity        = DirectorSelection{ActivityHash: 2398459666, ActivityType: directorActivityTypePatrol}
+	reefActivity              = DirectorSelection{ActivityHash: 1390160729, ActivityType: directorActivityTypeSocial}
 	cityArrivalActivity       = DirectorSelection{ActivityHash: 1856964953, ActivityType: 1299744814}
 	guardianActivity          = DirectorSelection{ActivityHash: 1846390409, ActivityType: directorActivityTypeStory}
 	restorationActivity       = DirectorSelection{ActivityHash: 3120351939, ActivityType: directorActivityTypeStory}

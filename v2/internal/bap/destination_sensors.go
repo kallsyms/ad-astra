@@ -27,19 +27,23 @@ func destinationPackageScene(catalog string, index int32) (packageSceneDefinitio
 
 func destinationAdmissionLayout(scene packageSceneDefinition) (ActivityAdmissionLayout, error) {
 	layout := ActivityAdmissionLayout{LifetimePhase: ActivityLifetimeInitial, Registry: 0x4786c0e0, PlayerSlots: 16, FirstPlayer: 5}
+	if _, err := scene.sensorNamed("40aebf90", "scoreboard", 15); err == nil {
+		layout = socialAdmissionLayout()
+	}
+	registry := fmt.Sprintf("%08x", layout.Registry)
 	for _, field := range []struct {
 		name   string
 		family int
 		index  *int
 	}{{"scoreboard", 15, &layout.Scoreboard}, {"lifetime_timer", 17, &layout.Timer}, {"lifetime", 16, &layout.Lifetime}, {"new_user_experience", 39, &layout.ExperienceIndex}} {
-		def, err := scene.sensorNamed("4786c0e0", field.name, field.family)
+		def, err := scene.sensorNamed(registry, field.name, field.family)
 		if err != nil {
 			return layout, err
 		}
 		*field.index = def.Index
 	}
 	for slot := range layout.PlayerSlots {
-		def, err := scene.sensorNamed("4786c0e0", fmt.Sprintf("players[%d]", slot), 12)
+		def, err := scene.sensorNamed(registry, fmt.Sprintf("players[%d]", slot), 12)
 		if err != nil || def.Index != layout.FirstPlayer+slot {
 			return layout, fmt.Errorf("invalid authored destination player layout: %w", err)
 		}
@@ -106,6 +110,9 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		return nil, err
 	}
 	if err := core.initializeStoryScene(scene); err != nil {
+		return nil, err
+	}
+	if err := core.initializeSocialScene(scene); err != nil {
 		return nil, err
 	}
 	if err := core.initializePatrolScene(scene); err != nil {
@@ -300,7 +307,8 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		unlock()
 		return nil, fmt.Errorf("destination observation before publication")
 	}
-	playerRegistry, firstPlayer := uint32(0x4786c0e0), 5
+	playerKey := core.primaryPlayerSensorKey()
+	playerRegistry, firstPlayer := playerKey.Key, playerKey.Index
 	if core.Role != SelectedAccountPrimaryStream {
 		playerRegistry = 0xeaaf16e2
 		firstPlayer, err = core.localAmbientPlayerIndex()

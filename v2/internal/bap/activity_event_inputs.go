@@ -55,7 +55,7 @@ func (core *selectedAccountCore) admittedEntrySelection() (DirectorSelection, bo
 		return cityArrivalActivity, true
 	}
 	switch core.Selection {
-	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, venusIshtarActivity, devilsLairActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, towerActivity:
+	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, venusIshtarActivity, devilsLairActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, towerActivity, reefActivity:
 		return core.Selection, true
 	default:
 		return DirectorSelection{}, false

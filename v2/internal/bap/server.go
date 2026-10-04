@@ -1754,7 +1754,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		definition := activityDefinitions[selection]
 		kind := definition.Kind
 		s.mu.Lock()
-		s.restorationSelected = definition.StoryProtocol && selection.ActivityType != directorActivityTypePatrol
+		s.restorationSelected = definition.StoryProtocol && (selection.ActivityType == directorActivityTypeStory || selection.ActivityType == directorActivityTypeStrike)
 		s.towerSelected = kind == "tower"
 		s.mu.Unlock()
 		selected := definition.Catalog != ""

@@ -153,3 +153,33 @@ social registry40aebf90, lifetimePlaying and primary player4 Ready/Started
 acknowledgments; its implementation is next. Native vendor purchase research
 also recovered engram cost34735, reward proxy34506 and its advertised uncommon/
 rare reward declarations. Retail reward weights remain unresolved.
+
+### 2026-10-04 20:58 UTC — Reef private social ownership and native acceptance
+
+Reef now has normalized primary/ambient catalogs and generated social admission.
+The common layout and scoreboard clock reuse the shared helpers; Reef's empty
+NUE state does not inherit Tower's tutorial. Named resident actor/performance
+defaults reuse the Tower loader and existing typed serializers. Sources are
+July30 frame37247 and active package scenarios81194008/811a8003. Xur stays off;
+no recorded sensed buffers or event schedules are replayed.
+
+The first native attempt remained in stage34. Independent S05 comparison found
+only34 common sensors versus the captured101. All67 private controllers were in
+resource group1 and the primary ownership gate excluded them. Reef's explicit
+private-area hosting policy now admits local controllers as well as globals.
+Tests assert the independent101-sensor admission and preserve the distinction
+between scene-local residents and the eight globals on a map-slice change.
+
+The second run passed: Vestian Outpost slice0, visible NPCs, Ready/Started on
+40aebf90/player4, actual controller movement3.4629m,69.93s stable stage36, and
+ordinary Select/Triangle return to stage27. No latched error or assistance.
+The title-to-orbit helper undershot the character card on this restart; its
+controller was stopped and a bounded, visually confirmed card selection resumed
+login. The checked-in Reef Director script then opened the correct card.
+
+Durable results and hashes:
+`captures/rpcs3/analysis/20261004-gameplay-acceptance/reef.json` and
+`reef-checks.txt`. Full Go tests and pinned staticcheckv0.8.1 passed; the final
+map-slice regression passed after the native build. This completes all requested
+destination arrivals. Tower crossings reuse the post-cleanup Oct4 shared-world
+acceptance; native vault, cryptarch and genuinely fresh Guardian remain next.

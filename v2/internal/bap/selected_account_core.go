@@ -333,9 +333,9 @@ func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAcc
 	var scene []byte
 	startClock := core.Role == SelectedAccountPrimaryStream && core.Catalog != "" && !core.Definition.GameplayClockInitiallyPaused && !core.ResumedMission
 	if startClock {
-		board := core.admissionScoreboard(activityScoreboardKey).(ActivityScoreboard)
+		board := core.admissionScoreboard(core.scoreboardSensorKey()).(ActivityScoreboard)
 		board.ClockReference = &ActivityClockReference{WorldID: resourcePointer(core.Join.ServiceToken)}
-		core.MissionAuthority[activityScoreboardKey] = board
+		core.MissionAuthority[core.scoreboardSensorKey()] = board
 	}
 	index := core.Definition.InitialInsertion
 	if core.ResumedMission {

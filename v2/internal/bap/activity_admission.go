@@ -83,3 +83,16 @@ func activityAdmissionAuthorities(characters [20]uint64, layout ActivityAdmissio
 	states[StorySensorKey{layout.Registry, 39, layout.ExperienceIndex}] = layout.Experience
 	return states
 }
+
+// Social and gameplay common registries have different player/lifetime slots.
+// Authored scene validation remains in destinationAdmissionLayout.
+func (core *selectedAccountCore) primaryPlayerSensorKey() StorySensorKey {
+	if core.Selection.ActivityType == directorActivityTypeSocial {
+		return StorySensorKey{0x40aebf90, 12, 4}
+	}
+	return StorySensorKey{0x4786c0e0, 12, 5}
+}
+
+func (core *selectedAccountCore) scoreboardSensorKey() StorySensorKey {
+	return StorySensorKey{core.primaryPlayerSensorKey().Key, 15, 0}
+}

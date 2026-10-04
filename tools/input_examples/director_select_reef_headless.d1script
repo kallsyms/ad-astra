@@ -1,0 +1,17 @@
+# From the settled Solar System map at 1280x720, open Vestian Outpost's
+# activity card. The second stroke accounts for the Director's map panning.
+# Use activity_card_launch_headless.d1script after checking the card.
+pad clear
+pad stick left x=-1 y=-0.1 duration=1.0
+wait 0.4
+pad stick left x=1 y=-0.65 duration=0.18
+wait 0.4
+pad press cross 0.2
+wait 4
+pad stick left x=1 y=0 duration=1.0
+wait 0.4
+pad stick left x=-1 y=0 duration=0.28
+wait 0.4
+pad press cross 0.2
+wait 4
+pad clear

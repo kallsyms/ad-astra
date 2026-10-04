@@ -215,7 +215,7 @@ func (s missionPublicationStage) responseWithWorldState(wire *towerBubbleState, 
 	}
 	if s.clockRecord != nil {
 		index := *s.clockRecord
-		if index < 0 || index >= len(records) || records[index].Key != activityScoreboardKey {
+		if index < 0 || index >= len(records) || (records[index].Key != activityScoreboardKey && records[index].Key != socialActivityScoreboardKey) {
 			return SelectedAccountResponse{}, clock, nil, fmt.Errorf("gameplay clock stage has no declared scoreboard record")
 		}
 		var err error

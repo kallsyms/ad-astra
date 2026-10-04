@@ -242,7 +242,7 @@ func prepareCinematicStatePublication(core *selectedAccountCore, wire towerBubbl
 		if countdown != nil && len(stage.records) != 0 && stage.records[0].Key == missionCountdownKey {
 			stage.countdown = countdown
 		}
-		if err := stage.includeGameplayClock(clock); err != nil {
+		if err := stage.includeGameplayClock(clock, activityScoreboardKey); err != nil {
 			return nil, err
 		}
 		row, next, bound, err := stage.responseWithWorldState(&publication.wire, token, clock, world, worldState)

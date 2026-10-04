@@ -14,7 +14,7 @@ import (
 )
 
 func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
-	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
+	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, reefActivity} {
 		kind := activityDefinitions[selection].Kind
 		for _, separate := range []bool{false, true} {
 			name := "combined"
@@ -46,6 +46,11 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				// below supplies only readiness, not a guessed scene transition.
 				s.towerBubble.current = &bubbleReference{Index: s.selectedCore.Definition.InitialInsertion}
 				lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
+				playerKey := StorySensorKey{0x4786c0e0, 12, 5}
+				if selection == reefActivity {
+					lifetimeKey = StorySensorKey{0x40aebf90, 16, 2}
+					playerKey = StorySensorKey{0x40aebf90, 12, 4}
+				}
 				baseline, err := s.selectedCore.storyBaselineAuthorities()
 				if err != nil {
 					t.Fatal(err)
@@ -88,12 +93,12 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 					}
 				})
 				if separate {
-					feedback := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, 1, true, false)
+					feedback := startupPlayerSensorRequest(t, req, playerKey, s.selectedCore.Definition.InitialInsertion>>3, 1, true, false)
 					if err := s.handleGeneratedStory(ctx, feedback); err != nil {
 						t.Fatal(err)
 					}
 				}
-				feedback := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, 2, true, true)
+				feedback := startupPlayerSensorRequest(t, req, playerKey, s.selectedCore.Definition.InitialInsertion>>3, 2, true, true)
 				if err := s.handleGeneratedStory(ctx, feedback); err != nil {
 					t.Fatal(err)
 				}
@@ -111,7 +116,7 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 							t.Fatal(err)
 						}
 						for _, record := range parsed.Records {
-							if record.Key == (StorySensorKey{0x4786c0e0, 16, 3}) {
+							if record.Key == lifetimeKey {
 								life, err := readActivityLifetimeRecord(record.initialSensorRecord)
 								if err != nil {
 									t.Fatal(err)
@@ -128,8 +133,8 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				if separate {
 					want = append([]ActivityLifetimePhase{ActivityLifetimeReady}, want...)
 				}
-				if selection.ActivityType == directorActivityTypePatrol {
-					want = nil // Patrol keeps its lifetime Initial throughout admission.
+				if selection != darkWithinActivity {
+					want = nil // Open-world readiness preserves its admitted lifetime.
 				}
 				if !reflect.DeepEqual(phases, want) || !s.selectedCore.Story.Ready || !s.selectedCore.Story.Started {
 					t.Fatalf("startup feedback published phases %v, want %v", phases, want)
@@ -137,8 +142,8 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				if clock, _ := s.selectedCore.publicationGameplayClock(); s.selectedCore.Definition.GameplayClockInitiallyPaused && !clock.started {
 					t.Fatal("successful scripted Playing publication did not start clock")
 				}
-				if selection.ActivityType == directorActivityTypePatrol {
-					player, ok := s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 12, 5}].(missionPlayerState)
+				if selection != darkWithinActivity {
+					player, ok := s.selectedCore.MissionAuthority[playerKey].(missionPlayerState)
 					if !ok || player.Unknown44 != 1 || player.CharacterKey != s.selectedCore.PlayerCharacterKey {
 						t.Fatal("patrol startup did not publish the admitted player's start handshake")
 					}

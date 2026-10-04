@@ -9,6 +9,7 @@ type activityDefinition struct {
 	PatrolController           *patrolControllerDefinition
 	MissionLevel               uint8
 	StoryProtocol              bool
+	PrimaryHostsPrivateAreas   bool
 	Completes                  bool
 	RewardItems                []uint16
 	Global                     ActivityGlobalDefinition
@@ -33,6 +34,18 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 			InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum:  0xdf967705,
 			WorldChecksum:    0xdf967705,
+			InitialVariables: []ActivityVariable{activityBoolean(activityVariableAllowIdleControllers, true)},
+		},
+	},
+
+	reefActivity: {
+		Kind: "reef", Catalog: "reef", WorldCatalog: "reef_world", Destination: "reef",
+		PrimaryHostsPrivateAreas: true,
+		StoryProtocol:            true,
+		Global: ActivityGlobalDefinition{
+			ActivityIndex: 39, Scenario: "social_landing", BubbleCount: 2,
+			InitialInsertion: 0, InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum: 0x14ad9cc0, WorldChecksum: 0x462d39c3,
 			InitialVariables: []ActivityVariable{activityBoolean(activityVariableAllowIdleControllers, true)},
 		},
 	},

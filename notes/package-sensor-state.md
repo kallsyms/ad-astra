@@ -750,3 +750,34 @@ limited to its authored mission projections.
 [Mars](../captures/rpcs3/analysis/20261004-gameplay-acceptance/mars-patrol.json)
 passed native Director selection, movement, connected dwell and return to Orbit
 on October4. Normalized package provenance is recorded alongside those results.
+
+## Reef social admission
+
+Vestian Outpost is activity1390160729/category1589650888, active index39,
+scenario `social_landing`, initial slice0. Its authored primary and ambient
+catalogs are `reef`/`reef_world` (scenario roots81194008/811a8003). Primary and
+ambient checksums are14ad9cc0/462d39c3.
+
+Reef shares the social common registry40aebf90 with Tower: 30 player slots from
+index4, lifetime at2 initially Playing, and scoreboard at0. Reef starts with an
+empty new-user-experience list; Tower's tutorial entry remains Tower-specific.
+The generic open-world Ready/Started acknowledgment and scoreboard clock now
+use the selected activity's common registry instead of assuming4786c0e0.
+
+The private Reef primary owns its67 local/resident controllers in authored
+resource group1. Resource-group number alone does not imply a separate world
+service: the July30 hardware primary publishes all101 sensors in frame37247.
+Explicit activity hosting policy selects these private definitions without
+rewriting package metadata. Local actors remain limited to their scene; the
+eight authored global controllers stay resident across slices.
+
+`reef_sensor_defaults.json` uses the same validated named-default loader and
+typed serializers as Tower. Ordinary residents are enabled with fresh instance
+generations; their standing-performance arguments come from that hardware
+snapshot. Xur remains inactive. Captured sensed buffers, timed ship flybys and
+historical actor generations are not copied into current authority. This is
+ordinary social startup, not a recovered calendar/event or NPC-dialog scheduler.
+
+[October4 Reef acceptance](../captures/rpcs3/analysis/20261004-gameplay-acceptance/reef.json)
+confirms native arrival, visible residents, live movement, a connected70-second
+dwell and normal Orbit return. No gameplay assistance was used.

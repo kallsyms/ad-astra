@@ -222,7 +222,7 @@ func TestOfflineGameplayClockManagerReinitialization(t *testing.T) {
 				clock, world := core.publicationGameplayClock()
 				var stage missionPublicationStage
 				if event.kind == "clock" {
-					stage, err = gameplayClockStage(1, false)
+					stage, err = gameplayClockStage(activityScoreboardKey, 1, false)
 				} else {
 					next := life
 					next.Phase = ActivityLifetimeInitial

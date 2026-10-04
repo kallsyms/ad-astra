@@ -194,7 +194,7 @@ func prepareGuardianPublication(prepared *missionCommandPreparation, wire *tower
 	for index := range stages {
 		stage := &stages[index]
 		if prepared.core.Role == SelectedAccountPrimaryStream && prepared.core.Definition.GameplayClockInitiallyPaused {
-			if err := stage.includeGameplayClock(clock); err != nil {
+			if err := stage.includeGameplayClock(clock, activityScoreboardKey); err != nil {
 				return nil, nil, clock, err
 			}
 		}

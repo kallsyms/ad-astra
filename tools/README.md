@@ -2604,9 +2604,11 @@ For Patrol arrival checks, start from a settled Solar System map and use
 `director_select_moon_patrol_headless.d1script` or
 `director_select_venus_patrol_headless.d1script`. For Mars, use the existing
 `director_select_mars_headless.d1script`, then `mars_open_patrol_headless.d1script`.
-Each leaves the activity card open for `activity_card_launch_headless.d1script`.
+For Reef social arrival, `director_select_reef_headless.d1script` selects Vestian
+Outpost from the same Solar System map. Each leaves the activity card open for
+`activity_card_launch_headless.d1script`.
 These paths were measured at 1280×720 with the custom headless build. Dismiss
-visible destination-reveal prompts first, and verify the named Patrol card and
+visible destination-reveal prompts first, and verify the named activity card and
 launch countdown. Arrival checks should wait for the spawn animation to finish
 before measuring controller movement; native stage36 can precede a playable
 first-person actor.

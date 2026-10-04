@@ -7,12 +7,18 @@ func towerAdmissionRecords(characters [20]uint64) (map[StorySensorKey]initialSen
 	return towerAdmissionStateRecords(characters, true)
 }
 
-func towerAdmissionLayout() ActivityAdmissionLayout {
+func socialAdmissionLayout() ActivityAdmissionLayout {
 	return ActivityAdmissionLayout{
-		HasGameplayStatistics: true,
-		Registry:              0x40aebf90, LifetimePhase: ActivityLifetimePlaying, PlayerSlots: 30, FirstPlayer: 4, Scoreboard: 0, Timer: 1, Lifetime: 2, ExperienceIndex: 3,
-		Experience: NewUserExperienceState{Entries: []*NewUserExperienceEntry{{Unknown00: 7, Unknown01: 0, DefinitionHash: EmptyDefinitionHash, Unknown10: 1}}},
+		Registry: 0x40aebf90, LifetimePhase: ActivityLifetimePlaying,
+		PlayerSlots: 30, FirstPlayer: 4, Scoreboard: 0, Timer: 1, Lifetime: 2, ExperienceIndex: 3,
 	}
+}
+
+func towerAdmissionLayout() ActivityAdmissionLayout {
+	layout := socialAdmissionLayout()
+	layout.HasGameplayStatistics = true
+	layout.Experience = NewUserExperienceState{Entries: []*NewUserExperienceEntry{{Unknown00: 7, Unknown01: 0, DefinitionHash: EmptyDefinitionHash, Unknown10: 1}}}
+	return layout
 }
 
 func towerAdmissionStateRecords(characters [20]uint64, reset bool) (map[StorySensorKey]initialSensorRecord, error) {

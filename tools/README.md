@@ -5623,3 +5623,14 @@ The October 3 reference report is in
 `captures/ps3/analysis/20261003-workaround-research/combat-checkpoint-audit.json`;
 interpretation and native callback/clock provenance are in
 `notes/combat-checkpoint-protocol.md`.
+
+`extract_cryptarch_policy.py --vendor-rows <active-PS3-row-directory>
+--manifest <world-SQLite-manifest> --output v2/internal/investment/cryptarch_policy.json`
+extracts both cryptarchs' authored engram sales and the explicit preservation
+loot pool. Inputs must use the validated active package chain; see
+`notes/cryptarch.md` for the unrecovered retail roll semantics.
+
+`tools/input_examples/routes/tower_cryptarch.json` is the measured Tower Plaza
+Rahool inspection approach for `rpcs3_mission_route.py replay`. From that
+checkpoint, the October4 native trial advanced twice with left stick
+`(.3,-1)` for2 seconds, then held Square4 seconds to open the cryptarch.

@@ -1229,11 +1229,8 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		return s.handleRewardPackageUse(ctx, plain)
 	case GeneratedTokenQuestProgression:
 		return s.handleQuestVendorReward(ctx, plain)
-	case GeneratedTokenRahoolDecryption:
-		// The former exact-capture handlers granted fixed item keys and replayed
-		// another character's progression. Until source actions and reward rules are
-		// decoded, fail without changing inventory or claiming successful advancement.
-		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(token, 1).Marshal())
+	case GeneratedTokenVendorPurchase:
+		return s.handleVendorPurchase(ctx, plain)
 	}
 	return s.sendGeneratedCompletion(ctx, token, plain.Context)
 }

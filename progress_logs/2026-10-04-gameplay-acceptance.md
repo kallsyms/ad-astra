@@ -199,3 +199,45 @@ matches before the round trip. The native UI removed the item; its count
 repainted to0/108 after returning through character inventory, also seen in the
 September15 reference trial. No server change was required. Durable evidence:
 `captures/rpcs3/analysis/20261004-gameplay-acceptance/vault.json`.
+
+### 2026-10-04, 21:37 UTC — Native cryptarch purchase and vault reconnect
+
+Implemented generated0385 as a structural vendor purchase, with the authored
+vendor/sale/cost/proxy mappings for Rahool and the Reef cryptarch. The package
+mappings differ: the captured87af exchange is Rahool113, Reef105. See
+`notes/cryptarch.md` for the recovered layout and explicit preservation loot
+policy; retail roll weights and randomized attack/perk rolls remain unknown.
+No serving flag or captured fixed reward was added.
+
+The account-scoped transaction consumes one unlocked carried engram, grants a
+fresh durable identity through existing item/talent/reference helpers, and
+persists a session/RPC-context receipt. Timestamp is not treated as a nonce.
+Retries preserve the receipt and project current inventory; failed grants roll
+back the cost. Receipt identities participate in DB copies, allocator recovery
+and retired-key protection.
+
+Native RPCS3 acceptance used one explicitly prepared87af engram via the normal
+offline Store grant path. Rahool offered Decode1/1. Cross sent0385/vendor17/
+sale113, consumed60000019d757b330 and granted60000019d757b331/814a (Agema Type1).
+The native prompt disappeared and the acquisition toast appeared. DB item and
+selected-reference ownership matched, with one receipt and no consumed item.
+Evidence: `captures/rpcs3/analysis/20261004-gameplay-acceptance/cryptarch.json`.
+Normal movement/interaction followed one guarded measured Rahool relocation.
+
+The same fresh login also re-projected the previously withdrawn vault item
+60000019d7579372; its entire saved item row remained unchanged in backpack.
+The earlier vault evidence now includes the reconnect frame.
+
+Full Go tests passed on SQLite and PostgreSQL17 and staticcheck0.8.1 passed.
+Additional edge tests cover full-bucket replacement, exhausted-allocator
+rollback, invalid ownership/location/lock/stack, request retries and concurrent
+last-engram purchases on both databases. Final receipt uniqueness constraints
+and named policy types passed focused SQLite/PostgreSQL tests; those two final
+changes do not alter the native purchase behavior. The package extractor
+reproduced its normalized JSON byte-for-byte.
+
+Before finalizing that commit, also verified upgrades with pending legacy
+inventory repairs: their current grant helper needs the new receipt table
+before the later named migration runs. The migration wrapper prepares this
+dependency first. A pre-receipt database with pending repairs reopens cleanly
+on SQLite and PostgreSQL; migration/legacy tests and staticcheck passed.

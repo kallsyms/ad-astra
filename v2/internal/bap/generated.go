@@ -18,7 +18,7 @@ const (
 	GeneratedTokenCreateCharacter       uint16 = 0x01f5
 	GeneratedTokenSelectCharacter       uint16 = bapwire.GeneratedTokenSelectCharacter
 	GeneratedTokenChangeCharacter       uint16 = bapwire.GeneratedTokenChangeCharacter
-	GeneratedTokenRahoolDecryption      uint16 = 0x0385
+	GeneratedTokenVendorPurchase        uint16 = 0x0385
 	GeneratedTokenQuestProgression      uint16 = 0x0388
 )
 

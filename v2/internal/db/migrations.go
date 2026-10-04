@@ -17,6 +17,11 @@ func (s *Store) migrate(ctx context.Context) error {
 			// Older pending data repairs call today's inventory helpers. Recover
 			// the counter before any of those repairs can rebuild legacy rows.
 			if name != "adopt-game-schema" && !ordersPrepared {
+				// Pending legacy repairs use today's grant helpers, including
+				// retired purchase identities. Prepare their new dependency first.
+				if _, err := tx.ExecContext(ctx, vendorPurchasesSchema); err != nil {
+					return err
+				}
 				if err := initializeReferenceOrdersTx(ctx, wrapped); err != nil {
 					return err
 				}
@@ -54,6 +59,10 @@ func (s *Store) migrate(ctx context.Context) error {
 			return err
 		}),
 		step("explicit-account-parent-key", removeAccountParentDefaultTx),
+		step("vendor-purchase-receipts", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, vendorPurchasesSchema)
+			return err
+		}),
 	})
 }
 
@@ -311,6 +320,7 @@ func gameSchema(postgres bool) []string {
  character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
  public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
 		`CREATE TABLE IF NOT EXISTS account_preferences(account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, state_hex TEXT NOT NULL, helmet_mode BIGINT CHECK(helmet_mode IN (1,2)))`,
+		vendorPurchasesSchema,
 		`CREATE TABLE IF NOT EXISTS quest_reward_claims (
  character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
  step_hash BIGINT NOT NULL,

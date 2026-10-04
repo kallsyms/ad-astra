@@ -73,6 +73,9 @@ func nextItemRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) 
 // Already-deleted legacy identities without a retained row/receipt cannot be
 // reconstructed by this migration.
 func initializeRuntimeKeysTx(ctx context.Context, tx *transaction) error {
+	if _, err := tx.ExecContext(ctx, vendorPurchasesSchema); err != nil {
+		return err
+	}
 	for _, source := range []struct {
 		space runtimeKeySpace
 		query string
@@ -83,6 +86,8 @@ UNION SELECT substr(character_id,11) FROM bungie_imports WHERE character_id LIKE
 		{itemRuntimeKeys, `SELECT runtime_key_hex FROM items
 UNION SELECT runtime_key_hex FROM bounty_claims
 UNION SELECT runtime_key_hex FROM quest_reward_claims
+UNION SELECT consumed_key FROM vendor_purchases
+UNION SELECT granted_key FROM vendor_purchases
 UNION SELECT runtime_key_hex FROM bungie_item_receipts`, nil},
 		{itemRuntimeKeys, `SELECT receipt_json FROM quest_reward_claims`, legacyQuestRewardKeys},
 		{itemRuntimeKeys, `SELECT receipt_json FROM activity_awards`, legacyActivityRewardKeys},

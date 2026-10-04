@@ -3,6 +3,7 @@ package bap
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -71,9 +72,15 @@ type publicEncounterScene struct {
 	Squads     []publicSquadDefinition `json:"squads"`
 }
 
+var publicEncounterCatalogNames = []string{"patrol_world", "moon_world", "venus_world", "mars_world"}
+
+func hasPublicEncounters(catalog string) bool {
+	return slices.Contains(publicEncounterCatalogNames, catalog)
+}
+
 var publicEncounterCatalogs = sync.OnceValues(func() (map[string][]publicEncounterScene, error) {
 	result := map[string][]publicEncounterScene{}
-	for _, catalog := range []string{"patrol_world", "venus_world"} {
+	for _, catalog := range publicEncounterCatalogNames {
 		data, err := sensorCatalogFiles.ReadFile("content/" + catalog + "_encounters.json")
 		if err != nil {
 			return nil, err
@@ -97,7 +104,7 @@ var publicEncounterCatalogs = sync.OnceValues(func() (map[string][]publicEncount
 // publication lock is held. The map is owned by the investment session rather
 // than any one activity socket; old/new destination sockets retain their scope.
 func (s *Session) bindPublicWorldLifetime(main *Session, core *selectedAccountCore) {
-	if core.Role == SelectedAccountPrimaryStream || (core.Catalog != "patrol_world" && core.Catalog != "venus_world") {
+	if core.Role == SelectedAccountPrimaryStream || !hasPublicEncounters(core.Catalog) {
 		return
 	}
 	main.mu.Lock()
@@ -181,7 +188,7 @@ func ambientSquadName(name string) bool {
 }
 
 func (core *selectedAccountCore) initializePublicWorldScene(scene packageSceneDefinition) error {
-	if core.Role == SelectedAccountPrimaryStream || (core.Catalog != "patrol_world" && core.Catalog != "venus_world") {
+	if core.Role == SelectedAccountPrimaryStream || !hasPublicEncounters(core.Catalog) {
 		return nil
 	}
 	if core.PublicWorld == nil {

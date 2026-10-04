@@ -14,7 +14,7 @@ import (
 )
 
 func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
-	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity} {
+	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
 		kind := activityDefinitions[selection].Kind
 		for _, separate := range []bool{false, true} {
 			name := "combined"

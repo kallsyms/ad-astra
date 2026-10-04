@@ -163,12 +163,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	}
 	core.Membership.Load = core.Load.Marshal()
 	if core.Catalog != "" && core.Role != SelectedAccountPrimaryStream {
-		switch core.Catalog {
-		case "guardian", "restoration", "dark-within", "warmind", "devils-lair":
-			core.Catalog = "patrol_world" // Same registered Cosmodrome world checksum e354f1ea.
-		default:
-			core.Catalog += "_world"
-		}
+		core.Catalog = activityDefinitions[selection].WorldCatalog
 	}
 	if kind := generatedStoryKind(selection); kind != "" {
 		core.Story = &storyMissionState{Kind: kind}

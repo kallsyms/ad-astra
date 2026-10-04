@@ -2600,6 +2600,17 @@ YAML flow review, which are unavailable in a headless Vulkan run. Keep the
 native Mars route as the exact control when evaluating activity-authority
 projections; a foreign locally selected Director target is not equivalent.
 
+For Patrol arrival checks, start from a settled Solar System map and use
+`director_select_moon_patrol_headless.d1script` or
+`director_select_venus_patrol_headless.d1script`. For Mars, use the existing
+`director_select_mars_headless.d1script`, then `mars_open_patrol_headless.d1script`.
+Each leaves the activity card open for `activity_card_launch_headless.d1script`.
+These paths were measured at 1280×720 with the custom headless build. Dismiss
+visible destination-reveal prompts first, and verify the named Patrol card and
+launch countdown. Arrival checks should wait for the spawn animation to finish
+before measuring controller movement; native stage36 can precede a playable
+first-person actor.
+
 `tools/rpcs3_rsp_probe.py activity-slot-terminal-v124` covers the retail 1.24
 activity-slot terminal branch (`0x0033a934` through `0x0033aa50`). Restrict a
 run to the identity comparison with `--only 0x0033aa24`; omit `--only` to arm

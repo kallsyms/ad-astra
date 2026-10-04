@@ -282,6 +282,11 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 		}
 		return nil
 	}
+	// Scripted auxiliary roles are Cosmodrome mission projections. Other
+	// destinations retain their world state through the shared world owner.
+	if activityDefinitions[core.Selection].Destination != "cosmodrome" {
+		return nil
+	}
 	if reference == nil || reference.Index < 0 {
 		return nil
 	}

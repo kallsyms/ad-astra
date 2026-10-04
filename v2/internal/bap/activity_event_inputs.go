@@ -7,8 +7,8 @@ import "fmt"
 // manifest and native lookup is recorded in activity-entry-category-evidence.json.
 // These defaults apply only to the named selections below, not their categories.
 const (
-	devilsLairEntryUnknown48       uint32 = 0xb9d966e7
-	cosmodromePatrolEntryUnknown48 uint32 = 0x71aec1dc
+	devilsLairEntryUnknown48 uint32 = 0xb9d966e7
+	patrolEntryUnknown48     uint32 = 0x71aec1dc
 )
 
 // Core-owned primary activities retain an explicit player-entry occurrence.
@@ -55,7 +55,7 @@ func (core *selectedAccountCore) admittedEntrySelection() (DirectorSelection, bo
 		return cityArrivalActivity, true
 	}
 	switch core.Selection {
-	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, venusIshtarActivity, devilsLairActivity, cosmodromePatrolActivity, towerActivity:
+	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, venusIshtarActivity, devilsLairActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, towerActivity:
 		return core.Selection, true
 	default:
 		return DirectorSelection{}, false
@@ -250,11 +250,11 @@ func (core *selectedAccountCore) activityPlayerEvent(selection DirectorSelection
 		event.Unknown44 = selection.ActivityType
 		event.Unknown48 = devilsLairEntryUnknown48
 	default:
-		if selection != cosmodromePatrolActivity {
+		if selection.ActivityType != directorActivityTypePatrol || activityDefinitions[selection].PatrolController == nil {
 			return event, fmt.Errorf("activity event category inputs unresolved for %08x", selection.ActivityType)
 		}
 		event.Unknown44 = selection.ActivityType
-		event.Unknown48 = cosmodromePatrolEntryUnknown48
+		event.Unknown48 = patrolEntryUnknown48
 	}
 	event.Unknown4C = EmptyDefinitionHash
 	return event, nil

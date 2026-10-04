@@ -1,0 +1,15 @@
+# From the settled Solar System map with its centered cursor, select Moon
+# Patrol. Validated with the custom headless RPCS3 build at 1280x720.
+# Leaves the activity card open; use activity_card_launch_headless.d1script.
+pad clear
+pad stick left x=-1 y=0.3 duration=0.65
+wait 0.4
+pad press cross 0.2
+wait 4
+pad stick left x=0.43 y=-1 duration=0.6
+wait 0.4
+pad stick left x=-0.35 y=1 duration=0.16
+wait 0.4
+pad press cross 0.2
+wait 4
+pad clear

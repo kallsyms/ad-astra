@@ -8,7 +8,7 @@ import (
 
 func TestDestinationsPublishOwnedSceneWithoutCaptureFiles(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity, cityArrivalActivity, guardianActivity, devilsLairActivity, restorationActivity, darkWithinActivity, warmindActivity, cosmodromePatrolActivity} {
+	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity, cityArrivalActivity, guardianActivity, devilsLairActivity, restorationActivity, darkWithinActivity, warmindActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
 			join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{CharacterKey: 0x123456, ConnectionIdentity: 88}}
 			body, err := join.Marshal()
@@ -264,7 +264,7 @@ func TestFreshAdmissionDrivesCinematicLoadWithoutRestarting(t *testing.T) {
 
 func TestAuxiliaryScenesUseAmbientCatalogAndOwnedPlayer(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity} {
+	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
 			token := [8]byte{7: 9}
 			join := SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{CharacterKey: 77, ConnectionIdentity: 200}}
@@ -277,7 +277,7 @@ func TestAuxiliaryScenesUseAmbientCatalogAndOwnedPlayer(t *testing.T) {
 			if _, err := s.admitSelectedAccountCore(context.Background(), req, selection); err != nil {
 				t.Fatal(err)
 			}
-			if s.selectedCore.Catalog == "venus_world" {
+			if hasPublicEncounters(s.selectedCore.Catalog) {
 				_, owner := admittedPublicWorldForTest(t, selection)
 				s.selectedCore.PublicWorld = owner.selectedCore.PublicWorld
 			}

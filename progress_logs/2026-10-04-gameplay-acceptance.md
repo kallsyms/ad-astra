@@ -111,3 +111,45 @@ Full Go tests and staticcheckv0.8.1 pass. Green/pink sky artifacts remain visibl
 in this custom emulator; this is load-in acceptance, not a graphics pass.
 Earth is complete; the other destination, inventory and fresh-Guardian checks
 remain pending. The owned emulator/server stay running for the next checks.
+
+## October 4, 20:17 UTC — remaining Patrol arrivals
+
+- [x] Earth, Moon, Venus and Mars Patrol load-in, movement, dwell and Orbit return.
+- [ ] Reef, native decryption, vault and genuinely fresh Guardian Rises remain.
+
+Moon, Venus and Mars lacked activity definitions. Added their active PS3 Director
+identities, authored resource checksums, normalized primary sensor catalogs and
+controller lifetime bindings. Explicit world-catalog identity replaces suffix
+inference. The existing common admission/readiness/publication path handles all
+four Patrols; no captured responses or serving switches were introduced. The
+Moon/Mars ambient catalogs were regenerated with resource/public/global metadata
+and use the existing public-world lifetime and population implementation. Existing
+behavior tests now cover all Patrol admissions and combined/separate readiness.
+
+All three arrived through native Director inputs on a3950x, custom RPCS3 with
+PPU/SPU LLVM and the unchanged signed-manifest EBOOT recorded earlier. Moon used
+binary5af576752b87e80581d06ffd68bf351d39d08eda781b818969087f1fc05661ae;
+Venus/Mars used9bcb5d0e86372062179987c35ff8a8de98cfbae159afdfbdc1bf81f9fc102314.
+No memory writes or gameplay assists. Each primary/ambient manager reported
+Ready+Started. Moon movement4.307m, Venus3.471m, Mars5.033m, each followed by more
+than60s in-world and normal Select/held-Triangle return to native stage27. Exact
+positions, times, stream observations and environment are preserved under
+`captures/rpcs3/analysis/20261004-gameplay-acceptance/`. Visible Mars sky artifacts
+remain an emulator graphics limitation; this is protocol/gameplay arrival proof.
+
+The first Venus trial successfully loaded Ishtar Cliffs because it used the story
+insertion80. That is excluded from the final Patrol acceptance: the corrected
+Headlands160 entry passed separately. The initial actor probe preceded the end
+of materialization; the later movement probe also ran too early. The ignored
+verifier now waits for actor/physics ownership and a settled spawn before input.
+It does not change the game state to satisfy the checks. Recorded repeatable
+menu scripts supplement the existing Director and Launch helpers.
+
+Full Go tests and staticcheckv0.8.1 passed on the final source. The final changes
+after the native build only share identical initial-variable construction, name
+first_play, and extend tests/menu documentation. The baseline character retains
+its prepared progression/inventory. Reef capture review independently confirms
+social registry40aebf90, lifetimePlaying and primary player4 Ready/Started
+acknowledgments; its implementation is next. Native vendor purchase research
+also recovered engram cost34735, reward proxy34506 and its advertised uncommon/
+rare reward declarations. Retail reward weights remain unresolved.

@@ -725,3 +725,28 @@ Global placement scope includes all authored Patrol scene globals.
 confirms Director selection, Steppes arrival, live physics movement, stable dwell
 and return to orbit. It does not establish Patrol mission/combat acceptance or
 resolve the custom emulator's visible sky rendering artifacts.
+
+The same admission model now supports Moon, Venus and Mars Patrol. Each activity
+binds its authored primary and ambient catalogs explicitly, with these primary
+controller lifetime bindings:
+
+| Destination | Activity hash / index | Controller registry | Lifetime / since-last | Initial public slice |
+| --- | --- | --- | --- | --- |
+| Moon | 1234230734 / 93 | 349cdad1 | 181 / 183 | 8, Archer's Line |
+| Venus | 2045385030 / 94 | 7cf2807b | 203 / 205 | 160, Headlands |
+| Mars | 2398459666 / 92 | ed129a7d | 176 / 178 | 144, The Barrens |
+
+All are Patrol category3497767639 and use their authored default player spawn.
+Venus story slice80 is Ishtar Cliffs; Patrol uses Headlands map20/state0. Package
+metadata supplies controller and registry identities; the controller startup
+policy extends the independently captured Earth model and is validated natively
+for each destination. This does not recover later Patrol mission/bounty policies.
+Moon/Mars ambient encounter catalogs now use the existing lifetime, ownership,
+budget and feedback implementation. The Cosmodrome mission-role adapter remains
+limited to its authored mission projections.
+
+[Moon](../captures/rpcs3/analysis/20261004-gameplay-acceptance/moon-patrol.json),
+[Venus](../captures/rpcs3/analysis/20261004-gameplay-acceptance/venus-patrol.json) and
+[Mars](../captures/rpcs3/analysis/20261004-gameplay-acceptance/mars-patrol.json)
+passed native Director selection, movement, connected dwell and return to Orbit
+on October4. Normalized package provenance is recorded alongside those results.

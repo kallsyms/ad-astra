@@ -80,6 +80,10 @@ func activityReal(key uint32, value float32) ActivityVariable {
 func activityByteArray(key uint32, value [16]int8) ActivityVariable {
 	return ActivityVariable{key, &ActivityVariableValue{Schema: activityVariableBytes16, Bytes: value}}
 }
+func patrolInitialVariables() []ActivityVariable {
+	return append([]ActivityVariable{activityBoolean(activityVariableFirstPlay, true)}, missionObjectiveVariables()...)
+}
+
 func missionObjectiveVariables() []ActivityVariable {
 	// Authored initializer80a585c5; these are objective types/parameters, not
 	// anonymous packed bytes. Values occupy16 signed slots in schema80804376.

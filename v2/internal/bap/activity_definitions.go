@@ -5,6 +5,8 @@ package bap
 // this identity; authored controllers remain in their package scene catalogs.
 type activityDefinition struct {
 	Kind, Catalog, Destination string
+	WorldCatalog               string
+	PatrolController           *patrolControllerDefinition
 	MissionLevel               uint8
 	StoryProtocol              bool
 	Completes                  bool
@@ -17,6 +19,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	towerActivity: {
 		Kind:          "tower",
 		Catalog:       "",
+		WorldCatalog:  "",
 		Destination:   "tower",
 		MissionLevel:  0,
 		StoryProtocol: false,
@@ -37,6 +40,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	guardianActivity: {
 		Kind:          "guardian-intro",
 		Catalog:       "guardian",
+		WorldCatalog:  "patrol_world",
 		Destination:   "cosmodrome",
 		MissionLevel:  1,
 		StoryProtocol: false,
@@ -62,6 +66,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	cityArrivalActivity: {
 		Kind:          "city-arrival",
 		Catalog:       "city",
+		WorldCatalog:  "city_world",
 		Destination:   "tower",
 		MissionLevel:  1,
 		StoryProtocol: false,
@@ -84,6 +89,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	restorationActivity: {
 		Kind:          "restoration",
 		Catalog:       "restoration",
+		WorldCatalog:  "patrol_world",
 		Destination:   "cosmodrome",
 		MissionLevel:  2,
 		StoryProtocol: true,
@@ -104,6 +110,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	darkWithinActivity: {
 		Kind:          "dark-within",
 		Catalog:       "dark-within",
+		WorldCatalog:  "patrol_world",
 		Destination:   "cosmodrome",
 		MissionLevel:  3,
 		StoryProtocol: true,
@@ -124,6 +131,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	warmindActivity: {
 		Kind:          "warmind",
 		Catalog:       "warmind",
+		WorldCatalog:  "patrol_world",
 		Destination:   "cosmodrome",
 		MissionLevel:  4,
 		StoryProtocol: true,
@@ -144,6 +152,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	moonDarkBeyondActivity: {
 		Kind:          "moon",
 		Catalog:       "moon",
+		WorldCatalog:  "moon_world",
 		Destination:   "moon",
 		MissionLevel:  7,
 		StoryProtocol: false,
@@ -166,6 +175,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	venusIshtarActivity: {
 		Kind:          "venus",
 		Catalog:       "venus",
+		WorldCatalog:  "venus_world",
 		Destination:   "venus",
 		MissionLevel:  11,
 		StoryProtocol: false,
@@ -187,6 +197,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	marsExclusionZoneActivity: {
 		Kind:          "mars",
 		Catalog:       "mars",
+		WorldCatalog:  "mars_world",
 		Destination:   "mars",
 		MissionLevel:  15,
 		StoryProtocol: false,
@@ -206,8 +217,12 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 	},
 
 	cosmodromePatrolActivity: {
-		Kind:          "cosmodrome-patrol",
+		Kind: "cosmodrome-patrol",
+		PatrolController: &patrolControllerDefinition{
+			Registry: "0ec11855", Name: "cosmo_patrol_controller",
+		},
 		Catalog:       "patrol",
+		WorldCatalog:  "patrol_world",
 		Destination:   "cosmodrome",
 		MissionLevel:  4,
 		StoryProtocol: true,
@@ -223,14 +238,84 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 				PrimaryChecksum:  0x6a556a7f,
 				WorldChecksum:    0xe354f1ea,
 			}
-			d.InitialVariables = append([]ActivityVariable{activityBoolean(0x06e8f892, true)}, missionObjectiveVariables()...)
+			d.InitialVariables = patrolInitialVariables()
 			return d
 		}(),
+	},
+
+	moonPatrolActivity: {
+		Kind:         "moon-patrol",
+		Catalog:      "moon-patrol",
+		WorldCatalog: "moon_world",
+		Destination:  "moon",
+		PatrolController: &patrolControllerDefinition{
+			Registry: "349cdad1",
+			Name:     "moon_patrol_controller",
+		},
+		MissionLevel:  8,
+		StoryProtocol: true,
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    93,
+			Scenario:         "patrol_accel_com01",
+			BubbleCount:      15,
+			DisabledBubbles:  []int{0, 4},
+			InitialInsertion: 8,
+			InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum:  0xbcddf0c2,
+			WorldChecksum:    0x4776b394,
+			InitialVariables: patrolInitialVariables(),
+		},
+	},
+	venusPatrolActivity: {
+		Kind:         "venus-patrol",
+		Catalog:      "venus-patrol",
+		WorldCatalog: "venus_world",
+		Destination:  "venus",
+		PatrolController: &patrolControllerDefinition{
+			Registry: "7cf2807b",
+			Name:     "venus_patrol_controller",
+		},
+		MissionLevel:  11,
+		StoryProtocol: true,
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    94,
+			Scenario:         "patrol_shat_com01",
+			BubbleCount:      29,
+			DisabledBubbles:  []int{14, 19},
+			InitialInsertion: 160,
+			InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum:  0xe7922b29,
+			WorldChecksum:    0xe24950ec,
+			InitialVariables: patrolInitialVariables(),
+		},
+	},
+	marsPatrolActivity: {
+		Kind:         "mars-patrol",
+		Catalog:      "mars-patrol",
+		WorldCatalog: "mars_world",
+		Destination:  "mars",
+		PatrolController: &patrolControllerDefinition{
+			Registry: "ed129a7d",
+			Name:     "mars_patrol_controller",
+		},
+		MissionLevel:  17,
+		StoryProtocol: true,
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    92,
+			Scenario:         "patrol_plains_com01",
+			BubbleCount:      29,
+			InitialInsertion: 144,
+			InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum:  0x3997675b,
+			WorldChecksum:    0x325c4bed,
+			InitialVariables: patrolInitialVariables(),
+		},
 	},
 
 	devilsLairActivity: {
 		Kind:          "devils-lair",
 		Catalog:       "devils-lair",
+		WorldCatalog:  "patrol_world",
 		Destination:   "cosmodrome",
 		MissionLevel:  8,
 		StoryProtocol: true,
@@ -244,7 +329,7 @@ var activityDefinitions = map[DirectorSelection]activityDefinition{
 			InitialSpawnHash: 0x70808b57,
 			PrimaryChecksum:  0x7bafa9d6,
 			WorldChecksum:    0xe354f1ea,
-			InitialVariables: []ActivityVariable{activityBoolean(0x06e8f892, true), activityByteArray(activityVariableObjectiveType, [16]int8{1, 3, 1, 3, 1, 2}), activityByteArray(activityVariableObjectiveParameter, [16]int8{20, 1, 20, 1, 20, 1}), activityReal(0x11fec628, 30)},
+			InitialVariables: []ActivityVariable{activityBoolean(activityVariableFirstPlay, true), activityByteArray(activityVariableObjectiveType, [16]int8{1, 3, 1, 3, 1, 2}), activityByteArray(activityVariableObjectiveParameter, [16]int8{20, 1, 20, 1, 20, 1}), activityReal(0x11fec628, 30)},
 		},
 	},
 }

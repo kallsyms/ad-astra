@@ -67,6 +67,9 @@ var (
 	marsExclusionZoneActivity = DirectorSelection{ActivityHash: 1403880580, ActivityType: directorActivityTypeStory}
 	venusIshtarActivity       = DirectorSelection{ActivityHash: 3399843403, ActivityType: directorActivityTypeStory}
 	cosmodromePatrolActivity  = DirectorSelection{ActivityHash: 167419252, ActivityType: directorActivityTypePatrol}
+	moonPatrolActivity        = DirectorSelection{ActivityHash: 1234230734, ActivityType: directorActivityTypePatrol}
+	venusPatrolActivity       = DirectorSelection{ActivityHash: 2045385030, ActivityType: directorActivityTypePatrol}
+	marsPatrolActivity        = DirectorSelection{ActivityHash: 2398459666, ActivityType: directorActivityTypePatrol}
 	cityArrivalActivity       = DirectorSelection{ActivityHash: 1856964953, ActivityType: 1299744814}
 	guardianActivity          = DirectorSelection{ActivityHash: 1846390409, ActivityType: directorActivityTypeStory}
 	restorationActivity       = DirectorSelection{ActivityHash: 3120351939, ActivityType: directorActivityTypeStory}

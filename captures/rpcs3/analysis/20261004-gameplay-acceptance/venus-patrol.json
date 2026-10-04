@@ -1,0 +1,139 @@
+{
+  "result": "pass: native Patrol load-in, movement, connected dwell and normal Orbit return",
+  "base_revision": "6e14eba",
+  "environment": {
+    "host": "a3950x",
+    "rpcs3": "0.0.42-1-8c36f4a6 custom",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "elf_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "account_fixture": "generated-destination:titan-light8, level 40, light 8",
+    "server_seed": "none",
+    "assistance": []
+  },
+  "activity": {
+    "hash": 2045385030,
+    "type": 3497767639,
+    "slice": 160,
+    "map_bubble": 20,
+    "location": "Headlands"
+  },
+  "server_sha256": "9bcb5d0e86372062179987c35ff8a8de98cfbae159afdfbdc1bf81f9fc102314",
+  "movement": {
+    "input": "left stick (0,-1), 2 seconds",
+    "before": [
+      -634.634033203125,
+      -109.01332092285156,
+      16.226058959960938
+    ],
+    "after": [
+      -636.2557373046875,
+      -112.0147705078125,
+      15.587099075317383
+    ],
+    "metres": 3.470863514785697
+  },
+  "world": {
+    "first": {
+      "pid": 64424,
+      "timestamp": 1791144572.5904565,
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "emulator_status": "running",
+      "controller_address": 812901760,
+      "stable": true,
+      "latch_error": -1,
+      "latch_timestamp_raw": 18446744073709551615,
+      "latch_previous_error": 0,
+      "latch_count": 0,
+      "diagnostic_timestamp_raw": 0,
+      "diagnostic_stage": 0,
+      "diagnostic_error": -1,
+      "diagnostic_dialog_hash": "00000000",
+      "diagnostic_word0": "0000000000000000",
+      "diagnostic_word1": "0000000000000000",
+      "diagnostic_word2": "0000000000000000",
+      "current_stage": 36,
+      "pending_stage": 36,
+      "pending_error": 0
+    },
+    "last": {
+      "pid": 64424,
+      "timestamp": 1791144654.4409974,
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "emulator_status": "running",
+      "controller_address": 812901760,
+      "stable": true,
+      "latch_error": -1,
+      "latch_timestamp_raw": 18446744073709551615,
+      "latch_previous_error": 0,
+      "latch_count": 0,
+      "diagnostic_timestamp_raw": 0,
+      "diagnostic_stage": 0,
+      "diagnostic_error": -1,
+      "diagnostic_dialog_hash": "00000000",
+      "diagnostic_word0": "0000000000000000",
+      "diagnostic_word1": "0000000000000000",
+      "diagnostic_word2": "0000000000000000",
+      "current_stage": 36,
+      "pending_stage": 36,
+      "pending_error": 0
+    },
+    "dwell_seconds": 69.42218404076993
+  },
+  "return_orbit": {
+    "pid": 64424,
+    "timestamp": 1791144672.7728484,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "emulator_status": "running",
+    "controller_address": 812901760,
+    "stable": true,
+    "latch_error": -1,
+    "latch_timestamp_raw": 18446744073709551615,
+    "latch_previous_error": 0,
+    "latch_count": 0,
+    "diagnostic_timestamp_raw": 0,
+    "diagnostic_stage": 0,
+    "diagnostic_error": -1,
+    "diagnostic_dialog_hash": "00000000",
+    "diagnostic_word0": "0000000000000000",
+    "diagnostic_word1": "0000000000000000",
+    "diagnostic_word2": "0000000000000000",
+    "current_stage": 27,
+    "pending_stage": 27,
+    "pending_error": 0
+  },
+  "readiness": [
+    {
+      "connection": 1,
+      "registry": "4786c0e0",
+      "core": {
+        "ContentOrdinal": 20,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      }
+    },
+    {
+      "connection": 2,
+      "registry": "eaaf16e2",
+      "core": {
+        "ContentOrdinal": 20,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      }
+    }
+  ],
+  "limits": [
+    "No mission, bounty or combat completion claim.",
+    "Sky rendering artifacts remain visible on the custom emulator, notably on Mars.",
+    "Final source factors identical initial variable values into a shared helper and adds test/menu coverage after the native build."
+  ]
+}

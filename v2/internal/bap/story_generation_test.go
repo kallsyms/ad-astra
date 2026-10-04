@@ -66,10 +66,13 @@ func TestScopedDestinationAuthorityCannotLeakIntoAnotherRole(t *testing.T) {
 			ambient.Membership = initialSelectedAccountMembership(ambient.Join)
 			ambient.Membership.Slots[0].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: test.index}}}
 
-			if test.ambient == "patrol_world" || test.ambient == "venus_world" {
+			if hasPublicEncounters(test.ambient) {
 				selection := cosmodromePatrolActivity
-				if test.ambient == "venus_world" {
-					selection = venusIshtarActivity
+				for candidate, definition := range activityDefinitions {
+					if definition.Catalog == test.primary {
+						selection = candidate
+						break
+					}
 				}
 				_, owner := admittedPublicWorldForTest(t, selection)
 				ambient.PublicWorld = owner.selectedCore.PublicWorld

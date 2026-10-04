@@ -18,6 +18,7 @@ const (
 	activityVariableBoolean              uint32 = 0x80800004
 	activityVariableReal                 uint32 = 0x8080000f
 	activityVariableBytes16              uint32 = 0x80804376
+	activityVariableFirstPlay            uint32 = 0x06e8f892
 	activityVariableAllowIdleControllers uint32 = 0xb3e043b7
 	activityVariableObjectiveType        uint32 = 0x66a8938f
 	activityVariableObjectiveParameter   uint32 = 0xf00beea0

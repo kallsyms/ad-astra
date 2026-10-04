@@ -183,3 +183,19 @@ Durable results and hashes:
 map-slice regression passed after the native build. This completes all requested
 destination arrivals. Tower crossings reuse the post-cleanup Oct4 shared-world
 acceptance; native vault, cryptarch and genuinely fresh Guardian remain next.
+
+### 2026-10-04 — Native vault round trip after Reef repair
+
+On revision4480764's native build, the existing Tower admission and guarded
+Plaza approach opened the native vault. Position/physics guards passed. Whole-
+screen OCR missed the visible VAULTS title; cropped OCR on the original image
+passed. The reusable route now includes that region, with no repeat memory
+write needed to validate the changed OCR check.
+
+Native0195/9a82 deposited Khvostov60000019d7579372. DB moved the identical item
+from the selected character's backpack to its account vault, and UI showed1/108.
+Native0195/9a98 withdrew it. DB restored the same key and the complete item list
+matches before the round trip. The native UI removed the item; its count
+repainted to0/108 after returning through character inventory, also seen in the
+September15 reference trial. No server change was required. Durable evidence:
+`captures/rpcs3/analysis/20261004-gameplay-acceptance/vault.json`.

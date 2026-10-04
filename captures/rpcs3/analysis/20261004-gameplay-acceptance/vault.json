@@ -1,0 +1,76 @@
+{
+  "result": "pass: native Store and Take preserved the exact item and all inventory identities",
+  "revision": "4480764",
+  "server_sha256": "6d8de702716d4ec2645c7872d7cc22bec8a36041a29760d39a0ef6271c071491",
+  "character": "generated-destination:titan-light8",
+  "item_before": {
+    "runtime_key_hex": "60000019d7579372",
+    "owner_account_id": "generated-destination",
+    "character_id": "generated-destination:titan-light8",
+    "raw_bap_kind": 36366,
+    "public_hash": 481987224,
+    "name": "Khvostov 7G-02",
+    "bucket": "primary",
+    "container": "backpack",
+    "stack_count": 1,
+    "locked": 0
+  },
+  "item_deposited": {
+    "runtime_key_hex": "60000019d7579372",
+    "owner_account_id": "generated-destination",
+    "character_id": null,
+    "raw_bap_kind": 36366,
+    "public_hash": 481987224,
+    "name": "Khvostov 7G-02",
+    "bucket": "primary",
+    "container": "vault",
+    "stack_count": 1,
+    "locked": 0
+  },
+  "item_withdrawn": {
+    "runtime_key_hex": "60000019d7579372",
+    "owner_account_id": "generated-destination",
+    "character_id": "generated-destination:titan-light8",
+    "raw_bap_kind": 36366,
+    "public_hash": 481987224,
+    "name": "Khvostov 7G-02",
+    "bucket": "primary",
+    "container": "backpack",
+    "stack_count": 1,
+    "locked": 0
+  },
+  "all_items_unchanged_after_roundtrip": true,
+  "owned_item_count": 21,
+  "native_requests": [
+    {
+      "frame_order": 962,
+      "frame_ts": 1791147947.2766256,
+      "context": 213,
+      "payload_hex": "01959a8260000019d75793728e0e8000000100"
+    },
+    {
+      "frame_order": 1064,
+      "frame_ts": 1791148026.0568426,
+      "context": 230,
+      "payload_hex": "01959a9860000019d75793728e0e8000000100"
+    }
+  ],
+  "native_ui": {
+    "before": "0/108",
+    "deposited": "1/108 with Khvostov",
+    "withdrawn": "item removed and acquisition toast",
+    "after_reopening": "0/108"
+  },
+  "travel": {
+    "route": "tools/input_examples/routes/tower_vault.json",
+    "position_and_physics_guards": "passed",
+    "screen_check": "full-screen OCR missed title; independent cropped OCR on original screenshot reads VAULTS",
+    "assists": [
+      "one guarded position/view relocation to the previously measured vault approach"
+    ]
+  },
+  "limits": [
+    "The visible vault count repainted after returning through character inventory.",
+    "Reconnect verification remains part of the subsequent inventory run."
+  ]
+}

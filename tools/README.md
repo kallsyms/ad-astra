@@ -2613,6 +2613,13 @@ launch countdown. Arrival checks should wait for the spawn animation to finish
 before measuring controller movement; native stage36 can precede a playable
 first-person actor.
 
+`tools/input_examples/routes/tower_vault.json` reuses the measured Plaza vault
+approach. Replay it with `rpcs3_mission_route.py` from Tower slice24; it performs
+one guarded relocation, faces the terminal and holds Square. It opens the vault
+only. Validate native Store/Take separately against the exact runtime item key,
+character/account ownership and persisted location. The cropped title check
+avoids the full-screen OCR miss observed during October4 acceptance.
+
 `tools/rpcs3_rsp_probe.py activity-slot-terminal-v124` covers the retail 1.24
 activity-slot terminal branch (`0x0033a934` through `0x0033aa50`). Restrict a
 run to the identity comparison with `--only 0x0033aa24`; omit `--only` to arm

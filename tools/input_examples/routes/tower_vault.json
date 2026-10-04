@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "mission": "Tower Plaza vault terminal",
+  "selector_hex": "08fbf5a0f90d10c8cb80f605",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "validation": "October4 guarded relocation and native vault interaction passed; full-screen OCR missed the visible title. The region below passed independent OCR on the original screenshot. Native Store/Take and DB inventory identity were verified separately.",
+  "hops": [
+    {
+      "id": "plaza_vault",
+      "objective": "Face and open the Tower Plaza vault",
+      "position": [
+        6.099,
+        -16.153,
+        0.002
+      ],
+      "angles": [
+        0.564,
+        0.15
+      ],
+      "from_bubble": 24,
+      "to_bubble": 24,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.5
+        },
+        {
+          "kind": "press",
+          "control": "square",
+          "seconds": 4,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "expect_text": "VAULTS",
+      "dwell_seconds": 8,
+      "source": "progress_logs/2026-09-15-server-state-audit.md, final native vault interaction",
+      "text_region": [
+        0.18,
+        0.12,
+        0.45,
+        0.3
+      ]
+    }
+  ]
+}

@@ -6,10 +6,10 @@ import "fmt"
 // typed command parameters, selected only by decoded gameplay cues. Native
 // clocks, generations, spawn seeds and participant identities are supplied by
 // the admitted mission controller when a command is applied.
-func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
+func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 	switch effect {
 	case "outside":
-		commands := []guardianSensorCommand{
+		commands := []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000001}, Source: nullSensorReference()}},
 			{Registry: 0x4786c0e0,
 				Name:   "hard_wipe_globals",
@@ -27,11 +27,11 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o1_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}
 		for i := 1; i <= 22; i++ {
-			commands = append(commands, guardianSensorCommand{Registry: 0xecf574b5, Name: fmt.Sprintf("pigeon_%d", i), Family: 4, State: ObjectInitialState{Enabled: true}})
+			commands = append(commands, storySensorCommand{Registry: 0xecf574b5, Name: fmt.Sprintf("pigeon_%d", i), Family: 4, State: ObjectInitialState{Enabled: true}})
 		}
 		return commands, nil
 	case "ready":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective",
@@ -50,7 +50,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_trigger", Family: 29, State: TriggerInitialState{Enabled: true}},
 		}, nil
 	case "inside":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: guardianWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_drone_2", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
@@ -110,7 +110,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Index:  65}})}},
 		}, nil
 	case "enemy-introduction":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x4786c0e0,
 				Name:   "hard_wipe_globals",
 				Family: 34,
@@ -129,113 +129,113 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_1",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_2",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_3",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_4",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_5",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_6",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_7",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_chest_primary_weapon",
 				Family: 4,
@@ -250,46 +250,46 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_floor_grate_2a",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_floor_grate_2b",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 		}, nil
 	case "encounter-entered":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3, Name: "sq_fallen_nest2__crawler8", Family: 2, State: ActorSensorState{Unknown04: 0, Unknown05: 0, Enabled: true}, Restart: true},
 			{Registry: 0xfc0e45a3, Name: "crawler8", Family: 40, State: PerformanceSensorState{Command: &PerformanceCommand{Task: 0x74e80629, State: 0x9a5f60c9}}},
 			{Registry: 0xfc0e45a3,
@@ -299,7 +299,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "encounter-object-response":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest2__crawler8",
 				Family: 2,
@@ -312,7 +312,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}}},
 		}, nil
 	case "weapon-available":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase01_breach.tg_m0_gating",
 				Family: 30,
@@ -361,12 +361,12 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0xfc0e45a3, Name: "nux_ghost", Family: 40, State: PerformanceSensorState{Command: &PerformanceCommand{Task: 0x9b1d6a71, State: 0x9a5f60c9}}},
 		}, nil
 	case "weapon-approach":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3, Name: "o_breach_gating_back", Family: 4, State: ObjectInitialState{Enabled: true, Source: nil, Arguments: []ObjectInitialArgument{}}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_40", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "weapon-objective":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase01_breach.obj_investigate_wall._player_objective",
 				Family: 32,
@@ -381,7 +381,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_50", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "ghost-scene-1":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "crawler5",
 				Family: 40,
@@ -389,7 +389,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "ghost-scene-2":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest1__crawler5",
 				Family: 2,
@@ -402,7 +402,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}}},
 		}, nil
 	case "ghost-scene-3":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "crawler6",
 				Family: 40,
@@ -410,7 +410,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "ghost-activate":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest2__crawler6",
 				Family: 2,
@@ -426,36 +426,36 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 0,
-						Field7: 0,
-						Field8: 0.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 0,
+						Unknown1C: 0,
+						Unknown20: 0.0}}}}},
 		}, nil
 	case "ghost-response":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_breach_control",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 		}, nil
 	case "ghost-release":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5,
 				Name:   "seq_fallen_scramble",
 				Family: 5,
@@ -469,7 +469,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0xfc0e45a3, Name: "ho_ghostlight", Family: 24, State: HolderSensorState{Unknown00: false, Unknown04: 0, Filter: nullSensorReference()}},
 		}, nil
 	case "lights-1":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "crawler3",
 				Family: 40,
@@ -477,7 +477,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "lights-2":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "crawler2",
 				Family: 40,
@@ -500,7 +500,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "lights-3":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "runner3",
 				Family: 40,
@@ -513,7 +513,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "lights-4":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_fallen_scamper_amb", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0xfc0e45a3,
 				Name:   "dropper1",
@@ -522,7 +522,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "lights-5":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "nux_ghost",
 				Family: 40,
@@ -552,7 +552,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown04: 0xc9b0910d}})}},
 		}, nil
 	case "weapon-scene-1":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest1__crawler3",
 				Family: 2,
@@ -565,7 +565,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}}},
 		}, nil
 	case "weapon-scene-2":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest1__crawler2",
 				Family: 2,
@@ -578,21 +578,21 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}}},
 		}, nil
 	case "weapon-scene-3":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "o_breach_gating_lights",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest2__crawler7",
 				Family: 2,
@@ -605,7 +605,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}}},
 		}, nil
 	case "weapon-scene-4":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_nest2__crawler8",
 				Family: 2,
@@ -643,12 +643,12 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}}},
 		}, nil
 	case "weapon-scene-5":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase01_breach.obj_get_weapon._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_80", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "pickup-armed":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase01_breach.obj_get_weapon._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 3}},
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase01_breach.obj_get_weapon._player_trigger", Family: 29, State: TriggerInitialState{Enabled: true}},
 			{Registry: 0xfc0e45a3,
@@ -662,7 +662,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Unknown04: 0x5429fb79}})}},
 		}, nil
 	case "weapon-acquired":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase01_breach.obj_get_weapon._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0}},
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase01_breach.o_weapon", Family: 4, State: ObjectInitialState{Enabled: false, Source: nil, Arguments: []ObjectInitialArgument{}}},
 			{Registry: 0xfc0e45a3,
@@ -767,7 +767,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "corridor-entry":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_first_vandal",
 				Family: 1,
@@ -780,11 +780,11 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "corridor-approach":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_95", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "corridor-first-enemies":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x0000000f}, Source: nullSensorReference()}},
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_bouncedown_c",
@@ -815,7 +815,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Index:  25}}},
 		}, nil
 	case "corridor-second-enemies":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_wall_l_c",
 				Family: 1,
@@ -845,7 +845,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Index:  39}}},
 		}, nil
 	case "corridor-third-enemies":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x4786c0e0,
 				Name:   "new_user_experience",
 				Family: 39,
@@ -887,7 +887,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Index:  43}}},
 		}, nil
 	case "corridor-fourth-enemies":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x4786c0e0,
 				Name:   "new_user_experience",
 				Family: 39,
@@ -957,7 +957,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "tripmine-approach":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_dropdown_f",
 				Family: 1,
@@ -990,35 +990,35 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "tripmine-encounter":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_1",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_2",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x0000003f}, Source: nullSensorReference()}},
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_floor_f",
@@ -1044,29 +1044,29 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_floor_grate_2b",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "seq_breach_fallen_grate_intro",
 				Family: 5,
@@ -1080,43 +1080,43 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_4",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_6",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_wall_r_f",
 				Family: 1,
@@ -1141,15 +1141,15 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "seq_fallen_vault_left",
 				Family: 5,
@@ -1163,32 +1163,32 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 2,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 2,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 			{Registry: 0xfc0e45a3,
 				Name:   "o_fallen_tripwire_7",
 				Family: 4,
 				State: ObjectInitialState{Enabled: true,
 					Source: nil,
-					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field0: 0,
-						Field1: 0,
-						Field2: 1.0,
-						Field3: 0,
-						Field4: 0,
-						Field5: 0.0,
-						Field6: 1,
-						Field7: 0,
-						Field8: 1.0}}}}},
+					Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown00: 0,
+						Unknown04: 0,
+						Unknown08: 1.0,
+						Unknown0C: 0,
+						Unknown10: 0,
+						Unknown14: 0.0,
+						Unknown18: 1,
+						Unknown1C: 0,
+						Unknown20: 1.0}}}}},
 		}, nil
 	case "tripmine-reinforcements":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0xfc0e45a3,
 				Name:   "sq_fallen_dropdown_g",
 				Family: 1,
@@ -1239,7 +1239,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "breach-exit-enemies":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5,
 				Name:   "seq_ambush_finalroom",
 				Family: 5,
@@ -1329,11 +1329,11 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "breach-exit":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_20", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "divide-objective":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase01b_breach.obj_goto_graveyard._player_objective",
 				Family: 32,
@@ -1363,7 +1363,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown4E8: []uint32{}}},
 		}, nil
 	case "divide-introduction":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb, Name: "o_signal_flare", Family: 4, State: ObjectInitialState{Enabled: true, Source: nil, Arguments: []ObjectInitialArgument{}}},
 			{Registry: 0x9243dffb,
 				Name:   "ci_ketch_arrival_cinematic",
@@ -1379,7 +1379,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0x9243dffb, Name: "o_ketch_gantry", Family: 4, State: ObjectInitialState{Enabled: false, Source: nil, Arguments: []ObjectInitialArgument{}}},
 		}, nil
 	case "divide-entry":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o4_40", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_dropship_1__pilot",
@@ -1442,7 +1442,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Arguments: []ActorRouteArgument{}}}},
 		}, nil
 	case "divide-enemies":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o4_45", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
 			{Registry: 0x9243dffb,
@@ -1599,7 +1599,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Arguments: []ActorRouteArgument{}}}},
 		}, nil
 	case "divide-first-drop":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective",
 				Family: 32,
@@ -1653,7 +1653,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown75:           3}},
 		}, nil
 	case "divide-first-unloaded":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_dropship_1__pilot",
 				Family: 2,
@@ -1691,7 +1691,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 			{Registry: 0x9243dffb, Name: "sq_fallen_m0_drop_1", Family: 1, State: SquadSensorState{Unknown74: 0, Unknown75: 2}},
 		}, nil
 	case "divide-first-departure":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_dropship_1__pilot",
 				Family: 2,
@@ -1730,7 +1730,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 								0.0}}}}}},
 		}, nil
 	case "divide-second-drop":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_dropship_4__pilot",
 				Family: 2,
@@ -1774,7 +1774,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown75:           3}},
 		}, nil
 	case "divide-second-unloaded":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb, Name: "sq_fallen_m0_drop_2", Family: 1, State: SquadSensorState{Unknown74: 0, Unknown75: 2}},
 			{Registry: 0x9243dffb, Name: "sq_fallen_m0_drop_2_b", Family: 1, State: SquadSensorState{Unknown74: 0, Unknown75: 2}},
 			{Registry: 0x9243dffb,
@@ -1809,7 +1809,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Generation: 0}}},
 		}, nil
 	case "divide-second-departure":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_dropship_2__pilot",
 				Family: 2,
@@ -1862,7 +1862,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 								0.0}}}}}},
 		}, nil
 	case "divide-reinforcements":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_m0_upgrade",
 				Family: 1,
@@ -1893,7 +1893,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown284: []*uint32{resourcePointer(uint32(0xcea2a020))}}},
 		}, nil
 	case "dock-objective":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: guardianWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x4786c0e0,
@@ -1947,7 +1947,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Index:  60}})}},
 		}, nil
 	case "dock-entry":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x062dd95d,
 				Name:   "sq_ch1_fallen_on_playership_1",
 				Family: 1,
@@ -1980,14 +1980,14 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "ship-objective":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04a._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: guardianWaypoints()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_20", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue2", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
 			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04b._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
 		}, nil
 	case "dock-boss":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x062dd95d,
 				Name:   "sq_m0_fallen_1",
 				Family: 1,
@@ -2037,7 +2037,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 							Index:  52}})}},
 		}, nil
 	case "dock-reinforcements":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x062dd95d,
 				Name:   "sq_m0_fallen_2",
 				Family: 1,
@@ -2050,7 +2050,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 				Restart: true},
 		}, nil
 	case "ship-ready":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_m_cue2", Family: 5, State: SequenceSensorState{Marker: SequenceStoppedMarker, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x992bb471,
@@ -2082,7 +2082,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					Unknown4E8: []uint32{}}},
 		}, nil
 	case "ship-cinematic":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x4786c0e0,
 				Name:   "lifetime",
 				Family: 16,
@@ -2130,7 +2130,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 						Rate:      1.0}}},
 		}, nil
 	case "ship-cinematic-ended":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
 				Family: 6,
@@ -2144,7 +2144,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					UnknownD0: 0}},
 		}, nil
 	case "ship-cinematic-retired":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x992bb471,
 				Name:   "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
 				Family: 6,
@@ -2158,7 +2158,7 @@ func guardianEffectCommands(effect string) ([]guardianSensorCommand, error) {
 					UnknownD0: 0}},
 		}, nil
 	case "ship-results":
-		return []guardianSensorCommand{
+		return []storySensorCommand{
 			{Registry: 0x3c2f5ed5, Name: "seq_m_ascent", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 			{Registry: 0x4786c0e0,
 				Name:   "lifetime",

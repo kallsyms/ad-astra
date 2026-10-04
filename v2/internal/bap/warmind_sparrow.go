@@ -38,7 +38,10 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	if err := main.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload}); err != nil {
 		return err
 	}
-	sequence := main.nextResourceSeq(ctx)
+	sequence, err := main.nextResourceSeq(ctx)
+	if err != nil {
+		return err
+	}
 	inventory, err := ProjectCharacterInventory(ctx, primary.server.Store, owner[1], sequence)
 	if err != nil {
 		return err

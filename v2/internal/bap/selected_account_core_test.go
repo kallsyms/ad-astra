@@ -344,7 +344,7 @@ func TestInitialSceneCommitStartsStreamOnce(t *testing.T) {
 							observed.Core.ContentOrdinal, observed.Level = 7, 31
 							playerKey := StorySensorKey{0x4786c0e0, 12, 5}
 							s.selectedCore.Senses = map[StorySensorKey]StorySenseRecord{playerKey: {Sensor: playerKey, PlayerState: &observed, Sequence: 81}}
-							rewards := []missionRewardItem{{State: BuildRuntimeItemState(RuntimeItemState{Key: 99, RawKind: 1}), Quantity: 2, Kind: 1}}
+							rewards := []missionRewardItem{{State: RuntimeItemState{Key: 99, RawKind: 1}, Quantity: 2, Kind: 1}}
 							statistics := []*float32{resourcePointer(float32(17))}
 							retainedBoard = ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: &character, Statistics: &statistics, Rewards: &rewards}})}
 							if s.selectedCore.MissionAuthority == nil {

@@ -465,7 +465,7 @@ func BuildDemonwareIPDiscoveryResponse(mapped *net.UDPAddr) []byte {
 func AppendDemonwareSockAddr(dst []byte, addr *net.UDPAddr) []byte {
 	ip4 := addr.IP.To4()
 	if ip4 == nil {
-		ip4 = net.IPv4(127, 0, 0, 1)
+		ip4 = net.IPv4(127, 0, 0, 1).To4()
 	}
 
 	dst = append(dst, ip4...)

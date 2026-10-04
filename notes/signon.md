@@ -91,3 +91,17 @@ login leases matched the whole-second response clock plus four hours. This is
 address/lease and login acceptance, not a claim about the unresolved metadata
 consumers. Compact nonsecret receipt:
 `captures/rpcs3/analysis/20260928-remaining-review/signon-native.json`.
+
+## Login confidentiality
+
+Each issued SignOn bearer has independent random BAP envelope encryption and
+MAC keys, stored with its expiring login record and delivered only over TLS.
+Every BAP socket receives fresh transport material and a fresh envelope IV.
+Authenticated handshakes never use the offline fixture keys. Upgrading an old
+server requires clients with pre-upgrade login bearers to authenticate again.
+
+Both authenticated SignOn and Demonware authentication require TLS. RPCN
+tickets remain short-lived bearer credentials usable for native retries; the
+stateless signature verifier is not a single-use redemption service. Account
+linking has a separate signed browser challenge, described in
+[ad-astra-api-and-accounts.md](ad-astra-api-and-accounts.md).

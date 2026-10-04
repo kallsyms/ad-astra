@@ -464,7 +464,7 @@ func TestPublicWorldRoutingUsesPrimaryAuthorityWithoutAmbientRegistry(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	incident, err := DecodeStoryIncident(req.Marshal()[21:])
+	incident, err := DecodeStoryIncident(req.Body)
 	if err != nil {
 		t.Fatal(err)
 	}

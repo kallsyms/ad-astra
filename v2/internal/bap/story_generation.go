@@ -19,17 +19,9 @@ type storyMissionState struct {
 }
 
 func generatedStoryKind(selection DirectorSelection) string {
-	switch selection {
-	case devilsLairActivity:
-		return "devils-lair"
-	case cosmodromePatrolActivity:
-		return "cosmodrome-patrol"
-	case restorationActivity:
-		return "restoration"
-	case darkWithinActivity:
-		return "dark-within"
-	case warmindActivity:
-		return "warmind"
+	definition := activityDefinitions[selection]
+	if definition.StoryProtocol {
+		return definition.Kind
 	}
 	return ""
 }

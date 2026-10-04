@@ -20,11 +20,28 @@ type announcementState struct {
 	previous, pending string
 }
 
+type AnnouncementStatus struct {
+	Body, Title string
+	Template    uint64
+}
+
+func (s AnnouncementStatus) Marshal() []byte {
+	enc := wire.NewEncoder()
+	if s.Body != "" {
+		enc.Bytes(1, []byte(s.Body))
+	}
+	if s.Title != "" {
+		enc.Bytes(2, []byte(s.Title))
+	}
+	enc.Varint(4, s.Template)
+	return statusProtobuf(StatusOK, enc.BytesValue())
+}
+
 // announcementPayload is called for each native request, including the request
 // at character login and the one issued after the current dialog is dismissed.
 // DB/history failures never turn an informational notice into a login failure.
 func (s *Session) announcementPayload(ctx context.Context) []byte {
-	empty := []byte{0x00, 0xc8, 0x20, 0x00}
+	empty := (AnnouncementStatus{}).Marshal()
 	if s.server == nil || s.server.Changelog == nil || s.server.Store == nil || s.role == "activity" {
 		return empty
 	}
@@ -58,12 +75,8 @@ func (s *Session) announcementPayload(ctx context.Context) []byte {
 	if body == "" {
 		return empty
 	}
-	enc := wire.NewEncoder()
-	enc.Bytes(1, []byte(body))
-	enc.Bytes(2, []byte("Welcome to Ad Astra"))
-	enc.Varint(4, announcementTemplateBlueFlame)
 	s.announcement.previous = previous
 	s.announcement.pending = s.server.Changelog.Revision()
 	slog.Info("changelog offered", "session_id", s.id, "revision", s.announcement.pending, "previous", previous)
-	return append([]byte{0x00, 0xc8}, enc.BytesValue()...)
+	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateBlueFlame}).Marshal()
 }

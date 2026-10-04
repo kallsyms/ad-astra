@@ -32,7 +32,11 @@ func TestMissionRewardEncodingMatchesHardware(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		items = append(items, missionRewardItem{state, item.Quantity, item.Kind})
+		decoded, err := DecodeRuntimeItemState(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items = append(items, missionRewardItem{decoded, item.Quantity, item.Kind})
 	}
 	got, bits, err := buildMissionRewardRecord(items)
 	want, decodeErr := hex.DecodeString(fixture.Record)
@@ -61,8 +65,7 @@ func TestMissionRewardEncodingMatchesHardware(t *testing.T) {
 			t.Fatal("membership refresh erased statistics or committed rewards")
 		}
 	}
-	items[0].State = append([]byte(nil), items[0].State...)
-	writeMSBUintBits(items[0].State, 1, 64, 0x60000019ff001234)
+	items[0].State.Key = 0x60000019ff001234
 	changed, _, err := buildMissionRewardRecord(items)
 	if err != nil || readMSBUintBits(changed, 49, 64) != 0x60000019ff001234 {
 		t.Fatal("new runtime identity not embedded", err)

@@ -49,7 +49,7 @@ func generatedRestorationDockInitialAnnotations(scene packageSceneDefinition) ([
 					}
 					if squad.DesiredMemberCounts != nil {
 						resetValue := uint32(1)
-						squad.Field5 = &resetValue
+						squad.Generation = &resetValue
 					}
 				}
 				annotations = append(annotations, namedSensorInitialState{

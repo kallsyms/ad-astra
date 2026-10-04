@@ -37,6 +37,11 @@ func (s *Session) issueActivityServiceLease() error {
 		}
 		return nil
 	}
+	for id, lease := range main.activityServiceLeases {
+		if lease.Generation != activity.Generation || lease.Session.closed.Load() {
+			delete(main.activityServiceLeases, id)
+		}
+	}
 	role := SelectedAccountPrimaryStream
 	for _, lease := range main.activityServiceLeases {
 		if lease.Generation == activity.Generation && lease.Role == SelectedAccountPrimaryStream && !lease.Session.closed.Load() {

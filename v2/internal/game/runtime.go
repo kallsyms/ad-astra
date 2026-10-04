@@ -115,7 +115,7 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 				return nil, err
 			}
 			i.snapshot = restored
-			if i.snapshot.ID != id || i.snapshot.State == nil || i.snapshot.Seen == nil || i.snapshot.ScriptHash != hash || i.snapshot.Owner != owner || i.snapshot.Activity != definition.Activity {
+			if i.snapshot.ID != id || i.snapshot.State == nil || i.snapshot.Seen == nil || i.snapshot.Owner != owner || i.snapshot.Activity != definition.Activity {
 				return nil, fmt.Errorf("instance identity or script version mismatch")
 			}
 			if i.snapshot.DefinitionHash != definitionHash && !(legacy && i.snapshot.DefinitionHash == "") {
@@ -143,6 +143,14 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 	}
 	if err := i.bind(); err != nil {
 		return nil, err
+	}
+	// With unchanged identity and command capabilities, deploy a new binder
+	// atomically while retaining state, pending command IDs and durable receipts.
+	// Failed compilation or a competing revision leaves the stored instance intact.
+	if i.snapshot.ScriptHash != hash {
+		if err := i.Reload(ctx, definition.Source); err != nil {
+			return nil, err
+		}
 	}
 	return i, nil
 }

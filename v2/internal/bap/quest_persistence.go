@@ -20,7 +20,8 @@ func (s *Session) pushPersistedQuestProgress(ctx context.Context, payload json.R
 	if err := json.Unmarshal(payload, &request); err != nil {
 		return err
 	}
-	characterID, err := s.selectedCharacterID(ctx)
+	_, character, err := s.accountProjectionState(ctx)
+	characterID := character.ID
 	if err != nil {
 		return err
 	}
@@ -48,7 +49,11 @@ func (s *Session) pushPersistedQuestProgress(ctx context.Context, payload json.R
 	if err != nil {
 		return err
 	}
-	parent := ResourceParent{Type: ResourceParentInvestment, Key: parentKey, Sequence: s.nextResourceSeq(ctx)}
+	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	parent := ResourceParent{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence}
 	for _, state := range progress {
 		key, err := parseHexUint64(state.RuntimeKeyHex)
 		if err != nil {

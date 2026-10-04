@@ -192,15 +192,13 @@ func loadStoryRewards(data []byte) (StoryRewardCatalog, error) {
 }
 
 func StoryQuestStepByRawKind(kind uint16) (StoryQuestStep, bool) {
-	for _, chain := range storyRewards.Chains {
-		for _, step := range chain.Steps {
-			if step.Item.RawKind == kind {
-				step.Declarations = append([]StoryRewardDeclaration(nil), step.Declarations...)
-				return step, true
-			}
-		}
+	entry, ok := questChainsByKind[kind]
+	if !ok || entry.Story == nil {
+		return StoryQuestStep{}, false
 	}
-	return StoryQuestStep{}, false
+	step := *entry.Story
+	step.Declarations = append([]StoryRewardDeclaration(nil), step.Declarations...)
+	return step, true
 }
 
 func StoryActivityRewardsByHash(hash uint32) (StoryActivityRewards, bool) {

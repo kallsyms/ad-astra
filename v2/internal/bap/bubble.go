@@ -61,16 +61,6 @@ type bubbleReference struct {
 	Kind, Mode int8
 }
 
-func readBubbleReference(r *bubbleReader) *bubbleReference {
-	if !r.bit() {
-		return nil
-	}
-	v := &bubbleReference{Ordinal: int32(r.u(10)) - 1, Hash: uint32(r.u(32)), Index: int32(uint32(r.u(32)) ^ 0x80000000), Kind: int8(r.u(2)) - 1, Mode: int8(r.u(2)) - 1}
-	r.absent() // Optional extended reference data is outside the solo codec.
-	r.absent()
-	return v
-}
-
 func writeBubbleReference(w *SchemaBitWriter, v *bubbleReference) {
 	w.WriteBit(v != nil)
 	if v == nil {
@@ -91,25 +81,23 @@ type bubbleDelta struct {
 }
 
 func readBubbleDelta(r *bubbleReader) bubbleDelta {
-	r.absent() // Identity (0x80800b1f), retained from the join.
-	var d bubbleDelta
-	if r.bit() {
-		d.Current, d.Requested = readBubbleReference(r), readBubbleReference(r)
-		if r.bit() {
-			v := byte(r.u(8))
-			d.Flags = &v
-		}
-		if r.bit() {
-			v := byte(r.u(8))
-			d.OtherFlags = &v
-		}
-		if r.bit() {
-			v := int8(r.u(3)) - 1
-			d.State = &v
-		}
+	authority := readWorldDelta(r)
+	d := bubbleDelta{Flags: authority.Flags, OtherFlags: authority.OtherFlags, State: authority.State}
+	// The reference-only adapter intentionally rejects richer authority changes.
+	// The shared decoder still validates every nested field before this policy.
+	if len(authority.Identity) != 0 || len(authority.IdentityArrays) != 0 || authority.ExtraState != nil || authority.GoalState != nil {
+		r.err = fmt.Errorf("unsupported bubble authority fields")
 	}
-	r.absent()
-	r.absent()
+	reference := func(v *worldReference) *bubbleReference {
+		if v == nil {
+			return nil
+		}
+		if v.Peer != nil || v.Extra != nil {
+			r.err = fmt.Errorf("unsupported extended bubble reference")
+		}
+		return &v.bubbleReference
+	}
+	d.Current, d.Requested = reference(authority.Current), reference(authority.Requested)
 	return d
 }
 

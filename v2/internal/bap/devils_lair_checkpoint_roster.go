@@ -60,9 +60,6 @@ func devilsLairGlobalDefinitions() (map[StorySensorKey]SensorInitialDefinition, 
 			}
 		}
 	}
-	if len(result) != 106 {
-		return nil, fmt.Errorf("unsupported Lair global roster: %d", len(result))
-	}
 	return result, nil
 }
 
@@ -156,7 +153,16 @@ func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 				}
 				// Late Lair phase updates use reset=false; a full checkpoint
 				// lifetime must initialize the validated complete controller.
-				data[0] |= 0x80
+				life, err := readActivityLifetimeRecord(r.initialSensorRecord)
+				if err != nil {
+					return nil, err
+				}
+				record, err := life.record(true)
+				if err != nil {
+					return nil, err
+				}
+				data = record.Data
+				r.Bits = record.Bits
 			}
 			out[r.Key] = initialSensorRecord{data, r.Bits}
 		}
@@ -186,17 +192,13 @@ func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 		}
 		return a.Index < b.Index
 	})
-	var w SchemaBitWriter
-	copySchemaBits(&w, body, 0, parsed.HeaderBits)
+	var records []orderedInitialSensorRecord
 	for _, key := range keys {
-		r := out[key]
-		w.WriteBit(true)
-		w.WriteUint(uint64(key.Key), 32)
-		w.WriteUint(uint64(key.Variant+1), 7)
-		w.WriteUint(uint64(key.Index+32768), 16)
-		w.WriteUint(uint64(r.Bits), 32)
-		writeOpaqueBits(&w, r.Data, r.Bits)
+		records = append(records, orderedInitialSensorRecord{Key: key, initialSensorRecord: out[key]})
 	}
-	w.WriteBit(false)
-	return checkpointOwnedScene(w.Bytes())
+	stream, err := marshalSensorStream(parsed.Header, records)
+	if err != nil {
+		return nil, err
+	}
+	return checkpointOwnedScene(stream)
 }

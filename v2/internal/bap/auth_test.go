@@ -57,7 +57,14 @@ func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {
 					if login.ID != MsgSessionLoginResp {
 						t.Fatal("missing login response")
 					}
-					plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
+					if _, ok, _ := bapwire.DecodeCapturedSessionLogin(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey); ok {
+						t.Fatal("public keys decrypt live login")
+					}
+					keys, err := store.LoginTokenKeys(ctx, token)
+					if err != nil {
+						t.Fatal(err)
+					}
+					plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, keys.Key[:], keys.MACKey[:])
 					if err != nil || !ok {
 						t.Fatal("bad session crypto", err)
 					}

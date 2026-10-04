@@ -83,7 +83,11 @@ func TestBoundInventoryCannotMutateAnotherAccount(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, original, err := s.SelectedAccount(ctx)
+	originalView, err := s.WithAccount(ctx, "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, original, err := originalView.SelectedAccount(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}

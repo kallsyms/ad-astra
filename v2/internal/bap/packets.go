@@ -578,9 +578,6 @@ type IdentityLookupStatus struct {
 }
 
 func NewIdentityLookupStatus(request []byte, parentKeys ...uint64) IdentityLookupStatus {
-	if len(parentKeys) == 0 {
-		parentKeys = []uint64{defaultAccountParentKey}
-	}
 	return IdentityLookupStatus{
 		Status:     StatusOK,
 		Request:    append([]byte(nil), request...),
@@ -729,7 +726,7 @@ const (
 
 type DirectorActivityRequest struct {
 	Subtype                DirectorActivitySubtype
-	TokenRaw               []byte
+	Token                  uint64
 	SelectionRaw           []byte
 	PeerSetupHandle        uint64
 	PeerSetupHandlePresent bool
@@ -756,16 +753,13 @@ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, erro
 			}
 		case 3:
 			if field.Type == wire.TypeVarint {
-				out.TokenRaw = encodeProtoVarint(field.Value)
+				out.Token = field.Value
 			}
 		case 11:
 			if field.Type == wire.TypeBytes {
 				out.SelectionRaw = append([]byte(nil), field.Bytes...)
 			}
 		}
-	}
-	if tokenRaw, ok := protoRawVarintField(payload, 0, 0x18); ok {
-		out.TokenRaw = tokenRaw
 	}
 	if out.Subtype == 0 {
 		return DirectorActivityRequest{}, errors.New("director/activity request missing subtype")
@@ -884,14 +878,39 @@ func directorActivityPeerIdentity(fields []wire.Field) ([]byte, string) {
 	return nil, ""
 }
 
+// DirectorActivityStatus echoes the numeric transaction token. Protobuf accepts
+// non-minimal varints on input; responses use the canonical encoding.
+type DirectorActivityStatus struct {
+	Subtype DirectorActivitySubtype
+	Token   uint64
+	Body    []byte // already encoded, typed subtype-specific fields
+}
+
+func (s DirectorActivityStatus) Marshal() []byte {
+	enc := wire.NewEncoder()
+	enc.Varint(1, uint64(s.Subtype))
+	enc.Varint(2, s.Token)
+	return append(statusProtobuf(StatusOK, enc.BytesValue()), s.Body...)
+}
+
+func statusProtobuf(status uint16, body []byte) []byte {
+	return append(binary.BigEndian.AppendUint16(nil, status), body...)
+}
+
 func BuildDirectorActivityStatus(req DirectorActivityRequest, body []byte) []byte {
-	out := make([]byte, 0, 2+8+len(req.TokenRaw)+len(body))
-	out = append(out, 0x00, 0xc8, 0x08)
-	out = append(out, encodeProtoVarint(uint64(req.Subtype))...)
-	out = append(out, 0x10)
-	out = append(out, req.TokenRaw...)
-	out = append(out, body...)
-	return out
+	return (DirectorActivityStatus{Subtype: req.Subtype, Token: req.Token, Body: body}).Marshal()
+}
+
+type DirectorLaunchGate struct{ Handle *uint64 }
+
+func (g DirectorLaunchGate) Marshal() []byte {
+	nested := wire.NewEncoder()
+	if g.Handle != nil {
+		nested.Varint(1, *g.Handle)
+	}
+	enc := wire.NewEncoder()
+	enc.Bytes(5, nested.BytesValue())
+	return enc.BytesValue()
 }
 
 func BuildNoPeerDirectorStatus(req DirectorActivityRequest) []byte {
@@ -899,18 +918,11 @@ func BuildNoPeerDirectorStatus(req DirectorActivityRequest) []byte {
 }
 
 func BuildLaunchGateDirectorStatus(req DirectorActivityRequest) []byte {
-	return BuildDirectorActivityStatus(req, []byte{0x2a, 0x00})
+	return BuildDirectorActivityStatus(req, (DirectorLaunchGate{}).Marshal())
 }
 
 func BuildHandleDirectorStatus(req DirectorActivityRequest, handle uint64) []byte {
-	enc := wire.NewEncoder()
-	enc.Varint(1, handle)
-	nested := enc.BytesValue()
-	body := make([]byte, 0, 2+len(nested))
-	body = append(body, 0x2a)
-	body = append(body, encodeProtoVarint(uint64(len(nested)))...)
-	body = append(body, nested...)
-	return BuildDirectorActivityStatus(req, body)
+	return BuildDirectorActivityStatus(req, (DirectorLaunchGate{Handle: &handle}).Marshal())
 }
 
 func DirectorActivityStatusSubtype(payload []byte) (DirectorActivitySubtype, bool) {
@@ -950,31 +962,25 @@ func SockAddrForEndpoint(endpoint string) (DemonwareSockAddr, error) {
 	return out, nil
 }
 
-func encodeProtoVarint(value uint64) []byte {
-	var out []byte
-	for value >= 0x80 {
-		out = append(out, byte(value)|0x80)
-		value >>= 7
+type ClientConfigStatus struct {
+	RequestToken *uint64
+	Result       uint64
+}
+
+func (s ClientConfigStatus) Marshal() []byte {
+	enc := wire.NewEncoder()
+	if s.RequestToken != nil {
+		enc.Varint(1, *s.RequestToken)
+		enc.Varint(2, s.Result)
 	}
-	out = append(out, byte(value))
-	return out
-}
-
-func protoRawVarintField(payload []byte, offset int, wantTag byte) ([]byte, bool) {
-	return wire.RawVarintField(payload, offset, wantTag)
-}
-
-func replaceProtoRawVarintField(payload []byte, offset int, wantTag byte, raw []byte) ([]byte, bool) {
-	return wire.ReplaceRawVarintField(payload, offset, wantTag, raw)
+	return statusProtobuf(StatusOK, enc.BytesValue())
 }
 
 func BuildClientConfigResponse13(requestPayload []byte) []byte {
-	out := make([]byte, 0, 16)
-	out = append(out, 0x00, 0xc8)
+	response := ClientConfigStatus{}
 	if len(requestPayload) >= 8 {
-		out = append(out, 0x08)
-		out = append(out, encodeProtoVarint(binary.BigEndian.Uint64(requestPayload[:8]))...)
-		out = append(out, 0x10, 0x00)
+		token := binary.BigEndian.Uint64(requestPayload[:8])
+		response.RequestToken = &token
 	}
-	return out
+	return response.Marshal()
 }

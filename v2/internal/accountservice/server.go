@@ -351,6 +351,10 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, e := s.Config.RPCN.Verify(ticket, time.Now())
+	challenge := "ad-astra:link:" + s.Sessions.GetString(r.Context(), "csrf")
+	if e == nil && subtle.ConstantTimeCompare(id.Cookie, []byte(challenge)) != 1 {
+		e = fmt.Errorf("ticket is not bound to this account-linking session")
+	}
 	result := "success"
 	if e != nil {
 		result = "rejected"
@@ -364,6 +368,7 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "RPCN account is already linked or could not be saved", http.StatusConflict)
 		return
 	}
+	s.Sessions.Put(r.Context(), "csrf", securetoken.New())
 	s.notice(w, r, "RPCN account linked: "+id.OnlineID)
 }
 func (s *Server) links(ctx context.Context, uid string) ([]identity.RPCNLink, error) {

@@ -53,7 +53,7 @@ func generatedWarmindTerrestrialInitialAnnotations(scene packageSceneDefinition)
 			}
 			if state.DesiredMemberCounts != nil {
 				field5 := uint32(1)
-				state.Field5 = &field5
+				state.Generation = &field5
 			}
 
 			annotations = append(annotations, namedSensorInitialState{
@@ -83,13 +83,13 @@ func generatedWarmindTerrestrialInitialAnnotations(scene packageSceneDefinition)
 	}{
 		{"obj_placement_m2_o3a._object", []ObjectInitialArgument{
 			{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}},
-			{Fields: &ObjectArgumentFields{Field2: 1}},
+			{Fields: &ObjectArgumentFields{Unknown08: 1}},
 		}},
 		{"o_basement_door01", []ObjectInitialArgument{
-			{Fields: &ObjectArgumentFields{Field2: 1}},
+			{Fields: &ObjectArgumentFields{Unknown08: 1}},
 		}},
 		{"obj_placement_m2_o4b._object", []ObjectInitialArgument{
-			{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1}},
+			{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1}},
 			{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 		}},
 	} {

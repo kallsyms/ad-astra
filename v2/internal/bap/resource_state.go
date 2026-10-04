@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
@@ -269,41 +268,17 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 		}
 		s.Appearance = &a
 	}
-	var profile struct {
-		Initial [][3]int32 `json:"initial_progressions"`
-	}
-	if err = json.Unmarshal([]byte(c.ProgressionJSON), &profile); err != nil {
-		return s, err
-	}
-	definitions := investment.ProgressionDefinitions()
-	count := len(definitions)
-	counters, err := store.ListRewardProgressions(ctx, cid)
+	values, count, err := loadCharacterProgressions(ctx, store, c)
 	if err != nil {
 		return s, err
-	}
-	for _, p := range counters {
-		if p.EntryCount > count {
-			count = p.EntryCount
-		}
-	}
-	if count > 127 {
-		return s, fmt.Errorf("invalid stored progression count")
 	}
 	s.Progressions = make([]CharacterProgression, count)
 	for i := range s.Progressions {
 		s.Progressions[i].DefinitionIndex = -1
-		if i < len(profile.Initial) {
-			s.Progressions[i].Values = profile.Initial[i]
-		}
+		s.Progressions[i].Values = values[i]
 	}
-	for _, d := range definitions {
+	for _, d := range investment.ProgressionDefinitions() {
 		s.Progressions[d.Slot].DefinitionIndex = int16(d.Runtime)
-	}
-	for _, p := range counters {
-		if p.Slot < 0 || p.Slot >= count {
-			return s, fmt.Errorf("invalid progression slot")
-		}
-		s.Progressions[p.Slot].Values = p.Values
 	}
 	s.History, err = loadCharacterHistory(ctx, store, c)
 	if err != nil {

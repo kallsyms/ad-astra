@@ -25,12 +25,21 @@ func repairAccountIdentitiesTx(ctx context.Context, tx *transaction) error {
 			rows.Close()
 			return err
 		}
+		if a.original == "" {
+			// Only the legacy demo account has a reserved identity. Accounts
+			// adopted without this column receive independent memberships.
+			if a.id == "local-account" {
+				a.key = "4000000007bad13f"
+			}
+		}
 		key, parseErr := strconv.ParseUint(a.original, 16, 64)
-		if parseErr != nil {
+		if parseErr != nil && a.original != "" {
 			rows.Close()
 			return fmt.Errorf("invalid account parent key for %s: %w", a.id, parseErr)
 		}
-		a.key = fmt.Sprintf("%016x", key)
+		if a.original != "" {
+			a.key = fmt.Sprintf("%016x", key)
+		}
 		used[a.key] = true
 		accounts = append(accounts, a)
 	}
@@ -42,7 +51,7 @@ func repairAccountIdentitiesTx(ctx context.Context, tx *transaction) error {
 	owners := map[string]string{"4000000007bad13f": "local-account"}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	for _, a := range accounts {
-		if owner, occupied := owners[a.key]; occupied && owner != a.id {
+		if owner, occupied := owners[a.key]; a.key == "" || occupied && owner != a.id {
 			for attempt := 0; ; attempt++ {
 				sum := sha256.Sum256([]byte(fmt.Sprintf("account-parent/%s/%d", a.id, attempt)))
 				sum[0] = (sum[0] & 15) | 0x40

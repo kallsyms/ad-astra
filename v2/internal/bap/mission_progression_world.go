@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"math"
 
@@ -59,23 +58,9 @@ func (s *Session) appendMissionProgressionWorld(ctx context.Context, cid string,
 	if err != nil {
 		return err
 	}
-	var profile struct {
-		Initial [][3]int32 `json:"initial_progressions"`
-	}
-	if err = json.Unmarshal([]byte(c.ProgressionJSON), &profile); err != nil {
-		return err
-	}
-	values := make([][3]int32, 127)
-	copy(values, profile.Initial)
-	progress, err := s.server.Store.ListRewardProgressions(ctx, cid)
+	values, _, err := loadCharacterProgressions(ctx, s.server.Store, c)
 	if err != nil {
 		return err
-	}
-	for _, p := range progress {
-		if p.Slot < 0 || p.Slot >= len(values) {
-			return fmt.Errorf("invalid mission progression slot")
-		}
-		values[p.Slot] = p.Values
 	}
 	account, _, err := s.accountProjectionState(ctx)
 	if err != nil {

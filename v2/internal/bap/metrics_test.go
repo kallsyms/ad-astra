@@ -141,3 +141,56 @@ func TestBAPMetricsRejectedConnectionAndCancellation(t *testing.T) {
 		}
 	}
 }
+
+func TestMissionMetricsUseActualDestination(t *testing.T) {
+	for _, tc := range []struct{ kind, destination string }{
+		{"moon", "moon"}, {"venus", "venus"}, {"mars", "mars"},
+		{"guardian-intro", "cosmodrome"}, {"city-arrival", "tower"}, {"warmind", "cosmodrome"},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
+			registry := NewRegistry()
+			metrics := observability.New("d1", nil)
+			metrics.Registry.MustRegister(NewMetricsCollector(registry))
+			session := &Session{id: "activity", role: "activity", metricsAccountID: "player", metricsDestination: "cosmodrome", activity: &activityInstance{kind: tc.kind}}
+			registry.register(session)
+			if gameGauge(t, metrics, "ad_astra_destination_players", tc.destination) != 1 {
+				t.Fatal("activity assigned to wrong destination")
+			}
+			families, err := metrics.Registry.Gather()
+			if err != nil {
+				t.Fatal(err)
+			}
+			found := false
+			for _, family := range families {
+				if family.GetName() != "ad_astra_activity_players" {
+					continue
+				}
+				for _, metric := range family.Metric {
+					for _, label := range metric.Label {
+						if label.GetName() == "activity" && label.GetValue() == tc.kind && metric.Gauge.GetValue() == 1 {
+							found = true
+						}
+					}
+				}
+			}
+			if !found {
+				t.Fatal("known activity counted as unknown")
+			}
+		})
+	}
+}
+
+func TestSessionDiagnosticsRetainRecentTraffic(t *testing.T) {
+	session := &Session{}
+	for i := range 1000 {
+		session.recordClientMessage(uint16(i))
+		session.recordServerMessage(uint16(i + 1))
+	}
+	info := session.Snapshot()
+	if len(info.ClientIDs) != messageHistoryLimit || len(info.ServerIDs) != messageHistoryLimit {
+		t.Fatal("unbounded diagnostics")
+	}
+	if info.ClientIDs[0] != 1000-messageHistoryLimit || info.ClientIDs[len(info.ClientIDs)-1] != 999 || info.ServerIDs[len(info.ServerIDs)-1] != 1000 {
+		t.Fatal("lost most recent traffic")
+	}
+}

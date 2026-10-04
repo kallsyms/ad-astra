@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
@@ -102,7 +103,12 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if login.ID != MsgSessionLoginResp {
 		t.Fatalf("login response id = %#x", login.ID)
 	}
-	clientCrypto := newTestClientCrypto()
+	plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
+	if err != nil || !ok {
+		t.Fatal("local login cannot be decrypted", err)
+	}
+	serverCrypto := newSessionCryptoFromPlaintext(plaintext)
+	clientCrypto := sessionCrypto{key: serverCrypto.key, rxNonce: serverCrypto.txNonce, txNonce: serverCrypto.rxNonce}
 
 	writeEncrypted(t, clientConn, &clientCrypto, MsgServiceSelectRequest, 1, nil)
 	service := readEncrypted(t, clientConn, &clientCrypto)

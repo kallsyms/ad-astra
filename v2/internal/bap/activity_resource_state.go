@@ -56,34 +56,12 @@ func activityResourceDefinition(selection DirectorSelection) (bapwire.ActivitySe
 	if selection == (DirectorSelection{}) {
 		return activity, nil
 	}
-	// Authored activity short IDs and levels, independent of capture order.
-	// They identify the content node selected by the Director hash/category pair.
-	switch selection {
-	case towerActivity:
-		activity.ActivityIndex, activity.MissionLevel = 1, 0
-	case guardianActivity:
-		activity.ActivityIndex, activity.MissionLevel = 161, 1
-	case cityArrivalActivity:
-		activity.ActivityIndex, activity.MissionLevel = 162, 1
-	case restorationActivity:
-		activity.ActivityIndex, activity.MissionLevel = 163, 2
-	case darkWithinActivity:
-		activity.ActivityIndex, activity.MissionLevel = 165, 3
-	case warmindActivity:
-		activity.ActivityIndex, activity.MissionLevel = 167, 4
-	case moonDarkBeyondActivity:
-		activity.ActivityIndex, activity.MissionLevel = 171, 7
-	case venusIshtarActivity:
-		activity.ActivityIndex, activity.MissionLevel = 184, 11
-	case marsExclusionZoneActivity:
-		activity.ActivityIndex, activity.MissionLevel = 193, 15
-	case cosmodromePatrolActivity:
-		activity.ActivityIndex, activity.MissionLevel = 90, 4
-	case devilsLairActivity:
-		activity.ActivityIndex, activity.MissionLevel = 299, 8
-	default:
+	definition, ok := activityDefinitions[selection]
+	if !ok {
 		return activity, fmt.Errorf("activity resource identity unavailable for hash %d/category %d", selection.ActivityHash, selection.ActivityType)
 	}
+	activity.ActivityIndex = definition.Global.ActivityIndex
+	activity.MissionLevel = int32(definition.MissionLevel)
 	activity.Unknown04 = -1
 	return activity, nil
 }

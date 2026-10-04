@@ -16,15 +16,9 @@ func buildDevilsLairHangarDoor(def SensorInitialDefinition, reset bool) (initial
 	if def.Name != devilsLairHangarDoorName || key != (StorySensorKey{0x3c3ec728, 4, 26}) || def.Global || def.AuthSchema == nil || *def.AuthSchema != "808007d9" || def.SenseSchema == nil || *def.SenseSchema != "80800387" {
 		return initialSensorRecord{}, fmt.Errorf("unsupported authored Lair hangar door binding")
 	}
-	data, bits, err := encodeSensorInitial(def, SensorInitialState{Object: &ObjectInitialState{Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1, Field8: 1}}}}})
+	data, bits, err := encodeSensorState(def, SensorInitialState{Object: &ObjectInitialState{Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}}}}}, reset)
 	if err != nil {
 		return initialSensorRecord{}, err
-	}
-	if bits != 414 {
-		return initialSensorRecord{}, fmt.Errorf("unsupported Lair door authority extent: %d", bits)
-	}
-	if !reset {
-		data[0] &^= 0x80
 	}
 	return initialSensorRecord{Data: data, Bits: bits}, nil
 }

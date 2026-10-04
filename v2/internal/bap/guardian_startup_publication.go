@@ -107,7 +107,7 @@ func prepareGuardianStatePublication(core *selectedAccountCore, wire towerBubble
 	if observed, exists := core.Guardian.observed[StorySensorKey{0x4786c0e0, 16, 3}]; exists {
 		if life, ok := observed.state.(ActivityLifetimeState); ok {
 			for _, command := range guardianPhaseEntryCommands(life) {
-				key, err := command.sensorKey()
+				key, err := command.sensorKey("guardian")
 				if err != nil {
 					return nil, err
 				}

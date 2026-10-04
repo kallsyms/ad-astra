@@ -2,7 +2,6 @@ package bap
 
 import (
 	"fmt"
-	"hash/fnv"
 	"strconv"
 	"strings"
 )
@@ -12,45 +11,48 @@ import (
 // phases on the mission's owned objective commands is reconstruction, not a
 // captured Sepiks script. Phase07's empty objective has no inferred activation.
 func devilsLairLatePhaseController(command string) ([]byte, bool, error) {
-	var objective string
-	switch command {
-	case "objective.activate/devils_lair_reach_lair":
-		objective = "phase05.obj_s1_phase05_m1._player_objective"
-	case "objective.activate/devils_lair_sepiks_guards":
-		objective = "phase05.obj_s1_phase05_m2._player_objective"
-	case "objective.activate/devils_lair_sepiks":
-		objective = "phase06.obj_s1_phase06_m1._player_objective"
-	default:
-		return nil, false, nil
+	commands, handled, err := devilsLairLateCommands(command)
+	if err != nil || !handled {
+		return nil, handled, err
 	}
+	for _, c := range commands {
+		if _, ok := c.State.(ActivityLifetimeState); !ok {
+			continue
+		}
+		key, err := c.sensorKey("devils-lair")
+		if err != nil {
+			return nil, true, err
+		}
+		record, err := c.State.record(false)
+		if err != nil {
+			return nil, true, err
+		}
+		body, err := buildMissionRecordBody(key, record.Data, record.Bits)
+		return body, true, err
+	}
+	return nil, false, nil
+}
+
+func devilsLairAuthoredLatePhase(objective string) (ActivityLifetimeState, error) {
 	scene, err := devilsLairSepiksSceneDefinition()
 	if err != nil {
-		return nil, true, err
+		return ActivityLifetimeState{}, err
 	}
 	def, err := scene.sensorNamed("3c3ec728", objective, 32)
 	if err != nil {
-		return nil, true, err
+		return ActivityLifetimeState{}, err
 	}
-	if def.AuthSchema == nil || *def.AuthSchema != "80802a1b" || def.SenseSchema != nil || !def.Global || scene.MapBubble != 21 {
-		return nil, true, fmt.Errorf("unsupported strike late phase placement")
+	if def.AuthSchema == nil || *def.AuthSchema != "80802a1b" || def.SenseSchema != nil || !def.Global {
+		return ActivityLifetimeState{}, fmt.Errorf("unsupported strike late phase placement")
 	}
 	phase, _, _ := strings.Cut(def.Name, ".")
 	index, err := strconv.Atoi(strings.TrimPrefix(phase, "phase"))
 	if err != nil {
-		return nil, true, err
+		return ActivityLifetimeState{}, err
 	}
-	h := fnv.New32() // authored D1 name hashes use FNV-1, not FNV-1a
-	_, _ = h.Write([]byte(phase))
-	baseline, err := devilsLairWalkerController()
-	if err != nil {
-		return nil, true, err
-	}
-	r, err := rewriteDevilsLairPhaseController(baseline, int32(index), h.Sum32(), scene.MapBubble)
-	if err != nil {
-		return nil, true, err
-	}
-	body, err := buildMissionRecordBody(StorySensorKey{0x4786c0e0, 16, 3}, r.Data, r.Bits)
-	return body, true, err
+	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+	life.PhaseIndex, life.PhaseHash, life.MapBubble = int32(index), authoredPhaseHash(phase), scene.MapBubble
+	return life, nil
 }
 
 // Fresh Walker controller state. The retained mission supplies elapsed clocks;

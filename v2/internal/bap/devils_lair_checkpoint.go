@@ -382,9 +382,12 @@ func (p *devilsCheckpointPlan) scene(generate devilsCheckpointSceneBuilder) erro
 	if len(parsed.Records) == 0 {
 		return fmt.Errorf("empty checkpoint scene")
 	}
-	body = append([]byte(nil), body...)
-	body[0] = p.Next.epoch
-	writeMSBUintBits(body, 41, 1, 1)
+	parsed.Header.Epoch = p.Next.epoch
+	parsed.Header.StreamStart = true
+	body, err = marshalSensorStream(parsed.Header, parsed.Records)
+	if err != nil {
+		return err
+	}
 	p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "scene", Scene: body, SensorEpoch: p.Next.epoch})
 	return nil
 }

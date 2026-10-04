@@ -47,18 +47,9 @@ func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Fra
 		if p.ID != MsgSessionLoginReq {
 			return Frame{}, "", fmt.Errorf("expected login credential")
 		}
-		fs, err := wire.Parse(p.Payload)
+		token, err := loginCredential(p.Payload)
 		if err != nil {
 			return Frame{}, "", err
-		}
-		var token []byte
-		for _, f := range fs {
-			if f.Number == 1 {
-				if token != nil || f.Type != wire.TypeBytes {
-					return Frame{}, "", fmt.Errorf("invalid login credential field")
-				}
-				token = f.Bytes
-			}
 		}
 		account, err := s.Store.AuthenticateLogin(ctx, token)
 		return frame, account, err
@@ -74,4 +65,24 @@ func (s *Session) accountProjectionState(ctx context.Context) (db.Account, db.Ch
 		err = nil
 	}
 	return a, c, err
+}
+
+func loginCredential(payload []byte) ([]byte, error) {
+	fields, err := wire.Parse(payload)
+	if err != nil {
+		return nil, err
+	}
+	var token []byte
+	found := false
+	for _, field := range fields {
+		if field.Number != 1 {
+			continue
+		}
+		if found || field.Type != wire.TypeBytes {
+			return nil, fmt.Errorf("invalid login credential field")
+		}
+		found = true
+		token = field.Bytes
+	}
+	return token, nil
 }

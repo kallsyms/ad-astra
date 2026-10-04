@@ -53,7 +53,7 @@ func TestRestorationHardwareProgression(t *testing.T) {
 			phase = "access_cosmodrome_network"
 		}
 		if req.Kind == SAIncident {
-			in, err := DecodeStoryIncident(req.Marshal()[21:])
+			in, err := DecodeStoryIncident(req.Body)
 			if err != nil {
 				continue
 			}
@@ -68,7 +68,7 @@ func TestRestorationHardwareProgression(t *testing.T) {
 		if req.Kind != SAKind06 {
 			continue
 		}
-		sensed, err := DecodeStorySense(req.Marshal()[21:])
+		sensed, err := DecodeStorySense(req.Body)
 		if err != nil {
 			continue
 		}

@@ -270,7 +270,7 @@ func TestGuardianStartupCombinedAndSeparateFeedback(t *testing.T) {
 						case 6:
 							// The changed cinematic accompanies startup in its own stage.
 						case 4:
-							definition, err := (guardianSensorCommand{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway_intro.skeleton_static_1", Family: 4}).sensorKey()
+							definition, err := (storySensorCommand{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway_intro.skeleton_static_1", Family: 4}).sensorKey("guardian")
 							if err != nil || record.Key != definition {
 								t.Fatal("startup emitted unrelated object", record.Key, err)
 							}
@@ -304,7 +304,7 @@ func TestGuardianStartupCombinedAndSeparateFeedback(t *testing.T) {
 			if err := guardianStartupFeedback(s, ctx, startupPlayerRequest(t, req, 14, 3, true, true)); err != nil {
 				t.Fatal(err)
 			}
-			objectKey, err := guardianPhaseEntryCommands(s.selectedCore.guardianLifetime())[0].sensorKey()
+			objectKey, err := guardianPhaseEntryCommands(s.selectedCore.guardianLifetime())[0].sensorKey("guardian")
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -123,7 +123,10 @@ func (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryM
 		return fmt.Errorf("historical/sparse item-reference modes are retired; publish current owned state")
 	}
 	if mutation.Sequence == 0 {
-		mutation.Sequence = s.nextResourceSeq(ctx)
+		mutation.Sequence, err = s.nextResourceSeq(ctx)
+		if err != nil {
+			return err
+		}
 	}
 	payload, _, err := BuildInventoryMutationResources(ctx, s.server.Store, mutation)
 	if err != nil {

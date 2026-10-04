@@ -194,16 +194,24 @@ func (c ActorCommand) write(w *SchemaBitWriter) error {
 	return nil
 }
 func (s ActorSensorState) record(reset bool) (initialSensorRecord, error) {
-	if s.Unknown04 < -1 || s.Unknown04 > 2 || s.Unknown05 < -1 || s.Unknown05 > 6 {
-		return initialSensorRecord{}, fmt.Errorf("actor enum outside bounds")
-	}
 	var w SchemaBitWriter
 	w.WriteBit(reset)
 	w.WriteBit(true)
+	if err := s.write(&w); err != nil {
+		return initialSensorRecord{}, err
+	}
+	w.WriteBit(false) // Sensed state belongs to the client.
+	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
+}
+
+func (s ActorSensorState) write(w *SchemaBitWriter) error {
+	if s.Unknown04 < -1 || s.Unknown04 > 2 || s.Unknown05 < -1 || s.Unknown05 > 6 {
+		return fmt.Errorf("actor enum outside bounds")
+	}
 	w.WriteBit(s.Generation != nil)
 	if s.Generation != nil {
 		if *s.Generation > 0x7fffffff {
-			return initialSensorRecord{}, fmt.Errorf("actor generation overflow")
+			return fmt.Errorf("actor generation overflow")
 		}
 		w.WriteUint(uint64(*s.Generation), 31)
 	}
@@ -214,7 +222,7 @@ func (s ActorSensorState) record(reset bool) (initialSensorRecord, error) {
 	w.WriteBit(s.Route != nil)
 	if r := s.Route; r != nil {
 		if r.Unknown00 > 0x7fffffff || r.Unknown04 > 31 || r.Unknown05 > 31 || len(r.Unknown08) > 6 || len(r.Arguments) > 4 || r.Operation < -1 || r.Operation > 0xfffffffe {
-			return initialSensorRecord{}, fmt.Errorf("actor route outside bounds")
+			return fmt.Errorf("actor route outside bounds")
 		}
 		w.WriteUint(uint64(r.Unknown00), 31)
 		w.WriteUint(uint64(r.Unknown04), 5)
@@ -223,22 +231,22 @@ func (s ActorSensorState) record(reset bool) (initialSensorRecord, error) {
 		for _, v := range r.Unknown08 {
 			w.WriteUint(uint64(v), 32)
 		}
-		if err := r.Reference.write(&w); err != nil {
-			return initialSensorRecord{}, err
+		if err := r.Reference.write(w); err != nil {
+			return err
 		}
 		w.WriteUint(uint64(r.Operation+1), 32)
 		w.WriteUint(uint64(len(r.Arguments)), 3)
 		for _, a := range r.Arguments {
 			w.WriteUint(uint64(a.Name), 32)
-			if err := writeActorReals(&w, a.Values[:]); err != nil {
-				return initialSensorRecord{}, err
+			if err := writeActorReals(w, a.Values[:]); err != nil {
+				return err
 			}
 		}
 	}
 	w.WriteBit(s.Commands != nil)
 	if c := s.Commands; c != nil {
 		if c.Revision > 0x7fffffff || c.StartingCursor > 63 || len(c.Entries) > 32 {
-			return initialSensorRecord{}, fmt.Errorf("actor command changes outside bounds")
+			return fmt.Errorf("actor command changes outside bounds")
 		}
 		w.WriteUint(uint64(c.Revision), 31)
 		w.WriteUint(uint64(c.StartingCursor), 6)
@@ -246,8 +254,8 @@ func (s ActorSensorState) record(reset bool) (initialSensorRecord, error) {
 		for _, entry := range c.Entries {
 			w.WriteBit(entry != nil)
 			if entry != nil {
-				if err := entry.write(&w); err != nil {
-					return initialSensorRecord{}, err
+				if err := entry.write(w); err != nil {
+					return err
 				}
 			}
 		}
@@ -255,16 +263,15 @@ func (s ActorSensorState) record(reset bool) (initialSensorRecord, error) {
 	w.WriteBit(s.Passengers != nil)
 	if p := s.Passengers; p != nil {
 		if len(p.Squads) > 8 || p.Generation > 0x7fffffff {
-			return initialSensorRecord{}, fmt.Errorf("actor passengers outside bounds")
+			return fmt.Errorf("actor passengers outside bounds")
 		}
 		w.WriteUint(uint64(len(p.Squads)), 4)
 		for _, ref := range p.Squads {
-			if err := ref.write(&w); err != nil {
-				return initialSensorRecord{}, err
+			if err := ref.write(w); err != nil {
+				return err
 			}
 		}
 		w.WriteUint(uint64(p.Generation), 31)
 	}
-	w.WriteBit(false) // current sensed actors belong to the client
-	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
+	return nil
 }

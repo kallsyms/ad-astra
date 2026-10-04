@@ -46,14 +46,14 @@ func checkpointSceneLifecycle(body []byte, scene string, resume bool) ([]byte, e
 			}
 			changes[r.Key] = record
 		case wipe:
-			if r.Bits != 199 {
-				return nil, fmt.Errorf("unsupported checkpoint wipe authority")
-			}
 			changes[r.Key] = buildDevilsLairWipeIdle(resume)
 		}
 	}
 	if len(changes) != 2 || !resume && !local {
 		return nil, fmt.Errorf("checkpoint lifecycle globals missing")
+	}
+	if resume {
+		parsed.Header.StreamStart = false
 	}
 	out, err := replaceInitialSensorRecords(body, parsed, changes)
 	if err != nil {
@@ -64,7 +64,6 @@ func checkpointSceneLifecycle(body []byte, scene string, resume bool) ([]byte, e
 		if err != nil {
 			return nil, err
 		}
-		writeMSBUintBits(out, 41, 1, 0)
 	}
 	return out, nil
 }

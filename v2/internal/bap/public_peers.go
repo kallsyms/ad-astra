@@ -35,13 +35,13 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 			if !match {
 				continue
 			}
-			account, _, err := peer.server.Store.SelectedAccount(ctx)
+			account, err := peer.server.Store.CurrentAccount(ctx)
 			if err != nil {
-				return true, err
+				continue
 			}
 			keys[i], err = parseHexUint64(account.ParentKeyHex)
 			if err != nil {
-				return true, err
+				continue
 			}
 			break
 		}
@@ -107,9 +107,9 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		if peer.server.Store == nil {
 			continue
 		}
-		account, character, err := peer.server.Store.SelectedAccount(ctx)
-		if err != nil {
-			return true, err
+		account, character, err := peer.accountProjectionState(ctx)
+		if err != nil || character.ID == "" {
+			continue
 		}
 		peerKey, err := parseHexUint64(account.ParentKeyHex)
 		if err != nil {

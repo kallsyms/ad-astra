@@ -22,6 +22,7 @@ import (
 type Identity struct {
 	Issuer, UserID, OnlineID string
 	Expires                  time.Time
+	Cookie                   []byte
 }
 type Verifier struct {
 	key             *ecdsa.PublicKey
@@ -159,5 +160,9 @@ func (v *Verifier) Verify(ticket []byte, now time.Time) (Identity, error) {
 	if uid == 0 {
 		return fail, errors.New("invalid RPCN user ID")
 	}
-	return Identity{v.issuer, fmt.Sprint(uid), name, time.UnixMilli(int64(expiry))}, nil
+	identity := Identity{Issuer: v.issuer, UserID: fmt.Sprint(uid), OnlineID: name, Expires: time.UnixMilli(int64(expiry))}
+	if len(f) == 13 {
+		identity.Cookie = append([]byte(nil), f[10].body...)
+	}
+	return identity, nil
 }

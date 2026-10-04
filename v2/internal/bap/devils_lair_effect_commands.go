@@ -977,9 +977,9 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 						},
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
-								Field6: 1,
-								Field8: 0.10000000149011612,
+								Unknown08: 1.0,
+								Unknown18: 1,
+								Unknown20: 0.10000000149011612,
 							},
 						},
 					},
@@ -996,7 +996,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
+								Unknown08: 1.0,
 							},
 						},
 					},
@@ -1013,7 +1013,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
+								Unknown08: 1.0,
 							},
 						},
 					},
@@ -1776,9 +1776,9 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
-								Field6: 1,
-								Field8: 1.0,
+								Unknown08: 1.0,
+								Unknown18: 1,
+								Unknown20: 1.0,
 							},
 						},
 					},
@@ -1795,9 +1795,9 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
-								Field6: 1,
-								Field8: 1.0,
+								Unknown08: 1.0,
+								Unknown18: 1,
+								Unknown20: 1.0,
 							},
 						},
 					},
@@ -1824,9 +1824,9 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 						},
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
-								Field6: 2,
-								Field8: 1.0,
+								Unknown08: 1.0,
+								Unknown18: 2,
+								Unknown20: 1.0,
 							},
 						},
 					},
@@ -1842,9 +1842,9 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
-								Field6: 1,
-								Field8: 1.0,
+								Unknown08: 1.0,
+								Unknown18: 1,
+								Unknown20: 1.0,
 							},
 						},
 					},
@@ -1860,9 +1860,9 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Field2: 1.0,
-								Field6: 1,
-								Field8: 1.0,
+								Unknown08: 1.0,
+								Unknown18: 1,
+								Unknown20: 1.0,
 							},
 						},
 					},

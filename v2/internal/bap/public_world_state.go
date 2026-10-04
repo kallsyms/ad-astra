@@ -315,7 +315,7 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 				if err != nil {
 					return nil, err
 				}
-				command := ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Field2: 1}}}}
+				command := ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Unknown08: 1}}}}
 				if _, _, err := owned.applyMissionSensorCommand(key, command, false, core.MissionClock); err != nil {
 					return nil, err
 				}

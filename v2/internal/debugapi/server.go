@@ -1417,23 +1417,19 @@ func (s *Server) questDebugRecordsForRequest(ctx context.Context, characterID st
 }
 
 func (s *Server) debugCharacterAccount(ctx context.Context, characterID string) (db.Account, db.Character, error) {
-	selectedAccount, selectedCharacter, err := s.Store.SelectedAccount(ctx)
+	var character db.Character
+	var err error
+	if strings.TrimSpace(characterID) == "" {
+		_, character, err = s.Store.SelectedAccount(ctx)
+	} else {
+		character, err = s.Store.Character(ctx, strings.TrimSpace(characterID))
+	}
 	if err != nil {
 		return db.Account{}, db.Character{}, err
 	}
-	character := selectedCharacter
-	if strings.TrimSpace(characterID) != "" {
-		character, err = s.Store.Character(ctx, strings.TrimSpace(characterID))
-		if err != nil {
-			return db.Account{}, db.Character{}, err
-		}
-	}
-	account := selectedAccount
-	if character.AccountID != "" && character.AccountID != selectedAccount.ID {
-		account, err = s.Store.Account(ctx, character.AccountID)
-		if err != nil {
-			return db.Account{}, db.Character{}, fmt.Errorf("character account: %w", err)
-		}
+	account, err := s.Store.Account(ctx, character.AccountID)
+	if err != nil {
+		return db.Account{}, db.Character{}, fmt.Errorf("character account: %w", err)
 	}
 	if strings.TrimSpace(account.ParentKeyHex) == "" {
 		return db.Account{}, db.Character{}, fmt.Errorf("character account %q has no parent key", account.ID)
@@ -2582,7 +2578,15 @@ func (s *Server) applyEquipItem(ctx context.Context, payload json.RawMessage) (d
 	if input.Bucket == "" {
 		input.Bucket = item.Bucket
 	}
-	if err := s.Store.EquipItem(ctx, input.CharacterID, input.RuntimeKeyHex, input.Bucket); err != nil {
+	if input.Bucket != item.Bucket {
+		return db.Item{}, fmt.Errorf("equipment bucket differs from item bucket")
+	}
+	if s.AccountAccess != nil {
+		err = s.Store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: input.CharacterID, ItemKey: input.RuntimeKeyHex})
+	} else {
+		err = s.Store.EquipItem(ctx, input.CharacterID, input.RuntimeKeyHex, input.Bucket)
+	}
+	if err != nil {
 		return db.Item{}, err
 	}
 	return s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
@@ -2599,7 +2603,24 @@ func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db
 	if input.Container == "" {
 		return db.Item{}, fmt.Errorf("payload.container is required")
 	}
-	if err := s.Store.MoveItem(ctx, input.RuntimeKeyHex, input.Container); err != nil {
+	var err error
+	if s.AccountAccess != nil {
+		if input.Container != "vault" && input.Container != "backpack" {
+			return db.Item{}, fmt.Errorf("move destination must be vault or backpack")
+		}
+		item, readErr := s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
+		if readErr != nil {
+			return db.Item{}, readErr
+		}
+		_, character, readErr := s.Store.SelectedAccount(ctx)
+		if readErr != nil {
+			return db.Item{}, readErr
+		}
+		err = s.Store.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, Amount: item.StackCount, ToVault: input.Container == "vault"})
+	} else {
+		err = s.Store.MoveItem(ctx, input.RuntimeKeyHex, input.Container)
+	}
+	if err != nil {
 		return db.Item{}, err
 	}
 	return s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)

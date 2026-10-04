@@ -36,18 +36,15 @@ func buildDevilsBlastDoor(def SensorInitialDefinition, opening bool) (initialSen
 	if def.Name != devilsBlastDoorName || key != (StorySensorKey{0x3c3ec728, 4, 22}) || def.Global || def.AuthSchema == nil || *def.AuthSchema != "808007d9" || def.SenseSchema == nil || *def.SenseSchema != "80800387" {
 		return initialSensorRecord{}, fmt.Errorf("unsupported authored Blast door binding")
 	}
-	fields := &ObjectArgumentFields{Field2: 1, Field6: 1}
+	fields := &ObjectArgumentFields{Unknown08: 1, Unknown18: 1}
 	if opening {
-		fields.Field6, fields.Field8 = 2, 1
+		fields.Unknown18, fields.Unknown20 = 2, 1
 	}
 	data, bits, err := encodeSensorInitial(def, SensorInitialState{Object: &ObjectInitialState{
 		Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: fields}},
 	}})
 	if err != nil {
 		return initialSensorRecord{}, err
-	}
-	if bits != 414 {
-		return initialSensorRecord{}, fmt.Errorf("unsupported Blast door authority extent: %d", bits)
 	}
 	return initialSensorRecord{Data: data, Bits: bits}, nil
 }

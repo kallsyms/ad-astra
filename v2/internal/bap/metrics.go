@@ -33,11 +33,13 @@ func (s *Session) noteMetricsAdmission(ctx context.Context) {
 	}
 	s.mu.Lock()
 	if s.activity != nil {
-		destination = "cosmodrome"
-	} // supported story/patrol instances
+		if definition, ok := activityDefinitionByKind(s.activity.kind); ok {
+			destination = definition.Destination
+		}
+	}
 	s.metricsDestination = destination
 	if guardian {
-		s.metricsActivity = "guardian-rises"
+		s.metricsActivity = "guardian-intro"
 	}
 	s.mu.Unlock()
 }
@@ -84,7 +86,11 @@ func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 	r.mu.RUnlock()
 	activityPlayers := map[string]map[string]bool{}
 	activityWorlds := map[string]map[any]bool{}
-	for _, name := range []string{"tower", "reef", "guardian-rises", "restoration", "dark-within", "devils-lair", "cosmodrome-patrol", "moon-replay", "venus-replay", "mars-replay", "dreadnaught-replay", "unknown"} {
+	names := []string{"reef", "dreadnaught", "unknown"}
+	for _, definition := range activityDefinitions {
+		names = append(names, definition.Kind)
+	}
+	for _, name := range names {
 		activityPlayers[name] = map[string]bool{}
 		activityWorlds[name] = map[any]bool{}
 	}
@@ -130,6 +136,9 @@ func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 			a.mu.Lock()
 			retired := a.retired
 			activity = a.kind
+			if definition, ok := activityDefinitionByKind(activity); ok {
+				d = definition.Destination
+			}
 			a.mu.Unlock()
 			if retired {
 				continue
@@ -156,10 +165,6 @@ func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 		}
 		if activity == "" {
 			activity = d
-			switch d {
-			case "moon", "venus", "mars", "dreadnaught":
-				activity = d + "-replay"
-			}
 		}
 		if activityPlayers[activity] == nil {
 			activity = "unknown"

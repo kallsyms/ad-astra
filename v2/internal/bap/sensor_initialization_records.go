@@ -10,6 +10,7 @@ import (
 // 65 slots. HeaderBits includes epoch, map, sequence and stream-start bit.
 type sensorInitializationRecords struct {
 	HeaderBits int
+	Header     SensorStreamHeader
 	Records    []orderedInitialSensorRecord
 }
 
@@ -20,29 +21,8 @@ type orderedInitialSensorRecord struct {
 
 // readSensorStreamHeader shares the variable ownership-map boundary with idle receipts.
 func readSensorStreamHeader(r *bubbleReader) (epoch byte, sequence uint32, start bool) {
-	epoch = byte(r.u(8))
-	if r.bit() {
-		for range 65 {
-			r.bit()
-		}
-		if r.bit() {
-			if r.bit() {
-				r.u(32)
-			}
-			for range 65 {
-				if r.bit() {
-					r.u(64)
-				}
-				if r.bit() {
-					r.u(16)
-				}
-				r.bit()
-			}
-		}
-	}
-	sequence = uint32(r.u(32))
-	start = r.bit()
-	return
+	header := readSensorHeader(r)
+	return header.Epoch, header.Sequence, header.StreamStart
 }
 
 // parseSensorInitializationRecords accepts either separate or inline ownership.
@@ -50,7 +30,7 @@ func readSensorStreamHeader(r *bubbleReader) (epoch byte, sequence uint32, start
 func parseSensorInitializationRecords(body []byte) (sensorInitializationRecords, error) {
 	var out sensorInitializationRecords
 	r := newBubbleReader(body)
-	readSensorStreamHeader(r)
+	out.Header = readSensorHeader(r)
 	if r.err != nil {
 		return out, fmt.Errorf("invalid initial sensor header: %w", r.err)
 	}
@@ -98,22 +78,13 @@ func replaceInitialSensorRecords(source []byte, parsed sensorInitializationRecor
 			return nil, fmt.Errorf("invalid replacement sensor extent")
 		}
 	}
-	var w SchemaBitWriter
-	copySchemaBits(&w, source, 0, parsed.HeaderBits)
-	for _, record := range parsed.Records {
-		value := record.initialSensorRecord
-		if replacement, ok := replacements[record.Key]; ok {
-			value = replacement
+	records := append([]orderedInitialSensorRecord(nil), parsed.Records...)
+	for i := range records {
+		if replacement, ok := replacements[records[i].Key]; ok {
+			records[i].initialSensorRecord = replacement
 		}
-		w.WriteBit(true)
-		w.WriteUint(uint64(record.Key.Key), 32)
-		w.WriteUint(uint64(record.Key.Variant+1), 7)
-		w.WriteUint(uint64(record.Key.Index+32768), 16)
-		w.WriteUint(uint64(value.Bits), 32)
-		writeOpaqueBits(&w, value.Data, value.Bits)
 	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
+	return marshalSensorStream(parsed.Header, records)
 }
 
 // marshalSensorUpdates frames already typed sensor deltas in deterministic key
@@ -149,11 +120,12 @@ func marshalSensorRecords(records map[StorySensorKey]initialSensorRecord, stream
 // Ordered command stages preserve authored record order. Snapshots use the same
 // framing with sorted keys; duplicate identities cannot create native barriers.
 func marshalOrderedSensorRecords(records []orderedInitialSensorRecord, streamStart bool) ([]byte, error) {
+	return marshalSensorStream(SensorStreamHeader{StreamStart: streamStart}, records)
+}
+
+func marshalSensorStream(header SensorStreamHeader, records []orderedInitialSensorRecord) ([]byte, error) {
 	var w SchemaBitWriter
-	w.WriteUint(0, 8)
-	w.WriteBit(false)
-	w.WriteUint(0, 32)
-	w.WriteBit(streamStart)
+	header.write(&w)
 	seen := make(map[StorySensorKey]bool, len(records))
 	for _, entry := range records {
 		key, record := entry.Key, entry.initialSensorRecord

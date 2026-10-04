@@ -74,35 +74,16 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		}
 		id := kind + "-" + hex.EncodeToString(nonce[:])
 		var runtime *game.Instance
-		if kind == "devils-lair" || kind == "warmind" || kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" || kind == "city-arrival" {
+		if definition, ok := game.BuiltinDefinition(kind); ok {
 			var err error
-			script := game.RestorationScript
-			if kind == "warmind" {
-				script = game.WarmindScript
-			}
-			if kind == "dark-within" {
-				script = game.DarkWithinScript
-			}
-			if kind == "guardian-intro" {
-				script = game.GuardianScript
-			}
-			if kind == "city-arrival" {
-				script = `(function(ctx) {})`
-			}
-			if kind == "devils-lair" {
-				runtime, err = game.OpenDefinition(ctx, id, owner, game.DevilsLairDefinition(), store)
-			} else if kind == "warmind" {
-				runtime, err = game.OpenDefinition(ctx, id, owner, game.WarmindDefinition(), store)
-			} else {
-				runtime, err = game.Open(ctx, id, owner, kind, script, store)
-			}
+			runtime, err = game.OpenDefinition(ctx, id, owner, definition, store)
 			if err != nil {
 				return err
 			}
 			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
 				return err
 			}
-		} else if kind != "cosmodrome-patrol" && kind != "venus" && kind != "moon" && kind != "mars" {
+		} else if definition, ok := activityDefinitionByKind(kind); !ok || definition.Catalog == "" {
 			return fmt.Errorf("unknown activity kind %q", kind)
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}

@@ -39,6 +39,16 @@ class TicketTests(unittest.TestCase):
         self.assertEqual(m.get_ticket(sock,{'NPID':'Alice','Password':'test-hash','Token':'test-token'},'UP0002-BLUS31181_00'),ticket)
         self.assertEqual(sock.sent[0][15:],b'Alice\0test-hash\0test-token\0')
         self.assertEqual(sock.sent[1][15:],b'UP0002-BLUS31181_00\0'+struct.pack('<I',0))
+    def test_linking_challenge_is_in_signed_cookie(self):
+        ticket = b'challenge-ticket'
+        sock = Socket(packet(3, 0, 0, struct.pack('<I', 32)) +
+                      packet(1, 0, 1, b'\0') +
+                      packet(1, 28, 2, b'\0' + struct.pack('<I', len(ticket)) + ticket))
+        self.assertEqual(m.get_ticket(sock, {'NPID': 'Alice', 'Password': 'test'},
+                                     'game', challenge='browser-session'), ticket)
+        cookie = b'ad-astra:link:browser-session'
+        self.assertEqual(sock.sent[1][15:], b'game\0' + struct.pack('<I', len(cookie)) + cookie)
+
     def test_reject_unknown_version_before_credentials(self):
         sock=Socket(packet(3,0,0,struct.pack('<I',999)))
         with self.assertRaises(ValueError):m.get_ticket(sock,{'NPID':'Alice','Password':'secret'},'game')

@@ -62,7 +62,7 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		return err == nil && character.AccountID == parts[0] && character.RuntimeKeyHex == fmt.Sprintf("%016x", owner)
 	}
 
-	schema := req.Marshal()[21:]
+	schema := req.Body
 	var events []game.Event
 	switch req.Kind {
 	case SAIncident:

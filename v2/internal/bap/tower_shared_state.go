@@ -486,7 +486,7 @@ func releasedTowerAuthority() *worldAuthority {
 	return &worldAuthority{
 		Identity: map[int]uint64{5: 0, 6: 0x80000000, 7: 0x80000000},
 		Current:  &worldReference{}, Requested: &worldReference{}, WorldPresent: true,
-		GoalState: []byte{0x20, 0, 8, 0, 0, 0, 4, 0, 0, 0, 0},
+		GoalState: (WorldAuthorityGoal{}).Marshal(),
 	}
 }
 
@@ -697,35 +697,20 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	if err != nil {
 		return true, err
 	}
-	var w SchemaBitWriter
-	w.WriteUint(0, 8)
-	w.WriteBit(true)
-	for range 65 {
-		w.WriteBit(false)
-	}
-	w.WriteBit(true)
-	w.WriteBit(true)
-	w.WriteUint(0x80000005, 32)
-	for _, o := range owners {
-		w.WriteBit(o.owner != 0)
-		if o.owner != 0 {
-			w.WriteUint(o.owner, 64)
+	ownership := &SensorOwnershipState{Unknown00: resourcePointer(int32(5))}
+	for i, owner := range owners {
+		ownership.Slots[i].Ready = owner.ready
+		if owner.owner != 0 {
+			ownership.Slots[i].Peer = resourcePointer(owner.owner)
+			ownership.Slots[i].Generation = resourcePointer(owner.generation)
 		}
-		w.WriteBit(o.owner != 0)
-		if o.owner != 0 {
-			w.WriteUint(uint64(o.generation), 16)
-		}
-		w.WriteBit(o.ready)
 	}
-	w.WriteUint(uint64(clock.Sequence+1), 32)
-	w.WriteBit(true) // a fresh client stream receives the current room scoreboard
-	w.WriteBit(true)
-	w.WriteUint(0x40aebf90, 32)
-	w.WriteUint(16, 7)
-	w.WriteUint(32768, 16)
-	w.WriteUint(uint64(board.Bits), 32)
-	writeOpaqueBits(&w, board.Data, board.Bits)
-	w.WriteBit(false)
+	sensorBody, err := marshalSensorStream(SensorStreamHeader{
+		Ownership: &SensorOwnershipDelta{State: ownership}, Sequence: clock.Sequence + 1, StreamStart: true,
+	}, []orderedInitialSensorRecord{{Key: StorySensorKey{0x40aebf90, 15, 0}, initialSensorRecord: board}})
+	if err != nil {
+		return true, err
+	}
 	s.mu.Lock()
 	b := &s.towerBubble
 	s.selectedCoreOwned = true
@@ -734,7 +719,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	b.epoch = epoch
 	b.restoreSensorClock(clock)
 	b.sensorSequence++
-	responses := []SelectedAccountResponse{b.response(req.ServiceToken, 4, joinResult), b.response(req.ServiceToken, 5, w.Bytes()), b.response(req.ServiceToken, 0, shifted), b.response(req.ServiceToken, SAReplicateMembership, snapshot.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
+	responses := []SelectedAccountResponse{b.response(req.ServiceToken, 4, joinResult), b.response(req.ServiceToken, 5, sensorBody), b.response(req.ServiceToken, 0, shifted), b.response(req.ServiceToken, SAReplicateMembership, snapshot.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
 	for i := 0; i < 4; i++ {
 		responses[i].generated = true
 	}

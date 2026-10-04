@@ -7,28 +7,6 @@ import (
 	"slices"
 )
 
-type guardianSensorCommand struct {
-	Registry uint32
-	Name     string
-	Family   int
-	State    missionSensorState
-	Restart  bool
-}
-
-func (command guardianSensorCommand) sensorKey() (StorySensorKey, error) {
-	scenes, err := loadPackageScenes()
-	if err != nil {
-		return StorySensorKey{}, err
-	}
-	registry := fmt.Sprintf("%08x", command.Registry)
-	for _, scene := range scenes["guardian"] {
-		if def, err := scene.sensorNamed(registry, command.Name, command.Family); err == nil {
-			return def.sensorKey()
-		}
-	}
-	return StorySensorKey{}, fmt.Errorf("guardian policy sensor is not authored: %s/%s", registry, command.Name)
-}
-
 // A candidate-scoring seed belongs to this admitted stream, sensor and spawn
 // generation. It is deterministic for retries, independent of wall-clock time
 // and historical captures, and changes for a new mission, while a replacement connection retains it.
@@ -43,8 +21,8 @@ func (core *selectedAccountCore) missionSpawnSeed(key StorySensorKey, generation
 	_, _ = h.Write(data[:])
 	return h.Sum32()
 }
-func (core *selectedAccountCore) applyGuardianCommand(command guardianSensorCommand, clock uint32) (StorySensorKey, missionSensorApplication, error) {
-	key, err := command.sensorKey()
+func (core *selectedAccountCore) applyGuardianCommand(command storySensorCommand, clock uint32) (StorySensorKey, missionSensorApplication, error) {
+	key, err := command.sensorKey("guardian")
 	if err != nil {
 		return key, missionSensorApplication{}, err
 	}

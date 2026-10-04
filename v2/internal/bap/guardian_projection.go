@@ -149,18 +149,18 @@ func (c *guardianEffectContinuation) finish(ctx context.Context, owner *storyDel
 	return nil
 }
 
-func prepareGuardianEffect(prepared *missionCommandPreparation, wire *towerBubbleState, token [8]byte, commands []guardianSensorCommand) ([]SelectedAccountResponse, error) {
+func prepareGuardianEffect(prepared *missionCommandPreparation, wire *towerBubbleState, token [8]byte, commands []storySensorCommand) ([]SelectedAccountResponse, error) {
 	_, rows, _, err := prepareGuardianPublication(prepared, wire, token, commands)
 	return rows, err
 }
 
-func prepareGuardianPublication(prepared *missionCommandPreparation, wire *towerBubbleState, token [8]byte, commands []guardianSensorCommand) ([]missionPublicationStage, []SelectedAccountResponse, gameplayClockState, error) {
+func prepareGuardianPublication(prepared *missionCommandPreparation, wire *towerBubbleState, token [8]byte, commands []storySensorCommand) ([]missionPublicationStage, []SelectedAccountResponse, gameplayClockState, error) {
 	var publication missionPublicationStages
 	clock, world := prepared.core.publicationGameplayClock()
 	worldState := maps.Clone(prepared.core.MissionAuthority)
 	preparationWire := *wire
 	for _, command := range commands {
-		key, err := command.sensorKey()
+		key, err := command.sensorKey("guardian")
 		if err != nil {
 			return nil, nil, clock, err
 		}

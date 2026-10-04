@@ -72,7 +72,7 @@ def z(value):
     return value.encode()+b'\0'
 
 
-def get_ticket(sock, config, service, tls_pin=None):
+def get_ticket(sock, config, service, tls_pin=None, challenge=None):
     if tls_pin and hashlib.sha256(sock.getpeercert(binary_form=True)).hexdigest() != tls_pin.lower():
         raise ValueError('RPCN TLS certificate does not match pin; no credentials sent')
     kind, _, _, hello = receive(sock)
@@ -81,7 +81,10 @@ def get_ticket(sock, config, service, tls_pin=None):
     if not config.get('NPID') or not config.get('Password'):
         raise ValueError('RPCN config needs NPID and Password')
     command(sock, 0, 1, z(config['NPID'])+z(config['Password'])+z(config.get('Token', '')))
-    payload = command(sock, 28, 2, z(service)+struct.pack('<I', 0))
+    cookie = ('ad-astra:link:' + challenge).encode('ascii') if challenge else b''
+    if len(cookie) > 256:
+        raise ValueError('link challenge is too long')
+    payload = command(sock, 28, 2, z(service)+struct.pack('<I', len(cookie))+cookie)
     if len(payload) < 4:
         raise ValueError('truncated ticket reply')
     size, = struct.unpack_from('<I', payload)
@@ -96,6 +99,7 @@ def main():
     p.add_argument('--rpcn-config',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--service-id',default='UP0002-BLUS31181_00')
+    p.add_argument('--challenge',required=True,help='Link challenge from the signed-in Ad Astra account page')
     p.add_argument('--ca-file',help='trusted RPCN TLS CA/certificate file')
     p.add_argument('--tls-cert-sha256',help='override trusted SHA256 TLS certificate pin (DER); public RPCN is pinned by default')
     a=p.parse_args()
@@ -108,7 +112,7 @@ def main():
     ctx,pin=tls_settings(target.hostname,target.port or 31313,a.ca_file,a.tls_cert_sha256)
     with socket.create_connection((target.hostname,target.port or 31313),timeout=15) as tcp:
         with ctx.wrap_socket(tcp,server_hostname=target.hostname) as tls:
-            ticket=get_ticket(tls,config,a.service_id,pin)
+            ticket=get_ticket(tls,config,a.service_id,pin,a.challenge)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     with os.fdopen(os.open(a.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as f:
         f.write(base64.b64encode(ticket)+b'\n')

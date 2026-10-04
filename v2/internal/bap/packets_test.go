@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestParseDirectorActivityRequestPreservesRawTokenVarint(t *testing.T) {
+func TestDirectorStatusCanonicalizesTokenVarint(t *testing.T) {
 	req, err := ParseDirectorActivityRequest([]byte{
 		0x08, 0x02,
 		0x10, 0x04,
@@ -21,8 +21,11 @@ func TestParseDirectorActivityRequestPreservesRawTokenVarint(t *testing.T) {
 	if req.Subtype != DirectorActivitySubtypeDirectorSelection {
 		t.Fatalf("subtype = %d", req.Subtype)
 	}
-	if !bytes.Equal(req.TokenRaw, []byte{0x81, 0x00}) {
-		t.Fatalf("token raw = %x", req.TokenRaw)
+	if req.Token != 1 {
+		t.Fatalf("token = %d", req.Token)
+	}
+	if got := BuildLaunchGateDirectorStatus(req); !bytes.Equal(got, []byte{0, 200, 8, 4, 16, 1, 42, 0}) {
+		t.Fatalf("status = %x", got)
 	}
 	if !bytes.Equal(req.SelectionRaw, []byte{0x08, 0xcb, 0x01, 0x10}) {
 		t.Fatalf("selection raw = %x", req.SelectionRaw)

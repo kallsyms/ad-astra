@@ -59,7 +59,11 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	if err != nil {
 		return err
 	}
-	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
+	resourceSequence, sequenceErr := main.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
 	if err = main.appendMissionProgressionWorld(ctx, owner[1], &list); err != nil {
 		return err
 	}

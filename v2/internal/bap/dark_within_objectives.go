@@ -15,7 +15,7 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 	var event game.Event
 	switch req.Kind {
 	case SAIncident:
-		x, err := DecodeStoryIncident(req.Marshal()[21:])
+		x, err := DecodeStoryIncident(req.Body)
 		if err != nil {
 			return nil
 		}
@@ -38,7 +38,7 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 			event = game.Event{ID: fmt.Sprintf("lunar-ghost/incident/%d", x.Events[0]), Type: "interaction.evidence", Data: map[string]any{"incident": x.Events[0]}}
 		}
 	case SAKind06:
-		x, err := DecodeStorySense(req.Marshal()[21:])
+		x, err := DecodeStorySense(req.Body)
 		if err != nil || x.Prefix != 0 {
 			return nil
 		}

@@ -34,7 +34,7 @@ func TestSquadRoutingMatchesNativeWarmind(t *testing.T) {
 			t.Fatal(err)
 		}
 		state := SensorInitialState{Squad: &SquadInitialState{
-			AIObjective: StorySensorKey{0x85639451, 3, 1}, Field12: &tc.field12, Field13: &tc.field13,
+			AIObjective: StorySensorKey{0x85639451, 3, 1}, Unknown68: &tc.field12, ObjectiveAttachment: &tc.field13,
 		}}
 		data, bits, err := encodeSensorInitial(squadRoutingDefinition(), state)
 		if err != nil {
@@ -78,7 +78,7 @@ func TestSquadRoutingOptionalBoundsAndJSON(t *testing.T) {
 		{"attachment-only", nil, &minusOne, 84},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			state := SensorInitialState{Squad: &SquadInitialState{AIObjective: StorySensorKey{1, 3, 0}, Field12: tc.field12, Field13: tc.field13}}
+			state := SensorInitialState{Squad: &SquadInitialState{AIObjective: StorySensorKey{1, 3, 0}, Unknown68: tc.field12, ObjectiveAttachment: tc.field13}}
 			encoded, err := json.Marshal(state)
 			if err != nil {
 				t.Fatal(err)
@@ -113,7 +113,7 @@ func TestSquadRoutingOptionalBoundsAndJSON(t *testing.T) {
 		})
 	}
 	for _, pair := range [][2]int32{{-2, 0}, {63, 0}, {0, -2}, {0, 31}} {
-		state := SensorInitialState{Squad: &SquadInitialState{AIObjective: StorySensorKey{1, 3, 0}, Field12: &pair[0], Field13: &pair[1]}}
+		state := SensorInitialState{Squad: &SquadInitialState{AIObjective: StorySensorKey{1, 3, 0}, Unknown68: &pair[0], ObjectiveAttachment: &pair[1]}}
 		if _, _, err := encodeSensorInitial(squadRoutingDefinition(), state); err == nil {
 			t.Fatal("out-of-range routing accepted", pair)
 		}

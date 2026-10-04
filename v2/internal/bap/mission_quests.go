@@ -31,7 +31,11 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	}
 	// A quest can advance while its activity is still active. Send inventory
 	// membership and counters, not login participation/Director initialization.
-	payload, err := BuildAPIInventoryUpdate(ctx, main.server.Store, cid, main.nextResourceSeq(ctx))
+	resourceSequence, sequenceErr := main.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	payload, err := BuildAPIInventoryUpdate(ctx, main.server.Store, cid, resourceSequence)
 	if err != nil {
 		return err
 	}

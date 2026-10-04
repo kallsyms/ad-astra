@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"maps"
 
@@ -105,23 +104,9 @@ func (s *Session) sendGuardianShipPlayer(ctx context.Context, req SelectedAccoun
 	if err != nil {
 		return err
 	}
-	var profile struct {
-		Initial [][3]int32 `json:"initial_progressions"`
-	}
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &profile); err != nil {
-		return err
-	}
-	values := make([][3]int32, 127)
-	copy(values, profile.Initial)
-	progress, err := s.server.Store.ListRewardProgressions(ctx, character.ID)
+	values, _, err := loadCharacterProgressions(ctx, s.server.Store, character)
 	if err != nil {
 		return err
-	}
-	for _, p := range progress {
-		if p.Slot < 0 || p.Slot >= len(values) {
-			return fmt.Errorf("invalid progression slot")
-		}
-		values[p.Slot] = p.Values
 	}
 	unlock, err := s.lockDestinationAdmission(req)
 	if err != nil {

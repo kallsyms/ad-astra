@@ -46,11 +46,7 @@ func devilsLairCheckpointScene() ([]byte, error) {
 	if err != nil || !ok {
 		return nil, fmt.Errorf("lair checkpoint boss objective unavailable: %w", err)
 	}
-	var w SchemaBitWriter
-	w.WriteUint(0, 8)
-	w.WriteBit(false)
-	w.WriteUint(0, 32)
-	w.WriteBit(false)
+	var records []orderedInitialSensorRecord
 	seen := map[StorySensorKey]bool{}
 	for _, body := range [][]byte{local, controller, wipeBody, retire} {
 		parsed, err := parseSensorInitializationRecords(body)
@@ -62,16 +58,14 @@ func devilsLairCheckpointScene() ([]byte, error) {
 				return nil, fmt.Errorf("duplicate lair checkpoint record %+v", r.Key)
 			}
 			seen[r.Key] = true
-			w.WriteBit(true)
-			w.WriteUint(uint64(r.Key.Key), 32)
-			w.WriteUint(uint64(r.Key.Variant+1), 7)
-			w.WriteUint(uint64(r.Key.Index+32768), 16)
-			w.WriteUint(uint64(r.Bits), 32)
-			writeOpaqueBits(&w, r.Data, r.Bits)
+			records = append(records, r)
 		}
 	}
-	w.WriteBit(false)
-	body, err := checkpointOwnedScene(w.Bytes())
+	stream, err := marshalOrderedSensorRecords(records, false)
+	if err != nil {
+		return nil, err
+	}
+	body, err := checkpointOwnedScene(stream)
 	if err != nil {
 		return nil, err
 	}

@@ -140,7 +140,11 @@ func TestScopedQuestProgressChecksOwnershipBeforeLiveOrRetiredState(t *testing.T
 	root := openTestStore(t, ctx)
 	defer root.Close()
 	scoped, _ := foreignAccountView(t, root)
-	account, cid, key, complete := rewardQuest(t, root, 38889)
+	ownerView, err := root.WithAccount(ctx, "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, cid, key, complete := rewardQuest(t, ownerView, 38889)
 	before, err := root.ListItems(ctx)
 	if err != nil {
 		t.Fatal(err)

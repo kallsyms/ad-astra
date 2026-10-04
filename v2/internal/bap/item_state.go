@@ -20,8 +20,16 @@ type RuntimeItemState struct {
 }
 
 func DecodeRuntimeItemState(body []byte) (RuntimeItemState, error) {
-	var s RuntimeItemState
 	r := newBubbleReader(body)
+	s, err := readRuntimeItemState(r)
+	if err != nil {
+		return s, err
+	}
+	return s, storyPadding(r, len(body))
+}
+
+func readRuntimeItemState(r *bubbleReader) (RuntimeItemState, error) {
+	var s RuntimeItemState
 	present := func() {
 		if !r.bit() && r.err == nil {
 			r.err = fmt.Errorf("runtime item is a sparse delta")
@@ -67,11 +75,16 @@ func DecodeRuntimeItemState(body []byte) (RuntimeItemState, error) {
 	for i := range s.Objectives {
 		s.Objectives[i] = int32(uint32(r.u(32)) ^ 0x80000000)
 	}
-	return s, storyPadding(r, len(body))
+	return s, r.err
 }
 
 func BuildRuntimeItemState(s RuntimeItemState) []byte {
 	var w SchemaBitWriter
+	s.write(&w)
+	return w.Bytes()
+}
+
+func (s RuntimeItemState) write(w *SchemaBitWriter) {
 	optional := func(v uint64, n int) { w.WriteBit(true); w.WriteUint(v, n) }
 	optional(s.Key, 64)
 	w.WriteBit(true)
@@ -112,5 +125,4 @@ func BuildRuntimeItemState(s RuntimeItemState) []byte {
 	for _, v := range s.Objectives {
 		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
 	}
-	return w.Bytes()
 }

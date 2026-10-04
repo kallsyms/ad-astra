@@ -349,7 +349,7 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 	if cfg.InsecureLocalAuth && len(stores) > 0 {
 		issueLocal = stores[0].IssueLocalLogin
 	}
-	return d1http.New(d1http.Config{Metrics: cfg.metrics,
+	httpConfig := d1http.Config{Metrics: cfg.metrics,
 		RPCN: verifier, IssueLogin: issue, IssueLocalLogin: issueLocal,
 		LogBodies: true,
 		SignOn: signon.Options{
@@ -371,7 +371,11 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 			PackageNamespace: cfg.PackageNamespace,
 			File:             cfg.ContentManifest,
 		},
-	}), nil
+	}
+	if len(stores) > 0 {
+		httpConfig.LoginTokenKeys = stores[0].LoginTokenKeys
+	}
+	return d1http.New(httpConfig), nil
 }
 
 func advertisedBAPEndpoint(endpoint string) (net.IP, uint16, error) {

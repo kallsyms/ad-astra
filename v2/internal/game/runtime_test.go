@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -341,5 +342,45 @@ func TestDarkWithinLaterEncounterSignals(t *testing.T) {
 	}
 	if count != 4 {
 		t.Fatalf("expected four distinct encounter responses, got %d", count)
+	}
+}
+
+func TestDeployPreservesMissionStateAndOutbox(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "upgrade.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	instance, err := game.Open(ctx, "upgrade", "owner", "restoration", game.RestorationScript, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ready := game.Event{ID: "ready", Type: "activity.ready"}
+	if err := instance.Dispatch(ctx, ready); err != nil {
+		t.Fatal(err)
+	}
+	before := instance.Snapshot()
+	source := game.RestorationScript + "\n// compatible deployment\n"
+	restored, err := game.Open(ctx, "upgrade", "owner", "restoration", source, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after := restored.Snapshot()
+	if !reflect.DeepEqual(after.State, before.State) || !reflect.DeepEqual(after.Pending, before.Pending) || after.ScriptHash == before.ScriptHash || after.Revision != before.Revision+1 {
+		t.Fatalf("deployment lost mission: %+v", after)
+	}
+	if err := restored.Dispatch(ctx, ready); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(after, restored.Snapshot()) {
+		t.Fatal("deployment lost event receipts")
+	}
+	if _, err := game.Open(ctx, "upgrade", "owner", "restoration", "invalid javascript !!!", store); err == nil {
+		t.Fatal("invalid deployment accepted")
+	}
+	reopened, err := game.Open(ctx, "upgrade", "owner", "restoration", source, store)
+	if err != nil || !reflect.DeepEqual(after, reopened.Snapshot()) {
+		t.Fatal("failed deployment modified storage", err)
 	}
 }

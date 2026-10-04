@@ -118,13 +118,12 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 		if err != nil {
 			return err
 		}
-		data, bits, err := encodeSensorInitial(def, state)
+		data, bits, err := encodeSensorState(def, state, false)
 		if err != nil {
 			return err
 		}
 		// All these schemas have a reset prefix. Runtime effects preserve the
 		// live constructor state and never replay observed/sensed fields.
-		data[0] &^= 0x80
 		key, _ := def.sensorKey()
 		records[key] = initialSensorRecord{data, bits}
 		selected.Sensors = append(selected.Sensors, def)
@@ -191,7 +190,7 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 		}
 		for _, guard := range devilsLairSepiksGuardCounts {
 			counts := append([]int16(nil), guard.Counts...)
-			if err := add(guard.Name, 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Field5: &field5}}); err != nil {
+			if err := add(guard.Name, 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Generation: &field5}}); err != nil {
 				return nil, err
 			}
 		}
@@ -204,7 +203,7 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 		// fa_bossbattle_boss01. Guards and teleport/reinforcement policy stay
 		// unassigned; this is not a recovered retail Sepiks command.
 		field12, field13 := int32(3), int32(6)
-		if err := add("sq_bossbattle_boss01", 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Field5: &field5, Field12: &field12, Field13: &field13}}); err != nil {
+		if err := add("sq_bossbattle_boss01", 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Generation: &field5, Unknown68: &field12, ObjectiveAttachment: &field13}}); err != nil {
 			return nil, err
 		}
 	}

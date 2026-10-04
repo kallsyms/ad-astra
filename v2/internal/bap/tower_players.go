@@ -34,12 +34,11 @@ func worldPlayerSceneWithScoreboard(body []byte, onlySlot int, characters [20]ui
 	if err != nil {
 		return nil, err
 	}
-	if parsed.HeaderBits != 42 {
+	if parsed.Header.Ownership != nil {
 		return nil, fmt.Errorf("player scene requires separate ownership map")
 	}
-	var w SchemaBitWriter
-	copySchemaBits(&w, body, 0, 41)
-	w.WriteBit(bitAt(body, 41) != 0 && onlySlot < 0)
+	parsed.Header.StreamStart = parsed.Header.StreamStart && onlySlot < 0
+	var records []orderedInitialSensorRecord
 	found := false
 	for _, r := range parsed.Records {
 		slot := r.Key.Index - first
@@ -99,18 +98,12 @@ func worldPlayerSceneWithScoreboard(body []byte, onlySlot int, characters [20]ui
 				return nil, err
 			}
 		}
-		w.WriteBit(true)
-		w.WriteUint(uint64(r.Key.Key), 32)
-		w.WriteUint(uint64(r.Key.Variant+1), 7)
-		w.WriteUint(uint64(r.Key.Index+32768), 16)
-		w.WriteUint(uint64(record.Bits), 32)
-		writeOpaqueBits(&w, record.Data, record.Bits)
+		records = append(records, orderedInitialSensorRecord{Key: r.Key, initialSensorRecord: record})
 	}
 	if !found {
 		return nil, fmt.Errorf("missing initial world player sensor")
 	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
+	return marshalSensorStream(parsed.Header, records)
 }
 
 // Bind the common activity player list structurally. Other fields survive full

@@ -123,7 +123,7 @@ func TestSelectedAccountSensorAdmissionRetainsResumedScoreboard(t *testing.T) {
 	board := initialActivityScoreboard([20]uint64{901}, true)
 	*(*(*board.Players)[0].Statistics)[0] = 17
 	*(*board.Totals)[0] = 17
-	rewards := []missionRewardItem{{State: BuildRuntimeItemState(RuntimeItemState{Key: 42, RawKind: 123}), Quantity: 2, Kind: 123}}
+	rewards := []missionRewardItem{{State: RuntimeItemState{Key: 42, RawKind: 123}, Quantity: 2, Kind: 123}}
 	(*board.Players)[0].Rewards = &rewards
 	(*board.Players)[0].ClearRewards = false
 	board.ClockReference = &ActivityClockReference{Ticks: 456, WorldID: resourcePointer(uint64(789))}

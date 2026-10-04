@@ -60,17 +60,14 @@ func (m *towerMembership) enableRequestedRecipients() bool {
 }
 
 func readOpaqueBits(r *bubbleReader, n int) []byte {
-	var w SchemaBitWriter
-	for range n {
-		w.WriteBit(r.bit())
+	if r.err != nil {
+		return nil
 	}
-	return w.Bytes()
+	value, err := r.ReadBits(n)
+	r.err = err
+	return value
 }
-func writeOpaqueBits(w *SchemaBitWriter, b []byte, n int) {
-	for i := 0; i < n; i++ {
-		w.WriteBit(bitAt(b, i) != 0)
-	}
-}
+func writeOpaqueBits(w *SchemaBitWriter, b []byte, n int) { w.WriteRange(b, 0, n) }
 func decodeTowerMembership(b []byte) (towerMembership, bool) {
 	r := newBubbleReader(b)
 	var m towerMembership

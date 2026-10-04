@@ -87,7 +87,7 @@ func TestFireteamSubscriptionUsesPeerAndRevokesOnClose(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hostAccount, _, err := root.SelectedAccount(ctx)
+	hostAccount, err := root.Account(ctx, "local-account")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,11 @@ func TestFireteamSubscriptionUsesPeerAndRevokesOnClose(t *testing.T) {
 		t.Fatal(err)
 	}
 	registry := NewRegistry()
-	host := &Session{id: "host", role: "main", server: &Server{Store: root, Registry: registry}}
+	hostStore, err := root.WithAccount(ctx, hostAccount.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := &Session{id: "host", role: "main", server: &Server{Store: hostStore, Registry: registry}}
 	guest := &Session{id: "guest", role: "main", server: &Server{Store: guestStore, Registry: registry}, outbound: make(chan outboundBatch, 8)}
 	registry.register(host)
 	registry.register(guest)

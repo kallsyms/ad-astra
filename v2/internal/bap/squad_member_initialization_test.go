@@ -79,7 +79,7 @@ func TestSquadMemberDemandMatchesNativeDock(t *testing.T) {
 		}
 		one := uint32(1)
 		state := SensorInitialState{Squad: &SquadInitialState{
-			AIObjective: StorySensorKey{0x7556a7bb, 3, 0}, DesiredMemberCounts: &tc.counts, Field5: &one,
+			AIObjective: StorySensorKey{0x7556a7bb, 3, 0}, DesiredMemberCounts: &tc.counts, Generation: &one,
 		}}
 		data, bits, err := encodeSensorInitial(def, state)
 		if err != nil {
@@ -113,7 +113,7 @@ func TestSquadMemberDemandOptionalAndBounds(t *testing.T) {
 		{"maximum-counts", &[]int16{32767, 0, 1, 2, 3, 4, 5, 6}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			state := SensorInitialState{Squad: &SquadInitialState{AIObjective: ref, DesiredMemberCounts: tc.counts, Field5: tc.field5}}
+			state := SensorInitialState{Squad: &SquadInitialState{AIObjective: ref, DesiredMemberCounts: tc.counts, Generation: tc.field5}}
 			raw, err := json.Marshal(state)
 			if err != nil {
 				t.Fatal(err)
@@ -139,7 +139,7 @@ func TestSquadMemberDemandOptionalAndBounds(t *testing.T) {
 	for _, state := range []*SquadInitialState{
 		{AIObjective: ref, DesiredMemberCounts: &[]int16{-1}},
 		{AIObjective: ref, DesiredMemberCounts: &[]int16{0, 0, 0, 0, 0, 0, 0, 0, 0}},
-		{AIObjective: ref, Field5: &overflow},
+		{AIObjective: ref, Generation: &overflow},
 	} {
 		if _, _, err := encodeSensorInitial(def, SensorInitialState{Squad: state}); err == nil {
 			t.Fatal("invalid member annotation accepted")

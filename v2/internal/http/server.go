@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/demonware"
 	"github.com/kallsyms/ad-astra/internal/httpcommon"
 	"github.com/kallsyms/ad-astra/internal/manifest"
@@ -28,6 +29,7 @@ type Config struct {
 	RPCN            *rpcnauth.Verifier
 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
 	IssueLocalLogin func(context.Context, time.Time) ([]byte, error)
+	LoginTokenKeys  func(context.Context, []byte) (bapwire.TokenKeys, error)
 	LogBodies       bool
 	SignOn          signon.Options
 	ContentManifest manifest.Options
@@ -170,6 +172,17 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 	}
+	if s.cfg.LoginTokenKeys != nil {
+		keys, err := s.cfg.LoginTokenKeys(r.Context(), opts.SessionBlob)
+		if err != nil {
+			nethttp.Error(w, "login keys unavailable", nethttp.StatusServiceUnavailable)
+			return
+		}
+		opts.TokenKeys = &keys
+	} else if s.cfg.RPCN != nil {
+		nethttp.Error(w, "login keys unavailable", nethttp.StatusServiceUnavailable)
+		return
+	}
 	response := signon.ResponseForRequest(opts, body)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
@@ -180,6 +193,10 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 }
 
 func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
+	if s.cfg.RPCN != nil && r.TLS == nil {
+		nethttp.Error(w, "TLS required", nethttp.StatusForbidden)
+		return
+	}
 	req := demonware.ParseAuthRequest(body)
 	if s.cfg.RPCN != nil {
 		identity, err := s.cfg.RPCN.Verify(req.DecodedToken, time.Now())

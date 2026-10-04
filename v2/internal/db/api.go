@@ -106,8 +106,14 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 			var count int
 			if dest == "vault" {
 				hash := investment.VaultBucketHash(item.Bucket)
-				layout, _ := investment.InventoryLayout(hash)
+				layout, ok := investment.InventoryLayout(hash)
+				if !ok {
+					return errors.New("unknown vault bucket")
+				}
 				count, e = vaultBucketCountTx(ctx, tx, owner, hash)
+				if e != nil {
+					return e
+				}
 				if count >= layout.Capacity {
 					return errors.New("vault full")
 				}
@@ -117,6 +123,9 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 					return errors.New("unknown inventory bucket")
 				}
 				e = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE character_id=? AND bucket=? AND container IN ('backpack','inventory','equipped')`, in.CharacterID, item.Bucket).Scan(&count)
+				if e != nil {
+					return e
+				}
 				if count >= layout.Capacity {
 					return errors.New("inventory bucket full")
 				}
@@ -124,8 +133,12 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 			if e != nil {
 				return e
 			}
+			destinationCharacter := in.CharacterID
+			if in.ToVault {
+				destinationCharacter = ""
+			}
 			if in.Amount == item.StackCount {
-				_, e = tx.ExecContext(ctx, `UPDATE items SET character_id=?,container=?,updated_at=? WHERE id=?`, in.CharacterID, dest, now, item.ID)
+				_, e = tx.ExecContext(ctx, `UPDATE items SET character_id=NULLIF(?,''),container=?,updated_at=? WHERE id=?`, destinationCharacter, dest, now, item.ID)
 			} else {
 				var rawKind, power int
 				var name string
@@ -136,7 +149,7 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 				if err != nil {
 					return err
 				}
-				e = grantItemTx(ctx, tx, GrantItemInput{OwnerAccountID: owner, CharacterID: in.CharacterID, RuntimeKeyHex: fmt.Sprintf("%016x", k), PublicHash: item.PublicHash, RawBAPKind: rawKind, Name: name, Bucket: item.Bucket, Container: dest, StackCount: in.Amount, PowerLevel: power, Locked: locked != 0}, now)
+				e = grantItemTx(ctx, tx, GrantItemInput{OwnerAccountID: owner, CharacterID: destinationCharacter, RuntimeKeyHex: fmt.Sprintf("%016x", k), PublicHash: item.PublicHash, RawBAPKind: rawKind, Name: name, Bucket: item.Bucket, Container: dest, StackCount: in.Amount, PowerLevel: power, Locked: locked != 0}, now)
 				if e == nil {
 					_, e = tx.ExecContext(ctx, `UPDATE items SET stack_count=stack_count-?,updated_at=? WHERE id=?`, in.Amount, now, item.ID)
 				}

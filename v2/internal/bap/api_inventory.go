@@ -116,7 +116,11 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 			return nil
 		}
 	}
-	payload, e := BuildAPIInventoryUpdate(ctx, s.server.Store, cid, s.nextResourceSeq(ctx))
+	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	payload, e := BuildAPIInventoryUpdate(ctx, s.server.Store, cid, resourceSequence)
 	if e != nil {
 		return e
 	}
@@ -139,23 +143,9 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if e != nil {
 		return e
 	}
-	progressions, e := s.server.Store.ListRewardProgressions(ctx, cid)
+	values, _, e := loadCharacterProgressions(ctx, s.server.Store, character)
 	if e != nil {
 		return e
-	}
-	var profile struct {
-		Initial [][3]int32 `json:"initial_progressions"`
-	}
-	if e = json.Unmarshal([]byte(character.ProgressionJSON), &profile); e != nil {
-		return e
-	}
-	values := make([][3]int32, 127)
-	copy(values, profile.Initial)
-	for _, p := range progressions {
-		if p.Slot < 0 || p.Slot >= len(values) {
-			return fmt.Errorf("invalid progression slot")
-		}
-		values[p.Slot] = p.Values
 	}
 	body, e = projectStoredWorldMetadata(body, character, values, items, talents, true)
 	if e != nil {

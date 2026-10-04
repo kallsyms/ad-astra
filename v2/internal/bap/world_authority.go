@@ -6,8 +6,8 @@ var errWorldPeerCapacity = errors.New("world peer record exceeds schema capacity
 
 // Selected-account authority80800c56 includes references with80800b18 peer
 // records, optional80800b1f identity, and typed extra/goal tails. Fixed identity
-// arrays retain their schema-bounded bytes. The narrower Tower bubble parser
-// remains suitable only for its reference-only update subset.
+// arrays retain their schema-bounded bytes. The Tower bubble adapter
+// uses this decoder and rejects fields outside its reference-only update subset.
 // Hardware anchors: June 16 frames 45012, 45263, 45453 and 45454.
 
 type worldPeer struct {

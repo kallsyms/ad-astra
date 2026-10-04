@@ -11,6 +11,9 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
+// Identity of the explicitly seeded local fixture account.
+const defaultAccountParentKey = 0x4000000007bad13f
+
 func TestProjectCharacterInventoryRetainsOrderBeyondReferenceCapacity(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")

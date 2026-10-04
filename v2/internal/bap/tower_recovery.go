@@ -111,8 +111,13 @@ func (s *Session) handleTowerRecovery(ctx context.Context, a *towerInstance, kin
 		}
 		host.mu.Lock()
 		host.towerBubble.epoch++
-		body := append([]byte{host.towerBubble.epoch}, mask...)
-		body = append(body, 0xa0) // authority kind 1, biased by four, three bits.
+		claim := EntityAuthorityClaim{Epoch: host.towerBubble.epoch, UnknownKind: 4}
+		copy(claim.Entities[:], mask)
+		body, err := claim.marshal()
+		if err != nil {
+			host.mu.Unlock()
+			return true, err
+		}
 		row := host.towerBubble.response(host.serviceToken, 0x17, body)
 		host.mu.Unlock()
 		if err := a.publishToPeer(ctx, host, []SelectedAccountResponse{row}); err != nil {

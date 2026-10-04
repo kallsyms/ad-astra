@@ -9,8 +9,6 @@ const (
 	bapNonceSize  = 0x0c
 )
 
-func sessionPlaintext() []byte { return bapwire.SessionPlaintext() }
-
 type sessionCrypto struct {
 	key     []byte
 	rxNonce []byte

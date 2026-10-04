@@ -194,17 +194,15 @@ func (s *Session) rosterDatabaseState(ctx context.Context) (db.Account, []db.Cha
 	if s.server == nil || s.server.Store == nil {
 		return db.Account{}, nil, fmt.Errorf("character roster requires a database")
 	}
-	accounts, err := s.server.Store.ListAccounts(ctx)
+	account, err := s.server.Store.CurrentAccount(ctx)
 	if err != nil {
 		return db.Account{}, nil, err
 	}
-	// Match the connection's account view, including accounts
-	// with no selected character. Reading a roster must not seed a character.
-	if len(accounts) == 0 {
-		return db.Account{}, nil, fmt.Errorf("character roster requires a stored account")
+	view, err := s.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return db.Account{}, nil, err
 	}
-	account := accounts[0]
-	characters, err := s.server.Store.ListCharacters(ctx)
+	characters, err := view.ListCharacters(ctx)
 	if err != nil {
 		return db.Account{}, nil, err
 	}

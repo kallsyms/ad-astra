@@ -27,7 +27,7 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 	}
 	switch req.Kind {
 	case SAIncident:
-		in, err := DecodeStoryIncident(req.Marshal()[21:])
+		in, err := DecodeStoryIncident(req.Body)
 		if err != nil {
 			return nil
 		}
@@ -66,7 +66,7 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 			}
 		}
 	case SAKind06:
-		in, err := DecodeStorySense(req.Marshal()[21:])
+		in, err := DecodeStorySense(req.Body)
 		if err != nil || in.Prefix != 0 {
 			return nil
 		}

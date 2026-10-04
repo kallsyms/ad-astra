@@ -61,7 +61,7 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 		case state.Squad != nil:
 			initial := state.Squad
 			ref := initial.AIObjective
-			command = SquadSensorState{AIObjective: resourcePointer(SensorReference{ref.Key, int8(ref.Variant), int16(ref.Index)}), DesiredMemberCounts: initial.DesiredMemberCounts, Unknown68: initial.Field12, ObjectiveAttachment: initial.Field13}
+			command = SquadSensorState{AIObjective: resourcePointer(SensorReference{ref.Key, int8(ref.Variant), int16(ref.Index)}), DesiredMemberCounts: initial.DesiredMemberCounts, Unknown68: initial.Unknown68, ObjectiveAttachment: initial.ObjectiveAttachment}
 			restart = initial.DesiredMemberCounts != nil
 		case state.Trigger != nil:
 			command = *state.Trigger
@@ -141,8 +141,8 @@ func darkWithinLunarAnnotations(scene packageSceneDefinition) ([]namedSensorInit
 		return nil, err
 	}
 	annotations = append(annotations,
-		namedSensorInitialState{Registry: registry, Name: "obj_placement_m1_o1b._object", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Field2: 1}}}}}},
-		namedSensorInitialState{Registry: registry, Name: "o_door01", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field2: 1}}}}}},
+		namedSensorInitialState{Registry: registry, Name: "obj_placement_m1_o1b._object", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Unknown08: 1}}}}}},
+		namedSensorInitialState{Registry: registry, Name: "o_door01", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1}}}}}},
 	)
 	return annotations, nil
 }
@@ -183,7 +183,7 @@ func (core *selectedAccountCore) initializeStoryWorldScene(scene packageSceneDef
 		}
 		for target, state := range map[StorySensorKey]missionSensorState{
 			key:       ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: device.token}}},
-			objectKey: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &key}}, {Fields: &ObjectArgumentFields{Field2: 1}}}},
+			objectKey: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &key}}, {Fields: &ObjectArgumentFields{Unknown08: 1}}}},
 		} {
 			if _, exists := core.MissionAuthority[target]; !exists {
 				if _, _, err := core.applyMissionSensorCommand(target, state, false, core.MissionClock); err != nil {

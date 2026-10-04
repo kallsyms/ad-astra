@@ -6,6 +6,8 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 // Historical evidence readers are deliberately excluded from serving builds.
@@ -271,3 +273,9 @@ func RewriteDirectorActivityStatusPeerEndpoints(payload []byte, endpoint Demonwa
 
 // Hardware peer-record locator, used only by offline Director evidence tests.
 var selectedAccountPeerNATMask = []byte{0, 255, 0, 255, 0, 0, 0, 255, 0, 255, 0, 0}
+
+func encodeProtoVarint(value uint64) []byte { return binary.AppendUvarint(nil, value) }
+
+func replaceProtoRawVarintField(payload []byte, offset int, wantTag byte, raw []byte) ([]byte, bool) {
+	return wire.ReplaceRawVarintField(payload, offset, wantTag, raw)
+}

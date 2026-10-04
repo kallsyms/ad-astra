@@ -1,8 +1,23 @@
 package bapwire
 
+import "crypto/rand"
+
+// TokenKeys seal one SignOn login's BAP transport handshakes. They are sent
+// only in the TLS-protected SignOn response, never in the clear BAP request.
+type TokenKeys struct{ Key, MACKey [16]byte }
+
+func NewTokenKeys() (TokenKeys, error) {
+	var keys TokenKeys
+	if _, err := rand.Read(keys.Key[:]); err != nil {
+		return keys, err
+	}
+	_, err := rand.Read(keys.MACKey[:])
+	return keys, err
+}
+
 // DefaultTokenKeys returns independent copies of the fixed envelope material
-// advertised in retail-compatible SignOn. These are not account credentials or
-// the fresh opaque bearer issued for each login.
+// used only by offline fixtures and explicitly insecure protocol harnesses.
+// Authenticated SignOn must supply fresh per-login TokenKeys.
 func DefaultTokenKeys() (key, macKey []byte) {
 	return []byte{
 			0xb2, 0x31, 0x75, 0xda, 0xf4, 0x0b, 0x0f, 0x80,

@@ -148,8 +148,9 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 	if started {
 		lifetimeChanged := state.Lifetime.Phase != ActivityLifetimeCinematic
 		state.Lifetime.Phase = ActivityLifetimeCinematic
-		movie.Phase = CinematicPlaying
-		movie.Unknown08 = true
+		if err := startCinematic(movie, nil); err != nil {
+			return false, err
+		}
 		if lifetimeChanged {
 			core.observeCityState(StorySensorKey{0x4786c0e0, 16, 3}, state.Lifetime)
 		}
@@ -159,48 +160,22 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 	return changed, nil
 }
 func (state *cityArrivalState) incident(core *selectedAccountCore, event uint16, in CinematicIncident) (bool, error) {
-	if state.Phase > 1 || !in.ownedBy(core.Join.Identity.CharacterKey) {
+	if state.Phase > 1 {
 		return false, nil
 	}
 	phase := state.Phase
-	key := StorySensorKey{in.Sensor.Registry, int(in.Sensor.Family), int(in.Sensor.Index)}
-	if key != state.Keys[phase] {
+	key := state.Keys[phase]
+	feedback, changed, accepted := applyCinematicIncident(&state.Movies[phase], cinematicFeedback{state.Started[phase], state.LastIncident[phase]}, core.Join.Identity.CharacterKey, key, true, event, in)
+	if !accepted {
 		return false, nil
 	}
-	movie := &state.Movies[phase]
-	if movie.Phase != CinematicPlaying && movie.Phase != CinematicStopping {
-		return false, nil
+	state.Started[phase], state.LastIncident[phase] = feedback.Started, feedback.LastSerial
+	if changed {
+		core.observeCityState(key, state.Movies[phase])
 	}
-	last := state.LastIncident[phase]
-	if last != nil && int32(in.Header.Serial-*last) <= 0 {
-		return false, nil
-	}
-	switch event {
-	case IncidentCinematicStarted:
-		state.Started[phase] = true
-	case IncidentCinematicEnded:
-		if !state.Started[phase] || movie.Phase != CinematicPlaying {
-			return false, nil
-		}
-		movie.Phase = CinematicStopping
-		movie.Unknown08 = false
-		movie.Unknown18 = []uint64{core.Join.Identity.CharacterKey}
-	case IncidentCinematicRetired:
-		if !state.Started[phase] {
-			return false, nil
-		}
-		*movie = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}
-		// The exact retirement receipt makes the next phase eligible.
-		// Do not mutate load/lifetime ahead of this singleton publication.
-	default:
-		return false, nil
-	}
-	state.LastIncident[phase] = resourcePointer(in.Header.Serial)
-	if event != IncidentCinematicStarted {
-		core.observeCityState(key, *movie)
-	}
-	return event != IncidentCinematicStarted, nil
+	return changed, nil
 }
+
 func (s *Session) cityArrival() bool {
 	s.mu.Lock()
 	core := s.selectedCore

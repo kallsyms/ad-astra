@@ -46,6 +46,10 @@ For Prometheus endpoints, service metrics, and deployment examples, see
   valid expiry. Live tokens cannot mutate sandbox, or vice versa.
 - RPCN links require a fresh base64 NP ticket validated by the same pinned-key
   verifier as SignOn: signature, envelope, time, service and numeric user ID.
+  Linking additionally requires a signed `ad-astra:link:<challenge>` cookie
+  bound to the current browser session. The account page supplies the helper
+  command; successful linking rotates the challenge. Ordinary game tickets
+  and another session's linking proof cannot claim an unlinked account.
   The issuer/key fingerprint and signed user ID identify ownership; names do
   not. A provider identity cannot be linked to two Ad Astra accounts. Multiple
   RPCN links and one Bungie account per Ad Astra account are supported.

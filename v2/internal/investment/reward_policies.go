@@ -9,12 +9,13 @@ import (
 // MissionRewardPolicy is a completion bonus, separate from progressive combat
 // XP. Guide-derived amounts are preservation defaults, not claims of retail RNG.
 type MissionRewardPolicy struct {
-	Kind         string   `json:"kind"`
-	ActivityHash uint32   `json:"activityHash"`
-	Name         string   `json:"name"`
-	XP           int32    `json:"xp"`
-	Basis        string   `json:"basis"`
-	Sources      []string `json:"sources"`
+	QuestObjective *MissionQuestObjective `json:"questObjective,omitempty"`
+	Kind           string                 `json:"kind"`
+	ActivityHash   uint32                 `json:"activityHash"`
+	Name           string                 `json:"name"`
+	XP             int32                  `json:"xp"`
+	Basis          string                 `json:"basis"`
+	Sources        []string               `json:"sources"`
 }
 type QuestRewardItem struct {
 	ItemLevel int               `json:"itemLevel,omitempty"`
@@ -81,6 +82,10 @@ func MissionRewardByActivity(hash uint32) (MissionRewardPolicy, bool) {
 	for _, p := range rewardPolicies.Activities {
 		if p.ActivityHash == hash {
 			p.Sources = append([]string(nil), p.Sources...)
+			if p.QuestObjective != nil {
+				objective := *p.QuestObjective
+				p.QuestObjective = &objective
+			}
 			return p, true
 		}
 	}
@@ -95,24 +100,8 @@ func QuestRewardByKind(kind uint16) (QuestRewardPolicy, bool) {
 	return QuestRewardPolicy{}, false
 }
 func QuestChainStepByKind(kind uint16) (QuestChainStep, uint32, bool) {
-	for _, chain := range storyRewards.Chains {
-		for _, step := range chain.Steps {
-			if step.Item.RawKind == kind {
-				return QuestChainStep{
-					PublicHash: step.Item.Hash, Name: step.Item.Name,
-					RawKind: kind, SuccessorHash: step.SuccessorHash,
-				}, chain.Item.Hash, true
-			}
-		}
-	}
-	for _, c := range rewardPolicies.Chains {
-		for _, s := range c.Steps {
-			if s.RawKind == kind {
-				return s, c.PublicHash, true
-			}
-		}
-	}
-	return QuestChainStep{}, 0, false
+	entry, ok := questChainsByKind[kind]
+	return entry.Step, entry.Parent, ok
 }
 
 // Native vendor events use indices from the PS3 vendor table and event/action
@@ -143,6 +132,10 @@ func MissionRewardByKind(kind string) (MissionRewardPolicy, bool) {
 	for _, p := range rewardPolicies.Activities {
 		if p.Kind == kind {
 			p.Sources = append([]string(nil), p.Sources...)
+			if p.QuestObjective != nil {
+				objective := *p.QuestObjective
+				p.QuestObjective = &objective
+			}
 			return p, true
 		}
 	}

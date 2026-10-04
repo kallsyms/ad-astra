@@ -25,6 +25,7 @@ type Options struct {
 	SiloID            uint64
 	ContentVersion    string
 	SessionBlob       []byte
+	TokenKeys         *bapwire.TokenKeys
 	RefreshSeconds    uint64
 	FeatureFlags      uint32
 	FeatureFlagsSet   bool
@@ -123,6 +124,9 @@ func successPayload(opts Options) []byte {
 	if opts.RetailContent || opts.RetailKeys {
 		success.Bytes(1, nil)
 		key, macKey := bapwire.DefaultTokenKeys()
+		if opts.TokenKeys != nil {
+			key, macKey = opts.TokenKeys.Key[:], opts.TokenKeys.MACKey[:]
+		}
 		success.Bytes(2, key)
 		success.Bytes(3, macKey)
 		success.Bytes(4, opts.SessionBlob)

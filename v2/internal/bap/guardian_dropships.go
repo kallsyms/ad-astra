@@ -49,7 +49,7 @@ func (d *guardianDropshipState) observe(record StorySenseRecord) []string {
 }
 
 func (s *Session) guardianDropshipInput(ctx context.Context, req SelectedAccountRequest) error {
-	in, err := DecodeStorySense(req.Marshal()[21:])
+	in, err := DecodeStorySense(req.Body)
 	if err != nil {
 		return nil
 	}

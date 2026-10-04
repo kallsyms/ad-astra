@@ -6,6 +6,10 @@ package game
 func BuiltinDefinition(activity string) (Definition, bool) {
 	d := Definition{Activity: activity}
 	switch activity {
+	case "devils-lair":
+		d = DevilsLairDefinition()
+	case "warmind":
+		d = WarmindDefinition()
 	case "restoration":
 		d = RestorationDefinition()
 	case "dark-within":

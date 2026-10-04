@@ -90,7 +90,11 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 		return s.sendBountyStatus(ctx, plain.Context, 1)
 	}
 	slog.Info("bounty redeemed", "receipt", claim, "applied", applied)
-	body, err := BuildCharacterInvestmentResources(ctx, s.server.Store, cid, s.nextResourceSeq(ctx), false)
+	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	body, err := BuildCharacterInvestmentResources(ctx, s.server.Store, cid, resourceSequence, false)
 	if err != nil {
 		return err
 	}
@@ -204,7 +208,7 @@ func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityIns
 	if req.Kind != SAIncident || s.restorationSocket < 2 {
 		return nil
 	}
-	in, err := DecodeStoryIncident(req.Marshal()[21:])
+	in, err := DecodeStoryIncident(req.Body)
 	if err != nil {
 		return nil
 	}
@@ -246,8 +250,11 @@ func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityIns
 		// Even a duplicate can retry a previously failed delivery.
 		data, _ := json.Marshal(map[string]string{"character_id": parts[1]})
 		for _, main := range s.server.Registry.sessionsForRole("main") {
+			if main.registryAccountID() != s.registryAccountID() {
+				continue
+			}
 			if e = main.pushPersistedQuestProgress(ctx, data); e != nil {
-				return e
+				slog.Warn("bounty progress delivery failed", "session_id", main.id, "err", e)
 			}
 		}
 	}

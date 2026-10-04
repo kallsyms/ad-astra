@@ -133,6 +133,12 @@ Reordering or regrouping identical grants preserves the capability hash.
 Changing names, types or bounds requires a fresh instance or explicit external
 migration. Mutating the caller's definition cannot change a running instance.
 `Reload` replaces the script only; it does not grant additional capabilities.
+Opening a saved instance after a source-only deployment now invokes the same
+validated reload path and persists the new script hash. Owner, activity and
+capability identity must still match; state, event deduplication and pending
+outbox commands survive. Invalid scripts leave the stored instance untouched.
+Changes to state interpretation still require an explicit migration; this is
+not an automatic state-schema converter.
 Restored pending commands are checked against the current definition before
 they can be delivered. Legacy built-in snapshots without a capability hash are
 accepted only through `Open`, with matching source/identity and valid pending
@@ -227,3 +233,36 @@ fresh clone of the same starting profile and the same encounter route. Report
 which local records were generated, which globals and later effects remain
 capture-backed, and which outcomes were actually observed. A successful solo
 first visit does not establish revisits, wipe recovery or fireteam replication.
+
+## Shared protocol declarations
+
+`bap/activity_definitions.go` joins Director identities to routing, global and
+resource metadata, completion policy and bounded metric labels. The investment
+reward catalog owns reward amounts and supported quest-objective bindings;
+`game.BuiltinDefinition` owns executable mission definitions.
+
+Initial and runtime actor/squad records use the same authority encoders. All
+sensor lists use `SensorStreamHeader` and `marshalSensorStream`, including
+ownership-bearing Tower messages and checkpoint clock/start updates. Late
+Devils' Lair byte adapters now select typed commands from the same policy as
+runtime projection. Authored objective names supply phase identity.
+
+The `*_effect_commands.go` and `*_scene_commands.go` files are the editable
+typed mission policy, not generated wire-payload files. They contain authored
+names and controller values; live application supplies identities, clocks,
+generations and spawn seeds. Regenerating them wholesale from traffic would
+restore captured lifecycle values and overwrite later policy fixes. Capture
+row mappings remain in the evidence tests, and `tools/audit_command_publication.py`
+and `tools/audit_mission_stages.py` compare wire/retained-state behavior.
+No additional duplicate catalog or source generator is required to serialize
+these ordinary Go declarations.
+
+Schema `8080279a` arguments retain native-offset unknown names
+(`Unknown00` through `Unknown20`) for the three integer/integer/float triples.
+The descriptor at `0x011787cc` establishes offsets and types, not application
+semantics; the bounded consumer findings are recorded in
+`progress_logs/2026-09-17-mission-effect-followup-audit.md`. Legacy JSON field
+labels remain compatible with existing startup content. Guardian tag 658's
+10 XP and Restoration/Warmind's 20 XP are separately capture-confirmed policies.
+Strikes do not inherit Dark Within's estimates; their existing script policy
+still grants completion XP rather than per-kill XP.

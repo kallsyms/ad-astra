@@ -3,7 +3,6 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/binary"
@@ -204,6 +203,7 @@ type Registry struct {
 	towers                    []*towerInstance // creation order; first available room wins
 	mu                        sync.RWMutex
 	sessions                  map[string]*Session
+	mainSessions              map[string]map[string]*Session
 	startedAt                 time.Time
 	accountClocks             map[string]*accountClockState
 	peerPublications          map[string]*peerPublication
@@ -302,12 +302,47 @@ func (r *Registry) register(session *Session) {
 		r.sessions = make(map[string]*Session)
 	}
 	r.sessions[session.id] = session
+	if session.role == "main" {
+		if r.mainSessions == nil {
+			r.mainSessions = make(map[string]map[string]*Session)
+		}
+		key := session.mainBindingKey()
+		if r.mainSessions[key] == nil {
+			r.mainSessions[key] = make(map[string]*Session)
+		}
+		r.mainSessions[key][session.id] = session
+	}
 }
 
 func (r *Registry) unregister(id string) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
+	session := r.sessions[id]
 	delete(r.sessions, id)
+	var mains []*Session
+	if session != nil {
+		key := session.mainBindingKey()
+		if session.role == "main" {
+			delete(r.mainSessions[key], id)
+			if len(r.mainSessions[key]) == 0 {
+				delete(r.mainSessions, key)
+			}
+		} else {
+			for _, main := range r.mainSessions[key] {
+				mains = append(mains, main)
+			}
+		}
+	}
+	r.mu.Unlock()
+	for _, main := range mains {
+		main.mu.Lock()
+		delete(main.activityServiceLeases, id)
+		main.mu.Unlock()
+	}
+	if session != nil && session.role == "main" {
+		session.mu.Lock()
+		session.activityServiceLeases = nil
+		session.mu.Unlock()
+	}
 }
 
 func (r *Registry) Sessions() []SessionInfo {
@@ -507,15 +542,26 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}
 	if s.Store != nil {
 		account, character, err := s.selectedAccount(ctx)
-		if err != nil {
-			if ensured, ensureErr := s.Store.EnsureDefaultAccount(ctx); ensureErr == nil {
-				account = ensured
-				character = db.Character{}
-				err = nil
-			} else {
-				slog.Warn("v2 bap default account ensure failed", "session_id", session.id, "err", ensureErr)
-			}
+		if errors.Is(err, sql.ErrNoRows) && account.ID != "" {
+			err = nil
 		}
+		if errors.Is(err, sql.ErrNoRows) && account.ID == "" {
+			account, err = s.Store.EnsureDefaultAccount(ctx)
+		}
+		if err != nil {
+			slog.Warn("BAP account selection failed", "session_id", session.id, "err", err)
+			_ = conn.Close()
+			return
+		}
+		view, err := s.Store.WithAccount(ctx, account.ID)
+		if err != nil {
+			_ = conn.Close()
+			return
+		}
+		bound := *s
+		bound.Store = view
+		s = &bound
+		session.server = s
 		if err == nil {
 			session.metricsAccountID = account.ID
 			if s.RequireAuthentication || len(s.LocalAccountBindings) != 0 {
@@ -891,22 +937,33 @@ func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 			payload:   payload,
 		})
 	case MsgSessionLoginReq:
-		plaintext := sessionPlaintext()
-		if s.server.RequireAuthentication {
-			if s.cryptoReady {
-				return fmt.Errorf("duplicate session login")
+		if s.cryptoReady {
+			return fmt.Errorf("duplicate session login")
+		}
+		var keys bapwire.TokenKeys
+		token, err := loginCredential(plain.Payload)
+		if err != nil {
+			return err
+		}
+		if s.server.RequireAuthentication || len(token) == 32 {
+			if s.server.Store == nil {
+				return fmt.Errorf("login database unavailable")
 			}
-			for i := 28; i < len(plaintext); i++ {
-				plaintext[i] = 4
-			}
-			if _, err := rand.Read(plaintext[:28]); err != nil {
+			keys, err = s.server.Store.LoginTokenKeys(ctx, token)
+			if err != nil {
 				return err
 			}
+		} else {
+			// Only the explicitly insecure/offline protocol harness can omit
+			// a SignOn credential. Live authenticated connections never use it.
+			copy(keys.Key[:], retailBAPTokenKey)
+			copy(keys.MACKey[:], retailBAPTokenMACKey)
 		}
-		response := loginResponsePayload()
-		if s.server.RequireAuthentication {
-			response = append([]byte{0, 200}, bapwire.MustSealLocalSessionRecord(plaintext, retailBAPTokenKey, retailBAPTokenMACKey)...)
+		plaintext, record, err := bapwire.NewSessionRecord(keys)
+		if err != nil {
+			return err
 		}
+		response := statusProtobuf(StatusOK, record)
 		s.mu.Lock()
 		s.crypto = newSessionCryptoFromPlaintext(plaintext)
 		s.cryptoReady = true
@@ -953,11 +1010,13 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		if !IsKnownIdentityLookupRequestLen(len(plain.Payload)) {
 			return fmt.Errorf("unsupported identity lookup payload length %d", len(plain.Payload))
 		}
-		var parentKey uint64 = defaultAccountParentKey
-		if account, _, err := s.server.selectedAccount(ctx); err == nil {
-			if parsed, err := parseHexUint64(account.ParentKeyHex); err == nil {
-				parentKey = parsed
-			}
+		account, _, err := s.accountProjectionState(ctx)
+		if err != nil {
+			return err
+		}
+		parentKey, err := parseHexUint64(account.ParentKeyHex)
+		if err != nil {
+			return err
 		}
 		payload := NewIdentityLookupStatus(plain.Payload, parentKey).Marshal()
 		return s.sendEncrypted(ctx, MsgIdentityLookupStatus, plain.Context, payload)
@@ -1035,7 +1094,11 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if request != want || !s.consumeBootstrapResourcePush() {
 		return nil
 	}
-	payload, err := BuildAccountInvestmentResources(ctx, s.server.Store, account, 0, s.nextResourceSeq(ctx))
+	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	payload, err := BuildAccountInvestmentResources(ctx, s.server.Store, account, 0, resourceSequence)
 	if err != nil {
 		return err
 	}
@@ -1174,7 +1237,11 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 		return err
 	}
 	s.markCreateFlow(created.Character.ID)
-	payload, err := ProjectCreatedCharacterInitialResources(ctx, s.server.Store, created.Character.ID, s.nextResourceSeq(ctx))
+	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	payload, err := ProjectCreatedCharacterInitialResources(ctx, s.server.Store, created.Character.ID, resourceSequence)
 	if err != nil {
 		return err
 	}
@@ -1656,57 +1723,24 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		payload = BuildLaunchGateDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
 		launchSelection := len(req.SelectionRaw) > 0
-		moonMission := launchSelection && directorSelectionMatches(req.SelectionRaw, moonDarkBeyondActivity)
-		marsMission := launchSelection && directorSelectionMatches(req.SelectionRaw, marsExclusionZoneActivity)
-		cosmodromePatrol := launchSelection && directorSelectionMatches(req.SelectionRaw, cosmodromePatrolActivity)
-		darkWithin := directorSelectionMatches(req.SelectionRaw, darkWithinActivity)
-		warmind := directorSelectionMatches(req.SelectionRaw, warmindActivity)
-		strike := directorSelectionMatches(req.SelectionRaw, devilsLairActivity)
-		restoration := directorSelectionMatches(req.SelectionRaw, restorationActivity) || darkWithin || warmind || strike
-		worldMission := launchSelection && directorSelectionMatches(req.SelectionRaw, venusIshtarActivity)
+		selection, _ := ParseDirectorSelection(req.SelectionRaw)
+		definition := activityDefinitions[selection]
+		kind := definition.Kind
 		s.mu.Lock()
-		s.restorationSelected = restoration
+		s.restorationSelected = definition.StoryProtocol && kind != "cosmodrome-patrol"
+		s.towerSelected = kind == "tower"
 		s.mu.Unlock()
-		activityKind := "restoration"
-		if warmind {
-			activityKind = "warmind"
+		selected := definition.Catalog != ""
+		if kind == "guardian-intro" {
+			selected = selected && s.guardianIntro(ctx)
 		}
-		if strike {
-			activityKind = "devils-lair"
-		}
-		if darkWithin {
-			activityKind = "dark-within"
-		}
-		if cosmodromePatrol {
-			activityKind = "cosmodrome-patrol"
-		}
-		city := directorSelectionMatches(req.SelectionRaw, cityArrivalActivity)
-		if city {
-			activityKind = "city-arrival"
-		}
-		guardian := directorSelectionMatches(req.SelectionRaw, guardianActivity) && s.guardianIntro(ctx)
-		if guardian {
-			activityKind = "guardian-intro"
-		}
-		if worldMission {
-			activityKind = "venus"
-		} else if moonMission {
-			activityKind = "moon"
-		} else if marsMission {
-			activityKind = "mars"
-		}
-		if err := s.selectStoryInstance(ctx, city || guardian || restoration || worldMission || moonMission || marsMission || cosmodromePatrol, plain.Context, activityKind); err != nil {
+		if err := s.selectStoryInstance(ctx, selected, plain.Context, kind); err != nil {
 			return err
 		}
-
-		s.mu.Lock()
-		s.towerSelected = directorSelectionMatches(req.SelectionRaw, towerActivity)
-		s.mu.Unlock()
-		s.markDirectorSelection(worldMission, launchSelection)
-		s.markMoonMissionSelection(moonMission)
-		s.markMarsMissionSelection(marsMission)
-		s.markCosmodromePatrolSelection(cosmodromePatrol)
-		selection, _ := ParseDirectorSelection(req.SelectionRaw)
+		s.markDirectorSelection(kind == "venus", launchSelection)
+		s.markMoonMissionSelection(kind == "moon")
+		s.markMarsMissionSelection(kind == "mars")
+		s.markCosmodromePatrolSelection(kind == "cosmodrome-patrol")
 
 		if err := s.publishResourceSelection(ctx, selection); err != nil {
 			return err
@@ -1851,13 +1885,24 @@ func (s *Session) traceClient(frameKind byte, plain Plaintext) {
 	s.server.Tracer.RecordFrame(s.connIndex, "client_to_server", int(frameKind), plain.ID, plain.Context, plain.Payload)
 }
 
+// Snapshots expose recent traffic; lifetime totals belong to the metrics counters.
+const messageHistoryLimit = 256
+
+func appendMessageHistory(history []uint16, id uint16) []uint16 {
+	if len(history) == messageHistoryLimit {
+		copy(history, history[1:])
+		history = history[:messageHistoryLimit-1]
+	}
+	return append(history, id)
+}
+
 func (s *Session) recordClientMessage(msgID uint16) {
 	if s.server != nil {
 		s.server.Metrics.Message("bap_"+s.role, "in")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.clientIDs = append(s.clientIDs, msgID)
+	s.clientIDs = appendMessageHistory(s.clientIDs, msgID)
 }
 
 func (s *Session) recordServerMessage(msgID uint16) {
@@ -1866,7 +1911,7 @@ func (s *Session) recordServerMessage(msgID uint16) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.serverIDs = append(s.serverIDs, msgID)
+	s.serverIDs = appendMessageHistory(s.serverIDs, msgID)
 }
 
 func (s *Session) currentServiceToken() [8]byte {
@@ -1886,18 +1931,18 @@ func (s *Session) nextGeneratedSequence() uint32 {
 	return seq
 }
 
-func (s *Session) nextResourceSeq(ctx context.Context) uint32 {
-	parentKey := uint64(defaultAccountParentKey)
-	if s.server != nil && s.server.Store != nil {
-		if account, _, err := s.accountProjectionState(ctx); err == nil {
-			if key, err := parseHexUint64(account.ParentKeyHex); err == nil {
-				parentKey = key
-			}
-		}
+func (s *Session) nextResourceSeq(ctx context.Context) (uint32, error) {
+	account, _, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return 0, err
+	}
+	parentKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		return 0, err
 	}
 	seq := s.nextResourceSeqForParent(ctx, ResourceParentInvestment, parentKey, s.peekResourceSequence())
 	s.reserveResourceSequenceAfter(seq)
-	return seq
+	return seq, nil
 }
 
 func (s *Session) observeOutboundResourcePayload(ctx context.Context, payload []byte) {
@@ -1906,13 +1951,17 @@ func (s *Session) observeOutboundResourcePayload(ctx context.Context, payload []
 		slog.Warn("v2 bap outbound resource sequence observation failed", "session_id", s.id, "err", err)
 		return
 	}
-	accountKey := uint64(defaultAccountParentKey)
+	var accountKey uint64
 	if s.server != nil && s.server.Store != nil {
-		account, _, err := s.accountProjectionState(ctx)
-		if err == nil {
-			if key, err := parseHexUint64(account.ParentKeyHex); err == nil {
-				accountKey = key
-			}
+		account, err := s.server.Store.CurrentAccount(ctx)
+		if err != nil {
+			slog.Warn("outbound resource account unavailable", "session_id", s.id, "err", err)
+			return
+		}
+		accountKey, err = parseHexUint64(account.ParentKeyHex)
+		if err != nil {
+			slog.Warn("outbound resource account key invalid", "session_id", s.id, "err", err)
+			return
 		}
 	}
 	for _, parent := range list.Parents {
@@ -2045,16 +2094,7 @@ func (s *Session) selectedCharacterID(ctx context.Context) (string, error) {
 }
 
 func (s *Session) pushCharacterInventory(ctx context.Context) error {
-	characterID, err := s.selectedCharacterID(ctx)
-	if err != nil {
-		return err
-	}
-	sequence := s.nextResourceSeq(ctx)
-	payload, err := ProjectCharacterInventory(ctx, s.server.Store, characterID, sequence)
-	if err != nil {
-		return err
-	}
-	return s.sendEncrypted(ctx, MsgResourceList, 2, payload)
+	return s.pushConstructedCharacterInventory(ctx, "")
 }
 
 func (s *Session) pushConstructedCharacterInventory(ctx context.Context, characterID string) error {
@@ -2065,7 +2105,10 @@ func (s *Session) pushConstructedCharacterInventory(ctx context.Context, charact
 			return err
 		}
 	}
-	sequence := s.nextResourceSeq(ctx)
+	sequence, err := s.nextResourceSeq(ctx)
+	if err != nil {
+		return err
+	}
 	payload, err := ProjectCharacterInventory(ctx, s.server.Store, characterID, sequence)
 	if err != nil {
 		return err
@@ -2099,42 +2142,8 @@ func (s *Session) pushConstructedCharacterInventory(ctx context.Context, charact
 
 func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) error {
 	switch event.Type {
-	case "api_inventory_sync":
+	case "api_inventory_sync", "equipment_sync":
 		return s.pushAPIInventory(ctx, event)
-	case "equipment_sync":
-		if s.role != "main" {
-			return nil
-		}
-		cid, err := s.selectedCharacterID(ctx)
-		if err != nil {
-			return err
-		}
-		payload, err := BuildEquippedWeaponUpdate(ctx, s.server.Store, cid, s.nextResourceSeq(ctx))
-		if err != nil {
-			return err
-		}
-		items, err := s.server.Store.ItemsForCharacter(ctx, cid)
-		if err != nil {
-			return err
-		}
-		character, err := s.server.Store.Character(ctx, cid)
-		if err != nil {
-			return err
-		}
-		body, err := buildGameplayEquipmentBody(items, character.Class)
-		if err != nil {
-			return err
-		}
-		parentKey, characterKey, err := ownedInvestmentKeys(ctx, s.server.Store, cid)
-		if err != nil {
-			return err
-		}
-		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: parentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, parentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: characterKey, Body: body}}}}}
-		worldPayload, err := world.MarshalPayload()
-		if err != nil {
-			return err
-		}
-		return s.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), worldPayload), outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)})
 	case "quest_progress_sync":
 		return s.pushPersistedQuestProgress(ctx, event.Payload)
 	case "inventory_resource_constructed":

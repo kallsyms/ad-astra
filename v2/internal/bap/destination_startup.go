@@ -184,13 +184,10 @@ func (core *selectedAccountCore) advanceDestinationStartup(clock uint32) (bool, 
 		if startup.CinematicKey == nil {
 			core.activateDestinationObjective()
 		} else {
-			if clock > 0x7fffffff {
-				return false, fmt.Errorf("cinematic start exceeds signed sensor clock")
+			if err := startCinematic(&startup.Cinematic, &clock); err != nil {
+				return false, err
 			}
 			startup.Lifetime.Phase = ActivityLifetimeCinematic
-			startup.Cinematic.Unknown00 = int32(clock)
-			startup.Cinematic.Phase = CinematicPlaying
-			startup.Cinematic.Unknown08 = true
 		}
 		changed = true
 	}
@@ -201,37 +198,15 @@ func (core *selectedAccountCore) observeDestinationCinematic(event uint16, in Ci
 	if startup == nil || startup.CinematicKey == nil || startup.Complete || startup.PlayableRequested {
 		return false, nil
 	}
-	key := StorySensorKey{in.Sensor.Registry, int(in.Sensor.Family), int(in.Sensor.Index)}
-	if !in.ownedBy(core.Join.Identity.CharacterKey) || key != *startup.CinematicKey {
+	key := *startup.CinematicKey
+	feedback, changed, accepted := applyCinematicIncident(&startup.Cinematic, cinematicFeedback{LastSerial: startup.LastIncident}, core.Join.Identity.CharacterKey, key, false, event, in)
+	if !accepted {
 		return false, nil
 	}
-	if startup.Cinematic.Phase != CinematicPlaying && startup.Cinematic.Phase != CinematicStopping {
+	startup.LastIncident = feedback.LastSerial
+	if !changed {
 		return false, nil
 	}
-	if startup.LastIncident != nil && int32(in.Header.Serial-*startup.LastIncident) <= 0 {
-		return false, nil
-	}
-	// The payload's signed+48 is not the command ID. Subject, admitted stream,
-	// sensor identity and monotonic client event serial establish this event's scope.
-	switch event {
-	case IncidentCinematicStarted:
-		startup.LastIncident = resourcePointer(in.Header.Serial)
-		return false, nil
-	case IncidentCinematicEnded:
-		if startup.Cinematic.Phase != CinematicPlaying {
-			return false, nil
-		}
-		startup.Cinematic.Phase = CinematicStopping
-		startup.Cinematic.Unknown08 = false
-		startup.Cinematic.Unknown18 = []uint64{core.Join.Identity.CharacterKey}
-	case IncidentCinematicRetired:
-		// Skip can retire directly without a preceding ended event.
-		startup.Cinematic = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}
-
-	default:
-		return false, nil
-	}
-	startup.LastIncident = resourcePointer(in.Header.Serial)
 	// Client feedback records intent. The shared whole-write receipt commits
 	// the movie and its dependent playable load together.
 	if startup.observed == nil {

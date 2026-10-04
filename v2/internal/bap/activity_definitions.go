@@ -1,0 +1,259 @@
+package bap
+
+// One catalog ties protocol identity, resource/global metadata, routing and
+// metrics to an activity. Mission rewards remain investment policy, joined by
+// this identity; authored controllers remain in their package scene catalogs.
+type activityDefinition struct {
+	Kind, Catalog, Destination string
+	MissionLevel               uint8
+	StoryProtocol              bool
+	Completes                  bool
+	RewardItems                []uint16
+	Global                     ActivityGlobalDefinition
+}
+
+var activityDefinitions = map[DirectorSelection]activityDefinition{
+
+	towerActivity: {
+		Kind:          "tower",
+		Catalog:       "",
+		Destination:   "tower",
+		MissionLevel:  0,
+		StoryProtocol: false,
+		Completes:     false,
+		RewardItems:   []uint16{},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    1,
+			Scenario:         "city_tower_default1",
+			BubbleCount:      5,
+			InitialInsertion: 24,
+			InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum:  0xdf967705,
+			WorldChecksum:    0xdf967705,
+			InitialVariables: []ActivityVariable{activityBoolean(activityVariableAllowIdleControllers, true)},
+		},
+	},
+
+	guardianActivity: {
+		Kind:          "guardian-intro",
+		Catalog:       "guardian",
+		Destination:   "cosmodrome",
+		MissionLevel:  1,
+		StoryProtocol: false,
+		Completes:     true,
+		RewardItems:   []uint16{0x8dbd},
+		Global: func() ActivityGlobalDefinition {
+			d := ActivityGlobalDefinition{
+				ActivityIndex:    161,
+				InitialLoad:      InitialActivityLoadCinematic,
+				Scenario:         "act_cosmo_m0_highway",
+				BubbleCount:      22,
+				InitialInsertion: 113,
+				InitialSpawnHash: 0xeaec2335,
+				PrimaryChecksum:  0x8fe07299,
+				WorldChecksum:    0xe354f1ea,
+				ResolverControl:  1,
+			}
+			d.InitialVariables = append(missionObjectiveVariables(), activityBoolean(activityVariableAllowIdleControllers, true), activityReal(activityVariableCompleteTimer, 0), activityReal(0x91d94faa, 1.75), activityBoolean(0x65a69a6a, true))
+			return d
+		}(),
+	},
+
+	cityArrivalActivity: {
+		Kind:          "city-arrival",
+		Catalog:       "city",
+		Destination:   "tower",
+		MissionLevel:  1,
+		StoryProtocol: false,
+		Completes:     false,
+		RewardItems:   []uint16{},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    162,
+			InitialLoad:      InitialActivityLoadCinematic,
+			Scenario:         "cine_reveal",
+			BubbleCount:      4,
+			InitialInsertion: 25,
+			InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum:  0x14cda256,
+			WorldChecksum:    0xd56dca6e,
+			ResolverControl:  1,
+			InitialVariables: []ActivityVariable{activityByteArray(activityVariableObjectiveType, [16]int8{}), activityByteArray(activityVariableObjectiveParameter, [16]int8{}), activityReal(activityVariableCompleteTimer, 0), activityReal(activityVariablePostgameTimer, 0)},
+		},
+	},
+
+	restorationActivity: {
+		Kind:          "restoration",
+		Catalog:       "restoration",
+		Destination:   "cosmodrome",
+		MissionLevel:  2,
+		StoryProtocol: true,
+		Completes:     true,
+		RewardItems:   []uint16{0x80cf, 0x87e7},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    163,
+			Scenario:         "act_cosmo_m0_5_hangar",
+			BubbleCount:      22,
+			InitialInsertion: 56,
+			InitialSpawnHash: 0x2ea8fb98,
+			PrimaryChecksum:  0x31429b32,
+			WorldChecksum:    0xe354f1ea,
+			InitialVariables: missionObjectiveVariables(),
+		},
+	},
+
+	darkWithinActivity: {
+		Kind:          "dark-within",
+		Catalog:       "dark-within",
+		Destination:   "cosmodrome",
+		MissionLevel:  3,
+		StoryProtocol: true,
+		Completes:     true,
+		RewardItems:   []uint16{0x87ee, 0x80e5},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    165,
+			Scenario:         "act_cosmo_m1_dome_a",
+			BubbleCount:      22,
+			InitialInsertion: 56,
+			InitialSpawnHash: 0xae62b01b,
+			PrimaryChecksum:  0x42fe77a5,
+			WorldChecksum:    0xe354f1ea,
+			InitialVariables: missionObjectiveVariables(),
+		},
+	},
+
+	warmindActivity: {
+		Kind:          "warmind",
+		Catalog:       "warmind",
+		Destination:   "cosmodrome",
+		MissionLevel:  4,
+		StoryProtocol: true,
+		Completes:     true,
+		RewardItems:   []uint16{0x80e2, 0x87ea},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    167,
+			Scenario:         "act_cosmo_m2_dome_c",
+			BubbleCount:      22,
+			InitialInsertion: 56,
+			InitialSpawnHash: 0xae62b01b,
+			PrimaryChecksum:  0xc7a70681,
+			WorldChecksum:    0xe354f1ea,
+			InitialVariables: missionObjectiveVariables(),
+		},
+	},
+
+	moonDarkBeyondActivity: {
+		Kind:          "moon",
+		Catalog:       "moon",
+		Destination:   "moon",
+		MissionLevel:  7,
+		StoryProtocol: false,
+		Completes:     false,
+		RewardItems:   []uint16{},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    171,
+			Scenario:         "act_moon_m1_launchtubes",
+			InitialLoad:      InitialActivityLoadCinematic,
+			BubbleCount:      15,
+			DisabledBubbles:  []int{0, 4},
+			InitialInsertion: 9,
+			InitialSpawnHash: 0x87875158,
+			PrimaryChecksum:  0xde8eb9b4,
+			WorldChecksum:    0x4776b394,
+			InitialVariables: missionObjectiveVariables(),
+		},
+	},
+
+	venusIshtarActivity: {
+		Kind:          "venus",
+		Catalog:       "venus",
+		Destination:   "venus",
+		MissionLevel:  11,
+		StoryProtocol: false,
+		Completes:     false,
+		RewardItems:   []uint16{},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    184,
+			Scenario:         "act_venus_m02_southern_tides",
+			BubbleCount:      29,
+			DisabledBubbles:  []int{14, 19},
+			InitialInsertion: 80,
+			InitialSpawnHash: 0xbac57d4b,
+			PrimaryChecksum:  0x31a42294,
+			WorldChecksum:    0xe24950ec,
+			InitialVariables: missionObjectiveVariables(),
+		},
+	},
+
+	marsExclusionZoneActivity: {
+		Kind:          "mars",
+		Catalog:       "mars",
+		Destination:   "mars",
+		MissionLevel:  15,
+		StoryProtocol: false,
+		Completes:     false,
+		RewardItems:   []uint16{},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    193,
+			Scenario:         "act_mars_m01_valley",
+			InitialLoad:      InitialActivityLoadCinematic,
+			BubbleCount:      29,
+			InitialInsertion: 145,
+			InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum:  0xfaed265c,
+			WorldChecksum:    0x325c4bed,
+			InitialVariables: missionObjectiveVariables(),
+		},
+	},
+
+	cosmodromePatrolActivity: {
+		Kind:          "cosmodrome-patrol",
+		Catalog:       "patrol",
+		Destination:   "cosmodrome",
+		MissionLevel:  4,
+		StoryProtocol: true,
+		Completes:     false,
+		RewardItems:   []uint16{},
+		Global: func() ActivityGlobalDefinition {
+			d := ActivityGlobalDefinition{
+				ActivityIndex:    90,
+				Scenario:         "patrol_deltas_com01",
+				BubbleCount:      22,
+				InitialInsertion: 56,
+				InitialSpawnHash: EmptyDefinitionHash,
+				PrimaryChecksum:  0x6a556a7f,
+				WorldChecksum:    0xe354f1ea,
+			}
+			d.InitialVariables = append([]ActivityVariable{activityBoolean(0x06e8f892, true)}, missionObjectiveVariables()...)
+			return d
+		}(),
+	},
+
+	devilsLairActivity: {
+		Kind:          "devils-lair",
+		Catalog:       "devils-lair",
+		Destination:   "cosmodrome",
+		MissionLevel:  8,
+		StoryProtocol: true,
+		Completes:     true,
+		RewardItems:   []uint16{},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex:    299,
+			Scenario:         "cosmo_portal_1",
+			BubbleCount:      22,
+			InitialInsertion: 160,
+			InitialSpawnHash: 0x70808b57,
+			PrimaryChecksum:  0x7bafa9d6,
+			WorldChecksum:    0xe354f1ea,
+			InitialVariables: []ActivityVariable{activityBoolean(0x06e8f892, true), activityByteArray(activityVariableObjectiveType, [16]int8{1, 3, 1, 3, 1, 2}), activityByteArray(activityVariableObjectiveParameter, [16]int8{20, 1, 20, 1, 20, 1}), activityReal(0x11fec628, 30)},
+		},
+	},
+}
+
+func activityDefinitionByKind(kind string) (activityDefinition, bool) {
+	for _, d := range activityDefinitions {
+		if d.Kind == kind {
+			return d, true
+		}
+	}
+	return activityDefinition{}, false
+}

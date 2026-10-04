@@ -135,16 +135,17 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 		if main.registryAccountID() != s.registryAccountID() || main.closed.Load() {
 			continue
 		}
-		selected, e := main.selectedCharacterID(ctx)
+		_, selected, e := main.accountProjectionState(ctx)
 		if e != nil {
-			return e
+			slog.Warn("guardian inventory recipient unavailable", "session_id", main.id, "err", e)
+			continue
 		}
-		if selected != character.ID {
+		if selected.ID != character.ID {
 			continue
 		}
 		data, _ := json.Marshal(map[string]string{"character_id": character.ID})
 		if err := main.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: data}); err != nil {
-			return err
+			slog.Warn("guardian inventory delivery failed", "session_id", main.id, "err", err)
 		}
 	}
 	s.mu.Lock()

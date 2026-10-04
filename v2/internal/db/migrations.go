@@ -46,6 +46,14 @@ func (s *Store) migrate(ctx context.Context) error {
 		step("missing-created-character-history", initializeMissingCharacterHistoryTx),
 		step("missing-legacy-demo-baselines", initializeLegacyDemoBaselinesTx),
 		step("recover-inventory-order-counter", initializeReferenceOrdersTx),
+		step("per-login-bap-keys", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS login_session_keys (
+             token_hash TEXT PRIMARY KEY REFERENCES login_sessions(token_hash) ON DELETE CASCADE,
+             key_hex TEXT NOT NULL CHECK(length(key_hex)=32),
+             mac_key_hex TEXT NOT NULL CHECK(length(mac_key_hex)=32))`)
+			return err
+		}),
+		step("explicit-account-parent-key", removeAccountParentDefaultTx),
 	})
 }
 
@@ -57,7 +65,7 @@ func adoptGameSchemaTx(ctx context.Context, tx *transaction) error {
 	}
 	// These are the documented pre-versioning shape differences. CREATE IF NOT
 	// EXISTS alone does not upgrade an old table. Ownerless events stay NULL.
-	if err := persistence.EnsureColumn(ctx, tx.Tx, "accounts", "parent_key_hex", "TEXT NOT NULL DEFAULT '4000000007bad13f'"); err != nil {
+	if err := persistence.EnsureColumn(ctx, tx.Tx, "accounts", "parent_key_hex", "TEXT NOT NULL DEFAULT ''"); err != nil {
 		return err
 	}
 	if err := persistence.EnsureColumn(ctx, tx.Tx, "debug_events", "owner_account_id", "TEXT REFERENCES accounts(id)"); err != nil {
@@ -95,7 +103,7 @@ func gameSchema(postgres bool) []string {
 		`CREATE TABLE IF NOT EXISTS accounts (
 		id TEXT PRIMARY KEY,
 		display_name TEXT NOT NULL,
-		parent_key_hex TEXT NOT NULL DEFAULT '4000000007bad13f',
+		parent_key_hex TEXT NOT NULL,
 		selected_character_id TEXT,
 		service_token_hex TEXT NOT NULL,
 		created_at TEXT NOT NULL,

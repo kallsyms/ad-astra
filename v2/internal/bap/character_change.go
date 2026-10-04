@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // Change-character invalidates client caches, not inventory ownership. Retail
@@ -62,8 +64,8 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 			}
 			body = w.Bytes()
 		} else {
-			body = make([]byte, 9)
-			body[0] = 0x40
+			var deselected uint64
+			body = (bapwire.AccountCharacterLinks{SelectedCharacter: &deselected}).Marshal()
 		}
 		children = append(children, ResourceChild{Token: row.account, Key: ak, Body: body})
 		last = s.nextResourceSeqForParent(ctx, row.parent, ak, 1)

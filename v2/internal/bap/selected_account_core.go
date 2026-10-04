@@ -80,55 +80,37 @@ func (b *towerBubbleState) generatedResponse(token [8]byte, kind SelectedAccount
 
 // Full ownership snapshots initialize every authored map slot and the global
 // slot. Absent zero-owner fields use the native initializer's zero defaults.
-func (b *towerBubbleState) initialSensorOwnership(token [8]byte, count int32, acquire bool, records []orderedInitialSensorRecord) SelectedAccountResponse {
-	var w SchemaBitWriter
-	w.WriteUint(uint64(b.sensorEpoch), 8)
-	w.WriteBit(true)
-	for i := range b.sensorOwners {
-		enabled := acquire && (i < int(count) || i == 64)
-		b.sensorOwners[i].enabled = enabled
-		if enabled {
-			b.sensorOwners[i].owner = b.sensorOwner
-			b.sensorOwners[i].generation = 1
-		}
-		w.WriteBit(enabled)
-	}
-	w.WriteBit(true)
-	// The authored count is initialized once; acquisition changes ownership,
-	// retaining that count. These are distinct optional fields on the wire.
-	w.WriteBit(!acquire)
+func (b *towerBubbleState) initialSensorOwnership(token [8]byte, count int32, acquire bool, records []orderedInitialSensorRecord) (SelectedAccountResponse, error) {
+	state := &SensorOwnershipState{}
+	delta := &SensorOwnershipDelta{State: state}
 	if !acquire {
-		w.WriteUint(uint64(uint32(count)^0x80000000), 32)
+		state.Unknown00 = &count
 	}
-	for _, owner := range b.sensorOwners {
-		w.WriteBit(owner.enabled)
+	for i := range b.sensorOwners {
+		owner := &b.sensorOwners[i]
+		owner.enabled = acquire && (i < int(count) || i == 64)
+		delta.Changed[i] = owner.enabled
 		if owner.enabled {
-			w.WriteUint(owner.owner, 64)
+			owner.owner = b.sensorOwner
+			owner.generation = 1
 		}
-		w.WriteBit(owner.enabled)
+		slot := &state.Slots[i]
 		if owner.enabled {
-			w.WriteUint(uint64(owner.generation), 16)
+			slot.Peer = resourcePointer(owner.owner)
+			slot.Generation = resourcePointer(owner.generation)
 		}
-		w.WriteBit(owner.ready)
+		slot.Ready = owner.ready
 	}
 	if acquire {
 		b.reserveSensorSequence(time.Now())
 	} else {
-		// Initial S05 follows the S04 anchor sampled for this admission.
 		b.sensorSequence++
 	}
-	w.WriteUint(uint64(b.sensorSequence), 32)
-	w.WriteBit(!acquire)
-	for _, record := range records {
-		w.WriteBit(true)
-		w.WriteUint(uint64(record.Key.Key), 32)
-		w.WriteUint(uint64(record.Key.Variant+1), 7)
-		w.WriteUint(uint64(record.Key.Index+32768), 16)
-		w.WriteUint(uint64(record.Bits), 32)
-		writeOpaqueBits(&w, record.Data, record.Bits)
+	body, err := marshalSensorStream(SensorStreamHeader{Epoch: b.sensorEpoch, Ownership: delta, Sequence: b.sensorSequence, StreamStart: !acquire}, records)
+	if err != nil {
+		return SelectedAccountResponse{}, err
 	}
-	w.WriteBit(false)
-	return b.generatedResponse(token, SASensorAuthUpdate, w.Bytes())
+	return b.generatedResponse(token, SASensorAuthUpdate, body), nil
 }
 
 func (s *Session) ownedActivitySelection() DirectorSelection {
@@ -300,7 +282,11 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 			return nil, err
 		}
 	}
-	return []SelectedAccountResponse{b.generatedResponse(req.ServiceToken, 4, body), b.initialSensorOwnership(req.ServiceToken, definition.BubbleCount, false, initialSensors), b.generatedResponse(req.ServiceToken, 0, grant), b.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal())}, nil
+	ownership, err := b.initialSensorOwnership(req.ServiceToken, definition.BubbleCount, false, initialSensors)
+	if err != nil {
+		return nil, err
+	}
+	return []SelectedAccountResponse{b.generatedResponse(req.ServiceToken, 4, body), ownership, b.generatedResponse(req.ServiceToken, 0, grant), b.generatedResponse(req.ServiceToken, SAReplicateMembership, core.Membership.marshal())}, nil
 }
 
 func (s *Session) publishSelectedAccountCore(req SelectedAccountRequest) ([]SelectedAccountResponse, error) {
@@ -342,7 +328,11 @@ func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAcc
 	b := &s.towerBubble
 	b.global = body
 	b.world = core.World.Marshal()
-	rows := []SelectedAccountResponse{b.generatedResponse(token, SAGlobalActivityState, body), b.generatedResponse(token, 2, b.world), b.initialSensorOwnership(token, core.Definition.BubbleCount, true, nil)}
+	ownership, err := b.initialSensorOwnership(token, core.Definition.BubbleCount, true, nil)
+	if err != nil {
+		return nil, err
+	}
+	rows := []SelectedAccountResponse{b.generatedResponse(token, SAGlobalActivityState, body), b.generatedResponse(token, 2, b.world), ownership}
 	var characters [20]uint64
 	characters[0] = core.Join.Identity.CharacterKey
 	var scene []byte

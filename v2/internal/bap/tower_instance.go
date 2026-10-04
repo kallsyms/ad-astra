@@ -54,13 +54,15 @@ func (s *Session) associatedMain() *Session {
 	if s.role == "main" {
 		return s
 	}
+	if s.server.RequireAuthentication && s.authenticatedAccountID == "" {
+		return nil
+	}
+	r := s.server.Registry
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	var result *Session
-	for _, main := range s.server.Registry.sessionsForRole("main") {
-		if s.server.RequireAuthentication {
-			if s.authenticatedAccountID == "" || main.authenticatedAccountID != s.authenticatedAccountID {
-				continue
-			}
-		} else if connectionHost(main.remote) != connectionHost(s.remote) {
+	for _, main := range r.mainSessions[s.mainBindingKey()] {
+		if main.closed.Load() {
 			continue
 		}
 		if result != nil {
@@ -69,6 +71,13 @@ func (s *Session) associatedMain() *Session {
 		result = main
 	}
 	return result
+}
+
+func (s *Session) mainBindingKey() string {
+	if s.server != nil && s.server.RequireAuthentication {
+		return "account:" + s.authenticatedAccountID
+	}
+	return "host:" + connectionHost(s.remote)
 }
 
 func (s *Session) towerDirector(req DirectorActivityRequest) []byte {

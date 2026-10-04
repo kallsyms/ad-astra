@@ -79,3 +79,38 @@ func (r *SchemaBitReader) ReadUint(width int) (uint64, error) {
 func (r *SchemaBitReader) BitOffset() int {
 	return r.Position
 }
+
+// WriteRange appends a validated MSB-first bit range without byte padding.
+func (w *SchemaBitWriter) WriteRange(data []byte, start, end int) {
+	if start < 0 || end < start || end > len(data)*8 {
+		panic("bitstream: invalid bit range")
+	}
+	for bit := start; bit < end; bit++ {
+		w.WriteBit(BitAt(data, bit) != 0)
+	}
+}
+
+func (r *SchemaBitReader) ReadBits(count int) ([]byte, error) {
+	if count < 0 || r.Position < 0 || count > len(r.Data)*8-r.Position {
+		return nil, fmt.Errorf("bitstream: invalid bit extent")
+	}
+	var w SchemaBitWriter
+	w.WriteRange(r.Data, r.Position, r.Position+count)
+	r.Position += count
+	return w.Bytes(), nil
+}
+
+func ReadUintAt(data []byte, offset, width int) uint64 {
+	r := SchemaBitReader{Data: data, Position: offset}
+	value, _ := r.ReadUint(width)
+	return value
+}
+
+func WriteUintAt(data []byte, offset, width int, value uint64) {
+	if width < 0 || width > 64 || offset < 0 || offset+width > len(data)*8 {
+		panic("bitstream: invalid integer range")
+	}
+	for i := 0; i < width; i++ {
+		SetBit(data, offset+i, byte(value>>uint(width-i-1))&1)
+	}
+}

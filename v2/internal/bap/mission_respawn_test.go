@@ -28,7 +28,7 @@ func nativeMissionRespawnForTest(t *testing.T, frame int) SelectedAccountRequest
 func TestMissionRespawnNativeClass(t *testing.T) {
 	for _, frame := range []int{55135, 56828, 56885, 57576, 57627} {
 		req := nativeMissionRespawnForTest(t, frame)
-		in, err := DecodeStoryIncident(req.Marshal()[21:])
+		in, err := DecodeStoryIncident(req.Body)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -46,7 +46,7 @@ func TestMissionRespawnNativeClass(t *testing.T) {
 		func(in *StoryIncident) { in.Payload = in.Payload[:75] },
 		func(in *StoryIncident) { writeMSBUintBits(in.Payload, 32, 3, 1) },
 	} {
-		in, err := DecodeStoryIncident(req.Marshal()[21:])
+		in, err := DecodeStoryIncident(req.Body)
 		if err != nil {
 			t.Fatal(err)
 		}

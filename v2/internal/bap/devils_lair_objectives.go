@@ -74,7 +74,7 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 	epoch, _ := snapshot["sceneEpoch"].(float64)
 	phase, _ := snapshot["phase"].(string)
 	if req.Kind == SAKind06 {
-		in, err := DecodeStorySense(req.Marshal()[21:])
+		in, err := DecodeStorySense(req.Body)
 		if err != nil {
 			return nil
 		}
@@ -150,7 +150,7 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 			}
 		}
 	} else if req.Kind == SAIncident && sceneID == "refinery" {
-		in, err := DecodeStoryIncident(req.Marshal()[21:])
+		in, err := DecodeStoryIncident(req.Body)
 		if err != nil || len(in.Events) != 1 || len(in.Arguments) != 0 {
 			return nil
 		}

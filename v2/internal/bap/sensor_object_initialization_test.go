@@ -29,36 +29,36 @@ func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
 		{"Warmind terminal initial", terminalBody, StorySensorKey{0x85639451, 4, 47}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
 				{Filter: &ObjectFilterArgument{Field0: 1, Reference: &StorySensorKey{0x85639451, 33, 54}}},
-				{Fields: &ObjectArgumentFields{Field2: 1}},
+				{Fields: &ObjectArgumentFields{Unknown08: 1}},
 			},
 		}, 537, true},
 		{"Warmind array initial", terminalBody, StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1}},
+				{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1}},
 				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 			},
 		}, 485, true},
 		{"Warmind array prepared", nativeInitialFrameForReplacement(t, 58434, 0), StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Field0: 1, Field1: 1, Field2: 1, Field3: 1, Field4: 1, Field6: 2, Field7: 1}},
+				{Fields: &ObjectArgumentFields{Unknown00: 1, Unknown04: 1, Unknown08: 1, Unknown0C: 1, Unknown10: 1, Unknown18: 2, Unknown1C: 1}},
 				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 			},
 		}, 485, false},
 		{"Warmind array activation", nativeInitialFrameForReplacement(t, 60654, 114), StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Field0: 1, Field1: 1, Field2: 1, Field3: 1, Field4: 1, Field6: 3, Field7: 1, Field8: 1}},
+				{Fields: &ObjectArgumentFields{Unknown00: 1, Unknown04: 1, Unknown08: 1, Unknown0C: 1, Unknown10: 1, Unknown18: 3, Unknown1C: 1, Unknown20: 1}},
 				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 			},
 		}, 485, false},
 		{"Warmind pipe door opens", nativeInitialFrameForReplacement(t, 58520, 85), StorySensorKey{0x85639451, 4, 0}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1, Field8: 1}},
+				{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}},
 			},
 		}, 414, false},
 		{"Restoration network closure", nativeInitialFrameForReplacement(t, 3403, 107), StorySensorKey{0xd7f68da0, 4, 53}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
 				{Filter: &ObjectFilterArgument{Field0: 1, Reference: &StorySensorKey{0xd7f68da0, 33, 72}}},
-				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 3}},
+				{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 3}},
 			},
 		}, 537, false},
 	} {
@@ -108,9 +108,9 @@ func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: -2}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 3}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Reference: &StorySensorKey{1, 127, 0}}}}},
-		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field2: float32(math.NaN())}}}},
-		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field5: float32(math.Inf(1))}}}},
-		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field8: float32(math.Inf(-1))}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: float32(math.NaN())}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown14: float32(math.Inf(1))}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown20: float32(math.Inf(-1))}}}},
 		{Source: &StorySensorKey{EmptyDefinitionHash, 0, 0}},
 		{Source: &StorySensorKey{1, -1, 0}},
 		{Source: &StorySensorKey{1, 0, -1}},

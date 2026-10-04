@@ -610,13 +610,7 @@ ORDER BY owner_account_id, character_id, bucket, id`, s.accountID, s.accountID)
 }
 
 func (s *Store) SelectedAccount(ctx context.Context) (Account, Character, error) {
-	var account Account
-	err := s.db.QueryRowContext(ctx, `
-SELECT id, display_name, parent_key_hex, coalesce(selected_character_id,''), service_token_hex, created_at, updated_at
-FROM accounts
-WHERE (? = '' OR id = ?)
-ORDER BY id
-LIMIT 1`, s.accountID, s.accountID).Scan(&account.ID, &account.DisplayName, &account.ParentKeyHex, &account.SelectedCharacterID, &account.ServiceTokenHex, &account.CreatedAt, &account.UpdatedAt)
+	account, err := s.CurrentAccount(ctx)
 	if err != nil {
 		return Account{}, Character{}, err
 	}
@@ -790,7 +784,9 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 		accountID = s.accountID
 	}
 	if accountID == "" {
-		if err := tx.QueryRowContext(ctx, `SELECT id FROM accounts ORDER BY id LIMIT 1`).Scan(&accountID); err != nil {
+		var err error
+		accountID, err = singleAccountID(ctx, tx)
+		if err != nil {
 			if !errors.Is(err, sql.ErrNoRows) {
 				return "", err
 			}

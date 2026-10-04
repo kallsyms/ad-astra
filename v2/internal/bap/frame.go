@@ -4,8 +4,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
-
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 const (
@@ -71,18 +69,6 @@ func BuildPlaintext(msgID uint16, context uint32, payload []byte) []byte {
 
 func BuildClearBAPMessage(msgID uint16, context uint32, payload []byte) []byte {
 	return BuildFrame(FrameKindClear, BuildPlaintext(msgID, context, payload))
-}
-
-func loginResponsePayload() []byte {
-	record := sessionRecord()
-	payload := make([]byte, 2+len(record))
-	binary.BigEndian.PutUint16(payload[0:2], StatusOK)
-	copy(payload[2:], record)
-	return payload
-}
-
-func sessionRecord() []byte {
-	return bapwire.MustSealLocalSessionRecord(sessionPlaintext(), retailBAPTokenKey, retailBAPTokenMACKey)
 }
 
 func encryptedBAPMessage(crypto *sessionCrypto, msgID uint16, context uint32, payload []byte) ([]byte, error) {

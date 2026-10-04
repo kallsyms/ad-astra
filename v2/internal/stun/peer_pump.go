@@ -20,6 +20,7 @@ func (s *Server) servePeerPump(ctx context.Context, conn *net.UDPConn) {
 			return
 		case <-ticker.C:
 			s.bddtlsMu.Lock()
+			s.pruneBDDTLSSessionsLocked(time.Now())
 			sessions := make([]*demonwareBDDTLSSession, 0, len(s.bddtlsSessions))
 			for _, session := range s.bddtlsSessions {
 				sessions = append(sessions, session)

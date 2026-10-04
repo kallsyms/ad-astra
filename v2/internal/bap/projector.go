@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	defaultAccountParentKey            = 0x4000000007bad13f
 	runtimeItemChildToken              = BAP7BTokenRuntimeItem
 	accountSummaryChildToken           = BAP7BTokenAccountContainer
 	selectedCharacterSummaryChildToken = BAP7BTokenSelectedActivity
@@ -186,43 +185,6 @@ func isWeaponDBItem(item db.Item) bool {
 	default:
 		return false
 	}
-}
-
-func writeMSBUintBits(buf []byte, bitOffset int, width int, value uint64) {
-	for i := 0; i < width; i++ {
-		shift := width - 1 - i
-		bit := (value >> shift) & 1
-		setMSBBit(buf, bitOffset+i, bit == 1)
-	}
-}
-
-func setMSBBit(buf []byte, bitOffset int, value bool) {
-	byteIndex := bitOffset / 8
-	if byteIndex < 0 || byteIndex >= len(buf) {
-		return
-	}
-	mask := byte(1 << uint(7-(bitOffset%8)))
-	if value {
-		buf[byteIndex] |= mask
-		return
-	}
-	buf[byteIndex] &^= mask
-}
-
-func readMSBUintBits(buf []byte, bitOffset int, width int) uint64 {
-	var out uint64
-	for i := 0; i < width; i++ {
-		byteIndex := (bitOffset + i) / 8
-		if byteIndex < 0 || byteIndex >= len(buf) {
-			return out
-		}
-		mask := byte(1 << uint(7-((bitOffset+i)%8)))
-		out <<= 1
-		if buf[byteIndex]&mask != 0 {
-			out |= 1
-		}
-	}
-	return out
 }
 
 func parseHexUint64(text string) (uint64, error) {

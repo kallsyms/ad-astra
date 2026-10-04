@@ -33,7 +33,7 @@ func TestWorldAuthorityHardwareReferences(t *testing.T) {
 		if err != nil || req.Kind != SAClientAuthoritativeDataUpdate || len(req.Body) != size {
 			continue
 		}
-		data := req.Marshal()[21:]
+		data := req.Body
 		d, ok := decodeWorldAuthority(data)
 		if !ok {
 			t.Fatalf("frame %d did not decode", row.FrameOrder)

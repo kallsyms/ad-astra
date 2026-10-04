@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // IssueLogin binds a verified issuer/user pair, never an online-name or remote
@@ -36,8 +38,8 @@ func (s *Store) issueLoginAttempt(ctx context.Context, issuer, user, name string
 	return token, tx.Commit()
 }
 
-// IssueLocalLogin binds an explicitly insecure local SignOn to the same first
-// account that the unscoped local BAP service uses, including an empty roster.
+// IssueLocalLogin binds an explicitly insecure local SignOn to the explicit account view or the sole
+// account in a local database, including an empty roster.
 // It never manufactures an RPCN identity or seeds a character.
 func (s *Store) IssueLocalLogin(ctx context.Context, expires time.Time) ([]byte, error) {
 	return retryValue(ctx, func(ctx context.Context) ([]byte, error) {
@@ -46,23 +48,19 @@ func (s *Store) IssueLocalLogin(ctx context.Context, expires time.Time) ([]byte,
 }
 
 func (s *Store) issueLocalLoginAttempt(ctx context.Context, expires time.Time) ([]byte, error) {
-	accounts, err := s.ListAccounts(ctx)
+	account, err := s.CurrentAccount(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		account, err = s.EnsureDefaultAccount(ctx)
+	}
 	if err != nil {
 		return nil, err
-	}
-	if len(accounts) == 0 {
-		account, err := s.EnsureDefaultAccount(ctx)
-		if err != nil {
-			return nil, err
-		}
-		accounts = []Account{account}
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback()
-	token, err := issueLoginTx(ctx, tx, accounts[0].ID, expires)
+	token, err := issueLoginTx(ctx, tx, account.ID, expires)
 	if err != nil {
 		return nil, err
 	}
@@ -79,6 +77,13 @@ func issueLoginTx(ctx context.Context, tx *transaction, account string, expires 
 		return nil, err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO login_sessions(token_hash,account_id,expires_ms) VALUES(?,?,?)`, hex.EncodeToString(hash[:]), account, expires.UnixMilli()); err != nil {
+		return nil, err
+	}
+	keys, err := bapwire.NewTokenKeys()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO login_session_keys(token_hash,key_hex,mac_key_hex) VALUES(?,?,?)`, hex.EncodeToString(hash[:]), hex.EncodeToString(keys.Key[:]), hex.EncodeToString(keys.MACKey[:])); err != nil {
 		return nil, err
 	}
 	return token, nil
@@ -158,4 +163,28 @@ func (s *Store) FindRPCNAccount(ctx context.Context, issuer, user string) (Accou
 		return Account{}, e
 	}
 	return s.Account(ctx, id)
+}
+
+func (s *Store) LoginTokenKeys(ctx context.Context, token []byte) (bapwire.TokenKeys, error) {
+	var keys bapwire.TokenKeys
+	if len(token) != 32 {
+		return keys, errors.New("invalid login credential")
+	}
+	hash := sha256.Sum256(token)
+	var keyHex, macHex string
+	err := s.db.QueryRowContext(ctx, `SELECT k.key_hex,k.mac_key_hex FROM login_session_keys k JOIN login_sessions s ON s.token_hash=k.token_hash WHERE s.token_hash=? AND s.expires_ms>? AND (?='' OR s.account_id=?)`, hex.EncodeToString(hash[:]), time.Now().UnixMilli(), s.accountID, s.accountID).Scan(&keyHex, &macHex)
+	if err != nil {
+		return keys, err
+	}
+	key, err := hex.DecodeString(keyHex)
+	if err != nil || len(key) != len(keys.Key) {
+		return keys, errors.New("invalid login encryption key")
+	}
+	mac, err := hex.DecodeString(macHex)
+	if err != nil || len(mac) != len(keys.MACKey) {
+		return keys, errors.New("invalid login MAC key")
+	}
+	copy(keys.Key[:], key)
+	copy(keys.MACKey[:], mac)
+	return keys, nil
 }

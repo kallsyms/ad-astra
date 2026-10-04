@@ -1,18 +1,25 @@
 package bapwire
 
-import "crypto/aes"
+import (
+	"crypto/aes"
+	"crypto/rand"
+)
 
-// MustSealLocalSessionRecord constructs the deterministic local/replay login
-// envelope. Live callers select their own session keys before invoking it.
-func MustSealLocalSessionRecord(plaintext, key, macKey []byte) []byte {
-	if len(plaintext) != 0x20 {
-		panic("bap: session plaintext must be exactly one login record ciphertext block")
+// NewSessionRecord generates transport material independently for every socket,
+// including explicitly insecure local sessions. Four PKCS#7 bytes complete the
+// native 28-byte session material to the required AES block boundary.
+func NewSessionRecord(keys TokenKeys) ([]byte, []byte, error) {
+	plaintext := make([]byte, 32)
+	if _, err := rand.Read(plaintext[:28]); err != nil {
+		return nil, nil, err
+	}
+	for i := 28; i < len(plaintext); i++ {
+		plaintext[i] = 4
 	}
 	iv := make([]byte, aes.BlockSize)
-	copy(iv, "d1-local-bap-iv")
-	record, err := SealCBCRecord(plaintext, iv, key, macKey)
-	if err != nil {
-		panic(err)
+	if _, err := rand.Read(iv); err != nil {
+		return nil, nil, err
 	}
-	return record
+	record, err := SealCBCRecord(plaintext, iv, keys.Key[:], keys.MACKey[:])
+	return plaintext, record, err
 }

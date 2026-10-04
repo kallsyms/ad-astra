@@ -33,10 +33,7 @@ func buildDevilsLairPostgameBody(stage string) ([]byte, error) {
 }
 
 func rewriteDevilsLairPostgameController(baseline initialSensorRecord, stage string, phaseIndex int32) ([]byte, int, error) {
-	// 808008a3 has no per-field presence. Its variable map is at106 (6-bit
-	// count); the final optional-index vector has a3-bit count at338. Exactly
-	//341 bits proves both empty vectors. Never transplant the story controller's
-	//407-bit layout with its foreign 6620573f bool variable.
+	// The strike lifetime owns no mission parameter or optional-index entries.
 	if !validDevilsLairController(baseline) {
 		return nil, 0, fmt.Errorf("unsupported strike controller authority layout")
 	}
@@ -66,5 +63,6 @@ func rewriteDevilsLairPostgameController(baseline initialSensorRecord, stage str
 }
 
 func validDevilsLairController(baseline initialSensorRecord) bool {
-	return !(baseline.Bits != 341 || len(baseline.Data) != 43 || baseline.Data[42]&7 != 0 || bitAt(baseline.Data, 1) == 0 || readMSBUintBits(baseline.Data, 106, 6) != 0 || readMSBUintBits(baseline.Data, 338, 3) != 0)
+	state, err := readActivityLifetimeRecord(baseline)
+	return err == nil && len(state.Parameters) == 0 && len(state.Unknown4E8) == 0
 }

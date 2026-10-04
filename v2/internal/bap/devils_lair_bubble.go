@@ -17,13 +17,7 @@ func devilsSepiksScene() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	var w SchemaBitWriter
-	w.WriteUint(0, 8)
-	w.WriteBit(false)
-	w.WriteUint(0, 32)
-	// New scene streams must open the native manager gate (+0x614).
-	// With false, 0x1df690 returns before reading any constructor record.
-	w.WriteBit(true)
+	var records []orderedInitialSensorRecord
 	seen := map[StorySensorKey]bool{}
 	for _, body := range [][]byte{global, local} {
 		parsed, err := parseSensorInitializationRecords(body)
@@ -35,14 +29,8 @@ func devilsSepiksScene() ([]byte, error) {
 				return nil, fmt.Errorf("duplicate Sepiks constructor %+v", r.Key)
 			}
 			seen[r.Key] = true
-			w.WriteBit(true)
-			w.WriteUint(uint64(r.Key.Key), 32)
-			w.WriteUint(uint64(r.Key.Variant+1), 7)
-			w.WriteUint(uint64(r.Key.Index+32768), 16)
-			w.WriteUint(uint64(r.Bits), 32)
-			writeOpaqueBits(&w, r.Data, r.Bits)
+			records = append(records, r)
 		}
 	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
+	return marshalOrderedSensorRecords(records, true)
 }

@@ -25,7 +25,7 @@ func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccount
 		return err
 	}
 	if req.Kind == SAIncident {
-		in, err := DecodeStoryIncident(req.Marshal()[21:])
+		in, err := DecodeStoryIncident(req.Body)
 		if err != nil {
 			return nil
 		}
@@ -50,7 +50,7 @@ func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccount
 		s.mu.Unlock()
 	}
 	if req.Kind == SAKind06 {
-		in, err := DecodeStorySense(req.Marshal()[21:])
+		in, err := DecodeStorySense(req.Body)
 		if err != nil {
 			return nil
 		}

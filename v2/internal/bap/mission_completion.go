@@ -26,29 +26,17 @@ type missionCompletionPolicy struct {
 }
 
 func completionPolicy(kind string) (missionCompletionPolicy, bool) {
-	switch kind {
-	case "guardian-intro":
-		return missionCompletionPolicy{[]uint16{0x8dbd}, 40, 161, 1}, true
-	case "restoration":
-		// June16 main5341: Scoutmail and Calcutta-LR1; history42.
-		return missionCompletionPolicy{[]uint16{0x80cf, 0x87e7}, 42, 163, 2}, true
-	case "dark-within":
-		return missionCompletionPolicy{[]uint16{0x87ee, 0x80e5}, 43, 165, 3}, true
-	case "devils-lair":
-		// July27 main1064 selects native activity299/value8. The static
-		// activity completion mapping owns the history slot. Ordinary random
-		// gear is selected per character only when creating a new receipt.
-		flag, ok := investment.ActivityCompletionFlag(devilsLairHash)
+	for selection, definition := range activityDefinitions {
+		if definition.Kind != kind || !definition.Completes {
+			continue
+		}
+		flag, ok := investment.ActivityCompletionFlag(selection.ActivityHash)
 		if !ok {
 			return missionCompletionPolicy{}, false
 		}
-		return missionCompletionPolicy{nil, flag.SourceSlot, 299, 8}, true
-	case "warmind":
-		// June16 main60772: Gatewatch Type3 and Marshal-A1; history44.
-		return missionCompletionPolicy{[]uint16{0x80e2, 0x87ea}, 44, 167, 4}, true
-	default:
-		return missionCompletionPolicy{}, false
+		return missionCompletionPolicy{items: append([]uint16(nil), definition.RewardItems...), history: flag.SourceSlot, activity: uint16(definition.Global.ActivityIndex), statusValue: uint32(definition.MissionLevel)}, true
 	}
+	return missionCompletionPolicy{}, false
 }
 
 func (a *activityInstance) completeMission(ctx context.Context) error {
@@ -180,7 +168,11 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		return err
 	}
 	// Build both presentations from the exact same projected inventory state.
-	inventory, err := ProjectCharacterInventory(ctx, store, owner[1], main.nextResourceSeq(ctx))
+	resourceSequence, sequenceErr := main.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	inventory, err := ProjectCharacterInventory(ctx, store, owner[1], resourceSequence)
 	if err != nil {
 		return err
 	}
@@ -211,7 +203,11 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		if state == nil {
 			return fmt.Errorf("granted reward missing from projection")
 		}
-		rewards = append(rewards, missionRewardItem{State: state, Quantity: uint32(item.StackCount), Kind: uint16(item.RawBAPKind)})
+		rewardState, err := DecodeRuntimeItemState(state)
+		if err != nil {
+			return err
+		}
+		rewards = append(rewards, missionRewardItem{State: rewardState, Quantity: uint32(item.StackCount), Kind: uint16(item.RawBAPKind)})
 		admission.Children = append(admission.Children, ResourceChild{Token: runtimeItemChildToken, Key: key, Body: state})
 		ref := item.SelectedRef
 		if ref == nil {
@@ -282,7 +278,11 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	token := primary.serviceToken
 	primary.mu.Unlock()
 	statusBody := buildMissionCompletedStatusFor(token, policy.activity, policy.statusValue)
-	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: statusBody}}}}}
+	resourceSequence, sequenceErr = main.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: statusBody}}}}}
 	statusPayload, err := status.MarshalPayload()
 	if err != nil {
 		return err
@@ -427,24 +427,7 @@ func (a *activityInstance) sendMissionRecord(ctx context.Context, key StorySenso
 }
 
 func buildMissionRecordBody(key StorySensorKey, record []byte, n int) ([]byte, error) {
-	if n < 0 || n > len(record)*8 {
-		return nil, fmt.Errorf("invalid mission record length")
-	}
-	var w SchemaBitWriter
-	w.WriteUint(0, 8)
-	w.WriteBit(false)
-	w.WriteUint(0, 32)
-	w.WriteBit(false)
-	w.WriteBit(true)
-	w.WriteUint(uint64(key.Key), 32)
-	w.WriteUint(uint64(key.Variant+1), 7)
-	w.WriteUint(uint64(key.Index+32768), 16)
-	w.WriteUint(uint64(n), 32)
-	for bit := 0; bit < n; bit++ {
-		w.WriteBit(readMSBUintBits(record, bit, 1) != 0)
-	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
+	return marshalOrderedSensorRecords([]orderedInitialSensorRecord{{Key: key, initialSensorRecord: initialSensorRecord{Data: record, Bits: n}}}, false)
 }
 
 // Pending rewards reserve their dedicated slots until the player continues

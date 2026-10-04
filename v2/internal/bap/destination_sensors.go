@@ -6,30 +6,7 @@ import (
 )
 
 func destinationCatalog(selection DirectorSelection) string {
-	switch selection {
-	case devilsLairActivity:
-		return "devils-lair"
-	case cosmodromePatrolActivity:
-		return "patrol"
-	case restorationActivity:
-		return "restoration"
-	case darkWithinActivity:
-		return "dark-within"
-	case warmindActivity:
-		return "warmind"
-	case guardianActivity:
-		return "guardian"
-	case cityArrivalActivity:
-		return "city"
-	case moonDarkBeyondActivity:
-		return "moon"
-	case marsExclusionZoneActivity:
-		return "mars"
-	case venusIshtarActivity:
-		return "venus"
-	default:
-		return ""
-	}
+	return activityDefinitions[selection].Catalog
 }
 
 // Activity slice indices address one of eight authored states of a map bubble.

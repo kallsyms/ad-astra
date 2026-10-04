@@ -4446,10 +4446,13 @@ Astra, quit RPCS3 and run:
 ```sh
 uv run --with PyYAML tools/rpcn_link_ticket.py \
   --rpcn-config /path/to/rpcs3/rpcn.yml \
+  --challenge <challenge-from-your-account-page> \
   --output .d1/rpcn-link-ticket.txt
 ```
 
-Paste the resulting base64 ticket into the account UI while it is fresh.
+Paste the resulting base64 ticket into the same signed-in account page while it is fresh.
+The signed cookie binds this proof to that browser session; ordinary game tickets
+and linking tickets generated for another session are rejected.
 The account website also offers a standalone download at
 `/downloads/rpcn_link_ticket.py`, with Windows/macOS/Linux instructions. The
 repository command is a wrapper around that same embedded implementation in

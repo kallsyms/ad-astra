@@ -72,19 +72,8 @@ func devilsCheckpointAppendPlayers(body []byte, records []orderedInitialSensorRe
 		}
 		seen[r.Key] = true
 	}
-	var w SchemaBitWriter
-	copySchemaBits(&w, body, 0, parsed.HeaderBits)
 	all := append(append([]orderedInitialSensorRecord(nil), parsed.Records...), records...)
-	for _, r := range all {
-		w.WriteBit(true)
-		w.WriteUint(uint64(r.Key.Key), 32)
-		w.WriteUint(uint64(r.Key.Variant+1), 7)
-		w.WriteUint(uint64(r.Key.Index+32768), 16)
-		w.WriteUint(uint64(r.Bits), 32)
-		writeOpaqueBits(&w, r.Data, r.Bits)
-	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
+	return marshalSensorStream(parsed.Header, all)
 }
 
 // Caller holds a.mu; use the launch owner and persisted game counters, never
@@ -171,23 +160,9 @@ func devilsCheckpointResumePlayer(ctx context.Context, s *Session, p devilsCheck
 	if err != nil || current != key {
 		return initialSensorRecord{}, fmt.Errorf("checkpoint resume character changed")
 	}
-	var profile struct {
-		Initial [][3]int32 `json:"initial_progressions"`
-	}
-	if err = json.Unmarshal([]byte(character.ProgressionJSON), &profile); err != nil {
-		return initialSensorRecord{}, err
-	}
-	values := make([][3]int32, 127)
-	copy(values, profile.Initial)
-	progress, err := s.server.Store.ListRewardProgressions(ctx, character.ID)
+	values, _, err := loadCharacterProgressions(ctx, s.server.Store, character)
 	if err != nil {
 		return initialSensorRecord{}, err
-	}
-	for _, v := range progress {
-		if v.Slot < 0 || v.Slot >= len(values) {
-			return initialSensorRecord{}, fmt.Errorf("invalid checkpoint progression slot")
-		}
-		values[v.Slot] = v.Values
 	}
 	data, bits, err := buildAdmittedPlayerRecord(p.core, *p.ordinal, key, float32(character.Level)+storedLevelFraction(values))
 	return initialSensorRecord{data, bits}, err

@@ -113,6 +113,7 @@ func (s *Server) acceptBDDTLSChallenge(session *demonwareBDDTLSSession, remote *
 	session.transportEpoch++
 	session.handshakeRunning = false
 	session.handshakeState = bddtlsEstablished
+	session.lastActivity = time.Now()
 	session.notifyHandshakeProgress()
 	// Game application transaction IDs survive a transport rekey. No encrypted
 	// packet queue/timer survives; all sends are serialized by the session lock.

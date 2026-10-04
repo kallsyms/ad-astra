@@ -25,11 +25,9 @@ func towerBubbleSensorSnapshot(index int32, members ...[20]uint64) ([]byte, erro
 	return buildPackageSceneInitial(scene, defaults, admission)
 }
 
-// 0x1d9440 reads an 8-bit replication epoch, an optional authority-map bit,
-// then a 32-bit sensor sequence. These snapshots omit the optional map, so
-// the sequence starts at bit 9. The entity stream following it stays opaque.
+// Sensor snapshots carry a typed stream header, with optional ownership state.
 func (b *towerBubbleState) sensorResponse(token [8]byte, body []byte) SelectedAccountResponse {
-	if len(body) >= 6 && body[1]&0x80 == 0 {
+	if parsed, err := parseSensorInitializationRecords(body); err == nil && parsed.Header.Ownership == nil {
 		b.reserveSensorSequence(time.Now())
 	}
 	return b.sensorResponseAtCurrentSequence(token, body)
@@ -46,10 +44,12 @@ func (b *towerBubbleState) reserveSensorSequence(now time.Time) {
 // Staged effects reserve logical command ticks before allocating a response;
 // ordinary callers reserve one tick in sensorResponse. Both share wire framing.
 func (b *towerBubbleState) sensorResponseAtCurrentSequence(token [8]byte, body []byte) SelectedAccountResponse {
-	body = append([]byte(nil), body...)
-	if len(body) >= 6 && body[1]&0x80 == 0 {
-		body[0] = b.sensorEpoch
-		writeMSBUintBits(body, 9, 32, uint64(b.sensorSequence))
+	if parsed, err := parseSensorInitializationRecords(body); err == nil && parsed.Header.Ownership == nil {
+		parsed.Header.Epoch, parsed.Header.Sequence = b.sensorEpoch, b.sensorSequence
+		// Parsed records already satisfy marshalSensorStream's bounds.
+		if encoded, err := marshalSensorStream(parsed.Header, parsed.Records); err == nil {
+			body = encoded
+		}
 	}
 	return b.response(token, SASensorAuthUpdate, body)
 }

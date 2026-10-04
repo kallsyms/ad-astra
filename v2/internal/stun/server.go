@@ -54,6 +54,10 @@ type Server struct {
 
 	bddtlsMu        sync.Mutex
 	bddtlsSessions  map[string]*demonwareBDDTLSSession
+	bddtlsTags      map[string]map[uint16]*demonwareBDDTLSSession
+	handshakeWindow time.Time
+	handshakeCount  int
+	lastPrune       time.Time
 	peerConnections peerprofile.ConnectionAllocator
 }
 
@@ -81,6 +85,8 @@ type demonwareBDDTLSSession struct {
 	retired               bool
 	admissionContext      context.Context
 	remote                *net.UDPAddr
+	lastActivity          time.Time
+	stopRetirement        func() bool
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -465,6 +471,7 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 		}
 	}
 	session.handshakeState = bddtlsEstablished
+	session.lastActivity = time.Now()
 	session.notifyHandshakeProgress()
 
 	plaintexts, err := session.peerAttempt.initialPayloads(int64(s.peerConnections.NowMillis()))
@@ -547,7 +554,10 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 	defer s.bddtlsMu.Unlock()
 	if s.bddtlsSessions == nil {
 		s.bddtlsSessions = make(map[string]*demonwareBDDTLSSession)
+		s.bddtlsTags = make(map[string]map[uint16]*demonwareBDDTLSSession)
 	}
+	now := time.Now()
+	s.pruneBDDTLSSessionsLocked(now)
 	key := remote.String() + "/" + hex.EncodeToString(securityID)
 	if session := s.bddtlsSessions[key]; session != nil {
 		session.mu.Lock()
@@ -561,6 +571,10 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 		if !changed {
 			return session
 		}
+		s.removeBDDTLSSessionLocked(key, session)
+	}
+	if !s.admitBDDTLSHandshakeLocked(remote.String(), now) {
+		return nil
 	}
 	session := newBDDTLSSessionWithKey(securityID, securityKey)
 	if session == nil {
@@ -568,28 +582,26 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 	}
 	// Tags distinguish simultaneous transports at one UDP endpoint. Keep them
 	// stable until a validated restart, and do not reuse a live tag.
-	used := make(map[uint16]bool)
-	for existingKey, existing := range s.bddtlsSessions {
-		if strings.HasPrefix(existingKey, remote.String()+"/") {
-			used[binary.BigEndian.Uint16(existing.serverTag)] = true
-		}
-	}
-	if len(used) >= 65535 {
-		return nil
+	tags := s.bddtlsTags[remote.String()]
+	if tags == nil {
+		tags = make(map[uint16]*demonwareBDDTLSSession)
+		s.bddtlsTags[remote.String()] = tags
 	}
 	tag := binary.BigEndian.Uint16(session.serverTag)
-	for used[tag] || tag == 0 {
+	for tags[tag] != nil || tag == 0 {
 		tag++
 	}
 	binary.BigEndian.PutUint16(session.serverTag, tag)
+	tags[tag] = session
+	session.lastActivity = now
 	session.remote = net.UDPAddrFromAddrPort(remote.AddrPort())
 	session.admissionContext = ownerContext
 	if ownerContext != nil {
-		context.AfterFunc(ownerContext, func() {
-			session.mu.Lock()
-			defer session.mu.Unlock()
-			if session.admissionContext == ownerContext {
-				session.retired = true
+		session.stopRetirement = context.AfterFunc(ownerContext, func() {
+			s.bddtlsMu.Lock()
+			defer s.bddtlsMu.Unlock()
+			if s.bddtlsSessions[key] == session {
+				s.removeBDDTLSSessionLocked(key, session)
 			}
 		})
 	}
@@ -684,6 +696,7 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 	if err != nil {
 		return true, err
 	}
+	session.lastActivity = time.Now()
 	slog.Info("demonware bddtls data decrypted",
 		"local", conn.LocalAddr().String(),
 		"remote", remote.String(),
@@ -723,13 +736,10 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 func (s *Server) findBDDTLSSession(remote *net.UDPAddr, tag []byte) *demonwareBDDTLSSession {
 	s.bddtlsMu.Lock()
 	defer s.bddtlsMu.Unlock()
-	prefix := remote.String() + "/"
-	for key, session := range s.bddtlsSessions {
-		if strings.HasPrefix(key, prefix) && bytes.Equal(session.serverTag, tag) {
-			return session
-		}
+	if len(tag) != 2 {
+		return nil
 	}
-	return nil
+	return s.bddtlsTags[remote.String()][binary.BigEndian.Uint16(tag)]
 }
 
 func (s *Server) findBDDTLSSessionForSecurityID(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {

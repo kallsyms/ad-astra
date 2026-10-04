@@ -36,15 +36,15 @@ type ObjectFilterArgument struct {
 // triples. Native door and terminal updates use these fields, but their exact
 // meanings are not established. Do not label them transforms or completion.
 type ObjectArgumentFields struct {
-	Field0 int32   `json:"field0"`
-	Field1 int32   `json:"field1"`
-	Field2 float32 `json:"field2"`
-	Field3 int32   `json:"field3"`
-	Field4 int32   `json:"field4"`
-	Field5 float32 `json:"field5"`
-	Field6 int32   `json:"field6"`
-	Field7 int32   `json:"field7"`
-	Field8 float32 `json:"field8"`
+	Unknown00 int32   `json:"field0"`
+	Unknown04 int32   `json:"field1"`
+	Unknown08 float32 `json:"field2"`
+	Unknown0C int32   `json:"field3"`
+	Unknown10 int32   `json:"field4"`
+	Unknown14 float32 `json:"field5"`
+	Unknown18 int32   `json:"field6"`
+	Unknown1C int32   `json:"field7"`
+	Unknown20 float32 `json:"field8"`
 }
 
 func writeObjectInitialReference(w *SchemaBitWriter, ref *StorySensorKey) error {
@@ -109,7 +109,7 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 			continue
 		}
 		f := argument.Fields
-		for _, value := range []float32{f.Field2, f.Field5, f.Field8} {
+		for _, value := range []float32{f.Unknown08, f.Unknown14, f.Unknown20} {
 			if math.IsNaN(float64(value)) || math.IsInf(float64(value), 0) {
 				return fmt.Errorf("nonfinite object argument")
 			}
@@ -118,7 +118,7 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 		for _, triple := range []struct {
 			a, b int32
 			c    float32
-		}{{f.Field0, f.Field1, f.Field2}, {f.Field3, f.Field4, f.Field5}, {f.Field6, f.Field7, f.Field8}} {
+		}{{f.Unknown00, f.Unknown04, f.Unknown08}, {f.Unknown0C, f.Unknown10, f.Unknown14}, {f.Unknown18, f.Unknown1C, f.Unknown20}} {
 			w.WriteUint(uint64(uint32(triple.a)^0x80000000), 32)
 			w.WriteUint(uint64(uint32(triple.b)^0x80000000), 32)
 			w.WriteUint(uint64(math.Float32bits(triple.c)), 32)

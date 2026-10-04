@@ -337,11 +337,7 @@ func towerPackageScene(index int32) (packageSceneDefinition, error) {
 // merely because a player reloads a bubble. Membership and ownership headers
 // are deliberately separate from this content initialization stream.
 func buildPackageSceneInitial(scene packageSceneDefinition, defaults map[string]SensorInitialState, retained map[StorySensorKey]initialSensorRecord) ([]byte, error) {
-	var w SchemaBitWriter
-	w.WriteUint(0, 8) // caller supplies the live epoch/sequence
-	w.WriteBit(false)
-	w.WriteUint(0, 32)
-	w.WriteBit(true)
+	var records []orderedInitialSensorRecord
 	seen := map[StorySensorKey]bool{}
 	for _, def := range scene.Sensors {
 		key, err := def.sensorKey()
@@ -363,13 +359,7 @@ func buildPackageSceneInitial(scene packageSceneDefinition, defaults map[string]
 		if record.Bits <= 0 || record.Bits > len(record.Data)*8 {
 			return nil, fmt.Errorf("invalid retained state for %v", key)
 		}
-		w.WriteBit(true)
-		w.WriteUint(uint64(key.Key), 32)
-		w.WriteUint(uint64(key.Variant+1), 7)
-		w.WriteUint(uint64(key.Index+32768), 16)
-		w.WriteUint(uint64(record.Bits), 32)
-		writeOpaqueBits(&w, record.Data, record.Bits)
+		records = append(records, orderedInitialSensorRecord{Key: key, initialSensorRecord: record})
 	}
-	w.WriteBit(false)
-	return w.Bytes(), nil
+	return marshalOrderedSensorRecords(records, true)
 }

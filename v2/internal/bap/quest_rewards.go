@@ -35,7 +35,11 @@ func (s *Session) handleQuestVendorReward(ctx context.Context, plain Plaintext) 
 		slog.Info("quest vendor reward rejected", "vendor", r.Vendor, "event", r.Event, "sale", r.Sale, "error", e)
 		return reject()
 	}
-	payload, e := ProjectCharacterInventory(ctx, s.server.Store, character.ID, s.nextResourceSeq(ctx))
+	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
+	if sequenceErr != nil {
+		return sequenceErr
+	}
+	payload, e := ProjectCharacterInventory(ctx, s.server.Store, character.ID, resourceSequence)
 	if e != nil {
 		return e
 	}

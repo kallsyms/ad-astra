@@ -69,9 +69,13 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 		}
 		add(0x3c3ec728, name, 32, state, false)
 	}
-	phase := func(index int32, hash uint32) {
-		life := initialActivityLifetimeState(ActivityLifetimePlaying)
-		life.PhaseIndex, life.PhaseHash, life.MapBubble = index, hash, 21
+	var phaseErr error
+	phase := func(objective string) {
+		life, err := devilsLairAuthoredLatePhase(objective)
+		if err != nil {
+			phaseErr = err
+			return
+		}
 		add(0x4786c0e0, "lifetime", 16, life, false)
 	}
 	switch effect {
@@ -83,18 +87,18 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 		}
 	case "objective.complete/devils_lair_walker":
 		objective("phase04.obj_s1_phase04_m1._player_objective", false)
-		add(0x3c3ec728, devilsBlastDoorName, 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field2: 1, Field6: 2, Field8: 1}}}}, false)
+		add(0x3c3ec728, devilsBlastDoorName, 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 2, Unknown20: 1}}}}, false)
 	case "objective.activate/devils_lair_reach_lair":
 		objective("phase05.obj_s1_phase05_m1._player_objective", true)
-		phase(5, 0x45bc13ab)
+		phase("phase05.obj_s1_phase05_m1._player_objective")
 	case "objective.activate/devils_lair_sepiks_guards":
 		objective("phase05.obj_s1_phase05_m1._player_objective", false)
 		objective("phase05.obj_s1_phase05_m2._player_objective", true)
-		phase(5, 0x45bc13ab)
+		phase("phase05.obj_s1_phase05_m2._player_objective")
 	case "objective.activate/devils_lair_sepiks":
 		objective("phase05.obj_s1_phase05_m2._player_objective", false)
 		objective("phase06.obj_s1_phase06_m1._player_objective", true)
-		phase(6, 0x45bc13a8)
+		phase("phase06.obj_s1_phase06_m1._player_objective")
 	case "objective.complete/devils_lair_sepiks":
 		objective("phase06.obj_s1_phase06_m1._player_objective", false)
 	case "encounter.activate/devils_lair_sepiks_guards", "encounter.activate/devils_lair_sepiks":
@@ -118,7 +122,7 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 				return nil, true, err
 			}
 			holder.Filter = SensorReference{filter.Key, int8(filter.Variant), int16(filter.Index)}
-			add(0x3c3ec728, devilsLairHangarDoorName, 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1, Field8: 1}}}}, false)
+			add(0x3c3ec728, devilsLairHangarDoorName, 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}}}}, false)
 			add(0xfe8501fa, "of_ultra_servitor", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{actor.Key, int8(actor.Variant), int16(actor.Index)}}}}, false)
 			add(0xfe8501fa, "ho_servitor_invulnerable01", 24, holder, false)
 			add(0xfe8501fa, "sq_bossbattle_boss01__servitor", 2, ActorSensorState{Enabled: true}, true)
@@ -146,5 +150,5 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 	default:
 		return nil, false, nil
 	}
-	return commands, true, nil
+	return commands, true, phaseErr
 }

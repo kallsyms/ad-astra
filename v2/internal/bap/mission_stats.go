@@ -86,7 +86,7 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if req.Kind != SAIncident || s.server == nil || s.server.Store == nil {
 		return nil
 	}
-	in, err := DecodeStoryIncident(req.Marshal()[21:])
+	in, err := DecodeStoryIncident(req.Body)
 	if err != nil {
 		return nil
 	}
@@ -113,7 +113,7 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
 		return nil
 	}
-	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": darkWithinCombatXP(in)}}
+	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
 	if kind == "respawn" {
 		event.Type, event.Data = "player.respawned", nil
 		if a.kind == "devils-lair" {
@@ -127,12 +127,6 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 			return err
 		}
 		return a.drain(ctx)
-	}
-	if a.kind == "guardian-intro" {
-		event.Data["xp"] = guardianCombatXP(in)
-	}
-	if a.kind == "restoration" || a.kind == "warmind" {
-		event.Data["xp"] = cosmodromeStoryCombatXP(a.kind, in)
 	}
 	// June 16 frame 51219: the final Wizard's owned kill report. Generic
 	// damage, cleanup and public-stream kills must not finish this encounter.
@@ -295,4 +289,20 @@ func darkWithinCombatXP(in StoryIncident) int32 {
 		return 0
 	}
 	return value
+}
+
+// Combat XP is scoped to the missions for which captures establish a policy.
+// Strike scripts intentionally do not award per-kill XP; do not feed them the
+// unrelated Dark Within estimates. Unknown activities have no inferred grant.
+func missionCombatXP(activity string, in StoryIncident) int32 {
+	switch activity {
+	case "guardian-intro":
+		return guardianCombatXP(in)
+	case "restoration", "warmind":
+		return cosmodromeStoryCombatXP(activity, in)
+	case "dark-within":
+		return darkWithinCombatXP(in)
+	default:
+		return 0
+	}
 }

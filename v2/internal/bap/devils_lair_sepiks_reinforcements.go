@@ -54,11 +54,10 @@ func devilsLairSepiksReinforcementEffect(round uint32) ([]byte, error) {
 			return nil, fmt.Errorf("unexpected Sepiks reinforcement binding")
 		}
 		counts := []int16{1, 1}
-		data, bits, err := encodeSensorInitial(def, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Field5: &round, Field12: &spec.slot, Field13: &spec.policy}})
+		data, bits, err := encodeSensorState(def, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Generation: &round, Unknown68: &spec.slot, ObjectiveAttachment: &spec.policy}}, false)
 		if err != nil {
 			return nil, err
 		}
-		data[0] &^= 0x80 // authority delta, no sensed state or constructor reset
 		records[key] = initialSensorRecord{data, bits}
 		selected.Sensors = append(selected.Sensors, def)
 	}

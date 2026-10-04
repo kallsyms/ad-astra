@@ -14,122 +14,137 @@ import (
 )
 
 func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
-	for _, separate := range []bool{false, true} {
-		name := "combined"
-		if separate {
-			name = "separate"
-		}
-		t.Run(name, func(t *testing.T) {
-			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
-			defer cancel()
-			main := newPeerPublicationSession(t, NewRegistry(), nil, "story-handshake-"+name)
-			_, _ = main.resourceActivity.selectActivity(darkWithinActivity)
-			runtime, err := game.Open(ctx, "story-handshake-"+name, "test-owner", "dark-within", game.DarkWithinScript, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			a := &activityInstance{kind: "dark-within", id: "story-handshake-" + name, game: runtime}
-			main.activity = a
-			s, req := admitGeneratedMissionForTest(t, main, "primary", darkWithinActivity)
-			if err := s.attachGeneratedMission(a.kind); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := s.publishSelectedAccountCore(req); err != nil {
-				t.Fatal(err)
-			}
-			// The preceding admission owns the authored initial scene. Feedback
-			// below supplies only readiness, not a guessed scene transition.
-			s.towerBubble.current = &bubbleReference{Index: s.selectedCore.Definition.InitialInsertion}
-			lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
-			baseline, err := s.selectedCore.storyBaselineAuthorities()
-			if err != nil {
-				t.Fatal(err)
-			}
-			priorLifetime, ok := baseline[lifetimeKey].(ActivityLifetimeState)
-			if !ok {
-				t.Fatal("admission lacks typed lifetime")
-			}
-			priorLifetime.Unknown4C4 = 713
-			s.selectedCore.MissionAuthority[lifetimeKey] = priorLifetime
-			s.conn, s.cryptoReady = &storyPartialWriteConn{}, true
-			s.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
-			s.outbound = make(chan outboundBatch, 8)
-			var mu sync.Mutex
-			var batches []outboundBatch
-			writerDone := make(chan struct{})
-			go func() {
-				defer close(writerDone)
-				for {
-					select {
-					case <-ctx.Done():
-						return
-					case batch := <-s.outbound:
-						err := s.writeMessages(batch.messages)
-						mu.Lock()
-						batches = append(batches, batch)
-						mu.Unlock()
-						if batch.done != nil {
-							batch.done <- err
-						}
-					}
-				}
-			}()
-			t.Cleanup(func() {
-				cancel()
-				select {
-				case <-writerDone:
-				case <-time.After(5 * time.Second):
-					t.Error("story startup writer did not stop")
-				}
-			})
+	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity} {
+		kind := activityDefinitions[selection].Kind
+		for _, separate := range []bool{false, true} {
+			name := "combined"
 			if separate {
-				feedback := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, 1, true, false)
-				if err := s.handleGeneratedStory(ctx, feedback); err != nil {
-					t.Fatal(err)
-				}
+				name = "separate"
 			}
-			feedback := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, 2, true, true)
-			if err := s.handleGeneratedStory(ctx, feedback); err != nil {
-				t.Fatal(err)
-			}
-			mu.Lock()
-			written := append([]outboundBatch(nil), batches...)
-			mu.Unlock()
-			var phases []ActivityLifetimePhase
-			for _, batch := range written {
-				for _, row := range feedbackBatchRows(t, batch) {
-					if row.RowKind != SASensorAuthUpdate {
-						continue
-					}
-					parsed, err := parseSensorInitializationRecords(row.Body)
+			t.Run(kind+"/"+name, func(t *testing.T) {
+				ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+				defer cancel()
+				main := newPeerPublicationSession(t, NewRegistry(), nil, "story-handshake-"+name)
+				_, _ = main.resourceActivity.selectActivity(selection)
+				a := &activityInstance{kind: kind, id: "story-handshake-" + name}
+				if selection == darkWithinActivity {
+					runtime, err := game.Open(ctx, a.id, "test-owner", kind, game.DarkWithinScript, nil)
 					if err != nil {
 						t.Fatal(err)
 					}
-					for _, record := range parsed.Records {
-						if record.Key == (StorySensorKey{0x4786c0e0, 16, 3}) {
-							life, err := readActivityLifetimeRecord(record.initialSensorRecord)
-							if err != nil {
-								t.Fatal(err)
+					a.game = runtime
+				}
+				main.activity = a
+				s, req := admitGeneratedMissionForTest(t, main, "primary", selection)
+				if err := s.attachGeneratedMission(a.kind); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := s.publishSelectedAccountCore(req); err != nil {
+					t.Fatal(err)
+				}
+				// The preceding admission owns the authored initial scene. Feedback
+				// below supplies only readiness, not a guessed scene transition.
+				s.towerBubble.current = &bubbleReference{Index: s.selectedCore.Definition.InitialInsertion}
+				lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
+				baseline, err := s.selectedCore.storyBaselineAuthorities()
+				if err != nil {
+					t.Fatal(err)
+				}
+				priorLifetime, ok := baseline[lifetimeKey].(ActivityLifetimeState)
+				if !ok {
+					t.Fatal("admission lacks typed lifetime")
+				}
+				priorLifetime.Unknown4C4 = 713
+				s.selectedCore.MissionAuthority[lifetimeKey] = priorLifetime
+				s.conn, s.cryptoReady = &storyPartialWriteConn{}, true
+				s.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+				s.outbound = make(chan outboundBatch, 8)
+				var mu sync.Mutex
+				var batches []outboundBatch
+				writerDone := make(chan struct{})
+				go func() {
+					defer close(writerDone)
+					for {
+						select {
+						case <-ctx.Done():
+							return
+						case batch := <-s.outbound:
+							err := s.writeMessages(batch.messages)
+							mu.Lock()
+							batches = append(batches, batch)
+							mu.Unlock()
+							if batch.done != nil {
+								batch.done <- err
 							}
-							if life.Unknown4C4 != priorLifetime.Unknown4C4 {
-								t.Fatal("startup command replaced the admitted lifetime scalar")
+						}
+					}
+				}()
+				t.Cleanup(func() {
+					cancel()
+					select {
+					case <-writerDone:
+					case <-time.After(5 * time.Second):
+						t.Error("story startup writer did not stop")
+					}
+				})
+				if separate {
+					feedback := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, 1, true, false)
+					if err := s.handleGeneratedStory(ctx, feedback); err != nil {
+						t.Fatal(err)
+					}
+				}
+				feedback := startupPlayerRequest(t, req, s.selectedCore.Definition.InitialInsertion>>3, 2, true, true)
+				if err := s.handleGeneratedStory(ctx, feedback); err != nil {
+					t.Fatal(err)
+				}
+				mu.Lock()
+				written := append([]outboundBatch(nil), batches...)
+				mu.Unlock()
+				var phases []ActivityLifetimePhase
+				for _, batch := range written {
+					for _, row := range feedbackBatchRows(t, batch) {
+						if row.RowKind != SASensorAuthUpdate {
+							continue
+						}
+						parsed, err := parseSensorInitializationRecords(row.Body)
+						if err != nil {
+							t.Fatal(err)
+						}
+						for _, record := range parsed.Records {
+							if record.Key == (StorySensorKey{0x4786c0e0, 16, 3}) {
+								life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+								if err != nil {
+									t.Fatal(err)
+								}
+								if life.Unknown4C4 != priorLifetime.Unknown4C4 {
+									t.Fatal("startup command replaced the admitted lifetime scalar")
+								}
+								phases = append(phases, life.Phase)
 							}
-							phases = append(phases, life.Phase)
 						}
 					}
 				}
-			}
-			want := []ActivityLifetimePhase{ActivityLifetimePlaying}
-			if separate {
-				want = append([]ActivityLifetimePhase{ActivityLifetimeReady}, want...)
-			}
-			if !reflect.DeepEqual(phases, want) || !s.selectedCore.Story.Ready || !s.selectedCore.Story.Started {
-				t.Fatalf("startup feedback published phases %v, want %v", phases, want)
-			}
-			if clock, _ := s.selectedCore.publicationGameplayClock(); !clock.started {
-				t.Fatal("successful scripted Playing publication did not start clock")
-			}
-		})
+				want := []ActivityLifetimePhase{ActivityLifetimePlaying}
+				if separate {
+					want = append([]ActivityLifetimePhase{ActivityLifetimeReady}, want...)
+				}
+				if selection.ActivityType == directorActivityTypePatrol {
+					want = nil // Patrol keeps its lifetime Initial throughout admission.
+				}
+				if !reflect.DeepEqual(phases, want) || !s.selectedCore.Story.Ready || !s.selectedCore.Story.Started {
+					t.Fatalf("startup feedback published phases %v, want %v", phases, want)
+				}
+				if clock, _ := s.selectedCore.publicationGameplayClock(); s.selectedCore.Definition.GameplayClockInitiallyPaused && !clock.started {
+					t.Fatal("successful scripted Playing publication did not start clock")
+				}
+				if selection.ActivityType == directorActivityTypePatrol {
+					player, ok := s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 12, 5}].(missionPlayerState)
+					if !ok || player.Unknown44 != 1 || player.CharacterKey != s.selectedCore.PlayerCharacterKey {
+						t.Fatal("patrol startup did not publish the admitted player's start handshake")
+					}
+				}
+			})
+		}
 	}
 }
 

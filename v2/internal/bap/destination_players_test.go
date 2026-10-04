@@ -131,7 +131,8 @@ func TestAmbientPlayerObservationUsesAdmittedOwner(t *testing.T) {
 		t.Fatal(err)
 	}
 	request := NewSelectedAccountRequest(session.currentServiceToken(), SAKind06, body, 0)
-	if _, err := session.destinationCoreSensorFeedback(request); err != nil {
+	rows, err := session.destinationCoreSensorFeedback(request)
+	if err != nil {
 		t.Fatal(err)
 	}
 	key := StorySensorKey{0xeaaf16e2, 12, 0}
@@ -139,6 +140,14 @@ func TestAmbientPlayerObservationUsesAdmittedOwner(t *testing.T) {
 	character := core.Join.Identity.CharacterKey
 	if live.PlayerState == nil || core.PlayerSenseOwners[key] != character {
 		t.Fatal("native observation lost admitted ownership")
+	}
+	records := feedbackRecordKeys(t, rows)
+	ack, err := parsePlayerSensorRecord(records[key])
+	if err != nil || !ack.Reset || ack.Sense != nil || ack.Authority.CharacterKey != character || ack.Authority.Core != live.PlayerState.Core {
+		t.Fatal("ambient readiness did not acknowledge the admitted player without resetting observations", err)
+	}
+	if repeated, err := session.destinationCoreSensorFeedback(request); err != nil || len(repeated) != 0 {
+		t.Fatal("duplicate observation republished ambient player", err)
 	}
 	player := core.ambientPlayerRecord(key, character, false, false)
 	if player.Authority.CharacterKey != character || player.Authority.Level != live.PlayerState.Level || player.Authority.Core != live.PlayerState.Core {

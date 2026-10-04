@@ -51,7 +51,7 @@ func (s *Session) destinationFeedbackRowsLocked(token [8]byte, changed map[Story
 		if state == nil {
 			continue
 		}
-		record, err := state.record(false)
+		record, err := missionCommandRecord(state, false)
 		if err != nil {
 			return nil, err
 		}

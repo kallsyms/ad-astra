@@ -13,7 +13,7 @@ func TestStoryAdmissionOwnsPrivateGlobals(t *testing.T) {
 		selection DirectorSelection
 		index     int32
 	}{
-		{"restoration", restorationActivity, 104}, {"dark-within", darkWithinActivity, 64}, {"warmind", warmindActivity, 88},
+		{"restoration", restorationActivity, 104}, {"dark-within", darkWithinActivity, 64}, {"warmind", warmindActivity, 88}, {"cosmodrome-patrol", cosmodromePatrolActivity, 104},
 	} {
 		t.Run(test.kind, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -111,7 +111,7 @@ func TestPrivateGlobalCollectorRequiresAuthoredOwnership(t *testing.T) {
 	if _, err := storyPrivateGlobalDefinitions(append(scenes, conflict)); err == nil {
 		t.Fatal("conflicting private definitions accepted")
 	}
-	for _, catalog := range []string{"guardian", "devils-lair", "tower", "patrol", "venus"} {
+	for _, catalog := range []string{"guardian", "devils-lair", "tower", "venus"} {
 		if storyPrivateGlobalCatalog(catalog) {
 			t.Fatal("unrelated activity acquired story initialization", catalog)
 		}

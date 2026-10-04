@@ -2,7 +2,6 @@ package bap
 
 import (
 	"fmt"
-	"reflect"
 	"sort"
 )
 
@@ -40,31 +39,17 @@ func devilsLairGlobalDefinitions() (map[StorySensorKey]SensorInitialDefinition, 
 	if err != nil {
 		return nil, err
 	}
-	result := map[StorySensorKey]SensorInitialDefinition{}
+	var ownedScenes []packageSceneDefinition
 	for _, scene := range scenes["devils-lair"] {
-		// The catalog also contains other Cosmodrome activities. Only the three
-		// authored strike encounter states define this shared reset union.
-		owned := false
+		// This catalog also includes other Cosmodrome activities.
 		for _, identity := range devilsSceneIdentities {
-			owned = owned || scene.StateHash == identity.state
-		}
-		if !owned {
-			continue
-		}
-		for _, def := range scene.Sensors {
-			if def.Global {
-				key, err := def.sensorKey()
-				if err != nil {
-					return nil, err
-				}
-				if previous, exists := result[key]; exists && !reflect.DeepEqual(previous, def) {
-					return nil, fmt.Errorf("conflicting Lair global definition %+v", key)
-				}
-				result[key] = def
+			if scene.StateHash == identity.state {
+				ownedScenes = append(ownedScenes, scene)
+				break
 			}
 		}
 	}
-	return result, nil
+	return globalSensorDefinitions(ownedScenes)
 }
 
 // The primary registers these activity globals before its first Current, and

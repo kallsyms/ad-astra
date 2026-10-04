@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -78,6 +79,46 @@ func sceneWithGlobalDefinitions(scene packageSceneDefinition, globals map[StoryS
 	}
 	return scene, nil
 }
+
+// Global placements stay resident across the selected scenario's map slices.
+// Keep their authored scope; callers decide which service owns each definition.
+func globalSensorDefinitions(scenes []packageSceneDefinition) (map[StorySensorKey]SensorInitialDefinition, error) {
+	definitions := map[StorySensorKey]SensorInitialDefinition{}
+	for _, scene := range scenes {
+		for _, definition := range scene.Sensors {
+			if !definition.Global {
+				continue
+			}
+			key, err := definition.sensorKey()
+			if err != nil {
+				return nil, err
+			}
+			if old, exists := definitions[key]; exists && !reflect.DeepEqual(old, definition) {
+				return nil, fmt.Errorf("conflicting global sensor definition %+v", key)
+			}
+			definitions[key] = definition
+		}
+	}
+	return definitions, nil
+}
+
+var loadPatrolGlobalDefinitions = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
+	catalogs, err := loadPackageScenes()
+	if err != nil {
+		return nil, err
+	}
+	result := map[string]map[StorySensorKey]SensorInitialDefinition{}
+	for selection, definition := range activityDefinitions {
+		if selection.ActivityType != directorActivityTypePatrol {
+			continue
+		}
+		result[definition.Catalog], err = globalSensorDefinitions(catalogs[definition.Catalog])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return result, nil
+})
 
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
 	return readPackageScenes(sensorCatalogFiles)

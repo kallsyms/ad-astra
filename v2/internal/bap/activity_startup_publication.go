@@ -106,13 +106,13 @@ func startupLifetimeTransition(previous, next ActivityLifetimePhase) bool {
 
 // Consume only the contiguous primary lifetime/player handshake. Later local
 // controllers and role changes retain their authored application ordering.
-func (p *missionCommandPreparation) prepareStoryStartup(kind string, commands []storySensorCommand) (missionPublicationStage, int, error) {
+func (p *missionCommandPreparation) prepareStoryStartup(catalog string, commands []storySensorCommand) (missionPublicationStage, int, error) {
 	command := commands[0]
 	next, ok := command.State.(ActivityLifetimeState)
 	if !ok || command.Role != 1 || p.core.Role != SelectedAccountPrimaryStream || command.Registry != activityScoreboardKey.Key || !p.core.Definition.GameplayClockInitiallyPaused {
 		return missionPublicationStage{}, 0, nil
 	}
-	key, err := command.sensorKey(kind)
+	key, err := command.sensorKey(catalog)
 	if err != nil {
 		return missionPublicationStage{}, 0, err
 	}
@@ -137,7 +137,7 @@ func (p *missionCommandPreparation) prepareStoryStartup(kind string, commands []
 		if playerCommand.Role != command.Role || playerCommand.Registry != command.Registry || playerCommand.Family != 12 {
 			break
 		}
-		playerKey, err := playerCommand.sensorKey(kind)
+		playerKey, err := playerCommand.sensorKey(catalog)
 		if err != nil {
 			return missionPublicationStage{}, 0, err
 		}

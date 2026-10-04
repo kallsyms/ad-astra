@@ -1,0 +1,113 @@
+# October 4 gameplay acceptance follow-up
+
+Starting revision: `c5ca412` (review repairs, research and native evidence committed).
+User requested additional native validation and production fixes, with each fix
+committed independently. No push requested.
+
+## Work checklist
+
+- [x] Commit completed review repairs and preserved research changes.
+- [x] Reuse post-cleanup Tower zone-crossing acceptance: October 4 host/guest
+  Plaza/Hangar roundtrips, vendor rendering and reciprocal visibility. See
+  `captures/rpcs3/analysis/20261004-review-repairs/shared-crossing/README.md`.
+- [ ] Earth, Moon, Venus and Mars **patrol** selections: Director launch,
+  correct world, playable HUD/actor, actual movement, stable traffic and Orbit.
+  October 3 story selections do not substitute for these patrol checks.
+- [ ] Reef social destination: normal launch, playable arrival/movement and return.
+- [ ] Native engram decryption: owned input consumed once, valid owned output
+  granted, live inventory refreshed and persistence/retry behavior checked.
+  Current normal generated-token handler explicitly rejects this action;
+  examine recovered vendor semantics and reuse transactional item helpers.
+- [ ] Native vault deposit/withdraw: correct owner/container and count, live UI
+  update, no duplication, retained state after reconnect. September 15 proof
+  predates the requested cleanup cutoff, so repeat it.
+- [ ] Fresh-character Guardian Rises: native character creation, initial weapon,
+  measured travel, real encounters/mini-boss, results/ship and initial Tower.
+  Prior October 4 completion reused an earned rifle, so repeat the complete
+  fresh-character path rather than treating it as identical coverage.
+- [ ] Validate and independently commit any production fixes; remove temporary
+  development behavior from serving code. Preserve compact evidence and restore
+  only owned trial environment/processes.
+
+Use the existing custom RPCS3 LLVM setup on a3950x, signed RPCN, deterministic
+menu scripts, guarded measured routes, one Luna fast/low conversation per game
+session and bounded player vitality/super assistance. No enemy/sensor/progression
+writes may establish a gameplay pass. Temporary fixture setup and assistance
+must be disclosed separately from observed gameplay.
+
+## Patrol admission investigation
+
+Native Earth Patrol on the committed review tree reached a settled initial
+bubble and reported player Ready, but remained in the arrival ship. The old
+Patrol branch waited for Started and never acknowledged Ready. The first
+candidate reused scripted lifetime Ready/Playing and remained stalled.
+Independent hardware comparison corrected that assumption: July 30 primary
+connection 10 frames 13742/13917 acknowledge player Ready/Started without
+advancing the activity lifetime from Initial. The revised candidate uses the
+existing frozen command publication and admitted player state. It resolves
+commands against the admitted catalog (`patrol`), rather than the gameplay
+controller name (`cosmodrome-patrol`). Native acceptance remains pending.
+
+Additional Moon/Venus/Mars patrol and Reef catalogs were extracted from the
+verified manifest package chain. Source verification checked 13,070 tags across
+158 blocks without an integrity issue. These catalog files are not yet serving
+code; destination definition and native validation remain outstanding.
+
+The player-only primary acknowledgement matches hardware but is insufficient:
+native primary and auxiliary managers both report Ready. Hardware frame13744
+also acknowledges the auxiliary admitted player; generated auxiliary feedback
+had been retained silently. Selective feedback now emits changed ambient player
+shared fields through the existing ownership/scene/deferred-publication path,
+without accepting identity or instance ownership from C06. The existing native
+Venus ownership test also checks this acknowledgement and duplicate suppression.
+All BAP tests pass for this candidate; dynamic acceptance is still pending.
+
+The auxiliary acknowledgement alone did not release arrival. A full record-set
+comparison then found ten omitted primary globals declared by other scene
+slices. The Patrol catalog also lacked current public/private and object-token
+metadata; regenerating it with the existing package extractor restores those
+fields. The final-snapshot key set now matches all 246 hardware keys (July30
+frame13700). Constructor-only neutral records and live identities/clocks remain
+intentional payload differences. The shared global collector also serves the
+existing bounded Lair scene union; private Cosmodrome initialization is reused.
+
+A separate concrete clock omission was found: the definition described Patrol
+as running, but only paused mission admissions ever established a clock world
+reference. The candidate publishes that reference at the first scene and commits
+its origin on successful write, then uses the existing sampled clock companion
+and idle-publication paths. No scripted Playing transition is required. The
+admission behavior test verifies that preparation alone cannot start this clock.
+The updated tag inventory verifies 18,046 tags in 211 package blocks without
+issues. Full Go tests pass. Native acceptance remains pending; the latest trial
+retains the existing emulator and reconnects normally after replacing the server,
+avoiding another emulator boot/compiler wait.
+
+The running-clock candidate still stopped at Ready. Read-only native inspection
+found 521 resolved registry sensors and no initial-pending records; a separate
+scan of all 750 allocated sensor slots also found none pending. The actual wire
+acknowledgement carries the admitted identity and Ready observation, and clock
+companions advance. Ownership headers match the hardware slot/generation shape.
+These checks rule out those initialization and publication omissions as the
+remaining blocker; they do not establish successful Patrol arrival.
+
+A separate authored Patrol controller lifetime (`0ec11855:16:180`) is Playing in
+hardware initial frames13498/13700 while the common lifetime remains Initial.
+The neutral generator omitted this distinction. A typed retained initializer now
+establishes that controller and its separate initially idle since-last lifetime;
+it reuses the shared lifetime constructor and does not copy unknown capture
+seeds. Full BAP passes23.158s. The next native candidate is under test with the
+existing read-only world-controller transition sampler. Native acceptance is
+still pending. Fresh game login was necessary after replacing the server; the
+cached-ticket reconnect attempt returned SignOn401 and is not a gameplay pass.
+
+Earth Patrol now passes native load-in: both player managers report Started,
+world-controller stage36 remains stable without a latched error, the live actor
+moves4.33 units under a two-second controller input, and normal Nav-mode Return
+to Orbit reaches stage27. The candidate differs from the preceding stalled run
+by the retained Patrol-specific lifetime initialization. Compact source hashes,
+positions, stage samples and checks are in
+`captures/rpcs3/analysis/20261004-gameplay-acceptance/earth-patrol.json`.
+Full Go tests and staticcheckv0.8.1 pass. Green/pink sky artifacts remain visible
+in this custom emulator; this is load-in acceptance, not a graphics pass.
+Earth is complete; the other destination, inventory and fresh-Guardian checks
+remain pending. The owned emulator/server stay running for the next checks.

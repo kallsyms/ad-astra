@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // activeAmbientCharacters identifies roster membership independently of client
 // loading State. Connected membership owns a player instance; reservation
@@ -135,4 +138,28 @@ func (core *selectedAccountCore) ambientPlayerRecord(key StorySensorKey, charact
 		player.Sense = nil
 	}
 	return player
+}
+
+// Retain and acknowledge only the admitted ambient player's changed shared
+// fields. Both primary and world managers report readiness; acknowledging just
+// the primary leaves native Patrol waiting at arrival (July30 frames13742/13744).
+// Server identity, object ownership and instance flags never come from C06.
+func (core *selectedAccountCore) observeAmbientPlayer(key StorySensorKey) bool {
+	if core.Role == SelectedAccountPrimaryStream || key.Variant != 12 {
+		return false
+	}
+	character := core.Join.Identity.CharacterKey
+	player := core.ambientPlayerRecord(key, character, true, false)
+	if player.Authority == nil || core.PlayerSenseOwners[key] != character {
+		return false
+	}
+	next := *player.Authority
+	if old, ok := core.MissionAuthority[key].(missionPlayerState); ok &&
+		old.Core == next.Core && old.Level == next.Level &&
+		old.Unknown38 == next.Unknown38 && old.Unknown39 == next.Unknown39 && old.Unknown3A == next.Unknown3A &&
+		slices.Equal(old.Adjustments, next.Adjustments) {
+		return false
+	}
+	core.retainMissionSensorState(key, missionPlayerState{next})
+	return true
 }

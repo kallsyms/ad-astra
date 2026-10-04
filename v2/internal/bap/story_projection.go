@@ -114,7 +114,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			publications = append(publications, &pendingPublication{role: command.Role, stream: p})
 		}
 		publication := publications[len(publications)-1]
-		startup, consumed, err := p.commands.prepareStoryStartup(a.kind, commands[commandIndex:])
+		startup, consumed, err := p.commands.prepareStoryStartup(p.core.Catalog, commands[commandIndex:])
 		if err != nil {
 			return err
 		}
@@ -124,7 +124,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			commandIndex += consumed - 1
 			continue
 		}
-		key, err := command.sensorKey(a.kind)
+		key, err := command.sensorKey(p.core.Catalog)
 		if err != nil {
 			return err
 		}
@@ -215,7 +215,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		p := publication.stream
 		for index := range publication.stages {
 			stage := &publication.stages[index]
-			if p.core.Role == SelectedAccountPrimaryStream && p.core.Definition.GameplayClockInitiallyPaused {
+			if p.core.Role == SelectedAccountPrimaryStream {
 				if err := stage.includeGameplayClock(p.clock); err != nil {
 					for _, held := range locked {
 						held.target.mu.Unlock()

@@ -1,0 +1,131 @@
+{
+  "result": "pass: Earth patrol load-in, movement, stable dwell, normal return to orbit",
+  "base_revision": "c5ca412",
+  "server_sha256": "b6429ef6a2fadda3127ee95ca506061046a8a850ad35be591599c7d9866cf046",
+  "source_sha256": {
+    "v2/internal/bap/activity_startup_publication.go": "eb4a7f4399e8912e7bf31b188e84985cb15d9f70f423848aa2a9bcb7bb62176c",
+    "v2/internal/bap/content/patrol_sensor_catalog.json": "df638e2ac3aca01261a862824bbb432cde07ff1c88d39e1b7c108ec25d182bb5",
+    "v2/internal/bap/destination_feedback_publication.go": "10a5c6879780f4b64033c91fc8f35e589398185c58b0eb2db971d72d4a4f0c65",
+    "v2/internal/bap/destination_players.go": "47523195dfa5a3d9baa3967b206659b4bb4814519b22a5015915ba5cadf712c1",
+    "v2/internal/bap/destination_players_test.go": "09dab7b63adfcfc7bf91aed7942a32918294583f676a9ecc98bf40e0f0abb471",
+    "v2/internal/bap/destination_sensors.go": "63fc057777d89ad468723912e491f6b55830631efdf4f9c48eeec8975bc0f90f",
+    "v2/internal/bap/devils_lair_checkpoint_roster.go": "1cf2c891363204bd1039715dc04974f2613f89168478cce81029c1b8741a1d8f",
+    "v2/internal/bap/director_selection.go": "b5167909fbc568dc76aa83b55c54f3cc032ff15d15bc7f345bb34b3290eb4611",
+    "v2/internal/bap/mission_sensor_state.go": "c4bbfdf37f068ce9d101b00d8f9d719a6ae1c9a453f410e9407fc02718837ce3",
+    "v2/internal/bap/package_scene_catalog.go": "a96b557989b01f836f98a914b9dce12b13dc9a85b071113aecfc17f36ae7d69a",
+    "v2/internal/bap/selected_account_core.go": "2ffbf928512ea513ad64cdf5e21d4e9bf3c4df87c868ab09834c3458db024d5a",
+    "v2/internal/bap/selected_account_sensor_admission_test.go": "c99b550f27f54d652d6a2b644226507df6cc9a538609ab64710fa20d39cebe43",
+    "v2/internal/bap/story_generation.go": "375c75852c9b8c6a086e2f21c800a96666b6e3ebf3ad644e63554458280b74a6",
+    "v2/internal/bap/story_global_initialization.go": "4d7818cbbb15cf22c30aae8a80cd79257f42678132bb87338323aa9b3e4144b5",
+    "v2/internal/bap/story_global_initialization_test.go": "d6ba6f6e794e7a63026629d70fd7a9091db4b287ebee59b5a6e8119cb895d6db",
+    "v2/internal/bap/story_projection.go": "b74a9a59be5d267fb034adea852caa5f9e007c6a37d30e3f86bdc0c0dc03e599",
+    "v2/internal/bap/story_startup_publication_test.go": "64d1ee9e7d80dfcd16d508e144a899bfd37bdb848bdc9ddd2228be2f9a213ad6",
+    "v2/internal/bap/patrol_initialization.go": "1dc0cd49666fd59bd7b4bbae257405b2471b90a7dc4b9d1500459a3d959dbdb9"
+  },
+  "activity": {
+    "hash": 167419252,
+    "type": 3497767639,
+    "scenario": "patrol_deltas_com01",
+    "slice": 56,
+    "map_bubble": 7,
+    "location": "The Steppes"
+  },
+  "environment": {
+    "host": "a3950x",
+    "rpcs3": "0.0.42-1-8c36f4a6 custom",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "elf_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "account_fixture": "generated-destination:titan-light8, level 40, light 8",
+    "server_seed": "none",
+    "assistance": []
+  },
+  "movement": {
+    "input": "left stick (0,-1), 2 seconds",
+    "positions": {
+      "before": [
+        47.222625732421875,
+        -738.7313842773438,
+        10.271240234375
+      ],
+      "after": [
+        44.432220458984375,
+        -735.4725341796875,
+        9.68099594116211
+      ],
+      "dwell": [
+        44.432220458984375,
+        -735.4725341796875,
+        9.680996894836426
+      ]
+    },
+    "distance": 4.330687459825789
+  },
+  "readiness": [
+    {
+      "connection": 1,
+      "core": {
+        "ContentOrdinal": 7,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      }
+    },
+    {
+      "connection": 2,
+      "core": {
+        "ContentOrdinal": 7,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      }
+    }
+  ],
+  "native_world_dwell": {
+    "first": 1791142328.8457067,
+    "last": 1791142456.0767107,
+    "seconds": 127.23100399971008,
+    "stage": 36,
+    "error_latched": false
+  },
+  "return_orbit": {
+    "pid": 44072,
+    "timestamp": 1791142494.8773446,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "emulator_status": "running",
+    "controller_address": 812901760,
+    "stable": true,
+    "latch_error": -1,
+    "latch_timestamp_raw": 18446744073709551615,
+    "latch_previous_error": 0,
+    "latch_count": 0,
+    "diagnostic_timestamp_raw": 0,
+    "diagnostic_stage": 0,
+    "diagnostic_error": -1,
+    "diagnostic_dialog_hash": "00000000",
+    "diagnostic_word0": "0000000000000000",
+    "diagnostic_word1": "0000000000000000",
+    "diagnostic_word2": "0000000000000000",
+    "current_stage": 27,
+    "pending_stage": 27,
+    "pending_error": 0
+  },
+  "checks": [
+    "go test ./v2/internal/bap: pass 23.158s",
+    "go test ./...: pass",
+    "staticcheck v0.8.1 ./...: pass",
+    "gofmt and git diff --check: pass"
+  ],
+  "limits": [
+    "Load-in acceptance only; Patrol missions and combat not exercised.",
+    "Green/pink sky rendering artifacts remain visible in this custom emulator; this is not graphics acceptance.",
+    "Other destinations, vault, decryption and a newly created Guardian remain separate checks."
+  ]
+}

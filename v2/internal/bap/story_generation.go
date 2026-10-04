@@ -127,23 +127,11 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	if err := a.input(ctx, s, req); err != nil {
 		return err
 	}
-	if a.kind == "cosmodrome-patrol" {
-		if req.Kind == SAKind06 && core.Role == SelectedAccountPrimaryStream {
-			s.mu.Lock()
-			player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
-			current := s.towerBubble.current
-			started := core.Published && current != nil && current.Index >= 0 && ok && player.PlayerState != nil && player.PlayerState.Core.ContentOrdinal == current.Index>>3 && player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
-			s.mu.Unlock()
-			if started {
-				if err := a.projectStoryCommands(ctx, "activity.playing", []storySensorCommand{{Role: 1, Registry: 0x4786c0e0, Name: "lifetime", Family: 16, State: initialActivityLifetimeState(ActivityLifetimePlaying)}}); err != nil {
-					return err
-				}
-			}
-		}
-		return s.handlePatrolBountyIncident(ctx, a, req)
-	}
 	if err := a.advanceStoryStartup(ctx, s, req, core); err != nil {
 		return err
+	}
+	if a.kind == "cosmodrome-patrol" {
+		return s.handlePatrolBountyIncident(ctx, a, req)
 	}
 
 	if req.Kind == SAKind06 {
@@ -179,6 +167,9 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 		started := ready && sensed.PlayerState.Core.Started() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
 		acknowledged, opened := core.Story.Ready, core.Story.Started
 		s.mu.Unlock()
+		if core.Selection.ActivityType == directorActivityTypePatrol {
+			return a.advancePatrolPlayerStartup(ctx, s, core, ready, started, acknowledged, opened)
+		}
 		if ready && !started && !acknowledged {
 			life := initialActivityLifetimeState(ActivityLifetimeReady)
 			if a.kind == "devils-lair" {
@@ -217,6 +208,32 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 			s.mu.Unlock()
 		}
 	}
+	return nil
+}
+
+// Open-world Patrol acknowledges the admitted player without advancing a
+// scripted mission lifetime. July30 primary frames13742/13917 retain lifetime
+// Initial and acknowledge Ready/Started respectively; neither starts a mission
+// objective or changes its already-running gameplay clock.
+func (a *activityInstance) advancePatrolPlayerStartup(ctx context.Context, s *Session, core *selectedAccountCore, ready, started, acknowledged, opened bool) error {
+	if !ready || (acknowledged && !started) || opened {
+		return nil
+	}
+	s.mu.Lock()
+	player := core.currentMissionPlayer(StorySensorKey{0x4786c0e0, 12, 5})
+	s.mu.Unlock()
+	stage := "patrol.player-ready"
+	if started {
+		player.Unknown44 = 1
+		stage = "patrol.player-started"
+	}
+	if err := a.projectStoryCommands(ctx, stage, []storySensorCommand{{Role: 1, Registry: 0x4786c0e0, Name: "players[0]", Family: 12, State: missionPlayerState{player}}}); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	core.Story.Ready = true
+	core.Story.Started = started
+	s.mu.Unlock()
 	return nil
 }
 

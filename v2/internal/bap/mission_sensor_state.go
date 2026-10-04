@@ -17,9 +17,11 @@ func missionCommandRecord(state missionSensorState, reset bool) (initialSensorRe
 	// A filter may first be sent before its resource loads; reset=false then
 	// leaves that later initial_pending resource uninitialized (native001df82c).
 	// Its complete retained predicate vector has no sensed state to rewind.
+	// Full player authorities likewise reset the authority schema, without
+	// touching the separately framed sensed buffer (July30 Patrol13742/13917).
 	// Sparse optional-field controllers keep their caller's reset policy.
 	switch state.(type) {
-	case ActivityLifetimeState, PassengerSensorState, SequenceSensorState, CinematicSensorState, ObjectFilterState:
+	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, CinematicSensorState, ObjectFilterState:
 		reset = true
 	}
 	return state.record(reset)

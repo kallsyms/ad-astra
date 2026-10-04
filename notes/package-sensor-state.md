@@ -708,3 +708,20 @@ an investigation lead, not yet a registration policy. Fresh Ishtar music starts
 at0/0 in retail while generated policy remains stopped; restored prior music is
 retained correctly through handoff. See
 [the scoped evidence and remaining questions](../progress_logs/2026-10-02-public-handoff-global-residency.md).
+
+### Patrol admission
+
+Patrol's common activity lifetime stays Initial. Its separate authored controller
+lifetime is already Playing at admission: Cosmodrome `0ec11855:16:180`, with
+`_lifetime_since_last` at182 initially idle (July30 frames13498/13700). Installing
+these sensors with constructor-only authority does not start the controller.
+The retained typed initializer preserves this distinction across scene refreshes.
+Both primary and ambient player managers receive their owned Ready/Started
+observations without replacing server identity or resetting sensed buffers.
+The primary uses a running scoreboard clock from successful scene publication.
+Global placement scope includes all authored Patrol scene globals.
+
+[October4 native acceptance](../captures/rpcs3/analysis/20261004-gameplay-acceptance/earth-patrol.json)
+confirms Director selection, Steppes arrival, live physics movement, stable dwell
+and return to orbit. It does not establish Patrol mission/combat acceptance or
+resolve the custom emulator's visible sky rendering artifacts.

@@ -79,6 +79,16 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 			return nil, err
 		}
 	}
+	if core.Selection.ActivityType == directorActivityTypePatrol && core.Role == SelectedAccountPrimaryStream {
+		catalogs, err := loadPatrolGlobalDefinitions()
+		if err != nil {
+			return nil, err
+		}
+		scene, err = sceneWithGlobalDefinitions(scene, catalogs[core.Catalog])
+		if err != nil {
+			return nil, err
+		}
+	}
 	privateGlobals, err := core.initializeStoryPrivateGlobals()
 	if err != nil {
 		return nil, err
@@ -96,6 +106,9 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		return nil, err
 	}
 	if err := core.initializeStoryScene(scene); err != nil {
+		return nil, err
+	}
+	if err := core.initializePatrolScene(scene); err != nil {
 		return nil, err
 	}
 	// Construct retained world authority once, including resident global
@@ -366,6 +379,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 			core.PlayerSenseOwners[record.Sensor] = core.Join.Identity.CharacterKey
 		}
 		if index, owns := authored[record.Sensor]; owns {
+			if core.observeAmbientPlayer(record.Sensor) {
+				changedAuthority[record.Sensor] = index
+			}
 			if core.observePublicPopulation(s, index, record) {
 				changedAuthority[record.Sensor] = index
 			}

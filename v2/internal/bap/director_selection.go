@@ -54,6 +54,7 @@ const (
 	directorActivityTypeSocial    uint32 = 1589650888
 	directorActivityTypeStrike    uint32 = 4110605575
 	directorActivityTypeCinematic uint32 = 1299744814
+	directorActivityTypePatrol    uint32 = 3497767639
 )
 
 // Activity/category pairs from the hardware Director selections. Keeping the
@@ -65,7 +66,7 @@ var (
 	moonDarkBeyondActivity    = DirectorSelection{ActivityHash: 3711414564, ActivityType: directorActivityTypeStory}
 	marsExclusionZoneActivity = DirectorSelection{ActivityHash: 1403880580, ActivityType: directorActivityTypeStory}
 	venusIshtarActivity       = DirectorSelection{ActivityHash: 3399843403, ActivityType: directorActivityTypeStory}
-	cosmodromePatrolActivity  = DirectorSelection{ActivityHash: 167419252, ActivityType: 3497767639}
+	cosmodromePatrolActivity  = DirectorSelection{ActivityHash: 167419252, ActivityType: directorActivityTypePatrol}
 	cityArrivalActivity       = DirectorSelection{ActivityHash: 1856964953, ActivityType: 1299744814}
 	guardianActivity          = DirectorSelection{ActivityHash: 1846390409, ActivityType: directorActivityTypeStory}
 	restorationActivity       = DirectorSelection{ActivityHash: 3120351939, ActivityType: directorActivityTypeStory}

@@ -45,7 +45,7 @@ func admissionStreamForTest(t *testing.T, body []byte) (sensorInitializationReco
 
 func TestSelectedAccountAdmissionInitializesOnlyOwnedGlobalSensors(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, selection := range []DirectorSelection{guardianActivity, towerActivity, warmindActivity, cityArrivalActivity, moonDarkBeyondActivity, marsExclusionZoneActivity} {
+	for _, selection := range []DirectorSelection{guardianActivity, towerActivity, warmindActivity, cityArrivalActivity, moonDarkBeyondActivity, marsExclusionZoneActivity, cosmodromePatrolActivity} {
 		for _, role := range []SelectedAccountStreamRole{SelectedAccountPrimaryStream, SelectedAccountCurrentWorldStream, SelectedAccountTargetWorldStream} {
 			join := SelectedAccountJoin{ServiceToken: 700 + uint64(role), Identity: SelectedAccountJoinIdentity{CharacterKey: 900 + uint64(role), HardwareID: [8]byte{3, 2, 1}}}
 			body, err := join.Marshal()
@@ -101,6 +101,20 @@ func TestSelectedAccountAdmissionInitializesOnlyOwnedGlobalSensors(t *testing.T)
 			_, count, acquiredSequence, start := admissionStreamForTest(t, published[2].Body)
 			if start || count != nil || acquiredSequence <= sequence {
 				t.Fatal("acquisition restarted stream/count or rewound sequence")
+			}
+			if selection == cosmodromePatrolActivity && role == SelectedAccountPrimaryStream {
+				if clock, _ := s.selectedCore.publicationGameplayClock(); clock.started {
+					t.Fatal("open-world clock started before the scene write receipt")
+				}
+				last := published[len(published)-1]
+				if last.missionPublication == nil {
+					t.Fatal("open-world scene omitted its clock receipt")
+				}
+				s.commitMissionPublication(last.missionPublication)
+				clock, world := s.selectedCore.publicationGameplayClock()
+				if !clock.started || clock.paused || world != join.ServiceToken {
+					t.Fatal("open-world clock waited for a scripted mission Playing command")
+				}
 			}
 			owners := s.towerBubble.sensorOwners
 			sequence = s.towerBubble.sensorSequence

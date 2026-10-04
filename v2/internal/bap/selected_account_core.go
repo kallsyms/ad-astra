@@ -336,6 +336,12 @@ func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAcc
 	var characters [20]uint64
 	characters[0] = core.Join.Identity.CharacterKey
 	var scene []byte
+	startClock := core.Role == SelectedAccountPrimaryStream && core.Catalog != "" && !core.Definition.GameplayClockInitiallyPaused && !core.ResumedMission
+	if startClock {
+		board := core.admissionScoreboard(activityScoreboardKey).(ActivityScoreboard)
+		board.ClockReference = &ActivityClockReference{WorldID: resourcePointer(core.Join.ServiceToken)}
+		core.MissionAuthority[activityScoreboardKey] = board
+	}
 	index := core.Definition.InitialInsertion
 	if core.ResumedMission {
 		index = core.ResumedScene
@@ -358,7 +364,15 @@ func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAcc
 	}
 	if scene != nil {
 		row := b.sensorResponse(token, scene)
-
+		if startClock {
+			// An open world's running clock begins at its first scene
+			// publication, without waiting for a scripted Playing command.
+			clock, err := newGameplayClock(core.Join.ServiceToken, b.sensorSequence)
+			if err != nil {
+				return nil, err
+			}
+			row.missionPublication = &missionPublicationReceipt{core: core, generation: s.resourceJoinGeneration, clock: clock}
+		}
 		rows = append(rows, row)
 		b.snapshotSent = true
 		core.VisitedScenes[index] = true

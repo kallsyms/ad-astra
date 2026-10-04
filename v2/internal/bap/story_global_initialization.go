@@ -10,11 +10,11 @@ import (
 // See captures/ps3/analysis/authored-initialization-20261002/evidence.json.
 const blastTransitionInitialRespawnTicks int32 = 300
 
-// These three authored Cosmodrome story roots share a primary simulation for
+// These authored Cosmodrome activity roots share a primary simulation for
 // their private areas. Public areas have a separately hosted ambient service.
 // Keep this explicit activity policy separate from the original resource groups.
 func storyPrivateGlobalCatalog(catalog string) bool {
-	return catalog == "restoration" || catalog == "dark-within" || catalog == "warmind"
+	return catalog == "restoration" || catalog == "dark-within" || catalog == "warmind" || catalog == "patrol"
 }
 
 var loadStoryPrivateGlobals = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {

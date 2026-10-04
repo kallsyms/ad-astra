@@ -241,3 +241,17 @@ inventory repairs: their current grant helper needs the new receipt table
 before the later named migration runs. The migration wrapper prepares this
 dependency first. A pre-receipt database with pending repairs reopens cleanly
 on SQLite and PostgreSQL; migration/legacy tests and staticcheck passed.
+
+### 2026-10-04, 22:24 UTC — Concurrent screenshot isolation
+
+During fresh Guardian travel, a read-only supervisory screenshot overlapped the
+route screenshot. Both Remote.shot calls used `/run/shots/driver.png`; the copied
+PNG failed its IDAT CRC and the OCR guard correctly stopped the route. The game
+and independently maintained player health continued. Resumed at the next
+measured hop after inspecting the completed relocation, without repeating it.
+
+Remote.shot now uses a unique remote filename per capture and removes it after
+copying. A concurrent-observation regression verifies that each caller receives
+its own image and that temporary captures are removed. Both remote-helper tests
+and both Guardian orchestration tests pass. This is a tooling correction, not a
+server protocol change.

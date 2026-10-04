@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 import argparse
+import contextlib
 import hashlib
 import json
 import math
@@ -14,6 +15,7 @@ import shlex
 import subprocess
 import tempfile
 import time
+import uuid
 from rpcs3_decision_pause import thinking_pause
 
 
@@ -215,9 +217,17 @@ class Remote:
         )
 
     def shot(self, dest):
-        self.ctl("screenshot", "/run/shots/driver.png", "--full-screen")
-        with dest.open("wb") as f:
-            self.command(["cat", "/run/shots/driver.png"], stdout=f)
+        # A read-only supervisor can capture concurrently with the driver.
+        # Sharing a filename can overwrite a PNG while the other copy reads it.
+        remote_path = f"/run/shots/driver-{uuid.uuid4().hex}.png"
+        try:
+            self.ctl("screenshot", remote_path, "--full-screen")
+            with dest.open("wb") as f:
+                self.command(["cat", remote_path], stdout=f)
+        finally:
+            with contextlib.suppress(subprocess.SubprocessError):
+                self.command(["rm", "-f", remote_path], stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
 
     def action(self, a):
         self.action_details = None

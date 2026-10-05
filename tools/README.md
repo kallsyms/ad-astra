@@ -3872,10 +3872,11 @@ The final movie must independently report started
 and retired on the wire; reward delivery still needs its own verification.
 Do not run another controller driver concurrently.
 
-For slow emulation, `--movement-time-scale 1.5` lengthens the route's walking
+For slow emulation, `--movement-time-scale 1.5` lengthens a route's walking
 inputs without changing camera turns, button holds, coordinates or expected
 signals. Each walking pulse remains at most four seconds, with at most four
-actions per hop. Larger scales that would exceed those limits are rejected.
+actions per hop. Any scale that exceeds those limits is rejected; the current
+full route already fills some hops and cannot be scaled wholesale by 1.5.
 This does not bypass heading, relocation or transition checks; inspect and
 resume a failed checkpoint rather than assuming the extra time guarantees it.
 `--route PATH` selects another measured checkpoint file for a focused retest;

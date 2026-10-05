@@ -262,7 +262,10 @@ modes, unsupported cutscene commands and unsolicited generated completions are
 also removed; account administration changes persisted state and publishes it.
 
 PostgreSQL mutations use serializable transactions with bounded whole-operation
-retry for serialization conflicts/deadlocks. Unrelated accounts can write
+retry for serialization conflicts/deadlocks. Attempts and backoff share a
+five-second deadline, shortened by the caller's deadline when present, so
+contention is bounded by elapsed time rather than a fixed retry count.
+Unrelated accounts can write
 concurrently; SQLite retains immediate single-writer transactions. Advisory
 locks protect schema migration only. Retry callbacks must not publish external
 side effects before commit; OAuth response buffers are reset per attempt.

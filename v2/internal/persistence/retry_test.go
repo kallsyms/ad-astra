@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -49,5 +50,34 @@ func TestRetryHonorsCancellationAfterConflict(t *testing.T) {
 	})
 	if !errors.Is(err, context.Canceled) || calls != 1 {
 		t.Fatal(calls, err)
+	}
+}
+
+func TestRetryBoundsAttemptsWithoutCallerDeadline(t *testing.T) {
+	failure := errors.New("rejected mutation")
+	err := Retry(context.Background(), func(ctx context.Context) error {
+		deadline, ok := ctx.Deadline()
+		if !ok || time.Until(deadline) > time.Minute {
+			t.Fatal("attempt has no bounded transaction deadline")
+		}
+		return failure
+	})
+	if !errors.Is(err, failure) {
+		t.Fatal(err)
+	}
+}
+
+func TestRetryStopsPersistentConflictsAtCallerDeadline(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	wantDeadline, _ := ctx.Deadline()
+	err := Retry(ctx, func(attemptCtx context.Context) error {
+		if deadline, ok := attemptCtx.Deadline(); !ok || !deadline.Equal(wantDeadline) {
+			t.Fatal("retry extended the caller deadline")
+		}
+		return &pgconn.PgError{Code: "40001"}
+	})
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal(err)
 	}
 }

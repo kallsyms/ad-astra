@@ -11,8 +11,12 @@ import (
 // attempt must close its transaction before returning and publish no external
 // effects before commit. Only serialization conflicts and deadlocks qualify;
 // unique constraints, validation errors and uncertain commit outcomes do not.
+// The shared five-second budget includes attempts and backoff; an earlier
+// caller deadline wins. A time budget allows a burst of conflicting writers
+// to drain without imposing a fixed limit on how many peers may commit first.
 func Retry(ctx context.Context, attempt func(context.Context) error) error {
-	const maxAttempts = 16
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
 	for number := 0; ; number++ {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -25,7 +29,7 @@ func Retry(ctx context.Context, attempt func(context.Context) error) error {
 		if state.err != nil {
 			err = state.err
 		}
-		if !retryable(err) || number+1 == maxAttempts {
+		if !retryable(err) {
 			return err
 		}
 		ceiling := min(100*time.Millisecond, time.Millisecond<<min(number, 7))

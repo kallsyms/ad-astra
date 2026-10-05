@@ -166,3 +166,44 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload))
 	return s.enqueueBatchAndWait(ctx, messages)
 }
+
+// Project committed inventory and discovery together through the ordinary
+// investment codecs. Retries always read current DB state; no captured item
+// identities or initial activity state are restored into the running client.
+func (s *Session) pushInventoryAndHistory(ctx context.Context, characterID string, slots []int) error {
+	selected, err := s.selectedCharacterID(ctx)
+	if err != nil {
+		return err
+	}
+	if s.role != "main" || selected != characterID {
+		return nil
+	}
+	payload, _ := json.Marshal(map[string]string{"character_id": characterID})
+	if err := s.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload}); err != nil {
+		return err
+	}
+	if len(slots) == 0 {
+		return nil
+	}
+	sequence, err := s.nextResourceSeq(ctx)
+	if err != nil {
+		return err
+	}
+	inventory, err := ProjectCharacterInventory(ctx, s.server.Store, characterID, sequence)
+	if err != nil {
+		return err
+	}
+	history, err := selectedHistoryDeltaFromInventory(inventory, slots)
+	if err != nil {
+		return err
+	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, s.server.Store, characterID)
+	if err != nil {
+		return err
+	}
+	update, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: sequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: history}}}}}).MarshalPayload()
+	if err != nil {
+		return err
+	}
+	return s.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), update)})
+}

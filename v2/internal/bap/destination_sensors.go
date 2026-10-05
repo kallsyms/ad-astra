@@ -394,6 +394,12 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 				changedAuthority[record.Sensor] = index
 			}
 			core.observePublicMonitor(s, index, record)
+			core.observePublicCollectible(s, index, record)
+		}
+	}
+	if reference, _ := core.sceneReference(&s.towerBubble); reference != nil {
+		for key, index := range core.advancePublicCollectibles(s, reference.Index, time.Now()) {
+			changedAuthority[key] = index
 		}
 	}
 	s.towerBubble.advanceSensorClock(time.Now())

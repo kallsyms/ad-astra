@@ -89,6 +89,8 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			}
 		} else if definition, ok := activityDefinitionByKind(kind); !ok || definition.Catalog == "" {
 			return fmt.Errorf("unknown activity kind %q", kind)
+		} else if err := game.CreateUnscriptedActivity(ctx, id, owner, kind, store); err != nil {
+			return err
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}
 		if s.server != nil {

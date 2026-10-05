@@ -4045,12 +4045,27 @@ position, not a measured interaction radius. This tool performs no writes.
 The retired Spinmetal injection demonstrated that the object generation must
 advance when changing enable state. That evidence remains under
 `captures/ps3/analysis/20260911-spinmetal/`; it is not an inventory or respawn
-controller. Use the typed owned-world command layer for future implementation.
+controller. Current authored controller generation and harvest accounting are
+documented in `notes/world-collectibles.md`.
 
 `input_examples/routes/cosmodrome_patrol_spinmetal_observed_h.json` records the
 clean H node's verified player landing and Square hold. It is an observed
 placement example, not a guarantee of the same spawn on another activation;
 confirm the matching live node before replaying it.
+
+`input_examples/routes/cosmodrome_steppes_spinmetal.json` preserves the measured
+Steppes approach used for the October 5 automatic inventory-credit pass.
+Its candidate can vary between activations; inspect the current prompt before
+holding Square. `input_examples/routes/cosmodrome_collectibles.md` supplies the
+visual survey instructions for materials, ordinary chests, and the Dock 13
+gold chest. `input_examples/routes/cosmodrome_dock13_gold_chest.json` preserves
+the measured player pose at that gold chest's interaction prompt. Its fixed
+placement is hidden after the character discovers it.
+`input_examples/routes/cosmodrome_mothyards_ordinary_chest.json` preserves a
+verified ordinary-chest approach at the east end of a plane wreck. Check its
+current candidate before attempting collection; the approach does not force
+a chest to spawn there.
+
 ## Essential Elements progress
 
 The transient counter probe and its server event have been removed. Use
@@ -4842,6 +4857,26 @@ has its configuration handle at big-endian offset 12. Extract those referenced
 configurations and rerun. Keep the extractor's `<tag>_ref-<class>_*.bin` names.
 The optional `entity_placement_tag` points to a separate entity/transform table,
 not a sensor parent. Empty patched-out placements are recorded explicitly.
+
+`package_collectibles.py` consumes the full offline scenario catalog and exports
+resource/ordinary-chest controller candidates and fixed gold-chest discoveries.
+Extract the scenario's `808009a2` entity tables, referenced `80800734` templates,
+and their `80800861` components as well as the sensor configurations. Supply
+additional flat tag directories with repeated `--tags`; conflicting revisions
+are rejected. The export retains component/placement hashes, scene membership,
+target tokens, discovery flags and positions. Positions are object origins,
+**not validated player landing poses**.
+
+```sh
+python3 tools/package_collectibles.py --tags <ignored-extract-dir> \
+  --catalog .d1/patrol_world-catalog.json \
+  --output v2/internal/bap/content/patrol_world_collectibles.json
+```
+
+Repeat for ambient scenarios `80cca6a0` (Earth), `80d5e13d` (Moon), `80ff42f4`
+(Venus), and `80d12225` (Mars). Their checked-in exports contain 251 controllers
+and 20 fixed discoveries. Rewards and respawn scheduling are separate server
+policy; see `notes/world-collectibles.md` for the native field joins and limits.
 
 `package_trigger_volumes.py CONFIG... --output OUTPUT.json` exports named
 geometric volumes from selected `80800861` configurations whose component is

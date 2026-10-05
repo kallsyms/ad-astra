@@ -1,5 +1,10 @@
 package investment
 
+import (
+	"encoding/json"
+	"fmt"
+)
+
 // History values contain validity and value bits. A known false flag is 1;
 // a known true flag is 3. Zero is uninitialized, not a completed objective.
 const (
@@ -33,4 +38,29 @@ func NewCharacterHistory() []uint8 {
 	}
 	history[HistoryInitialRestoration] = HistoryTrue
 	return history
+}
+
+// StoredCharacterHistory composes persisted native values with explicit legacy
+// overrides. Live projection and transactional discovery checks use the same
+// precedence, including imported characters whose history has no receipt.
+func StoredCharacterHistory(progressionJSON string) ([]uint8, error) {
+	var profile struct {
+		History []uint8 `json:"native_history"`
+	}
+	if err := json.Unmarshal([]byte(progressionJSON), &profile); err != nil {
+		return nil, err
+	}
+	history := make([]uint8, HistoryEntryCount)
+	copy(history, profile.History)
+	flags, err := CharacterUnlockFlags(progressionJSON)
+	if err != nil {
+		return nil, err
+	}
+	for slot, value := range flags {
+		if slot < 0 || slot >= len(history) {
+			return nil, fmt.Errorf("invalid history slot")
+		}
+		history[slot] = NativeHistoryFromLegacyProbe(value)
+	}
+	return history, nil
 }

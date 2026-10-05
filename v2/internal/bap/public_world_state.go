@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // World lifetime is selected by the investment generation and authored ambient
@@ -20,11 +21,13 @@ type publicWorldScope struct {
 }
 
 type publicWorldState struct {
-	mu               sync.Mutex
-	Seed             uint64
-	PopulationBudget int
-	Scenes           map[int32]*publicSceneState
-	Owners           map[int32]publicSceneOwner
+	mu                sync.Mutex
+	Seed              uint64
+	PopulationBudget  int
+	Scenes            map[int32]*publicSceneState
+	Owners            map[int32]publicSceneOwner
+	Collectibles      map[StorySensorKey]*publicCollectibleState
+	CollectibleClaims map[uint32]collectibleClaim
 }
 
 // Scene ownership belongs to one admission, not to the reusable TCP socket.
@@ -219,6 +222,7 @@ func (core *selectedAccountCore) initializePublicWorldScene(scene packageSceneDe
 	for key, value := range state.Initial {
 		core.SensorAuthority[key] = value
 	}
+	core.advancePublicCollectiblesLocked(index, time.Now())
 	return nil
 }
 
@@ -352,6 +356,9 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		if retained, ok := core.MissionAuthority[key]; ok {
 			state.Authority[key] = retained
 		}
+	}
+	if err := core.initializePublicCollectibles(scene, state); err != nil {
+		return nil, err
 	}
 	return state, nil
 }

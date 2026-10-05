@@ -7,6 +7,21 @@ import (
 	"time"
 )
 
+func TestGeneratedStoryLeaveCompletesWithoutGameplayAdmission(t *testing.T) {
+	for _, selection := range []DirectorSelection{cosmodromePatrolActivity, restorationActivity} {
+		main := newPeerPublicationSession(t, NewRegistry(), nil, "story-leave")
+		_, _ = main.resourceActivity.selectActivity(selection)
+		session, join := admitGeneratedMissionForTest(t, main, "primary", selection)
+		leave := NewSelectedAccountRequest(join.ServiceToken, SAPeerLeaveRequest, (SelectedAccountPeerLeaveBody{}).Marshal(), 0)
+		if err := session.handleGeneratedStory(t.Context(), leave); err != nil {
+			t.Fatal("legitimate departure failed after retiring admission:", err)
+		}
+		if session.selectedCore != nil || session.resourceJoin != nil || session.closed.Load() {
+			t.Fatal("departure kept its admission or closed the transport")
+		}
+	}
+}
+
 func TestGeneratedStoryRejectsRetiredAndUnknownReplayFallback(t *testing.T) {
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "story-ownership")
 	_, _ = main.resourceActivity.selectActivity(restorationActivity)

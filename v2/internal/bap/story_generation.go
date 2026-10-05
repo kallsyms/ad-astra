@@ -92,6 +92,11 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		if _, err := s.handleSelectedAccountCore(ctx, req); err != nil {
 			return err
 		}
+		if req.Kind == SAPeerLeaveRequest {
+			// The core has finished publication and retired this admission.
+			// Departure cannot continue through gameplay admission checks.
+			return nil
+		}
 	}
 	main := s.associatedMain()
 	if main == nil {
@@ -125,6 +130,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		return nil
 	}
 	if err := a.input(ctx, s, req); err != nil {
+		return err
+	}
+	if err := s.handleCollectibleIncident(ctx, a, req); err != nil {
 		return err
 	}
 	if err := a.advanceStoryStartup(ctx, s, req, core); err != nil {

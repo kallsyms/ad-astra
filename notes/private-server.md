@@ -161,15 +161,20 @@ launch reprojection, using 744 investment quest/bounty definitions. See
 `notes/quest-progress-persistence.md` for the API, replay protection, scope and
 validation. Quest finalization/rewards and harvest eligibility remain separate.
 
-Spinmetal collection follow-up: a live Mothyards harvest emits C12
-`[1504,2677]`, but automatic inventory/rare-quest awards remain missing.
+World collectibles now use authored package placements and owned C12
+`[1504,2677]` harvest reports. Automatic Spinmetal inventory credit passed a
+native Steppes trial on October 5. A Mothyards ordinary chest granted materials
+and Glimmer; Dock 13 gold collection granted equipment and remained discovered
+after a full client/server restart. See `notes/world-collectibles.md` for the
+four-planet controller catalog, chest policy, and validation limits.
+Rare sword-quest drops remain separate from ordinary materials.
 Independent probes now verify ordinary Spinmetal insertion and Essential
 Elements' positional quest counters (`80801732.root.6`, 33-byte delta).
 The completion trial shows that full counters produce Completed UI only;
 quest advancement/removal, rewards and completion history require additional
 server transactions. See `notes/quest-completion.md` for live and retail evidence.
-The bounded codec and `quest_objective_probe` diagnostic are implemented;
-they do not implement or persist a rare-drop roll. See
+The bounded codec does not implement or persist a rare-drop roll. The old
+`quest_objective_probe` diagnostic was retired. See
 `notes/collection-survey.md` and
 `progress_logs/2026-09-11-spinmetal-quest-counters.md`.
 
@@ -3123,15 +3128,16 @@ research carrier modes retain their earlier separate path.
 
 A clean native Patrol run created and collected Spinmetal using one 28-byte
 S05 record body for `bdf9e3c6:4:3`, authoritative schema `808007d9`. The
-baseline scene starts these controllers inactive; the server lacks their later
-activation/lifecycle updates. A change counter plus enabled boolean controls
+September baseline lacked later activation/lifecycle updates. A change counter
+plus enabled boolean controls
 creation/removal; same-counter boolean edits did not change the visible node.
 The client chooses a placement and reports placement-like state in C06, so a
 PS3 pickup coordinate alone does not locate the current instance's node.
 
-C12 `[1504,2677]` matches the hardware harvest, but local inventory credit is
-still missing. The raw probe was retired on September26; the historical trial is not
-an implemented respawn/quest controller. See `notes/collectible-initialization.md`
+C12 `[1504,2677]` matches the hardware harvest. The raw probe was retired on
+September 26; the October 5 implementation now generates lifecycle updates and
+grants inventory from owned interactions. Native collection and timed recreation
+passed. See `notes/world-collectibles.md`, `notes/collectible-initialization.md`,
 and `captures/rpcs3/analysis/20260911-collection/spinmetal-clean-activation.json`.
 
 ## Bounty reconciliation (2026-09-12)

@@ -7,8 +7,11 @@ The static protocol findings below remain useful independently of that premise.
 
 Historical Spinmetal visibility was verified under a sensor probe (retired on
 September26 with raw Patrol injection), and a live
-harvest produced C12 events `[1504,2677]`, matching the PS3 capture. The server
-still does not credit that harvest to inventory. The relevant Mothyards
+harvest produced C12 events `[1504,2677]`, matching the PS3 capture. The current
+implementation generates authored controllers and credits validated harvests;
+a Steppes pickup and inventory grant passed on October 5. See
+[world collectibles](world-collectibles.md) for current coverage and policy.
+The relevant Mothyards
 resource is `bdf9e3c6`, family 4, authoritative schema `808007d9`; see the
 current conclusion below. This is separate from the generic 0x0259 loot path.
 
@@ -186,9 +189,9 @@ appeared during the following 105 seconds. No choice-field, timing, global
 probe or S12 injection was needed. Exact request and results:
 `captures/rpcs3/analysis/20260911-collection/spinmetal-clean-activation.json`.
 
-The probes remain opt-in. A production implementation needs per-instance
-controller state/counters, validated harvest accounting and duplicate handling,
-and a supported respawn policy. Do not credit items merely for enabling a
+Those probes were retired. The current implementation supplies per-instance
+controller state/counters, validated harvest accounting, duplicate handling,
+and an explicit local respawn policy. Do not credit items merely for enabling a
 sensor, or interpret an ordinary Spinmetal grant as a sword-material drop.
 Experiment history and limitations are in
 `progress_logs/2026-09-11-spinmetal-state-probes.md`.

@@ -65,6 +65,27 @@ type Store interface {
 	CommitGameState(context.Context, string, uint64, []byte, []byte, ...string) error
 	GameEventSeen(context.Context, string, string, uint64) (bool, error)
 }
+
+// CreateUnscriptedActivity records launch ownership for world rewards even when
+// the destination has no mission script. It uses the same durable identity and
+// creation receipt as scripted activities, without creating a JavaScript VM.
+func CreateUnscriptedActivity(ctx context.Context, id, owner, activity string, store Store) error {
+	if store == nil {
+		return nil
+	}
+	snapshot := Snapshot{ID: id, Owner: owner, Activity: activity, Revision: 1,
+		State: map[string]any{"phase": "active"}, Seen: map[string]bool{"created": true}}
+	state, err := json.Marshal(snapshot)
+	if err != nil {
+		return err
+	}
+	event, err := json.Marshal(Event{ID: "created", Type: "activity.created"})
+	if err != nil {
+		return err
+	}
+	return store.CommitGameState(ctx, id, 0, state, event, "created")
+}
+
 type Instance struct {
 	mu         sync.Mutex
 	snapshot   Snapshot

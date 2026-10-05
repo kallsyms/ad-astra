@@ -929,6 +929,18 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
 		}
 		rows, err := s.publishSelectedAccountCoreLocked(req.ServiceToken)
+		if err == nil && core != nil && core.Published {
+			if reference, _ := core.sceneReference(&s.towerBubble); reference != nil {
+				changed := core.advancePublicCollectibles(s, reference.Index, time.Now())
+				if demand := core.pendingMissionSnapshot(); demand != nil {
+					demand.addFeedback(changed, false)
+				} else if len(changed) > 0 {
+					var feedback []SelectedAccountResponse
+					feedback, err = s.destinationFeedbackRowsLocked(req.ServiceToken, changed, false)
+					rows = append(rows, feedback...)
+				}
+			}
+		}
 		unlock()
 		if err != nil {
 			return true, err

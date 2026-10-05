@@ -27,6 +27,19 @@ type ActivityAward struct {
 	CompletedAtUnixMilli        int64                      `json:"completed_at_unix_milli,omitempty"`
 	Progressions                []ActivityProgressionAward `json:"progressions,omitempty"`
 	Items                       []GrantItemInput           `json:"items,omitempty"`
+	Stacks                      []StackAward               `json:"stacks,omitempty"`
+	Discovery                   *DiscoveryAward            `json:"discovery,omitempty"`
+	Glimmer                     int                        `json:"glimmer,omitempty"`
+}
+
+// DiscoveryAward gates a server-authored reward sequence on persistent history.
+// Rewards are indexed by the number of discoveries already completed in Group.
+// Counting and marking happen under the same character lock as the inventory
+// mutation, so another launch cannot claim or advance the sequence twice.
+type DiscoveryAward struct {
+	Slot    int            `json:"slot"`
+	Group   []int          `json:"group"`
+	Rewards [][]StackAward `json:"rewards,omitempty"`
 }
 
 type ActivityProgressionAward struct {
@@ -74,6 +87,13 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		return fail(err)
 	}
 	defer tx.Rollback()
+	locked, err := tx.ExecContext(ctx, `UPDATE characters SET updated_at=updated_at WHERE id=? AND account_id=?`, award.CharacterID, award.AccountID)
+	if err != nil {
+		return fail(err)
+	}
+	if n, err := locked.RowsAffected(); err != nil || n != 1 {
+		return fail(fmt.Errorf("activity award character ownership mismatch"))
+	}
 	var owner, state string
 	if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=?`, award.CharacterID).Scan(&owner); err != nil || owner != award.AccountID {
 		return fail(fmt.Errorf("activity award character ownership mismatch"))
@@ -100,6 +120,35 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
 	}
+	if award.Discovery != nil {
+		var raw string
+		if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, award.CharacterID).Scan(&raw); err != nil {
+			return fail(err)
+		}
+		history, err := investment.StoredCharacterHistory(raw)
+		if err != nil {
+			return fail(err)
+		}
+		discovery := award.Discovery
+		seen, completed := map[int]bool{}, 0
+		for _, slot := range discovery.Group {
+			if slot < 0 || slot >= len(history) || seen[slot] {
+				return fail(fmt.Errorf("invalid discovery history group"))
+			}
+			seen[slot] = true
+			if history[slot] == investment.HistoryTrue {
+				completed++
+			}
+		}
+		if !seen[discovery.Slot] || len(discovery.Rewards) != len(discovery.Group) {
+			return fail(fmt.Errorf("invalid discovery reward sequence"))
+		}
+		if history[discovery.Slot] == investment.HistoryTrue {
+			return ActivityAward{InstanceID: award.InstanceID, EventID: award.EventID, AccountID: award.AccountID, CharacterID: award.CharacterID, CompletedHistory: []int{discovery.Slot}}, false, nil
+		}
+		award.Stacks = append(append([]StackAward(nil), award.Stacks...), discovery.Rewards[completed]...)
+		award.CompletedHistory = append(append([]int(nil), award.CompletedHistory...), discovery.Slot)
+	}
 	if award.EventID == "mission-complete" {
 		if policy, ok := investment.MissionRewardByKind(instance.Activity); ok {
 			if award.ActivityHash != 0 && award.ActivityHash != policy.ActivityHash {
@@ -122,8 +171,22 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		}
 		award.Progressions = progressions
 	}
-	if len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.CompletedHistory) == 0 {
+	if len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 {
 		return fail(fmt.Errorf("empty activity award"))
+	}
+	const glimmerHash, glimmerCap = 3159615086, 25000
+	if award.Glimmer < 0 || award.Glimmer > glimmerCap {
+		return fail(fmt.Errorf("invalid glimmer award"))
+	}
+	if award.Glimmer > 0 {
+		if _, err = tx.ExecContext(ctx, `
+INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?)
+ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
+ WHEN account_currencies.value>=? THEN account_currencies.value
+ WHEN account_currencies.value+excluded.value>? THEN ?
+ ELSE account_currencies.value+excluded.value END`, award.AccountID, glimmerHash, award.Glimmer, glimmerCap, glimmerCap, glimmerCap); err != nil {
+			return fail(err)
+		}
 	}
 	for _, p := range award.Progressions {
 		if p.Slot < 0 || p.Slot >= 127 || p.Amount <= 0 {
@@ -134,6 +197,14 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		}
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
+	if len(award.Stacks) != 0 {
+		if award.DeferItemsUntilReturn {
+			return fail(fmt.Errorf("stack awards require immediate delivery"))
+		}
+		if err := grantStacksTx(ctx, tx, award.AccountID, award.CharacterID, award.Stacks, now); err != nil {
+			return fail(err)
+		}
+	}
 	award.Items = append([]GrantItemInput(nil), award.Items...)
 	for _, item := range award.Items {
 		if item.CharacterID != award.CharacterID || item.OwnerAccountID != award.AccountID || item.RuntimeKeyHex == "" || item.RawBAPKind == 0 || (item.Container != "backpack" && !(award.DeferItemsUntilReturn && item.Container == "inventory")) || item.StackCount <= 0 || item.SelectedRef == nil {

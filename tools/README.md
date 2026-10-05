@@ -3192,6 +3192,33 @@ destination and expected objective with `--session-note`, use
 `--objective-survey --selector-hex HEX` for that actual activity, and independently
 check player/load/cinematic reports. It deliberately stops near spawn.
 
+`tools/input_examples/routes/patrol_zone_transitions.md` surveys roads between
+Patrol zones. Supply the actual Patrol selector, initial `--bubble`,
+`--camera-mode 4 --objective-survey --navigation-telemetry`, and a concrete
+destination/stop condition in `--session-note`. Create any `--steering-file`
+before launching. Verify Current changes, scene/ownership traffic and movement
+independently; Requested preloads and the driver's `done` do not prove travel.
+Record successful approaches as measured mission routes for later trials.
+Resume the same controller conversation when changing activities in the same
+game session. A camera guard stops the harness on death; recover through the
+normal UI before resuming, and retain that failure in the trial record.
+
+`tools/input_examples/routes/moon_patrol_anchor_roundtrip.json` records measured
+approaches to Archer's Line -> Anchor of Light and back. Each hop relocates
+within the currently owned zone and uses ordinary movement across the boundary.
+Validate and run it through `rpcs3_mission_route.py` with the standard identity,
+physics and fresh-trace guards. The poses and subsequent crossings were observed
+on October 4; the complete shortcut replay has not yet been rerun. See
+`progress_logs/2026-10-04-patrol-zone-transitions.md` for the evidence and limits.
+`tools/input_examples/routes/venus_patrol_academy_entry.json` similarly records
+the measured Shattered Coast tunnel approach and controller crossing into Ishtar
+Academy. Its complete shortcut replay also remains unverified; the live crossing,
+scene traffic and subsequent movement were observed independently.
+`tools/input_examples/routes/mars_patrol_hollows_entry.json` records the measured
+Barrens underground approach and ordinary crossing into The Hollows. The live
+crossing passed the three-connection handoff checks and subsequent movement;
+the complete relocation shortcut has not been replayed separately.
+
 The prompt also reminds the driver to use purposeful button actions during
 long exploration, such as checking NavMode, sprinting, or jumping an obstacle.
 Destiny's gameplay watchdog requires both digital changes and stick-category

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mission": "Moon Patrol: Archers Line and Anchor of Light boundary round trip",
+  "selector_hex": "08cebbc3cc0410d7e5ee830d",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Waypoints and following controller crossings measured October4. The complete shortcut replay has not been rerun; use standard ownership/physics guards. These relocate within the resident zone to each boundary approach, not into the target zone.",
+  "hops": [
+    {
+      "id": "anchor-entry",
+      "position": [
+        -33.050506591796875,
+        -460.9186706542969,
+        10.604801177978516
+      ],
+      "angles": [
+        6.229028701782227,
+        0.1539323627948761
+      ],
+      "from_bubble": 8,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 30,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ],
+      "note": "Measured same-trial position before the ordinary controller crossing; see progress_logs/2026-10-04-patrol-zone-transitions.md."
+    },
+    {
+      "id": "archers-return",
+      "position": [
+        -159.18795776367188,
+        -461.9739685058594,
+        7.449029445648193
+      ],
+      "angles": [
+        3.174650192260742,
+        0.1539323776960373
+      ],
+      "from_bubble": 48,
+      "to_bubble": 8,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 30,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ],
+      "note": "Measured same-trial position before the ordinary controller crossing; see progress_logs/2026-10-04-patrol-zone-transitions.md."
+    }
+  ]
+}

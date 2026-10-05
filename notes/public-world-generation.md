@@ -1,5 +1,24 @@
 # Generated public worlds
 
+Zone initialization does not require a capture for each zone. The normalized
+package catalogs describe sensor identity, schema, resource group and placement
+for each authored map/state slice. `destinationPackageScene` selects that slice;
+`encodeSensorInitial` requests the client's native constructor and applies only
+explicit typed authority, leaving host observations absent. This also works for
+sensor families whose complete constructor values have not been recovered.
+It does not infer gameplay activation from a sensor's presence. Retained world
+and mission state supplies populations, interactions, timers and script policy.
+Refresh/re-entry preserves that state rather than restarting encounters.
+
+October 4 Patrol arrival acceptance covers Earth, Moon, Venus and Mars on the
+generated catalogs. A subsequent static sweep generated and decoded initialization
+and refreshes for all 91 authored Patrol slices. Live travel additionally covers
+Steppes -> Mothyards -> Forgotten Shore, Archer's Line -> Anchor of Light and
+back, Shattered Coast -> Ishtar Academy, and Barrens -> The Hollows. These are
+bounded routes, not all-zone or full encounter-policy acceptance. See
+[travel evidence](../progress_logs/2026-10-04-patrol-zone-transitions.md) and
+[Patrol admission](package-sensor-state.md#patrol-admission).
+
 October 3 native acceptance on generated source `e3c217a0` covers Moon and Mars
 natural cinematic retirement, playable location/weapon HUD, ordinary movement
 and normal departure to populated Orbit. Their NavMode still shows No Tracked
@@ -20,8 +39,8 @@ and scene serializers as generated story/destination streams. Public Cosmodrome
 and Venus scenes use authored resource groups0+1; mission primaries retain0+2
 plus their authored private dependencies.
 Missing provenance and missing admitted world lifetime fail explicitly. Moon/Mars
-auxiliary constructors did not previously have dedicated capture families; their
-population remains separate future acceptance work.
+auxiliary scenes use authored catalogs and the shared bounded population policy;
+retail scheduling and combat acceptance remain separate from arrival/travel.
 
 Venus map28/state0's authored `seq_ambient_music` starts at world-clock origin
 on first registration, including target preload. This is reconstructed named

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mission": "Venus Patrol: Shattered Coast to Ishtar Academy",
+  "selector_hex": "08c6b2a8cf0710d7e5ee830d",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "hops": [
+    {
+      "id": "academy-entry",
+      "position": [
+        -544.809814453125,
+        -179.98582458496094,
+        11.29565715789795
+      ],
+      "angles": [
+        0.7746860384941101,
+        0.17389345169067383
+      ],
+      "from_bubble": 160,
+      "to_bubble": 64,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 30,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ],
+      "note": "Measured approach within Current160; controller crossing into64. See progress_logs/2026-10-04-patrol-zone-transitions.md."
+    }
+  ],
+  "note": "Measured boundary approach and subsequent ordinary crossing on October4; full shortcut replay has not been rerun. Use standard ownership and physics guards."
+}

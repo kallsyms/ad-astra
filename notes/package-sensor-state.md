@@ -733,11 +733,15 @@ controller lifetime bindings:
 | Destination | Activity hash / index | Controller registry | Lifetime / since-last | Initial public slice |
 | --- | --- | --- | --- | --- |
 | Moon | 1234230734 / 93 | 349cdad1 | 181 / 183 | 8, Archer's Line |
-| Venus | 2045385030 / 94 | 7cf2807b | 203 / 205 | 160, Headlands |
+| Venus | 2045385030 / 94 | 7cf2807b | 203 / 205 | 160, The Shattered Coast arrival title |
 | Mars | 2398459666 / 92 | ed129a7d | 176 / 178 | 144, The Barrens |
 
 All are Patrol category3497767639 and use their authored default player spawn.
-Venus story slice80 is Ishtar Cliffs; Patrol uses Headlands map20/state0. Package
+Venus story slice80 is Ishtar Cliffs; Patrol uses map20/state0. The October4
+transition trial visually identifies its default spawn as The Shattered Coast;
+the earlier admission evidence called it Headlands without preserving that
+distinction. Do not infer a one-to-one mapping between HUD location titles and
+scene slices from those labels alone. Package
 metadata supplies controller and registry identities; the controller startup
 policy extends the independently captured Earth model and is validated natively
 for each destination. This does not recover later Patrol mission/bounty policies.

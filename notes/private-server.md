@@ -43,6 +43,13 @@ automatic playable Tower arrival. Those historical trials were separate. The Oct
 now also passes one continuous death/respawn, nine-kill completion, ship results,
 City movies and automatic playable Tower arrival; its exact source and assistance
 are pinned in [the new proof](../captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/README.md).
+The separate October4 [fresh-character acceptance](../captures/rpcs3/analysis/20261004-gameplay-acceptance/guardian-fresh.json)
+verified native creation and earned first-weapon acquisition, then exposed and
+repaired lost sparse authority during a deferred scene withdrawal. The same
+character's retry completed nine real kills, ship/results, City and automatic
+Tower entry with no DB progression edits. Player assistance and the retry
+boundary are recorded explicitly; ordinary Tower movement covered 5.03 metres
+after sustained connected traffic.
 See [guardian-intro.md](guardian-intro.md).
 
 Moon/Mars/Venus core uses owned readiness/load/incident state and authored sensor

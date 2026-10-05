@@ -301,3 +301,68 @@ RE provenance for the earlier cryptarch and the native-descriptor combat audit:
 `progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json` describes
 the local1.24 RE ELF; native gameplay uses
 `progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+
+### October4 PDT — repaired fresh-character acceptance and teardown
+
+Committed the shared sparse-authority repair independently as `e9cd382`.
+The repaired binary SHA256 is
+`8e75a09086c1ec0694be8ab32aa80ed9dbfa28b63d5d9675384da637a7f891f0`.
+All 495 tracked non-test implementation/module files compared identically between
+that remote build source and the committed tree. Full `go test ./...` and
+staticcheck v0.8.1 passed before the build. The regression's combined input
+already passed on the old code; split input failed there and passes with the fix.
+
+The same natively created character reselected Guardian after restarting the
+server and custom LLVM/LLVM emulator. Its earned rifle and progression were
+retained; no DB items, completion flags, sensors or enemy state were written to
+advance the retry. This started a new normal mission instance, not a continuation
+of the abandoned instance's already-cleared encounter. Native first-weapon proof
+belongs to the original fresh run; this retry exercised the repaired later flow.
+
+Travel used measured checkpoints and ordinary trigger crossings. A shortened
+bridge route omitted an earlier trigger volume; restoring its original
+intermediate checkpoints satisfied the unchanged check. One bounded heading
+turn stopped short and was completed with ordinary input after inspection.
+The garage 107 volume starts at z 9.0575, above the saved exit landing z 8.9535;
+reapproaching from the measured higher floor and walking west passed it. The
+reusable route now crosses it before the lower landing. No failed relocation was
+blindly repeated and no heading/trigger guard was waived. The original full
+route's corner/Divide continuations and this garage correction are retained.
+
+Combat used the earned Khvostov, real controller attacks, guarded player-camera
+aiming and one Luna fast/low conversation for this new boot. Captain cover and
+shield regeneration made the first short firing attempts inefficient; clearing
+supporting enemies and closing around cover resolved the fight. An intermediate
+seven-kill count did not establish completion: live squad 12 still held one Dreg.
+Final independent native-descriptor decoding confirms nine owned-attacker kills,
+zero owned-victim deaths, all groups 8–12 in cleared state 2, and no decode failures.
+The fresh Striker had no unlocked super; no talent unlock or super write was
+injected. Five bounded player-only vitality loops maintained 100x limits and
+refreshed measured damage fractions, with documented gaps between loops. They
+retained the same player owner. The last loop stopped on the cinematic lifetime
+guard; no stale restoration was attempted after that player lifetime retired.
+
+The repaired retry reproduced the important split packet ordering:
+Requested105/flags/load observation in frame 8920, withdrawal in 8921, then accepted Current105
+in 8941. Movie29 began in 8970 and retired normally. Native Continue selected City in frame 9131;
+both City movies started and retired, followed by automatic Tower selection in 9344
+and Current24 in 9415. The helper verified more than 60 seconds of connected Tower
+traffic and a playable actor. Subsequent ordinary two-second forward input moved
+5.02696 metres; live traffic spanned161.15 seconds after Tower Current, without a
+leave during the accepted window. The DB contains one completion receipt, the
+normal deferred Arcadia Class Jumpship grant equipped in the ship slot,
+`guardian_intro=false`, `first_run_cinematics_played=true`, and completed native
+history 40/41. Reward timing was not changed.
+
+Compact evidence, selected handoff bodies without authentication/routing headers,
+source equivalence, assistance journals' hashes, first-weapon proof, persisted
+state and teardown are in
+`captures/rpcs3/analysis/20261004-gameplay-acceptance/guardian-fresh.json`.
+Reviewed durable images are `guardian-results.jpg` and `guardian-tower.jpg` in
+that directory. The corrected route validates all 87 hops; both focused Guardian
+route tests pass. Bulk media, disposable DBs and raw traces remain ignored.
+
+Owned emulator/server/client containers were stopped. All six saved baseline
+files and 533 baseline tool files were restored and their hashes verified.
+Unrelated containers were untouched. No health, aiming or visual controller
+helper remains active. No push was requested or performed.

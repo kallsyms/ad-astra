@@ -57,6 +57,22 @@ retirement clears this state. Guardian ship completion readiness latches only
 after successful completion publication, and its coordinator retry resumes the
 remaining player/movie work without another client report.
 
+Sparse client authority must survive cancellation of an obsolete deferred scene.
+The shared selected-account handler stages that membership demand in the common
+publication coordinator before deferring an owned scene. A separately reported
+Requested/load observation must still replicate when a later Current withdrawal
+retires the old scene. Both combined and split forms have a behavioral regression.
+The October 4 fresh-character trial reproduced the split-only loss; its repaired
+retry observed Requested105 in frame 8920, withdrawal in 8921, Current105 in 8941
+and ship movie29 in 8970. See the [negative control](../captures/rpcs3/analysis/20261004-gameplay-acceptance/guardian-split-handoff.json)
+and [accepted fresh-character evidence](../captures/rpcs3/analysis/20261004-gameplay-acceptance/guardian-fresh.json).
+Native creation and first-weapon acquisition preceded the repair; the same
+character retried without DB mutations, earned nine kills with zero deaths,
+received/equipped the ship, completed both City movies and entered playable
+Tower. Travel, player vitality and camera assistance are explicitly recorded;
+the fresh Striker had no unlocked super. This is acceptance across a repaired
+retry, not an uninterrupted first attempt.
+
 The original encounter window is now accounted for by the shared coordinator:
 May732/733 contexts77–80 are observation, globals and applied Goal3; May739
 contexts81–85 are Goal0 observation, globals, Playing, then applied Goal0.

@@ -798,14 +798,28 @@
           "x": -1,
           "y": 0,
           "seconds": 3
+        },
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": -1,
+          "y": 0,
+          "seconds": 1.5
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
       "expect_signal": "fc0e45a3:29:110",
       "dwell_seconds": 3,
-      "source": "2026-09-16 continuous Luna E survey",
-      "note": "Measured standing position. Sensor entry is verified separately from combat completion."
+      "source": "2026-09-16 continuous Luna E survey; October4 fresh-character corner continuation",
+      "note": "The eastward timed leg can stop just inside the reported volume bounds without firing110. The October4 fresh-character trial verified the ordinary northward corner movement below before accepting the trigger; no signal guard is waived."
     },
     {
       "id": "vandal_north_corridor",
@@ -1498,14 +1512,15 @@
           "control": "left",
           "x": 0,
           "y": -1,
-          "seconds": 2
+          "seconds": 4
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
       "expect_signal": "fc0e45a3:29:106",
       "dwell_seconds": 3,
-      "source": "2026-09-16 continuous Luna G observation061; measured safe position"
+      "source": "2026-09-16 continuous Luna G observation061; measured safe position",
+      "note": "Cross the fallen_3 trigger from this higher floor before the following lower exit checkpoint. Authored fc0e45a3:29:107 starts at z9.0575; the exit landing z8.9535 lies below it. October4 retry verified107 after the longer westward walk from this measured position."
     },
     {
       "id": "garage_exit_approach",
@@ -1682,12 +1697,19 @@
           "x": 0,
           "y": -1,
           "seconds": 2.5
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
       "dwell_seconds": 3,
-      "source": "2026-09-16 continuous Luna G2 observation003; measured position; boundary confirmed live"
+      "source": "2026-09-16 continuous Luna G2 observation003; measured position; boundary confirmed live; October4 validated crossing/trigger continuation"
     },
     {
       "id": "fan_right_door",
@@ -1796,13 +1818,20 @@
           "control": "left",
           "x": 0,
           "y": -1,
-          "seconds": 3
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
       "dwell_seconds": 3,
-      "source": "2026-09-16 H continuous Luna measured observation002; stand only after the low tunnel",
+      "source": "2026-09-16 H continuous Luna measured observation002; stand only after the low tunnel; October4 validated crossing/trigger continuation",
       "expect_signal": "992bb471:29:38"
     },
     {
@@ -2000,12 +2029,19 @@
           "x": 0,
           "y": -1,
           "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
       "dwell_seconds": 5,
-      "source": "2026-09-16 H Luna measured observation017; repeated successfully in L; N shortened westward input after a missed trigger; the prior endpoint differed by0.8m from L",
+      "source": "2026-09-16 H Luna measured observation017; repeated successfully in L; N shortened westward input after a missed trigger; the prior endpoint differed by0.8m from L; October4 validated crossing/trigger continuation",
       "expect_signal": "9243dffb:29:30"
     },
     {

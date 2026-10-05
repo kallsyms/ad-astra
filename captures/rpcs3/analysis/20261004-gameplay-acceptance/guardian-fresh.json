@@ -1,0 +1,800 @@
+{
+  "result": "pass: native fresh character, earned first weapon, same-character retry after handoff repair, real final combat, ship/results, City and automatic playable Tower",
+  "source": {
+    "revision": "e9cd382a6acb057971ea85dea787b7276cfe5824",
+    "scope": "All tracked internal/, v2/internal/, v2/cmd/ and module files excluding *_test.go",
+    "files": 495,
+    "manifest_sha256": "ad4804aaf95c128c8f6f4c14ce5559a3ab3a1078565baaed6456217952bc4758",
+    "mismatches": []
+  },
+  "server_sha256": "8e75a09086c1ec0694be8ab32aa80ed9dbfa28b63d5d9675384da637a7f891f0",
+  "trace_sha256": "f451ec1e4ae0ca105ca1cae93ed3264c5dde0d4b163b86579b8e8f8044f24715",
+  "environment": {
+    "host": "a3950x",
+    "rpcs3": "custom 0.0.42-1-8c36f4a6",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "elf_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "seed": "none",
+    "initial_database_existed": false
+  },
+  "creation": {
+    "character_key": "200000000ef38648",
+    "native_create_frame": 115,
+    "native_create_time": 1791150342.425628,
+    "character": {
+      "id": "character-200000000ef38648",
+      "class": "titan",
+      "race": "awoken",
+      "gender": "feminine",
+      "level": 1,
+      "created_at": "2026-10-04T21:45:42.42579867Z"
+    },
+    "initial_item_count": 12,
+    "initial_buckets": [
+      "subclass",
+      "class_ability",
+      "helmet",
+      "gauntlets",
+      "chest",
+      "legs",
+      "class_item",
+      "ghost",
+      "emblem",
+      "shader",
+      "emote",
+      "quest"
+    ],
+    "provisioning": "ordinary signed RPCN login; native character creation"
+  },
+  "first_weapon": {
+    "pickup_incidents": [
+      {
+        "frame": 1332,
+        "time": 1791151091.7096827,
+        "connection": 1
+      }
+    ],
+    "weapon_publications": [
+      {
+        "frame": 1335,
+        "time": 1791151091.7301996,
+        "connection": 0,
+        "body_bytes": 155
+      }
+    ],
+    "grant_verified": true,
+    "usability_verified": true,
+    "item": [
+      "character-200000000ef38648",
+      "equipped",
+      "primary",
+      481987224
+    ],
+    "equipment": [
+      [
+        "character-200000000ef38648",
+        "primary",
+        "690f0e96795f48fc"
+      ]
+    ],
+    "weapon_key": "690f0e96795f48fc",
+    "character_key": "200000000ef38648",
+    "usability_evidence": {
+      "before_ammo": 25,
+      "after_ammo": 24,
+      "reserve_before": 184,
+      "reserve_after": 184,
+      "action": "ordinary R1 controller fire in checked-in rifle_fire hop",
+      "independent_visual_inspection": true
+    }
+  },
+  "retry": {
+    "reason": "Original run reached ship handoff but lost a separately reported Requested update; see guardian-split-handoff.json. Same natively created character reselected after the repair; no DB item/progression writes.",
+    "new_character_created_for_retry": false,
+    "earned_inventory_retained": true,
+    "server_restart": true,
+    "new_mission_instance": true
+  },
+  "combat": {
+    "instance": "guardian-intro-444ab1c84604e60a79f0f23c9e94fa29",
+    "state": {
+      "groups": {
+        "10": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "state": 2
+        },
+        "11": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "state": 2
+        },
+        "12": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "state": 2
+        },
+        "8": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "state": 2
+        },
+        "9": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "state": 2
+        }
+      },
+      "phase": "postgame",
+      "stats": {
+        "deaths": 0,
+        "kills": 9,
+        "precision": 1,
+        "primary": 9
+      }
+    },
+    "independent_decode": "Native ELF schema descriptor reader; no serving classifier/runtime invoked",
+    "re_elf_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "decode_errors": 0,
+    "kills": [
+      {
+        "frame": 6054,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1948,
+          1990,
+          2547,
+          3044,
+          3053,
+          1105
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "512f2e63b2cae3ce3e34f9df25f6a289981ae552888800000003bce19230d7f42aa8768c411dac2410d469ec0084fe0000020ab896d200000034c000000002009000008003420090101000000062000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff954cfab9c28ae0472771702393b8b000000000000000080000000000000004000000000000000010756147de58ba866f7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000"
+      },
+      {
+        "frame": 7305,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          2633,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e3524df214d9901ae5528e8800000003bce19230d7f42ad8934c4115be2410d8684c00ccfe0000020ab896d200000034c000000002009000000003420090101000000224000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff9f0b819f428ae0472771702393b8b0000000000000000800000000000000040000000000000000106561481b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d2f7fbaf5d3b8ebc00000000000000000"
+      },
+      {
+        "frame": 7460,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          2547,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e34f9df214d9901ae552908800000003bce19230d7f42942500c410172840eb30f9c0084fe0000020ab896d200000034c000000002009000000003420090101000000062000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff954cfab9c28ae0472771702393b8b0000000000000000800000000000000040000000000000000105b97215b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000"
+      },
+      {
+        "frame": 7543,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          2547,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e34f9df214d9901ae552928800000003bce19230d7f429b4c18c40d373740f4a2c6c0084fe0000020ab896d200000034c000000002009000000003420090101000000062000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff954cfab9c28ae0472771702393b8b00000000000000008000000000000000400000000000000000f48b70c1b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000"
+      },
+      {
+        "frame": 7671,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          2547,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e34f9df214d9901ae552968800000003bce19230d7f429405a6c40fe58f40e53345c0084fe0000020ab896d200000034c000000002009000000003420090101000000062000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff954cfab9c28ae0472771702393b8b0000000000000000800000000000000040000000000000000106319e51b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000"
+      },
+      {
+        "frame": 7762,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          658,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e31495f214d9901ae552988800000003bce19230d7f428ecc23c41011c540ecb31bc00b4fe0000020ab896d200000034c0000000020090000000034200901010000001b2000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff9be5ed7cd28ae0472771702393b8b0000000000000000800000000000000040000000000000000105458c69b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe8ad8214ca16a4ac0a400000000000000000"
+      },
+      {
+        "frame": 7836,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          658,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e31495f214d9901ae5529a8800000003bce19230d7f429d32a6c40fd6f140f6e89fc00b4fe0000020ab896d200000034c0000000020090000000034200901010000001b2000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff9be5ed7cd28ae0472771702393b8b00000000000000008000000000000000400000000000000001061a6bb1b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe8ad8214ca16a4ac0a400000000000000000"
+      },
+      {
+        "frame": 8800,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          3044,
+          2226,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e35f245914d9901ae5529c8800000003bce19230d7f42b0b6bac410c39341123e69c01ccfe0000020ab896d200000034c000000002009000000003420090101000000036000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff91806306d28ae0472771702393b8b000000000000000080000000000000004000000000000000010454a3b1b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe893712ab2f5e4c180c00000000000000000"
+      },
+      {
+        "frame": 8901,
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          2547,
+          3044,
+          667
+        ],
+        "classification": "owned_attacker_kill",
+        "body_hex": "412f2e63b2cae3e34f9df214d9901ae5529e8800000003bce19230d7f428d9711c40f63ac40f13cf0c0084fe0000020ab896d200000034c000000002009000000003420090101000000062000000604727715419811c9dc5c08e4ee2c800000003bce192229ec181808c078b9ddd3abfb47def6ff954cfab9c28ae0472771702393b8b0000000000000000800000000000000040000000000000000104633c89b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000"
+      }
+    ],
+    "death_count": 0
+  },
+  "handoff": {
+    "split_requested_frame": 8920,
+    "withdrawal_frame": 8921,
+    "current_ship_frame": 8941,
+    "observations": [
+      {
+        "time": 1791159421.461654,
+        "frame": 8920,
+        "kind": 21,
+        "client": true,
+        "bytes": 24,
+        "selector": 0,
+        "authority": {
+          "requested": {
+            "ordinal": 105,
+            "hash": 2166136261,
+            "index": 105,
+            "kind": 0,
+            "mode": 0
+          },
+          "flags": 8,
+          "other_flags": 3,
+          "unparsed_tail_bit": 104
+        }
+      },
+      {
+        "time": 1791159421.4930997,
+        "frame": 8921,
+        "kind": 21,
+        "client": true,
+        "bytes": 12,
+        "selector": 0,
+        "authority": {
+          "current": {
+            "ordinal": -1,
+            "hash": 2166136261,
+            "index": -1,
+            "kind": 0,
+            "mode": 0
+          }
+        }
+      },
+      {
+        "time": 1791159422.0102243,
+        "frame": 8931,
+        "kind": 21,
+        "client": true,
+        "bytes": 2,
+        "selector": 0,
+        "authority": {
+          "state": 4
+        }
+      },
+      {
+        "time": 1791159424.4455152,
+        "frame": 8941,
+        "kind": 21,
+        "client": true,
+        "bytes": 22,
+        "selector": 0,
+        "authority": {
+          "current": {
+            "ordinal": 105,
+            "hash": 2166136261,
+            "index": 105,
+            "kind": 0,
+            "mode": 0
+          },
+          "requested": {
+            "ordinal": -1,
+            "hash": 2166136261,
+            "index": -1,
+            "kind": 0,
+            "mode": 0
+          },
+          "state": 0
+        }
+      }
+    ],
+    "selected_bodies": [
+      {
+        "frame": 8920,
+        "time": 1791159421.461654,
+        "client": true,
+        "kind": 21,
+        "body_hex": "a8d502393b8b000000d2a422065818d502393b8b0001a15e"
+      },
+      {
+        "frame": 8921,
+        "time": 1791159421.4930997,
+        "client": true,
+        "kind": 21,
+        "body_hex": "b00204727715fffffffd4000"
+      },
+      {
+        "frame": 8922,
+        "time": 1791159421.4940724,
+        "client": false,
+        "kind": 11,
+        "body_hex": "8000001980000000ac00811c9dc57fffffff5235408e4ee2c0000034a90881960635408e4ee2c000685780000000000000180000069406080000400000002000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd0040000000000000000000000000000000000000000000000000000000000000000000000000300000000c0c6a811c9dc50"
+      },
+      {
+        "frame": 8931,
+        "time": 1791159422.0102243,
+        "client": true,
+        "kind": 21,
+        "body_hex": "a1a0"
+      },
+      {
+        "frame": 8932,
+        "time": 1791159422.0117354,
+        "client": false,
+        "kind": 11,
+        "body_hex": "8000001a00000000a868000000000000006000001a5018300001000000008000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff401000000000000000000000000000000000000000000000000000000000000000000000001fffffffd004000000000000000000000000000000000000000000000000000000000000000000000007fffffff40100000000000000000000000000000000000000000000000000000000000000000000000000c00000003031aa047277140"
+      },
+      {
+        "frame": 8941,
+        "time": 1791159424.4455152,
+        "client": true,
+        "kind": 21,
+        "body_hex": "b1aa04727716000001a5480102393b8afffffffea120"
+      }
+    ],
+    "scope": "Bodies exclude service tokens, routing and authentication headers. Python authority reader leaves the load tail unparsed; native successful Current105 and movie29 establish acceptance."
+  },
+  "ship_movie": [
+    {
+      "frame": 8970,
+      "time": 1791159426.211565,
+      "connection": 1,
+      "event": 2120,
+      "key": "992bb471",
+      "family": 6,
+      "index": 29,
+      "subject": "200000000ef38648",
+      "player": "200000000ef38648",
+      "bits": 422,
+      "body_hex": "0c2406a1ae552a08800000003bce1920800000003bce1920314f60c0c04603c5cddd3abfb47def6ff2a64aed1c43c00ec0004256a159555600"
+    },
+    {
+      "frame": 9083,
+      "time": 1791159511.5449052,
+      "connection": 1,
+      "event": 734,
+      "key": "992bb471",
+      "family": 6,
+      "index": 29,
+      "subject": "200000000ef38648",
+      "player": "200000000ef38648",
+      "bits": 422,
+      "body_hex": "096f06a1ae552a28800000003bce1920800000003bce1920314f60c0c04603c5cddd3abfb47def6ff2a64aed1c43c00ec00043fd8000000000"
+    }
+  ],
+  "arrival": {
+    "city_selection": {
+      "frame": 9131,
+      "time": 1791159532.7132623,
+      "connection": 0
+    },
+    "tower_selection": {
+      "frame": 9344,
+      "time": 1791159570.8309453,
+      "connection": 0
+    },
+    "movies": {
+      "0": {
+        "2120": {
+          "frame": 9235,
+          "time": 1791159542.3052828,
+          "connection": 2
+        },
+        "1393": {
+          "frame": 9250,
+          "time": 1791159553.0619152,
+          "connection": 2
+        },
+        "734": {
+          "frame": 9254,
+          "time": 1791159553.6981127,
+          "connection": 2
+        }
+      },
+      "1": {
+        "2120": {
+          "frame": 9306,
+          "time": 1791159557.744734,
+          "connection": 2
+        },
+        "1393": {
+          "frame": 9320,
+          "time": 1791159567.259681,
+          "connection": 2
+        },
+        "734": {
+          "frame": 9322,
+          "time": 1791159567.876353,
+          "connection": 2
+        }
+      }
+    },
+    "tower_current": {
+      "frame": 9415,
+      "time": 1791159597.8471136,
+      "connection": 3
+    },
+    "tower_last_client": 1791159659.8970163,
+    "tower_left": false,
+    "status": "tower_loaded",
+    "continued_from_results": true,
+    "skipped_movies": [
+      "0",
+      "1"
+    ],
+    "skip_controls": [
+      {
+        "movie": "0",
+        "control": "triangle",
+        "seconds": 4
+      },
+      {
+        "movie": "0",
+        "control": "circle",
+        "seconds": 2.5
+      },
+      {
+        "movie": "1",
+        "control": "triangle",
+        "seconds": 4
+      },
+      {
+        "movie": "1",
+        "control": "circle",
+        "seconds": 2.5
+      }
+    ]
+  },
+  "tower_movement": {
+    "time": 1791159762.284826,
+    "input": "ordinary left stick(0,-1),2s",
+    "before": [
+      -0.439083456993103,
+      -42.50377655029297,
+      -1.3651340007781982
+    ],
+    "after": [
+      -0.3207576274871826,
+      -37.47854232788086,
+      -1.3076499700546265
+    ],
+    "distance": 5.02695577917872,
+    "events": {
+      "city_selection": {
+        "frame": 9131,
+        "time": 1791159532.7132623,
+        "connection": 0
+      },
+      "tower_selection": {
+        "frame": 9344,
+        "time": 1791159570.8309453,
+        "connection": 0
+      },
+      "movies": {
+        "0": {
+          "2120": {
+            "frame": 9235,
+            "time": 1791159542.3052828,
+            "connection": 2
+          },
+          "1393": {
+            "frame": 9250,
+            "time": 1791159553.0619152,
+            "connection": 2
+          },
+          "734": {
+            "frame": 9254,
+            "time": 1791159553.6981127,
+            "connection": 2
+          }
+        },
+        "1": {
+          "2120": {
+            "frame": 9306,
+            "time": 1791159557.744734,
+            "connection": 2
+          },
+          "1393": {
+            "frame": 9320,
+            "time": 1791159567.259681,
+            "connection": 2
+          },
+          "734": {
+            "frame": 9322,
+            "time": 1791159567.876353,
+            "connection": 2
+          }
+        }
+      },
+      "tower_current": {
+        "frame": 9415,
+        "time": 1791159597.8471136,
+        "connection": 3
+      },
+      "tower_last_client": 1791159758.997625,
+      "tower_left": false
+    },
+    "assistance": "none in Tower"
+  },
+  "persisted": {
+    "guardian_intro": false,
+    "first_run_cinematics_played": true,
+    "native_history_40": 3,
+    "native_history_41": 3,
+    "unlock_flags": {
+      "40": 7,
+      "41": 7,
+      "610": 7,
+      "673": 3
+    },
+    "ship_items": [
+      {
+        "runtime_key_hex": "6cb728495ea0ef3a",
+        "raw_bap_kind": 36285,
+        "public_hash": 2390487994,
+        "name": "Arcadia Class Jumpship",
+        "bucket": "ship",
+        "container": "equipped",
+        "created_at": "2026-10-05T00:17:05.833538925Z"
+      }
+    ],
+    "ship_equipment": [
+      {
+        "character_id": "character-200000000ef38648",
+        "bucket": "ship",
+        "item_id": "6cb728495ea0ef3a",
+        "created_at": "2026-10-05T00:18:52.61081315Z",
+        "updated_at": "2026-10-05T00:18:52.61081315Z"
+      }
+    ],
+    "completion_receipt_count": 1
+  },
+  "assistance": {
+    "travel": "Guarded player relocation to measured route checkpoints; ordinary movement through trigger volumes. Failed heading/trigger checks were inspected and resumed, not waived.",
+    "combat": "Luna fast/low, one conversation per game boot; guarded player camera assistance plus real rifle/controller attacks. No enemy health, ammunition, completion-counter or sensor writes.",
+    "vitality": "Five bounded player-only 100x limit maintenance/damage-refresh loops. Same player owner throughout; bounded gaps between loops. Last loop stopped on cinematic player-lifetime guard.",
+    "health_journals": [
+      {
+        "file": "guardian-retry-health1.jsonl",
+        "sha256": "a0b27c8059aadafddb7a604c7d1ff9fbb5f9582ef0034d363b6c8fd89dc568c1",
+        "started": 1791156342.1831172,
+        "ended": 1791156942.1159923,
+        "owner": 2063303122,
+        "states": {
+          "started": 1,
+          "observed": 2954,
+          "planned": 39,
+          "written": 39
+        },
+        "last_status": {
+          "time": 1791156942.1159923,
+          "status": "observed",
+          "pid": 178413,
+          "owner": 2063303122,
+          "component": 1614235440,
+          "limits": [
+            6500.0,
+            6500.0,
+            8500.0,
+            8500.0
+          ],
+          "damage": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "read_attempts": 1,
+          "inspection_seconds": 0.002895256970077753
+        }
+      },
+      {
+        "file": "guardian-retry-health2.jsonl",
+        "sha256": "a2060775944115aa2029478ccfbee8dc3c996c4ba213eafe66ff52deb1bde777",
+        "started": 1791156954.4854848,
+        "ended": 1791157554.2929037,
+        "owner": 2063303122,
+        "states": {
+          "started": 1,
+          "observed": 2946,
+          "planned": 380,
+          "written": 380
+        },
+        "last_status": {
+          "time": 1791157554.2929037,
+          "status": "observed",
+          "pid": 178413,
+          "owner": 2063303122,
+          "component": 1614219184,
+          "limits": [
+            6500.0,
+            6500.0,
+            8500.0,
+            8500.0
+          ],
+          "damage": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "read_attempts": 1,
+          "inspection_seconds": 0.0036642299965023994
+        }
+      },
+      {
+        "file": "guardian-retry-health3.jsonl",
+        "sha256": "d2141cc6b5369333e9843f0f9ae66d7523e719ba194af4cf640031c44ea456cb",
+        "started": 1791157592.0372472,
+        "ended": 1791158191.8405306,
+        "owner": 2063303122,
+        "states": {
+          "started": 1,
+          "observed": 2943,
+          "planned": 542,
+          "written": 542
+        },
+        "last_status": {
+          "time": 1791158191.8405306,
+          "status": "written",
+          "owner": 2063303122,
+          "component": 1614218720
+        }
+      },
+      {
+        "file": "guardian-retry-health4.jsonl",
+        "sha256": "a702c2ed8e9781543ffcdc9f11345913940e495e50dea6efd54a9820b4870897",
+        "started": 1791158200.8697524,
+        "ended": 1791158800.8560588,
+        "owner": 2063303122,
+        "states": {
+          "started": 1,
+          "observed": 2943,
+          "planned": 582,
+          "written": 582
+        },
+        "last_status": {
+          "time": 1791158800.8560588,
+          "status": "observed",
+          "pid": 178413,
+          "owner": 2063303122,
+          "component": 1614218720,
+          "limits": [
+            6500.0,
+            6500.0,
+            8500.0,
+            8500.0
+          ],
+          "damage": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "read_attempts": 1,
+          "inspection_seconds": 0.0023674676194787025
+        }
+      },
+      {
+        "file": "guardian-retry-health5.jsonl",
+        "sha256": "a1cf550c89e9bfaf9bac65508db1c5a2d53c651da337f3a1821fdfc297495548",
+        "started": 1791158923.6444323,
+        "ended": 1791159421.5778918,
+        "owner": 2063303122,
+        "states": {
+          "started": 1,
+          "observed": 2447,
+          "planned": 240,
+          "written": 240,
+          "failed": 1
+        },
+        "last_status": {
+          "time": 1791159421.5778918,
+          "status": "failed",
+          "reason": "unsupported player camera/lifetime"
+        }
+      }
+    ],
+    "super": "Fresh Striker has no unlocked super; no unlock or super write was injected.",
+    "tower": "No assistance; ordinary 2-second stick movement."
+  },
+  "visuals": [
+    "guardian-results.jpg",
+    "guardian-tower.jpg"
+  ],
+  "checks": {
+    "full_go_tests": "passed on a3950x candidate source",
+    "staticcheck": "v0.8.1 passed",
+    "route_validation": "87 hops valid",
+    "guardian_route_tests": "2 passed"
+  },
+  "cleanup": {
+    "time": 1791159866.8115559,
+    "restored_files": {
+      "d1-v2-server": "8d2aeb5c9f87e69b21f51b1e9ab62eb3dacca25b0eea19da5bed1c015c104e34",
+      "server/start.sh": "18dd8ffa4bf83007c3fecd7d92b9058637c315d87d00cb65d19f9b59bbc347da",
+      "client1/config.yml": "7f1043b3119cd940821a67f1aa3e221c18898ecf131c6595b89ac3453a8f5645",
+      "client1/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e",
+      "client2/config.yml": "4088a5a6593da7c3d78ff5a33c54c2f5fa0b31614a21bff6217f80224e9a1b9b",
+      "client2/launch.sh": "a9118e1e423b12df85dc3d8b5141d58b2e1778c9e44592ba55a68fffd0ba406e"
+    },
+    "restored_tools_count": 533,
+    "owned_containers_stopped": true,
+    "unrelated_containers_untouched": true
+  }
+}

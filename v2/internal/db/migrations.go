@@ -63,6 +63,17 @@ func (s *Store) migrate(ctx context.Context) error {
 			_, err := tx.ExecContext(ctx, vendorPurchasesSchema)
 			return err
 		}),
+		step("weekly-activity-award-claims", func(ctx context.Context, tx *transaction) error {
+			if _, err := tx.ExecContext(ctx, weeklyAwardClaimsSchema); err != nil {
+				return err
+			}
+			_, err := tx.ExecContext(ctx, pendingStackAwardsSchema)
+			return err
+		}),
+		step("durable-activity-checkpoints", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, activityCheckpointsSchema)
+			return err
+		}),
 	})
 }
 

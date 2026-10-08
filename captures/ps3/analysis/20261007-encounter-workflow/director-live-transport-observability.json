@@ -1,0 +1,43 @@
+{
+  "scope": "Current fixed-actor solo Crota launch: retained server evidence only; no claim that absent retained peer packets prove no native peer publication.",
+  "bap_snapshot": {
+    "sha256": "a734f7108daf29c73d05843fb88ee36ec0661b6832667a08dcbcd64ed31a1cf7",
+    "bytes": 3783738,
+    "row_kinds": {
+      "bap_connection": 2,
+      "bap_frame": 9575
+    },
+    "plaintext_hex_records": 0,
+    "first_frame_timestamp": 1791427800.34084,
+    "last_frame_timestamp": 1791431546.52709
+  },
+  "server_log_snapshot": {
+    "sha256": "f7dcfd478cd1823a7abc514c3c882b7ac1f8df689aa9585f6891eb42496c3454",
+    "lines": 25942,
+    "first_timestamp": "time=2026-10-08T00:29:09.270Z",
+    "last_timestamp": "time=2026-10-08T03:50:32.709Z",
+    "relevant_messages": {
+      "demonware nat traversal keepalive": 774,
+      "demonware signon nat probe response": 6,
+      "demonware bddtls init ack": 0,
+      "demonware bddtls cookie ack": 0,
+      "demonware bddtls data decrypted": 0,
+      "demonware bddtls data response": 0,
+      "world activity udp packet": 0
+    }
+  },
+  "retained_files": "Container /run/server/traces has only connection-000.bap.jsonl, connection-001.bap.jsonl, decrypted_bap.jsonl. No pcap/pcapng/p2p JSONL/key JSONL found within3 levels of the owning remote run directory.",
+  "observability": {
+    "trace_dir": "v2/cmd/d1-v2-server/main.go defines trace-dir as BAP JSONL only",
+    "udp_debug": "v2/internal/stun/server.go logs authenticated bdDTLS plaintext_len but not bytes, before receivePeerData; full current debug snapshot has no such messages. These logs cannot feed a peer decoder.",
+    "offline_guard": "decode_world_goal_parameters.py now rejects JSONL without any plaintext_hex records instead of reporting a misleading zero-match survey."
+  },
+  "next_probe": [
+    "For each labeled fresh/Resume/Restart launch, begin full client UDP packet capture before activity selection, retaining source/destination and handshake generations. Include traffic to peers other than the game server; server logs cannot establish its absence.",
+    "Observe00913450 r4 desired descriptor and00911918/009112c8 producer entry, then0089b7f4 r8 kind/r9 native size/r10 native value plus destination context; keep timestamps and selected-account kind8 constructor0027382c r5.",
+    "If actual peer traffic exists, supply matching session keys from a separately documented diagnostic capture or authenticated post-decryption bytes. Packet capture alone is encrypted and native-sized objects are not wire bodies. Existing key-logging procedure is notes/ps3-p2p-keylog.md; do not silently assume the current ELF has that patch.",
+    "Decode with d1-p2p-decode, reassemble complete reliable messages with connection generation and exact bit counts, then decode kinds37/38. The standalone JSONL survey is insufficient for reliable traffic.",
+    "If the native desired setter changes but no peer producer/send occurs, record session mode/elected-host gating. Do not add persistence or infer Restart from selected activity/history."
+  ],
+  "followup_resolution": "Internal host-request kind8 is special-cased by0048e7f0 into ordinary BAP0006. See director-checkpoint-contract.json, director-service-select-survey.json, and director-native-session-gates.json. Peer plaintext was not required for solo checkpoint admission intent."
+}

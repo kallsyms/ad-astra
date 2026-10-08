@@ -115,6 +115,9 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 			return nil
 		}
 	}
+	if err := s.server.Store.DeliverPendingStackAwards(ctx, cid); err != nil {
+		return err
+	}
 	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
 	if sequenceErr != nil {
 		return sequenceErr

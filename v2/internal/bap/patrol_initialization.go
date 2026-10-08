@@ -34,5 +34,5 @@ func (core *selectedAccountCore) initializePatrolScene(scene packageSceneDefinit
 		}
 		core.retainMissionSensorState(key, initialActivityLifetimeState(binding.phase))
 	}
-	return nil
+	return core.initializePatrolTerminals(scene)
 }

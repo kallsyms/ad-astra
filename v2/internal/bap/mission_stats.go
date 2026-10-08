@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -104,13 +105,21 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return nil
 	}
 	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
+	if a.isCrotasEnd() && kind == "death" {
+		event.Data["personal"] = s.restorationSocket == 1
+		event.Data["epoch"] = a.game.Snapshot().State["sceneEpoch"]
+		event.Data["atUnixMilli"] = time.Now().UnixMilli()
+	}
+	if a.checkpointPolicy() != nil && kind == "death" {
+		event.Data["solo"] = s.restorationSocket == 1 && a.checkpointSolo(s)
+	}
 	if kind == "respawn" {
 		event.Type, event.Data = "player.respawned", nil
-		if a.kind == "devils-lair" {
+		if a.checkpointPolicy() != nil {
 			state := a.game.Snapshot().State
 			event.Data = map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]}
 		}
-		if consume, err := a.devilsCheckpoint.respawn(ctx, a, s, event); consume || err != nil {
+		if consume, err := a.checkpoint.respawn(ctx, a, s, event); consume || err != nil {
 			return err
 		}
 		if err := a.game.Dispatch(ctx, event); err != nil {
@@ -130,7 +139,7 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return err
 	}
 	if kind == "death" {
-		return a.armDevilsCheckpoint(ctx, s, event.ID)
+		return a.armMissionCheckpoint(ctx, s, event.ID)
 	}
 	return nil
 }
@@ -187,7 +196,10 @@ func missionScoreboard(key uint64, stats missionStats, initialize bool) (Activit
 // changes validated counters: kills, primary/precision fractions and counts, and the
 // two native solo death counters. The record's enclosing stream supplies its
 // epoch and sequence; no capture clock or another player's stats are copied.
-func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, error) {
+func buildMissionStatsSensorState(key StorySensorKey, stats missionStats, initialize bool) ([]byte, error) {
+	if key.Variant != 15 {
+		return nil, fmt.Errorf("statistics require a scoreboard sensor")
+	}
 	board, err := missionScoreboard(0, stats, initialize)
 	if err != nil {
 		return nil, err
@@ -196,7 +208,7 @@ func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
-	return buildMissionRecordBody(StorySensorKey{0x4786c0e0, 15, 0}, record.Data, record.Bits)
+	return buildMissionRecordBody(key, record.Data, record.Bits)
 }
 
 func (a *activityInstance) projectMissionStatsState(ctx context.Context, state any) error {
@@ -208,18 +220,14 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	if err = json.Unmarshal(b, &stats); err != nil {
 		return err
 	}
-	// Supply every supported counter; a new scene retains this owned vector.
-	// Categories without a server policy remain zero.
-	body, err := buildMissionStatsSensorState(stats, true)
-	if err != nil {
-		return err
-	}
 	primary := a.sockets[0]
 	if primary == nil || primary.closed.Load() {
 		return fmt.Errorf("mission primary unavailable")
 	}
 	primary.mu.Lock()
+	key := activityScoreboardKey
 	if core := primary.selectedCore; core != nil {
+		key = core.scoreboardSensorKey()
 		board, err := missionScoreboard(core.Join.Identity.CharacterKey, stats, true)
 		if err != nil {
 			primary.mu.Unlock()
@@ -228,7 +236,6 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 		if core.MissionAuthority == nil {
 			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
 		}
-		key := StorySensorKey{0x4786c0e0, 15, 0}
 		if old, ok := core.MissionAuthority[key].(ActivityScoreboard); ok {
 			board.gameplayClock = old.gameplayClock
 			board.ClockReference = old.ClockReference
@@ -237,6 +244,14 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 			}
 		}
 		core.MissionAuthority[key] = board
+	}
+	// The raid's common registry differs from the story registry. Admission
+	// owns that binding; statistics and retained authority must use the same key.
+	// Supply every supported counter so scene resets cannot revive old values.
+	body, err := buildMissionStatsSensorState(key, stats, true)
+	if err != nil {
+		primary.mu.Unlock()
+		return err
 	}
 	response := primary.restorationWire().sensorResponse(primary.serviceToken, body)
 	primary.mu.Unlock()

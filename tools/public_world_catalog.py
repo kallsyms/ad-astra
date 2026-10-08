@@ -11,33 +11,23 @@ import json
 from pathlib import Path
 
 import package_sensor_catalog as package
+import package_placement
 
 
 def squad_members(blob):
     if package.word(blob, 0) != len(blob):
         raise ValueError('squad definition size mismatch')
     members = []
-    for offset in package.array(blob, 0x1c, 0x808014d6, 28):
-        alternatives = []
-        for field in (offset + 4, offset + 12, offset + 20):
-            entities = []
-            for entry in package.array(blob, field, 0x80801348, 12):
-                relative = package.word(blob, entry)
-                if relative & 0x80000000:
-                    relative -= 1 << 32
-                payload = entry + relative
-                if package.word(blob, payload - 4) != 0x80800406:
-                    raise ValueError('unsupported squad candidate payload')
-                entities.append(f'{package.word(blob, payload):08x}')
-            alternatives.append(entities)
-        members.append(dict(name_hash=f'{package.word(blob, offset):08x}',
-                            alternatives=alternatives))
+    for member in package_placement.squad_candidates(blob):
+        alternatives = [[candidate['placement']['template'] for candidate in tier]
+                        for tier in member['tiers']]
+        members.append(dict(name_hash=member['name_hash'], alternatives=alternatives))
     if len(members) > 8:
         raise ValueError('squad member categories exceed authority vector')
     return members
 
 
-def export(tags, scenario):
+def export(tags, scenario, resource_groups=(1,)):
     authored = package.parse_scenario(tags[scenario][1])
     scene_rows = []
     objects = set()
@@ -72,7 +62,7 @@ def export(tags, scenario):
         sensors = package.scene_roster(catalog, scene['objects'], scene['map_bubble'], scene['object_groups'])
         squads = []
         for sensor in sensors:
-            if sensor['variant'] != 1 or 1 not in sensor['resource_groups']:
+            if sensor['variant'] != 1 or not set(resource_groups).intersection(sensor['resource_groups']):
                 continue
             matches = [definitions[(obj, sensor['key'], sensor['index'])]
                        for obj in scene['objects'] if (obj, sensor['key'], sensor['index']) in definitions]
@@ -92,6 +82,8 @@ def main():
     parser.add_argument('--scenario', required=True, type=lambda x: int(x, 16))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--missing', type=Path, required=True)
+    parser.add_argument('--resource-group', type=int, choices=(0, 1, 2), action='append',
+                        help='Authored resource groups to export; default: ambient group1.')
     args = parser.parse_args()
     tags = {}
     for directory in args.tags:
@@ -99,7 +91,7 @@ def main():
             if tag in tags and tags[tag][:2] != value[:2]:
                 raise ValueError(f'conflicting source {tag:08x}')
             tags[tag] = value
-    result, missing = export(tags, args.scenario)
+    result, missing = export(tags, args.scenario, args.resource_group or (1,))
     args.missing.write_text(json.dumps(missing, indent=2) + '\n')
     if missing:
         print(f'{len(missing)} squad definitions require verified extraction')

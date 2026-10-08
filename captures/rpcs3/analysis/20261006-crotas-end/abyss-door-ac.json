@@ -1,0 +1,98 @@
+{
+  "candidate": "AC",
+  "server_sha256": "37ec547828fb48c99f6c756b82edc465197bc51dd3d562df98f17602d8438fc7",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "instance": "crotas-end-a836e27d8f4911095ceaa8c8ada92580",
+  "scene_epoch": 2,
+  "plate_contact_unix_milli": 1791337134638,
+  "door": {
+    "registry": "f72adf7f",
+    "family": 4,
+    "index": 8,
+    "name": "o_door_device_controller",
+    "config": "8108e0d2",
+    "additional_entity": "8108eb53",
+    "authored_binding": "abyss_door"
+  },
+  "observations": [
+    {
+      "step": 0,
+      "time": 1791337343.2102232,
+      "position": [
+        -8.374248504638672,
+        -536.0253295898438,
+        -930.1939086914062
+      ],
+      "camera_mode": 4
+    },
+    {
+      "step": 2,
+      "time": 1791337373.351893,
+      "position": [
+        -8.212181091308594,
+        -541.9814453125,
+        -930.1527099609375
+      ],
+      "camera_mode": 4
+    },
+    {
+      "step": 3,
+      "time": 1791337388.244125,
+      "position": [
+        -8.801198959350586,
+        -549.4141845703125,
+        -929.7314453125
+      ],
+      "camera_mode": 4
+    },
+    {
+      "step": 8,
+      "time": 1791337461.5814369,
+      "position": [
+        -13.98299789428711,
+        -560.9898681640625,
+        -927.9912109375
+      ],
+      "camera_mode": 4
+    },
+    {
+      "step": 11,
+      "time": 1791337509.191434,
+      "position": [
+        -9.80904483795166,
+        -580.9959106445312,
+        -929.7171630859375
+      ],
+      "camera_mode": 4
+    }
+  ],
+  "result": "Door and ordinary corridor traversal verified; actual exit contact reached bridge policy, but native transition to Lens is missing.",
+  "assists": [
+    "measured guarded hops to exit plate and far landing",
+    "bounded player vitality and super refills",
+    "decision pauses during visual exploration"
+  ],
+  "limits": [
+    "no uninterrupted full Abyss completion",
+    "no enemy health or progress writes",
+    "elapsed device target alone was not used to infer geometry"
+  ],
+  "exit": {
+    "approach": [
+      -8.252561569213867,
+      -681.7753295898438,
+      -930.3637084960938
+    ],
+    "end": [
+      -12.634927749633789,
+      -731.4805297851562,
+      -930.0365600585938
+    ],
+    "persisted_phase": "bridge",
+    "scene_epoch": 3,
+    "client_current": 0,
+    "deaths": 0,
+    "kills": 6,
+    "result": "Scenario exit contact advanced mission policy but no world-load handoff was generated; client remained in the Abyss."
+  }
+}

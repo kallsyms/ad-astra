@@ -13,6 +13,9 @@ import (
 var errStoryStreamPending = errors.New("mission service is not available yet")
 
 func (a *activityInstance) project(ctx context.Context, command game.Command) error {
+	if a.isCrotasEnd() {
+		return a.projectCrotasEnd(ctx, command)
+	}
 	if a.kind == "devils-lair" {
 		return a.projectDevilsLair(ctx, command)
 	}
@@ -155,7 +158,8 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			if publication.builder.keys[key] {
 				publication.builder.barrier()
 			}
-			prior, exists := p.commands.core.MissionAuthority[missionCountdownKey].(missionTimerState)
+			countdownKey := p.commands.core.activityTimerSensorKey()
+			prior, exists := p.commands.core.MissionAuthority[countdownKey].(missionTimerState)
 			if !exists {
 				return fmt.Errorf("results require an owned mission countdown")
 			}
@@ -163,10 +167,10 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			if err != nil {
 				return err
 			}
-			if err := publication.builder.addDerived(missionCountdownKey, timer.record(true)); err != nil {
+			if err := publication.builder.addDerived(countdownKey, timer.record(true)); err != nil {
 				return err
 			}
-			p.commands.retain(missionCountdownKey, missionTimerState{timer})
+			p.commands.retain(countdownKey, missionTimerState{timer})
 		}
 		if err := publication.builder.add(key, record); err != nil {
 			return err
@@ -174,6 +178,15 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		if sequence, ok := command.State.(SequenceSensorState); ok {
 			publication.builder.sequences = append(publication.builder.sequences, missionSequencePublication{
 				index: len(publication.builder.current) - 1, state: sequence, restart: command.Restart,
+			})
+		}
+		if command.SampleObjectTimer {
+			object, ok := state.(ObjectInitialState)
+			if !ok {
+				return fmt.Errorf("object timer command has non-object authority")
+			}
+			publication.builder.objectTimers = append(publication.builder.objectTimers, missionObjectTimerPublication{
+				index: len(publication.builder.current) - 1, state: object, deadlineUnixMilli: command.ObjectTimerDeadlineUnixMilli,
 			})
 		}
 		if cinematic, ok := state.(CinematicSensorState); ok {

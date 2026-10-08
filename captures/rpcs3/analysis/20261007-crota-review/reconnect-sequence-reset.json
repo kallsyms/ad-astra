@@ -1,0 +1,366 @@
+{
+  "purpose": "Native squad observation sequences restart after BAP-only transport replacement within the same Crota encounter. No emulator or game process was restarted for these reconnects.",
+  "format_version": 1,
+  "extraction": "C08 complete schema body starts at payload byte21 and includes the historical four-byte trailer. Whole C06 batches were decoded with checked-in schema metadata and package family bindings, including exact padding validation. Only selected squad records are retained; service tokens and player records are omitted.",
+  "raw_record_encoding": "MSB-first sensor key (registry32, variant7 biased+1, index16 biased+32768), state-presence bit, sensed schema80800357, then sequence32. Continuation bits and C06 prefix are excluded. Final byte is zero-padded; raw_record_bits is authoritative. schema_bit_offset is relative to the original C06 schema body.",
+  "schema_metadata": {
+    "path": "internal/bapwire/schema.json",
+    "sha256": "6544e69998aac5c41fb09d654e78aebdabf7ab017e16f592b4154c5b9d1f3f70"
+  },
+  "trials": [
+    {
+      "trial": "AF",
+      "existing_durable_evidence": "captures/rpcs3/analysis/20261006-crotas-end/reconnect-af.json",
+      "source_host": "a3950x",
+      "source_path": "/home/nickgregory/d1-generated-acceptance-20260926/server/crota-end-af-traces/decrypted_bap.jsonl",
+      "source_sha256": "8359a2860af2f31070b6daea1a0b5052cc7de4a580e8b05bdfbef7446ce920e6",
+      "decoded_c06_batches": 907,
+      "decode_errors": 0,
+      "connections": {
+        "2": {
+          "kind": "bap_connection",
+          "client": "172.29.26.21:33624",
+          "server": "172.29.26.10:30001"
+        },
+        "3": {
+          "kind": "bap_connection",
+          "client": "172.29.26.21:52846",
+          "server": "172.29.26.10:30001"
+        }
+      },
+      "pairs": [
+        {
+          "name": "Swordbearer",
+          "before": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 8
+            },
+            "sequence": 56,
+            "native_fields": {
+              "3": 0,
+              "4": 127,
+              "6": 1,
+              "7": 2,
+              "8": 1,
+              "9": 1
+            },
+            "schema_bit_offset": 663,
+            "raw_record_bits": 152,
+            "raw_record_hex": "94b164df050011103fcae30000000200000038",
+            "frame_ts": 1791343886.1205146,
+            "frame_order": 2197,
+            "conn_index": 2,
+            "source_payload_sha256": "39cb31535865f46780bb27ec9182262d57b8767a81417e130376bd8a748d626a"
+          },
+          "after": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 8
+            },
+            "sequence": 1,
+            "native_fields": {
+              "0": 1,
+              "3": 1,
+              "4": 127,
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 3918,
+            "raw_record_bits": 183,
+            "raw_record_hex": "94b164df0500118000000120ff92c60000000000000002",
+            "frame_ts": 1791344200.3589063,
+            "frame_order": 2659,
+            "conn_index": 3,
+            "source_payload_sha256": "a11c44cf6c5a5506a68a017882328a5590da9e10b5dc3f5c25ef60c7b4ff45ae"
+          }
+        },
+        {
+          "name": "Gatekeeper",
+          "before": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 9
+            },
+            "sequence": 19,
+            "native_fields": {
+              "6": 1,
+              "7": 3,
+              "8": 1,
+              "9": 1
+            },
+            "schema_bit_offset": 11,
+            "raw_record_bits": 134,
+            "raw_record_hex": "94b164df050013017a000420000000004c",
+            "frame_ts": 1791344056.7361429,
+            "frame_order": 2424,
+            "conn_index": 2,
+            "source_payload_sha256": "52b82372f5b185b3093f6094ec42e7676987c4e88f2344f544659cd4d10bcb87"
+          },
+          "after": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 9
+            },
+            "sequence": 1,
+            "native_fields": {
+              "0": 1,
+              "4": 127,
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 4102,
+            "raw_record_bits": 177,
+            "raw_record_hex": "94b164df050013800000011fe4b1800000000000000080",
+            "frame_ts": 1791344200.3589063,
+            "frame_order": 2659,
+            "conn_index": 3,
+            "source_payload_sha256": "a11c44cf6c5a5506a68a017882328a5590da9e10b5dc3f5c25ef60c7b4ff45ae"
+          }
+        }
+      ]
+    },
+    {
+      "trial": "AH",
+      "existing_durable_evidence": "captures/rpcs3/analysis/20261006-crotas-end/post-wipe-reconnect-ah.json",
+      "source_host": "a3950x",
+      "source_path": "/home/nickgregory/d1-generated-acceptance-20260926/server/crota-end-ah-traces/decrypted_bap.jsonl",
+      "source_sha256": "a1c024d71f338d9e2fc0a5b983694baafdb1fac9a3acaecc4e041816cad5327a",
+      "decoded_c06_batches": 1531,
+      "decode_errors": 0,
+      "connections": {
+        "1": {
+          "kind": "bap_connection",
+          "client": "172.29.26.21:46158",
+          "server": "172.29.26.10:30001"
+        },
+        "2": {
+          "kind": "bap_connection",
+          "client": "172.29.26.21:53658",
+          "server": "172.29.26.10:30001"
+        }
+      },
+      "pairs": [
+        {
+          "name": "Swordbearer",
+          "before": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 8
+            },
+            "sequence": 27,
+            "native_fields": {
+              "3": 0,
+              "4": 127,
+              "6": 1,
+              "7": 2,
+              "8": 1,
+              "9": 1
+            },
+            "schema_bit_offset": 663,
+            "raw_record_bits": 152,
+            "raw_record_hex": "94b164df050011103fcae3000000020000001b",
+            "frame_ts": 1791349237.05983,
+            "frame_order": 2500,
+            "conn_index": 1,
+            "source_payload_sha256": "e849474b8c10bf0401c34e262e2c88917f444afdb621cdecc2dff2d3bcbe949f"
+          },
+          "after": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 8
+            },
+            "sequence": 1,
+            "native_fields": {
+              "0": 1,
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 3939,
+            "raw_record_bits": 170,
+            "raw_record_hex": "94b164df050011800000010258c00000000000000040",
+            "frame_ts": 1791349335.2659388,
+            "frame_order": 2697,
+            "conn_index": 2,
+            "source_payload_sha256": "25f70a538652ae9b21d968da62ca94fd2b916335ba2dea168e9278587fae8d2b"
+          }
+        },
+        {
+          "name": "Gatekeeper",
+          "before": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 9
+            },
+            "sequence": 17,
+            "native_fields": {
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 11,
+            "raw_record_bits": 134,
+            "raw_record_hex": "94b164df050013012a0004180000000044",
+            "frame_ts": 1791349289.580133,
+            "frame_order": 2593,
+            "conn_index": 1,
+            "source_payload_sha256": "0bbef20f68b8c57e0c36e8281e799cd3d504cf231cc7ca5ea91b63fa21a2a8fd"
+          },
+          "after": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 9
+            },
+            "sequence": 1,
+            "native_fields": {
+              "0": 1,
+              "3": 1,
+              "4": 127,
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 4110,
+            "raw_record_bits": 183,
+            "raw_record_hex": "94b164df0500138000000120ff92c60000000000000002",
+            "frame_ts": 1791349335.2659388,
+            "frame_order": 2697,
+            "conn_index": 2,
+            "source_payload_sha256": "25f70a538652ae9b21d968da62ca94fd2b916335ba2dea168e9278587fae8d2b"
+          }
+        }
+      ]
+    },
+    {
+      "trial": "AJ",
+      "existing_durable_evidence": "captures/rpcs3/analysis/20261006-crotas-end/post-wipe-reconnect-aj.json",
+      "source_host": "a3950x",
+      "source_path": "/home/nickgregory/d1-generated-acceptance-20260926/server/crota-end-aj-traces/decrypted_bap.jsonl",
+      "source_sha256": "309a36c9eca139ec8f13c61238090255862669f1e9473858b01da57feba28023",
+      "decoded_c06_batches": 1081,
+      "decode_errors": 0,
+      "connections": {
+        "1": {
+          "kind": "bap_connection",
+          "client": "172.29.26.21:39280",
+          "server": "172.29.26.10:30001"
+        },
+        "2": {
+          "kind": "bap_connection",
+          "client": "172.29.26.21:51690",
+          "server": "172.29.26.10:30001"
+        }
+      },
+      "pairs": [
+        {
+          "name": "Swordbearer",
+          "before": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 8
+            },
+            "sequence": 2,
+            "native_fields": {
+              "4": 127,
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 899,
+            "raw_record_bits": 110,
+            "raw_record_hex": "94b164df0500110ff25000000008",
+            "frame_ts": 1791354807.478372,
+            "frame_order": 1597,
+            "conn_index": 1,
+            "source_payload_sha256": "1bc5f6707bec836704393e71616ad27c19c9b016d47a227cb8be180ad90be332"
+          },
+          "after": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 8
+            },
+            "sequence": 1,
+            "native_fields": {
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 3939,
+            "raw_record_bits": 139,
+            "raw_record_hex": "94b164df050011012c600000000000000020",
+            "frame_ts": 1791354866.2024822,
+            "frame_order": 1753,
+            "conn_index": 2,
+            "source_payload_sha256": "7afa40b96bf34eef5f05f45c56bb13b925e1ac1b2934b414d094101d33a7e73c"
+          }
+        },
+        {
+          "name": "Gatekeeper",
+          "before": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 9
+            },
+            "sequence": 2,
+            "native_fields": {
+              "4": 127,
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 1010,
+            "raw_record_bits": 110,
+            "raw_record_hex": "94b164df0500130ff25000000008",
+            "frame_ts": 1791354807.478372,
+            "frame_order": 1597,
+            "conn_index": 1,
+            "source_payload_sha256": "1bc5f6707bec836704393e71616ad27c19c9b016d47a227cb8be180ad90be332"
+          },
+          "after": {
+            "sensor": {
+              "registry": "94b164df",
+              "variant": 1,
+              "index": 9
+            },
+            "sequence": 1,
+            "native_fields": {
+              "6": 1,
+              "7": 1,
+              "8": 0,
+              "9": 1
+            },
+            "schema_bit_offset": 4079,
+            "raw_record_bits": 139,
+            "raw_record_hex": "94b164df050013012c600000000000000020",
+            "frame_ts": 1791354866.2024822,
+            "frame_order": 1753,
+            "conn_index": 2,
+            "source_payload_sha256": "7afa40b96bf34eef5f05f45c56bb13b925e1ac1b2934b414d094101d33a7e73c"
+          }
+        }
+      ]
+    }
+  ]
+}

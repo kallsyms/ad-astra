@@ -1,0 +1,200 @@
+{
+  "scope": "Exact authored relic timers observed after real pickup, Triangle drop and subsequent real pickup during root sword trial; does not isolate Triangle pause/resume timing.",
+  "pid": 416505,
+  "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "owner": 150700072,
+  "grounded_controller_record": {
+    "status": "grounded_sword",
+    "time": 1791441884.693321,
+    "sword": {
+      "owner": 150700072,
+      "flags": 639008,
+      "address": 1613431184,
+      "position": [
+        -618.4862060546875,
+        795.5816040039062,
+        -1133.575927734375
+      ],
+      "definition": "81096255"
+    },
+    "crota": {
+      "owner": 1492877483,
+      "flags": 643104,
+      "address": 1613456336,
+      "position": [
+        -607.2567749023438,
+        786.345947265625,
+        -1132.517578125
+      ],
+      "definition": "8108e476"
+    }
+  },
+  "initial_timer_sample": {
+    "time": 1791441905.2918222,
+    "owner": 150700072,
+    "entity_header": [
+      "aedbf511",
+      "0008c000",
+      "0bfeffff",
+      "08fb8028"
+    ],
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "frequency": 30,
+    "timers": [
+      {
+        "address": "6058f800",
+        "definition": "810962aa",
+        "handle": "59fac61c",
+        "remaining_fixed_ticks": 8780,
+        "rate": 5,
+        "expiry_fired": 0,
+        "remaining_seconds": 14.633333333333333,
+        "state": [
+          "0000224c",
+          "05000000",
+          "00000000"
+        ]
+      },
+      {
+        "address": "6058f840",
+        "definition": "810962ab",
+        "handle": "47fac5a7",
+        "remaining_fixed_ticks": 24700,
+        "rate": 0,
+        "expiry_fired": 0,
+        "remaining_seconds": 41.166666666666664,
+        "state": [
+          "0000607c",
+          "00000000",
+          "00000000"
+        ]
+      }
+    ]
+  },
+  "selected_subsequent_samples": [
+    {
+      "time": 1791441905.5430186,
+      "owner": 150700072,
+      "timers": [
+        {
+          "definition": "810962aa",
+          "remaining": 14.5,
+          "rate": 5,
+          "expiry_fired": 0
+        },
+        {
+          "definition": "810962ab",
+          "remaining": 41.166666666666664,
+          "rate": 0,
+          "expiry_fired": 0
+        }
+      ]
+    },
+    {
+      "time": 1791441912.3547218,
+      "owner": 150700072,
+      "timers": [
+        {
+          "definition": "810962aa",
+          "remaining": 10.833333333333334,
+          "rate": 5,
+          "expiry_fired": 0
+        },
+        {
+          "definition": "810962ab",
+          "remaining": 41.166666666666664,
+          "rate": 0,
+          "expiry_fired": 0
+        }
+      ]
+    },
+    {
+      "time": 1791441919.4172857,
+      "owner": 150700072,
+      "timers": [
+        {
+          "definition": "810962aa",
+          "remaining": 7.133333333333334,
+          "rate": 5,
+          "expiry_fired": 0
+        },
+        {
+          "definition": "810962ab",
+          "remaining": 41.166666666666664,
+          "rate": 0,
+          "expiry_fired": 0
+        }
+      ]
+    },
+    {
+      "time": 1791441926.4777417,
+      "owner": 150700072,
+      "timers": [
+        {
+          "definition": "810962aa",
+          "remaining": 3.466666666666667,
+          "rate": 5,
+          "expiry_fired": 0
+        },
+        {
+          "definition": "810962ab",
+          "remaining": 41.166666666666664,
+          "rate": 0,
+          "expiry_fired": 0
+        }
+      ]
+    },
+    {
+      "time": 1791441932.7847645,
+      "owner": 150700072,
+      "timers": [
+        {
+          "definition": "810962aa",
+          "remaining": 0.2,
+          "rate": 5,
+          "expiry_fired": 0
+        },
+        {
+          "definition": "810962ab",
+          "remaining": 41.166666666666664,
+          "rate": 0,
+          "expiry_fired": 0
+        }
+      ]
+    },
+    {
+      "time": 1791441933.0387576,
+      "owner": 150700072,
+      "timers": [
+        {
+          "definition": "810962aa",
+          "remaining": 0.06666666666666667,
+          "rate": 5,
+          "expiry_fired": 0
+        },
+        {
+          "definition": "810962ab",
+          "remaining": 41.166666666666664,
+          "rate": 0,
+          "expiry_fired": 0
+        }
+      ]
+    },
+    {
+      "time": 1791441933.2910078,
+      "owner": 150700072,
+      "error": "component outside observed arena"
+    }
+  ],
+  "observations": [
+    "Same full relic owner survived Triangle release and heavy weapon selection; no immediate-delete effect from those actions.",
+    "Timer810962aa was running at rate5 and counted down to0.0667s before its component ceased resolving;810962ab stayed paused at41.1667s.",
+    "The observed running interval advanced about0.5 native second perwallsecond in this trial. This is a measured interval, not a general emulator correction factor.",
+    "Initial sampled entity flags0008c000 and zero world transform differed from grounded record; root had re-picked by then. No isolated sample proves whether Triangle pauses the30-second timer while onground."
+  ],
+  "provenance": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

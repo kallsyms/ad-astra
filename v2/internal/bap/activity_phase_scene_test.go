@@ -280,7 +280,7 @@ func drivePhaseSceneInput(t *testing.T, ctx context.Context, s *Session, input S
 // selected an authored phase. H's Dark admission failed at this real boundary:
 // Current 56 followed a published null-phase lifetime, before any Ready input.
 func TestScriptedInitialSceneDoesNotRequireSelectedPhase(t *testing.T) {
-	for _, selection := range []DirectorSelection{darkWithinActivity, restorationActivity, warmindActivity} {
+	for _, selection := range []DirectorSelection{darkWithinActivity, restorationActivity, warmindActivity, crotasEndActivity, crotasEndHardActivity} {
 		kind := generatedStoryKind(selection)
 		t.Run(kind, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -306,7 +306,7 @@ func TestScriptedInitialSceneDoesNotRequireSelectedPhase(t *testing.T) {
 				s.outbound = make(chan outboundBatch, 8)
 				core := s.selectedCore
 				defer func() { s.mu.Lock(); core.Publication.stopScheduling(); s.mu.Unlock() }()
-				if _, exists := core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}]; exists {
+				if _, exists := core.MissionAuthority[core.lifetimeSensorKey()]; exists {
 					t.Fatal("fixture already selected a mission lifetime")
 				}
 				var body SchemaBitWriter
@@ -334,7 +334,7 @@ func TestScriptedInitialSceneDoesNotRequireSelectedPhase(t *testing.T) {
 						stream, _, _, _ := admissionStreamForTest(t, row.Body)
 						found := false
 						for _, record := range stream.Records {
-							if record.Key != (StorySensorKey{0x4786c0e0, 16, 3}) {
+							if record.Key != (core.lifetimeSensorKey()) {
 								continue
 							}
 							life, err := readActivityLifetimeRecord(record.initialSensorRecord)
@@ -405,7 +405,7 @@ func TestScriptedInitialSceneDoesNotRequireSelectedPhase(t *testing.T) {
 						t.Fatal(ctx.Err())
 					}
 				}
-				life := core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}].(ActivityLifetimeState)
+				life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
 				// Each mission's next private scene is a distinct authored slice;
 				// the lifetime may still name its earlier phase's map bubble.
 				nextIndex := int32(64)
@@ -414,6 +414,8 @@ func TestScriptedInitialSceneDoesNotRequireSelectedPhase(t *testing.T) {
 					nextIndex = 104
 				case warmindActivity:
 					nextIndex = 72
+				case crotasEndActivity, crotasEndHardActivity:
+					nextIndex = 0
 				}
 				var next SchemaBitWriter
 				next.WriteBit(true)

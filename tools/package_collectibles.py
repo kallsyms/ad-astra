@@ -9,11 +9,11 @@ Tags must come from the registered manifest package view, not mixed revisions.
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 import struct
 
 import package_sensor_catalog as package
+import package_placement
 
 
 ENTITY_CLASS = 0x80800734
@@ -24,17 +24,10 @@ OBJECT_SPAWNER_COMPONENT = "8080092e"
 
 
 def placements(blob, field):
-    result = []
-    for offset in package.array(blob, field, PLACEMENT_CLASS, 128):
-        if package.word(blob, offset + 8) != 0x80800906:
-            raise ValueError("unsupported placement resource reference")
-        rotation = struct.unpack_from(">4f", blob, offset + 16)
-        position = struct.unpack_from(">3f", blob, offset + 32)
-        if not all(math.isfinite(value) for value in (*rotation, *position)):
-            raise ValueError("non-finite placement transform")
-        result.append(dict(template=f"{package.word(blob, offset):08x}",
-                           position=list(position)))
-    return result
+    # Keep the compact collectible catalog stable while sharing the complete
+    # typed placement decoder with encounter reconstruction.
+    return [dict(template=value["template"], position=value["position"])
+            for value in package_placement.placements(blob, field)]
 
 
 def component_root(blob):

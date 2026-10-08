@@ -9,14 +9,14 @@ import (
 
 // Replay the verified Blast lifecycle structurally with explicit Refinery
 // references. This is a reconstruction test, not a native Refinery wipe trace.
-func checkpointAuthorityForScene(t *testing.T, raw []byte, policy devilsCheckpointScenePolicy) []byte {
+func checkpointAuthorityForScene(t *testing.T, raw []byte, policy checkpointScenePolicy) []byte {
 	t.Helper()
 	d, ok := decodeWorldAuthority(raw)
 	if !ok {
 		t.Fatal("native checkpoint authority")
 	}
 	old := worldReference{bubbleReference: bubbleReference{Ordinal: 16, Index: 16, Hash: 0xf70c9918}}
-	target := worldReference{bubbleReference: bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: policy.Hash}}
+	target := worldReference{bubbleReference: bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: checkpointSceneReference(t, policy).Hash}}
 	for _, ref := range []*worldReference{d.Current, d.Requested} {
 		if ref == nil || ref.Index < 0 {
 			continue
@@ -25,17 +25,17 @@ func checkpointAuthorityForScene(t *testing.T, raw []byte, policy devilsCheckpoi
 			t.Fatal("unexpected native reference")
 		}
 		ref.Index = policy.Index
-		ref.Hash = policy.Hash
+		ref.Hash = checkpointSceneReference(t, policy).Hash
 		if ref.Ordinal >= 0 {
 			ref.Ordinal = policy.Index
 		}
 	}
 	if len(d.SliceTransitionState) > 0 {
-		phase, counter, err := decodeDevilsCheckpointGoal(d.SliceTransitionState, old)
+		phase, counter, err := decodeCheckpointGoal(d.SliceTransitionState, old)
 		if err != nil {
 			t.Fatal(err)
 		}
-		d.SliceTransitionState = devilsCheckpointGoal(phase, target, counter)
+		d.SliceTransitionState = checkpointGoal(phase, target, counter)
 	}
 	var w SchemaBitWriter
 	w.WriteBit(true)
@@ -77,7 +77,7 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 	if locals == 0 {
 		t.Fatal("no refinery records")
 	}
-	reset, err := checkpointSceneLifecycle(entry, "refinery", false)
+	reset, err := devilsCheckpointSceneLifecycle(entry, "refinery", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 			t.Fatal("reset changed unrelated record", k)
 		}
 	}
-	resume, err := checkpointSceneLifecycle(reset, "refinery", true)
+	resume, err := devilsCheckpointSceneLifecycle(reset, "refinery", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,10 +108,10 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 	if len(records) != 2 || !bytes.Equal(records[key].Data, want) {
 		t.Fatal("resume did not restore exact own controller")
 	}
-	if _, err = checkpointSceneLifecycle(entry, "blast", false); err == nil {
+	if _, err = devilsCheckpointSceneLifecycle(entry, "blast", false); err == nil {
 		t.Fatal("wrong controller baseline admitted")
 	}
-	if _, err = checkpointSceneLifecycle(entry, "lair", false); err == nil {
+	if _, err = devilsCheckpointSceneLifecycle(entry, "lair", false); err == nil {
 		t.Fatal("unsupported lair admitted")
 	}
 	entry[0] ^= 0xff
@@ -122,18 +122,18 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 }
 
 func TestDevilsCheckpointRefineryPolicyScope(t *testing.T) {
-	policy, _ := devilsCheckpointPolicy("refinery")
-	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 152, Index: 152, Hash: policy.Hash}}
+	policy, _ := missionCheckpointScene("devils-lair", "refinery")
+	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 152, Index: 152, Hash: checkpointSceneReference(t, policy).Hash}}
 	if _, err := armDevilsLairCheckpoint("refinery", 2, 3, ref, "owned-death"); err != nil {
 		t.Fatal(err)
 	}
 	for _, phase := range []string{"barrier", "refinery_wave_1", "refinery_wave_2", "refinery_wave_3"} {
-		if !devilsCheckpointPhase("refinery", phase) {
+		if !missionCheckpointPhase("devils-lair", "refinery", phase) {
 			t.Fatal(phase)
 		}
 	}
 	for _, phase := range []string{"reach_refinery", "reach_blast", "walker", "mission_complete", "postgame", "refinery_wave_4"} {
-		if devilsCheckpointPhase("refinery", phase) {
+		if missionCheckpointPhase("devils-lair", "refinery", phase) {
 			t.Fatal("foreign phase", phase)
 		}
 	}
@@ -142,17 +142,17 @@ func TestDevilsCheckpointRefineryPolicyScope(t *testing.T) {
 			t.Fatal("wrong scene", scene)
 		}
 	}
-	ref.Hash ^= 1
+	ref.Ordinal++
 	if _, err := armDevilsLairCheckpoint("refinery", 2, 3, ref, "owned-death"); err == nil {
-		t.Fatal("wrong entrance hash")
+		t.Fatal("mismatched scene ordinal")
 	}
 }
 
 func TestDevilsCheckpointRefineryRetainsMembershipAndMasks(t *testing.T) {
 	_, live := checkpointTestContext(t)
-	policy, _ := devilsCheckpointPolicy("refinery")
+	policy, _ := missionCheckpointScene("devils-lair", "refinery")
 	live.Membership.Members[2].Index = policy.Index
-	current := worldReference{bubbleReference: bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: policy.Hash}}
+	current := worldReference{bubbleReference: bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: checkpointSceneReference(t, policy).Hash}}
 	c, err := armDevilsLairCheckpoint("refinery", live.SceneEpoch, live.SensorEpoch, current, "owned-refinery-death")
 	if err != nil {
 		t.Fatal(err)
@@ -163,9 +163,9 @@ func TestDevilsCheckpointRefineryRetainsMembershipAndMasks(t *testing.T) {
 		if e != nil {
 			return nil, e
 		}
-		return checkpointSceneLifecycle(body, "refinery", false)
+		return devilsCheckpointSceneLifecycle(body, "refinery", false)
 	}
-	apply := func(p devilsCheckpointPlan) {
+	apply := func(p checkpointPlan) {
 		t.Helper()
 		for _, a := range p.Actions {
 			if (a.Kind == "withdraw" || a.Kind == "acquire") && a.SensorSlot != 19 {
@@ -198,13 +198,13 @@ func TestDevilsCheckpointRefineryRetainsMembershipAndMasks(t *testing.T) {
 		if !ok {
 			t.Fatal("transformed fixture")
 		}
-		plan, err = c.advance(live, devilsCheckpointReport{Authority: &d}, generate)
+		plan, err = c.advance(live, checkpointReport{Authority: &d}, generate)
 		if err != nil {
 			t.Fatal(err)
 		}
 		apply(plan)
 		if row.Frame == 9818 && len(d.SliceTransitionState) > 0 {
-			plan, err = c.advance(live, devilsCheckpointReport{Released: true, Purged: true}, generate)
+			plan, err = c.advance(live, checkpointReport{Released: true, Purged: true}, generate)
 			if err != nil {
 				t.Fatal(err)
 			}

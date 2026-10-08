@@ -98,8 +98,8 @@ func startupAuditObjective(record initialSensorRecord, state PlayerObjectiveStat
 	}
 	if r.bit() {
 		timer := ActivityTimerState{Running: r.bit()}
-		timer.Unknown04, timer.Unknown08, timer.Unknown0C = *integer(), *integer(), *integer()
-		timer.Unknown10, timer.Unknown14, timer.Rate = *integer(), *integer(), *float()
+		timer.MinElapsedTicks, timer.MaxElapsedTicks, timer.ElapsedTicks = *integer(), *integer(), *integer()
+		timer.RemainingTicks, timer.SampleTick, timer.Rate = *integer(), *integer(), *float()
 		state.Timer = &timer
 	}
 	if r.bit() {

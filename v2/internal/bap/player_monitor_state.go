@@ -1,17 +1,40 @@
 package bap
 
 // PlayerMonitorState is authority schema 808006eb (native 0119bac0).
-// Both fields are mandatory; their gameplay meanings remain unresolved.
+// Native00c132b8 stores authority at runtime+108.00c13308 resolves Filter
+// through0021621c; a null reference selects the native participant mask.
+// Unknown08 is echoed in the report, but its server-side meaning is unresolved.
 type PlayerMonitorState struct {
-	Unknown00 SensorReference
+	Filter    SensorReference
 	Unknown08 int32
 }
 
 // PlayerMonitorSense is schema 808005c3 (native 011f99bc), independent of
 // authority and of the reset/sequence metadata in an S05 observation.
+// Native00c13308 intersects the volume's player mask with the selected filter,
+// tests nonempty/equality and popcounts the intersection. AllMatched can be
+// true for an empty filter; it does not by itself establish player presence.
 type PlayerMonitorSense struct {
-	Unknown00, Unknown01 bool
-	Unknown04, Unknown08 int32
+	AnyMatched, AllMatched bool
+	MatchedCount           int32
+	Unknown08              int32 // Echo of authority.Unknown08.
+}
+
+func playerMonitorSense(record StorySenseRecord) (PlayerMonitorSense, bool) {
+	if record.Sensor.Variant != 28 {
+		return PlayerMonitorSense{}, false
+	}
+	for field := range 4 {
+		value, present := record.NativeFields[field]
+		if !present || value > 0xffffffff || field < 2 && value > 1 {
+			return PlayerMonitorSense{}, false
+		}
+	}
+	return PlayerMonitorSense{
+		AnyMatched: record.NativeFields[0] != 0, AllMatched: record.NativeFields[1] != 0,
+		MatchedCount: int32(uint32(record.NativeFields[2]) ^ 0x80000000),
+		Unknown08:    int32(uint32(record.NativeFields[3]) ^ 0x80000000),
+	}, true
 }
 
 func (s PlayerMonitorState) record(reset bool) (initialSensorRecord, error) {
@@ -22,7 +45,7 @@ func (s PlayerMonitorState) recordWithInitialSense(reset bool, sense *PlayerMoni
 	var w SchemaBitWriter
 	w.WriteBit(reset)
 	w.WriteBit(true)
-	if err := s.Unknown00.write(&w); err != nil {
+	if err := s.Filter.write(&w); err != nil {
 		return initialSensorRecord{}, err
 	}
 	w.WriteUint(uint64(uint32(s.Unknown08)^0x80000000), 32)
@@ -31,9 +54,9 @@ func (s PlayerMonitorState) recordWithInitialSense(reset bool, sense *PlayerMoni
 		w.WriteBit(false) // Fresh S05 metadata, not inferred from C06.
 		w.WriteBit(true)
 		w.WriteBit(true)
-		w.WriteBit(sense.Unknown00)
-		w.WriteBit(sense.Unknown01)
-		w.WriteUint(uint64(uint32(sense.Unknown04)^0x80000000), 32)
+		w.WriteBit(sense.AnyMatched)
+		w.WriteBit(sense.AllMatched)
+		w.WriteUint(uint64(uint32(sense.MatchedCount)^0x80000000), 32)
 		w.WriteUint(uint64(uint32(sense.Unknown08)^0x80000000), 32)
 		w.WriteUint(0, 32)
 	}

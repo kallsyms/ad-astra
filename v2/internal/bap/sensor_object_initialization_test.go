@@ -1,9 +1,35 @@
 package bap
 
 import (
+	"bytes"
 	"math"
 	"testing"
 )
+
+func TestObjectTimerExcludesActivityControllerExtension(t *testing.T) {
+	// Native808027e9 embeds only80800ab3, not80800725. Reusing a timer
+	// from an activity controller must not leak that controller's suffix into
+	// the object's dynamic argument and shift the following wire fields.
+	timer := ActivityTimerState{Running: true, MaxElapsedTicks: 100,
+		RemainingTicks: 100, SampleTick: 37, Rate: 1}
+	encode := func(timer ActivityTimerState) SchemaBitWriter {
+		t.Helper()
+		var w SchemaBitWriter
+		state := ObjectInitialState{Arguments: []ObjectInitialArgument{
+			{Timer: &ObjectTimerArgument{Enabled: true, Timer: timer}},
+		}}
+		if err := writeObjectInitialArguments(&w, &state); err != nil {
+			t.Fatal(err)
+		}
+		return w
+	}
+	core := encode(timer)
+	timer.Unknown1C, timer.Unknown20 = true, 12345
+	extended := encode(timer)
+	if core.BitLen() != extended.BitLen() || !bytes.Equal(core.Bytes(), extended.Bytes()) {
+		t.Fatal("activity controller extension leaked into object timer")
+	}
+}
 
 func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
 	schema, sense := "808007d9", "80800387"
@@ -29,36 +55,36 @@ func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
 		{"Warmind terminal initial", terminalBody, StorySensorKey{0x85639451, 4, 47}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
 				{Filter: &ObjectFilterArgument{Field0: 1, Reference: &StorySensorKey{0x85639451, 33, 54}}},
-				{Fields: &ObjectArgumentFields{Unknown08: 1}},
+				{Fields: &ObjectArgumentFields{Channel0Target: 1}},
 			},
 		}, 537, true},
 		{"Warmind array initial", terminalBody, StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1}},
+				{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 1}},
 				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 			},
 		}, 485, true},
 		{"Warmind array prepared", nativeInitialFrameForReplacement(t, 58434, 0), StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Unknown00: 1, Unknown04: 1, Unknown08: 1, Unknown0C: 1, Unknown10: 1, Unknown18: 2, Unknown1C: 1}},
+				{Fields: &ObjectArgumentFields{Channel0Revision: 1, Channel0ImmediateRevision: 1, Channel0Target: 1, Channel1Revision: 1, Channel1ImmediateRevision: 1, Channel2Revision: 2, Channel2ImmediateRevision: 1}},
 				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 			},
 		}, 485, false},
 		{"Warmind array activation", nativeInitialFrameForReplacement(t, 60654, 114), StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Unknown00: 1, Unknown04: 1, Unknown08: 1, Unknown0C: 1, Unknown10: 1, Unknown18: 3, Unknown1C: 1, Unknown20: 1}},
+				{Fields: &ObjectArgumentFields{Channel0Revision: 1, Channel0ImmediateRevision: 1, Channel0Target: 1, Channel1Revision: 1, Channel1ImmediateRevision: 1, Channel2Revision: 3, Channel2ImmediateRevision: 1, Channel2Target: 1}},
 				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 			},
 		}, 485, false},
 		{"Warmind pipe door opens", nativeInitialFrameForReplacement(t, 58520, 85), StorySensorKey{0x85639451, 4, 0}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
-				{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}},
+				{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 1, Channel2Target: 1}},
 			},
 		}, 414, false},
 		{"Restoration network closure", nativeInitialFrameForReplacement(t, 3403, 107), StorySensorKey{0xd7f68da0, 4, 53}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
 				{Filter: &ObjectFilterArgument{Field0: 1, Reference: &StorySensorKey{0xd7f68da0, 33, 72}}},
-				{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 3}},
+				{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 3}},
 			},
 		}, 537, false},
 	} {
@@ -108,9 +134,9 @@ func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: -2}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 3}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Reference: &StorySensorKey{1, 127, 0}}}}},
-		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: float32(math.NaN())}}}},
-		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown14: float32(math.Inf(1))}}}},
-		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown20: float32(math.Inf(-1))}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel0Target: float32(math.NaN())}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel1Target: float32(math.Inf(1))}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel2Target: float32(math.Inf(-1))}}}},
 		{Source: &StorySensorKey{EmptyDefinitionHash, 0, 0}},
 		{Source: &StorySensorKey{1, -1, 0}},
 		{Source: &StorySensorKey{1, 0, -1}},

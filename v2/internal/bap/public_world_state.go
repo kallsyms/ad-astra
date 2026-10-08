@@ -293,13 +293,13 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 			return nil, err
 		}
 		state.Squads[key] = &publicSquadState{}
-		// Local scheduling activates the first objective policy row.
-		// The seven-bit values and +18 remain unnamed; this is not a
-		// reconstruction of retail per-template scheduling.
+		// Local startup resets the first policy row and trigger latches.
+		// Native00198fbc consumes revisions; these values do not enable a
+		// policy row. Squad ObjectiveAttachment selects its routing row.
 		if active {
 			objectiveState := zeroAIObjectiveInitialState()
-			objectiveState.Values[0] = resourcePointer(uint8(1))
-			objectiveState.Field1 = 1
+			objectiveState.PolicyRevisions[0] = resourcePointer(uint8(1))
+			objectiveState.TriggerRevision = 1
 			state.Initial[objectiveKey] = SensorInitialState{AIObjective: objectiveState}
 		}
 	}
@@ -326,7 +326,7 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 				if err != nil {
 					return nil, err
 				}
-				command := ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Unknown08: 1}}}}
+				command := initialFilteredInteraction(filterKey)
 				if _, _, err := owned.applyMissionSensorCommand(key, command, false, core.MissionClock); err != nil {
 					return nil, err
 				}
@@ -334,7 +334,7 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		}
 		if def.Variant == 33 {
 			if token, ok := publicWorldEntryFilter(core.Catalog, def.Key, def.Name); ok {
-				state.Authority[key] = ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: token}}}
+				state.Authority[key] = interactionTokenFilter(token)
 			}
 		}
 		if def.Variant == 5 {
@@ -348,7 +348,7 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 			// July28 and July30 initial records. This is not a claim of
 			// universal native constructor defaults. Existing active
 			// authority is retained below, independently of sensed state.
-			state.Authority[key] = PlayerMonitorState{Unknown00: nullSensorReference()}
+			state.Authority[key] = PlayerMonitorState{Filter: nullSensorReference()}
 			if _, observed := core.Senses[key]; !observed {
 				state.InitialMonitorSenses[key] = PlayerMonitorSense{}
 			}

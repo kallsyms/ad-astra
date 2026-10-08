@@ -41,6 +41,9 @@ func (s *Session) selectedAccountStreamRole() SelectedAccountStreamRole {
 // credentials. Readiness belongs to participation; the activity edge is published
 // by the completed mission, not by readiness (May28 and June16 captures).
 type activityResourceState struct {
+	// RequestedActivity is the primary lease's client intent for this generation.
+	// Retaining it does not itself authorize or load a saved checkpoint.
+	RequestedActivity        *ActivityDescriptor
 	Selection                DirectorSelection
 	Generation               uint64
 	Activity                 bapwire.ActivitySelection
@@ -75,6 +78,7 @@ func (s *activityResourceState) selectActivity(selection DirectorSelection) (boo
 		return false, nil
 	}
 	s.Selection, s.Activity = selection, activity
+	s.RequestedActivity = nil
 	s.Generation++
 	s.Prepared = false
 	s.AdmissionToken, s.AdmissionConnection = 0, 0
@@ -309,8 +313,12 @@ func (s *Session) observeResourceJoin(ctx context.Context, payload []byte) error
 			return err
 		}
 	}
-	role := s.selectedAccountStreamRole()
 	main.resourcePublishMu.Lock()
+	if err := s.reclaimActivityServiceLease(main, join); err != nil {
+		main.resourcePublishMu.Unlock()
+		return err
+	}
+	role := s.selectedAccountStreamRole()
 	// Selection can change while ownership is read from persistence. Recheck
 	// the lease under the same lock that serializes selection and admission.
 	if err := s.validateActivityServiceLease(join); err != nil {

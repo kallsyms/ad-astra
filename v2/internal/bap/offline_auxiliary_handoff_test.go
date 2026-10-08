@@ -192,7 +192,7 @@ func TestOfflineAuxiliaryHandoff(t *testing.T) {
 					main.activityServiceEntropy = bytes.NewReader(request.ServiceToken[:])
 					s := &Session{id: fmt.Sprintf("stream%d", connection), role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
 					main.server.Registry.register(s)
-					if err := s.issueActivityServiceLease(); err != nil {
+					if err := s.issueActivityServiceLease(nil); err != nil {
 						t.Fatal(err)
 					}
 					if err := s.observeResourceJoin(ctx, request.Marshal()); err != nil {

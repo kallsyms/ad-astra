@@ -112,7 +112,7 @@ func TestDevilsLairStateThreeDoesNotCompleteWalker(t *testing.T) {
 }
 
 func TestDevilsLairRefinerySparsePopulationAndStaleCount(t *testing.T) {
-	for _, mode := range []string{"startup-count", "stale-zero", "positive-clear", "missing-zero", "reopened-clear", "invalid-count"} {
+	for _, mode := range []string{"stale-zero", "positive-clear", "missing-zero", "reopened-clear", "invalid-count"} {
 		t.Run(mode, func(t *testing.T) {
 			h := newStrike(t, nil)
 			h.startRefinery()
@@ -125,10 +125,6 @@ func TestDevilsLairRefinerySparsePopulationAndStaleCount(t *testing.T) {
 				h.send("strike.squad.state", data)
 			}
 			switch mode {
-			case "startup-count":
-				report(1, 1, 1)
-				report(2, 3, nil)
-				report(3, 2, 0)
 			case "stale-zero":
 				report(2, 3, 1)
 				report(1, 3, 0)

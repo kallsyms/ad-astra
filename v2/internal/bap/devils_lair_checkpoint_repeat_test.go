@@ -41,7 +41,7 @@ func zCheckpointAuthority(t *testing.T, row zCheckpointRow) worldAuthority {
 	}
 	return d
 }
-func zCheckpointContext(t *testing.T) (devilsLairCheckpoint, devilsCheckpointLive) {
+func zCheckpointContext(t *testing.T) (sceneCheckpoint, checkpointLive) {
 	t.Helper()
 	_, live := checkpointTestContext(t)
 	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 168, Index: 168, Hash: 0x37565730}}
@@ -63,7 +63,7 @@ func TestDevilsCheckpointZSecondExtraScalar(t *testing.T) {
 	_, row := zCheckpointReports(t)
 	d := zCheckpointAuthority(t, row)
 	// The old decoder rejects this exact second-reset report solely on field1=2.
-	phase, counter, err := decodeDevilsCheckpointExtra(d.ResetState)
+	phase, counter, err := decodeCheckpointExtra(d.ResetState)
 	if err != nil || phase != 1 || counter != 2147557106 {
 		t.Fatalf("Z frame12517 Extra: phase%d counter%d %v", phase, counter, err)
 	}
@@ -72,10 +72,10 @@ func TestDevilsCheckpointZSecondExtraScalar(t *testing.T) {
 func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 	rows, second := zCheckpointReports(t)
 	c, live := zCheckpointContext(t)
-	advance := func(d worldAuthority) devilsCheckpointPlan {
+	advance := func(d worldAuthority) checkpointPlan {
 		t.Helper()
 		before := c
-		p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+		p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -109,16 +109,16 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 			counter = uint32(2147557106 + iteration - 1)
 			start := zCheckpointAuthority(t, second)
 			if iteration > 1 {
-				start.ResetState = devilsCheckpointExtraFields(1, field1, counter)
-				start.SliceTransitionState = devilsCheckpointGoal(1, c.current, counter)
+				start.ResetState = checkpointExtraFields(1, field1, counter)
+				start.SliceTransitionState = checkpointGoal(1, c.current, counter)
 			}
 			advance(start)
 			before := c
 			for _, bad := range []worldAuthority{
-				{ResetState: devilsCheckpointExtraFields(2, field1^1, counter)},
-				{ResetState: devilsCheckpointExtraFields(2, field1, counter-1)},
+				{ResetState: checkpointExtraFields(2, field1^1, counter)},
+				{ResetState: checkpointExtraFields(2, field1, counter-1)},
 			} {
-				if _, err := c.advance(live, devilsCheckpointReport{Authority: &bad}, checkpointTestScene); err == nil {
+				if _, err := c.advance(live, checkpointReport{Authority: &bad}, checkpointTestScene); err == nil {
 					t.Fatal("mixed Extra operation accepted")
 				}
 				if !reflect.DeepEqual(c, before) {
@@ -131,15 +131,15 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 			d := zCheckpointAuthority(t, row)
 			if iteration > 0 {
 				if len(d.ResetState) > 0 {
-					phase, _, _ := decodeDevilsCheckpointExtra(d.ResetState)
-					d.ResetState = devilsCheckpointExtraFields(phase, field1, counter)
+					phase, _, _ := decodeCheckpointExtra(d.ResetState)
+					d.ResetState = checkpointExtraFields(phase, field1, counter)
 				}
 				if len(d.SliceTransitionState) > 0 {
-					phase, _, err := decodeDevilsCheckpointGoal(d.SliceTransitionState, c.current)
+					phase, _, err := decodeCheckpointGoal(d.SliceTransitionState, c.current)
 					if err != nil {
 						t.Fatal(err)
 					}
-					d.SliceTransitionState = devilsCheckpointGoal(phase, c.current, counter)
+					d.SliceTransitionState = checkpointGoal(phase, c.current, counter)
 				}
 			}
 			p := advance(d)
@@ -162,7 +162,7 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 				}
 				ack := wire.Slots[0].Authority
 				if len(ack.ResetState) > 0 {
-					phase, k, n, err := decodeDevilsCheckpointExtraFields(ack.ResetState)
+					phase, k, n, err := decodeCheckpointExtraFields(ack.ResetState)
 					if err != nil || k != field1 || n != counter {
 						t.Fatalf("serialized Extra echo%d/%d/%d: %v", phase, k, n, err)
 					}
@@ -171,7 +171,7 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 					}
 				}
 				if len(ack.SliceTransitionState) > 0 {
-					if _, _, err := decodeDevilsCheckpointGoal(ack.SliceTransitionState, c.current); err != nil {
+					if _, _, err := decodeCheckpointGoal(ack.SliceTransitionState, c.current); err != nil {
 						t.Fatal("Goal reference byte changed", err)
 					}
 				}
@@ -198,25 +198,25 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 func TestDevilsCheckpointExtraScalarFraming(t *testing.T) {
 	for value := 0; value <= 255; value++ {
 		for phase := int8(0); phase <= 4; phase++ {
-			body := devilsCheckpointExtraFields(phase, byte(value), 0x80011ef2)
-			p, k, c, err := decodeDevilsCheckpointExtraFields(body)
+			body := checkpointExtraFields(phase, byte(value), 0x80011ef2)
+			p, k, c, err := decodeCheckpointExtraFields(body)
 			if err != nil || p != phase || k != byte(value) || c != 0x80011ef2 {
 				t.Fatal("scalar roundtrip", p, k, c, err)
 			}
 		}
 	}
-	body := devilsCheckpointExtraFields(1, 2, 0x80011ef2)
+	body := checkpointExtraFields(1, 2, 0x80011ef2)
 	for _, bad := range [][]byte{body[:5], append(append([]byte(nil), body...), 0), append([]byte{0}, body[1:]...), append([]byte{0xff}, body[1:]...)} {
-		if _, _, _, err := decodeDevilsCheckpointExtraFields(bad); err == nil {
+		if _, _, _, err := decodeCheckpointExtraFields(bad); err == nil {
 			t.Fatal("malformed Extra accepted", bad)
 		}
 	}
 	bad := append([]byte(nil), body...)
 	bad[len(bad)-1] |= 1
-	if _, _, _, err := decodeDevilsCheckpointExtraFields(bad); err == nil {
+	if _, _, _, err := decodeCheckpointExtraFields(bad); err == nil {
 		t.Fatal("nonzero padding accepted")
 	}
-	if !bytes.Equal(devilsCheckpointExtra(1, 123), devilsCheckpointExtraFields(1, 1, 123)) {
+	if !bytes.Equal(checkpointExtra(1, 123), checkpointExtraFields(1, 1, 123)) {
 		t.Fatal("native first-operation encoding changed")
 	}
 }

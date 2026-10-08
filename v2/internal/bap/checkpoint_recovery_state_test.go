@@ -12,7 +12,7 @@ func TestCheckpointIndependentOperationClocksAndReference(t *testing.T) {
 		d := checkpointMReport(t)
 		d.ResetState = (WorldResetState{Phase: 2, Unknown01: 7, StartTick: 14502}).Marshal()
 		d.SliceTransitionState = (WorldSliceTransitionState{Phase: 2, Reference: WorldLoadReference{Unknown00: reference, Index: c.current.Index, Hash: c.current.Hash}, StartTick: 14504}).Marshal()
-		p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+		p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -31,7 +31,7 @@ func TestCheckpointIndependentOperationClocksAndReference(t *testing.T) {
 		}
 		changed.Reference.Unknown00++
 		d.SliceTransitionState = changed.Marshal()
-		if next, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene); err == nil || len(next.Actions) != 0 {
+		if next, err := c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene); err == nil || len(next.Actions) != 0 {
 			t.Fatal("changed operation reference accepted")
 		}
 	}
@@ -52,7 +52,11 @@ func TestCheckpointPublishedDoorSurvivesResetRefresh(t *testing.T) {
 	}
 	session := &Session{selectedCore: core}
 	owner := &storyDeliveryOwner{target: session, core: core}
-	checkpoint := devilsCheckpointSession{state: &devilsLairCheckpoint{scene: "lair"}, pending: &devilsCheckpointDelivery{owner: owner, plan: devilsCheckpointPlan{Next: devilsLairCheckpoint{scene: "lair", step: 1}, Actions: []devilsCheckpointAction{{Kind: "scene", Scene: body}}}, rows: []SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: body}}}}
+	definition, err := missionCheckpointDefinition("devils-lair", "lair", "sepiks")
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkpoint := checkpointSession{definition: definition, state: &sceneCheckpoint{scene: "lair"}, pending: &checkpointDelivery{owner: owner, plan: checkpointPlan{Next: sceneCheckpoint{scene: "lair", step: 1}, Actions: []checkpointAction{{Kind: "scene", Scene: body}}}, rows: []SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: body}}}}
 	if err := checkpoint.flush(context.Background(), &activityInstance{}, session); err != nil {
 		t.Fatal(err)
 	}

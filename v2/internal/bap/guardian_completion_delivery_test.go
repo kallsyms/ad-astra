@@ -145,7 +145,7 @@ func TestGuardianOutroCompletionResumesWithoutRepeatedIncident(t *testing.T) {
 						t.Fatal(err)
 					}
 					if frozenTimer == nil {
-						if timer.Unknown14 != int32(sequence) || timer.Unknown08 != 0 || timer.Unknown10 != 0 {
+						if timer.SampleTick != int32(sequence) || timer.MaxElapsedTicks != 0 || timer.RemainingTicks != 0 {
 							t.Fatal("initial countdown did not sample its reserved publication", timer, sequence)
 						}
 						frozenTimer = &initialSensorRecord{Data: bytes.Clone(record.Data), Bits: record.Bits}

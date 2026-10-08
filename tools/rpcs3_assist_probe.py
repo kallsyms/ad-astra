@@ -103,6 +103,14 @@ def player_snapshot(client, expected_owner=None):
     try:
         actor = actor_snapshot(client, address)
     except RuntimeError as exc:
+        # A super can switch to the following camera between the mode check
+        # above and actor_snapshot. Suspend without returning a writable state;
+        # the next observation must pass every first-person ownership guard.
+        if str(exc) == 'transform does not match the following camera owner':
+            recheck()
+            if camera_mode(client) == 0:
+                raise AssistSuspended('camera changed during observation; writes suspended') from exc
+            raise
         # I's measured approach hit this exact read-only head/root mismatch.
         # It can be a torn snapshot or temporarily unsettled pose; neither
         # permits a write. Do not retry other transform/schema/camera failures.

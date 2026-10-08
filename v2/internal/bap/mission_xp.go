@@ -51,11 +51,16 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	if err != nil {
 		return err
 	}
-	progress, err := server.Store.ListRewardProgressions(ctx, owner[1])
+	return main.pushRewardProgressions(ctx, owner[1])
+}
+
+// Publish current durable progression values without replaying login state.
+func (main *Session) pushRewardProgressions(ctx context.Context, characterID string) error {
+	progress, err := main.server.Store.ListRewardProgressions(ctx, characterID)
 	if err != nil {
 		return err
 	}
-	parentKey, characterKey, err := ownedInvestmentKeys(ctx, server.Store, owner[1])
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, main.server.Store, characterID)
 	if err != nil {
 		return err
 	}
@@ -64,7 +69,7 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 		return sequenceErr
 	}
 	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
-	if err = main.appendMissionProgressionWorld(ctx, owner[1], &list); err != nil {
+	if err = main.appendMissionProgressionWorld(ctx, characterID, &list); err != nil {
 		return err
 	}
 	payload, err := list.MarshalPayload()

@@ -35,7 +35,7 @@ func devilsLairCheckpointScene() ([]byte, error) {
 	if err != nil || !ok {
 		return nil, fmt.Errorf("lair checkpoint controller unavailable: %w", err)
 	}
-	wipe := buildDevilsLairWipeIdle(false)
+	wipe := checkpointWipeIdleRecord(false)
 	wipeBody, err := buildMissionRecordBody(StorySensorKey{0x4786c0e0, 34, 1}, wipe.Data, wipe.Bits)
 	if err != nil {
 		return nil, err
@@ -65,9 +65,9 @@ func devilsLairCheckpointScene() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	body, err := checkpointOwnedScene(stream)
+	body, err := checkpointOwnedScene(stream, 0x4786c0e0)
 	if err != nil {
 		return nil, err
 	}
-	return checkpointSceneLifecycle(body, "lair", false)
+	return devilsCheckpointSceneLifecycle(body, "lair", false)
 }

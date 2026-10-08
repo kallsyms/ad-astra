@@ -84,7 +84,7 @@ func TestDevilsCheckpointKObservedAdmissionArms(t *testing.T) {
 			}
 		}
 	}()
-	var c devilsCheckpointSession
+	var c checkpointSession
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	defer c.cancel()

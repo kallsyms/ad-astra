@@ -155,6 +155,9 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
         k, n = int.from_bytes(p[9:13], "big"), int.from_bytes(p[13:17], "big")
         if len(p) != 17 + n + (4 if client else 0):
             continue
+        if not client and k == 4:
+            c["admission_token"] = p[1:9].hex()
+            c["admitted_at"] = ts
         event = {
             "time": ts,
             "frame": row["frame_order"],

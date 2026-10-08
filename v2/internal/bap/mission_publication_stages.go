@@ -10,13 +10,14 @@ import (
 // starts a new stage so its intermediate authority is applied, not overwritten
 // during the same decode pass. Distinct dependent controllers stay together.
 type missionPublicationStages struct {
-	stages     []missionPublicationStage
-	current    []orderedInitialSensorRecord
-	keys       map[StorySensorKey]bool
-	bits       int
-	commands   uint32
-	sequences  []missionSequencePublication
-	cinematics []missionCinematicPublication
+	stages       []missionPublicationStage
+	current      []orderedInitialSensorRecord
+	keys         map[StorySensorKey]bool
+	bits         int
+	commands     uint32
+	sequences    []missionSequencePublication
+	cinematics   []missionCinematicPublication
+	objectTimers []missionObjectTimerPublication
 }
 
 // Keep a stage within the existing BAP frame budget, including selected-account
@@ -62,12 +63,13 @@ func (s *missionPublicationStages) addRecord(key StorySensorKey, record initialS
 // across a command that belongs to another service stream.
 func (s *missionPublicationStages) barrier() {
 	if len(s.current) != 0 {
-		s.stages = append(s.stages, missionPublicationStage{records: s.current, commands: s.commands, sequences: s.sequences, cinematics: s.cinematics})
+		s.stages = append(s.stages, missionPublicationStage{records: s.current, commands: s.commands, sequences: s.sequences, cinematics: s.cinematics, objectTimers: s.objectTimers})
 	}
 	s.current, s.keys, s.bits = nil, nil, 0
 	s.commands = 0
 	s.sequences = nil
 	s.cinematics = nil
+	s.objectTimers = nil
 }
 
 // A typed startup handshake is an application boundary of its own. Its roster
@@ -92,9 +94,10 @@ type missionPublicationStage struct {
 	records        []orderedInitialSensorRecord
 	// Typed sequence intent is resolved against the preceding authority only
 	// after this stage reserves its owning world's publication clock.
-	sequences  []missionSequencePublication
-	cinematics []missionCinematicPublication
-	worldTick  bool
+	sequences    []missionSequencePublication
+	cinematics   []missionCinematicPublication
+	objectTimers []missionObjectTimerPublication
+	worldTick    bool
 }
 
 func (s *missionPublicationStages) build() ([]missionPublicationStage, error) {
@@ -180,6 +183,19 @@ func (s missionPublicationStage) responseWithWorldState(wire *towerBubbleState, 
 			}
 		}
 	}
+	if len(s.objectTimers) != 0 {
+		bound, err := s.bindObjectTimerPublications(records, wire.sensorSequence, time.Now())
+		if err != nil {
+			return SelectedAccountResponse{}, clock, nil, err
+		}
+		if changed == nil {
+			changed = bound
+		} else {
+			for key, state := range bound {
+				changed[key] = state
+			}
+		}
+	}
 	if s.countdown != nil {
 		if wire.sensorSequence > math.MaxInt32 || len(records) == 0 || records[0].Key != missionCountdownKey {
 			return SelectedAccountResponse{}, clock, nil, fmt.Errorf("countdown stage has no valid reserved timer")
@@ -196,12 +212,12 @@ func (s missionPublicationStage) responseWithWorldState(wire *towerBubbleState, 
 		changed[missionCountdownKey] = timer
 	}
 	if s.wipeTimer != nil {
-		if wire.sensorSequence == 0 || wire.sensorSequence > math.MaxInt32 || len(records) != 1 || records[0].Key != (StorySensorKey{0x4786c0e0, 34, 1}) {
+		if wire.sensorSequence == 0 || wire.sensorSequence > math.MaxInt32 || len(records) != 1 || records[0].Key.Variant != 34 {
 			return SelectedAccountResponse{}, clock, nil, fmt.Errorf("hard-wipe stage has no valid reserved timer")
 		}
 		state := *s.wipeTimer
 		if state.Timer.Running {
-			state.Timer.Unknown14 = int32(wire.sensorSequence) - 1
+			state.Timer.SampleTick = int32(wire.sensorSequence) - 1
 		}
 		record, err := state.record(true)
 		if err != nil {
@@ -215,7 +231,9 @@ func (s missionPublicationStage) responseWithWorldState(wire *towerBubbleState, 
 	}
 	if s.clockRecord != nil {
 		index := *s.clockRecord
-		if index < 0 || index >= len(records) || (records[index].Key != activityScoreboardKey && records[index].Key != socialActivityScoreboardKey) {
+		// The caller resolves the scoreboard in its admitted authored registry.
+		// Raids use another common registry but the same family15 clock codec.
+		if index < 0 || index >= len(records) || records[index].Key.Variant != 15 {
 			return SelectedAccountResponse{}, clock, nil, fmt.Errorf("gameplay clock stage has no declared scoreboard record")
 		}
 		var err error

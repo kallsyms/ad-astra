@@ -27,6 +27,8 @@ class MissionTrialPreflightTests(unittest.TestCase):
             CREATE TABLE items(id TEXT, owner_account_id TEXT, character_id TEXT,
                                runtime_key_hex TEXT, raw_bap_kind INTEGER, name TEXT,
                                bucket TEXT, container TEXT, power_level INTEGER);
+            CREATE TABLE selected_item_references(character_id TEXT,
+                                runtime_key_hex TEXT, raw_bap_kind INTEGER);
             INSERT INTO accounts VALUES('account','RPCS3_trial','titan','private','private');
         """)
         initial = [[0, 0, 0] for _ in range(6)]
@@ -59,6 +61,17 @@ class MissionTrialPreflightTests(unittest.TestCase):
         self.assertEqual(self.inspect()["weapons"]["heavy"]["equipped"], [])
 
     def test_intro_can_have_no_weapons(self):
+        self.assertTrue(self.inspect()["ok"])
+
+    def test_changed_item_requires_consistent_selected_reference(self):
+        self.weapon("equipped")
+        self.db.execute("INSERT INTO selected_item_references VALUES(?,?,?)",
+                        ("titan", "60000019d4579372", 37754))
+        self.assertEqual(self.codes(), {"item_reference_kind_mismatch"})
+        self.db.execute("UPDATE selected_item_references SET raw_bap_kind=36366")
+        self.assertTrue(self.inspect()["ok"])
+        self.db.execute("INSERT INTO selected_item_references VALUES(?,?,?)",
+                        ("other", "60000019d4579372", 37754))
         self.assertTrue(self.inspect()["ok"])
 
     def test_identity_and_selection_mismatch(self):

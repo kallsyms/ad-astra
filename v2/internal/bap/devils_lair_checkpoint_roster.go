@@ -15,7 +15,7 @@ func devilsCheckpointGlobals() (map[StorySensorKey]initialSensorRecord, error) {
 	}
 	result := map[StorySensorKey]initialSensorRecord{}
 	for key, def := range defs {
-		if checkpointOwnedPlayerFamily(key.Variant) {
+		if checkpointReservedSensor(key, 0x4786c0e0) {
 			continue
 		}
 		record, err := devilsLairNeutralGlobal(def)
@@ -25,10 +25,6 @@ func devilsCheckpointGlobals() (map[StorySensorKey]initialSensorRecord, error) {
 		result[key] = record
 	}
 	return result, nil
-}
-
-func checkpointOwnedPlayerFamily(family int) bool {
-	return family == 12 || family == 15 || family == 17
 }
 
 // The three authored strike encounter states declare the primary activity
@@ -93,7 +89,7 @@ func devilsCheckpointCompleteScene(scene string) ([]byte, error) {
 func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 	// Reject captured player data before supplementing anything; ownership is not
 	// repaired by silently filtering an arbitrary callback's player records.
-	if _, err := checkpointOwnedScene(body); err != nil {
+	if _, err := checkpointOwnedScene(body, 0x4786c0e0); err != nil {
 		return nil, err
 	}
 	scene, err := packageScene("devils-lair", state)
@@ -189,5 +185,5 @@ func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return checkpointOwnedScene(stream)
+	return checkpointOwnedScene(stream, 0x4786c0e0)
 }

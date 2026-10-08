@@ -31,7 +31,7 @@ func checkpointMReport(t *testing.T) worldAuthority {
 func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 	c, live, _ := checkpointLReports(t)
 	m := checkpointMReport(t)
-	advance := func(report devilsCheckpointReport) devilsCheckpointPlan {
+	advance := func(report checkpointReport) checkpointPlan {
 		t.Helper()
 		p, err := c.advance(live, report, checkpointTestScene)
 		if err != nil {
@@ -42,27 +42,27 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 		return p
 	}
 	// M1231/1232 complete the validated release before its first C15 report.
-	if p := advance(devilsCheckpointReport{Released: true, Purged: true}); len(p.Actions) != 0 {
+	if p := advance(checkpointReport{Released: true, Purged: true}); len(p.Actions) != 0 {
 		t.Fatal("release alone advanced")
 	}
-	p := advance(devilsCheckpointReport{Authority: &m})
+	p := advance(checkpointReport{Authority: &m})
 	if c.step != 2 || len(p.Actions) != 2 || p.Actions[0].Kind != "withdraw" || p.Actions[1].Kind != "membership" {
 		t.Fatalf("start actions=%+v step%d", p.Actions, c.step)
 	}
 	ack := p.Actions[1].Membership.Slots[0].Authority
-	phase, counter, err := decodeDevilsCheckpointGoal(ack.SliceTransitionState, c.current)
+	phase, counter, err := decodeCheckpointGoal(ack.SliceTransitionState, c.current)
 	if err != nil || phase != 2 || counter != 2147488038 {
 		t.Fatalf("Goal2 acknowledgement: %d/%d %v", phase, counter, err)
 	}
 	if !reflect.DeepEqual(ack.ResetState, m.ResetState) || !reflect.DeepEqual(ack.SliceTransitionState, m.SliceTransitionState) {
 		t.Fatal("observed phases changed")
 	}
-	if p := advance(devilsCheckpointReport{Authority: &m}); len(p.Actions) != 0 {
+	if p := advance(checkpointReport{Authority: &m}); len(p.Actions) != 0 {
 		t.Fatal("duplicate phase2 withdrew twice")
 	}
 	// Goal2 never acquires or resumes. Exercise a later native Goal3 and the
 	// captured remainder with only the owned scene/counters translated.
-	policy, _ := devilsCheckpointPolicy("refinery")
+	policy, _ := missionCheckpointScene("devils-lair", "refinery")
 	acquired, retried := 0, 0
 	for _, row := range checkpointFixture(t).Authority {
 		if row.Frame < 9826 {
@@ -77,14 +77,14 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 			d.Flags = &v
 		}
 		if len(d.ResetState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointExtra(d.ResetState)
-			d.ResetState = devilsCheckpointExtra(phase, c.resetStartTickWire)
+			phase, _, _ := decodeCheckpointExtra(d.ResetState)
+			d.ResetState = checkpointExtra(phase, c.resetStartTickWire)
 		}
 		if len(d.SliceTransitionState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointGoal(d.SliceTransitionState, c.current)
-			d.SliceTransitionState = devilsCheckpointGoal(phase, c.current, c.sliceTransitionStartTickWire)
+			phase, _, _ := decodeCheckpointGoal(d.SliceTransitionState, c.current)
+			d.SliceTransitionState = checkpointGoal(phase, c.current, c.sliceTransitionStartTickWire)
 		}
-		p = advance(devilsCheckpointReport{Authority: &d})
+		p = advance(checkpointReport{Authority: &d})
 		for _, a := range p.Actions {
 			if a.Kind == "acquire" {
 				acquired++
@@ -105,7 +105,7 @@ func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			c, live, _ := checkpointLReports(t)
 			d := checkpointMReport(t)
-			report := devilsCheckpointReport{Authority: &d, Released: true, Purged: true}
+			report := checkpointReport{Authority: &d, Released: true, Purged: true}
 			switch name {
 			case "no-release":
 				report.Released = false
@@ -130,9 +130,9 @@ func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
 				v := c.current
 				d.Current = &v
 			case "future-extra":
-				d.ResetState = devilsCheckpointExtra(3, 2147488038)
+				d.ResetState = checkpointExtra(3, 2147488038)
 			case "future-goal":
-				d.SliceTransitionState = devilsCheckpointGoal(3, c.current, 2147488038)
+				d.SliceTransitionState = checkpointGoal(3, c.current, 2147488038)
 			}
 			before := c
 			p, err := c.advance(live, report, checkpointTestScene)
@@ -146,18 +146,18 @@ func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
 		t.Run("later-"+field+"-counter", func(t *testing.T) {
 			c, live, _ := checkpointLReports(t)
 			d := checkpointMReport(t)
-			p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+			p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 			if err != nil {
 				t.Fatal(err)
 			}
 			applyCheckpointPlan(&live, p)
 			c = p.Next
 			if field == "extra" {
-				d.ResetState = devilsCheckpointExtra(2, c.resetStartTickWire+1)
+				d.ResetState = checkpointExtra(2, c.resetStartTickWire+1)
 			} else {
-				d.SliceTransitionState = devilsCheckpointGoal(2, c.current, c.sliceTransitionStartTickWire+1)
+				d.SliceTransitionState = checkpointGoal(2, c.current, c.sliceTransitionStartTickWire+1)
 			}
-			p, err = c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+			p, err = c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 			if err == nil || len(p.Actions) != 0 {
 				t.Fatal("mixed operation accepted")
 			}

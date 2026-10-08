@@ -1,0 +1,267 @@
+{
+  "source": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "method": "read-only Ghidra decompilation and static schema inspection"
+  },
+  "director": {
+    "tag": "80a60d9f",
+    "normal_activity": 1836893116,
+    "hard_activity": 1836893119,
+    "normal_history_slots": [
+      477,
+      478,
+      479,
+      480,
+      481,
+      482
+    ],
+    "hard_history_slots": [
+      483,
+      484,
+      485,
+      486,
+      487,
+      488
+    ],
+    "selectors": [
+      "acbd7f9a",
+      "4515d38f",
+      "e97ca5af",
+      "d322d2e9",
+      "128739e1",
+      "85f2c86d"
+    ],
+    "entry_layout": {
+      "schema": "808017f8",
+      "stride": 8,
+      "selector_offset": 0,
+      "primary_unlock_id_offset": 4,
+      "alternate_unlock_id_offset": 6,
+      "absent_unlock_id": 65535
+    }
+  },
+  "checkpoint_selection": {
+    "has_checkpoint_function": "00c3d614",
+    "ordinal_function": "00c3d6fc",
+    "rule": "Last array entry with either primary or non-absent alternate unlock enabled; -1 if none",
+    "descriptor_schema": "8080198e",
+    "descriptor_root": "011636e8",
+    "native_offset": 4,
+    "field_index": 2,
+    "native_type": "int8",
+    "wire_bits": 8,
+    "wire_bias": 128,
+    "fresh_start_ordinal": -1,
+    "director_publishers": [
+      "00797868",
+      "0079c2cc"
+    ],
+    "publish_function": "0035a1a0",
+    "desired_goal_setter": "00913450",
+    "goal_member_index": 5,
+    "goal_value_size": 68,
+    "current_goal_setter": "00912bb4",
+    "current_goal_change_comparison": "Resolved activity index and checkpoint ordinal both participate"
+  },
+  "checkpoint_history_update": {
+    "function": "00c3d7d4",
+    "caller": "00c78f34",
+    "context_activity_index_offset": "20",
+    "context_selector_hash_offset": "24",
+    "context_alternate_flag_offset": "28",
+    "rule": "Advance to later checkpoint (or same primary to alternate); clear both unlock IDs for every entry, then enable the chosen primary/alternate ID. Earlier checkpoints do not downgrade it."
+  },
+  "protobuf_selection": {
+    "message": "002a",
+    "encoder": "00477d44",
+    "descriptor": "01306496",
+    "selection_field": 11,
+    "selection_descriptor": "01306454",
+    "fields": [
+      {
+        "number": 1,
+        "type": "uint32",
+        "meaning": "activity hash"
+      },
+      {
+        "number": 2,
+        "type": "uint32",
+        "meaning": "activity category hash"
+      }
+    ],
+    "checkpoint_field": null
+  },
+  "native_host_request": {
+    "constructor": "0027382c",
+    "kind": 8,
+    "name": "request_activity_host",
+    "schema": "808009c5",
+    "schema_root": "0117fac4",
+    "native_size": 2432,
+    "descriptor_native_offset": 12,
+    "checkpoint_native_offset": 16,
+    "checkpoint_body_bit_offset": 57,
+    "header_fields": [
+      {
+        "offset": 0,
+        "bits": 4,
+        "bias": 1
+      },
+      {
+        "offset": 4,
+        "bits": 32,
+        "bias": 0
+      },
+      {
+        "offset": 8,
+        "bits": 2,
+        "bias": 1
+      }
+    ],
+    "ordinary_launch_observed": true,
+    "transport": {
+      "callback": "0048e7f0 special-cases internal kind8 ->0048e5bc; remaining kinds use generic selected-account envelope",
+      "wire_message": "0006 service-select request",
+      "native_transport_kind": 2,
+      "native_extent": 4111,
+      "variants": {
+        "3": "common block at+1",
+        "1": "name length at+1/name capacity512 at+3; common block at+203"
+      },
+      "common_block": {
+        "selector_length": "u16+000",
+        "selector": "capacity512 at+002",
+        "host_request_length": "u16+202",
+        "host_request": "capacity3072 at+204; schema808009c5 registered via018dedc8",
+        "unknown_e04": "u64+e04"
+      },
+      "current_crota": {
+        "frame_order": 190,
+        "activity_index": 15,
+        "checkpoint_ordinal": -1,
+        "host_request_bytes": 1649,
+        "selector_hex": "0517800f40"
+      },
+      "hardware_survey": "director-service-select-survey.json",
+      "hardware_checkpoint": "20260728-122404/decrypted/decrypted_bap.jsonl line2048: activity184/checkpoint0"
+    }
+  },
+  "limits": [
+    "Ordinary server-facing checkpoint intent is recovered in0006. Internal kind8 is translated and therefore absent from generic selected-account C08 scans.",
+    "Typed parser and authenticated primary lease retain the descriptor for the same selection generation; malformed extents, mismatched activity indices, and conflicting retries are rejected.",
+    "Durable checkpoint persistence/reset is implemented with authenticated C03 admission, per-character/difficulty weekly state, immutable award receipts and old-launch/old-week protection. Labeled native Resume/Restart acceptance remains pending."
+  ],
+  "followup_transport_gates": {
+    "investment_getter": "002b92dc copies only the resolved index and calls0046f360 to calculate UI eligibility; it does not transmit checkpoint ordinal.",
+    "desired_member_publication": "00913450 preserves the complete68-byte desired value including ordinal;009146cc marks authoritative dirty state,009147c4 marks requested dirty state.",
+    "host_request_caller": "0033944c is the only direct caller of0027382c. It gates on session states6..9, absence of an existing host and selected-account readiness; no checkpoint-ordinal predicate is present.",
+    "limit": "A resume-only kind8 hypothesis is not supported by these gates. Compare explicit Resume and Restart UI choices with a labeled disposable checkpoint projection to identify the ordinary transport."
+  },
+  "peer_goal_transport": {
+    "scheduler": "00911c9c",
+    "host_modes": [
+      6,
+      7,
+      8
+    ],
+    "excluded_mode": 9,
+    "host_publisher": {
+      "function": "00911918",
+      "kind": 37,
+      "native_size": 44064,
+      "send_function": "0089b7f4",
+      "member_count": 23,
+      "name": "parameters-update",
+      "encoder": "009100e0",
+      "decoder": "00910458"
+    },
+    "joiner_request": {
+      "function": "009112c8",
+      "kind": 38,
+      "native_size": 44056,
+      "send_function": "0089b7f4",
+      "member_mask_native_offset": 16,
+      "member_values_native_offset": 24,
+      "destination": "Elected host peer from membership +0x10, resolved through008fefb8; no send if either identity is absent",
+      "name": "parameters-request",
+      "encoder": "00910754",
+      "decoder": "00910848"
+    },
+    "desired_activity_member": 5,
+    "host_request_consumer": [
+      "0090fd04",
+      "00912250"
+    ],
+    "limit": "These are world-controller peer messages, not protobuf002a fields or selected-account kind8. Native allocation sizes are not wire lengths. Their presence on an ordinary solo Director launch has not been demonstrated.",
+    "server_status": "worldwire control parser rejects37/38; existing stun reliable owner admits only initial establishment. No desired-activity admission consumer exists.",
+    "registration": "Calls008cba54/008cbaa4; encoder/decoder OPDs01879900/08 and01879920/28",
+    "wire_layout": {
+      "update": "full-snapshot bool, native+00 64 raw bits, 2-bit clear-group mask, 2-bit value-group mask; clear presence bits per enabled 16-member group; then value presence interleaved with each member codec in index order",
+      "request": "native+00 64 raw bits, full-snapshot bool, 64-bit requested-member mask; member bodies in index order",
+      "framing": "Reliable messages have6-bit kind then16-bit native size, with no control-packet discriminator or linked-list marker; reassemble256-bit fragments before decoding",
+      "desired_activity": "Shared schema8080198e descriptor, 3-bit ID count<=6, each ID has a1-bit absent sentinel followed by11 bits when present"
+    },
+    "offline_decoder": "tools/decode_world_goal_parameters.py",
+    "survey": "captures/ps3/analysis/20261007-encounter-workflow/director-peer-parameter-survey.json"
+  },
+  "capture_experiment": {
+    "comparison": [
+      "No checkpoint, normal fresh launch",
+      "Identical cloned DB with normal checkpoint ordinal5, choose Resume",
+      "Same cloned checkpoint DB, explicitly choose Restart"
+    ],
+    "projection": {
+      "normal_slots_clear": [
+        477,
+        478,
+        479,
+        480,
+        481,
+        482
+      ],
+      "enabled_normal_slot": 482,
+      "normal_expected_ordinal": 5,
+      "hard_slots_clear": [
+        483,
+        484,
+        485,
+        486,
+        487,
+        488
+      ],
+      "native_false": 1,
+      "native_true": 3,
+      "legacy_false": 3,
+      "legacy_true": 7,
+      "storage": "activity_checkpoints authoritative earned row and owned game instance/receipt; native_history and unlock_flags are projected from the current-week save. Raw history flags alone do not authorize Resume."
+    },
+    "evidence": [
+      "UI screenshots of selected difficulty and Resume/Restart choice",
+      "Read-only desired-goal setter00913450 entry: r4 points to68-byte value, signed byte r4+4 is ordinal; observe5 versus-1",
+      "BAP plaintext including full0006 service-select request, decoded through tools/decode_service_select.py",
+      "Authenticated/decrypted peer control packets, including kinds37/38 and target peer identity",
+      "Admission instance identity and generated global descriptor"
+    ],
+    "targeted_probes": [
+      "009112c8 joiner request producer",
+      "00911918 host update producer",
+      "0089b7f4 peer send: r8 kind, r9 native size, r10 native object pointer",
+      "0027382c selected-account host request constructor: r5 points to activity descriptor; ordinal is signed byte r5+4"
+    ],
+    "pass_condition": "Match a semantically decoded client-requested ordinal/reset to an authenticated character and the same launch generation before durable admission. A changed byte elsewhere, matching activity hash, or local-only setter observation is insufficient.",
+    "if_absent": "The0006 carrier is now proven; retain complete BAP from before activity connection establishment. Peer silence is expected for a solo self-host."
+  },
+  "durable_policy": {
+    "history_bindings": "v2/internal/investment/activity_checkpoints.go",
+    "scene_bindings": "missionCheckpointPolicy.DirectorScenes in crotasEndDefinition",
+    "storage": "activity_checkpoints(character_id,activity,period_start,ordinal,instance_id,launch_started_at)",
+    "mutation": "ActivityAward.Checkpoint under existing character mutation lock and immutable receipt",
+    "admission": "primary owned C03 before initial globals; -1 fresh/reset, exact saved ordinal Resume; same-mission reconnect does not rerun",
+    "advance": "objective.activate outbox, monotonically within active instance/period",
+    "complete": "activity.complete outbox clears ordinal and closes instance epoch",
+    "weekly": "DestinyWeeklyReset Tuesday09:00 UTC; expired saves omitted from Director, existing live encounter retained",
+    "tests": "DB character/difficulty ownership, advance/no downgrade, receipt replay, Restart, retired/old-week outboxes, future timestamp rejection, legacy history overrides, database copy; BAP all six checkpoint initial admissions and reconnect",
+    "dynamic_status": "pending labeled UI/world entry acceptance"
+  }
+}

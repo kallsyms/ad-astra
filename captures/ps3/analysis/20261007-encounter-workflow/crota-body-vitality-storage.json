@@ -1,0 +1,81 @@
+{
+  "scope": "PS3 1.24 Crota native body storage, for an explicitly authorized synthetic low-health terminal-path trial. This is not ordinary unassisted boss-kill acceptance.",
+  "binary_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "component": {
+    "entity": "8108e476",
+    "definition": "8108e4b8",
+    "schema": "80aabd40",
+    "size": "0x878",
+    "full_resource_handle_offset": "0x14",
+    "full_owner_offset": "0x1c"
+  },
+  "authored_binding": {
+    "body_section_name_hash": "6dfe676d",
+    "body_section_kind": 0,
+    "body_pool_index": 0,
+    "shield_section_kind": 1,
+    "shield_pool_index": 1,
+    "pool_count": 5,
+    "base_vitality": 15000,
+    "body_pool_definition_scale": 1.0
+  },
+  "runtime_storage": {
+    "authoritative_remaining": "D + u32(D+0x290) + 0x2a0 + 4*pool_index",
+    "local_remaining": "D + u32(D+0x2b8) + 0x2ec + 0x28*pool_index",
+    "pool_state": "D + u32(D+0x2b8) + 0x2c8 + 0x28*pool_index",
+    "observed_body_relative_offsets": [
+      "0x4b0",
+      "0x504"
+    ],
+    "observed_shield_relative_offsets": [
+      "0x4b4",
+      "0x52c"
+    ],
+    "remaining_range": "0 depleted, 1 full",
+    "damage_history": "Pool state+0/+0c contain transient damage-history state; do not substitute the player assist accumulator offsets for the remaining vitality setters.",
+    "actor_telemetry": "8108e2d9 actor-state +144 is derived normalized output, not the damage component."
+  },
+  "native_evidence": {
+    "pool_binding": "0044a0ac/0044a030 binds definition pool index to runtime 40-byte pool record; authored body damage section+70 is0, shield section+70 is1.",
+    "read_authority": "0044a760 / 0044a9d0(mode0) reads authoritative_remaining. 0044a78c multiplies it by effective pool vitality for aggregation.",
+    "read_local": "0043894c reads local_remaining; 0044a898 / 0044a9d0(mode1) delegates here.",
+    "ordinary_mutation": "00447a20..00447a38 passes the same remaining fraction in f1 to0044ae00 then0044ae48; 0044ae00 stores authoritative_remaining and calls004390e0, while0044ae48 calls00438928 to store local_remaining.",
+    "publication": "004390e0 calls001e732c with component resource handle; raw storage writes do not reproduce this native dirty notification. A subsequent ordinary hit goes through the native update/publication path.",
+    "death": "Body section has a decreasing once-only threshold0 response with80802375 force_death. A strictly positive fraction does not itself invoke that response; the actual final sword contact must generate the terminal report."
+  },
+  "bounded_trial": {
+    "proposed_remaining_fraction": 0.01,
+    "big_endian_f32_word": "3c23d70a",
+    "write_set": "Only the two remaining fields for body pool0, after fresh guards; no shield, limit, damage response, actor, mission, reward or completion writes.",
+    "guards": [
+      "Exact expected PID/starttime and executable UUID; PINE peer must match.",
+      "Current entity table stride0xc0 and full owner at entity+0xc; entity resource must resolve to definition8108e476 and repeat same full owner.",
+      "Resolve retained full component handle with rpcs3_assist_probe.resolve_component; root must retain exact current handle and owner, never adopt a replacement.",
+      "Component header must match8108e4b8,80aabd40,0x878 and full owner; native vitality array counts must both equal5.",
+      "Validate self-relative offsets and body values finite and strictly positive; preserve all other pools.",
+      "Recheck same process/entity/component guards immediately before any root-owned write; journal original values and readback.",
+      "Observe nonzero body after adjustment, normal shield state and absence of completion; then use genuine ordinary relic attack and verify native terminal report plus durable reward."
+    ],
+    "limitations": [
+      "This records storage semantics, not a general safe game-state mutation API.",
+      "Raw writes bypass native dirty notification and damage-response dispatch. Their deliberate purpose here is nonlethal preconditioning before a genuine final hit."
+    ]
+  },
+  "read_only_sample": {
+    "pid": 547191,
+    "owner": 570131163,
+    "component": "60469f20",
+    "resource_handle": "62facb42",
+    "body_authority_address": "6046a3d0",
+    "body_local_address": "6046a424",
+    "body_values": [
+      1.0,
+      1.0
+    ],
+    "relative_offsets": {
+      "290": "210",
+      "2b8": "218"
+    },
+    "warning": "Addresses are one lifetime only; resolve and revalidate before use."
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "sensed_schema": "80800357",
+  "descriptor": "0119225c",
+  "producer": "0020d668",
+  "component_sensed_offset": "0x108",
+  "fields": {
+    "0": {
+      "native_offset": "0x00",
+      "name": "Generation",
+      "meaning": "echo of authority8080071e native+0x44; optional31-bit delta"
+    },
+    "3": {
+      "native_offset": "0x0c",
+      "name": "ReferenceMatchedMemberCount",
+      "meaning": "Optional6-bit count accepted by0021c20c; not total living population and not a completion gate"
+    },
+    "7": {
+      "native_offset": "0x19",
+      "name": "AlertState",
+      "wire_bias": 1,
+      "meaning": "aggregate active-actor alert levels; not population lifecycle"
+    },
+    "10": {
+      "native_offset": "0x1c",
+      "schema": "80804252",
+      "name": "ConsumedByTemplate",
+      "meaning": "template spawn quota consumed by retirement or unsuccessful spawn; count then up to8 signed32 values"
+    }
+  },
+  "alert_aggregation": {
+    "function": "00245640",
+    "actor_level_offset": "0x21d2",
+    "flag_source": "component+0x1bc",
+    "native_states": {
+      "0": "no relevant aggregate flags",
+      "1": "sticky previous level>=4 flag, without current alert flags",
+      "2": "current max actor level>=4, without higher flag",
+      "3": "higher flag, thresholds5/10 depend on previous state"
+    },
+    "wire_states": "native enum +1; old wire3->2 completion inference measures alert transitions and can miss valid kills"
+  },
+  "quota_policy": {
+    "function": "0020c218",
+    "equation": "remaining=max(demanded[template]-consumed[template]-attached[template],0)",
+    "demanded_component_offset": "0x384, signed16 per template",
+    "consumed_component_offset": "0x128, signed32 per template",
+    "retirement_chain": [
+      "0021c120(actorflag0x20 guard)",
+      "00248400",
+      "0020d7e8"
+    ],
+    "additional_consumption": "0020c218 increments selected template when spawn-result status byte is zero; not all increments are combat kills",
+    "generation_reset": "0020cc38 compares authority+0x44 to sensed+0x00, invokes002594b8 to reset the entire sensed state/count vector, then stores the new generation",
+    "completion_contract": "Current authority generation acknowledged; consumed[template]>=current demanded[template] for every template; sparse values retained only within that generation; one completion per generation. Filtered member count does not gate this."
+  },
+  "cleanup_limits": {
+    "chain": [
+      "0021fb58",
+      "0015bc38",
+      "0021bb68",
+      "002483b4",
+      "0021c120"
+    ],
+    "retire_condition": "entity-row flags at+4 AND3 equals0; either low bit suppresses quota-consuming retirement",
+    "generic_entity_delete": "0013f4b8 sets flag4, queues entity deletion, and suppresses children; does not itself establish the low-two-bit meaning",
+    "not_proven": "Ordinary distance/stream-unload path still unresolved. The low-two-bit exclusion protects construction, not streaming. Generic removal of an attached, fully constructed actor can consume quota without a combat kill.",
+    "construction_flags": {
+      "value1": "entity allocated before component activation; constructor0013ed38 initializes flags from012cfa40=1",
+      "value2": "component activation001f97d4 transitions value1 to value2; constructor0013eff8 clears value2 after initialization"
+    },
+    "server_demand_reduction": "0020ca24 detaches selected actors with002481a8 before generic entity deletion, preventing consuming retirement against the old squad",
+    "generation_teardown": "0024808c queues entity deletion then00247f04 detaches actor+squad ownership before delayed component disposal"
+  },
+  "reference_member_predicate": {
+    "function": "0021c20c",
+    "iterator": "0024540c with producer mask0x0f accepting all actor-state categories",
+    "reference_lookup": "actor+0x2c in pool01a1e1e0 via00e24ef0",
+    "default_acceptance": "reference absent or actor owner+0x24 invalid",
+    "comparison": "AI-reference+0x124 equals (resolved owner resource + actor+0x28)+0x1d4",
+    "not": "No vitality, pending spawn, or total living population check"
+  },
+  "live_fixtures": [
+    "captures/rpcs3/analysis/20261007-crota-review/wizard-quota-feedback.json",
+    "captures/rpcs3/analysis/20261007-crota-review/thrall-quota-without-filtered-count.json"
+  ]
+}

@@ -1,0 +1,496 @@
+{
+  "base_commit": "c4bff44bc210f2a81ca493aae4bec4c9f3a70d26",
+  "modified_server_files": {
+    "v2/internal/bap/activity.go": "e6a6981ffba5e42db4b862075e1c92353a23b1561cb404d3840235a4ac563a69",
+    "v2/internal/bap/content/patrol_missions.json": "98fa8b830a858709ac9d86097b7f186165165872ea22833e135e4b143454f2ed",
+    "v2/internal/bap/interaction_incident.go": "d0a4224c1d1318fd2aa93efe9bbf74d050a8626378599e0effb808c4b510ba90",
+    "v2/internal/bap/mission_xp.go": "f66ef4dcfbf0479053289c90feda02c558ce713a05ff39fd1438f43e9221978b",
+    "v2/internal/bap/patrol_catalog.go": "777f3218781bb7a00f2aa39615ed8944c279f84a2c9ae6b87af1bf90b06bb2bb",
+    "v2/internal/bap/patrol_initialization.go": "72252befcee156394fe108183658bb13eab67f83bfa5abacd298601cf886c1da",
+    "v2/internal/bap/patrol_missions.go": "a836a77be402f14a97eb201cc8958526487b14576ca6cde7bbfec48bebdfd306",
+    "v2/internal/bap/patrol_scan.go": "6368a9a773aa7d66325094a0f0301071944879f0d203e48ad1026b676a6c4d3b",
+    "v2/internal/bap/public_world_state.go": "8606d4c82ca8fb272bdb25f449cd18b464a0b38f364aed7f1e73b056ea899067",
+    "v2/internal/bap/sensor_object_initialization.go": "beac15f1ba9ee13f755ce2d18a4b8f0b8050ffcb9965e29833dde1155b0d9da4",
+    "v2/internal/bap/story_generation.go": "2124645496b01a0ac2c55f873db9c6cd69ace3d39df230537104275389d40fc5",
+    "v2/internal/bap/story_scene_commands.go": "a7e6598ae8434744ab7f903fdaa17bd0ca1c0a580853536ffd36ae312b32f011"
+  },
+  "server_sha256": "4283718e353446e102ab655bd58aaab184807ce17334e45564e68916dd81e259",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "host": "a3950x",
+  "character": "generated-destination:titan-light8",
+  "activity": "cosmodrome-patrol",
+  "mission": "Verbal Space Program",
+  "assistance": {
+    "travel": "guarded measured player relocation",
+    "health": false,
+    "super": false,
+    "enemy_or_mission_writes": false
+  },
+  "coverage": "Native acceptance, Ghost interaction, mission completion/+10 Vanguard, reacceptance and cancellation. Other catalog missions checked statically; earlier combat trial is separate evidence.",
+  "observations": [
+    {
+      "frame": 110,
+      "connection": 1,
+      "time": 1791271000.859554,
+      "objective": 12,
+      "reset": true,
+      "wire_sha256": "e159004058a92d4120f746baf57246c1c3b6f4fe77c7394b66f4daeb4940422a",
+      "phase": 3
+    },
+    {
+      "frame": 110,
+      "connection": 1,
+      "time": 1791271000.859554,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "b655e18c880a2861fc2423e0411077b549ba2b29085649c4f780685292e3d302"
+    },
+    {
+      "frame": 110,
+      "connection": 1,
+      "time": 1791271000.859554,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "b655e18c880a2861fc2423e0411077b549ba2b29085649c4f780685292e3d302"
+    },
+    {
+      "frame": 110,
+      "connection": 1,
+      "time": 1791271000.859554,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "b655e18c880a2861fc2423e0411077b549ba2b29085649c4f780685292e3d302"
+    },
+    {
+      "frame": 217,
+      "connection": 1,
+      "time": 1791271026.633881,
+      "objective": 12,
+      "reset": false,
+      "wire_sha256": "900d23e96db188021b5bf473bb1580f4d681b37c3a9e60958a3d7224d1adefb1",
+      "phase": 3
+    },
+    {
+      "frame": 217,
+      "connection": 1,
+      "time": 1791271026.633881,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "eb70d675cb09f0f1002e57fd46afec273a3ceb627001c826f64505736c5a3b3e"
+    },
+    {
+      "frame": 217,
+      "connection": 1,
+      "time": 1791271026.633881,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "eb70d675cb09f0f1002e57fd46afec273a3ceb627001c826f64505736c5a3b3e"
+    },
+    {
+      "frame": 217,
+      "connection": 1,
+      "time": 1791271026.633881,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "eb70d675cb09f0f1002e57fd46afec273a3ceb627001c826f64505736c5a3b3e"
+    },
+    {
+      "frame": 220,
+      "connection": 1,
+      "time": 1791271026.6366682,
+      "objective": 12,
+      "reset": true,
+      "wire_sha256": "e159004058a92d4120f746baf57246c1c3b6f4fe77c7394b66f4daeb4940422a",
+      "phase": 3
+    },
+    {
+      "frame": 220,
+      "connection": 1,
+      "time": 1791271026.6366682,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "b655e18c880a2861fc2423e0411077b549ba2b29085649c4f780685292e3d302"
+    },
+    {
+      "frame": 220,
+      "connection": 1,
+      "time": 1791271026.6366682,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "b655e18c880a2861fc2423e0411077b549ba2b29085649c4f780685292e3d302"
+    },
+    {
+      "frame": 220,
+      "connection": 1,
+      "time": 1791271026.6366682,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 1,
+      "enabled": true,
+      "wire_sha256": "b655e18c880a2861fc2423e0411077b549ba2b29085649c4f780685292e3d302"
+    },
+    {
+      "frame": 481,
+      "connection": 2,
+      "time": 1791271097.1695793,
+      "incident": {
+        "events": [
+          2805
+        ],
+        "arguments": [],
+        "payload_hex": "4da5232f44000000023e6bd904000000023e6bd901e0ad59ff416d2d005a736cf10956d44313677976f3840a4503887b8e8e81455fc2d54207b6"
+      }
+    },
+    {
+      "frame": 482,
+      "connection": 1,
+      "time": 1791271097.1711638,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 1,
+      "enabled": false,
+      "wire_sha256": "58e771ff94ac7d181fb389395cb8542eb04647cd9923efd6bf518791db2b3955"
+    },
+    {
+      "frame": 482,
+      "connection": 1,
+      "time": 1791271097.1711638,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 1,
+      "enabled": false,
+      "wire_sha256": "58e771ff94ac7d181fb389395cb8542eb04647cd9923efd6bf518791db2b3955"
+    },
+    {
+      "frame": 482,
+      "connection": 1,
+      "time": 1791271097.1711638,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 1,
+      "enabled": false,
+      "wire_sha256": "58e771ff94ac7d181fb389395cb8542eb04647cd9923efd6bf518791db2b3955"
+    },
+    {
+      "frame": 482,
+      "connection": 1,
+      "time": 1791271097.1711638,
+      "objective": 12,
+      "reset": false,
+      "wire_sha256": "2185042c0ff21e41320044b8b0c0f3fa4a2c65416662ae36482ee9cb3fa6ab60",
+      "phase": 0
+    },
+    {
+      "frame": 482,
+      "connection": 1,
+      "time": 1791271097.1711638,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "fdb02d6907017a93340028196f1b57169783c48f514c585d416e577fede581e7",
+      "phase": 3,
+      "completed": 0,
+      "required": 1
+    },
+    {
+      "frame": 661,
+      "connection": 2,
+      "time": 1791271134.4737303,
+      "incident": {
+        "events": [
+          2805
+        ],
+        "arguments": [],
+        "payload_hex": "4da5233144000000023e6bd904000000023e6bd901e0ad59ff416d2d005a736cf10956d443125ebfe605854bbac188458aee8210c758d54207b6"
+      }
+    },
+    {
+      "frame": 692,
+      "connection": 1,
+      "time": 1791271144.586852,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "38df3a1a2360c1d39517ab692cd1dc9141eb4c0a4376c5bebab049b6136da7f3",
+      "phase": 4,
+      "completed": 1
+    },
+    {
+      "frame": 693,
+      "connection": 1,
+      "time": 1791271144.5868998,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "406d459ab38b0bf6cef87125093b0ee68599e3186141794738bc21f9eab5e524"
+    },
+    {
+      "frame": 706,
+      "connection": 1,
+      "time": 1791271148.687573,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "30a3b19b8b3e63365c054b74d062b2e5810580b3e8f943210c50b6b10573ea9a",
+      "phase": 0,
+      "completed": 0,
+      "required": 0
+    },
+    {
+      "frame": 707,
+      "connection": 1,
+      "time": 1791271148.6876495,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "406d459ab38b0bf6cef87125093b0ee68599e3186141794738bc21f9eab5e524"
+    },
+    {
+      "frame": 707,
+      "connection": 1,
+      "time": 1791271148.6876495,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 2,
+      "enabled": true,
+      "wire_sha256": "f7c041d6a05c7e69779a3b1f269f77a3a03d89aaceea440e520a18d0ec4bcc68"
+    },
+    {
+      "frame": 707,
+      "connection": 1,
+      "time": 1791271148.6876495,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 2,
+      "enabled": true,
+      "wire_sha256": "f7c041d6a05c7e69779a3b1f269f77a3a03d89aaceea440e520a18d0ec4bcc68"
+    },
+    {
+      "frame": 707,
+      "connection": 1,
+      "time": 1791271148.6876495,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 2,
+      "enabled": true,
+      "wire_sha256": "f7c041d6a05c7e69779a3b1f269f77a3a03d89aaceea440e520a18d0ec4bcc68"
+    },
+    {
+      "frame": 707,
+      "connection": 1,
+      "time": 1791271148.6876495,
+      "objective": 12,
+      "reset": false,
+      "wire_sha256": "900d23e96db188021b5bf473bb1580f4d681b37c3a9e60958a3d7224d1adefb1",
+      "phase": 3
+    },
+    {
+      "frame": 1054,
+      "connection": 2,
+      "time": 1791271243.0532792,
+      "incident": {
+        "events": [
+          2805
+        ],
+        "arguments": [],
+        "payload_hex": "4da5233444000000023e6bd904000000023e6bd901e0ad59ff416d2d005a736cf10956d44313677976f3840a4503887b8e8e81455fc2d54207b6"
+      }
+    },
+    {
+      "frame": 1055,
+      "connection": 1,
+      "time": 1791271243.0548599,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 2,
+      "enabled": false,
+      "wire_sha256": "25a17a9988aeba28575a3ba3f1b110cda9513d113a00d8564af5e028f659dc87"
+    },
+    {
+      "frame": 1055,
+      "connection": 1,
+      "time": 1791271243.0548599,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 2,
+      "enabled": false,
+      "wire_sha256": "25a17a9988aeba28575a3ba3f1b110cda9513d113a00d8564af5e028f659dc87"
+    },
+    {
+      "frame": 1055,
+      "connection": 1,
+      "time": 1791271243.0548599,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 2,
+      "enabled": false,
+      "wire_sha256": "25a17a9988aeba28575a3ba3f1b110cda9513d113a00d8564af5e028f659dc87"
+    },
+    {
+      "frame": 1055,
+      "connection": 1,
+      "time": 1791271243.0548599,
+      "objective": 12,
+      "reset": false,
+      "wire_sha256": "2185042c0ff21e41320044b8b0c0f3fa4a2c65416662ae36482ee9cb3fa6ab60",
+      "phase": 0
+    },
+    {
+      "frame": 1055,
+      "connection": 1,
+      "time": 1791271243.0548599,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "fdb02d6907017a93340028196f1b57169783c48f514c585d416e577fede581e7",
+      "phase": 3,
+      "completed": 0,
+      "required": 1
+    },
+    {
+      "frame": 1095,
+      "connection": 2,
+      "time": 1791271255.7205122,
+      "incident": {
+        "events": [
+          121
+        ],
+        "arguments": [],
+        "payload_hex": "4da5233544000000023e6bd9182b567fd05b4b4000"
+      }
+    },
+    {
+      "frame": 1096,
+      "connection": 1,
+      "time": 1791271255.7226074,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "30a3b19b8b3e63365c054b74d062b2e5810580b3e8f943210c50b6b10573ea9a",
+      "phase": 0,
+      "completed": 0,
+      "required": 0
+    },
+    {
+      "frame": 1097,
+      "connection": 1,
+      "time": 1791271255.7226548,
+      "objective": 106,
+      "reset": false,
+      "wire_sha256": "406d459ab38b0bf6cef87125093b0ee68599e3186141794738bc21f9eab5e524"
+    },
+    {
+      "frame": 1097,
+      "connection": 1,
+      "time": 1791271255.7226548,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 0
+      },
+      "generation": 3,
+      "enabled": true,
+      "wire_sha256": "d3914df2c3b9c93939dd7edb4fd50c0a34a325d6f881ea5dce71560c321dde02"
+    },
+    {
+      "frame": 1097,
+      "connection": 1,
+      "time": 1791271255.7226548,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 1
+      },
+      "generation": 3,
+      "enabled": true,
+      "wire_sha256": "d3914df2c3b9c93939dd7edb4fd50c0a34a325d6f881ea5dce71560c321dde02"
+    },
+    {
+      "frame": 1097,
+      "connection": 1,
+      "time": 1791271255.7226548,
+      "terminal": {
+        "key": "639c0b08",
+        "index": 2
+      },
+      "generation": 3,
+      "enabled": true,
+      "wire_sha256": "d3914df2c3b9c93939dd7edb4fd50c0a34a325d6f881ea5dce71560c321dde02"
+    },
+    {
+      "frame": 1097,
+      "connection": 1,
+      "time": 1791271255.7226548,
+      "objective": 12,
+      "reset": false,
+      "wire_sha256": "900d23e96db188021b5bf473bb1580f4d681b37c3a9e60958a3d7224d1adefb1",
+      "phase": 3
+    }
+  ],
+  "awards_after_cancel": [
+    {
+      "instance_id": "cosmodrome-patrol-505cd82c49ecded01aace5b91f15fdbd",
+      "event_id": "patrol/4da5232f/complete",
+      "character_id": "generated-destination:titan-light8",
+      "receipt": {
+        "instance_id": "cosmodrome-patrol-505cd82c49ecded01aace5b91f15fdbd",
+        "event_id": "patrol/4da5232f/complete",
+        "account_id": "generated-destination",
+        "character_id": "generated-destination:titan-light8",
+        "progressions": [
+          {
+            "slot": 17,
+            "amount": 10
+          }
+        ]
+      }
+    }
+  ],
+  "screenshot": {
+    "path": "captures/rpcs3/analysis/20261005-patrol-diversity/verbal-space-program-complete.png",
+    "sha256": "14ca6e4192fc60f88fd56185de7ad5d02e005ff9b8b01370a7225eb1df07290c"
+  }
+}

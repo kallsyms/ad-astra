@@ -1,0 +1,40 @@
+{
+  "revision": "c4bff44 + uncommitted patrol/diversity implementation",
+  "server_sha256": "4283718e353446e102ab655bd58aaab184807ce17334e45564e68916dd81e259",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "clients": 2,
+  "host": "a3950x",
+  "assists": [],
+  "result": "shared patrol synchronization absent in source; native patrol test blocked before fireteam formation",
+  "native_observations": [
+    "time=2026-10-06T07:39:27.661Z level=INFO msg=\"shared Tower created\" host=main-5b887f1c-de61-428f-9263-766ec07e4b43 capacity=16",
+    "time=2026-10-06T07:42:57.577Z level=INFO msg=\"shared Tower peer advertised\" host=main-5b887f1c-de61-428f-9263-766ec07e4b43 joiner=main-5c43f458-542b-4332-96f7-6250958de571 players=2 capacity=16",
+    "time=2026-10-06T07:43:02.757Z level=WARN msg=\"v2 bap frame handling failed\" session_id=activity-86d20b78-386a-4566-b973-c773f90c8fdf err=\"tower join has no peer reservation\""
+  ],
+  "limits": [
+    "Host reached Tower Plaza.",
+    "Guest independently selected Tower; server advertised host and rejected guest activity join for missing peer reservation.",
+    "No fireteam was formed in this trial; no native patrol acceptance, shared kills or rewards were tested.",
+    "The reservation failure is observed; its root cause was not established."
+  ],
+  "focused_tests": {
+    "command": "go test ./v2/internal/bap -run \"TestPatrol|Test.*Fireteam|Test.*Reservation\" -count=1",
+    "result": "pass",
+    "limitation": "Existing tests cover solo patrol ownership and Tower/fireteam primitives, not shared patrol progress."
+  },
+  "sources": {
+    "v2/internal/bap/activity.go": "e6a6981ffba5e42db4b862075e1c92353a23b1561cb404d3840235a4ac563a69",
+    "v2/internal/bap/generated_mission_binding.go": "dfb2169f0f1d5b7b0407fc3e6cbb49f4aacbde77dbdea299928c12de7f9ddb26",
+    "v2/internal/bap/story_generation.go": "2124645496b01a0ac2c55f873db9c6cd69ace3d39df230537104275389d40fc5",
+    "v2/internal/bap/story_projection.go": "75abbb7c1b53428d148f2d19227fdf0fd0a87220cbbd01f670787881dc0af874",
+    "v2/internal/bap/patrol_missions.go": "a836a77be402f14a97eb201cc8958526487b14576ca6cde7bbfec48bebdfd306",
+    "v2/internal/bap/patrol_scan.go": "6368a9a773aa7d66325094a0f0301071944879f0d203e48ad1026b676a6c4d3b",
+    "v2/internal/bap/participation_state.go": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563",
+    "v2/internal/bap/tower_instance.go": "4ce25da6a21914a630af359385f86316952391e6701fe1d78fd8240072d230ba"
+  },
+  "cleanup": {
+    "owned_clients_stopped": true,
+    "owned_server_stopped": true,
+    "baseline_files_restored_and_hash_verified": 6
+  }
+}

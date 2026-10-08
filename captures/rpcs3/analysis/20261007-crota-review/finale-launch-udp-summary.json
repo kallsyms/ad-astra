@@ -1,0 +1,132 @@
+{
+  "scope": "Fresh solo Normal launch with Finale starting-only fixture; full client UDP capture begun before character selection. No Resume/Restart comparison.",
+  "capture_sha256": "8981f0eaa2891d376eefaa02a2c1bb1e10d553a5b1ffd0211d9f3df70abefbca",
+  "capture_bytes": 62949,
+  "first_timestamp": 1791431814.022354,
+  "last_timestamp": 1791432683.192718,
+  "frames": 784,
+  "conversations": [
+    {
+      "source_ip": "167.235.60.94",
+      "source_port": 3657,
+      "destination_ip": "172.29.107.21",
+      "destination_port": 3658,
+      "frames": 318
+    },
+    {
+      "source_ip": "172.29.107.11",
+      "source_port": 3074,
+      "destination_ip": "172.29.107.21",
+      "destination_port": 3074,
+      "frames": 2
+    },
+    {
+      "source_ip": "172.29.107.12",
+      "source_port": 3074,
+      "destination_ip": "172.29.107.21",
+      "destination_port": 3074,
+      "frames": 2
+    },
+    {
+      "source_ip": "172.29.107.21",
+      "source_port": 3074,
+      "destination_ip": "172.29.107.11",
+      "destination_port": 3074,
+      "frames": 126
+    },
+    {
+      "source_ip": "172.29.107.21",
+      "source_port": 34138,
+      "destination_ip": "239.255.255.250",
+      "destination_port": 1900,
+      "frames": 6
+    },
+    {
+      "source_ip": "172.29.107.21",
+      "source_port": 3658,
+      "destination_ip": "167.235.60.94",
+      "destination_port": 3657,
+      "frames": 318
+    },
+    {
+      "source_ip": "172.29.107.21",
+      "source_port": 42948,
+      "destination_ip": "239.255.255.250",
+      "destination_port": 1900,
+      "frames": 6
+    },
+    {
+      "source_ip": "172.29.107.21",
+      "source_port": 43420,
+      "destination_ip": "239.255.255.250",
+      "destination_port": 1900,
+      "frames": 6
+    }
+  ],
+  "game_port_payload_families": [
+    {
+      "prefix": "00010001",
+      "bytes": 4,
+      "frames": 12
+    },
+    {
+      "prefix": "00010001",
+      "bytes": 16,
+      "frames": 2
+    },
+    {
+      "prefix": "00010002",
+      "bytes": 4,
+      "frames": 2
+    },
+    {
+      "prefix": "00010002",
+      "bytes": 16,
+      "frames": 2
+    },
+    {
+      "prefix": "0e020000",
+      "bytes": 29,
+      "frames": 76
+    },
+    {
+      "prefix": "0e020033",
+      "bytes": 29,
+      "frames": 14
+    },
+    {
+      "prefix": "0e02003e",
+      "bytes": 29,
+      "frames": 2
+    },
+    {
+      "prefix": "0e020044",
+      "bytes": 29,
+      "frames": 2
+    },
+    {
+      "prefix": "0e0200b3",
+      "bytes": 29,
+      "frames": 2
+    },
+    {
+      "prefix": "0e0200bf",
+      "bytes": 29,
+      "frames": 2
+    },
+    {
+      "prefix": "0e0200d0",
+      "bytes": 29,
+      "frames": 12
+    },
+    {
+      "prefix": "0e0200ff",
+      "bytes": 29,
+      "frames": 2
+    }
+  ],
+  "finding": "No UDP conversation targets the world endpoint172.29.107.10:3074. The game-port traffic targets STUN aliases and contains probe/keepalive payloads. RPCN and SSDP traffic are separately retained in coverage. This does not expose native desired-goal state or prove no local publication.",
+  "candidate_sha256": "d19094f2b3c2e871dcb2ae3e862866f7edaf9e9e0266ba8ab231abbed373b40b",
+  "fixture": "captures/rpcs3/analysis/20261007-crota-review/finale-entry-fixture.patch",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

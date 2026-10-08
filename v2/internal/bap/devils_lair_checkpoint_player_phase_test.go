@@ -28,7 +28,7 @@ func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
 		if !ok {
 			t.Fatal("invalid P receipt")
 		}
-		plan, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: row.Frame >= 1721, Purged: row.Frame >= 1721}, checkpointTestScene)
+		plan, err := c.advance(live, checkpointReport{Authority: &d, Released: row.Frame >= 1721, Purged: row.Frame >= 1721}, checkpointTestScene)
 		if err != nil {
 			t.Fatalf("Pframe%d: %v", row.Frame, err)
 		}
@@ -43,14 +43,14 @@ func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
 	if c.step != 4 || !c.playerReadyAck {
 		t.Fatal("lost waiting stage")
 	}
-	extra, _, err := decodeDevilsCheckpointExtra(c.observed.ResetState)
+	extra, _, err := decodeCheckpointExtra(c.observed.ResetState)
 	if err != nil || extra != 4 {
 		t.Fatal("Extra4 not retained")
 	}
 	// A duplicate or an unrelated sparse update cannot dispatch a retry, and
 	// the core's later arrival does not need the client to repeat Extra4.
-	for _, d := range []worldAuthority{{ResetState: devilsCheckpointExtra(4, c.resetStartTickWire)}, {State: c.observed.State}} {
-		plan, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+	for _, d := range []worldAuthority{{ResetState: checkpointExtra(4, c.resetStartTickWire)}, {State: c.observed.State}} {
+		plan, err := c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -63,7 +63,7 @@ func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
 		c = plan.Next
 	}
 	live.WaitForPlayer = false
-	plan, err := c.advance(live, devilsCheckpointReport{}, checkpointTestScene)
+	plan, err := c.advance(live, checkpointReport{}, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,12 +78,12 @@ func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
 		}
 	}
 	// Counter and scene changes still cannot combine separate operations.
-	bad := worldAuthority{ResetState: devilsCheckpointExtra(4, c.resetStartTickWire+1)}
-	if _, err := c.advance(live, devilsCheckpointReport{Authority: &bad}, checkpointTestScene); err == nil {
+	bad := worldAuthority{ResetState: checkpointExtra(4, c.resetStartTickWire+1)}
+	if _, err := c.advance(live, checkpointReport{Authority: &bad}, checkpointTestScene); err == nil {
 		t.Fatal("foreign counter admitted")
 	}
 	live.SceneEpoch++
-	if _, err := c.advance(live, devilsCheckpointReport{}, checkpointTestScene); err == nil {
+	if _, err := c.advance(live, checkpointReport{}, checkpointTestScene); err == nil {
 		t.Fatal("foreign lifetime admitted")
 	}
 }

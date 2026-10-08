@@ -111,7 +111,7 @@ func TestMissionCombatHardwareCounts(t *testing.T) {
 }
 
 func TestMissionStatsWireCounters(t *testing.T) {
-	raw, err := buildMissionStatsSensorState(missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27}, false)
+	raw, err := buildMissionStatsSensorState(activityScoreboardKey, missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestMissionStatsWireCounters(t *testing.T) {
 	if !r.padding() {
 		t.Fatal("invalid record tail")
 	}
-	if _, e := buildMissionStatsSensorState(missionStats{Kills: 1, Precision: 2}, false); e == nil {
+	if _, e := buildMissionStatsSensorState(activityScoreboardKey, missionStats{Kills: 1, Precision: 2}, false); e == nil {
 		t.Fatal("accepted impossible precision total")
 	}
 }
@@ -208,7 +208,7 @@ func TestDarkWithinXPMatchesEveryNativeSnapshot(t *testing.T) {
 }
 
 func TestMissionInitializationClearsAllInheritedPlayerCounters(t *testing.T) {
-	body, err := buildMissionStatsSensorState(missionStats{}, true)
+	body, err := buildMissionStatsSensorState(activityScoreboardKey, missionStats{}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +265,7 @@ func TestMissionStatsReassertsOwnedCountersAfterSceneReset(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, err := buildMissionStatsSensorState(missionStats{Kills: kills, Primary: kills}, true)
+		want, err := buildMissionStatsSensorState(activityScoreboardKey, missionStats{Kills: kills, Primary: kills}, true)
 		if err != nil {
 			t.Fatal(err)
 		}

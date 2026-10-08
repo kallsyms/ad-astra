@@ -9,9 +9,46 @@ import (
 // Exactly one branch is required. These are server-owned arguments; sensed
 // interaction state and captured player identities are never included.
 type ObjectInitialArgument struct {
-	Filter     *ObjectFilterArgument `json:"filter,omitempty"`
-	Fields     *ObjectArgumentFields `json:"fields,omitempty"`
-	Fields14E4 *ObjectArgument14E4   `json:"fields_14e4,omitempty"`
+	Filter     *ObjectFilterArgument   `json:"filter,omitempty"`
+	Fields     *ObjectArgumentFields   `json:"fields,omitempty"`
+	Fields14E4 *ObjectArgument14E4     `json:"fields_14e4,omitempty"`
+	Patrol     *PatrolTerminalArgument `json:"patrol,omitempty"`
+	Timer      *ObjectTimerArgument    `json:"timer,omitempty"`
+}
+
+// ObjectTimerArgument is808027e9, consumed by the object's8080292d timer
+// component at00c82fb8. Timer contributes only its80800ab3 core. Unknown20
+// gates a separate presentation accessor; its exact UI meaning is unresolved.
+type ObjectTimerArgument struct {
+	Enabled   bool
+	Timer     ActivityTimerState
+	Unknown20 bool
+}
+
+// Interactive devices use a replicated filter to match their authored token
+// against the player's authorized object tokens. The ready object parameters
+// differ from the later scan/return animation parameters.
+func initialFilteredInteraction(filter StorySensorKey) ObjectInitialState {
+	return ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{
+		{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filter}},
+		{Fields: &ObjectArgumentFields{Channel0Target: 1}},
+	}}
+}
+
+func interactionTokenFilter(token uint32) ObjectFilterState {
+	return ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: token}}}
+}
+
+// PatrolTerminalArgument is the native 80802ba1 dynamic argument. Retail
+// terminals set Available while offering a mission. Unknown14 varies between
+// offered terminals; a mission-category interpretation is not yet proven.
+type PatrolTerminalArgument struct {
+	Available            bool
+	Reference            *StorySensorKey
+	Unknown0C            int8
+	Unknown10            uint32
+	Unknown14            int32
+	Unknown18, Unknown1C float32
 }
 
 // ObjectArgument14E4 is schema808014e4. Its six-bit field0 uses a +3
@@ -32,23 +69,23 @@ type ObjectFilterArgument struct {
 	Field3    bool            `json:"field3"`
 }
 
-// ObjectArgumentFields is schema8080279a: three signed-int/signed-int/float
-// triplets used by doors, terminals and FX objects. Retail FX updates advance
-// the third triplet's first integer through71 while its float remains0, and
-// other updates repeat floats0.4/0.6/0.9/0 with increasing integers. This
-// suggests a command revision and parameter, but the consumer is unresolved:
-// retain unknown names, and do not interpret these as a door-state enum or
-// assume float1 universally means open. See notes/combat-checkpoint-protocol.md.
+// ObjectArgumentFields is schema8080279a. Native005bbea4 accepts a channel
+// target only when Revision increases. Advancing ImmediateRevision as well
+// makes its setter copy the target directly to the current value instead of
+// interpolating. Each target is clamped to [0,1] by its native setter. The
+// channels' authored meanings remain unknown: 1 does not universally mean
+// an open door. Sensed80802a74 echoes these counters and targets, not current
+// interpolation progress. See notes/combat-checkpoint-protocol.md.
 type ObjectArgumentFields struct {
-	Unknown00 int32   `json:"field0"`
-	Unknown04 int32   `json:"field1"`
-	Unknown08 float32 `json:"field2"`
-	Unknown0C int32   `json:"field3"`
-	Unknown10 int32   `json:"field4"`
-	Unknown14 float32 `json:"field5"`
-	Unknown18 int32   `json:"field6"`
-	Unknown1C int32   `json:"field7"`
-	Unknown20 float32 `json:"field8"`
+	Channel0Revision          int32   `json:"field0"`
+	Channel0ImmediateRevision int32   `json:"field1"`
+	Channel0Target            float32 `json:"field2"`
+	Channel1Revision          int32   `json:"field3"`
+	Channel1ImmediateRevision int32   `json:"field4"`
+	Channel1Target            float32 `json:"field5"`
+	Channel2Revision          int32   `json:"field6"`
+	Channel2ImmediateRevision int32   `json:"field7"`
+	Channel2Target            float32 `json:"field8"`
 }
 
 func writeObjectInitialReference(w *SchemaBitWriter, ref *StorySensorKey) error {
@@ -86,10 +123,42 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 		if argument.Fields14E4 != nil {
 			branches++
 		}
+		if argument.Patrol != nil {
+			branches++
+		}
+		if argument.Timer != nil {
+			branches++
+		}
 		if branches != 1 {
 			return fmt.Errorf("exactly one dynamic argument schema required")
 		}
 		w.WriteBit(true)
+		if timer := argument.Timer; timer != nil {
+			if math.IsNaN(float64(timer.Timer.Rate)) || math.IsInf(float64(timer.Timer.Rate), 0) {
+				return fmt.Errorf("nonfinite object timer rate")
+			}
+			w.WriteUint(0x808027e9, 32)
+			w.WriteBit(timer.Enabled)
+			timer.Timer.writeCore(w)
+			w.WriteBit(timer.Unknown20)
+			continue
+		}
+		if p := argument.Patrol; p != nil {
+			if p.Unknown0C < -1 || p.Unknown0C > 30 || math.IsNaN(float64(p.Unknown18)) || math.IsInf(float64(p.Unknown18), 0) || math.IsNaN(float64(p.Unknown1C)) || math.IsInf(float64(p.Unknown1C), 0) {
+				return fmt.Errorf("invalid patrol terminal argument")
+			}
+			w.WriteUint(0x80802ba1, 32)
+			w.WriteBit(p.Available)
+			if err := writeObjectInitialReference(w, p.Reference); err != nil {
+				return err
+			}
+			w.WriteUint(uint64(p.Unknown0C+1), 5)
+			w.WriteUint(uint64(p.Unknown10), 32)
+			w.WriteUint(uint64(uint32(p.Unknown14)^0x80000000), 32)
+			w.WriteUint(uint64(math.Float32bits(p.Unknown18)), 32)
+			w.WriteUint(uint64(math.Float32bits(p.Unknown1C)), 32)
+			continue
+		}
 		if f := argument.Filter; f != nil {
 			if f.Field0 < -1 || f.Field0 > 2 {
 				return fmt.Errorf("object filter enum out of range")
@@ -113,7 +182,7 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 			continue
 		}
 		f := argument.Fields
-		for _, value := range []float32{f.Unknown08, f.Unknown14, f.Unknown20} {
+		for _, value := range []float32{f.Channel0Target, f.Channel1Target, f.Channel2Target} {
 			if math.IsNaN(float64(value)) || math.IsInf(float64(value), 0) {
 				return fmt.Errorf("nonfinite object argument")
 			}
@@ -122,7 +191,7 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 		for _, triple := range []struct {
 			a, b int32
 			c    float32
-		}{{f.Unknown00, f.Unknown04, f.Unknown08}, {f.Unknown0C, f.Unknown10, f.Unknown14}, {f.Unknown18, f.Unknown1C, f.Unknown20}} {
+		}{{f.Channel0Revision, f.Channel0ImmediateRevision, f.Channel0Target}, {f.Channel1Revision, f.Channel1ImmediateRevision, f.Channel1Target}, {f.Channel2Revision, f.Channel2ImmediateRevision, f.Channel2Target}} {
 			w.WriteUint(uint64(uint32(triple.a)^0x80000000), 32)
 			w.WriteUint(uint64(uint32(triple.b)^0x80000000), 32)
 			w.WriteUint(uint64(math.Float32bits(triple.c)), 32)

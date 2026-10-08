@@ -1,0 +1,231 @@
+{
+  "scope": "PS3 1.24 registered Crota Council; static bindings, not native gameplay acceptance",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boss": {
+    "squad": "51d22aa9:1:36",
+    "actor": "51d22aa9:2:37",
+    "entity": "8109621a",
+    "ai_component": "81096231",
+    "ai_interface": "8109624f",
+    "compiled_ai": "81096252"
+  },
+  "named_input": {
+    "hash": "06434647",
+    "name": "temper_dark_procession",
+    "interface_index": 1,
+    "node_indices": [
+      26
+    ],
+    "wire_command": "ActorToggleCommand / native key6 / selector7",
+    "native_chain": [
+      "002892bc reads hash+0 and enabled+4",
+      "0022fd44 inserts into actor+1e94 six-entry named-input set",
+      "0022fe58 removes from same set",
+      "0023208c merges active inputs",
+      "00237718 maps named hashes through AI interface +14 rows into evaluator+1d48 mask"
+    ]
+  },
+  "spell": {
+    "category_hash": "18c23237",
+    "category_name": "spell_casting",
+    "action_hash": "0e4f575f",
+    "action_name": "dark_procession",
+    "binding_component": "81096235",
+    "entity": "81096269",
+    "event_component": "81096358",
+    "animation_hash": "c1d2964b",
+    "animation_name": "enrage_cast",
+    "audio": "816e2a70",
+    "other_resource": "810963dc"
+  },
+  "expression_correction": {
+    "component": "81096230",
+    "class": "808008f6",
+    "root": "d08",
+    "records": 39,
+    "row_schema": "80800883",
+    "row_stride": 64,
+    "empty_programs": 23,
+    "nonempty_programs": 16,
+    "native_evaluator": "00266470",
+    "dispatch_table": "012e2fb0",
+    "meaning": "float4 expression programs and input channels, not encounter script methods",
+    "inputs": {
+      "ddb0f48b": "shield_vitality",
+      "be57ce2e": "body_vitality",
+      "270e8f60": "alive"
+    },
+    "opcodes": {
+      "34": "constant float4",
+      "3c": "input bank1 float4",
+      "3d": "input bank2 float4",
+      "3e": "output bank float4"
+    }
+  },
+  "limits": [
+    "Native temper activation is established; resulting song animation, HUD and lethal expiry require dynamic acceptance.",
+    "Authored all-player wipe_damage path recovered; exact 30-second expiry and song cancellation are not yet confirmed.",
+    "No unrelated wipe effect substituted.",
+    "Input removal is idempotent; cancellation of an already-started spell action remains a native validation requirement."
+  ],
+  "sources": {
+    "8109621a": {
+      "sha256": "f76bc1a46e2983837de27469985546be234ad01e698c0610cabbc37cf6e42bfe",
+      "size": 29636
+    },
+    "81096231": {
+      "sha256": "13f1b49198e1dbecfcfc457852c13bcb452477ee4b8e154d4fc674e18bf6edb4",
+      "size": 3388
+    },
+    "8109624f": {
+      "sha256": "84e0aec70e18d27b9cab3812feb5b943e235f1665e7912cf43b241a9a150a252",
+      "size": 2696
+    },
+    "81096252": {
+      "sha256": "f5c1c504a9d7e0c96bf5fa28a42daf2eee9eda8d85ff9b4134c39a721ffd2ced",
+      "size": 121957
+    },
+    "81096235": {
+      "sha256": "c0bbfdb787742fb10b71fabd38ed12dd849c9f863d1f856a36eb3e6250fa587b",
+      "size": 720
+    },
+    "81096269": {
+      "sha256": "cad8937901dc1ee6a4ed0c30bc2ccbdfc6265a5f11e4d456442efcb6f0481899",
+      "size": 1092
+    },
+    "81096358": {
+      "sha256": "c9d0955390f94c00ecae093296baff0d77532a45af5d1e66b4cd79257c318284",
+      "size": 2028
+    },
+    "81096230": {
+      "sha256": "d4350da721b050deac5c5b0f1a3f81a6299ab66d9489a7b115f6f475bfee7edd",
+      "size": 9788
+    },
+    "81096268": {
+      "sha256": "85f2b9dca92a13d6d4ba020cf820a5da08e2d93aca042a170ae8c9679d3ebc72",
+      "size": 2228
+    },
+    "81096353": {
+      "sha256": "6d803c6edb597c4693a19f758decdd8e0a7dd82ba9330393b3cbad9f5cdfe6de",
+      "size": 2700
+    },
+    "8109639a": {
+      "sha256": "049b3c8c85ea244a252088143d9abb55ce099b470622abae8742d59e47b12cf9",
+      "size": 232
+    },
+    "810963eb": {
+      "sha256": "c810522ac2580e41bc37abc5e4b5409a3408677b1107aa3f34125a5295693e1c",
+      "size": 2532
+    },
+    "81096421": {
+      "sha256": "01f998fea4fea97649212903f7b52a86229b15708de301977dcc024f90e902e1",
+      "size": 604
+    },
+    "81096422": {
+      "sha256": "078ff69f9d6d74552de2a3aad59c701071f03263e385b75a20a29b93768a675d",
+      "size": 1708
+    },
+    "81096440": {
+      "sha256": "a496832def0e7945e1f0d103c898256326e7bc44ed8ec7e71308b0ef88f1b244",
+      "size": 288
+    },
+    "80aac3a2": {
+      "sha256": "fcace76dd9ba64dab98ad2d75b3dda3c133f0e9e75b9b3798277c72028371caa",
+      "size": 1678
+    },
+    "80aac3a3": {
+      "sha256": "2a1fe7ab3cdcaaff4444347e3c81dfaca5c3b23a9e8010f2bbf09c0ea7758a12",
+      "size": 650
+    }
+  },
+  "shared_hard_wipe_followup": {
+    "sensor": "24c67333:34:1",
+    "config": "8108eb34",
+    "component_class": "80800680",
+    "inline_authority_offset": "108",
+    "authority_schema": "808004a4",
+    "native_functions": {
+      "00c07bdc": "initializes component+108 authority through00c07cf0",
+      "00c07c04": "copies decoded32-byte authority to component+108",
+      "00c07ce0": "returns authority Boolean0 at+108",
+      "00c07ce8": "returns authority Boolean1 at+109",
+      "00c07c54": "returns authority enum at+10a",
+      "00c07c60": "queries timer+10c using00c15654/00c153e0",
+      "00391574": "family34 lookup, Boolean0 and current/controller slice comparison",
+      "00391980": "Boolean0/Boolean1 plus inverse00391574 predicate",
+      "00392820": "builds enabled/enum/remaining-duration presentation",
+      "00392930": "copies activity status predicates into output status structure"
+    },
+    "conclusion": "Recovered consumers show lifecycle/readiness/countdown presentation. No living-player damage call established. Do not implement lethal expiry by assuming countdown kills players."
+  },
+  "authored_player_damage_path": {
+    "spell_component": "81096235",
+    "spell_record": {
+      "name": "dark_procession",
+      "name_hash": "0e4f575f",
+      "offset": "248",
+      "cast_presentation_entity": "81096269",
+      "secondary_binding_offset": "2b0",
+      "secondary_binding_class": "80802a99",
+      "secondary_entity": "81096268"
+    },
+    "secondary_event_component": "81096353",
+    "player_pattern": "8109639a",
+    "pattern_actions": [
+      {
+        "name_hash": "abf645d9",
+        "schema": "80802afd",
+        "offset": 44,
+        "kind": "select_entities",
+        "include_players": true,
+        "include_iterator_1": false,
+        "actions": [
+          {
+            "name_hash": "ea57f901",
+            "schema": "80802388",
+            "offset": 108,
+            "kind": "attach_entity",
+            "unknown_00": "00000010",
+            "entity": "810963eb"
+          }
+        ]
+      }
+    ],
+    "player_effect_entity": "810963eb",
+    "player_effect_stacking_component": "81096421",
+    "player_effect_name": {
+      "hash": "5cdd54a4",
+      "name": "wipe_damage"
+    },
+    "damage_event_component": "81096422",
+    "damage_action": {
+      "offset": "528",
+      "class": "80802402",
+      "name_hash": "0aca4718",
+      "name": "void_blast",
+      "impulse": "81096440"
+    },
+    "impulse": {
+      "class": "80aac3a2",
+      "metadata_name": "object_bs.damage.damage_impulse.c_damage_impulse_definition",
+      "definition_root": "50",
+      "damage_description_offset": "4c",
+      "description_first_two_floats": [
+        400,
+        400
+      ],
+      "damage_scalar_values": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "damage_scalar_modifiers_count": 0
+    },
+    "limits": [
+      "The player selection and authored damaging effect are explicit package structure. The native spell binding invocation point, exact cast duration, damage timing and cancellation on boss death still require confirmation.",
+      "81096269/component81096358 is cast presentation, not the only spell binding; do not infer absence of damage from that subgraph alone.",
+      "Do not add duplicate server damage until the existing named-temper cast has been observed through its full native sequence."
+    ]
+  }
+}

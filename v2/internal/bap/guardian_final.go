@@ -10,16 +10,6 @@ import (
 
 const guardianShipCinematicBubble int32 = 105
 
-// Caller holds the validated owning activity and session locks.
-func (s *Session) startGuardianShipLoadLocked(core *selectedAccountCore) {
-	core.Load.GoalPhase = 2
-	core.Load.Goal = WorldLoadReference{Unknown00: 3, Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}
-	core.Membership.Load = core.Load.Marshal()
-	core.Globals.InsertionPoint = guardianShipCinematicBubble
-	core.Globals.SpawnHash = EmptyDefinitionHash
-	s.guardianShipGoalReady = false
-	s.guardianShipContentOrdinal = nil
-}
 func (s *Session) handleGuardianFinalLoad(ctx context.Context, req SelectedAccountRequest, _ []byte) (bool, error) {
 	return s.advanceGuardianFinalLoad(ctx, req, false)
 }

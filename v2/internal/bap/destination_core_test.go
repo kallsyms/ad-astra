@@ -111,7 +111,7 @@ func TestDestinationServiceLeasesProtectPrimaryAndSelection(t *testing.T) {
 		t.Helper()
 		s := &Session{id: id, role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
 		r.register(s)
-		if err := s.issueActivityServiceLease(); err != nil {
+		if err := s.issueActivityServiceLease(nil); err != nil {
 			t.Fatal(err)
 		}
 		token := s.currentServiceToken()
@@ -137,7 +137,7 @@ func TestDestinationServiceLeasesProtectPrimaryAndSelection(t *testing.T) {
 		}
 	}
 	oldToken := primary.currentServiceToken()
-	if err := primary.issueActivityServiceLease(); err != nil || primary.currentServiceToken() != oldToken {
+	if err := primary.issueActivityServiceLease(nil); err != nil || primary.currentServiceToken() != oldToken {
 		t.Fatal("service-select retry replaced credentials", err)
 	}
 	_, _ = main.resourceActivity.selectActivity(moonDarkBeyondActivity)

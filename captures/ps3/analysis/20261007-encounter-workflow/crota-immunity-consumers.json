@@ -1,0 +1,30 @@
+{
+  "game": "Destiny PS3 1.24",
+  "elf_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "method": "Read-only native registry resolution in AM, followed by read-only Ghidra consumer decompilation; analysis-only GCC-save normalization discarded on project close.",
+  "pattern": "8108e5b5",
+  "pattern_sha256": "cbd671624c8f82edba3543c48470f6f7bd5951e36a32de8db73128a1a203d2dd",
+  "selection": {
+    "schema": "80802afd",
+    "registry_pointer": "01aa4838",
+    "dispatch": "00e62a80",
+    "consumer": "005dd204",
+    "include_players_offset": 0,
+    "include_iterator_1_offset": 1,
+    "child_action_array_offset": 8,
+    "observed_flags": [false, true],
+    "meaning": "Build a fresh target context from selected cohorts, then dispatch child actions. Iterator category1 semantic name remains unresolved."
+  },
+  "predicate": {
+    "schema": "808023fc",
+    "registry_pointer": "01c177f0",
+    "dispatch": "00e6338c",
+    "consumer": "005de10c",
+    "required_entity_lookup": "00230278",
+    "property_getters": ["0021a154", "00212b00", "00212aa8"],
+    "observed_values": ["91f04fce", "811c9dc5", "811c9dc5"],
+    "meaning": "After a successful entity lookup, compare each specified property. Empty authored-name hash811c9dc5 skips a comparison. Property names remain unresolved."
+  },
+  "on_match": {"schema": "80802388", "control_word": "00000010", "attached_entity": "8108e5a8"},
+  "not_established": ["trigger event meaning", "immunity duration", "relic damage acceptance", "boss encounter acceptance"]
+}

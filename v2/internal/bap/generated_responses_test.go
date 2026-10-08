@@ -132,7 +132,8 @@ func TestGeneratedRepliesWithoutCaptureWorkingDirectory(t *testing.T) {
 				t.Fatal("stale profile time")
 			}
 		case GeneratedTokenSummary:
-			if len(msg.payload) != 36 || readMSBUintBits(msg.payload, 102, 64) < before {
+			// The summary includes a variable-length availability vector.
+			if len(msg.payload) < 36 || readMSBUintBits(msg.payload, 102, 64) < before {
 				t.Fatal("incomplete or stale summary")
 			}
 		case GeneratedTokenCharacterRoster:

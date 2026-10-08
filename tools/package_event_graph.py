@@ -1,0 +1,87 @@
+"""Typed native event scheduling edges in PS3 1.24 component80800610.
+
+001efa50/001ef5e8 and00e28d28 distinguish trigger, sustained and one-shot
+indices. Export their separate namespaces: flattening them changes execution.
+"""
+import struct
+
+import package_sensor_catalog as package
+
+
+GROUPS = (("triggers", 0xb0), ("sustained", 0xb8), ("one_shots", 0xc0))
+
+
+def target(blob, field):
+    package.word(blob, field)
+    offset = field + struct.unpack_from(">i", blob, field)[0]
+    if offset < 4 or offset + 0x20 > len(blob):
+        raise ValueError("event pointer outside component")
+    return offset
+
+
+def export(blob, root):
+    result, edges = {}, []
+    for group, field in GROUPS:
+        entries = []
+        for index, pointer in enumerate(package.array(blob, root + field, 0x80800629, 4)):
+            offset = target(blob, pointer)
+            schema = package.word(blob, offset - 4)
+            delay_min, delay_max, duration_min, duration_max = struct.unpack_from(
+                ">4f", blob, offset + 0x0c)
+            entry = dict(index=index, offset=offset, schema=f"{schema:08x}",
+                         name_hash=f"{package.word(blob, offset):08x}",
+                         dispatch_kind=blob[offset + 0x1c],
+                         delay_seconds=[delay_min, delay_max],
+                         duration_seconds=[duration_min, duration_max],
+                         unknown_04=f"{package.word(blob, offset + 4):08x}",
+                         flags_08=f"{package.word(blob, offset + 8):08x}",
+                         unknown_1d=blob[offset + 0x1d:offset + 0x20].hex())
+            if group == "triggers":
+                children = []
+                for child in package.array(blob, offset + 0x20, 0x8080052c, 4):
+                    namespace = blob[child]
+                    ordinal = struct.unpack_from(">H", blob, child + 2)[0]
+                    if namespace >= len(GROUPS):
+                        raise ValueError("unsupported event child namespace")
+                    children.append(dict(group=GROUPS[namespace][0], index=ordinal,
+                                         unknown_01=blob[child + 1]))
+                entry["children"] = children
+                if schema == 0x80800757:
+                    entry["range"] = list(struct.unpack_from(">2f", blob, offset + 0x30))
+                    entry["unknown_28"] = f"{package.word(blob, offset + 0x28):08x}"
+                    # 001efbb0 indexes the runtime input binding;001efc78/90
+                    # test lower <= value.x <= upper. Runtime+11 latches entry
+                    # and is cleared on exit, so staying inside does not fire
+                    # the child sequence every update.
+                    entry["input_index"] = package.word(blob, offset + 0x38)
+                    entry["range_inclusive"] = [True, True]
+                    entry["fires_on"] = "enter_range"
+            elif group == "one_shots" and schema in (0x80800445, 0x80802402):
+                expected_kind = 42 if schema == 0x80800445 else 24
+                if entry["dispatch_kind"] != expected_kind:
+                    raise ValueError("event schema and dispatch kind disagree")
+                ref = package.word(blob, offset + 0x24)
+                relation = "event_pattern" if schema == 0x80800445 else "event_impulse"
+                entry.update(resource=f"{ref:08x}", relation=relation,
+                             unknown_20=f"{package.word(blob, offset + 0x20):08x}")
+                edges.append((ref, relation, offset + 0x24))
+            else:
+                entry["payload_unresolved"] = True
+            entries.append(entry)
+        result[group] = entries
+    for trigger in result["triggers"]:
+        for child in trigger["children"]:
+            if child["index"] >= len(result[child["group"]]):
+                raise ValueError("event child index outside its namespace")
+    result["inputs"] = [dict(index=index, offset=row,
+                              getter_resource=f"{package.word(blob, row):08x}",
+                              getter_offset=package.word(blob, row + 4),
+                              getter_schema=f"{package.word(blob, row + 8):08x}",
+                              name_hash=f"{package.word(blob, row + 0x14):08x}",
+                              unknown_18=f"{package.word(blob, row + 0x18):08x}")
+                        for index, row in enumerate(package.array(
+                            blob, root + 0xd0, 0x80800927, 28))]
+    for trigger in result["triggers"]:
+        if "input_index" in trigger and trigger["input_index"] >= len(result["inputs"]):
+            raise ValueError("range trigger input outside binding array")
+    return result, edges

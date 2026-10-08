@@ -11,7 +11,7 @@ import (
 //go:embed testdata/devils_lair_l_checkpoint_authority.json
 var devilsLCheckpointAuthority []byte
 
-func checkpointLReports(t *testing.T) (devilsLairCheckpoint, devilsCheckpointLive, []worldAuthority) {
+func checkpointLReports(t *testing.T) (sceneCheckpoint, checkpointLive, []worldAuthority) {
 	t.Helper()
 	_, live := checkpointTestContext(t)
 	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 152, Index: 152, Hash: 0x3b7ef6f6}}
@@ -48,7 +48,7 @@ func checkpointLReports(t *testing.T) (devilsLairCheckpoint, devilsCheckpointLiv
 
 func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
 	c, live, ds := checkpointLReports(t)
-	advance := func(r devilsCheckpointReport) devilsCheckpointPlan {
+	advance := func(r checkpointReport) checkpointPlan {
 		t.Helper()
 		p, err := c.advance(live, r, checkpointTestScene)
 		if err != nil {
@@ -58,14 +58,14 @@ func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
 		c = p.Next
 		return p
 	}
-	if p := advance(devilsCheckpointReport{Authority: &ds[0]}); len(p.Actions) != 0 || c.step != 1 {
+	if p := advance(checkpointReport{Authority: &ds[0]}); len(p.Actions) != 0 || c.step != 1 {
 		t.Fatal("Extra1+Goal1 prematurely withdrew")
 	}
 	// Actual C20/C19 frames1030/1031 between the two C15 records.
-	if p := advance(devilsCheckpointReport{Released: true, Purged: true}); len(p.Actions) != 0 || c.step != 1 {
+	if p := advance(checkpointReport{Released: true, Purged: true}); len(p.Actions) != 0 || c.step != 1 {
 		t.Fatal("release without Extra2 advanced")
 	}
-	p := advance(devilsCheckpointReport{Authority: &ds[1]})
+	p := advance(checkpointReport{Authority: &ds[1]})
 	var kinds []string
 	for _, a := range p.Actions {
 		kinds = append(kinds, a.Kind)
@@ -82,11 +82,11 @@ func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
 	if p.Actions[3].Membership.Slots[0].Authority.Requested.Index != 152 {
 		t.Fatal("wrong rejoin reference")
 	}
-	if p := advance(devilsCheckpointReport{Authority: &ds[1]}); len(p.Actions) != 0 {
+	if p := advance(checkpointReport{Authority: &ds[1]}); len(p.Actions) != 0 {
 		t.Fatal("duplicate replayed acquire")
 	}
 	// Resume the native remainder, rebased only to Refinery and L's counters.
-	policy, _ := devilsCheckpointPolicy("refinery")
+	policy, _ := missionCheckpointScene("devils-lair", "refinery")
 	for _, r := range checkpointFixture(t).Authority {
 		if r.Frame < 9837 {
 			continue
@@ -95,14 +95,14 @@ func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
 		raw = checkpointAuthorityForScene(t, raw, policy)
 		d, _ := decodeWorldAuthority(raw)
 		if len(d.ResetState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointExtra(d.ResetState)
-			d.ResetState = devilsCheckpointExtra(phase, c.resetStartTickWire)
+			phase, _, _ := decodeCheckpointExtra(d.ResetState)
+			d.ResetState = checkpointExtra(phase, c.resetStartTickWire)
 		}
 		if len(d.SliceTransitionState) > 0 {
-			phase, _, _ := decodeDevilsCheckpointGoal(d.SliceTransitionState, c.current)
-			d.SliceTransitionState = devilsCheckpointGoal(phase, c.current, c.sliceTransitionStartTickWire)
+			phase, _, _ := decodeCheckpointGoal(d.SliceTransitionState, c.current)
+			d.SliceTransitionState = checkpointGoal(phase, c.current, c.sliceTransitionStartTickWire)
 		}
-		advance(devilsCheckpointReport{Authority: &d})
+		advance(checkpointReport{Authority: &d})
 	}
 	if c.step != 7 {
 		t.Fatalf("native continuation stopped at%d", c.step)
@@ -123,7 +123,7 @@ func TestDevilsCheckpointIndependentSparseReadiness(t *testing.T) {
 			reports := []worldAuthority{extra1, extra1, first, first, second, second}
 			withdrawals := 0
 			for _, d := range reports {
-				p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+				p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -138,7 +138,7 @@ func TestDevilsCheckpointIndependentSparseReadiness(t *testing.T) {
 			if withdrawals != 1 || c.step != 2 {
 				t.Fatalf("withdrawals%d step%d", withdrawals, c.step)
 			}
-			p, err := c.advance(live, devilsCheckpointReport{Authority: &ds[1]}, checkpointTestScene)
+			p, err := c.advance(live, checkpointReport{Authority: &ds[1]}, checkpointTestScene)
 			if err != nil || p.Next.step != 3 {
 				t.Fatalf("rejoin %v step%d", err, p.Next.step)
 			}
@@ -154,19 +154,19 @@ func TestDevilsCheckpointLRejectsMixedOperationsAndIncompleteRejoin(t *testing.T
 			if bad == "no-goal1" {
 				first.SliceTransitionState = nil
 			}
-			p, err := c.advance(live, devilsCheckpointReport{Authority: &first}, checkpointTestScene)
+			p, err := c.advance(live, checkpointReport{Authority: &first}, checkpointTestScene)
 			if err != nil {
 				t.Fatal(err)
 			}
 			applyCheckpointPlan(&live, p)
 			c = p.Next
 			d := ds[1]
-			report := devilsCheckpointReport{Authority: &d, Released: true, Purged: true}
+			report := checkpointReport{Authority: &d, Released: true, Purged: true}
 			switch bad {
 			case "extra-counter":
-				d.ResetState = devilsCheckpointExtra(2, c.resetStartTickWire+1)
+				d.ResetState = checkpointExtra(2, c.resetStartTickWire+1)
 			case "goal-counter":
-				d.SliceTransitionState = devilsCheckpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
+				d.SliceTransitionState = checkpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
 			case "no-release":
 				report.Released = false
 			case "no-purge":

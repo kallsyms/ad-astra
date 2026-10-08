@@ -13,22 +13,42 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
-	for _, scene := range []string{"blast", "refinery", "lair"} {
-		t.Run(scene, func(t *testing.T) { testDevilsCheckpointSessionFlow(t, scene) })
+func TestCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
+	// A registered activity with a new identity and retry event must use the
+	// same lifecycle, without adding its name to transport or combat handlers.
+	selection := DirectorSelection{ActivityHash: 0xfedcba98}
+	if _, exists := activityDefinitions[selection]; exists {
+		t.Fatal("test selection already registered")
+	}
+	custom := activityDefinitions[crotasEndActivity]
+	custom.Kind = "checkpoint-test-mission"
+	policy := *custom.Checkpoints
+	policy.RetryType = "mission.checkpoint.retry"
+	policy.Countdown = 7 * time.Second
+	custom.Checkpoints = &policy
+	activityDefinitions[selection] = custom
+	t.Cleanup(func() { delete(activityDefinitions, selection) })
+	for _, test := range []struct{ kind, scene, phase string }{
+		{"devils-lair", "blast", "walker"},
+		{"devils-lair", "refinery", "refinery_wave_2"},
+		{"devils-lair", "lair", "sepiks"},
+		{"crotas-end", "abyss", "abyss"},
+		{"crotas-end-hard", "abyss", "abyss"},
+		{custom.Kind, "abyss", "abyss"},
+	} {
+		t.Run(test.kind+"/"+test.scene, func(t *testing.T) {
+			testCheckpointSessionFlow(t, test.kind, test.scene, test.phase)
+		})
 	}
 }
 
-func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
-	policy, _ := devilsCheckpointPolicy(scene)
+func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
+	definition, err := missionCheckpointDefinition(kind, scene, phase)
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy, layout := definition.Scene, definition.Admission
 	slot := int(policy.Index >> 3)
-	phase := "walker"
-	if scene == "refinery" {
-		phase = "refinery_wave_2"
-	}
-	if scene == "lair" {
-		phase = "sepiks"
-	}
 	generate := checkpointTestScene
 	if scene == "refinery" {
 		generate = func(string, byte) ([]byte, error) { return devilsRefineryCheckpointScene() }
@@ -38,9 +58,13 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 		generate = func(string, byte) ([]byte, error) { return devilsLairCheckpointScene() }
 	}
 
+	if scene == "abyss" {
+		generate = func(string, byte) ([]byte, error) { return crotasEndCheckpointScene("abyss") }
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	g, err := game.OpenDefinition(ctx, "checkpoint", "owner", game.Definition{Activity: "devils-lair", Source: fmt.Sprintf(`(function(ctx){ctx.on("seed",function(){ctx.state.scene=%q;ctx.state.sceneEpoch=3;ctx.state.phase=%q;ctx.state.interrupted=true;ctx.state.retries=0;ctx.state.stats={kills:7,primary:4,precision:2,deaths:1};});ctx.on("strike.checkpoint.retry",function(e){ctx.state.sceneEpoch=e.epoch;ctx.state.interrupted=false;ctx.state.retries++;});})`, scene, phase)}, nil)
+	terminalWipe := kind == "checkpoint-test-mission"
+	g, err := game.OpenDefinition(ctx, "checkpoint", "owner", game.Definition{Activity: kind, Source: fmt.Sprintf(`(function(ctx){ctx.on("seed",function(){ctx.state.scene=%q;ctx.state.sceneEpoch=3;ctx.state.phase=%q;ctx.state.interrupted=true;ctx.state.checkpointRequired=%t;ctx.state.retries=0;ctx.state.stats={kills:7,primary:4,precision:2,deaths:1};});ctx.on(%q,function(e){ctx.state.sceneEpoch=e.epoch;ctx.state.interrupted=false;ctx.state.checkpointRequired=false;ctx.state.retries++;});})`, scene, phase, terminalWipe, definition.RetryType)}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,17 +72,18 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 		t.Fatal(err)
 	}
 	store, account, character := checkpointPlayerTestStore(t, ctx)
-	a := &activityInstance{kind: "devils-lair", game: g, owner: account.ID + "/" + character.ID}
+	a := &activityInstance{kind: kind, game: g, owner: account.ID + "/" + character.ID}
 	s := &Session{server: &Server{Store: store}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = s
 	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
 	s.selectedCoreOwned = true
-	s.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Role: SelectedAccountPrimaryStream, PlayerCharacterKey: characterKey, Published: true, Story: &storyMissionState{Kind: "devils-lair"}, MissionAuthority: map[StorySensorKey]missionSensorState{}, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}}
+	activityCatalog, _ := activityDefinitionByKind(kind)
+	s.selectedCore = &selectedAccountCore{Catalog: activityCatalog.Catalog, Admission: &layout, Role: SelectedAccountPrimaryStream, PlayerCharacterKey: characterKey, Published: true, Story: &storyMissionState{Kind: kind}, MissionAuthority: map[StorySensorKey]missionSensorState{}, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}}
 	clock, err := newGameplayClock(700, 14000)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.selectedCore.MissionAuthority[activityScoreboardKey] = ActivityScoreboard{ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}}
+	s.selectedCore.MissionAuthority[s.selectedCore.scoreboardSensorKey()] = ActivityScoreboard{ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}}
 	s.selectedCore.commitGameplayClock(clock)
 	_, live := checkpointTestContext(t)
 	wire := s.restorationWire()
@@ -71,7 +96,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	}
 	wire.members[2].Index = policy.Index
 	wire.revision = 50
-	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: policy.Hash}
+	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: checkpointSceneReference(t, policy).Hash}
 	wire.sensorOwner = 12345
 	wire.sensorOwners[slot] = bubbleSensorOwner{owner: 12345, enabled: true, generation: 1}
 	wire.sensorOwners[30] = bubbleSensorOwner{owner: 999, enabled: true, generation: 7}
@@ -102,7 +127,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 		}
 	}()
 	solo := true
-	var c devilsCheckpointSession
+	c := &a.checkpoint
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	defer c.cancel()
@@ -124,6 +149,13 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	firstTimer := c.timer
 	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, generate); err != nil || c.timer != firstTimer {
 		t.Fatal("duplicate death rescheduled")
+	}
+	if terminalWipe {
+		event := game.Event{ID: "individual-resurrection", Type: "player.respawned", Data: map[string]any{"scene": scene, "epoch": 3}}
+		consumed, err := c.respawn(ctx, a, s, event)
+		if err != nil || !consumed || c.timer != firstTimer || c.respawnEvent != nil {
+			t.Fatal("individual resurrection cancelled the required checkpoint lifecycle", err)
+		}
 	}
 	c.timer.Stop()
 	c.timer = nil // Run the countdown callback explicitly without a real four-second wait.
@@ -157,11 +189,33 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	}
 	request := func(kind SelectedAccountKind, raw []byte) {
 		t.Helper()
+		if kind == SAKind06 && scene == "abyss" {
+			// Translate only the independently captured player sensor key.
+			// All native state, sequence and admission ordering stay intact.
+			sensed, err := DecodeStorySense(raw)
+			if err != nil || len(sensed.Records) != 1 || sensed.Records[0].Sensor != (StorySensorKey{0x4786c0e0, 12, 5}) {
+				t.Fatal("unexpected player fixture", err)
+			}
+			var w SchemaBitWriter
+			w.WriteUint(uint64(sensed.Prefix), 10)
+			w.WriteBit(true)
+			w.WriteUint(uint64(layout.Registry), 32)
+			w.WriteUint(13, 7)
+			w.WriteUint(uint64(layout.FirstPlayer+32768), 16)
+			for bit := 66; bit < len(raw)*8; bit++ {
+				w.WriteBit(bitAt(raw, bit) != 0)
+			}
+			raw = w.Bytes()
+		}
 		envelope := append(make([]byte, 4), raw...)
 		var trailer [4]byte
 		copy(trailer[:], envelope[len(envelope)-4:])
 		req := requestFromHistoricalCaptureParts(s.serviceToken, kind, envelope[:len(envelope)-4], trailer)
-		handled, e := c.handle(ctx, a, s, req)
+		// Exercise capability routing and transport serialization as well as
+		// the lifecycle, including for the newly registered mission identity.
+		a.mu.Unlock()
+		handled, e := s.handleGeneratedCheckpointControl(ctx, req)
+		a.mu.Lock()
 		if e != nil || !handled && kind != SAKind06 {
 			t.Fatalf("kind%x handled%v: %v", kind, handled, e)
 		}
@@ -211,7 +265,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			if scene == "refinery" {
 				var w SchemaBitWriter
 				w.WriteBit(true)
-				writeWorldDelta(&w, worldAuthority{ResetState: devilsCheckpointExtra(4, c.state.resetStartTickWire)})
+				writeWorldDelta(&w, worldAuthority{ResetState: checkpointExtra(4, c.state.resetStartTickWire)})
 				request(SAClientAuthoritativeDataUpdate, w.Bytes())
 				if c.state.step != 4 || g.Snapshot().State["retries"] != float64(0) {
 					t.Fatal("early Extra4 resumed without player")
@@ -314,12 +368,12 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 				if local {
 					initials++
 					key, _ := parseHexUint64(character.RuntimeKeyHex)
-					want, err := devilsCheckpointPlayerRecords(key, missionStats{Kills: 7, Primary: 4, Precision: 2, Deaths: 1}, nil)
+					want, err := checkpointPlayerRecords(layout, key, missionStats{Kills: 7, Primary: 4, Precision: 2, Deaths: 1}, nil)
 					if err != nil {
 						t.Fatal(err)
 					}
 					for _, record := range want {
-						if record.Key == activityScoreboardKey {
+						if record.Key == s.selectedCore.scoreboardSensorKey() {
 							got, _, err := parseActivityScoreboard(parsed[record.Key])
 							if err != nil || got.ClockReference == nil || got.ClockReference.WorldID == nil || *got.ClockReference.WorldID != clock.worldID || got.ClockReference.Ticks != paused.ticks {
 								t.Fatal("checkpoint supplement replaced world/cumulative clock", got.ClockReference, err)
@@ -340,14 +394,14 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 							t.Fatalf("checkpoint initialization missing/wrong %+v", record.Key)
 						}
 					}
-				} else if active, ok := parsed[StorySensorKey{0x4786c0e0, 12, 5}]; ok {
+				} else if active, ok := parsed[StorySensorKey{layout.Registry, 12, layout.FirstPlayer}]; ok {
 					resumeOrder = append(resumeOrder, "player")
 					hasResume = true
 					if active.Bits != 244 || readMSBUintBits(active.Data, 2, 32) != 0x80000002 || readMSBUintBits(active.Data, 176, 8) != 1 {
 						t.Fatal("bad generated resume")
 					}
-					for index := 6; index <= 20; index++ {
-						r, ok := parsed[StorySensorKey{0x4786c0e0, 12, index}]
+					for index := layout.FirstPlayer + 1; index < layout.FirstPlayer+layout.PlayerSlots; index++ {
+						r, ok := parsed[StorySensorKey{layout.Registry, 12, index}]
 						if !ok || r.Bits != 244 || readMSBUintBits(r.Data, 176, 8) != 1 {
 							t.Fatal("resume missing empty player")
 						}
@@ -413,22 +467,22 @@ func TestDevilsCheckpointSessionCancellationAndScope(t *testing.T) {
 			t.Fatal("invalid/wrapped lifetime admitted")
 		}
 	}
-	future := worldAuthority{ResetState: devilsCheckpointExtra(3, 99)}
+	future := worldAuthority{ResetState: checkpointExtra(3, 99)}
 	p, err := c.begin(live, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)
 	}
 	applyCheckpointPlan(&live, p)
-	if _, err = p.Next.advance(live, devilsCheckpointReport{Authority: &future}, checkpointTestScene); err == nil {
+	if _, err = p.Next.advance(live, checkpointReport{Authority: &future}, checkpointTestScene); err == nil {
 		t.Fatal("future ready admitted")
 	}
 	for _, family := range []int{12, 15, 17} {
 		body, _ := buildMissionRecordBody(StorySensorKey{0x4786c0e0, family, 5}, []byte{0xc0}, 2)
-		if _, err = checkpointOwnedScene(body); err == nil {
+		if _, err = checkpointOwnedScene(body, 0x4786c0e0); err == nil {
 			t.Fatal("foreign player state admitted")
 		}
 	}
-	loading := devilsCheckpointSession{state: &p.Next}
+	loading := checkpointSession{state: &p.Next}
 	if consumed, err := loading.respawn(context.Background(), nil, nil, game.Event{}); err != nil || !consumed {
 		t.Fatal("same-epoch respawn bypassed reload readiness", err)
 	}
@@ -436,7 +490,7 @@ func TestDevilsCheckpointSessionCancellationAndScope(t *testing.T) {
 	if consumed, err := loading.respawn(context.Background(), nil, nil, game.Event{}); err != nil || consumed {
 		t.Fatal("ordinary respawn consumed without checkpoint", err)
 	}
-	controller := devilsCheckpointSession{state: &c, timer: time.NewTimer(time.Hour)}
+	controller := checkpointSession{state: &c, timer: time.NewTimer(time.Hour)}
 	serial := controller.serial
 	controller.cancel()
 	if controller.state != nil || controller.timer != nil || controller.serial == serial {

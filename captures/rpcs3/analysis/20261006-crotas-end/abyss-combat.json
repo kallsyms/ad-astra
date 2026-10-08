@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-06",
+  "scope": "Crota normal: initial Abyss population, pursuit and controller kills; not a completed encounter",
+  "server_sha256": "9c65152a514a636c45947ac7ff3b8abb80134c9ee810ebf29f3750bf83b1b44f",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "descriptor_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "descriptor_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "character_key": "2000000011f35ec8",
+  "initial_squads": [
+    {
+      "registry": "f72adf7f",
+      "family": 1,
+      "index": 27,
+      "observed_member_count": 6
+    },
+    {
+      "registry": "f72adf7f",
+      "family": 1,
+      "index": 28,
+      "observed_member_count": 6
+    },
+    {
+      "registry": "f72adf7f",
+      "family": 1,
+      "index": 29,
+      "observed_member_count": 6
+    },
+    {
+      "registry": "f72adf7f",
+      "family": 1,
+      "index": 30,
+      "observed_member_count": 6
+    }
+  ],
+  "combat_classifications": {
+    "other/subject_match=[False, False]": 131,
+    "current_owned_kill_tags/subject_match=[True, False]": 10
+  },
+  "kill_samples": [
+    {
+      "frame": 1626,
+      "frame_index": -1,
+      "connection": 1,
+      "time": 1791294002.9640775,
+      "bytes": 208,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        1910,
+        3053,
+        2268
+      ],
+      "candidates": [
+        {
+          "schema": "80803021",
+          "bits": 1659,
+          "subject": "2000000011f35ec8",
+          "actors": [
+            {
+              "unknown04": "811c9dc5",
+              "player_key": "2000000011f35ec8",
+              "matches_subject": true
+            },
+            {
+              "unknown04": "7e1ba544",
+              "player_key": "0000000000000000",
+              "matches_subject": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assistance": [
+    "guarded player hops to previously walked entrance, bridge end, first-lamp approach",
+    "player-only bounded100x health/shield limit scaling and damage refresh",
+    "later visual-driving segments pause emulator while model decides; network pumps remain active"
+  ],
+  "not_used": [
+    "enemy health writes",
+    "mission state or completion writes",
+    "super refill: supported component absent, read-only probe refused"
+  ]
+}

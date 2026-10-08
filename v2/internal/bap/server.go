@@ -622,7 +622,7 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 			session.selectedCore.Publication.stopScheduling()
 		}
 		session.mu.Unlock()
-		session.cancelDevilsCheckpoint()
+		session.cancelMissionCheckpoint()
 		session.closeFireteamTarget()
 		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()
@@ -1026,7 +1026,11 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	switch plain.ID {
 	case MsgServiceSelectRequest:
 		if s.role == "activity" && destinationCatalog(s.ownedActivitySelection()) != "" {
-			if err := s.issueActivityServiceLease(); err != nil {
+			request, err := ParseServiceSelectRequest(plain.Payload)
+			if err != nil {
+				return err
+			}
+			if err := s.issueActivityServiceLease(&request); err != nil {
 				return err
 			}
 			status := NewServiceSelectStatus(s.currentServiceToken(), s.serviceSelectLocator())
@@ -2136,6 +2140,9 @@ func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string
 		if err != nil {
 			return err
 		}
+	}
+	if err := s.server.Store.DeliverPendingStackAwards(ctx, characterID); err != nil {
+		return err
 	}
 	sequence, err := s.nextResourceSeq(ctx)
 	if err != nil {

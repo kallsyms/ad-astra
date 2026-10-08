@@ -44,6 +44,8 @@ func (s WorldLoadReference) write(w *SchemaBitWriter) {
 // Native003adf8c uses phase0 idle,1 waiting to submit the slice request,
 // 2 waiting for the current slice index, and3 waiting for server completion.
 // This machine runs during ordinary travel as well as checkpoint resets.
+// Completion requests a missing local avatar through0072932c unless the
+// reset machine is active;00391100 performs that request on reset completion.
 // Its start tick is sampled independently of WorldResetState.StartTick through
 // 0012fc8c -> 002b9de8; equality between the two is not a protocol invariant.
 type WorldSliceTransitionState struct {

@@ -60,6 +60,21 @@ class StoryRouteTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'traffic stalled'):
                 live_context(remote, Path('unused'), '0801')
 
+    def test_reconnected_primary_requires_same_admitted_service(self):
+        def session(token, admitted, last):
+            return dict(admission_token=token, admitted_at=admitted,
+                        events=[dict(time=admitted, client=False, kind=5)],
+                        transitions=[dict(time=admitted+1, index=16)], last_client=last)
+        sessions = {1: session('primary', 101, 120),
+                    2: session('world-host', 105, 140),
+                    3: session('primary', 125, 140)}
+        self.assertEqual(primary_activity_connection(sessions, 100), 3)
+        sessions[1]['last_client'] = 130
+        self.assertEqual(primary_activity_connection(sessions, 100), 1)
+        sessions[1]['last_client'] = 120
+        sessions[1]['events'].append(dict(time=120, client=True, kind=14))
+        self.assertEqual(primary_activity_connection(sessions, 100), 1)
+
     def test_restoration_marker_and_ghost_reference(self):
         path = ROOT/'captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl'
         marker = ghost = None

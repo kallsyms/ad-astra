@@ -7,16 +7,17 @@ import (
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
-// These bounded protocol parameters are identical across May–July hardware
-// captures, including two different account keys. They are not character
-// progression. Their application meanings remain unresolved after descriptor,
-// caller and native-offset searches; see the shared wire-layout ledger.
+// The bounded Unknown fields and scalar37 value2 agree across May–July
+// hardware captures. Scalar37's individual meaning remains unresolved. Runtime
+// unlock flags are derived from registered activity policy; character
+// progression remains in its own investment resource.
 func generatedSummaryState(now time.Time) bapwire.GeneratedSummaryState {
 	return bapwire.GeneratedSummaryState{
-		Unknown00:  0x7fffffffffffffff,
-		ServerTime: uint64(now.Unix()),
-		Unknown108: []bapwire.SummaryUnknown108Entry{{Unknown00: 37, Unknown04: 2}},
-		Unknown2DC: 14,
+		Unknown00:    0x7fffffffffffffff,
+		ServerTime:   uint64(now.Unix()),
+		UnlockFlags:  activityAvailabilityFlags(now),
+		UnlockValues: []bapwire.RuntimeUnlockValue{{ID: 37, Value: 2}},
+		Unknown2DC:   14,
 	}
 }
 

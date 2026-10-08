@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "build": "Destiny PS3 1.24",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "method": "Read-only Ghidra decompilation, package interface tables and live attached-component inspection; no predicate injection.",
+  "predicate": {
+    "schema": "80800623",
+    "consumer": "00581308",
+    "fields": [
+      {
+        "offset": "00",
+        "type": "enum",
+        "wire_bits": 2,
+        "bias": 1,
+        "meaning": "ordered entity-set include/remove operation"
+      },
+      {
+        "offset": "04",
+        "type": "uint32",
+        "wire_bits": 32,
+        "meaning": "attached component identifier passed to interface808027dc"
+      }
+    ]
+  },
+  "resolution": {
+    "interface": "808027dc",
+    "implementation_schema": "8080255d",
+    "interface_adapter": "80aac612",
+    "match_method": "004a0cb4",
+    "match": "compares supplied identifier with the component definition at +54",
+    "separate_hash_filter": "80800952 uses player entity tag-list membership through00158110/00158358"
+  },
+  "observed_components": [
+    {
+      "tag": "8108e0f8",
+      "entity": "8108e0c6",
+      "identifier": "e40065e2",
+      "context": "attached Darkness effect"
+    },
+    {
+      "tag": "8108e13b",
+      "entity": "8108e13a",
+      "identifier": "74692c52",
+      "context": "attached invulnerability effect"
+    }
+  ],
+  "limits": [
+    "The predicate does not independently check an active Boolean; it enumerates attached matching components.",
+    "The sword-carrier identifier is not yet recovered.",
+    "No new production filter or sword restriction is claimed."
+  ]
+}

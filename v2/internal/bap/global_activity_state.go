@@ -74,12 +74,15 @@ func readActivityVariableValue(r *bubbleReader) *ActivityVariableValue {
 // ActivityDescriptor is 8080198e. Unknown01 is the wire resolver control;
 // the native-only resolver byte at +00 is not transmitted. ResolvedIndex is
 // an Activity-node short ID, not a package-local scenario ordinal.
+// CheckpointOrdinal is the signed index into that node's checkpoint array;
+// -1 selects a fresh start. Native 00c3d6fc and the Director publishers
+// 00797868/0079c2cc establish its meaning (notes/crotas-end.md).
 type ActivityDescriptor struct {
-	Unknown01      int8
-	ResolvedIndex  int16
-	Unknown04      int8
-	Identifier     [40]byte
-	IdentifierHash uint32
+	Unknown01         int8
+	ResolvedIndex     int16
+	CheckpointOrdinal int8
+	Identifier        [40]byte
+	IdentifierHash    uint32
 }
 
 type ActivityOptionalIndex struct {
@@ -108,7 +111,7 @@ type GlobalActivityState struct {
 	ActiveActivityIndex             int16
 	Unknown62A                      int16
 	Unknown62C                      int32
-	ScenarioIdentifier              [40]byte
+	ActivityIdentifier              [40]byte
 }
 
 func (s GlobalActivityState) Marshal() ([]byte, error) {
@@ -155,13 +158,13 @@ func (s GlobalActivityState) Marshal() ([]byte, error) {
 	d := s.Descriptor
 	w.WriteUint(uint64(d.Unknown01+1), 3)
 	w.WriteUint(uint64(uint16(d.ResolvedIndex)^0x8000), 16)
-	w.WriteUint(uint64(uint8(d.Unknown04)^0x80), 8)
+	w.WriteUint(uint64(uint8(d.CheckpointOrdinal)^0x80), 8)
 	writeActivityIdentifier(&w, d.Identifier)
 	w.WriteUint(uint64(d.IdentifierHash), 32)
 	w.WriteUint(uint64(uint16(s.ActiveActivityIndex)^0x8000), 16)
 	w.WriteUint(uint64(uint16(s.Unknown62A)^0x8000), 16)
 	w.WriteUint(uint64(uint32(s.Unknown62C)^0x80000000), 32)
-	writeActivityIdentifier(&w, s.ScenarioIdentifier)
+	writeActivityIdentifier(&w, s.ActivityIdentifier)
 	return w.Bytes(), nil
 }
 func writeActivityIdentifier(w *SchemaBitWriter, identifier [40]byte) {
@@ -214,15 +217,20 @@ func ParseGlobalActivityState(body []byte) (GlobalActivityState, error) {
 		}
 		s.OptionalIndices = append(s.OptionalIndices, v)
 	}
-	s.Descriptor = ActivityDescriptor{Unknown01: int8(r.u(3)) - 1, ResolvedIndex: int16(uint16(r.u(16)) ^ 0x8000), Unknown04: int8(uint8(r.u(8)) ^ 0x80)}
-	s.Descriptor.Identifier = readActivityIdentifier(r)
-	s.Descriptor.IdentifierHash = uint32(r.u(32))
+	s.Descriptor = readActivityDescriptor(r)
 	s.ActiveActivityIndex = int16(uint16(r.u(16)) ^ 0x8000)
 	s.Unknown62A = int16(uint16(r.u(16)) ^ 0x8000)
 	s.Unknown62C = int32(uint32(r.u(32)) ^ 0x80000000)
-	s.ScenarioIdentifier = readActivityIdentifier(r)
+	s.ActivityIdentifier = readActivityIdentifier(r)
 	if r.err != nil || !r.padding() {
 		return GlobalActivityState{}, fmt.Errorf("invalid global activity schema: %v", r.err)
 	}
 	return s, nil
+}
+
+func readActivityDescriptor(r *bubbleReader) ActivityDescriptor {
+	d := ActivityDescriptor{Unknown01: int8(r.u(3)) - 1, ResolvedIndex: int16(uint16(r.u(16)) ^ 0x8000), CheckpointOrdinal: int8(uint8(r.u(8)) ^ 0x80)}
+	d.Identifier = readActivityIdentifier(r)
+	d.IdentifierHash = uint32(r.u(32))
+	return d
 }

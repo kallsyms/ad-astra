@@ -201,6 +201,12 @@ authority merely because native constructors provide defaults.
 
 ## Adding the next mission
 
+Start with [static encounter reconstruction](static-encounter-reconstruction.md):
+join scoped sensors to geometry, entity components and supported native patterns,
+then implement and exercise the full server progression offline before targeted
+native checks. It also documents map-derived approach coordinates, so repeated
+object placements need not be rediscovered through visual navigation.
+
 Use a walkthrough to establish the expected route and objective order, then
 bind each step to package names and owned client observations. The guide is
 not evidence for wire values, desired squad populations, timers or checkpoint
@@ -224,6 +230,16 @@ An empty room or a clear report alone does not prove a won encounter. Death can
 cause late active reports followed by cleanup clears. Persisted sequence and
 phase gates must distinguish that from normal combat; checkpoint recovery is
 an additional behavior to implement and test, not implied by a respawn.
+
+Mission policy can set durable `checkpointRequired` when an encounter has
+entered a terminal wipe. The shared checkpoint controller then retains the
+unload/rejoin continuation across individual resurrection. The mission must
+also reject ordinary resume while the flag is set and clear it only when its
+checkpoint retry is accepted. Transport replacement is a separate lifetime:
+native observation sequences can restart without a new encounter attempt,
+so reset observation witnesses and receipt namespaces without erasing earned
+progress. Crota's reconnect tests and captured AF/AH/AJ sequence resets cover
+this distinction.
 
 For completion, reconcile combat XP, mission XP and quest XP separately against
 database receipts and outgoing sparse state. Check the results screen's owned

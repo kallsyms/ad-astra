@@ -1,0 +1,638 @@
+{
+  "scope": "PS3 1.24 authored Crota/relic damage contract. Native body-damage acceptance is recorded separately in captures/rpcs3/analysis/20261007-crota-review/crota-sword-body-damage.json.",
+  "elf_patch_provenance": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "rule_consumer": {
+    "function": "00450d54",
+    "rule_matcher": "005ab704",
+    "semantics": "Default section scale at +80; first matching +84 rule wins. Rule tests category include/exclude masks and property include/exclude sets with four independent ignore flags; selected scale at +50."
+  },
+  "crota": {
+    "entity": "8108e476",
+    "damage_component": "8108e4b8",
+    "base_vitality": 15000,
+    "sections": [
+      {
+        "name": "body",
+        "fnv1": "6dfe676d",
+        "kind": 0,
+        "offset": "0xbc0",
+        "default_scale": 0,
+        "rule_offset": "0x1090",
+        "include_properties": [
+          67
+        ],
+        "ignore_flags": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "scale": 10
+      },
+      {
+        "name": "shield",
+        "fnv1": "4542380a",
+        "kind": 1,
+        "offset": "0xc4c",
+        "default_scale": 1,
+        "rule_offset": "0x12c0",
+        "include_properties": [
+          67
+        ],
+        "ignore_flags": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "scale": 0
+      }
+    ]
+  },
+  "relic": {
+    "entity": "81096255",
+    "weapon_component": "810962a9",
+    "attack_paths": [
+      {
+        "weapon_reference_offset": "0x1330",
+        "attack_entity": "81096377",
+        "event_component": "810963c9",
+        "impulse_reference_offset": "0xe8c",
+        "impulse": "810963e8"
+      },
+      {
+        "weapon_reference_offset": "0x178c",
+        "attack_entity": "81096378",
+        "event_component": "810963ca",
+        "impulse_reference_offset": "0xd9c",
+        "impulse": "810963e9"
+      }
+    ],
+    "impulses": [
+      {
+        "tag": "810963e8",
+        "component_class": "80aac3a2",
+        "root": "0x50",
+        "description": "0x9c",
+        "base_damage": [
+          500.0,
+          500.0
+        ],
+        "category": 4,
+        "property_words": [
+          "00000200",
+          "00000000",
+          "00000008",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "properties": [
+          9,
+          67
+        ]
+      },
+      {
+        "tag": "810963e9",
+        "component_class": "80aac3a2",
+        "root": "0x50",
+        "description": "0x9c",
+        "base_damage": [
+          500.0,
+          500.0
+        ],
+        "category": 4,
+        "property_words": [
+          "00000200",
+          "00000000",
+          "00000008",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "properties": [
+          9,
+          67
+        ]
+      }
+    ],
+    "metadata": "80aac3a2 names object_bs.damage.damage_impulse.c_damage_impulse_definition, description at root+4c. Both attacks carry property67, which is the body-acceptance rule. Category4 alone is not Crota eligibility; Gatekeeper uses category4 separately.",
+    "input_binding_limits": {
+      "controller_profile": "Current validated PS3 trial uses R1 fire, L1 aim, R2 melee, L2 grenade, L2+R2 super. This differs from the PS4 layout used by many D1 guides.",
+      "retail_guide": "https://www.bungie.net/en/Forums/Post/84740772",
+      "guide_scope": "Contemporaneous guide describes R2 heavy attacks and L1+R1 sword super. These physical names do not establish current PS3 mapping.",
+      "native_mode_table": {
+        "weapon_tag": "810962a9",
+        "array_class": "80802b85",
+        "row_offset": "0x11d0",
+        "unknown_00": 0,
+        "unknown_04": 1,
+        "first_action": {
+          "pointer_offset": "0x11d8",
+          "record": "0x11e8",
+          "schema": "8080240c",
+          "mode": "0x1228",
+          "mode_schema": "80802a15",
+          "attack_entity": "81096377"
+        },
+        "second_action": {
+          "pointer_offset": "0x11dc",
+          "record": "0x14d4",
+          "schema": "8080240c",
+          "mode": "0x1518",
+          "mode_schema": "80802a15",
+          "nested_record": "0x1740",
+          "nested_schema": "80802196",
+          "attack_entity": "81096378"
+        }
+      },
+      "limits": [
+        "Which abstract input selects each action remains unresolved; do not name the paths R1/R2 or heavy/light from reference ordering alone.",
+        "Actual R2 attacks reduced native Crota body fraction; this proves damage eligibility, not heavy attack identity.",
+        "No native fixed1.2-second attack cadence or super input mapping was recovered.",
+        "Both known impulses start at authored500 and carry property67; these values do not establish their final relative damage after attack-specific modifiers, level scaling and hit routing."
+      ]
+    },
+    "event_dispatch": {
+      "definition_schema": "80800610",
+      "first_attack": {
+        "component": "810963c9",
+        "root": "0x54c",
+        "trigger_count": 4,
+        "sustained_count": 1,
+        "one_shot_count": 5,
+        "damage_action_offset": "0x8c0"
+      },
+      "second_attack": {
+        "component": "810963ca",
+        "root": "0x4ec",
+        "trigger_count": 2,
+        "sustained_count": 0,
+        "one_shot_count": 6,
+        "damage_action_offset": "0x770"
+      },
+      "common_attack_action": {
+        "schema": "808028a6",
+        "dispatch_kind": 26,
+        "delay_seconds": [
+          0,
+          0
+        ],
+        "duration_seconds": [
+          0,
+          0
+        ],
+        "start_function": "00453d6c",
+        "update_function": "00454278",
+        "runtime_registry": "01a21330 +26*2c; guarded PID416505 read",
+        "native_behavior": "Start resolves action context and invokes00452d50. If either retained handle at actionruntime+18/+1c is valid, sets actionruntime+8=-1. Update accumulates elapsed at+10, invokes00453e28, and sets+8=0 only when both handles are absent. Thus zero authored duration is not proof of immediate, unconditional damage or a complete swing duration."
+      },
+      "scheduler_contract": "001ee7b0 dispatches type callback; recovered zero action delay does not identify animation contact timing, input buffering, movement or rearm gates.",
+      "contact_update": {
+        "function": "00453e28",
+        "retained_lists": "actionruntime+18 and+1c",
+        "elapsed": "actionruntime+10",
+        "entry_due_time": "resolved queue entry+3c",
+        "semantics": "Only entries whose due time is less than elapsed are processed. The function validates the target entity and removal flag before004526c8; processed entries are removed from retained lists. Definition+f0/+f4 limit entries processed per update. Queue construction and animation/input selection remain separate unresolved contracts."
+      }
+    },
+    "native_input_eligibility": {
+      "scope": "Generic weapon runtime reached through the registered808029af input callback00cd1a88, which delegates non-slot2 input to002c8428. Runtime offsets below are relative to that resolved interface instance, not an arbitrary ECS root.",
+      "input_consumer": "002c8428",
+      "eligibility_consumer": "002c6190",
+      "deadline": {
+        "runtime_offset": "0x1d0",
+        "clock": "002b9de8 simulation tick",
+        "test": "Final eligibility requires signed deadline-current_tick <=0. This is necessary but not sufficient: state, expression and owner action-slot checks also apply.",
+        "writer": "002c168c",
+        "duration_runtime_offset": "0xc4",
+        "event_selector_definition_offset": "0xcc",
+        "writer_behavior": "Only when definition+cc matches supplied event kind, convert runtime+c4 seconds via002ba598. Extend deadline to now+duration if remaining ticks are shorter; do not shorten an existing longer deadline.",
+        "call_sites": [
+          {
+            "function": "002c2108",
+            "event_kind": 0
+          },
+          {
+            "function": "002c5930",
+            "event_kind": 1
+          },
+          {
+            "function": "002c5460 /002c5788",
+            "event_kind": 2
+          }
+        ]
+      },
+      "other_guards": {
+        "state_byte": "runtime+4f9;002c1674 tests state==2 and002c1874 tests state==0",
+        "release_latch": "runtime+1d8 cleared by input release in002c8428; interpretation depends on selected firing mode",
+        "owner_slot_block": "004954c4 returns true when owner weapon-manager byte+38c+slot is positive;002c6190 rejects that state",
+        "expression_and_actor_checks": "002c6190 and002c5e48 also inspect bound expression results and owning actor conditions."
+      },
+      "limits": [
+        "Actual810962a9 runtime+c4 value and definition event selector are not recovered here. Do not label the generic deadline the full heavy animation duration.",
+        "No proven input-buffer-ready or animation-complete signal was recovered. A failed/ignored ordinary press is not enough to isolate which eligibility guard blocked it.",
+        "Simulation time and RPCS3 wall time differ;1.459s and2.456s wall press spacing remain experiment settings rather than native timing contracts."
+      ],
+      "live_binding_limit": {
+        "pid": 416505,
+        "player_owner": 1912307714,
+        "relic_owner": 1006338181,
+        "component_handle": "72fac0c8",
+        "definition": "810962a9",
+        "definition_offset": "0xb6c",
+        "runtime_schema": "80802c19",
+        "observation": "Exact component handle remained valid through compaction. No embedded808029af runtime header was found by the bounded probe. The generic callback interface adjustment has not been proven; no live+c4/+1d0 samples are claimed."
+      }
+    },
+    "pickup_hold_limit": {
+      "component": "810962a8",
+      "candidate_fields": [
+        {
+          "offset": "0x3a4",
+          "float": 2.5,
+          "meaning": "unknown"
+        },
+        {
+          "offset": "0x3ac",
+          "float": 0.33329999446868896,
+          "meaning": "unknown"
+        }
+      ],
+      "conclusion": "No pickup-hold threshold consumer established; these floats cannot justify changing the duration. An ordinary bounded Square hold may stop after guarded same-player camera mode4->0 confirms pickup, instead of always consuming its full upper bound."
+    }
+  },
+  "shield_depletion": {
+    "response": "shield_depleted",
+    "response_fnv1": "e682e7c4",
+    "response_offset": "0x11f0",
+    "action_schema": "80802291",
+    "action_offset": "0x1298",
+    "entity": "8108e5a8",
+    "action_boolean": true,
+    "damage_component": "8108e671",
+    "base_vitality": 9999,
+    "section": {
+      "name_hash": "aab4e62c",
+      "default_scale": 0,
+      "rule_count": 0
+    },
+    "shield_section_pair": [
+      99,
+      0
+    ],
+    "modifier_component": "8108e670",
+    "modifier_class": "80802698",
+    "effect_identifier": "ab10c26d",
+    "expression_float_constant": 4.5,
+    "expression_constant_offset": "0x460",
+    "event_component": "8108e672",
+    "event_effect_resource": "8108e7ca",
+    "event_effect_class": "80801b37",
+    "authored_name_warning": "The name shield_depleted does not describe the crossing direction: mode2 is upward, not downward.",
+    "response_semantics": {
+      "consumer": "0043926c, called by00442468",
+      "old_new_evidence": "00443768 passes current vitality and current-minus-applied-damage;00436848 passes old/new values for an explicit update.",
+      "threshold": 0.01,
+      "direction_mode": 2,
+      "crossing": "old < threshold <= new",
+      "once_per_component": false,
+      "mode_table": {
+        "0": "decreasing",
+        "1": "decreasing, once per response index",
+        "2": "increasing",
+        "3": "increasing, once per response index"
+      },
+      "once_storage": "damage component+298, 64-bit response-index bitset; modes1/3 inspect it."
+    },
+    "attachment": {
+      "dispatch": "00446980 ->0043dbfc",
+      "class": "80802291",
+      "damaged_entity": "creation context+30",
+      "attribution": "creation context+34; action+8 true selects instigator, false damaged entity",
+      "meaning": "The effect attaches to Crota; instigator attribution does not attach it to the player."
+    },
+    "priority": {
+      "value": 99,
+      "ordinary_shield_value": 0,
+      "record": "80802130: signed int16 priority followed by local uint16 section index",
+      "collector": "00444730",
+      "processing": "00444a00 collects chained damage components, sorts descending with00106910 and comparator004498ac, then applies shield sections before the original target section.",
+      "section_filter": "8080244e at8108e671:94c has zero route-name restrictions; no positive property/category rules override its default damage scale0.",
+      "blocking": "00443768 applies section scale0 while shield vitality is positive. Its remaining-damage helper0044cd08 uses fallback1 when the damage-product denominator is near0 (constants at002edac0:0.0001,1), subtracting that from packet+11c and clamping at0. The immune shield therefore consumes the remaining hit instead of passing zero damage through to body."
+    },
+    "lifetime": {
+      "seconds": 4.5,
+      "interface": "808027b5",
+      "embedded_definition_offset": "0x2fc",
+      "expression_definition_offset": "0x33c",
+      "expression_constant_offset": "0x460",
+      "method_registry": "018c0600:808027b5,0136a7b0,12; guarded parent read PID310510",
+      "initialize": "004a2510 evaluates expression via00201afc;002ba598 converts seconds to simulation ticks; stores remaining/sample ticks at runtime instance+28/+2c.",
+      "tick": "004a2628 subtracts elapsed ticks while runtime+30 is active, clamps to0 and calls004a2414.",
+      "expiry": "004a2414 resolves the component group. A base group uses entity removal0013f4b8; an attached group uses00141538(owner, group), which marks that group for removal.",
+      "sampleable": "Resolve the808027b5 interface on the8108e670 attached component; read+28 remaining ticks,+2c replicated sample,+30 active,+31 replicated active. These offsets belong to the interface instance, not an unadjusted ECS root."
+    }
+  },
+  "limits": [
+    "Damage description amounts are authored values, not final level/difficulty-scaled hit points.",
+    "The role of property9 is unresolved; property67 is named by the demonstrated relic/body-rule association, not an invented engine enum.",
+    "The shield-depletion event resource is an asset collection (80801b37), not a pattern (80800576).",
+    "No new native Crota-specific low-health/enrage threshold was established. Existing explicit server reconstruction remains necessary pending stronger evidence.",
+    "Actor10 instantiates the exact authored Crota entity; no template mismatch was identified that removes property67 acceptance. Weapon power, player level, range/collision and timing still require native acceptance.",
+    "The native4.5-second shield-zero interval and4.5-second immunity lifetime are proven consumers; matching the precise visible kneel/stand frames still requires animation or dynamic observation."
+  ],
+  "sources": {
+    "81096255": {
+      "sha256": "aac96c3598e259b98f28fa1b439d45bd6b64f43610d588ebd306af4ef796a1c6",
+      "size": 14404
+    },
+    "810962a9": {
+      "sha256": "2d7e53f451029cd588554f85105a42a42439bf87cbcf91e7e0282feb24d946d2",
+      "size": 6264
+    },
+    "81096377": {
+      "sha256": "bd1980c9270995b6ecf78159429c8164c40bb8809ca71261f1a59f7638f43a50",
+      "size": 2404
+    },
+    "81096378": {
+      "sha256": "e1fc171fbcac7dd019d35756e21af45f06dd051de4e77f451dc15708781f5330",
+      "size": 2404
+    },
+    "810963c9": {
+      "sha256": "b3549bd920e90495feb43dc7a65708bc0b4148d016993884f5524bf0599e1915",
+      "size": 8044
+    },
+    "810963ca": {
+      "sha256": "c2c298639f8da2316e22c98d3d907aaadfae6d298f0a9159d011062630293c01",
+      "size": 7596
+    },
+    "810963e8": {
+      "sha256": "6a85e2248418279d45480f73a429ee1a053ecd963b63cb78fc440820a6a6e522",
+      "size": 408
+    },
+    "810963e9": {
+      "sha256": "b2add3de462ebf7d01195b4e76c4e3adbde622d18912a4893037c13550dc483f",
+      "size": 408
+    },
+    "8108e476": {
+      "sha256": "9b56649536fd045a3d961bc2cfb4f8106a4f76fd46b480db3240e5b5c9cceec6",
+      "size": 32548
+    },
+    "8108e4b8": {
+      "sha256": "3cca703cba72d6e919006ab9acf9e543b4bdaa3bd2769ebd679b2fd222e0253e",
+      "size": 9630
+    },
+    "8108e5a8": {
+      "sha256": "aa46785bcab5d0371c991dc7b06561bcfc02a6788b9a5c3067e22f1f460a7d92",
+      "size": 3332
+    },
+    "8108e670": {
+      "sha256": "7997c597ea1a8eb27798cecb05ac76edc0917243ee29ba064f4777c22186dd2a",
+      "size": 1192
+    },
+    "8108e671": {
+      "sha256": "a4e92baa58f68c4007e15a71426e0ffd7424db7af1db4db6e3a7b77b7453a48e",
+      "size": 2620
+    },
+    "8108e672": {
+      "sha256": "f443da449acb19c798087441dededc85d702810969a111227c91b58bba231988",
+      "size": 1420
+    },
+    "8108e7ca": {
+      "sha256": "e11c6bc5c6607dde4a6eb2f3ce14bc64cb873af61495c004d23c5bfb9365ad7f",
+      "size": 236
+    },
+    "80aac3a2": {
+      "sha256": "fcace76dd9ba64dab98ad2d75b3dda3c133f0e9e75b9b3798277c72028371caa",
+      "size": 1678
+    },
+    "8108e4cb": {
+      "sha256": "af68595ed74934fe33047198c640319addbf172ec283938d0e2aeec71b66404e",
+      "size": 2012
+    },
+    "8108e520": {
+      "sha256": "145f5c1e091770f8115823f6d454539805c2c9e4eb5ec99483a2cda6c3a38685",
+      "size": 376
+    },
+    "8108e5b5": {
+      "sha256": "cbd671624c8f82edba3543c48470f6f7bd5951e36a32de8db73128a1a203d2dd",
+      "size": 369
+    },
+    "8108e493": {
+      "sha256": "f1abd8ec5c2b98904971c2d18783c33a4c7548fc407ae83f0f5a4c8e658bddb9",
+      "size": 288
+    },
+    "8108e7f0": {
+      "sha256": "fc1f65ed94b7bbd8624cba5d94861512af4d19ee949fbb6e226cd3b5f07c32f7",
+      "size": 288
+    },
+    "8108e4a1": {
+      "sha256": "03f69fa21f55f06c70c0afa6cee24ef0f4b715fe5d7a0a4e6ef4c900b71417e4",
+      "size": 288
+    },
+    "8108e353": {
+      "sha256": "e9237119210c327ba66a82cf8e79bcf5164a15c54af8736a1f44d7e5f1b80365",
+      "size": 944
+    },
+    "8108e2f2": {
+      "sha256": "c4af7bf199122976532ef3ab9232c967f358de67d79b0b242fe00b1b1b69c5b7",
+      "size": 944
+    },
+    "8108e4b7": {
+      "sha256": "288caef3c8210406966ec71348d7af914ccd3b15144f994f379f25b058e599dc",
+      "size": 3436
+    },
+    "8108e51c": {
+      "sha256": "1445da2818d6485b36fdbd6fd36812f00cef2e6f7231f8fad5d4e8ddf7ff8bc0",
+      "size": 2546
+    },
+    "81096252": {
+      "sha256": "f5c1c504a9d7e0c96bf5fa28a42daf2eee9eda8d85ff9b4134c39a721ffd2ced",
+      "size": 121957
+    }
+  },
+  "native_zero_shield_sequence": {
+    "component": "8108e4cb",
+    "input": {
+      "index": 0,
+      "hash": "ddb0f48b",
+      "name": "shield_vitality"
+    },
+    "trigger": {
+      "index": 0,
+      "schema": "80800757",
+      "offset": "0x4dc",
+      "kind": 6,
+      "lower_bound": "-FLT_MAX (ff7fffff)",
+      "upper_bound": 0,
+      "input_index_offset": "trigger+38",
+      "consumer": "001efa50 case6 reads input vector component0, tests lower<=value<=upper and edge-fires children using runtime+11 entered flag."
+    },
+    "sequence": {
+      "trigger_index": 1,
+      "offset": "0x538",
+      "kind": 0,
+      "consumer": "001ef5e8 and001efa50 sequence case0 advance one child at a time.",
+      "children": [
+        {
+          "reference": "01000000",
+          "kind": "sustained",
+          "index": 0,
+          "schema": "808006ce",
+          "offset": "0x5a8",
+          "active_duration_seconds": [
+            4.5,
+            4.5
+          ]
+        },
+        {
+          "reference": "02000000",
+          "kind": "one_shot",
+          "index": 0,
+          "schema": "80802402",
+          "offset": "0x5ec",
+          "impulse": "8108e520",
+          "impulse_behavior_schema": "80802976",
+          "impulse_behavior_semantics": "Restores shield vitality by750 divided by the effective section vitality scale; body restoration is0. See shield_restoration_impulse for the proven consumer and scaling limits."
+        },
+        {
+          "reference": "02000001",
+          "kind": "one_shot",
+          "index": 1,
+          "schema": "80800445",
+          "offset": "0x748",
+          "pattern": "8108e5b5",
+          "pattern_result": "Select matching Crota combatant91f04fce and attach8108e5a8."
+        }
+      ]
+    },
+    "meaning": "A native4.5-second interval begins at shield-zero, before its impulse and immunity attachment. The subsequent attached immunity has a separate4.5-second lifetime. Animation start/end timing and the impulse special behavior are separate questions."
+  },
+  "live_observation": {
+    "original_damage": "8108e4b8 body/shield values; distinguish these from aggregate actor telemetry",
+    "attached_immunity": [
+      "8108e670 modifier, identifierab10c26d",
+      "8108e671 damage, kind1 section0",
+      "resolved808027b5 lifetime instance"
+    ],
+    "actor_telemetry": "00437078 walks linked damage components and aggregates kind1 current/max values. The immune component therefore can contribute to reported shield while attached. A fresh positive sample remains a recovery proxy, not a direct animation-state report.",
+    "event": "8108e4cb input0 and trigger1 current child/remaining duration; no hardcoded live address is durable."
+  },
+  "shield_restoration_impulse": {
+    "tag": "8108e520",
+    "behavior_schema": "80802976",
+    "behavior_offset": "0x138",
+    "native_type_identity": {
+      "pointer_global": "018f2378 -> 01bd8d28",
+      "guarded_parent_read": "PID310510: [80802976,011516a0,01bddbd8,018f9658]"
+    },
+    "fields": {
+      "mode_at_00": 1,
+      "result_flag_4_at_01": false,
+      "result_flag_8_at_02": true,
+      "body_restoration_at_04": 0,
+      "shield_restoration_at_08": 750
+    },
+    "description_property_bits": [
+      12,
+      195
+    ],
+    "decoder": "0043f988 resolves80802976 with0043f7b4; copies bytes+1/+2, floats+4/+8, and mode==1/2/3 booleans.",
+    "dispatch": "00444a00 after ordinary damage processing: body kind0 receives+4; shield kinds1/2 receive+8. Mode1 suppresses body restoration when any shield section is below the0044ab98 fullness test; shield restoration is unchanged. Mode3 instead carries unused body restoration into shield restoration.",
+    "application": "00444850 obtains section maximum from0044a6e4, effective vitality scale from0044a614, current fraction from0044a898. New fraction=min(section maximum, prior fraction+amount/effective vitality scale). A near-zero scale uses zero increment. Existing packet section changes supply the prior fraction when present. The function records the result and calls00442468(old,new) for native responses.",
+    "scaling": "0044a614 uses the section definition scale and runtime damage-component multiplier, or runtime body/shield scale overrides selected by definition flags; a further owner/attribute multiplier can apply. The750 amount is not multiplied by generic hit damage/weapon power in00444850. It is not a fixed percentage or proof of a full refill.",
+    "effect": "After the4.5-second shield-zero sequence this restores shield vitality. Crossing1% upward can trigger the separate shield response attaching8108e5a8; the following explicit8108e5b5 pattern also requests that immunity effect. Attachment coalescing is not established by this trace.",
+    "animation_limit": "The native zero-shield timer, restoration, and temporary immunity are proven; no explicit kneel/stand animation event was established by these consumers."
+  },
+  "death_attribution_limit": {
+    "attacker_combatant_name_hash": "64c53db9",
+    "decimal": 1690647993,
+    "reported_player_death_unix_seconds": 1791430300.224432,
+    "package_occurrences": [
+      {
+        "tag": "8108e353",
+        "offsets": [
+          "0x128",
+          "0x228",
+          "0x328"
+        ],
+        "context": "All three Crota squad member variants, following combatant91f04fce"
+      },
+      {
+        "tag": "8108e2f2",
+        "offsets": [
+          "0x128",
+          "0x228",
+          "0x328"
+        ],
+        "context": "Parallel Crota squad definition"
+      },
+      {
+        "tag": "8108e4a1",
+        "offset": "0x118",
+        "context": "Oversoul meteor damage impulse,80802daa label record; preceding label f5c44a7b"
+      },
+      {
+        "tag": "8108e493",
+        "offset": "0x118",
+        "context": "Other damage impulse referenced by8108e3d4; preceding label a4fed7a8"
+      },
+      {
+        "tag": "8108e7f0",
+        "offset": "0x118",
+        "context": "Other damage impulse referenced by8108e762; preceding label676a944a"
+      }
+    ],
+    "conclusion": "The attacker hash is shared Crota damage attribution, not a unique Oversoul identity. This player death cannot be attributed to Oversoul from the hash or timing alone.",
+    "compatible_tail_unknown344": [
+      "d9e0e1e1",
+      "b976e27e",
+      "35931ead"
+    ],
+    "tail_limit": "No match to the three impulse-specific labels; semantics not recovered. d9e0e1e1 also appears in81096886 and81096252, which is insufficient to identify the killing impulse."
+  },
+  "native_ai_shield_binding": {
+    "entity": "8108e476",
+    "component": "8108e4b7",
+    "interface": "8108e51c",
+    "compiled_ai": "81096252",
+    "definition_root": "0xad0",
+    "value_input_array": "root+1a0, count1",
+    "value_getter": {
+      "offset": "0xcb0",
+      "binding": [
+        "8108e4b7",
+        "00000a00",
+        "8080077d"
+      ],
+      "channel_schema": "808003e8",
+      "channel_offset": "0xcc4",
+      "channel_hash": "ddb0f48b",
+      "channel_name": "shield_vitality"
+    },
+    "named_input_path": "0023208c collects named inputs;00237718 maps hashes through the AI interface into evaluator+1d48. This is distinct from recovering the float-input consumer or kneel branch.",
+    "limits": [
+      "The omitted native shield-stun graph is now identified: named input temper_shield_stun selects graph96, whose states test shield input0 equal to zero and greater than zero.",
+      "Dynamic acceptance must confirm the resulting kneel/attack-suppression/recovery animation after enabling the authored graph.",
+      "Missed repeated-heavy input away from Crota remains separate evidence of weapon input/animation gating."
+    ],
+    "evaluation_path": {
+      "context": "00253f08 prepares per-actor evaluation context.",
+      "update": "0023208c invokes00237344 in both branches of its actor flag0x200 test.",
+      "consumer": "00237344 conditionally invokes00233ef0 based on00237240 or actor flag8.00233ef0 resolves current compiled-node data and dispatches002541ec/00233e80.",
+      "limit": "The float-input consumer and graph96 activation are now recovered in the linked shield-stun contract; action hashes and animation-status labels remain unnamed."
+    },
+    "shield_stun_contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json",
+    "named_input": {
+      "name": "temper_shield_stun",
+      "fnv1": "1702f77d",
+      "interface_row": 41,
+      "compiled_graph": 96
+    }
+  }
+}

@@ -3,8 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"log/slog"
-	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -29,47 +27,13 @@ func (a *activityInstance) scheduleWarmindScan(ctx context.Context) {
 			endpoint, stage, deadline = name, int(n), int64(at)
 		}
 	}
-	if a.retired || ctx.Err() != nil || endpoint == "" {
-		if a.warmindScanTimer != nil {
-			a.warmindScanTimer.Stop()
-		}
-		a.warmindScanTimer, a.warmindScanTimerID = nil, ""
+	if endpoint == "" {
+		a.scheduleMissionDeadline(ctx, nil, a.scheduleWarmindScan)
 		return
 	}
-	id := fmt.Sprintf("warmind-scan/%s/%d/%d", endpoint, stage, deadline)
-	if a.warmindScanTimer != nil && a.warmindScanTimerID == id {
-		return
-	}
-	if a.warmindScanTimer != nil {
-		a.warmindScanTimer.Stop()
-	}
-	a.warmindScanTimerID = id
-	a.warmindScanTimer = time.AfterFunc(max(time.Duration(0), time.Until(time.UnixMilli(deadline))), func() {
-		a.mu.Lock()
-		defer a.mu.Unlock()
-		if a.warmindScanTimerID != id {
-			return
-		}
-		a.warmindScanTimer, a.warmindScanTimerID = nil, ""
-		if a.retired || ctx.Err() != nil {
-			return
-		}
-		for _, role := range []int{0, 3} {
-			if a.sockets[role] == nil || a.sockets[role].closed.Load() {
-				return
-			}
-		}
-		now := time.Now().UnixMilli()
-		if now < deadline {
-			a.scheduleWarmindScan(ctx)
-			return
-		}
-		err := a.game.Dispatch(ctx, game.Event{ID: id, Type: "warmind.scan.elapsed", Data: map[string]any{"endpoint": endpoint, "stage": stage, "atUnixMilli": now}})
-		if err == nil {
-			err = a.drain(ctx)
-		}
-		if err != nil {
-			slog.Warn("Warmind scan release delivery", "instance_id", a.id, "endpoint", endpoint, "stage", stage, "error", err)
-		}
-	})
+	a.scheduleMissionDeadline(ctx, &missionDeadline{
+		At: deadline, RequiredStreams: []int{0, 3},
+		Event: game.Event{ID: fmt.Sprintf("warmind-scan/%s/%d/%d", endpoint, stage, deadline),
+			Type: "warmind.scan.elapsed", Data: map[string]any{"endpoint": endpoint, "stage": stage}},
+	}, a.scheduleWarmindScan)
 }

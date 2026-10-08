@@ -1,0 +1,71 @@
+{
+  "status": "Paired native sword exemption and ordinary-player poison attachment passed",
+  "server_sha256": "7b28bcac9d809879ac5a299dce817b398868798cd890a9c44f389052a8ec543b",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "scene_epoch": 11,
+  "owner": 956006423,
+  "assistance": [
+    "Guarded travel to recorded near plate for setup",
+    "Bounded owned-player health scaling/refresh and Striker super refill",
+    "Actual controller super killed Swordbearer; Square picked up relic",
+    "Boundary entries and exits used ordinary stick movement; no enemy/sensor/progression writes"
+  ],
+  "samples": {
+    "sword_inside": {
+      "time": 1791360530.0879917,
+      "owner": 956006423,
+      "position": [
+        -648.5332641601562,
+        541.78564453125,
+        -1148.432373046875
+      ],
+      "camera": 0,
+      "effects": [
+        {
+          "owner": "0x38fb8017",
+          "definition_tag": "0x810963c4",
+          "identifier": "0xcdd7ea91",
+          "object": "0x604fc870"
+        }
+      ]
+    },
+    "ordinary_inside": {
+      "time": 1791360591.911513,
+      "owner": 956006423,
+      "position": [
+        -648.5314331054688,
+        541.7952880859375,
+        -1148.432861328125
+      ],
+      "camera": 4,
+      "effects": [
+        {
+          "owner": "0x38fb8017",
+          "definition_tag": "0x8108e760",
+          "identifier": "0x5f33bf0a",
+          "object": "0x604fe510"
+        }
+      ]
+    },
+    "ordinary_exit": {
+      "time": 1791360595.2743855,
+      "owner": 956006423,
+      "position": [
+        -648.3087158203125,
+        539.1134643554688,
+        -1148.432861328125
+      ],
+      "camera": 4,
+      "effects": []
+    }
+  },
+  "sample_counts": {
+    "sword_inside": 9,
+    "ordinary_inside": 15
+  },
+  "limits": [
+    "Not a full bridge crossing",
+    "Not Gatekeeper damage acceptance",
+    "Health assistance means survival alone is not proof; attached effect identity is the discriminator"
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "date": "2026-10-07",
+  "server_sha256": "7b28bcac9d809879ac5a299dce817b398868798cd890a9c44f389052a8ec543b",
+  "eboot_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "instance": "crotas-end-f1711180ad0926cb603313971e96a887",
+  "client_pid": 499394,
+  "generated_controller": {
+    "registry": "94b164df",
+    "family": 4,
+    "index": 5
+  },
+  "unassisted_entry": {
+    "label": "AK5",
+    "assistance": "Recorded guarded player-position hop to known near plate; ordinary jump and forward stick. No health/super assistance during entry.",
+    "before": {
+      "time": 1791358617.2537594,
+      "owner": 989560859,
+      "limits": [
+        65.0,
+        65.0,
+        85.0,
+        85.0
+      ],
+      "position": [
+        -645.14453125,
+        539.6693115234375,
+        -1148.43505859375
+      ],
+      "damage": [
+        0.006432294845581055,
+        0.006432294845581055,
+        0.0,
+        0.0
+      ],
+      "effects": []
+    },
+    "attached": {
+      "time": 1791358617.568918,
+      "owner": 989560859,
+      "limits": [
+        65.0,
+        65.0,
+        85.0,
+        85.0
+      ],
+      "position": [
+        -645.1097412109375,
+        540.7086181640625,
+        -1148.43505859375
+      ],
+      "damage": [
+        0.006432294845581055,
+        0.006432294845581055,
+        0.0,
+        0.0
+      ],
+      "effects": [
+        {
+          "owner": "0x3afb801b",
+          "definition_tag": "0x8108e760",
+          "identifier": "0x5f33bf0a",
+          "object": "0x6049d740"
+        }
+      ]
+    },
+    "damage": {
+      "time": 1791358617.893012,
+      "owner": 989560859,
+      "limits": [
+        65.0,
+        65.0,
+        85.0,
+        85.0
+      ],
+      "position": [
+        -645.088134765625,
+        541.3532104492188,
+        -1148.4346923828125
+      ],
+      "damage": [
+        1.0,
+        1.0,
+        0.5882353186607361,
+        0.5882353186607361
+      ],
+      "effects": [
+        {
+          "owner": "0x3afb801b",
+          "definition_tag": "0x8108e760",
+          "identifier": "0x5f33bf0a",
+          "object": "0x6049d740"
+        }
+      ]
+    },
+    "guard_stopped": {
+      "time": 1791358619.503005,
+      "error": "unsupported player camera/lifetime"
+    },
+    "outcome": "Poison8108e760/5f33bf0a attached on level ground, damage followed, player died and recovered at Lens checkpoint."
+  },
+  "assisted_exit": {
+    "label": "AK7",
+    "assistance": "Bounded player vitality100x maintenance and damage refresh; no enemy/sensor/progression writes. Ordinary forward/backward stick after recorded near-plate hop.",
+    "before": {
+      "time": 1791358855.443854,
+      "owner": 50036835,
+      "limits": [
+        6500.0,
+        6500.0,
+        8500.0,
+        8500.0
+      ],
+      "position": [
+        -646.0365600585938,
+        540.2843627929688,
+        -1148.4114990234375
+      ],
+      "damage": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "effects": []
+    },
+    "attached": {
+      "time": 1791358855.7375677,
+      "owner": 50036835,
+      "limits": [
+        65.0,
+        65.0,
+        85.0,
+        85.0
+      ],
+      "position": [
+        -646.0618286132812,
+        541.2921142578125,
+        -1148.416015625
+      ],
+      "damage": [
+        1.0,
+        1.0,
+        0.5882353186607361,
+        0.5882353186607361
+      ],
+      "effects": [
+        {
+          "owner": "0x2fb8063",
+          "definition_tag": "0x8108e760",
+          "identifier": "0x5f33bf0a",
+          "object": "0x604a9510"
+        }
+      ]
+    },
+    "removed": {
+      "time": 1791358857.326557,
+      "owner": 50036835,
+      "limits": [
+        6500.0,
+        6500.0,
+        8500.0,
+        8500.0
+      ],
+      "position": [
+        -646.05224609375,
+        540.9473876953125,
+        -1148.4305419921875
+      ],
+      "damage": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "effects": []
+    },
+    "after": {
+      "time": 1791358860.4121099,
+      "owner": 50036835,
+      "limits": [
+        6500.0,
+        6500.0,
+        8500.0,
+        8500.0
+      ],
+      "position": [
+        -645.8538818359375,
+        533.224609375,
+        -1148.4332275390625
+      ],
+      "damage": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "effects": []
+    },
+    "outcome": "Same player lifetime retained; leaving the native volume removed poison. This checks effect lifecycle, not unassisted survival."
+  },
+  "limits": [
+    "Sword-carrying entry remains pending.",
+    "No Gatekeeper damage or full bridge completion pass.",
+    "Failed AK3 west-rim and AK6 later off-axis steps are not poison acceptance."
+  ]
+}

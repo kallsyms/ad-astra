@@ -104,7 +104,7 @@ func TestOfflineStoryResultsFromEarlierLifetime(t *testing.T) {
 								t.Fatal(err)
 							}
 							priorTimer = &timer
-							t.Logf("prior timer frame%d remaining%d sample%d header%d records%d", frame.Order, timer.Unknown08, timer.Unknown14, sequence, len(stream.Records))
+							t.Logf("prior timer frame%d remaining%d sample%d header%d records%d", frame.Order, timer.MaxElapsedTicks, timer.SampleTick, sequence, len(stream.Records))
 						}
 						if record.Key != key {
 							continue

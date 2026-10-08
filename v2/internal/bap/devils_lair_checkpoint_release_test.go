@@ -14,7 +14,7 @@ func TestDevilsCheckpointPurgeKindIsNotSensorSlot(t *testing.T) {
 		abandon[0], abandon[1], abandon[len(abandon)-1] = slot, 0x10, 0x80
 		abdicate := make([]byte, entityMaskBytes+1)
 		abdicate[0], abdicate[1] = slot, 0x20
-		var p devilsCheckpointRelease
+		var p checkpointRelease
 		var err error
 		p, err = p.add(0x20, abdicate, slot)
 		if err != nil {
@@ -44,7 +44,7 @@ func TestDevilsCheckpointPurgeKindIsNotSensorSlot(t *testing.T) {
 func TestDevilsCheckpointReleaseChecksOwnedSlotSeparately(t *testing.T) {
 	body := make([]byte, entityMaskBytes+1)
 	body[0] = 19
-	p, err := (devilsCheckpointRelease{}).add(0x20, body, 19)
+	p, err := (checkpointRelease{}).add(0x20, body, 19)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestDevilsCheckpointReleaseChecksOwnedSlotSeparately(t *testing.T) {
 		t.Fatal("accepted changed release slot")
 	}
 	body[0] = 65
-	if _, err = (devilsCheckpointRelease{}).add(0x20, body, 65); err == nil {
+	if _, err = (checkpointRelease{}).add(0x20, body, 65); err == nil {
 		t.Fatal("accepted out-of-range slot")
 	}
 }

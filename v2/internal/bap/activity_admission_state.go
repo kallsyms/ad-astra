@@ -104,18 +104,26 @@ func readCinematicSensorRecord(record initialSensorRecord) (CinematicSensorState
 }
 
 // ActivityTimerState is80800725, containing80800ab3 at native+00.
-// The clock/countdown helpers share this native representation. Names without
-// proved time semantics use their containing native offset.
+// The clock/countdown helpers share this native representation. Native
+// 00c15080/00c15198 clamps ElapsedTicks + ceil((now-SampleTick)*Rate) to
+// [MinElapsedTicks, MaxElapsedTicks] and subtracts that advance from
+// RemainingTicks. All five integers are scene-clock ticks, not milliseconds.
+// A stopped timer retains its sampled values. The +1c/+20 extension belongs
+// to80800725 and is not part of the shared80800ab3 core.
 type ActivityTimerState struct {
-	Running                                               bool
-	Unknown04, Unknown08, Unknown0C, Unknown10, Unknown14 int32
-	Rate                                                  float32
-	Unknown1C                                             bool
-	Unknown20                                             int32
+	Running         bool
+	MinElapsedTicks int32
+	MaxElapsedTicks int32
+	ElapsedTicks    int32
+	RemainingTicks  int32
+	SampleTick      int32
+	Rate            float32
+	Unknown1C       bool
+	Unknown20       int32
 }
 
 func inactiveActivityTimer() ActivityTimerState {
-	return ActivityTimerState{Unknown04: math.MinInt32, Unknown08: math.MaxInt32, Rate: 1}
+	return ActivityTimerState{MinElapsedTicks: math.MinInt32, MaxElapsedTicks: math.MaxInt32, Rate: 1}
 }
 func (s ActivityTimerState) record(reset bool) initialSensorRecord {
 	var w SchemaBitWriter
@@ -129,7 +137,7 @@ func (s ActivityTimerState) record(reset bool) initialSensorRecord {
 
 func (s ActivityTimerState) writeCore(w *SchemaBitWriter) {
 	w.WriteBit(s.Running)
-	for _, v := range []int32{s.Unknown04, s.Unknown08, s.Unknown0C, s.Unknown10, s.Unknown14} {
+	for _, v := range []int32{s.MinElapsedTicks, s.MaxElapsedTicks, s.ElapsedTicks, s.RemainingTicks, s.SampleTick} {
 		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
 	}
 	w.WriteUint(uint64(math.Float32bits(s.Rate)), 32)
@@ -142,11 +150,11 @@ func readActivityTimerRecord(record initialSensorRecord) (ActivityTimerState, er
 		return ActivityTimerState{}, fmt.Errorf("timer authority absent")
 	}
 	s := ActivityTimerState{Running: r.bit()}
-	s.Unknown04 = int32(uint32(r.u(32)) ^ 0x80000000)
-	s.Unknown08 = int32(uint32(r.u(32)) ^ 0x80000000)
-	s.Unknown0C = int32(uint32(r.u(32)) ^ 0x80000000)
-	s.Unknown10 = int32(uint32(r.u(32)) ^ 0x80000000)
-	s.Unknown14 = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.MinElapsedTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.MaxElapsedTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.ElapsedTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.RemainingTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.SampleTick = int32(uint32(r.u(32)) ^ 0x80000000)
 	s.Rate = math.Float32frombits(uint32(r.u(32)))
 	s.Unknown1C = r.bit()
 	s.Unknown20 = int32(uint32(r.u(32)) ^ 0x80000000)
@@ -179,14 +187,16 @@ type ActivityLifetimeState struct {
 	MapBubble  int32
 	Parameters []ActivityLifetimeParameter
 	Unknown4C4 int32
-	Unknown4C8 int32
-	Unknown4CC uint32
-	Unknown4D0 bool
-	Unknown4D4 float32
-	Unknown4D8 int32
-	Source     SensorReference
-	Unknown4E4 uint32
-	Unknown4E8 []uint32
+	// Native00c0849c/003a9718 constrain ordinary spawning to a named group in
+	// this slice. -1/EmptyDefinitionHash leave the activity default in effect.
+	SpawnOverrideSlice int32
+	SpawnPointName     uint32
+	Unknown4D0         bool
+	Unknown4D4         float32
+	Unknown4D8         int32
+	Source             SensorReference
+	Unknown4E4         uint32
+	Unknown4E8         []uint32
 }
 
 // initialActivityLifetimeState uses explicit native null references and sentinels.
@@ -195,7 +205,7 @@ func initialActivityLifetimeState(phase ActivityLifetimePhase) ActivityLifetimeS
 	return ActivityLifetimeState{
 		Phase: phase, Unknown01: -1, Unknown02: true,
 		PhaseIndex: -1, PhaseHash: EmptyDefinitionHash, MapBubble: -1,
-		Unknown4C8: -1, Unknown4CC: EmptyDefinitionHash, Unknown4D8: -1,
+		SpawnOverrideSlice: -1, SpawnPointName: EmptyDefinitionHash, Unknown4D8: -1,
 		Source: nullSensorReference(), Unknown4E4: EmptyDefinitionHash,
 	}
 }
@@ -212,7 +222,7 @@ type SensorParameter struct {
 }
 
 func (s ActivityLifetimeState) record(reset bool) (initialSensorRecord, error) {
-	if s.Phase < -1 || s.Phase > 14 || s.Unknown01 < -1 || s.Unknown01 > 6 || s.Unknown4C8 < -1 || s.Unknown4C8 > 1022 || len(s.Parameters) > 50 || len(s.Unknown4E8) > 6 {
+	if s.Phase < -1 || s.Phase > 14 || s.Unknown01 < -1 || s.Unknown01 > 6 || s.SpawnOverrideSlice < -1 || s.SpawnOverrideSlice > 1022 || len(s.Parameters) > 50 || len(s.Unknown4E8) > 6 {
 		return initialSensorRecord{}, fmt.Errorf("lifetime state exceeds native bounds")
 	}
 	var w SchemaBitWriter
@@ -234,8 +244,8 @@ func (s ActivityLifetimeState) record(reset bool) (initialSensorRecord, error) {
 		}
 	}
 	w.WriteUint(uint64(uint32(s.Unknown4C4)^0x80000000), 32)
-	w.WriteUint(uint64(s.Unknown4C8+1), 10)
-	w.WriteUint(uint64(s.Unknown4CC), 32)
+	w.WriteUint(uint64(s.SpawnOverrideSlice+1), 10)
+	w.WriteUint(uint64(s.SpawnPointName), 32)
 	w.WriteBit(s.Unknown4D0)
 	w.WriteUint(uint64(math.Float32bits(s.Unknown4D4)), 32)
 	w.WriteUint(uint64(uint32(s.Unknown4D8)^0x80000000), 32)
@@ -341,8 +351,8 @@ func readActivityLifetimeRecord(record initialSensorRecord) (ActivityLifetimeSta
 		s.Parameters = append(s.Parameters, p)
 	}
 	s.Unknown4C4 = int32(uint32(r.u(32)) ^ 0x80000000)
-	s.Unknown4C8 = int32(r.u(10)) - 1
-	s.Unknown4CC = uint32(r.u(32))
+	s.SpawnOverrideSlice = int32(r.u(10)) - 1
+	s.SpawnPointName = uint32(r.u(32))
 	s.Unknown4D0 = r.bit()
 	s.Unknown4D4 = math.Float32frombits(uint32(r.u(32)))
 	s.Unknown4D8 = int32(uint32(r.u(32)) ^ 0x80000000)

@@ -91,7 +91,7 @@ encoder always marks it absent and the decoder discards it into a temporary.
 +0x00  byte   resolver state
 +0x01  byte   activity type or flags
 +0x02  int16  resolved activity index; -1 is an observed sentinel
-+0x04  byte   unresolved field
++0x04  int8   checkpoint ordinal in the activity node; -1 selects fresh start
 +0x05  byte   activity identifier[40]
 +0x2d  byte   padding[3]
 +0x30  uint32 activity-identifier hash

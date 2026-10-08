@@ -109,7 +109,7 @@ func startupLifetimeTransition(previous, next ActivityLifetimePhase) bool {
 func (p *missionCommandPreparation) prepareStoryStartup(catalog string, commands []storySensorCommand) (missionPublicationStage, int, error) {
 	command := commands[0]
 	next, ok := command.State.(ActivityLifetimeState)
-	if !ok || command.Role != 1 || p.core.Role != SelectedAccountPrimaryStream || command.Registry != activityScoreboardKey.Key || !p.core.Definition.GameplayClockInitiallyPaused {
+	if !ok || command.Role != 1 || p.core.Role != SelectedAccountPrimaryStream || command.Registry != p.core.lifetimeSensorKey().Key || !p.core.Definition.GameplayClockInitiallyPaused {
 		return missionPublicationStage{}, 0, nil
 	}
 	key, err := command.sensorKey(catalog)

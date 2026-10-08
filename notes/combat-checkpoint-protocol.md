@@ -94,6 +94,39 @@ counts a kill only with an owned attacker. The same character must still match
 the admitted DB owner. Precision/primary/XP tag policies remain unchanged.
 This removes the old length gates and misadventure-specific tag exception.
 
+### October7: authored combatant identity on Ir Yût's actual death
+
+The fixed Council actor's native kill report6745 (`serial=1df5c9f7`) carries
+victim identity `+04=7e1ba541`. This is the FNV-1 hash of
+`r1_s2_raid_moon0_major0`, not the base AI's generic `major_wizard_a` hash
+`04cea092`. Squad definition `8108e33e` supplies this authored name at candidate
+offsets84/184/284 and in their embedded `80801333` records at120/124,
+220/224 and320/324. Each candidate references Ir Yût entity `8109621a`.
+This supports naming combat identity `+04` **CombatantNameHash**. It is an
+authored semantic identity, not a runtime actor handle or sensor index.
+
+The same report's actor `+10=19c57e65` hashes to `cell_1`. Fixed actor config
+`8108e2bd` names this member at+a98, identifies `51d22aa9:2:37` at+a88,
+and binds squad `51d22aa9:1:36` at+aa8. Squad36's config `8108e3fc` references
+definition `8108e33e` at+428. Many other squad definitions use `cell_1`, so this
+field alone cannot identify the boss. Its general producer semantics remain
+unrecovered; retain `Unknown10` outside this documented join.
+
+The actual kill has the owned character as attacker, zero victim character key,
+and native terminal kill tags. Read-only actor sampling separately observed
+damage-dead before retirement. That corroborates a true kill; a C06 zero-vitality
+or retired report alone still cannot distinguish death from cleanup. C12 does
+**not** encode the actor authority generation. Server acceptance must validate
+the admitted reporter, active phase/scene and enabled authored actor, then
+deduplicate the incident; do not describe those checks as a generation carried
+by the report. The name was unique to this squad definition in the current
+Crota extract set, not proven globally unique across the game.
+
+Package hashes, offsets, preimages and exact report identity are retained in
+`captures/ps3/analysis/20261007-encounter-workflow/ir-yut-combatant-identity.json`;
+native death samples are in
+`captures/rpcs3/analysis/20261007-crota-review/ir-yut-native-death.json`.
+
 Ghidra's read-only1.24 inspection reconfirmed the contextual type35 dispatch at
 00e45664..00e456cc; it does not establish a universal64-bit width. Attacker/victim
 semantics are supported by the independent retail corpus and these actual
@@ -172,13 +205,22 @@ value and the transition channel's visual meaning remain unresolved.
 | 0 | On server phase other than0 or3, copy its reference byte/index/hash, record a start tick, enter1. |
 | 1 | Wait for `00350a50` and `003509fc`; submit the copied reference through `0035097c`, enter2. |
 | 2 | Wait for `00350a8c`'s current slice index to equal the copied index (`00158e1c`), enter3. |
-| 3 | Wait for server phase3, perform completion work, return0. |
+| 3 | Wait for server phase3; if the reset machine is idle, request a missing local avatar through `0072932c`; return0. |
 
 The phase1 helpers require a valid slice index and an active local slice-state
 record whose byte1 is not6. The request helper writes index/hash/reference byte
 into the slice-set manager (`+3a4/+3a8/+3ac`). The reference byte's precise
 meaning remains unknown. Phase2's inspected comparison is the index alone;
 this is not permission for the server to omit its own scene/hash validation.
+
+`0072932c` enumerates the local player's simulator slot and requests spawn
+kind0 when player+644 has no avatar. The request passes through `003a86c0`
+and internal message0x52; handler `003ac354` sets player+0c bit0 and records
+the requested kind. The normal spawn tick consumes it through `003a9718`.
+Reset completion (`00391100`) also invokes `0072932c`. Restoring an already
+idle server load tuple does not execute either completion path. This matters
+for transport replacement after a checkpoint with restricted respawns; see
+the AI/AJ investigation in `progress_logs/2026-10-06-crotas-end.md`.
 
 ### Capture consequences and remaining implementation defects
 
@@ -228,19 +270,49 @@ S05 clock 1765: [1, 0, 0.4]   1780: [2, 0, 0.6]   1795: [3, 0, 0.9]
 Connection16's `972b0f9c:4:1`, catalog name `taken_fx_objects[1]`, advances that
 integer from5 through71 even with the float unchanged at0; most updates are20
 S05 ticks apart. These are FX objects using the same schema as the door controls,
-which further argues against assigning a door-specific enum to the layout. This strongly
-supports a command/revision role, rather than a small door-state enum or a
-counter incremented only when the value changes. The second integer may
-participate in reset/acknowledgement, but its consumer has not been established.
-Keep the unknown-field names until that consumer is recovered.
+which rules out a door-specific enum for this shared layout.
 
-This narrows the interpretation of the known Warmind and Lair door writes:
-the float is a better candidate for the commanded parameter, and the leading
-integer distinguishes successive commands. It still does not establish that
-1 means open for every authored object, or independently validate the hangar
-door26 write. See [object/interaction evidence](mission-player-interaction-state.md).
+The original PS3 1.24 consumer is now recovered. `005bbea4` reads dynamic
+argument `8080279a` and compares each channel's first integer against its
+retained revision. A strictly newer revision invokes that channel's setter.
+A strictly newer second integer selects the immediate update path: the setter
+copies the target into the current value as well, bypassing interpolation.
+The three setters (`005ba948`, `005ba7a0`, `005ba408`) clamp targets to 0..1.
+The fields are now named `Channel0Revision`, `Channel0ImmediateRevision`,
+`Channel0Target`, and the corresponding channel1/channel2 fields. Numeric
+channel names are deliberate: their purpose depends on the authored device;
+this does not establish a universal power/position/door-open mapping.
+
+Sensed builder `005bc0a4` returns the retained revisions **and target values**
+in `80802a74`. Its floats are not the device's current interpolated values.
+Therefore a sensed target of1 does not prove that a bridge has finished
+forming or a door has finished opening. The native current/target pairs are
++78/+80, +2d8/+2e0, and +190/+198; revision pairs are at+3e0, +3e8 and+3f0.
+These are native component offsets, not wire offsets. Read-only inspection of
+the spawned Crota entrance sigil resolved this component through its authored
+`80800568` interface. No game memory patch was needed to recover the consumer.
+
+The Warmind and Lair updates thus supply a new channel2 revision and normalized
+target. Their visible door behavior remains the evidence for each specific
+object's target direction. This does not independently validate the separate
+hangar door26 write. See [object/interaction evidence](mission-player-interaction-state.md).
 
 ## Mission timing: preserve separate mechanisms
+
+Checkpoint support is registered on `activityDefinition.Checkpoints` in
+`v2/internal/bap/activity_definitions.go` (with the raid definitions constructed
+in `crotas_end.go`). The policy supplies eligible scenes/phases, entry scene
+metadata, solo-roster authority, retry event, countdown, scene generator and
+reset callback. `checkpoint_definition.go` resolves admission/wipe controller
+identities from that activity's authored catalog. Shared transport, combat and
+startup handlers consult this capability rather than strike/raid names.
+
+The common unload/rejoin state machine lives in `checkpoint*.go`, with request
+routing in `mission_checkpoint_transport.go` and ownership checks in
+`mission_checkpoint_hooks.go`. Encounter constructors still own their authored
+sensor state. An absent policy or unlisted scene/phase does not enable recovery;
+the existing verified-solo restriction remains. Crota's four-second countdown
+is reconstructed policy, not recovered retail party-wipe timing.
 
 There are at least three distinct mechanisms, which should not share one
 mission wall-clock timer:

@@ -404,7 +404,7 @@ func assertDarkStartupBehavior(t *testing.T, s *Session, prior startupAuditPrior
 	// the prior running state to survive instead of pretending a timer was sent.
 	timerKey := StorySensorKey{0xbdf3e29c, 17, 30}
 	timer, ok := prior.retained[timerKey].(missionTimerState)
-	if !ok || !timer.Running || int64(lastSample) >= int64(timer.Unknown14)+int64(timer.Unknown10) || !reflect.DeepEqual(core.MissionAuthority[timerKey], timer) {
+	if !ok || !timer.Running || int64(lastSample) >= int64(timer.SampleTick)+int64(timer.RemainingTicks) || !reflect.DeepEqual(core.MissionAuthority[timerKey], timer) {
 		t.Fatal("ambient timer was absent, due, or changed during unrelated startup", timer, lastSample)
 	}
 	for key, state := range prior.retained {

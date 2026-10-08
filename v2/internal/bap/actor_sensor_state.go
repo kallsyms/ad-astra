@@ -69,9 +69,13 @@ type ActorHashCommand struct{ Unknown00 uint32 }
 type ActorRealCommand struct{ Unknown00 float32 }
 type ActorEmptyCommand struct{}
 type ActorPairCommand struct{ Unknown00, Unknown01 uint8 }
+
+// ActorToggleCommand adds or removes a named AI input in the actor's retained
+// six-entry set. Native002892bc dispatches to0022fd44/0022fe58;00237718 resolves
+// these names against the authored80801341 input table before AI evaluation.
 type ActorToggleCommand struct {
-	Unknown00 uint32
-	Unknown04 bool
+	NameHash uint32
+	Enabled  bool
 }
 type ActorArgumentCommand ActorRouteArgument
 type ActorPerformanceCommand struct {
@@ -166,8 +170,8 @@ func (c ActorCommand) write(w *SchemaBitWriter) error {
 		w.WriteUint(uint64(k.Unknown00), 5)
 		w.WriteUint(uint64(k.Unknown01), 5)
 	case ActorToggleCommand:
-		w.WriteUint(uint64(k.Unknown00), 32)
-		w.WriteBit(k.Unknown04)
+		w.WriteUint(uint64(k.NameHash), 32)
+		w.WriteBit(k.Enabled)
 	case ActorArgumentCommand:
 		w.WriteUint(uint64(k.Name), 32)
 		if err := writeActorReals(w, k.Values[:]); err != nil {

@@ -13,7 +13,7 @@ def put(blob, offset, value):
 
 
 def candidates():
-    blob = bytearray(256)
+    blob = bytearray(512)
     put(blob, 0, len(blob))
     for field, header, cls, count in [(0x1c, 0x40, 0x808014d6, 1),
                                      (0x54, 0x80, 0x80801348, 2)]:
@@ -23,12 +23,15 @@ def candidates():
         put(blob, header, count)
         put(blob, header + 4, cls)
     put(blob, 0x50, 0xabcdef01)
-    for entry, payload, tag in [(0x90, 0xc4, 0x80cd0001), (0x9c, 0xd4, 0x80cd0002)]:
+    for entry, payload, tag in [(0x90, 0xc4, 0x80cd0001), (0x9c, 0x154, 0x80cd0002)]:
         put(blob, entry, payload - entry)
         put(blob, entry + 4, 0x11223344)
         put(blob, entry + 8, 7)  # Unresolved metadata, never interpreted as demand.
         put(blob, payload - 4, 0x80800406)
         put(blob, payload, tag)
+        put(blob, payload + 4, 12)
+        put(blob, payload + 8, 0x80800906)
+        put(blob, payload + 28, 0x3f800000)  # Identity quaternion.
     return blob
 
 

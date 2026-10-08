@@ -1,0 +1,229 @@
+{
+  "trial": "2026-10-07 corrected squad quota Bridge-entry acceptance",
+  "server_sha256": "87783c8f5ed461ac67f9b5e8a0737871b1f132de4b7a588535b8badfb2e7449c",
+  "fixture_patch": "captures/rpcs3/analysis/20261007-crota-review/bridge-entry-quota-filter-fixture.patch",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "client_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "assistance": [
+    "guarded player travel to measured far-bank landing",
+    "player vitality refresh and super refill",
+    "ordinary controller movement and super attacks"
+  ],
+  "scope": "Far-bank infantry (14), Wizards (2), Ogres (2) killed; Hall phase entered. This entry fixture does not validate entrance, sword crossing, durable checkpoints, or the whole raid. Physical Hall passage checked separately.",
+  "final_state": {
+    "instance": "crotas-end-1f97bca840b6d1a6928617a165149a56",
+    "revision": 619,
+    "state": {
+      "abyssFinale": {
+        "stage": -1
+      },
+      "abyssRegion": "lower",
+      "abyssSquads": [
+        {},
+        {},
+        {},
+        {}
+      ],
+      "abyssStarted": false,
+      "bridgeStarted": true,
+      "checkpointRequired": false,
+      "entranceActivated": false,
+      "entranceBuildPublished": false,
+      "hall": {
+        "chestSaved": false,
+        "shriekers": [
+          {},
+          {}
+        ],
+        "started": false
+      },
+      "interrupted": false,
+      "lensBridge": {
+        "completed": true,
+        "crossing": {
+          "sequence": 1
+        },
+        "defenseSquads": {
+          "51": {
+            "defeated": true,
+            "name": "sq_boss_left",
+            "observation": {
+              "authorityGeneration": 1,
+              "completedGeneration": 1,
+              "consumedByTemplate": [
+                1
+              ],
+              "generation": 1,
+              "sequence": 32
+            }
+          },
+          "53": {
+            "defeated": true,
+            "name": "sq_boss_right",
+            "observation": {
+              "authorityGeneration": 1,
+              "completedGeneration": 1,
+              "consumedByTemplate": [
+                1
+              ],
+              "generation": 1,
+              "sequence": 64
+            }
+          }
+        },
+        "defenseTotemCharging": false,
+        "defenseWave": 2,
+        "direction": 0,
+        "gatekeepers": [
+          {
+            "defeated": false,
+            "observation": {},
+            "spawned": false
+          },
+          {},
+          {}
+        ],
+        "plates": {
+          "near": {
+            "occupied": false,
+            "sequence": 2
+          }
+        },
+        "progressMillis": 28000,
+        "revision": 4,
+        "segments": 7,
+        "swordbearer": {
+          "authorityGeneration": 1,
+          "generation": 1,
+          "sequence": 23
+        },
+        "totems": [
+          {},
+          {},
+          {},
+          {}
+        ],
+        "updatedAt": 1791412746032
+      },
+      "observationEpoch": 0,
+      "phase": "hall",
+      "scene": "hall",
+      "sceneEpoch": 4,
+      "started": true,
+      "stats": {
+        "deaths": 0,
+        "kills": 18,
+        "precision": 0,
+        "primary": 0
+      }
+    }
+  },
+  "terminal_events": [
+    {
+      "revision": 609,
+      "event": {
+        "event_id": "combat/1/kill/7876e188",
+        "type": "combat.report",
+        "data": {
+          "kind": "kill",
+          "precision": false,
+          "primary": false,
+          "xp": 0
+        }
+      }
+    },
+    {
+      "revision": 610,
+      "event": {
+        "event_id": "combat/1/kill/7876e188/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 611,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64",
+        "type": "raid.bridge.squad",
+        "data": {
+          "atUnixMilli": 1791413595718,
+          "authorityGeneration": 1,
+          "consumedByTemplate": [
+            1
+          ],
+          "epoch": 3,
+          "index": 53,
+          "quota": [
+            1
+          ],
+          "referenceMatchedMemberCount": 0,
+          "sequence": 64
+        }
+      }
+    },
+    {
+      "revision": 612,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 613,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/1",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 614,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/2",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 615,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/3",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 616,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/4",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 617,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/5",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 618,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/6",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 619,
+      "event": {
+        "event_id": "raid/3/observation/0/bridge/squad/53/64/7",
+        "type": "command.delivered",
+        "data": null
+      }
+    }
+  ]
+}

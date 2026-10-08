@@ -35,7 +35,7 @@ func TestCheckpointClockLateWriteKeepsExactAdmission(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			stage, err := checkpointGameplayStage(body, clock)
+			stage, err := checkpointGameplayStageFor(body, clock, activityScoreboardKey)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -54,8 +54,8 @@ func TestCheckpointClockLateWriteKeepsExactAdmission(t *testing.T) {
 			row.missionPublication = receipt
 			owner := &storyDeliveryOwner{target: s, core: core, generation: 4}
 			core.MissionPublishing = true
-			c := &devilsCheckpointSession{pending: &devilsCheckpointDelivery{
-				plan: devilsCheckpointPlan{Next: devilsLairCheckpoint{step: 1}, Actions: []devilsCheckpointAction{{Kind: "membership", Membership: &towerMembership{Revision: 99}}}},
+			c := &checkpointSession{pending: &checkpointDelivery{
+				plan: checkpointPlan{Next: sceneCheckpoint{step: 1}, Actions: []checkpointAction{{Kind: "membership", Membership: &towerMembership{Revision: 99}}}},
 				rows: []SelectedAccountResponse{row}, owner: owner,
 				batch: &storyDeliveryBatch{rows: []SelectedAccountResponse{row}, receipt: receipt},
 			}}
@@ -119,7 +119,7 @@ func TestCheckpointClockLateWriteKeepsExactAdmission(t *testing.T) {
 	}
 }
 
-func checkpointWipeSession(t *testing.T) (*devilsCheckpointSession, *activityInstance, *Session, context.Context) {
+func checkpointWipeSession(t *testing.T) (*checkpointSession, *activityInstance, *Session, context.Context) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	t.Cleanup(cancel)
@@ -147,10 +147,10 @@ func checkpointWipeSession(t *testing.T) (*devilsCheckpointSession, *activityIns
 	s := &Session{selectedCore: core, selectedCoreOwned: true, restorationSocket: 1, resourceJoinGeneration: 4, conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext()), outbound: make(chan outboundBatch, 4)}
 	a := &activityInstance{kind: "devils-lair", game: g}
 	a.sockets[0], s.activity = s, a
-	c := &a.devilsCheckpoint
-	policy, _ := devilsCheckpointPolicy("blast")
+	c := &a.checkpoint
+	policy, _ := missionCheckpointScene("devils-lair", "blast")
 	wire := s.restorationWire()
-	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: policy.Hash}
+	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: checkpointSceneReference(t, policy).Hash}
 	wire.sensorOwners[policy.Index>>3] = bubbleSensorOwner{owner: 123, enabled: true, generation: 1}
 	wire.sensorSequence = 100
 	t.Cleanup(c.cancel)
@@ -195,7 +195,7 @@ func TestCheckpointCountdownFailureRetriesTypedOwnedPublication(t *testing.T) {
 		t.Fatal(err)
 	}
 	state := s.selectedCore.MissionAuthority[key].(HardWipeState)
-	if c.timer == nil || !c.countdownPublished || c.pending != nil || c.state.step != 0 || !state.Timer.Running || state.Timer.Unknown14 != int32(sequence)-1 || state.Timer.Unknown10 != int32(game.DevilsLairSoloWipeCountdown/sensorClockTick) {
+	if c.timer == nil || !c.countdownPublished || c.pending != nil || c.state.step != 0 || !state.Timer.Running || state.Timer.SampleTick != int32(sequence)-1 || state.Timer.RemainingTicks != int32(game.DevilsLairSoloWipeCountdown/sensorClockTick) {
 		t.Fatal("countdown did not bind final header or wait for receipt")
 	}
 }

@@ -15,6 +15,12 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 	var annotations []namedSensorInitialState
 	var err error
 	switch {
+	case (core.Story.Kind == "crotas-end" || core.Story.Kind == "crotas-end-hard") && scene.MapBubble == 2:
+		annotations = crotasEndEntranceAnnotations()
+	case (core.Story.Kind == "crotas-end" || core.Story.Kind == "crotas-end-hard") && scene.MapBubble == 0:
+		annotations = crotasEndAbyssAnnotations()
+	case (core.Story.Kind == "crotas-end" || core.Story.Kind == "crotas-end-hard") && scene.MapBubble == 4:
+		annotations = crotasEndBridgeAnnotations()
 	case core.Story.Kind == "restoration" && scene.MapBubble == 13:
 		annotations, err = generatedRestorationDockInitialAnnotations(scene)
 	case core.Story.Kind == "warmind" && scene.MapBubble == 11:
@@ -94,6 +100,14 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 }
 
 func storySceneFilters(kind string, mapBubble int32) []storySensorCommand {
+	if kind == "crotas-end" || kind == "crotas-end-hard" {
+		switch mapBubble {
+		case 0:
+			return crotasEndAbyssFilters()
+		case 4:
+			return crotasEndSwordFilter()
+		}
+	}
 	if kind == "dark-within" && mapBubble == 8 {
 		return []storySensorCommand{{Registry: 0x41d61614, Name: "obj_placement_m1_o1b._object_filter", Family: 33, State: ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: 1051069757}}}}}
 	}
@@ -141,8 +155,8 @@ func darkWithinLunarAnnotations(scene packageSceneDefinition) ([]namedSensorInit
 		return nil, err
 	}
 	annotations = append(annotations,
-		namedSensorInitialState{Registry: registry, Name: "obj_placement_m1_o1b._object", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Unknown08: 1}}}}}},
-		namedSensorInitialState{Registry: registry, Name: "o_door01", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1}}}}}},
+		namedSensorInitialState{Registry: registry, Name: "obj_placement_m1_o1b._object", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}}, {Fields: &ObjectArgumentFields{Channel0Target: 1}}}}}},
+		namedSensorInitialState{Registry: registry, Name: "o_door01", Family: 4, State: SensorInitialState{Object: &ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel0Target: 1}}}}}},
 	)
 	return annotations, nil
 }
@@ -182,8 +196,8 @@ func (core *selectedAccountCore) initializeStoryWorldScene(scene packageSceneDef
 			return err
 		}
 		for target, state := range map[StorySensorKey]missionSensorState{
-			key:       ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: device.token}}},
-			objectKey: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1, Reference: &key}}, {Fields: &ObjectArgumentFields{Unknown08: 1}}}},
+			key:       interactionTokenFilter(device.token),
+			objectKey: initialFilteredInteraction(key),
 		} {
 			if _, exists := core.MissionAuthority[target]; !exists {
 				if _, _, err := core.applyMissionSensorCommand(target, state, false, core.MissionClock); err != nil {

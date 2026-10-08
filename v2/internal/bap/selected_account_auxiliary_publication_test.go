@@ -22,7 +22,7 @@ func TestAuxiliaryAdmissionPublishesWithoutHeartbeat(t *testing.T) {
 		main.activityServiceEntropy = bytes.NewReader(token[:])
 		aux := &Session{id: "auxiliary", role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
 		main.server.Registry.register(aux)
-		if err := aux.issueActivityServiceLease(); err != nil {
+		if err := aux.issueActivityServiceLease(nil); err != nil {
 			t.Fatal(err)
 		}
 		if aux.serviceToken != token || aux.resourceJoinRole != SelectedAccountCurrentWorldStream {

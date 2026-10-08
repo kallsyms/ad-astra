@@ -19,7 +19,7 @@ const (
 // CurrentReference overrides the initial values when the owner has one.
 type ActivityGlobalDefinition struct {
 	ActivityIndex                  int16
-	Scenario                       string
+	ActivityIdentifier             string
 	BubbleCount                    int32
 	DisabledBubbles                []int
 	InitialLoad                    InitialActivityLoad
@@ -40,11 +40,11 @@ type ActivityGlobalInputs struct {
 }
 
 func (d ActivityGlobalDefinition) State(in ActivityGlobalInputs) (GlobalActivityState, error) {
-	if len(d.Scenario) > 40 || d.BubbleCount < 0 || d.BubbleCount > 64 || in.InstanceTime.Unix() < 0 {
+	if len(d.ActivityIdentifier) > 40 || d.BubbleCount < 0 || d.BubbleCount > 64 || in.InstanceTime.Unix() < 0 {
 		return GlobalActivityState{}, fmt.Errorf("invalid global activity definition or instance time")
 	}
-	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, InsertionPoint: d.InitialInsertion, SpawnHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Valid: true, VariableStateHash: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, Unknown04: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
-	copy(s.ScenarioIdentifier[:], d.Scenario)
+	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, InsertionPoint: d.InitialInsertion, SpawnHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Valid: true, VariableStateHash: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
+	copy(s.ActivityIdentifier[:], d.ActivityIdentifier)
 	for i := range s.BubbleStates {
 		s.BubbleStates[i] = -1
 		if i < int(d.BubbleCount) {
@@ -105,7 +105,7 @@ func activityGlobalDefinition(selection DirectorSelection) (ActivityGlobalDefini
 	// Story/strike gameplay and cinematic-only admissions begin at zero. Social
 	// and patrol clocks are already running and require a publication-time sample.
 	switch selection.ActivityType {
-	case directorActivityTypeStory, directorActivityTypeStrike, directorActivityTypeCinematic:
+	case directorActivityTypeStory, directorActivityTypeStrike, directorActivityTypeCinematic, directorActivityTypeMoonRaid:
 		d.GameplayClockInitiallyPaused = true
 	}
 	return d, nil

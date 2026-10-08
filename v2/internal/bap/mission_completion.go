@@ -261,20 +261,23 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		return err
 	}
 	primary.mu.Lock()
-	if core := primary.selectedCore; core != nil {
-		key := StorySensorKey{0x4786c0e0, 15, 0}
-		board, ok := core.MissionAuthority[key].(ActivityScoreboard)
-		if !ok {
-			board = ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: resourcePointer(core.Join.Identity.CharacterKey)}})}
-		}
-		if board.Players != nil && len(*board.Players) > 0 {
-			(*board.Players)[0].Rewards = &rewards
-		}
-		if core.MissionAuthority == nil {
-			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
-		}
-		core.MissionAuthority[key] = board
+	if primary.selectedCore == nil {
+		primary.mu.Unlock()
+		return fmt.Errorf("mission completion admission unavailable")
 	}
+	core := primary.selectedCore
+	scoreboardKey := core.scoreboardSensorKey()
+	board, ok := core.MissionAuthority[scoreboardKey].(ActivityScoreboard)
+	if !ok {
+		board = ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{CharacterKey: resourcePointer(core.Join.Identity.CharacterKey)}})}
+	}
+	if board.Players != nil && len(*board.Players) > 0 {
+		(*board.Players)[0].Rewards = &rewards
+	}
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+	}
+	core.MissionAuthority[scoreboardKey] = board
 	token := primary.serviceToken
 	primary.mu.Unlock()
 	statusBody := buildMissionCompletedStatusFor(token, policy.activity, policy.statusValue)
@@ -297,12 +300,12 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	// Each adapter can supply its native results preparation. Guardian uses
 	// the ship cinematic's retirement instead of an immediate controller change.
 	resultsName := strings.ReplaceAll(a.kind, "-", "_")
-	if _, err := storyEffectCommands("results.prepare/" + resultsName); err == nil || a.kind == "devils-lair" {
+	if _, err := storyEffectCommands("results.prepare/" + resultsName); err == nil || a.kind == "devils-lair" || a.isCrotasEnd() {
 		if err = project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err
 		}
 	}
-	if err = a.sendMissionRecord(ctx, StorySensorKey{0x4786c0e0, 15, 0}, rewardRecord, rewardBits); err != nil {
+	if err = a.sendMissionRecord(ctx, scoreboardKey, rewardRecord, rewardBits); err != nil {
 		return err
 	}
 	if a.kind == "guardian-intro" {
@@ -418,14 +421,18 @@ func (a *activityInstance) sendMissionCountdown(ctx context.Context, remaining i
 		return err
 	}
 	primary.mu.Lock()
-	if core := primary.selectedCore; core != nil {
-		if core.MissionAuthority == nil {
-			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
-		}
-		core.MissionAuthority[StorySensorKey{0x4786c0e0, 17, 2}] = missionTimerState{missionCountdownState(remaining, int32(ticks))}
+	if primary.selectedCore == nil {
+		primary.mu.Unlock()
+		return fmt.Errorf("mission countdown admission unavailable")
 	}
+	core := primary.selectedCore
+	timerKey := core.activityTimerSensorKey()
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
+	}
+	core.MissionAuthority[timerKey] = missionTimerState{missionCountdownState(remaining, int32(ticks))}
 	primary.mu.Unlock()
-	return a.sendMissionRecord(ctx, StorySensorKey{0x4786c0e0, 17, 2}, record, n)
+	return a.sendMissionRecord(ctx, timerKey, record, n)
 }
 
 func (a *activityInstance) sendMissionRecord(ctx context.Context, key StorySensorKey, record []byte, n int) error {

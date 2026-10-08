@@ -1,0 +1,55 @@
+{
+  "trial": "AM",
+  "date": "2026-10-07",
+  "executable_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "activity_selector": "08bc87f3eb0610d0d0bd8f03",
+  "map": {
+    "table": "810b000a",
+    "placement_index": 23,
+    "template": "810b001e",
+    "anchor": [
+      4.0,
+      -210.0,
+      -964.1292114257812
+    ]
+  },
+  "candidate": {
+    "requested": [
+      6.0,
+      -210.0,
+      -963.6292114257812
+    ],
+    "observed": [
+      6.01085901260376,
+      -209.99908447265625,
+      -963.8753662109375
+    ],
+    "result": "relocation did not settle at the requested position",
+    "write_retried": false
+  },
+  "measured_route": {
+    "path": "tools/input_examples/routes/crotas_end_static_first_lantern.json",
+    "guarded_passes": 2,
+    "ordinary_input": {
+      "stick": "left",
+      "x": 0,
+      "y": -1,
+      "duration_seconds": 0.25
+    }
+  },
+  "native_observation": {
+    "component_definition": "808ea147",
+    "value_offset": "20",
+    "value_before": 0,
+    "value_after": 1,
+    "countdown_rate_word": "0x5000000"
+  },
+  "limitations": [
+    "No collision floor inferred statically; initial candidate was rejected after gravity settling.",
+    "No Darkness decrement verified in this trial; prior observed behavior is separately documented.",
+    "Combat deaths caused checkpoint reloads between probes.",
+    "A bounded player damage-refresh assist was attempted for the final replay and stopped on loss of playable camera; no enemy, lamp or mission-state writes.",
+    "No remainder-of-raid acceptance is established."
+  ]
+}

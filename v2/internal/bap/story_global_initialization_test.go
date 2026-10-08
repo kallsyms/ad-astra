@@ -47,10 +47,10 @@ func TestStoryAdmissionOwnsPrivateGlobals(t *testing.T) {
 							switch r.Key {
 							case timerKey:
 								timer, err := readActivityTimerRecord(initialSensorRecord{r.Data, r.Bits})
-								if err != nil || timer.Running != running || (sample >= 0 && timer.Unknown14 != sample) {
+								if err != nil || timer.Running != running || (sample >= 0 && timer.SampleTick != sample) {
 									t.Fatal("private countdown lost admission state", timer, err)
 								}
-								if running && (timer.Unknown08 != 300 || timer.Unknown10 != 300 || timer.Rate != 1) {
+								if running && (timer.MaxElapsedTicks != 300 || timer.RemainingTicks != 300 || timer.Rate != 1) {
 									t.Fatal("wrong initial countdown", timer)
 								}
 								found[r.Key] = true
@@ -74,7 +74,7 @@ func TestStoryAdmissionOwnsPrivateGlobals(t *testing.T) {
 				if !ok || len(filter.Predicates) != 1 || filter.Predicates[0] != (HashFilterPredicate{Hash: 0x4dc4ee04}) {
 					t.Fatal("wrong authored interaction filter", filter)
 				}
-				core.MissionAuthority[timerKey] = missionTimerState{ActivityTimerState{Unknown14: 901, Rate: 1}}
+				core.MissionAuthority[timerKey] = missionTimerState{ActivityTimerState{SampleTick: 901, Rate: 1}}
 				core.MissionAuthority[filterKey] = ObjectFilterState{}
 				refresh, err := s.destinationCoreSensorSnapshot(join)
 				if err != nil {

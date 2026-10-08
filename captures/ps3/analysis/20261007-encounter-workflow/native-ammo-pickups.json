@@ -1,0 +1,237 @@
+{
+  "scope": "Read-only PS3 1.24 native ammo identification, not an ammo grant or drop-rate policy.",
+  "elf_provenance": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "interface": {
+    "class": "8080225b",
+    "method_registry": "018c1968",
+    "guarded_parent_read": {
+      "pid": 354009,
+      "word": 2155881051
+    }
+  },
+  "globals": {
+    "pointer": "01ad6f1c",
+    "counts_by_slot_offset": [
+      "00",
+      "04",
+      "08"
+    ],
+    "list_head_offset": "0c",
+    "empty_handle": "ffffffff"
+  },
+  "pool": {
+    "descriptor": "01a21cb0",
+    "slots_base_offset": "08",
+    "slot_stride_offset": "0c",
+    "capacity_offset": "10",
+    "indirect_mask_offset": "24",
+    "observed_slot_stride": 24,
+    "resolve": "slot=base+(handle&1fff)*stride; component=(slot-(u32(slot+8)&mask))&ffffffff; validate component+14 equals full handle"
+  },
+  "runtime_component": {
+    "definition_handle": "00",
+    "definition_offset": "04",
+    "component_handle": "14",
+    "owner_entity_handle": "1c",
+    "ammo_slot": "1c8",
+    "remaining_pickup_fraction": "1cc",
+    "unknown_1d0": "1d0",
+    "next_component_handle": "1d4"
+  },
+  "definition": {
+    "signed_ammo_slot_offset": "188",
+    "default_fraction_offset": "190",
+    "initialization": "004c1280 copies slot and clamps default fraction to[0,1].004c1330 can override slot from creation argument+0c and amount from+08; therefore template identity alone need not determine ammo type."
+  },
+  "list_lifecycle": {
+    "initialize": "004c0cf0 clears counts and initializes empty head",
+    "insert": "004c14c4 links component+14 at head and prior head at component+1d4",
+    "remove": "004c13e8 decrements slot count and unlinks by full component handle"
+  },
+  "pickup": {
+    "handler": "004c1838",
+    "weapon_selection": "Requires slot0..2;009781a4 obtains the corresponding equipped weapon. Slot0 primary is confirmed by native/UI observation; slot1 special by ordinary collection with +18 HUD. Slot2 heavy follows native weapon-slot ordering and authored manager binding; no heavy pickup identified in this trial.",
+    "grant": "004c0de0 computes ammunition from the fraction and effective weapon capacity, grants reserve/optional magazine ammo, and returns the accepted fraction. The pickup subtracts that accepted fraction. Successful grant runs the configured follow-up/deletion path; a full weapon alone does not prove pickup success.",
+    "cleanup": "If definition+1a8 and fallback0045e7ec both yield invalid entity,0013f4b8 deletes owner; otherwise0013fd8c performs the configured replacement and remaining fraction becomes0."
+  },
+  "parent_dynamic_evidence": {
+    "pid": 354009,
+    "first_empty_sample": {
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "head": "ffffffff"
+    },
+    "after_five_actual_guard_kills": {
+      "counts": [
+        3,
+        0,
+        0
+      ],
+      "slots": [
+        0,
+        0,
+        0
+      ],
+      "remaining_fraction_approx": [
+        0.26,
+        0.33
+      ],
+      "entity_flags": "00018020",
+      "visual": "PRIMARY AMMO FULL; positions corresponded to killed guards",
+      "limit": "No heavy/special pickup identified in this sample."
+    },
+    "observer_acceptance": {
+      "stable": true,
+      "counts": {
+        "primary": 6,
+        "special": 3,
+        "heavy": 0
+      },
+      "component_definitions_by_slot": {
+        "0": [
+          "80aa9383"
+        ],
+        "1": [
+          "80aa937f"
+        ],
+        "2": []
+      },
+      "special_collection": "Parent reported actual ordinary collection with +18 HUD; no ammo writes."
+    }
+  },
+  "observer": "tools/rpcs3_ammo_pickups.py",
+  "limits": [
+    "Heavy authored drop entity80a6a228 recovered from player drop manager; its live pickup component remains unobserved.",
+    "Native probability inputs recovered, but initial ammunition policy and complete curve/time behavior remain unresolved; absence of heavy among20 kills is not proof of failure.",
+    "Ammo synthesis items exist in investment metadata, but this trace did not prove their client/server use handshake or server support.",
+    "Reported positions are object locations, not validated player teleport landing points."
+  ],
+  "authored_components": {
+    "80aa937f": {
+      "config_class": "8080270b",
+      "root_offset": "244",
+      "ammo_slot": 1,
+      "default_fraction": 0.5,
+      "sha256": "7dd68d1cac7ad106de4b14724e20d75dea18b2f3292e7c3282061c1942d7b688",
+      "size": 1112,
+      "source_package": "ps3_globals_0154_3.pkg (manifest-derived merged package set)"
+    },
+    "80aa9383": {
+      "config_class": "8080270b",
+      "root_offset": "244",
+      "ammo_slot": 0,
+      "default_fraction": 0.5,
+      "sha256": "f84b8e18835ac84a98a5d032c7efc19403824de52e495b518daa135a441a546a",
+      "size": 1112,
+      "source_package": "ps3_globals_0154_3.pkg (manifest-derived merged package set)"
+    }
+  },
+  "drop_manager": {
+    "interface": "808026dd",
+    "config_class": "808028c2",
+    "definition": "80a6a0ad",
+    "definition_root": "2c0",
+    "source_package": "ps3_investment_assets_0135_4.pkg (manifest-derived merged package set)",
+    "sha256": "e17458629539a40a5882281001e0305408d89f882ac4fa5753308315061eccbd",
+    "slot_definitions": {
+      "start": "f0",
+      "stride": "c0",
+      "entity_offset": "10",
+      "fraction_min_offset": "14",
+      "fraction_max_offset": "18",
+      "weight_offset": "1c"
+    },
+    "entities": [
+      "80a6a226",
+      "80a6a227",
+      "80a6a228"
+    ],
+    "fraction_range": [
+      0.25,
+      0.333
+    ],
+    "weights": [
+      1,
+      0.4,
+      0.1
+    ],
+    "policy": "005e5dd8 combines authored curves, native weapon ammo fraction, elapsed per-player cadence and probability selection; this is not a fixed kill-count drop schedule.005e5600 creates the selected entity and overrides pickup slot/fraction.",
+    "heavy_suppression": {
+      "runtime_byte": "14c",
+      "boolean_parameter_token": "6d94be13",
+      "initializer": "005e50c0",
+      "consumer": "005e5dd8 forcibly zeros slot2 probability when set",
+      "token_initializer": "005e7f9c..005e7fc4",
+      "meaning": "Unknown Boolean parameter; do not label PvP without producer evidence.",
+      "live_value": 0,
+      "live_guard": "Parent revalidated definition/schema/full component handle and current player owner637239993 under PID354009. No active heavy-suppression defect established."
+    }
+  },
+  "owned_weapon_ammo": {
+    "observer": "tools/rpcs3_weapon_ammo.py",
+    "independent_fixture": "tools/tests/fixtures/owned-weapon-ammo.json",
+    "selector": {
+      "definition": "80a75112",
+      "config_schema": "808024b2",
+      "interface": "8080270c",
+      "binding_table": "80a75110",
+      "getter": "004d5f2c (native808024b4 method5)",
+      "slots": "u32(runtime+110+slot*0c), slots0..2",
+      "active_slot": "u32(runtime+100) via004d5ff8"
+    },
+    "weapon_state_chain": [
+      "Validate selected weapon entity full handle at entity+0c.002ff4b8 reads its+78 component handle.",
+      "Resolve that handle through native indirection pool; validate full component handle+14 and weapon owner+1c.",
+      "0094f5e0 returns component+40;002ffe68 loads the second state handle from its+10 (component+50).",
+      "Resolve second state component and its ownership.002ffe68 reads magazine handle/offset at state+564/+568.",
+      "Resolve magazine parent, validate ownership and embedded schema80802135. Observed magazine+18/+1c repeats parent handle/offset; signed parent link+0c leads directly back to that component."
+    ],
+    "fields": {
+      "reserve_count": "u32(magazine+184), getter00311280",
+      "loaded_count": "u32(magazine+188), getter0031128c",
+      "magazine_capacity": "f32(magazine+a4), integer getter00310af0",
+      "total_capacity_stat": "f32(magazine+cc), getter00310b08"
+    },
+    "native_grant": "003116f8 bounds loaded grant by magazine capacity minus loaded count, uses00310764 for loaded count, and can consume reserve through003104dc. Setters also publish mirrored weapon state/events; direct memory changes would be diagnostic assists, not native pickups.",
+    "live_parent_observation": {
+      "pid": 354009,
+      "player_owner": 637239993,
+      "primary": {
+        "loaded": 72,
+        "reserve": 643
+      },
+      "special": {
+        "loaded": 3,
+        "reserve": 13
+      },
+      "heavy": {
+        "loaded": 1,
+        "reserve": 0,
+        "magazine_capacity": 2,
+        "total_capacity_stat": 4
+      },
+      "limits": "Primary/special counts matched HUD. Heavy loaded rocket found read-only; no ammo writes. This observation alone does not identify when/how it was acquired."
+    },
+    "live_cli_acceptance": {
+      "pid": 354009,
+      "player_owner": 637239993,
+      "active_slot": 0,
+      "primary": {
+        "loaded": 72,
+        "reserve": 643
+      },
+      "special": {
+        "loaded": 3,
+        "reserve": 13
+      },
+      "heavy": {
+        "loaded": 0,
+        "reserve": 0
+      },
+      "action": "After one ordinary rocket shot, the read-only CLI observed loaded1 to0 with reserve0 unchanged and native automatic return to primary. HUD also showed the loaded rocket before firing. This observation preceded any ammo assistance."
+    }
+  }
+}

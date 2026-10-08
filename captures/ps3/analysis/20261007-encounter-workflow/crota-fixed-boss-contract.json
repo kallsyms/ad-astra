@@ -1,0 +1,77 @@
+{
+  "scope": "PS3 1.24 package/native ownership and candidate reconstructed Hard policy; not a live Crota kill or Hard acceptance claim.",
+  "actor": {
+    "key": "cbf226c5:2:10",
+    "name": "sq_ultra_knight__boss",
+    "config": "8108e2d9",
+    "squad": "cbf226c5:1:9",
+    "template": "8108e353",
+    "entity": "8108e476",
+    "member_name": "boss",
+    "member_fnv1": "5cfe4c22",
+    "combatant": "r1_s2_raid_moon0_ultra0",
+    "combatant_fnv1": "91f04fce",
+    "policy": "Enable/restart actor; route parent squad with zero dynamic quota. Retarget does not restart actor."
+  },
+  "vitality": {
+    "producer": "00257e88",
+    "schema": "808005d9",
+    "generation_field": 0,
+    "body_field": 8,
+    "shield_field": 9,
+    "retired_field": 10,
+    "body_getter": "003b45b0; override hash empty811c9dc5 in8108e4c1/root3ec+268",
+    "shield_interface": {
+      "global": "01897c80",
+      "observed_object": "01acc268",
+      "vtable": "013eca48",
+      "slot": "10",
+      "opd": "0185d540",
+      "function": "0057c0d8"
+    },
+    "shield_calculation": "0057c0d8 returns output+18 from00431b70 ->00437078, current/max for kind1 sections, clamped0..1.",
+    "crota_sections": [
+      {
+        "name_hash": "6dfe676d",
+        "kind": 0,
+        "ordinal": 0
+      },
+      {
+        "name_hash": "4542380a",
+        "kind": 1,
+        "ordinal": 1
+      }
+    ],
+    "unbound_defaults": "Enabled unbound not-retired =>body/shield1; retired=>0. Intermediate body sample witnesses getter; retained allocation field1 alone does not."
+  },
+  "hard_policy": {
+    "threshold": "body raw code1/2, four-bit normalized; code2=2/15 approximates guide15%.",
+    "trigger": "Freshly reported positive shield after living low-body sample, current actor generation, not retired, active Hard combat.",
+    "reset": "Observer replacement and retirement discard vitality witness; actor generation must be acknowledged again.",
+    "native_ownership": "Retail low-health trigger not recovered; server reconstruction, shield recovery only a stand-timing proxy.",
+    "guides": [
+      "https://www.bungie.net/en/Forums/Post/94881102?page=0&path=1&sort=0",
+      "https://www.bungie.net/en/Forums/Post/110809726",
+      "https://destinytracker.com/guides/13/crotas-end-guide"
+    ]
+  },
+  "completion": "Only terminal kill for authored combatant, admitted primary character, initialized current slice32, enabled actor10, active combat; no death inferred from vitality/quota. Native C12 carries no recovered allocation generation.",
+  "validation_pending": [
+    "Single fixed Crota allocation and native body/shield telemetry",
+    "Actual Crota terminal kill identity and reward completion",
+    "Hard low-health threshold, recovery/stand timing and resulting Oversoul"
+  ],
+  "sha256": {
+    "8108e2d9": "e562d66abbab4b2d4facb7ab047ffa35f738f5bdfd4616c6666d0f85a3d67bf6",
+    "8108e353": "e9237119210c327ba66a82cf8e79bcf5164a15c54af8736a1f44d7e5f1b80365",
+    "8108e476": "9b56649536fd045a3d961bc2cfb4f8106a4f76fd46b480db3240e5b5c9cceec6",
+    "8108e4c1": "ef8da50bf7cc28fff2bf1037eecc636c7b1a7165ef3103ed49cebca9179db13a",
+    "8108e4b8": "3cca703cba72d6e919006ab9acf9e543b4bdaa3bd2769ebd679b2fd222e0253e"
+  },
+  "enrage_ogres": {
+    "trigger": "Both current Ogre cohorts depleted while enraged.",
+    "replacement": "One pair queued at the current event time through durable encounter deadline; next timer callback creates cohorts.",
+    "guards": "Surviving opposite Ogre, duplicate depletion, old generation and repeated timer cannot stack pairs.",
+    "limit": "Continuous Ogre pressure is guide-grounded; precise replacement interval unrecovered, so next-dispatch eligibility is reconstructed."
+  }
+}

@@ -43,6 +43,7 @@ type selectedAccountCore struct {
 	Join                    SelectedAccountJoin
 	Membership              towerMembership
 	Definition              ActivityGlobalDefinition
+	Admission               *ActivityAdmissionLayout
 	Globals                 GlobalActivityState
 	World                   WorldGlobalsState
 	Published               bool
@@ -92,7 +93,11 @@ func (b *towerBubbleState) initialSensorOwnership(token [8]byte, count int32, ac
 		delta.Changed[i] = owner.enabled
 		if owner.enabled {
 			owner.owner = b.sensorOwner
-			owner.generation = 1
+			// First admission starts at one. Same-mission transport replacement
+			// retains generations advanced by checkpoint withdraw/reacquire.
+			if owner.generation == 0 {
+				owner.generation = 1
+			}
 		}
 		slot := &state.Slots[i]
 		if owner.enabled {
@@ -136,11 +141,34 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	if err != nil {
 		return nil, err
 	}
+	s.mu.Lock()
+	leased := s.resourceServiceOwned
+	s.mu.Unlock()
+	checkpointOrdinal := int8(-1)
+	if leased {
+		main := s.associatedMain()
+		if main == nil {
+			return nil, fmt.Errorf("activity admission lost service owner")
+		}
+		main.resourcePublishMu.Lock()
+		defer main.resourcePublishMu.Unlock()
+		if err := s.validateActivityServiceLease(join); err != nil {
+			return nil, err
+		}
+		if s.ownedActivitySelection() != selection {
+			return nil, fmt.Errorf("activity selection changed during admission")
+		}
+		checkpointOrdinal, err = s.prepareCheckpointAdmission(ctx, main, selection, join.Identity.CharacterKey, &definition)
+		if err != nil {
+			return nil, err
+		}
+	}
 	global, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})
 	if err != nil {
 		return nil, err
 	}
 
+	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
 	core.Role = s.selectedAccountStreamRole()
 	core.PlayerCharacterKey = join.Identity.CharacterKey
@@ -156,6 +184,24 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	}
 	core.MissionSeed = join.ServiceToken
 	core.Selection = selection
+	if core.Catalog != "" {
+		scene, err := destinationPackageScene(core.Catalog, definition.InitialInsertion)
+		if err != nil {
+			return nil, err
+		}
+		layout, err := destinationAdmissionLayout(scene)
+		if err != nil {
+			return nil, err
+		}
+		core.Admission = &layout
+		if checkpointOrdinal >= 0 && core.Role == SelectedAccountPrimaryStream {
+			policy := activityDefinitions[selection].Checkpoints
+			scenePolicy := policy.Scenes[policy.DirectorScenes[checkpointOrdinal]].Scene
+			life := policy.Lifetime(scenePolicy.EntryPhaseIndex)
+			life.Phase = ActivityLifetimeInitial
+			core.MissionAuthority = map[StorySensorKey]missionSensorState{core.lifetimeSensorKey(): life}
+		}
+	}
 	core.Load = MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}
 	if core.Role == SelectedAccountPrimaryStream && definition.InitialLoad == InitialActivityLoadCinematic {
 		core.Load.GoalPhase = 2
@@ -192,25 +238,15 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 
 	// Resource observation and admission serialization are separate operations.
 	// A selection between them must not admit the old lease into the new world.
-	s.mu.Lock()
-	leased := s.resourceServiceOwned
-	s.mu.Unlock()
 	if leased {
 		main := s.associatedMain()
 		if main == nil {
 			return nil, fmt.Errorf("activity admission lost service owner")
 		}
-		main.resourcePublishMu.Lock()
-		defer main.resourcePublishMu.Unlock()
-		if err := s.validateActivityServiceLease(join); err != nil {
-			return nil, err
-		}
-		if s.ownedActivitySelection() != selection {
-			return nil, fmt.Errorf("activity selection changed during admission")
-		}
+
 		s.bindPublicWorldLifetime(main, core)
 
-		if err := s.resumeGeneratedMission(main, core); err != nil {
+		if err := s.resumeGeneratedMission(ctx, main, core); err != nil {
 			return nil, err
 		}
 
@@ -442,9 +478,11 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		s.mu.Lock()
 		core := s.selectedCore
-		// Auxiliary native clients wait for world globals after admission and
-		// do not send the primary stream's C25 publication heartbeat.
-		if core != nil && core == admitted && s.resourceJoinGeneration == generation && core.Role == SelectedAccountCurrentWorldStream && !core.Published {
+		// Auxiliary clients and a reconnecting primary wait for world globals
+		// after admission. Neither sends the fresh primary's C25 until that
+		// baseline arrives; keepalives alone cannot release their world load.
+		if core != nil && core == admitted && s.resourceJoinGeneration == generation &&
+			(core.Role == SelectedAccountCurrentWorldStream || core.ResumedMission) && !core.Published {
 			core.Publication.initial = true
 			s.scheduleSelectedAccountPublication(ctx, core)
 		}

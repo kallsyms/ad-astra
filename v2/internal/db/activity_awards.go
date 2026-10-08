@@ -15,6 +15,7 @@ import (
 // EventID identifies either an incremental award or the final completion grant.
 // Persisting the decision keeps retries from rerolling loot or duplicating XP.
 type ActivityAward struct {
+	Checkpoint                  *CheckpointMutation        `json:"checkpoint,omitempty"`
 	CompleteGuardianIntro       bool                       `json:"complete_guardian_intro,omitempty"`
 	ActivityHash                uint32                     `json:"activity_hash,omitempty"`
 	CompletedHistory            []int                      `json:"completed_history,omitempty"`
@@ -28,6 +29,8 @@ type ActivityAward struct {
 	Progressions                []ActivityProgressionAward `json:"progressions,omitempty"`
 	Items                       []GrantItemInput           `json:"items,omitempty"`
 	Stacks                      []StackAward               `json:"stacks,omitempty"`
+	QueueStacksOnOverflow       bool                       `json:"queue_stacks_on_overflow,omitempty"`
+	Weekly                      []WeeklyAward              `json:"weekly,omitempty"`
 	Discovery                   *DiscoveryAward            `json:"discovery,omitempty"`
 	Glimmer                     int                        `json:"glimmer,omitempty"`
 }
@@ -120,6 +123,12 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
 	}
+	if err = applyCheckpointMutationTx(ctx, tx, &award, instance.Activity); err != nil {
+		return fail(err)
+	}
+	if err = claimWeeklyAwardsTx(ctx, tx, &award); err != nil {
+		return fail(err)
+	}
 	if award.Discovery != nil {
 		var raw string
 		if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, award.CharacterID).Scan(&raw); err != nil {
@@ -171,7 +180,7 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		}
 		award.Progressions = progressions
 	}
-	if len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 {
+	if award.Checkpoint == nil && len(award.Weekly) == 0 && len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 {
 		return fail(fmt.Errorf("empty activity award"))
 	}
 	const glimmerHash, glimmerCap = 3159615086, 25000
@@ -197,11 +206,12 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 		}
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
+	pendingStacks := false
 	if len(award.Stacks) != 0 {
 		if award.DeferItemsUntilReturn {
 			return fail(fmt.Errorf("stack awards require immediate delivery"))
 		}
-		if err := grantStacksTx(ctx, tx, award.AccountID, award.CharacterID, award.Stacks, now); err != nil {
+		if pendingStacks, err = grantOrQueueStacksTx(ctx, tx, award, now); err != nil {
 			return fail(err)
 		}
 	}
@@ -292,6 +302,11 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES(?,?,?,?)`, award.InstanceID, award.EventID, award.CharacterID, string(encoded)); err != nil {
 		return fail(err)
+	}
+	if pendingStacks {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO activity_pending_stack_awards(instance_id,event_id,character_id) VALUES(?,?,?)`, award.InstanceID, award.EventID, award.CharacterID); err != nil {
+			return fail(err)
+		}
 	}
 	if award.DeferItemsUntilReturn {
 		for _, item := range award.Items {

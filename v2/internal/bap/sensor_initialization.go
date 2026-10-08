@@ -61,18 +61,21 @@ type SquadInitialState struct {
 // AIObjectiveInitialState describes schema808004fa. The fixed24 scalar entries
 // in808040b9 each have a presence bit and a seven-bit wire value. Nil retains
 // that entry's constructor/live value; it is not a signed-byte sentinel.
-// The entries' mission-specific interpretation and second field remain unnamed.
+// Native00198fbc compares each authored policy row revision and resets its
+// cached subtask state when it changes. Changing TriggerRevision clears the
+// latched trigger mask, which00198d08 fills from the authored trigger list.
+// These are reset revisions, not Boolean policy enable flags.
 type AIObjectiveInitialState struct {
-	Values [24]*uint8 `json:"values"`
-	Field1 uint32     `json:"field1"`
+	PolicyRevisions [24]*uint8 `json:"values"`
+	TriggerRevision uint32     `json:"field1"`
 }
 
 // zeroAIObjectiveInitialState publishes the complete present-zero startup
 // vector observed in authored encounter initialization, without sensed state.
 func zeroAIObjectiveInitialState() *AIObjectiveInitialState {
 	state := &AIObjectiveInitialState{}
-	for i := range state.Values {
-		state.Values[i] = resourcePointer(uint8(0))
+	for i := range state.PolicyRevisions {
+		state.PolicyRevisions[i] = resourcePointer(uint8(0))
 	}
 	return state
 }
@@ -172,11 +175,11 @@ func encodeSensorState(def SensorInitialDefinition, state SensorInitialState, re
 				return nil, 0, err
 			}
 		case state.AIObjective != nil:
-			if *def.AuthSchema != "808004fa" || state.AIObjective.Field1 > 0x7fffffff {
+			if *def.AuthSchema != "808004fa" || state.AIObjective.TriggerRevision > 0x7fffffff {
 				return nil, 0, fmt.Errorf("invalid AI-objective initialization for %s", def.Name)
 			}
 			w.WriteBit(true) // field0: fixed24 optional scalar entries
-			for _, value := range state.AIObjective.Values {
+			for _, value := range state.AIObjective.PolicyRevisions {
 				w.WriteBit(value != nil)
 				if value != nil {
 					if *value > 127 {
@@ -186,7 +189,7 @@ func encodeSensorState(def SensorInitialDefinition, state SensorInitialState, re
 				}
 			}
 			w.WriteBit(true)
-			w.WriteUint(uint64(state.AIObjective.Field1), 31)
+			w.WriteUint(uint64(state.AIObjective.TriggerRevision), 31)
 		}
 	}
 	if def.SenseSchema != nil {

@@ -304,7 +304,7 @@ func TestEntityAuthorityAndSceneResetQueueOrder(t *testing.T) {
 			result := make(chan error, 2)
 			claim := func() {
 				req := NewSelectedAccountRequest([8]byte{}, 0x20, authorityTestBody(3, 1, false), 0)
-				handled, err := s.handleGeneratedStrikeControl(context.Background(), req)
+				handled, err := s.handleGeneratedCheckpointControl(context.Background(), req)
 				if !handled && err == nil {
 					err = errors.New("strike control did not own release")
 				}

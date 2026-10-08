@@ -95,7 +95,7 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 		// integer2 nor float1 is established as a general door-open enum. This result
 		// does not independently validate the separate Lair hangar26 write.
 		objective("phase04.obj_s1_phase04_m1._player_objective", false)
-		add(0x3c3ec728, "phase04.o_cosmo_strike01_door01", 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 2, Unknown20: 1}}}}, false)
+		add(0x3c3ec728, "phase04.o_cosmo_strike01_door01", 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 2, Channel2Target: 1}}}}, false)
 	case "objective.activate/devils_lair_reach_lair":
 		objective("phase05.obj_s1_phase05_m1._player_objective", true)
 		phase("phase05.obj_s1_phase05_m1._player_objective")
@@ -130,7 +130,7 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 				return nil, true, err
 			}
 			holder.Filter = SensorReference{filter.Key, int8(filter.Variant), int16(filter.Index)}
-			add(0x3c3ec728, devilsLairHangarDoorName, 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}}}}, false)
+			add(0x3c3ec728, devilsLairHangarDoorName, 4, ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 1, Channel2Target: 1}}}}, false)
 			add(0xfe8501fa, "of_ultra_servitor", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{actor.Key, int8(actor.Variant), int16(actor.Index)}}}}, false)
 			add(0xfe8501fa, "ho_servitor_invulnerable01", 24, holder, false)
 			add(0xfe8501fa, "sq_bossbattle_boss01__servitor", 2, ActorSensorState{Enabled: true}, true)
@@ -140,7 +140,7 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 			}
 		} else {
 			add(0xfe8501fa, "ho_servitor_invulnerable01", 24, holder, false)
-			add(0xfe8501fa, "sq_bossbattle_boss01", 1, SquadSensorState{AIObjective: &ai, DesiredMemberCounts: resourcePointer([]int16{0}), Unknown68: resourcePointer(int32(3)), ObjectiveAttachment: resourcePointer(int32(6))}, true)
+			add(0xfe8501fa, "sq_bossbattle_boss01", 1, fixedActorSquadState(ai, 3, 6), true)
 		}
 	case "encounter.activate/devils_lair_sepiks_reinforcements_1", "encounter.activate/devils_lair_sepiks_reinforcements_2":
 		scene, err := devilsLairSepiksSceneDefinition()

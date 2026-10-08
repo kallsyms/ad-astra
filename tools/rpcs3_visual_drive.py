@@ -158,7 +158,9 @@ def primary_activity_connection(sessions, selected_at):
 
     Bind by that stable admission order, not by the last packet timestamp:
     world hosts legitimately retire after a public-area handoff. Do not
-    exclude stale/left candidates here; the caller must fail if primary dies.
+    switch to another host because the primary is stale. A later accepted
+    admission for the same service token can replace a silent transport.
+    An explicit leave still ends the binding.
     """
     candidates = [key for key, session in sessions.items()
                   if session['events'] and session['events'][0]['time'] >= selected_at
@@ -166,7 +168,15 @@ def primary_activity_connection(sessions, selected_at):
                   and session['transitions'][-1]['time'] >= selected_at]
     if not candidates:
         raise RuntimeError('no decoded primary stream for the selected launch')
-    return min(candidates, key=int)
+    primary = min(candidates, key=int)
+    for candidate in sorted(candidates, key=int):
+        old, new = sessions[primary], sessions[candidate]
+        if (candidate != primary and old.get('admission_token') and
+                new.get('admission_token') == old['admission_token'] and
+                new.get('admitted_at', 0) > old['last_client'] and
+                not any(e['client'] and e['kind'] == 14 for e in old['events'])):
+            primary = candidate
+    return primary
 
 
 class Remote:
@@ -238,7 +248,15 @@ class Remote:
             try:
                 for _ in range(16):
                     pose = json.loads(self.ctl("memory", "pose").stdout)
-                    if pose.get("camera_mode") != 4:
+                    if pose.get("camera_mode") == 0:
+                        # Relics use a following camera. Resolve its owned
+                        # player before accepting it as a playable view;
+                        # camera mode alone is also used outside gameplay.
+                        actor = json.loads(self.ctl("memory", "actor").stdout)
+                        pose = actor["camera"]
+                        if pose.get("camera_mode") != 0:
+                            raise RuntimeError("following camera changed during heading control")
+                    elif pose.get("camera_mode") != 4:
                         raise RuntimeError("playable camera ended during heading control")
                     fx, fy, fz = pose["forward"]
                     if not all(math.isfinite(v) for v in (fx, fy, fz)):
@@ -416,6 +434,37 @@ def decide(args, screenshot, prompt, folder, thread_id=None):
     if not thread_id:
         raise RuntimeError("Codex did not identify its conversation")
     return json.loads(output.read_text()), time.monotonic() - start, thread_id
+
+
+def execute_action_batch(remote, decision, step, input_log, camera_mode):
+    for action in decision["actions"]:
+        input_record = {
+            "step": step,
+            "action": action,
+            "started_at": time.time(),
+        }
+        try:
+            receipt = remote.action(action)
+            if action.get("control") == "super" and action.get("kind") == "press":
+                settle_super_camera(remote, camera_mode)
+            if receipt is not None:
+                decision.setdefault("execution", []).append(receipt)
+            input_record["status"] = "completed"
+            if action["kind"] == "face" and (receipt is None or not receipt.get("reached")):
+                # Later movement assumes the requested heading. Observe again
+                # before accepting another batch; never walk on a failed turn.
+                input_record["status"] = "heading_not_reached"
+                decision["remaining_actions_skipped"] = True
+                break
+        except BaseException as exc:
+            input_record.update(status="interrupted_or_failed", error=str(exc))
+            raise
+        finally:
+            if remote.action_details is not None:
+                input_record["detail"] = remote.action_details
+            input_record["ended_at"] = time.time()
+            with input_log.open("a") as f:
+                f.write(json.dumps(input_record) + "\n")
 
 
 def main():
@@ -627,14 +676,14 @@ def main():
                     (out / f"{step:03d}-route.md").write_text(current_route)
                 prompt = f"""You solely drive Destiny 1 through controller actions. No tools, commands, file access, or code. Return only the requested JSON. The FIRST attached image is the current screenshot. Additional images are fixed landmark references from the route, NOT current observations. Use the first image as current truth.
     Route:\n{current_route}\nPrevious state:\n{memory}\nLast actual decisions (do not repeat unsuccessful inputs):\n{json.dumps(history[-6:])}\nElapsed wall time: {time.monotonic() - start:.1f}s. Step {step}.
-    Actions: stick left moves character/menu cursor; stick right turns camera; Y=-1 forward/up. press control is a controller button. wait does nothing. Max FOUR actions, each stick/press <=4 seconds, wait <=30 seconds. Prefer one short movement then observe; camera turns usually 0.1-0.4 seconds, not several seconds. For press, x/y optionally hold the LEFT stick concurrently (cross with x=0,y=-1 jumps forward); use x=y=0 for stationary buttons/waits; seconds must be POSITIVE for all actions (e.g. press cross seconds=0.7). Maintain concise route progress and useful calibrations in memory. Do not claim a crossing merely because assets preloaded. If a disconnect/error is visible, report disconnected and no actions. Report blocked after repeated unsuccessful recovery. done requires visiting destination, waiting, returning and waiting, as specified. Memory must include arrival timestamps for dwell checks. Do not select done during menus/loading."""
+    Actions: stick left moves character/menu cursor; stick right turns camera; Y=-1 forward/up. press control is a controller button. wait does nothing. Max FOUR actions, each stick/press <=4 seconds, wait <=30 seconds. Prefer one short movement then observe; raw right-stick turns usually take 0.1-0.4 seconds. The face heading helper is different: allow its full 4-second feedback budget. For press, x/y optionally hold the LEFT stick concurrently (cross with x=0,y=-1 jumps forward); use x=y=0 for stationary buttons/waits; seconds must be POSITIVE for all actions (e.g. press cross seconds=0.7). Maintain concise route progress and useful calibrations in memory. Do not claim a crossing merely because assets preloaded. If a disconnect/error is visible, report disconnected and no actions. Report blocked after repeated unsuccessful recovery. done requires visiting destination, waiting, returning and waiting, as specified. Memory must include arrival timestamps for dwell checks. Do not select done during menus/loading."""
                 if thread_id:
                     clock_note = (
                         "Drive clock restarted for this trial."
                         if step == 0 and not args.started_at
                         else "Drive clock continues."
                     )
-                    prompt = f"Latest screenshot after the actions below. Same controller conversation. {clock_note} Elapsed {time.monotonic() - start:.1f}s. Previous result: {json.dumps(history[-1])}. Compare with earlier images; previous conclusions may be wrong. Observe current scene, choose bounded actions and return the same JSON schema. Maximum four actions; camera holds <=0.4s, movement <=4s, waits <=30s. A press may use x/y to hold the LEFT stick concurrently; cross with x=0,y=-1 jumps forward. Keep concise route breadcrumbs and arrival times in memory."
+                    prompt = f"Latest screenshot after the actions below. Same controller conversation. {clock_note} Elapsed {time.monotonic() - start:.1f}s. Previous result: {json.dumps(history[-1])}. Compare with earlier images; previous conclusions may be wrong. Observe current scene, choose bounded actions and return the same JSON schema. Maximum four actions; raw right-stick camera holds <=0.4s, face heading helper budget 4s, movement <=4s, waits <=30s. A press may use x/y to hold the LEFT stick concurrently; cross with x=0,y=-1 jumps forward. Keep concise route breadcrumbs and arrival times in memory."
                     if current_route != route or step == 0:
                         prompt += f"\nRoute update: {current_route}"
                 route = current_route
@@ -652,8 +701,11 @@ def main():
                         }
                     position = waypoint.get("position")
                     camera_position = waypoint.get("camera", {}).get("position")
+                    head_position = waypoint.get("head_position")
                     if position and camera_position:
                         movement_basis["camera_height_above_feet"] = camera_position[2] - position[2]
+                    if position and head_position:
+                        movement_basis["actor_head_height_above_feet"] = head_position[2] - position[2]
                     prompt += "\nMeasured navigation (read-only, not a completion signal): " + json.dumps({
                         "position": waypoint.get("position"),
                         "angles_radians": waypoint.get("angles"),
@@ -665,7 +717,7 @@ def main():
                     if displacement and displacement["low_displacement_after_movement"]:
                         prompt += "\nYour last movement produced less than0.25 world units of net displacement. This is an observation, not proof of a wall: inspect the screenshot for loading, obstacles, or a return to the same position. Do not describe this as forward progress. If it repeats, inspect a different visible opening or report blocked instead of repeating the same movement."
                     prompt += "\nMovement vectors above are for the LEFT stick. Facing west, right strafe (+1 X) moves north (+Y); left strafe moves south. Prefer turning to face a clear path and walking forward over navigating backward. The RIGHT stick only turns/tilts the camera."
-                    prompt += "\nFor this first-person controller, camera height near1.0m indicates crouching; near1.65m indicates standing. Circle toggles crouch. Jumping can stand you up. Check measured stance before retrying a low passage."
+                    prompt += "\nCamera height also changes with damage flinch and animation; a low camera alone does not establish crouching. Compare the actor's head height, the screenshot and recent input before toggling Circle. A standing Titan's actor head is approximately1.65m above its feet. Do not repeatedly toggle crouch in response to camera bob or incoming attacks."
                     prompt += '\nHeading helper: {"kind":"face","control":"right","x":-1,"y":0,"seconds":4} faces WEST using bounded controller pulses and heading feedback. Here x/y are the desired WORLD direction, not stick axes: north=(0,1), east=(1,0), south=(0,-1), west=(-1,0). It does not move the actor. Use face for large turns instead of repeatedly undoing half-turns. Check its execution receipt and the next screenshot before walking.'
                 if squad_hint is not None:
                     prompt += "\nFresh read-only squad positions: " + json.dumps(squad_hint)
@@ -683,7 +735,7 @@ def main():
                 if step == 0 and args.session_note:
                     prompt += f"\nSupervisor update: {args.session_note}"
                 if args.pause_while_thinking:
-                    prompt += "\nEmulator pause assistance is enabled while you decide; brief periodic network pumps can advance the scene slightly. All requested controller actions execute with the game running. Paused wall time does not count as an in-world dwell."
+                    prompt += "\nEmulator pause assistance is enabled while you decide; brief periodic network pumps can advance the scene slightly. All requested controller actions execute with the game running. The RPCS3 “Press and hold START to resume” overlay is produced by this assistance; do not press Start in response, because the harness resumes automatically and Start would open the game menu. Paused wall time does not count as an in-world dwell."
                 args.refresh_references = step == 0
                 if args.refresh_references:
                     prompt += "\nThe FIRST attached image is the current view. Other attached images are fixed landmark references, not current observations."
@@ -737,28 +789,7 @@ def main():
                 )
                 break
             require_live_world()
-            for action in decision["actions"]:
-                input_record = {
-                    "step": step,
-                    "action": action,
-                    "started_at": time.time(),
-                }
-                try:
-                    receipt = remote.action(action)
-                    if action.get("control") == "super" and action.get("kind") == "press":
-                        settle_super_camera(remote, args.camera_mode)
-                    if receipt is not None:
-                        decision.setdefault("execution", []).append(receipt)
-                    input_record["status"] = "completed"
-                except BaseException as exc:
-                    input_record.update(status="interrupted_or_failed", error=str(exc))
-                    raise
-                finally:
-                    if remote.action_details is not None:
-                        input_record["detail"] = remote.action_details
-                    input_record["ended_at"] = time.time()
-                    with (out / "inputs.jsonl").open("a") as f:
-                        f.write(json.dumps(input_record) + "\n")
+            execute_action_batch(remote, decision, step, out / "inputs.jsonl", args.camera_mode)
             # Let the released input reach a rendered frame before observing.
             time.sleep(0.5)
         remote.shot(out / "final.png")

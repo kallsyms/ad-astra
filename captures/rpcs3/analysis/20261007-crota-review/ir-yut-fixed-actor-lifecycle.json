@@ -1,0 +1,110 @@
+{
+  "scope": "Bounded read-only PINE lifecycle observations; no guest writes/calls/controller input by the probe.",
+  "pid": 222605,
+  "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "server_sha256": "1d3cc669e222661b3eb46c91c43de2da11ec34e436ce3e55941c612f1a333a39",
+  "activity_instance": "c8c790cecb9395f6fc647438d7660f84",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "player_assistance": "Root used player vitality scaling/refresh and super assistance during combat; no NPC health or mission-sensor writes.",
+  "observations": [
+    {
+      "label": "ir-yut-native-life-1",
+      "samples": 239,
+      "start": 1791420023.639778,
+      "end": 1791420083.442436,
+      "changes": [
+        {
+          "at": 1791420023.639778,
+          "actor_handle": "03f5801e",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 1.0,
+          "shield_vitality": 1.0,
+          "actor_address": 1621263040,
+          "actor_flags": 1,
+          "owner": 1107002126,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009c020",
+          "damage_dead": false
+        }
+      ]
+    },
+    {
+      "label": "ir-yut-native-life-2",
+      "samples": 239,
+      "start": 1791420148.8006985,
+      "end": 1791420208.6026309,
+      "changes": [
+        {
+          "at": 1791420148.8006985,
+          "actor_handle": "03f5801e",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 1.0,
+          "shield_vitality": 1.0,
+          "actor_address": 1621263040,
+          "actor_flags": 1,
+          "owner": 1107002126,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009c020",
+          "damage_dead": false
+        },
+        {
+          "at": 1791420159.3532882,
+          "actor_handle": "03f5801e",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 1.0,
+          "shield_vitality": 1.0,
+          "actor_address": 1621263040,
+          "actor_flags": 1,
+          "owner": 1107002126,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009c030",
+          "damage_dead": false
+        },
+        {
+          "at": 1791420159.6047199,
+          "actor_handle": "03f5801e",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 1.0,
+          "shield_vitality": 1.0,
+          "actor_address": 1621263040,
+          "actor_flags": 1,
+          "owner": 1107002126,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009c020",
+          "damage_dead": false
+        }
+      ]
+    },
+    {
+      "label": "ir-yut-native-life-retry",
+      "samples": 120,
+      "start": 1791420334.124962,
+      "end": 1791420363.986295,
+      "changes": [
+        {
+          "at": 1791420334.124962,
+          "actor_handle": "ffffffff",
+          "generation": 0,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 1.0,
+          "shield_vitality": 1.0
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "One fixed actor allocation remained alive during two60-second windows.",
+    "After the observed Liturgy player death and checkpoint retry, actor37 was unbound at generation0, retired0, vitality1.0.",
+    "This observed retry is distinguishable from an enabled-generation retired-zero report.",
+    "No boss kill or same-slice distance-removal result is claimed."
+  ]
+}

@@ -93,7 +93,10 @@ This read-only check reports account selection and ownership, the exact expected
 public RPCN display name, stored level versus progression-derived level, and all
 owned/equipped primary, special, and heavy weapons. `items.container='equipped'`
 is the server projection authority; backpack ownership alone does not equip a
-weapon. Omit `--require-primary` for a weaponless intro; special and heavy weapons
+weapon. It also rejects conflicting item definitions in selected-inventory
+references. Prepare loadouts through the existing DB grant/equip helpers: editing
+an item kind alone leaves those separately serialized references stale.
+Omit `--require-primary` for a weaponless intro; special and heavy weapons
 are never required. The tool does not read credentials or emulator configuration,
 modify the DB, infer unlock flags, or prove Director/activity eligibility.
 
@@ -3747,6 +3750,8 @@ and sends ordinary right-stick pulses, stopping within 0.1 radians or at the
 time limit. It writes no game memory. Pulse timing and the final heading error
 are saved in `inputs.jsonl` and returned to the conversation; a completed action
 can still report `reached: false`. Inspect the next image before walking.
+Relic following-camera views are supported after `memory actor` validates the
+local player owner; a following-camera mode by itself is insufficient.
 
 `input_examples/routes/steppes_west_loading_probe.json` revisits the user's
 recorded western loading pause. It is a failure-reproduction probe, not a
@@ -4260,7 +4265,9 @@ boss's current position.
 --owner OWNER --definition HASH --output-dir RUN/aim` aims the player camera at
 an explicitly observed unit using its current read-only position. Default mode
 only records the before/after aim screenshots. Add `--fire-seconds 1` for a bounded real
-L1+R1 burst (maximum4seconds); `--height` selects0..2m above the unit origin.
+L1+R1 burst (maximum15seconds); `--height` selects0..6m above the unit origin
+so tall bosses can be targeted without changing the helper. Use the shortest
+burst needed and inspect observed vitality/ammunition before another burst.
 Run only after stopping other controller drivers. The selector, bubble, camera,
 owner and definition are checked; no enemy, ammunition, player position or
 mission state is written. Output includes target observation, camera-write
@@ -4405,6 +4412,33 @@ this layer still requires decoding; plaintext first bytes are not the older
 stub's fabricated ACK format.
 
 ### Live peer replication views
+
+`decode_world_goal_parameters.py` is a bounded offline decoder for native
+`parameters-update`/`parameters-request` peer messages (0x25/0x26). It decodes
+desired-activity member5 structurally, including the signed checkpoint ordinal,
+and several simple neighboring members. Unsupported members fail explicitly;
+the native allocation size cannot be used to skip their variable wire bodies.
+
+```sh
+python3 tools/decode_world_goal_parameters.py --reliable-hex HEX --bits EXACT_BITS
+python3 tools/decode_world_goal_parameters.py --hex STANDALONE_CONTROL_HEX
+python3 tools/decode_world_goal_parameters.py --jsonl .d1/runlogs/RUN/p2p.jsonl
+python3 -m unittest discover -s tools/tests -p test_world_goal_parameters.py
+```
+
+The reliable form requires an already reassembled message, including its6-bit
+kind and16-bit native-size header. Use the existing `worldwire` channel parser
+to extract fragments; bind full sender generations from the connection
+handshake, order each stream from its initial sequence1, deduplicate repeats,
+and concatenate exact fragment bit extents through the final fragment. Do not
+concatenate across missing fragments or changes of connection generation.
+The JSONL mode requires `plaintext_hex` records and rejects BAP-only traces
+or logs containing packet lengths without bytes. Mixed inputs report how many
+rows lacked peer plaintext. It surveys only the first standalone control message per packet;
+it does **not** establish absence from reliable streams. The September11
+retail messages are in reliable streams. See the Director checkpoint section
+of `notes/crotas-end.md` for the labeled Resume/Restart experiment and the
+tracked survey's coverage limits. This decoder does not alter server admission.
 
 `python3 /run/tools/rpcs3_replication_views.py` runs beside `rpcs3ctl.py` on the
 emulator host. It reads the three replication domains and their nineteen peer
@@ -4832,6 +4866,73 @@ rows. Neither generator includes game assets or private account snapshots.
 
 ### Static bubble resource and sensor inventory
 
+For encounter reconstruction, read `notes/static-encounter-reconstruction.md`
+first. `package_sensor_catalog.py --encounter-output <path>` additionally joins
+the selected scenario's controllers with geometry and native definitions.
+`package_encounter_graph.py --tags <dir> --catalog <full-catalog.json> --root
+<hex-tag> --depth 3 --output <path>` follows explicit entity/component edges and
+decodes supported conditional patterns, timer actions, AI policies and volumes.
+Repeat `--tags`/`--root` as needed; conflicting revisions fail. Supplemental
+destination tables use `--placement-table <hex-tag>` and retain unresolved scene
+membership. `unresolved` and untyped reference candidates are research leads,
+not generated activation policy.
+
+Partially decoded pattern containers retain `unresolved: true` and expose
+separate `action_groups` with their payload-relative `field_offset`; traversal
+now finds nested dependencies without asserting execution order or timing.
+The exporter also follows the relic's `80802b8f`/`808026da` explicit pattern binding
+and records `808003c0` performance resource references. Unknown identifiers and
+container control fields remain unnamed. Damage components (`80aabd40`) expose
+base vitality, section names, ordered category/property multiplier rules and
+unresolved typed behavior variants. Property ordinals are not assumed to be
+weapon names, and base vitality is not final difficulty-scaled hit points.
+Firing-area resource components (`80800633`) expose scoped polygons, triangle
+indices and area-set membership. Join AI policies to these sets to locate their
+physical destinations; AI bounds are not verified player collision geometry.
+See the coverage limits and current
+RE targets in `notes/static-encounter-reconstruction.md`.
+
+For deeper static reconstruction, first export the executable's verified native
+type index, then pass it to the encounter exporter:
+
+```sh
+python3 tools/package_native_types.py --elf "$ELF" --output "$RUN_DIR/native-types.json"
+python3 tools/package_encounter_graph.py --tags "$TAG_DIR" \
+  --catalog "$RUN_DIR/catalog.json" --native-types "$RUN_DIR/native-types.json" \
+  --depth 4 --output "$RUN_DIR/encounter.json"
+```
+
+The ELF reader guards the exact PS3 1.24 revision and exports GUIDs, superclass
+relationships and native sizes. No emulator or guest write is needed. Component
+roots, typed placement argument chains, squad candidate specialization, named AI
+inputs/performance categories, expression VM IR and event scheduling links are
+exported through `package_component_graph.py`, `package_placement.py`,
+`package_expression_vm.py` and `package_event_graph.py`. These modules are offline
+analysis helpers, not replacement client interpreters. Unknown payloads stay
+explicit; candidate arrays do not specify desired population. See
+`notes/encounter-native-semantics.md` for native consumers, exact layouts,
+Crota/Devil's Lair contracts and the boundary between package mechanisms and
+reconstructed server policy. Independent fixtures run with:
+
+```sh
+python3 -m unittest discover -s tools/tests -p 'test_package_*py'
+```
+
+`package_map_approaches.py --tags <destination-extract-dir> --template <hex-tag>
+--output <path>` enumerates static object anchors and nearby approach candidates.
+Optional `--distance` and `--lift` control the offsets. It makes no memory writes
+and does not claim floor/collision validation. Use the existing guarded mission
+route helper to validate a candidate, then ordinary movement for contact events.
+The Crota lantern example and supported family/pattern meanings are in the note.
+Alternatively, `--graph <encounter-graph.json> --sensor <registry:family:index>`
+resolves an object's placements or a monitor/trigger's volume sources. Volume
+approaches supply XY outside the bounding envelope and retain the vertical
+interval; obtain floor Z independently before making a guarded trial route.
+Missing geometry and nonidentity transforms remain explicit unresolved results.
+The map-derived first-lantern trial is preserved as
+`tools/input_examples/routes/crotas_end_static_first_lantern.json`, including
+provenance for the initial rejected height and the measured accepted pose.
+
 `package_sensor_catalog.py` reads flat PS3 TTK `tag_meta` extracts and emits
 authored slot names, FNV-1 phase-name matches, placement references, sensor
 schema handles and source hashes. Runtime scene bindings preserve `resource_groups`
@@ -4969,6 +5070,54 @@ resolve an authored endpoint before ordinary navigation, then record the actual
 player prompt pose with `rpcs3_mission_route.py`. Warmind I verified both
 amplifiers against their live entities; see `notes/mission-objective-markers.md`.
 Offline guards: `python3 -m unittest discover -s tools/tests -p test_interaction_target.py`.
+
+The observer also accepts `--pid <expected-emulator-pid> --port 28012` and
+`--expected-config <controller-tag>`. It reports the sensed authority generation
+and native live-entity predicate, rechecking those fields and the activity/table
+identities. Neither presence nor disappearance alone proves a combat kill.
+For the active Crota Oversoul use `--key f8b8a075 --index 3
+--expected-config 8108e38a`; index2 is the decorative skybox. The returned
+`definition` is the controller config, not spawned entity8108e38b.
+
+Sensor catalog `resource_handle` identifies the parent allocation from the
+activity registry's handle/offset tuple; `resource_address` includes that
+embedded offset. It is not necessarily an ECS component with a full runtime
+handle at header+14. Read-only probes must retain and recheck the registry
+tuple, key span, activity registry, controller header and sensor binding rather
+than applying the ECS-specific `resolve_component` generation check to it.
+
+`rpcs3_mission_aim.py` can use that independently observed object with its
+existing bounded camera/ordinary-fire loop:
+
+```sh
+python3 tools/rpcs3_mission_aim.py --host a3950x --container <owned-container> \
+  --trace <current-local-trace.jsonl> --selector <current-selector> --bubble 32 \
+  --pid <expected-emulator-pid> --owner 0x<observed-full-entity-handle> \
+  --object-key f8b8a075 --object-index 3 --object-config 8108e38a \
+  --object-generation <observed-positive-generation> --height 0 \
+  --fire-seconds 0 --output-dir <new-review-directory>
+```
+
+Review the aim-only screenshot before using a bounded positive fire duration.
+Aim-only calls (`--fire-seconds 0`) also support the following camera used by
+held relics, with the shared actor reader's independent full player-owner check.
+In that mode, facing uses the player root rather than the offset following
+camera; `--height 0` faces the target root. First-person aiming keeps its camera
+origin. The write journal records both the origin and camera mode.
+Positive fire durations require first person on every camera tick; changing
+camera mode or player ownership stops the operation. Relic attacks remain
+separate ordinary controller actions after reviewing the aim.
+Synchronize `rpcs3_interaction_target.py` beside the remote control tool first.
+Object mode requires all four object selectors and PID, and rejects
+`--definition`. Each camera tick rechecks the PID, current activity, controller
+key/index/config, exact entity handle, acknowledged generation and live state.
+A replacement or disappearance stops input; it never retargets automatically.
+Only player camera angles are written. Target state, health and mission state
+are not changed. Object geometry has an explicit150m limit; NPC callers retain
+their80m limit and existing flags. The shared limits remain height0..6m and
+duration0..15seconds. Origins are aiming candidates, not proven collision
+centers or safe player landing points. Move ordinarily closer if out of range.
+Focused guards: `python3 -m unittest discover -s tools/tests -p test_mission_aim.py`.
 
 
 ### Read-only transition errors under LLVM
@@ -5188,7 +5337,11 @@ references, executable, PID and process start time must remain valid. Compaction
 may change the address; respawn or process replacement ends the invocation.
 Paused status or validated camera0 suspends writes until the original bounded
 deadline (at most600seconds). Only camera4 permits writes; other cameras and
-invalid guards fail immediately. No debugger pause or guest code call is used.
+invalid guards fail immediately. During an already owned super-refill loop, a
+finite out-of-range energy sample also suspends writes until a fresh validated
+sample is available; the receipt records both values. Initial out-of-range or
+non-finite samples fail. Values are never clamped and the owner/deadline remain
+unchanged. No debugger pause or guest code call is used.
 
 Combined receipts record every observation, including limits, damage fractions
 and read duration, plus planned/written batches or suspension/failure. The process
@@ -5697,3 +5850,295 @@ loot pool. Inputs must use the validated active package chain; see
 Rahool inspection approach for `rpcs3_mission_route.py replay`. From that
 checkpoint, the October4 native trial advanced twice with left stick
 `(.3,-1)` for2 seconds, then held Square4 seconds to open the cryptarch.
+
+### Patrol terminal catalog
+
+`package_patrol_terminals.py` exports primary-scenario Patrol interaction
+controllers from the full `package_sensor_catalog.py` catalog and extracted
+registered tags. It records sensor identity, map bubble, authored interaction
+token, position, and source config tag. Object positions are not safe player
+teleport destinations.
+
+```sh
+python3 tools/package_patrol_terminals.py --tags <ignored-extract-dir> \
+  --catalog <full-primary-scenario-catalog.json> \
+  --output <terminal-catalog.json>
+```
+
+`package_patrol_missions.py` combines these beacons with selected retail objective,
+Ghost object/filter, navigation and interaction bindings for all four planets.
+Its input directory contains `<catalog>-audit.json` files from the full package
+exporter. The selection table is explicit server policy; package positions and
+identities are extracted rather than copied from a traffic capture.
+
+```sh
+python3 tools/package_patrol_missions.py --tags <ignored-extract-dir> \
+  --catalog-dir <full-patrol-catalog-directory> \
+  --output v2/internal/bap/content/patrol_missions.json
+```
+
+`input_examples/routes/cosmodrome_patrol_mission.md` is the visual route for
+finding a beacon and exercising its objective with ordinary controller actions.
+`cosmodrome_steppes_patrol_terminal.json` records the measured terminal approach;
+`cosmodrome_mothyards_patrol_combat.json` records two successful combat approaches.
+`cosmodrome_patrol_verbal_space_program.json` reuses the measured crashed-ship
+approach for the scan assignment. Interact and verify completion separately.
+Use these JSON routes with `rpcs3_mission_route.py`, the current trace and normal
+identity/physics guards. Observe enemies afresh; reaching a pose does not prove
+a kill or objective completion. The latter route's first pose is also near
+Mothyards terminal 2, useful for checking that offers return after completion.
+See `notes/patrol-missions.md` for supported policies and remaining gaps.
+
+For a private scenario such as Crota’s End, `public_world_catalog.py` also accepts
+repeatable `--resource-group` values. The default remains public group1. Use
+`--resource-group 0 --resource-group 1 --resource-group 2` to inspect all authored
+squad scopes, with tags extracted from the registered manifest package view.
+The exported member arrays are candidate alternatives, not encounter spawn counts.
+
+Crota’s End entrance surveys use `input_examples/routes/crotas_end_entrance.md`
+and `crotas_end_descent.md`. The measured approach JSON lands outside the plate
+volume; ordinary movement must activate it. The separate
+`crotas_end_bridge_end.json` is safe only after observing the formed bridge in
+the current attempt. Neither guarded hop establishes encounter completion.
+See `notes/crotas-end.md` for the current implementation and validation limits.
+
+`crotas_end_abyss.md` guides visual exploration with camera/footing checks.
+`crotas_end_first_lamp_active.json` and `crotas_end_second_lamp.json` preserve
+measured approaches within an already loaded Abyss. The second was recorded
+under melee flinch; level the camera through controller input after hopping.
+The third-lamp JSON preserves a subsequently measured southern approach around
+the pit and has passed guarded replay after respawn. The fourth-lamp and
+fourth-lamp-exit JSONs record ordinary travel; those two landings have not yet
+been replay-tested. Direct southward travel east of the fourth lamp's rock was
+blocked; the measured exit goes around its west side. Darkness removal, lamp
+burnout and combat require separate visual/protocol confirmation.
+
+The fifth and sixth lamp JSONs now preserve measured, replay-verified landings.
+Use the fifth lamp's eastern detour in `crotas_end_abyss.md`; the earlier western
+route fell into a pit. These routes require a live first-person player in the
+same loaded Abyss and all normal ownership/physics guards. They do not reset
+spent lamps or prove the exit defense. See the current raid notes for assisted
+trial provenance and checkpoint validation status.
+
+The seventh, eighth and ninth lamp JSONs preserve later ordinary controller approaches; their guarded replays still need validation. The visual route explicitly requires periodic objective checks or other purposeful button actions: native gameplay can classify prolonged stick-only travel as inactive. No server or client inactivity policy is disabled.
+
+Crota Abyss route continuation: `crotas_end_tenth_lamp_south_detour.json` passed guarded replay with `preserve_view`; the recorded steep camera pitch must not be reapplied during a position hop. The `crotas_end_twelfth_lamp*.json` routes record ordinary travel around the southern pit cluster and the activated lamp12 approach. Lamp11 was bypassed. See `routes/crotas_end_abyss.md` under `tools/input_examples/` for the failed north/east routes and current visual guidance.
+
+The Crota lamp14 approach is recorded in
+`input_examples/routes/crotas_end_fourteenth_lamp.json` and passed guarded
+replay with `preserve_view`. Returning does not reactivate a spent lamp.
+The northwest gap near(52,-378) blocked the X trial; ordinary travel west
+along Y≈-388 passed south of those rocks. These route results do not prove
+exit-defense or raid completion.
+
+
+Crota’s End measured X routes now include
+`tools/input_examples/routes/crotas_end_fifteenth_lamp_south.json`
+(guarded replay passed), `crotas_end_sixteenth_lamp.json`, and
+`crotas_end_abyss_exit_plate.json` in that directory. The exit-plate route
+passed guarded replay in AA; the sixteenth-lamp hop remains unverified. North from(17,-379)
+was fatal. Southwest from(15,-385) reached the final lamp and exit plate.
+Activation is independently confirmed, but the original X defense stalled on
+an incorrect stream dependency; these routes do not establish completion.
+
+`tools/input_examples/director_select_crotas_end_headless.d1script` opens the
+normal raid card from the centered Solar System map; follow it with the shared
+`activity_card_launch_headless.d1script`. AA repeated the selection and its
+expected Director selector. `tools/input_examples/routes/crotas_end_abyss_defense.md`
+is the visual route for the exit defense/crossing. Run its timed defense without
+`--pause-while-thinking`, and independently check server state before crossing.
+
+Player-assist observations also suspend if a super changes from first-person to
+following camera during a read, after rechecking the same owner. They return no
+writable state from that observation and retain the original bounded deadline.
+An unchanged camera or changed player lifetime still rejects the observation.
+
+The raid route `crotas_end_abyss_bridge_start.json` records a measured approach
+to the generated Abyss bridge. Replay requires formation in the current attempt;
+its saved pose precedes the first moving segment and is not a crossing pass.
+Visual driving stops the remaining action batch when heading control reports
+that it did not reach its target, so a failed turn cannot trigger a dependent
+walk. `face` has its own bounded convergence budget, separate from raw camera
+stick pulse limits.
+
+`crotas_end_abyss_bridge_midpoint.json` and
+`crotas_end_abyss_bridge_far_landing.json` record additional measured crossing
+positions. Both require the bridge to be formed in the current attempt. The
+midpoint write applied in AB8 but failed post-write verification when restoring
+a sharply downward view; it now preserves the settled current view. Never retry
+an unverified write without inspecting its journal and actual player state.
+The far landing passed guarded replay in AC; ordinary movement then passed
+the previously sealed door.
+These routes support section-by-section validation, not a continuous encounter
+completion claim. Use ordinary camera input to inspect new geometry beyond them.
+
+`crotas_end_abyss_exit_approach.json` records AC’s measured position just before
+the phase-exit volume. Use it only after the bridge is formed and the door is
+open, then walk south to generate the actual exit contact. Guarded replay passed in AD. `crotas_end_lens_bridge.md` covers visual exploration after
+confirmed Current32; its package coordinates are orientation hints, not safe
+teleport positions.
+
+`crotas_end_lens_near_plate.json` records the measured AD central-plate pose.
+`crotas_end_lens_poison.md` scopes native poison entry/exit inspection; the
+supervisor must correlate effects with health and position.
+`crotas_end_lens_west_bank.json` records a stationary AK overlook, not a safe
+onward crossing: an eastward step from that rim caused a death. Its guarded
+replay remains unverified.
+Use it only in Current32 after the native Lens load settles; its first guarded
+replay is pending. Landing on it may activate the plate, so use ordinary
+movement when testing activation itself.
+
+The visual driver and mission-route guard identify a reconnected primary by
+an accepted same-service-token admission after the original transport becomes
+silent. An explicit activity leave still terminates the route; unrelated
+world-host connections do not replace its primary. A running route remains
+pinned to its connection and must be restarted after a reconnect.
+
+`package_encounter_graph.py` now exports damage-section responses and their
+explicit entity edges, packed shield-section records, and firing-area polygons
+with AI set membership. Damage response2375 identifies the native force-death
+bit while preserving unknown flags; response2461 identifies the retained
+child slot and damage-instigator attribution, preserving its unknown first
+word. This distinguishes destruction from an attached visual effect.
+Response exports now name `vitality_threshold`, `crossing_direction`, and
+`once_per_component`; the authored name alone does not determine direction.
+Shield records expose signed `processing_priority` (higher values run first)
+and a separate local `section_index`. Attachment2291 names the
+`use_damage_instigator` attribution flag; its attachment target remains the
+damaged entity.
+
+To inspect a restoration impulse, pass its extracted tag with `--root`, for
+example `--root 8108e520` with the ordinary `--tags`, `--catalog`, and `--output`
+arguments. Config class80aac3a2 exports `damage_impulse.behaviors`; variant
+80802976 names `body_amount`, `shield_amount`, mode eligibility, and optional
+unused-body carry into shield restoration. These are restoration amounts,
+converted through the effective section vitality scale and maximum clamp by
+the native consumer, not final damage or fixed percentages. Result flags4/8
+retain their native bit names because their broader presentation semantics
+remain unknown. Unsupported variants preserve schema/offset and `unresolved`.
+
+The native808027b5 timed modifier's lifetime is documented, but its general
+composition path inside80802698 is not yet structurally exported. The exporter
+does not discover it by scanning for class words or assume Crota's embedded
+offsets apply to other modifiers. Use the durable native contract for that
+remaining manual inspection.
+
+These outputs separate authored geometry and routing
+from reconstructed server quotas. See
+[static encounter reconstruction](../notes/static-encounter-reconstruction.md)
+for resource layouts, independent fixtures and remaining semantic limits. AI
+polygons are candidate inspection locations, not verified player landing points.
+
+`tools/input_examples/routes/crotas_end_hall_approach.json` records a player
+landing measured after walking through the open Bridge exit. Walk north into
+the mapped Hall entry volume to exercise the trigger; the route itself does
+not complete an encounter or preserve the timed chest. See the October7 Crota
+completion log for the Bridge-entry fixture and assisted combat provenance.
+
+`crotas_end_hall_exit.json` records the far side of both Shrieker barriers,
+before the ordinary pit descent. `crotas_end_council_approach.json` records
+the lower entry corridor after that descent; walk east across the Council
+start volume. Both routes use measured player landings, not actor coordinates.
+The 250-unit hop guard still applies: use the Hall approach as an intermediate
+landing when starting at the Bridge entrance.
+
+The `crotas_end_council_left_entry.json`, `left_inner.json`,
+`right_outer.json`, and `right_inner.json` routes (each with the
+`crotas_end_council_` prefix) record measured upper-hall landings. They shorten
+repeat combat trials after ordinary stair and corridor exploration. The inner
+landings stop on the approach side of the boss-room barriers; reaching them
+does not prove a gate opened. Resolve each live enemy's identity again before
+using the bounded aiming helper, and use ordinary attacks to earn progression.
+
+
+`package_encounter_graph.py` also decodes player spawn tables80800701 into
+`spawn_points` (80800500 rows,48 bytes), including orientation, position and
+named group. Find the table reference in the map's808003de placement argument,
+extract that registered resource, and pass `--root <tag>` with the ordinary
+catalog/tag arguments. For example, Moon raid Lens810b06ff references810b0724;
+its Hall and Finale groups differ from the map's default Bridge spawn. These
+points feed native safe-spawn selection; exporting them does not establish that
+an arbitrary direct teleport is safe. See
+`notes/static-encounter-reconstruction.md` for the lifetime override contract.
+
+
+`tools/input_examples/routes/crotas_end_finale_chalice_approach.json` records
+verified lower courtyard floor near the Chalice. It does not teleport onto the
+Chalice pedestal or Crota's upper platform. Use
+`crotas_end_finale_interactions.md` for the bounded visual interaction survey;
+Square pickup was accepted natively, but this alone does not prove health
+regeneration or a boss-damage window. Keep one controller conversation per
+emulator lifetime and record new safe platform poses before replaying them.
+
+
+`tools/input_examples/routes/crotas_end_finale_upper_platform.json` records a
+grounded Crota platform approach reached by walking east from the left Council
+hall, south around the corner, then southeast up the wide ramp. This avoids the
+lower courtyard jump. Guarded replay passed in an inactive Finale checkpoint;
+active enemies can occupy the platform, so inspect the live scene before reuse.
+Arrival does not establish shield damage, sword damage, or completion.
+
+`tools/input_examples/routes/crotas_end_finale_crystal_approach.json` records
+an observed native Finale checkpoint arrival west of the crystal. After a
+guarded replay, walk north, east and south around the crystal to reach the
+gather volume; direct eastward movement collides with it. Reaching this pose
+is not proof that summoning started: check the gather report and encounter state.
+
+### Native ammo pickup observation
+
+`rpcs3_ammo_pickups.py` follows the native ammo subsystem's component list
+over read-only PINE. Run it beside `rpcs3ctl.py` and
+`rpcs3_transition_state.py` inside the owned custom Linux RPCS3 container:
+
+```sh
+python3 tools/rpcs3_ammo_pickups.py --pid EXPECTED_PID --limit 256
+```
+
+It validates the executable UUID, Unix-socket peer PID, ammo interface,
+indirection pool, full component/owner generations, and finite positions.
+Output includes ammo slot/type, remaining pickup fraction, resource handle,
+owner and position. `stable:false` means the list/table/counts changed during
+observation; repeat a read before relying on it. Ownership changes and cycles
+fail explicitly. There are no pause, input, guest-call, inventory, or memory
+write operations. Positions identify drops, not safe teleport landing points.
+
+The pool's24-byte stride describes an indirection slot, not a pickup body.
+Runtime ammo type can override the authored definition at creation; do not
+classify by a model or tag alone. Slot0 was independently confirmed by native
+primary drops and the PRIMARY AMMO FULL HUD; slot1 was confirmed by ordinary
+special pickup with +18 HUD. Slot2 is the native heavy-weapon binding; a sampled
+empty ground list does not establish that the weapon has no loaded ammunition.
+Native consumer
+and layout evidence are in
+`captures/ps3/analysis/20261007-encounter-workflow/native-ammo-pickups.json`.
+
+`rpcs3_weapon_ammo.py` inspects the current player's three equipped weapon
+slots and follows each native weapon-state/magazine binding. It reuses the
+existing read-only owned-component discovery and full resource-generation
+checks. Run from the same Linux tooling environment:
+
+```sh
+python3 tools/rpcs3_weapon_ammo.py --pid EXPECTED_PID
+```
+
+Output separates `loaded`, `reserve`, `magazine_capacity`, and
+`total_capacity_stat`. The Finale observation had one loaded rocket with zero
+reserve, despite no heavy pickup remaining in the sampled ground lists.
+The observer checks player ownership before and after the sample, both entity
+and component generations, magazine schema/parent relationship, and unchanged
+equipment bindings. It rejects unexamined magazine compositions. Counts can
+change during gameplay; this is a read-only observation, not an ammo refill or
+proof of a particular drop's collection. No server policy depends on these
+tooling offsets.
+
+### Decode ordinary Director checkpoint intent
+
+`python3 tools/decode_service_select.py <decrypted_bap.jsonl>` decodes client
+BAP `0006` service-select requests, including the requested activity index and
+signed checkpoint ordinal (`-1` fresh start). Native internal
+`request_activity_host` kind8 uses this special wrapper; scanning selected-account
+C08 kinds misses it. The decoder checks both bounded wrapper variants, shares
+the peer tool's8080198e descriptor decoder, and leaves the remaining host schema
+uninterpreted. See `notes/packet-structs/0x06-0x07-service-select.md` and the
+hardware `director-service-select-survey.json` for independent checkpoint0 and
+fresh-start evidence. It only inspects files and does not mutate server state.

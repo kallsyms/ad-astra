@@ -1,0 +1,59 @@
+{
+  "status": "Candidate death-associated weapon entity, native drop and pickup not yet verified",
+  "source": "PS3 1.24 active packages",
+  "tags": [
+    {
+      "tag": "81096216",
+      "class_id": "80800734",
+      "sha256": "4431eb756f18e4818c543ae2145c652a8a22b0e3f012125500269c9f9911d7ee"
+    },
+    {
+      "tag": "81096217",
+      "class_id": "80800734",
+      "sha256": "aad6e00ab36524a47961b0d88173d4e8f842fb73c235882f2d8229abcf7e8095"
+    },
+    {
+      "tag": "8109621d",
+      "class_id": "80800861",
+      "sha256": "475511a71627d5d1923d26196f8c5c115d3163ee25fe87443e09a9693feb0a16",
+      "component_class": "80aabd40",
+      "root_offset": 2116,
+      "candidate_relic_references": [
+        5028,
+        5188
+      ]
+    },
+    {
+      "tag": "81096225",
+      "class_id": "80800861",
+      "sha256": "4f58f5eb1228fdf653d563d58eced1e698d4c3c74003581ae1012ba8fb57284f",
+      "component_class": "80aabd40",
+      "root_offset": 2016,
+      "candidate_relic_references": []
+    },
+    {
+      "tag": "81096255",
+      "class_id": "80800734",
+      "sha256": "aac96c3598e259b98f28fa1b439d45bd6b64f43610d588ebd306af4ef796a1c6"
+    }
+  ],
+  "candidate_records": [
+    {
+      "config": "8109621d",
+      "record_class": "80802894",
+      "entity_reference_offset": 5028,
+      "name_hash": "6dfe676d",
+      "name": "body",
+      "entity": "81096255"
+    },
+    {
+      "config": "8109621d",
+      "record_class": "80802894",
+      "entity_reference_offset": 5188,
+      "name_hash": "6dfe676d",
+      "name": "body",
+      "entity": "81096255"
+    }
+  ],
+  "interpretation": "The body name hash suggests a body attachment/location, but does not establish a death condition or pickup behavior."
+}

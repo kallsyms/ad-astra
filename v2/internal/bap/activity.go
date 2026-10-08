@@ -16,6 +16,9 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
+	checkpointAdmission       *int8
+	lastPatrolSerial          *uint32
+	patrolMission             *patrolMissionState
 	storyApplied              map[string]bool
 	storyPending              map[string]*storyDeliveryPlan
 	mu                        sync.Mutex
@@ -32,16 +35,14 @@ type activityInstance struct {
 	lastSenseStatus           [4]time.Time // activity lock; bounded liveness during active simulation
 	sockets                   [4]*Session
 	streams                   [4]towerBubbleState // accessed with the corresponding Session.mu held
-	warmindScanTimer          *time.Timer
-	warmindScanTimerID        string
+	missionTimer              *time.Timer
+	missionTimerID            string
+	missionTimerGeneration    uint64
 	devilsInteraction         devilsInteractionEvidence
-	devilsCheckpoint          devilsCheckpointSession
+	checkpoint                checkpointSession
 	retired                   bool
 	projectingCommands        bool
 	guardianCompletionRunning bool
-
-	restorationScanTimer      *time.Timer
-	restorationScanTimerStage string
 }
 
 func (s *Session) missionInstance() *activityInstance {
@@ -103,7 +104,8 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		if !old.retired && s.server != nil {
 			s.server.Metrics.WorldEvent(old.kind, "retired")
 		}
-		old.devilsCheckpoint.cancel()
+		old.checkpoint.cancel()
+		old.cancelMissionDeadline()
 		old.retired = true
 		old.mu.Unlock()
 	}
@@ -149,6 +151,9 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	wasProjecting := a.projectingCommands
 	a.projectingCommands = true
 	err := a.game.Drain(ctx, func(c game.Command) error {
+		if err := a.persistMissionCheckpoint(ctx, c); err != nil {
+			return err
+		}
 		if c.Type == "guardian.effect" {
 			s := a.sockets[0]
 			if s == nil {
@@ -190,6 +195,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	if err == nil {
 		a.scheduleRestorationScan(ctx)
 		a.scheduleWarmindScan(ctx)
+		a.scheduleCrotasEndDeadline(ctx)
 		a.resumeMissionResults(ctx)
 		err = a.resumeGuardianCompletion(ctx)
 	}
@@ -201,6 +207,12 @@ func (a *activityInstance) drain(ctx context.Context) error {
 func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	if a.retired {
 		return nil
+	}
+	if a.isCrotasEnd() {
+		if err := a.missionCombatInput(ctx, s, req); err != nil {
+			return err
+		}
+		return a.crotasEndInput(ctx, s, req)
 	}
 	if a.kind == "devils-lair" {
 		if a.game == nil {

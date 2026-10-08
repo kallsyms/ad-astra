@@ -352,6 +352,7 @@ def main():
     parser.add_argument('--live', type=Path, action='append', default=[], help='Saved read-only sensor catalog to compare')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--runtime-output', type=Path, help='Also write the compact scenario roster consumed by the server')
+    parser.add_argument('--encounter-output', type=Path, help='Also join scoped controllers, volumes, entities and supported native patterns')
     args = parser.parse_args()
     tags = load_tags(args.tags)
     scenes = []
@@ -379,6 +380,13 @@ def main():
             scene['sensors'] = scene_roster(result, scene['objects'], scene['map_bubble'], scene['object_groups'])
         result['scenario'] = dict(tag=f'{args.scenario:08x}', name=scenario['name'], scenes=scenes)
     result['comparisons'] = {p.name: compare_live(result, json.loads(p.read_text())) for p in args.live}
+    if args.encounter_output:
+        if not scenes:
+            parser.error('--encounter-output requires --scenario')
+        from package_encounter_graph import export
+        graph = export(result, tags)
+        args.encounter_output.parent.mkdir(parents=True, exist_ok=True)
+        args.encounter_output.write_text(json.dumps(graph, indent=2) + '\n')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n')
     if args.runtime_output:

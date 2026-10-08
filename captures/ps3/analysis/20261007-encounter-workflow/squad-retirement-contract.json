@@ -1,0 +1,48 @@
+{
+  "scope": "PS3 1.24 native squad authority update versus activation; authored demands are not an entity destruction command by themselves.",
+  "native_functions": {
+    "0020d1dc": {
+      "role": "authority update",
+      "ordered_operations": [
+        "0020cc38 generation change handling",
+        "copy desired member counts from authority+30 to squad+384",
+        "0020c218 replenish unmet quota",
+        "0020cff0 optional actor property update",
+        "0020ba6c cohort transfer handling"
+      ],
+      "does_not_call": "0020ca24 excess population disposal"
+    },
+    "0020cd98": {
+      "role": "activation/reinitialization",
+      "calls": [
+        "0020cc38",
+        "0020ca24",
+        "0020c218"
+      ]
+    },
+    "0020cc38": {
+      "condition": "authority+44 generation differs from squad+108 sensed generation",
+      "reset_mode": "authority+74",
+      "mode_0": "0024808c disposes existing actor entities then00247f04 detaches cohort",
+      "mode_1": "00247e1c alternate disposal then00247f04 detaches cohort",
+      "after": "resets sensed counters and copies new generation; subsequent replenishment uses new desired counts"
+    },
+    "0024808c": {
+      "actor_disposal": "0013f4b8 for eligible allocated entities",
+      "detach": "00247f04"
+    },
+    "00246df0": {
+      "allocation": "budget-limited population submission",
+      "status_0": "attempt failed;0020c218 consumes quota",
+      "status_1": "not attempted/deferred;does not consume quota",
+      "status_2": "allocated",
+      "limits": [
+        "0020e360 global allocation allowance",
+        "0017badc resource usage/capacity callback"
+      ]
+    }
+  },
+  "server_policy": "raidPopulationCommands requests a new generation for explicit clear commands as well as fresh positive cohorts. A clear retains zero desired counts, preventing replacement actors. Retarget commands deliberately do not reset generation.",
+  "retry_policy": "projectStoryCommands checks storyApplied and frozen storyPending by command id before preparing state. Retrying delivery reuses authority bytes and generation.",
+  "limits": "Actual entity disappearance must be validated dynamically after the new clear behavior. Reported old population plus correct spawn after a fresh wipe is corroboration of a cleanup defect, not proof that capacity caused a specific failed request."
+}

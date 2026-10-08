@@ -70,6 +70,36 @@ class InteractionTargetTest(unittest.TestCase):
             with self.subTest(mode=mode), self.assertRaises(RuntimeError):
                 read_target(memory, entry)
 
+    def test_oversoul_identity_and_retirement_are_distinct_from_a_kill(self):
+        memory, entry, _, _ = self.fixture()
+        resource, sensor = entry['resource_address'], entry['sensor_address']
+        entry.update(key='f8b8a075', index=3)
+        # Independent authored binding:8108e38a creates attack8108e38b;
+        # the neighboring decorative skybox8108e389 is a different controller.
+        memory.words.update({resource: 0x8108e38a, sensor: 0xf8b8a075,
+                             sensor+4: 0x04000003, resource+0x1f0: 7,
+                             resource+0x1f4: 0x01000000})
+        result = read_target(memory, entry, expected_config=0x8108e38a)
+        self.assertEqual(result['sensed_generation'], 7)
+        self.assertTrue(result['sensed_has_live_entity'])
+        memory.words[resource+0x1f4] = 0
+        result = read_target(memory, entry, expected_config=0x8108e38a)
+        self.assertFalse(result['sensed_has_live_entity'])
+        self.assertFalse(result['combat_destruction_proven'])
+        with self.assertRaises(RuntimeError):
+            read_target(memory, entry, expected_config=0x8108e388)
+
+    def test_rejects_sensor_generation_or_activity_change_during_sample(self):
+        for field in ('generation', 'activity', 'sensor_identity', 'table'):
+            memory, entry, _, _ = self.fixture()
+            memory.change = {'generation': entry['resource_address']+0x1f0,
+                             'activity': entry['sensor_address']+0x3c,
+                             'sensor_identity': entry['sensor_address'],
+                             'table': 0x01a1d9e8}[field]
+            memory.words.setdefault(memory.change, 0)
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                read_target(memory, entry)
+
 
 if __name__ == '__main__':
     unittest.main()

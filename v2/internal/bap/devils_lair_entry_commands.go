@@ -932,7 +932,7 @@ func devilsLairEntryCommands(state string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Unknown08: 1.0,
+								Channel0Target: 1.0,
 							},
 						},
 					},
@@ -948,7 +948,7 @@ func devilsLairEntryCommands(state string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Unknown08: 1.0,
+								Channel0Target: 1.0,
 							},
 						},
 					},
@@ -976,7 +976,7 @@ func devilsLairEntryCommands(state string) ([]storySensorCommand, error) {
 						},
 						{
 							Fields: &ObjectArgumentFields{
-								Unknown08: 1.0,
+								Channel0Target: 1.0,
 							},
 						},
 					},
@@ -1380,8 +1380,8 @@ func devilsLairEntryCommands(state string) ([]storySensorCommand, error) {
 					Arguments: []ObjectInitialArgument{
 						{
 							Fields: &ObjectArgumentFields{
-								Unknown08: 1.0,
-								Unknown18: 1,
+								Channel0Target:   1.0,
+								Channel2Revision: 1,
 							},
 						},
 					},

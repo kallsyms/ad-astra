@@ -1,0 +1,207 @@
+{
+  "purpose": "Hall and Council authored shield-device polarity; derived research, not runtime payload",
+  "sources": {
+    "810b06f9": {
+      "sha256": "0fe3e93df2b7648e0bd6e82f5acdf3e3da68efd282a44d6d5fecbede9b9a52aa",
+      "size": 12028
+    },
+    "810b0712": {
+      "sha256": "8d9e88a5ba1a90053071813e11e0f1b53bcc432f4549c1120f50f0887bf757e5",
+      "size": 6308
+    },
+    "810b0869": {
+      "sha256": "19fd49b3d21a454c271e26645db6360dc163ce0572d0f274fe6133ca87267fcf",
+      "size": 1452
+    },
+    "810b107c": {
+      "sha256": "5568af3398041da6492eb3dd06d50cf52be45d0842e143bf0a294ee761155d19",
+      "size": 2124
+    },
+    "810b107d": {
+      "sha256": "73d9f579e2bf68ac546d97d55f63255806174a9c23ebb4c491a3cc3dd016ae66",
+      "size": 2288
+    },
+    "810b107e": {
+      "sha256": "0a97e935e376a2f21727c1abefd766a2f5b027b602dcf3fbdfb0ee59d9d56439",
+      "size": 4220
+    },
+    "8108e434": {
+      "sha256": "78b1a566960a39dbfc719ceee5dc660df824648fd560df45614a44efd55598e5",
+      "size": 1249
+    },
+    "8108e435": {
+      "sha256": "bec430a0dbff74cdab89df58c50baaf67d26313a030c1766bdaef8066c17babe",
+      "size": 1249
+    },
+    "8108e481": {
+      "sha256": "2eac925daa33a37460f89d4d24f2fa684889b52eaf940d61e1e8c41e707a7d3e",
+      "size": 1452
+    },
+    "8108e485": {
+      "sha256": "02b50b131204740325358bc1ffdfd09e9c9bf4fa70242d5362af5795220ff80e",
+      "size": 1644
+    }
+  },
+  "logical_hall": {
+    "entity": "8108e385",
+    "device": "816a6104",
+    "configs": [
+      "8108e434",
+      "8108e435"
+    ],
+    "destination_aliases": [
+      "hall_barrier_01",
+      "hall_barrier_02"
+    ]
+  },
+  "physical_hall": {
+    "placement_table": "810b06f9",
+    "entity": "810b0712",
+    "positions": [
+      [
+        -706.5,
+        718,
+        -1130.3541259765625
+      ],
+      [
+        -719.9000854492188,
+        739.7445068359375,
+        -1127.0849609375
+      ]
+    ],
+    "device": "810b107d",
+    "collision": "810b0869",
+    "rotations_xyzw": [
+      [
+        -1.6288908e-09,
+        -3.3870964e-09,
+        -0.9465433359146118,
+        0.3225766122341156
+      ],
+      [
+        -1.1719405e-09,
+        -3.5710315e-09,
+        -0.9806002378463745,
+        0.196018248796463
+      ]
+    ],
+    "collision_shape": {
+      "tag": "810b0980",
+      "format": "Havok2012.2 hkpConvexVerticesShape",
+      "local_y_interval": [
+        -0.26801541447639465,
+        0.5910673141479492
+      ],
+      "local_x_extent": [
+        -7.305161476135254,
+        6.581738471984863
+      ],
+      "local_z_extent": [
+        -2.739931106567383,
+        13.67947769165039
+      ],
+      "first_world_normal": [
+        0.610663,
+        -0.791888,
+        0
+      ]
+    }
+  },
+  "shared_council": {
+    "entities": [
+      "8108e392",
+      "8108e394"
+    ],
+    "device": "810b107d",
+    "event": "810b107e",
+    "expression": "810b107c",
+    "collision": [
+      "8108e481",
+      "8108e485"
+    ]
+  },
+  "position_selector": {
+    "definition_root": "4b4",
+    "threshold_offset": "2b4",
+    "threshold": 0.45,
+    "enabled_offset": "2f0",
+    "group": [
+      "2f4",
+      "1e6819f5",
+      "vis"
+    ],
+    "above": [
+      "2f8",
+      "334fce4c",
+      "position_on"
+    ],
+    "at_or_below": [
+      "2fc",
+      "0aa1b56a",
+      "position_off"
+    ],
+    "native_update": "005bb07c",
+    "native_selector": "005bade8",
+    "add_selector": "00c71850",
+    "remove_selector": "00c718f4"
+  },
+  "collision_condition": {
+    "component": "810b0869",
+    "root": "268",
+    "outer_schema": "80800785",
+    "pair_schema": "8080055f",
+    "pairs": [
+      {
+        "offset": "4b0",
+        "key": "51e7a18d",
+        "key_name": "region",
+        "value": "1e6819f5",
+        "value_name": "vis"
+      },
+      {
+        "offset": "4b8",
+        "key": "389fbdd7",
+        "key_name": "device",
+        "value": "334fce4c",
+        "value_name": "position_on"
+      }
+    ],
+    "council_side_component": "8108e481",
+    "council_side_same_offsets": true
+  },
+  "live_observation": {
+    "kind": "guarded read-only native memory plus separate real controller movement",
+    "physical_first_device": {
+      "position_current": 1,
+      "position_target": 1,
+      "power_current": 1,
+      "lock_current": 0
+    },
+    "physical_second_device": {
+      "position_current": 0,
+      "position_target": 0
+    },
+    "first_shrieker_defeated": true,
+    "first_barrier_controller_acknowledged_position_one": true,
+    "first_barrier_ordinary_walk_blocked": true,
+    "player_position": [
+      -705.424,
+      717.515,
+      -1130.516
+    ]
+  },
+  "conclusion": "This authored shield family selects its visible collision region above position 0.45: position 1 closes, position 0 opens. This is not a universal device or door convention.",
+  "limits": [
+    "Final physics selector matcher was not independently decompiled.",
+    "Native sensed device state echoes targets/revisions, not interpolated current position."
+  ],
+  "live_acceptance": {
+    "corrected_position_zero": "Parent reports both real Shrieker kills accepted and both barrier planes crossed with ordinary controller movement.",
+    "first_plane_check": "Earlier west/south slide preserved localY\u22481 and was tangent movement, not a crossing.",
+    "second_far_position": [
+      -721.76,
+      749.78,
+      -1126.13
+    ]
+  }
+}

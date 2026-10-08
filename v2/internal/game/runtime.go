@@ -36,10 +36,12 @@ type Event struct {
 	Data map[string]any `json:"data"`
 }
 type Command struct {
-	ID        string `json:"command_id"`
-	Type      string `json:"type"`
-	Objective string `json:"objective"`
-	Amount    int32  `json:"amount,omitempty"`
+	ID                string `json:"command_id"`
+	Type              string `json:"type"`
+	Objective         string `json:"objective"`
+	Amount            int32  `json:"amount,omitempty"`
+	DeadlineUnixMilli int64  `json:"deadline_unix_milli,omitempty"`
+	IssuedAtUnixMilli int64  `json:"issued_at_unix_milli,omitempty"`
 }
 
 const recentEventCacheSize = 256
@@ -200,7 +202,7 @@ func (i *Instance) bind() error {
 			panic(i.vm.NewTypeError("unsupported command"))
 		}
 		for _, key := range payload.GetOwnPropertyNames() {
-			if key != "id" && !(kind == "activity.xp" && key == "amount") {
+			if key != "id" && !(kind == "activity.xp" && key == "amount") && !(kind == "encounter.activate" && key == "deadlineUnixMilli") {
 				panic(i.vm.NewTypeError("unsupported command field"))
 			}
 		}
@@ -213,6 +215,18 @@ func (i *Instance) bind() error {
 			panic(i.vm.NewTypeError("command id must be a string"))
 		}
 		command := Command{Type: kind, Objective: name}
+		if deadline := payload.Get("deadlineUnixMilli"); deadline != nil {
+			switch deadline.Export().(type) {
+			case int64, float64:
+			default:
+				panic(i.vm.NewTypeError("command deadline must be an integer"))
+			}
+			value := deadline.ToFloat()
+			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value <= 0 || value > 9007199254740991 {
+				panic(i.vm.NewTypeError("command deadline must be a safe positive integer"))
+			}
+			command.DeadlineUnixMilli = int64(value)
+		}
 		if kind == "activity.xp" {
 			amount := payload.Get("amount")
 			if amount == nil {
@@ -365,7 +379,9 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 		_ = i.bind()
 		return fmt.Errorf("mission handler: %w", err)
 	}
+	issuedAt := time.Now().UnixMilli()
 	for n, c := range i.emitted {
+		c.IssuedAtUnixMilli = issuedAt
 		c.ID = fmt.Sprintf("%s/%d", event.ID, n)
 		next.Pending = append(next.Pending, c)
 	}

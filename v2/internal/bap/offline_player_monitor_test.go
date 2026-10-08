@@ -18,8 +18,8 @@ func TestOfflinePlayerMonitorIndependentInitialRecords(t *testing.T) {
 		state PlayerMonitorState
 		hex   string
 	}{
-		{"inactive-two-runs", PlayerMonitorState{Unknown00: nullSensorReference()}, "e0472771403fffc000000059000000010000000000000000"},
-		{"active-binding", PlayerMonitorState{Unknown00: SensorReference{0xa2f66e1a, 33, 36}, Unknown08: 1}, "e8bd9b8691401240000000d9000000010000000000000000"},
+		{"inactive-two-runs", PlayerMonitorState{Filter: nullSensorReference()}, "e0472771403fffc000000059000000010000000000000000"},
+		{"active-binding", PlayerMonitorState{Filter: SensorReference{0xa2f66e1a, 33, 36}, Unknown08: 1}, "e8bd9b8691401240000000d9000000010000000000000000"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			got, err := test.state.recordWithInitialSense(true, &PlayerMonitorSense{})

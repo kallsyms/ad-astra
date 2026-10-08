@@ -71,6 +71,10 @@ func TestDurableMissionCorrelationAndOutbox(t *testing.T) {
 	}
 	i = open("one") // A new VM recovers evidence, not a JS closure's heap.
 	dispatch(game.Event{ID: "incident/a", Type: "interaction.evidence", Data: map[string]any{"incident": 2934}})
+	earnedAt := i.Snapshot().Pending[0].IssuedAtUnixMilli
+	if earnedAt <= 0 {
+		t.Fatal("outbox lacks durable issue time")
+	}
 	revision := i.Snapshot().Revision
 	dispatch(game.Event{ID: "incident/a", Type: "interaction.evidence", Data: map[string]any{"incident": 2934}})
 	if i.Snapshot().Revision != revision || len(i.Snapshot().Pending) != 1 {
@@ -82,6 +86,9 @@ func TestDurableMissionCorrelationAndOutbox(t *testing.T) {
 	i = open("one")
 	if len(i.Snapshot().Pending) != 1 {
 		t.Fatal("lost durable outbox")
+	}
+	if i.Snapshot().Pending[0].IssuedAtUnixMilli != earnedAt {
+		t.Fatal("reopened outbox changed earned time")
 	}
 	var commands []game.Command
 	if err := i.Drain(ctx, func(c game.Command) error { commands = append(commands, c); return nil }); err != nil {

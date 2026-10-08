@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission": "Crota\u2019s End \u2014 map-derived first lantern approach",
+  "selector_hex": "08bc87f3eb0610d0d0bd8f03",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "hops": [
+    {
+      "id": "map-first-lantern-measured-floor",
+      "position": [
+        6.01085901260376,
+        -209.99908447265625,
+        -963.8753662109375
+      ],
+      "angles": [
+        3.141592653589793,
+        0
+      ],
+      "from_bubble": 0,
+      "to_bubble": 0,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 2,
+      "source": "captures/rpcs3/analysis/20261007-encounter-workflow/lantern-coordinate-trial.json",
+      "preserve_view": false
+    }
+  ],
+  "note": "Discovered from registered placement table810b000a, placement23 (not gameplay ordinal). Candidate [6,-210,-963.6292114257812] settled lower and failed the first post-write check. The measured floor pose below subsequently passed guarded replay twice in Current0. A short forward input produced native illumination state1. This is not a survival, Darkness-clearing or encounter-completion assertion. Recheck a fresh lamp; its native countdown persists."
+}

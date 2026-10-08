@@ -24,9 +24,9 @@ func generatedRestorationDockInitialAnnotations(scene packageSceneDefinition) ([
 			// Explicit annotation from native Dock entry3640. These are
 			// not inferred from the objective's human-readable name.
 			for i := range 10 {
-				state.Values[i] = resourcePointer(uint8(1))
+				state.PolicyRevisions[i] = resourcePointer(uint8(1))
 			}
-			state.Field1 = 1
+			state.TriggerRevision = 1
 		}
 		annotations = append(annotations, namedSensorInitialState{
 			Registry: binding.registry, Name: binding.objective, Family: 3,

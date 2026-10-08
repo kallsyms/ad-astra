@@ -184,7 +184,7 @@ func auditOfflineMembershipTransitions(t *testing.T, completePacket bool) {
 				}
 				primary := &Session{id: "primary", role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
 				main.server.Registry.register(primary)
-				if err := primary.issueActivityServiceLease(); err != nil {
+				if err := primary.issueActivityServiceLease(nil); err != nil {
 					t.Fatal(err)
 				}
 				token := primary.currentServiceToken()

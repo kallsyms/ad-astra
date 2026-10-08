@@ -1,0 +1,77 @@
+{
+  "activity": "crotas-end-795f66739e58236c60017cc435992646",
+  "pid": 264470,
+  "server_sha256": "520b25d5d0b3827d94fc574d3a831f7d1c5232457e23129aa7a3d7a9fafa2e16",
+  "fixture": "captures/rpcs3/analysis/20261007-crota-review/council-entry-fixture.patch",
+  "elf_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "assists": [
+    "guarded player travel",
+    "100x player vitality with bounded refresh",
+    "bounded Striker super refill",
+    "guarded player camera aiming"
+  ],
+  "observations": {
+    "real_wipe": true,
+    "checkpoint_epoch": 7,
+    "checkpoint_phase": "finale",
+    "retry_swordbearer": [
+      {
+        "owner": 83591179,
+        "flags": 639008,
+        "address": 1613425616,
+        "position": [
+          -670.6071166992188,
+          784.314453125,
+          -1146.4847412109375
+        ],
+        "definition": "81096216"
+      }
+    ],
+    "swordbearer_defeat": {
+      "defeated": true,
+      "observation": {
+        "authorityGeneration": 1,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          1
+        ],
+        "generation": 1,
+        "sequence": 42
+      }
+    },
+    "sword_pickup_ui": "RPCS3_7KCJOUIUcU has picked up the Sword",
+    "ogre_cycle": {
+      "epoch": 7,
+      "defeated_entity": "810964e0",
+      "owners": [
+        838566588,
+        855343790
+      ],
+      "squads": [
+        27,
+        29
+      ],
+      "both_consumed_quota": true,
+      "swordbearer_replacement_generation": 2,
+      "note": "Both accepted defeats released the Swordbearer. Later timed enrage created another Ogre pair; its uncompleted state does not negate the preceding pair."
+    },
+    "chalice": {
+      "epoch": 8,
+      "interaction_position": [
+        -629.54,
+        781.77,
+        -1142.98
+      ],
+      "prompt": "Take Chalice of Light",
+      "pickup_message": true,
+      "buff": "Chalice of Light",
+      "natural_healing_verified": false,
+      "note": "Ordinary movement and jump from the measured lower approach reached interaction distance; player vitality assistance was active."
+    }
+  },
+  "limitations": [
+    "Council-to-Finale continuation still needs retirement fix validation",
+    "sword pickup is not evidence of Crota shield break, boss damage, or completion",
+    "no enemy health or mission state writes"
+  ]
+}

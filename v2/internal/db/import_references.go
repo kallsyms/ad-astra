@@ -105,7 +105,7 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 			continue
 		}
 		if used[hash] >= layout.Capacity {
-			return fmt.Errorf("%s inventory exceeds capacity", i.bucket)
+			return fmt.Errorf("%s: %w", i.bucket, ErrInventoryCapacity)
 		}
 		slot, found := old[i.key]
 		if !found || reserved[slot] != i.key {
@@ -115,7 +115,7 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 			}
 		}
 		if slot >= layout.Start+layout.Capacity {
-			return fmt.Errorf("%s inventory exceeds capacity", i.bucket)
+			return fmt.Errorf("%s: %w", i.bucket, ErrInventoryCapacity)
 		}
 		reserved[slot] = i.key
 		used[hash]++

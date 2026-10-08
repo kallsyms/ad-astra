@@ -16,7 +16,7 @@ import (
 func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing.T) {
 	const key = 0x20000000abcdef01
 	stats := missionStats{Kills: 17, Primary: 11, Precision: 3, Deaths: 1}
-	records, err := devilsCheckpointPlayerRecords(key, stats, nil)
+	records, err := checkpointPlayerRecords(checkpointTestAdmission(), key, stats, nil)
 	if err != nil || len(records) != 18 {
 		t.Fatalf("reset records%d %v", len(records), err)
 	}
@@ -28,7 +28,7 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	combined, err := devilsCheckpointAppendPlayers(scene, records)
+	combined, err := checkpointAppendPlayers(checkpointTestAdmission(), scene, records)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 			t.Fatal("header altered")
 		}
 	}
-	if _, err := checkpointOwnedScene(combined); err == nil {
+	if _, err := checkpointOwnedScene(combined, 0x4786c0e0); err == nil {
 		t.Fatal("generated players bypassed source rejection")
 	}
 	for _, record := range records {
@@ -92,7 +92,7 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	records, err = devilsCheckpointPlayerRecords(key, stats, &initialSensorRecord{active, bits})
+	records, err = checkpointPlayerRecords(checkpointTestAdmission(), key, stats, &initialSensorRecord{active, bits})
 	if err != nil || len(records) != 16 {
 		t.Fatalf("resume records%d %v", len(records), err)
 	}
@@ -101,21 +101,21 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 			t.Fatal("unexpected resume state")
 		}
 	}
-	if _, err := devilsCheckpointAppendPlayers(combined, records); err == nil {
+	if _, err := checkpointAppendPlayers(checkpointTestAdmission(), combined, records); err == nil {
 		t.Fatal("duplicate players accepted")
 	}
-	if _, err := devilsCheckpointPlayerRecords(0, stats, nil); err == nil {
+	if _, err := checkpointPlayerRecords(checkpointTestAdmission(), 0, stats, nil); err == nil {
 		t.Fatal("zero identity accepted")
 	}
-	if _, err := devilsCheckpointPlayerRecords(key+1, stats, &initialSensorRecord{active, bits}); err == nil {
+	if _, err := checkpointPlayerRecords(checkpointTestAdmission(), key+1, stats, &initialSensorRecord{active, bits}); err == nil {
 		t.Fatal("foreign active player accepted")
 	}
 	records[0].Key.Key++
-	if _, err := devilsCheckpointAppendPlayers(scene, records); err == nil {
+	if _, err := checkpointAppendPlayers(checkpointTestAdmission(), scene, records); err == nil {
 		t.Fatal("foreign registry accepted")
 	}
 	for i := range len(scene) {
-		if _, err := devilsCheckpointAppendPlayers(scene[:i], nil); err == nil {
+		if _, err := checkpointAppendPlayers(checkpointTestAdmission(), scene[:i], nil); err == nil {
 			t.Fatalf("truncated scene%d accepted", i)
 		}
 	}
@@ -147,13 +147,13 @@ func TestDevilsCheckpointPlayerStateRequiresLaunchOwner(t *testing.T) {
 	}
 	a := &activityInstance{owner: account.ID + "/" + character.ID, game: g}
 	s := &Session{server: &Server{Store: store}}
-	key, stats, err := devilsCheckpointOwnedPlayerState(ctx, a, s)
+	key, stats, err := checkpointOwnedPlayerState(ctx, a, s)
 	want, _ := parseHexUint64(character.RuntimeKeyHex)
 	if err != nil || key != want || stats != (missionStats{Kills: 7, Primary: 4, Precision: 2, Deaths: 1}) {
 		t.Fatalf("state%x %+v %v", key, stats, err)
 	}
 	a.owner = "foreign/character"
-	if _, _, err := devilsCheckpointOwnedPlayerState(ctx, a, s); err == nil {
+	if _, _, err := checkpointOwnedPlayerState(ctx, a, s); err == nil {
 		t.Fatal("foreign launch accepted")
 	}
 }
@@ -163,19 +163,19 @@ func TestDevilsCheckpointPlayerAdmissionIndependentFreshInputs(t *testing.T) {
 	content, _ := hex.DecodeString("0000003780000002")
 	unloaded, _ := hex.DecodeString("000000377fffffff")
 	for _, senseFirst := range []bool{false, true} {
-		var p devilsCheckpointPlayerAdmission
+		var p checkpointPlayerAdmission
 		if senseFirst {
-			p.observe(SAKind06, native)
+			p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAKind06, native)
 		} else {
-			p.observe(SAActivityClientRequestRefresh, content)
+			p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAActivityClientRequestRefresh, content)
 		}
 		if p.ready() {
 			t.Fatal("partial admission ready")
 		}
 		if senseFirst {
-			p.observe(SAActivityClientRequestRefresh, content)
+			p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAActivityClientRequestRefresh, content)
 		} else {
-			p.observe(SAKind06, native)
+			p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAKind06, native)
 		}
 		if !p.ready() || p.sequence != 1 || hex.EncodeToString(p.core) != "80000002811c9dc5c9" {
 			t.Fatalf("native admission%+v", p)
@@ -183,30 +183,34 @@ func TestDevilsCheckpointPlayerAdmissionIndependentFreshInputs(t *testing.T) {
 		before := append([]byte(nil), p.core...)
 		stale := append([]byte(nil), native...)
 		writeMSBUintBits(stale, 67, 32, 0x80000009)
-		p.observe(SAKind06, stale) // same sequence cannot overwrite fresh metadata
+		p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAKind06, stale) // same sequence cannot overwrite fresh metadata
 		if !bytes.Equal(before, p.core) {
 			t.Fatal("duplicate sequence replaced core")
 		}
-		p.observe(SAActivityClientRequestRefresh, unloaded)
+		p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAActivityClientRequestRefresh, unloaded)
 		if p.ready() || p.core != nil || p.sequence != 0 {
 			t.Fatal("unload retained prior player lifetime")
 		}
-		p.observe(SAActivityClientRequestRefresh, content)
+		p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAActivityClientRequestRefresh, content)
 		foreign := append([]byte(nil), native...)
 		writeMSBUintBits(foreign, 11, 32, 0x11111111)
-		p.observe(SAKind06, foreign)
+		p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAKind06, foreign)
 		if p.ready() {
 			t.Fatal("foreign player core admitted")
 		}
-		p.observe(SAKind06, native[:len(native)-1])
+		p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAKind06, native[:len(native)-1])
 		if p.ready() {
 			t.Fatal("truncated batch admitted")
 		}
 		wrong := append([]byte(nil), native...)
 		writeMSBUintBits(wrong, 67, 32, 0x80000009)
-		p.observe(SAKind06, wrong)
+		p.observe(StorySensorKey{0x4786c0e0, 12, 5}, SAKind06, wrong)
 		if p.ready() {
 			t.Fatal("mismatched content admitted")
 		}
 	}
+}
+
+func checkpointTestAdmission() ActivityAdmissionLayout {
+	return ActivityAdmissionLayout{Registry: 0x4786c0e0, FirstPlayer: 5, PlayerSlots: 16, Scoreboard: 0, Timer: 2, Lifetime: 3}
 }

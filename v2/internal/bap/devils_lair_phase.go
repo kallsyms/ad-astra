@@ -47,7 +47,7 @@ func devilsLairSceneEntryLifetime(scene packageSceneDefinition, life ActivityLif
 		if binding.index != index {
 			continue
 		}
-		policy, supported := devilsCheckpointPolicy(name)
+		policy, supported := missionCheckpointScene("devils-lair", name)
 		if !supported {
 			return life, false, nil
 		}

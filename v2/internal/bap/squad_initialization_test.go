@@ -81,11 +81,11 @@ func TestSquadAndAIObjectiveInitialValidation(t *testing.T) {
 			t.Fatal("invalid objective reference accepted", ref)
 		}
 	}
-	state := SensorInitialState{AIObjective: &AIObjectiveInitialState{Field1: 0x80000000}}
+	state := SensorInitialState{AIObjective: &AIObjectiveInitialState{TriggerRevision: 0x80000000}}
 	if _, _, err := encodeSensorInitial(objective, state); err == nil {
 		t.Fatal("overflowing AI objective field accepted")
 	}
-	state.AIObjective.Field1 = 0
+	state.AIObjective.TriggerRevision = 0
 	if _, _, err := encodeSensorInitial(squad, state); err == nil {
 		t.Fatal("AI objective annotation accepted on squad schema")
 	}
@@ -142,7 +142,7 @@ func TestAIObjectiveOptionalScalarBounds(t *testing.T) {
 	auth, sense := "808004fa", "80800830"
 	def := SensorInitialDefinition{Name: "objective", AuthSchema: &auth, SenseSchema: &sense}
 	state := &AIObjectiveInitialState{}
-	state.Values[1], state.Values[23] = resourcePointer(uint8(0)), resourcePointer(uint8(127))
+	state.PolicyRevisions[1], state.PolicyRevisions[23] = resourcePointer(uint8(0)), resourcePointer(uint8(127))
 	data, bits, err := encodeSensorInitial(def, SensorInitialState{AIObjective: state})
 	if err != nil {
 		t.Fatal(err)
@@ -170,7 +170,7 @@ func TestAIObjectiveOptionalScalarBounds(t *testing.T) {
 	if !r.bit() || r.u(31) != 0 || r.bit() || r.err != nil || r.Position != bits {
 		t.Fatal("optional scalar framing lost following fields")
 	}
-	state.Values[0] = resourcePointer(uint8(128))
+	state.PolicyRevisions[0] = resourcePointer(uint8(128))
 	if _, _, err := encodeSensorInitial(def, SensorInitialState{AIObjective: state}); err == nil {
 		t.Fatal("out-of-range seven-bit entry accepted")
 	}

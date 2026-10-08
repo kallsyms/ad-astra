@@ -1,0 +1,37 @@
+{
+  "source": "EBOOT.1.24.elf, read-only Ghidra analysis",
+  "authority": "80800868",
+  "enabled_offset": "0x06",
+  "consumer": "0x00256e30",
+  "observations": [
+    "A changed actor allocation generation or disabled bound actor invokes retirement00255fa8.",
+    "Enabled authority with no bound actor and eligible mode invokes00256d04 allocation.",
+    "00256d04 requests00247c88 allocation and binds a successful result through00255a18.",
+    "00255fa8 releases binding through002481a8 and retires the live entity through0013f4b8."
+  ],
+  "implication": "Council opening owns a single fixed actor, with zero dynamic squad demand. Song activation retains that actor allocation. Preparation and post-defeat cleanup disable it.",
+  "dynamic_limit": "Native candidate instantiated one Ir Yut unit, owner1107002126, bound to fixed actor37 generation1; parent confirmed the single unit list. Native boss defeat and same-slice distance cleanup remain to be differentiated.",
+  "fixed_actor_binding": {
+    "actor_config": "8108e2bd",
+    "actor_reference": "51d22aa9:2:37",
+    "parent_squad_reference": "51d22aa9:1:36",
+    "actor_config_root": "0xa64",
+    "actor_reference_offset": "root+0x24",
+    "parent_reference_offset": "root+0x44",
+    "native_binding": "00255a18 writes the independently allocated AI actor handle at controller+0x174 and records its family2 owner in the actor row.",
+    "native_rebinding": "00258dd4 only adopts family2 provenance obtained through001e75f0; it does not adopt a generic squad-demand member.",
+    "native_modes": "Authority byte+5 values1/3/4 suppress standalone allocation; they do not recover a parent-squad member binding.",
+    "projection": "Enable/restart fixed actor37 at opening and route parent squad36 with zero dynamic demand, following the independently captured Walker and existing Sepiks contract."
+  },
+  "sense_limits": {
+    "schema": "808005d9",
+    "producer": "00257e88",
+    "field1": "Bound-allocation scalar, retained after unbinding; even same-record presence does not establish a currently bound entity.",
+    "field8": "Body-vitality getter when bound; synthetic1 when enabled/unbound/not retired and0 when enabled/unbound/retired.",
+    "field10": "Retired/allocation-failed latch at controller+0x14c. Set by allocation failure and generic actor cleanup as well as damage retirement.",
+    "completion": "No safe boss-death predicate established solely from retirement or zero vitality. Actual kill feedback remains required.",
+    "restoration": "00258dd4 gates on activity-manager identity/current slice, restores every family2 controller through002582ac, then re-adopts existing family2-provenance entities.002582ac copies initialized sensed state but clears bound handle; a prior witness is not sufficient across manager restoration. Paired00259258 clears bindings/sensed state. Exact event registration remains unresolved."
+  },
+  "vitality_getter_evidence": "captures/rpcs3/analysis/20261007-crota-review/ir-yut-vitality-getter.json",
+  "lifecycle_evidence": "captures/rpcs3/analysis/20261007-crota-review/ir-yut-fixed-actor-lifecycle.json"
+}

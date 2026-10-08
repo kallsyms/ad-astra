@@ -117,7 +117,7 @@ func TestAdmissionControllerBounds(t *testing.T) {
 	if _, err := (CinematicSensorState{Unknown18: make([]uint64, 17)}).record(true); err == nil {
 		t.Fatal("cinematic participant overflow")
 	}
-	if _, err := (ActivityLifetimeState{Unknown4C8: 1023}).record(true); err == nil {
+	if _, err := (ActivityLifetimeState{SpawnOverrideSlice: 1023}).record(true); err == nil {
 		t.Fatal("lifetime index overflow")
 	}
 	if _, err := (NewUserExperienceState{Entries: make([]*NewUserExperienceEntry, 33)}).record(true); err == nil {

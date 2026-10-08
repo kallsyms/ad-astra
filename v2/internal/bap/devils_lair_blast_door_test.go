@@ -27,7 +27,7 @@ func TestDevilsBlastDoorClearPreservesNativeArguments(t *testing.T) {
 			t.Fatal("opening changed unrelated authority", bit)
 		}
 	}
-	if devilsCheckpointPhase("blast", "reach_lair") || !devilsCheckpointPhase("blast", "walker") {
+	if missionCheckpointPhase("devils-lair", "blast", "reach_lair") || !missionCheckpointPhase("devils-lair", "blast", "walker") {
 		t.Fatal("completed Walker can reload closed combat baseline")
 	}
 }

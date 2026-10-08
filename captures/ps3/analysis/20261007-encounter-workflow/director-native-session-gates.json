@@ -1,0 +1,46 @@
+{
+  "scope": "Read-only native state probes used to distinguish solo peer silence from ordinary service-select transmission. Addresses are v1.24 globals/offsets, not reusable live pointers.",
+  "provenance": "director-checkpoint-contract.json source ELF and patch manifest",
+  "session_lookup": {
+    "function": "00349634",
+    "global": "01abca14 -> R; require nonzero R and byte(R)!=0",
+    "role_base": "R+role*12208",
+    "bank": "u32(role_base+8), expected0 or1",
+    "session": "role_base+10+bank*9100",
+    "mode": "u32(S+8468)",
+    "desired_member": "D=S+6c38; controlling session pointerD+c",
+    "desired_flags": "D+d0:1 authoritative,2 requested",
+    "authoritative_descriptor": "D+d4; signed checkpointD+d8",
+    "requested_descriptor": "D+118; signed checkpointD+11c; do not interpret unless flag2set",
+    "host_member": "H=S+6a40; flagsH+d0; generationu64H+d8; serviceidentityu64H+e0"
+  },
+  "peer_gate": {
+    "scheduler": "00911c9c",
+    "host_modes": [
+      6,
+      7,
+      8
+    ],
+    "request_modes": [
+      4,
+      5
+    ],
+    "excluded_mode": 9,
+    "membership": "M=S+400; activepeer maskM+2c; localindexM+5bcc; electedhostM+10",
+    "eligible_remote": "index differs from local, memberstateu32(M+5c+index*168)>4 and byte(M+5bd8+index*38)==0",
+    "observed": "role0 mode6, active mask1, local0/elected0/memberstate10: no eligible remote recipient, so no peer37expected"
+  },
+  "activity_request": {
+    "caller": "0033944c selects role1/2 rather than role0; ready host bypass uses H+e0 nonzero, not resource resolution",
+    "slots": "A=u32(01abc8a4); mappingP=u32(01abc79c); slot stride170; state+4e0,descriptor+4e8,clienthandle+550",
+    "client_pool": "01a20b70: base+8,stride+c; C=base+(handle&1fff)*stride",
+    "flags": "u16(C+128)&2=submitted host request; &4=completed reply",
+    "original_descriptor": "C+13c; signed ordinalC+140",
+    "current_descriptor": "C+6b58; distinct from submitted request",
+    "transport": "T=u32(C+df0); V=u32(T); OPD=u32(V+18); functionu32(OPD)",
+    "observed_callback": "0048e7f0 -> special internalkind8 branch0048e5bc -> ordinary BAP0006",
+    "observed_descriptors": "original and current both activity15/checkpoint-1;0006 confirms same",
+    "host_publication": "0034fddc writes H from ready selected client/current goal; role1 live host identity matches0007/C03 token, so nonzero Hafterlaunch does not imply request bypass"
+  },
+  "next_experiment": "Capture0006 and decode with tools/decode_service_select.py for labeled fresh/Resume/Restart. Read original C+13c as optional crosscheck. No peer capture/decryption is required for solo launch intent."
+}

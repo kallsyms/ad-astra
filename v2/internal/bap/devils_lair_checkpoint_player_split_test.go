@@ -7,9 +7,9 @@ func TestDevilsCheckpointExtra3AcknowledgedBeforeFreshPlayer(t *testing.T) {
 	current := c.current
 	empty := worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}
 	ready := int8(5)
-	d := worldAuthority{WorldPresent: true, Current: &current, Requested: &empty, State: &ready, SliceTransitionState: devilsCheckpointGoal(0, c.current, c.sliceTransitionStartTickWire), ResetState: devilsCheckpointExtra(3, c.resetStartTickWire)}
+	d := worldAuthority{WorldPresent: true, Current: &current, Requested: &empty, State: &ready, SliceTransitionState: checkpointGoal(0, c.current, c.sliceTransitionStartTickWire), ResetState: checkpointExtra(3, c.resetStartTickWire)}
 	live.WaitForPlayer = true // Session requires fresh core after this plan's reset.
-	plan, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+	plan, err := c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,14 +45,14 @@ func TestDevilsCheckpointExtra3AcknowledgedBeforeFreshPlayer(t *testing.T) {
 	applyCheckpointPlan(&live, plan)
 	c = plan.Next
 	// No ready acknowledgement replay for a duplicate Extra3 while waiting.
-	duplicate, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+	duplicate, err := c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 	if err != nil || len(duplicate.Actions) != 0 {
 		t.Fatalf("duplicate actions%+v %v", duplicate.Actions, err)
 	}
 	// Ordinary sparse updates cannot regress the acknowledged phase to3.
 	state := int8(5)
 	ordinary := worldAuthority{State: &state}
-	ack, err := c.advance(live, devilsCheckpointReport{Authority: &ordinary}, checkpointTestScene)
+	ack, err := c.advance(live, checkpointReport{Authority: &ordinary}, checkpointTestScene)
 	if err != nil || len(ack.Actions) != 1 {
 		t.Fatalf("ordinary ack%+v %v", ack, err)
 	}
@@ -70,7 +70,7 @@ func TestDevilsCheckpointExtra3AcknowledgedBeforeFreshPlayer(t *testing.T) {
 	// Fresh C11/C06 readiness resumes from the current revision. No scene or
 	// Load2 is replayed, and the original operation counter remains in scope.
 	live.WaitForPlayer = false
-	resume, err := c.advance(live, devilsCheckpointReport{}, checkpointTestScene)
+	resume, err := c.advance(live, checkpointReport{}, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)
 	}

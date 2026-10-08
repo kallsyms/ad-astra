@@ -11,10 +11,10 @@ var missionCountdownKey = StorySensorKey{0x4786c0e0, 17, 2}
 // publication time. The three observed mission completions preserve Running
 // and Rate while moving the sample forward by the prior remaining ticks.
 func terminalMissionCountdown(prior ActivityTimerState) (ActivityTimerState, error) {
-	if !prior.Running || prior.Rate != 1 || prior.Unknown04 != 0 || prior.Unknown0C != 0 || prior.Unknown08 < 0 || prior.Unknown10 != prior.Unknown08 || prior.Unknown14 < 0 || prior.Unknown1C || prior.Unknown20 != 0 {
+	if !prior.Running || prior.Rate != 1 || prior.MinElapsedTicks != 0 || prior.ElapsedTicks != 0 || prior.MaxElapsedTicks < 0 || prior.RemainingTicks != prior.MaxElapsedTicks || prior.SampleTick < 0 || prior.Unknown1C || prior.Unknown20 != 0 {
 		return ActivityTimerState{}, fmt.Errorf("unsupported mission countdown state")
 	}
-	deadline := int64(prior.Unknown14) + int64(prior.Unknown08)
+	deadline := int64(prior.SampleTick) + int64(prior.MaxElapsedTicks)
 	if deadline > math.MaxInt32 {
 		return ActivityTimerState{}, fmt.Errorf("mission countdown deadline outside wire range")
 	}
@@ -47,7 +47,7 @@ func buildMissionClockRecord(ticks int32) ([]byte, int, error) {
 }
 
 func missionCountdownState(remaining, sampleTick int32) ActivityTimerState {
-	return ActivityTimerState{Running: true, Unknown08: remaining, Unknown10: remaining, Unknown14: sampleTick, Rate: 1}
+	return ActivityTimerState{Running: true, MaxElapsedTicks: remaining, RemainingTicks: remaining, SampleTick: sampleTick, Rate: 1}
 }
 
 type missionTimerState struct{ ActivityTimerState }

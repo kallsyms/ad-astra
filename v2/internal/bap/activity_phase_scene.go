@@ -26,14 +26,14 @@ func (state *activityPhaseSceneState) observeCurrent(current bubbleReference) {
 	}
 }
 
-// These primary mission adapters have captured phase notices at committed
+// These primary mission adapters publish their owned lifetime at committed
 // scene entry. Public rooms and cinematic-only City have different ownership.
 func (core *selectedAccountCore) ownsPhaseScenePublication() bool {
 	if core.Role != SelectedAccountPrimaryStream {
 		return false
 	}
 	switch core.Selection {
-	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, devilsLairActivity:
+	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, devilsLairActivity, crotasEndActivity, crotasEndHardActivity:
 		return true
 	default:
 		return false
@@ -88,7 +88,7 @@ func (s *Session) prepareOwnedPhaseScene(demand *missionSnapshotDemand) (*missio
 	}
 	entry := core.PhaseScenes
 	if committed && entry.observed && entry.current.Index == demand.scene && entry.occurrence != entry.published {
-		life, ok := private.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}].(ActivityLifetimeState)
+		life, ok := private.MissionAuthority[private.lifetimeSensorKey()].(ActivityLifetimeState)
 		// Scripted initial scenes precede phase selection. Admission already
 		// publishes the null-phase lifetime; scene delivery must not wait for
 		// Ready or manufacture a notification for that unselected phase.

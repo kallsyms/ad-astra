@@ -1,0 +1,415 @@
+{
+  "scope": "Registered PS3 1.24 Crota static Oversoul candidate; native acceptance pending",
+  "attack_object": {
+    "sensor": "f8b8a075:4:3",
+    "name": "dark_lens.o_lens_attack",
+    "config": "8108e38a",
+    "entity": "8108e38b",
+    "token": "5f5c84d9",
+    "position": [
+      -531.10400390625,
+      783.9730834960938,
+      -1084.3470458984375
+    ],
+    "device_component": "8108e45f",
+    "device_class": "808025e3",
+    "event_component": "8108e466",
+    "damage_component": "8108e461",
+    "damage": {
+      "base_vitality": 2500.0,
+      "sections": [
+        {
+          "offset": 2304,
+          "name_hash": "39cd66bf",
+          "default_damage_scale": 1.0,
+          "rules": [],
+          "responses": [
+            {
+              "offset": 2544,
+              "name_hash": "47b0ee14",
+              "unknown_04": 0.0,
+              "unknown_08": 0.0,
+              "unknown_0c": "00000000",
+              "filter_unresolved": true,
+              "actions": [
+                {
+                  "offset": 2716,
+                  "schema": "80802375",
+                  "unresolved": true
+                },
+                {
+                  "offset": 2724,
+                  "schema": "80802461",
+                  "unresolved": true,
+                  "unknown_00": "00000000",
+                  "entity": "8108e506"
+                }
+              ],
+              "response_index": 0
+            }
+          ]
+        }
+      ],
+      "shield_sections": [],
+      "behaviors": [
+        {
+          "offset": 2780,
+          "schema": "80802374",
+          "unresolved": true
+        },
+        {
+          "offset": 2792,
+          "schema": "808026c9",
+          "unresolved": true
+        }
+      ]
+    }
+  },
+  "skybox": {
+    "sensor": "f8b8a075:4:2",
+    "entity": "8108e389",
+    "damage_component_present": false
+  },
+  "hit_effect_holder": {
+    "sensor": "cbf226c5:24:40",
+    "name": "ho_meteor_impact",
+    "entity": "8108e36e",
+    "modifier_component": "8108e42f",
+    "event_component": "8108e430",
+    "lethal_semantics_unresolved": false,
+    "native_lethal_acceptance_pending": true
+  },
+  "names": {
+    "39cd66bf": "meteor_damage",
+    "47b0ee14": "delete",
+    "5d897f65": "solar_flare",
+    "d8c8d115": "device_power",
+    "6d408b83": "device_position",
+    "456ae743": "device_lock",
+    "7c6b70ea": "timer_value"
+  },
+  "limits": [
+    "Damage definition supports damageable object rather than squad; verify targeting and death in native trial.",
+    "Three-channel device exists; activation polarity and precise control events require native verification.",
+    "Authored delete response forces damage death and creates a retained child effect; a false sensed HasLiveEntity still includes unrelated removal.",
+    "Shared hard_wipe_globals has proven post-death checkpoint countdown; that is not yet proof of killing living players.",
+    "Server can supply the guide-based attack duration through808027e9; native player damage acceptance and cancellation are separate required checks."
+  ],
+  "sources": {
+    "8108e38b": {
+      "sha256": "5c3a554dd2dff84ebd44b0ad374713022ee3eee51b1d49f7dfd642721157490f",
+      "size": 10724
+    },
+    "8108e45f": {
+      "sha256": "f0c2cdcda13abaf5528ed4eaf6174d449fcd47018cd822e76aa13539146547c9",
+      "size": 2288
+    },
+    "8108e461": {
+      "sha256": "b95c4d9195d2688c1f8cd36077a4a6e355e7acc03037976edc0a3e8c502ce09e",
+      "size": 3084
+    },
+    "8108e466": {
+      "sha256": "52fd59c460be44d09c453704bb6b47f4c7847b651b75ed39cdeec4c7d52aa8c3",
+      "size": 10684
+    },
+    "8108e506": {
+      "sha256": "315488578b48f397d1b3632d770aa8346f46a422cf4d0358d044fd36d24719c3",
+      "size": 1652
+    },
+    "8108e36e": {
+      "sha256": "509a53fcf8580635964e68104c5bf80e8c87318158534b8f1ae1ecd3b2a65f90",
+      "size": 2932
+    },
+    "8108e42f": {
+      "sha256": "33d39cfc7652c812f1ec21661a0b67f7fc13870f4726808238b97ff5e1ead85b",
+      "size": 1192
+    },
+    "8108e430": {
+      "sha256": "6c968d21b6394df2d17e5fe0fca396e77868f57a9ef1dd02261d078904449ab8",
+      "size": 4588
+    },
+    "8108e4a1": {
+      "sha256": "03f69fa21f55f06c70c0afa6cee24ef0f4b715fe5d7a0a4e6ef4c900b71417e4",
+      "size": 288
+    },
+    "80aac3a2": {
+      "sha256": "fcace76dd9ba64dab98ad2d75b3dda3c133f0e9e75b9b3798277c72028371caa",
+      "size": 1678
+    },
+    "80aac3a3": {
+      "sha256": "2a1fe7ab3cdcaaff4444347e3c81dfaca5c3b23a9e8010f2bbf09c0ea7758a12",
+      "size": 650
+    },
+    "816ba419": {
+      "sha256": "eb11a98ada3962a2314f18e7c5643d9d4aa4461ff6d5c21aaed8e201f92b5d5c",
+      "size": 636
+    }
+  },
+  "modifier_comparison": {
+    "meteor_component": "8108e42f",
+    "bridge_component": "8108e3d3",
+    "same_class": "80802698",
+    "size_each": 1192,
+    "names": {
+      "3c18fbce": "strength",
+      "414428af": "time_remaining",
+      "39cd66bf": "meteor_damage",
+      "76aeb768": "bridge_wipe"
+    },
+    "differences_excluding_self_resource_identity": [
+      {
+        "offset": "1b0",
+        "meteor": "00000000",
+        "bridge": "02000000"
+      },
+      {
+        "offset": "1c4",
+        "meteor": "02000000",
+        "bridge": "00000000"
+      },
+      {
+        "offset": "218",
+        "meteor": "811c9dc5",
+        "bridge": "e8c8b970"
+      },
+      {
+        "offset": "21c",
+        "meteor": "00000000",
+        "bridge": "00000063"
+      },
+      {
+        "offset": "2e8",
+        "meteor": "04000000",
+        "bridge": "09000000"
+      },
+      {
+        "offset": "2ec",
+        "meteor": "39cd66bf",
+        "bridge": "76aeb768"
+      },
+      {
+        "offset": "2f4",
+        "meteor": "00000000",
+        "bridge": "00000063"
+      },
+      {
+        "offset": "460..46c",
+        "meteor": "float4(5)",
+        "bridge": "float4(15)"
+      }
+    ],
+    "limit": "Shared component structure does not prove shared lethal semantics. Float4 constant5/15 belongs expression data, not a proven damage magnitude."
+  },
+  "object_sensed_header_re": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "producer": "0021546c",
+    "component_class": "808007dd",
+    "sense_schema": "80800387",
+    "component_state_offset": "0x1f0",
+    "fields": {
+      "0x00": "acknowledged authority generation",
+      "0x04": "HasLiveEntity: valid tracked entity, entity removal flag clear, native damage-death bit clear",
+      "0x08": "selected authored placement index",
+      "0x0c": "used-placement bitmask, two uint32 words",
+      "0x20": "dynamic sensed component values"
+    },
+    "authority_consumer": "002151d0",
+    "placement_selector": "002148a0",
+    "entity_handle": "component +0x2e0/+0x2e4",
+    "entity_presence_predicate": [
+      "0012e7dc",
+      "singleton vtable +0xa4",
+      "002fbd28",
+      "004319b8"
+    ],
+    "predicate_storage": "damage-death bitset at01acd374, addressed through0189a09c",
+    "limitations": [
+      "A false sensed value also results from an invalid/removed tracked entity; it does not distinguish damage death from deletion.",
+      "Server disable/generation replacement and native deletion remain separate reasons for a false value; no standalone kill notification is claimed."
+    ],
+    "predicate_writers": {
+      "setter": "0043e020(entity, dead)",
+      "damage_death": "0043b620 sets damage component+2a0 bit0 and entity death bit;00447678 calls after forced-death or depleted vitality conditions.",
+      "replicated_death": "0043c698 detects incoming damage state+c0 bit0 transition and calls0043b620.",
+      "initial_restore": "00433060 sets death bit if restored damage component+294 is not FNV-empty.",
+      "clear": "00432e08 damage component teardown and0094f8bc entity lifecycle initialization clear bit;0043dff0 clears whole bitset."
+    }
+  },
+  "damage_response_actions_re": {
+    "80802375": {
+      "native_size": 1,
+      "payload": 1,
+      "meaning": "damage-response flags; bit0 requests damage death if target is not already damage-dead",
+      "cached_handle": "01bd9188",
+      "type_descriptor": "01138d20",
+      "type_token": "ade1fc02",
+      "consumer": "00442468 writes damage packet+40 bit0;00447678 consumes it and calls0043b620",
+      "other_bits": "Other flags have separate damage-response behavior; do not name remaining bits without consumer evidence."
+    },
+    "80802461": {
+      "native_size": 16,
+      "type_descriptor": "0110f860",
+      "type_token": "4798a3aa",
+      "cached_handle": "01bd9158",
+      "fields": {
+        "00": "unknown_00",
+        "04": "child entity resource",
+        "08": "retained child-slot index",
+        "0c": "use damage instigator for creation attribution; false selects damaged entity"
+      },
+      "consumer": "00446980 dispatches to0043ae6c; removes/replaces an occupied child slot and instantiates the requested entity.",
+      "oversoul_values": {
+        "child_entity": "8108e506",
+        "slot": 0,
+        "use_damage_instigator": false
+      },
+      "child_components": [
+        "80aad783",
+        "8108e57f",
+        "80aad2ae"
+      ],
+      "child_event_effect_resource": "8108e6de"
+    }
+  },
+  "timer_expression_channels": {
+    "component": "8108e45d",
+    "class": "808008f6",
+    "root": "888",
+    "names": {
+      "b88f7cf1": "timer_active",
+      "1269fc05": "timer_paused",
+      "a1bffe8a": "timer_seconds",
+      "7c6b70ea": "timer_value",
+      "270e8f60": "alive",
+      "d1162138": "rotation_rate"
+    },
+    "limit": "Names are dictionary FNV1 matches. The timer setter and native clock formula are independently recovered in timer_authority_contract; meteor damage dispatch is described separately. Native shootability and player damage acceptance remain pending."
+  },
+  "meteor_player_damage_path": {
+    "holder": "cbf226c5:24:40",
+    "name": "ho_meteor_impact",
+    "entity": "8108e36e",
+    "event_component": "8108e430",
+    "action": {
+      "offset": "7fc",
+      "class": "80802402",
+      "impulse_reference_offset": "820",
+      "impulse": "8108e4a1",
+      "initial_delay_seconds": [
+        1,
+        1
+      ],
+      "active_duration_seconds": [
+        0.25,
+        0.25
+      ],
+      "dispatch_kind": 24,
+      "parent_target": false
+    },
+    "impulse": {
+      "class": "80aac3a2",
+      "metadata_name": "object_bs.damage.damage_impulse.c_damage_impulse_definition",
+      "definition_root": "50",
+      "damage_description_offset": "4c",
+      "description_first_two_floats": [
+        500,
+        500
+      ],
+      "damage_scalar_values": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "damage_scalar_modifiers_count": 0
+    },
+    "trigger": {
+      "offset": "6ec",
+      "class": "80800691",
+      "timing_semantics": "Native001f0bd8/001f0a50 use+0c/+10 for initial delay;001ef5e8 uses+14/+18 for active lifetime.",
+      "delay_seconds": [
+        0,
+        0
+      ],
+      "active_duration_seconds": [
+        4,
+        4
+      ]
+    },
+    "limit": "Authored damage dispatch is established. Player attachment/target selection, lethal health effect, and cancellation before pending native dispatch still require native acceptance.",
+    "native_dispatch": {
+      "child_reference": "02000000: kind2 one-shot, index0;00e28d28 routes to001eebb8",
+      "delay_schedule": "001eebb8\u2192001eea30 chooses initial delay from+0c/+10",
+      "start": "001ee7b0 selects active lifetime from+14/+18 and immediately dispatches type-specific start callback",
+      "dispatch_table": "01a21330+24*2c=01a21750; guarded read resolves OPD01858458\u219200451260",
+      "damage_handler": "00451260 reads impulse at action+24, constructs packet via0043e220 and submits native damage via004320d0",
+      "seconds_to_simulation_ticks": "0012fccc\u2192002ba598 multiplies seconds by current simulation tick rate",
+      "timing_limit": "One-second initial action delay plus simulation scheduling;4-second parent lifetime and.25-second action lifetime are not extra pre-hit delays."
+    },
+    "cancellation_contract": "Server must cancel pending impact policy when attack destruction is acknowledged before expiry. Disabling the timer resets progress; removing the attack removes its entity. Avoid attaching the player damage holder before expiry just to emulate the visible countdown. A submitted native damage hit cannot be undone by later holder removal."
+  },
+  "timer_authority_contract": {
+    "component": "816ba419",
+    "definition_class": "8080292d",
+    "interface_class": "8080215b",
+    "interface_methods": "0136e150",
+    "dynamic_argument_schema": "808027e9",
+    "argument_consumer": "00c82fb8",
+    "argument_fields": {
+      "00": "Enabled bool",
+      "04": "80800ab3 timer core (28 native bytes)",
+      "20": "presentation gate bool; exact UI placement unresolved"
+    },
+    "timer_core_fields": {
+      "00": "Running bool",
+      "04": "minimum elapsed ticks",
+      "08": "maximum elapsed ticks",
+      "0c": "elapsed ticks at clock sample",
+      "10": "remaining ticks at clock sample",
+      "14": "sample clock tick",
+      "18": "rate float"
+    },
+    "timer_evaluation": {
+      "elapsed": "If running, clamp(sampleElapsed+ceil((clockNow-sampleClock)*rate),min,max); otherwise sampleElapsed.",
+      "remaining": "If running, sampleRemaining-(elapsed-sampleElapsed); otherwise sampleRemaining.",
+      "consumers": [
+        "00c15080",
+        "00c15198"
+      ],
+      "ceil": "00996d74",
+      "clock": "00c15674 calls001da668 on owning scene clock.",
+      "frequency": "00c156a0 uses1000/native tick interval milliseconds; fallback30Hz. Actual server activity may use10Hz.",
+      "conversion": "Timer wrapper returns milliseconds by multiplying ticks by1000/frequency."
+    },
+    "native_output_update": "00c82bf0",
+    "outputs": {
+      "timer_value": "clamp(elapsedMilliseconds/(elapsedMilliseconds+remainingMilliseconds-offsetSeconds*1000),0,1); authored offset0",
+      "timer_seconds": "remainingMilliseconds/1000",
+      "timer_active": "Enabled",
+      "timer_paused": "Enabled && !Running"
+    },
+    "lifecycle": "Disabled timer clears progress/seconds. Enabled transition invokes optional start/stop callback. First transition to progress1 invokes optional expiry callback. Those three callback bindings are null in attack entity; the event component instead observes timer_value and damage state through expressions.",
+    "limits": [
+      "Do not include ActivityTimerState native+1c/+20 extensions in object argument808027e9.",
+      "A10-second policy must use sampled scene clock ticks, not raw wall-clock milliseconds.",
+      "Meteor initial delay is1second; exact player damage acceptance and already-scheduled action cancellation need dynamic confirmation."
+    ]
+  },
+  "read_only_targeting_recipe": {
+    "controller": "f8b8a075:4:3",
+    "config": "8108e38a",
+    "spawned_entity": "8108e38b",
+    "exclude": "f8b8a075:4:2 / entity8108e389 is decoration without a damage component.",
+    "observer": "tools/rpcs3_interaction_target.py --pid <expected> --key f8b8a075 --index 3 --expected-config 8108e38a",
+    "native_chain": "Current sensor catalog entry resolves808007dd component; +104 identifies sensor, +2e4 is exact entity owner. Entity table01a1d9e8/stridec0 uses owner low13 index; require full owner at row+c. Position row+90 and quaternion+80 are observed native transform, not NPC offsets.",
+    "sensed": "Component+1f0 generation, +1f4 live byte, +1f8 placement, +1fc/+200 placement masks. Require same live generation before targeting; recheck after bounded reads.",
+    "camera_assistance": "Existing rpcs3_mission_aim.py object mode shares camera/fire loop; explicit key/index/config/generation and full owner required. Each camera tick rechecks PID/activity/controller/entity/generation/live state;150m object cap,80m NPC cap. No target writes.",
+    "destruction_evidence": "Correlate actual controller shots, current-generation live-to-false family4 C06 feedback before wall deadline, server raid.finale.oversoul cancellation, and disabled old object/damage holder. During enrage new generation is expected; do not silently follow it.",
+    "limits": [
+      "Static origin is an aiming candidate; collision-center offset and actual shootability remain unverified.",
+      "No live transform or entity address from one launch is durable.",
+      "A false sensed predicate also includes removal/unload; it cannot alone prove damage death.",
+      "Aiming helper exit on changed target is a safety stop, not an acceptance assertion."
+    ]
+  }
+}

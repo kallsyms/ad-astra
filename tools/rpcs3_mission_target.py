@@ -24,7 +24,9 @@ DEFINITION = 0x80CD0476
 # Devils Lair U: sq_tank membership resolved owner1023115550 to definition
 # 80ccb8ee with flags9d020; the same resource-owner guards held. This is an
 # observed layout variant, not an inferred alive flag or safe landing point.
-UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020, 0x9D020))
+# Crota's bound actor10 retained its full entity owner and damage components
+# across9d020/9d030/9f020/9f030 transitions. These bits are not death indicators.
+UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020, 0x9D020, 0x9D030, 0x9F020, 0x9F030))
 
 
 def find_targets(data, table, resolve, words, definition=None):

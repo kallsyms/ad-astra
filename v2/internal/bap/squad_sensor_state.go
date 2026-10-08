@@ -10,6 +10,7 @@ type SquadSensorState struct {
 	AIObjective, Unknown08           *SensorReference
 	Unknown10                        *[]uint32
 	DesiredMemberCounts              *[]int16
+	MemberSelection                  *SquadMemberSelection
 	Generation, SpawnSeed, Unknown4C *uint32
 	Unknown50, Unknown58             *SensorReference
 	Unknown60, Unknown64             *uint32
@@ -17,6 +18,28 @@ type SquadSensorState struct {
 	Unknown70                        *uint32
 	Unknown74, Unknown75             int8
 	Unknown78                        *uint32
+}
+
+// SquadMemberSelection is native808015e1 at squad authority+40. Native
+// 0020de90/00247530 use CandidateSet to select one of the three authored
+// member arrays. The remaining bytes also update existing actors through
+// 0020cff0; their meanings remain unresolved. Zero matches native defaults.
+type SquadMemberSelection struct {
+	CandidateSet                    int8
+	Unknown01, Unknown02, Unknown03 int8
+}
+
+func (s SquadMemberSelection) write(w *SchemaBitWriter) error {
+	for _, field := range []struct {
+		value int8
+		width int
+	}{{s.CandidateSet, 2}, {s.Unknown01, 2}, {s.Unknown02, 2}, {s.Unknown03, 3}} {
+		if field.value < -1 || int(field.value) > (1<<field.width)-2 {
+			return fmt.Errorf("squad member selection enum overflow")
+		}
+		w.WriteUint(uint64(field.value+1), field.width)
+	}
+	return nil
 }
 
 func (s SquadSensorState) record(reset bool) (initialSensorRecord, error) {
@@ -76,7 +99,12 @@ func (s SquadSensorState) write(w *SchemaBitWriter) error {
 			w.WriteUint(uint64(uint16(v)^0x8000), 16)
 		}
 	}
-	w.WriteBit(false) // optional native+40 is not replaced by demand commands
+	w.WriteBit(s.MemberSelection != nil)
+	if s.MemberSelection != nil {
+		if err := s.MemberSelection.write(w); err != nil {
+			return err
+		}
+	}
 	for _, v := range []struct {
 		p     *uint32
 		width int

@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"context"
 	"fmt"
 	"maps"
 )
@@ -53,7 +54,7 @@ func (s *Session) attachGeneratedMission(kind string) error {
 // resumeGeneratedMission transfers in-memory mission ownership before sending
 // the replacement's first membership. The service lease has already been
 // validated under main.resourcePublishMu. A new selection never enters here.
-func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCore) error {
+func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, core *selectedAccountCore) error {
 	if core.Role != SelectedAccountPrimaryStream || (core.Guardian == nil && core.City == nil && core.Story == nil && core.Startup == nil) {
 		return nil
 	}
@@ -73,6 +74,7 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 	if !previous.closed.Load() || a.retired || old == nil || old.Catalog != core.Catalog || old.Join.Identity.AccountKey != core.Join.Identity.AccountKey || old.Join.Identity.CharacterKey != core.Join.Identity.CharacterKey || previous.resourceJoinGeneration != s.resourceJoinGeneration {
 		return fmt.Errorf("replacement mission does not match retired primary ownership")
 	}
+	core.Definition = old.Definition
 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
 	core.Membership.Load = core.Load.Marshal()
 	core.MissionAuthority, core.SensorAuthority = old.MissionAuthority, old.SensorAuthority
@@ -106,7 +108,21 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 	}
 	if old.Story != nil {
 		state := *old.Story
+		// Readiness belongs to this transport's player admission, not the
+		// retained encounter. Its fresh C06 must be acknowledged even when the
+		// mission has moved beyond the original insertion point.
+		state.PlayerReadmission = state.PlayerReadmission || state.Started
+		if state.PlayerReadmission {
+			state.Ready, state.Started = false, false
+		}
 		core.Story = &state
+		playerKey := core.primaryPlayerSensorKey()
+		if player, ok := old.MissionAuthority[playerKey].(missionPlayerState); ok && state.PlayerReadmission {
+			core.MissionAuthority = maps.Clone(old.MissionAuthority)
+			player.Core = initialPlayerSensorState(player.CharacterKey).Core
+			player.Unknown44 = 0
+			core.MissionAuthority[playerKey] = player
+		}
 	}
 	if old.City != nil {
 		state := *old.City
@@ -158,6 +174,19 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 		if core.Startup != nil && !core.Startup.PlayableRequested {
 			core.Startup.InitialLoadComplete = core.Load.GoalPhase == 0
 		}
+	} else if core.Story != nil && core.Story.PlayerReadmission && core.Load.Phase == 0 && core.Load.GoalPhase == 0 {
+		// The retired manager's idle load is not admission of this new one.
+		// Native003adf8c requests the local avatar through0072932c when
+		// the slice handshake completes. Merely restoring sensors leaves a
+		// player without an avatar after a checkpoint with restricted respawns.
+		// Reopen ordinary loading, preserving the reset epoch and encounter.
+		goal := core.Load.Goal
+		if goal.Index != core.ResumedScene {
+			goal = WorldLoadReference{Unknown00: 2, Index: core.ResumedScene, Hash: EmptyDefinitionHash}
+		}
+		core.Load.GoalPhase, core.Load.Goal = 2, goal
+		core.Globals.InsertionPoint, core.Globals.SpawnHash = goal.Index, goal.Hash
+		core.Membership.Load = core.Load.Marshal()
 	}
 	core.Publication.recovery = retainReplicationRecovery(old)
 	if core.Publication.recovery != nil && core.Publication.loadBaseline == nil {
@@ -169,12 +198,21 @@ func (s *Session) resumeGeneratedMission(main *Session, core *selectedAccountCor
 	if err := a.resumeStoryDelivery(previous, s, core, 1, core.ResumedScene); err != nil {
 		return err
 	}
+	if err := a.restartCrotasEndObservations(ctx, s.id); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	s.activity, s.restorationSocket = a, 1
 	s.restorationSent = previous.restorationSent
 	s.guardianDropships = previous.guardianDropships
 	s.guardianSceneStarted, s.guardianLightsStarted, s.guardianDockStarted = previous.guardianSceneStarted, previous.guardianLightsStarted, previous.guardianDockStarted
 	s.guardianShipGoalReady = previous.guardianShipGoalReady
+	// Checkpoint retries advance the native scene lifetime. A replacement
+	// transport must publish into that lifetime; epoch zero leaves the client
+	// waiting for every initial record after an otherwise successful rejoin.
+	s.towerBubble.epoch = previous.towerBubble.epoch
+	s.towerBubble.sensorEpoch = previous.towerBubble.sensorEpoch
+	s.towerBubble.sensorOwners = previous.towerBubble.sensorOwners
 	s.towerBubble.sensorSequence = previous.towerBubble.sensorSequence
 	s.towerBubble.sensorClockAt = previous.towerBubble.sensorClockAt
 	s.towerBubble.sensorClockFrame = previous.towerBubble.sensorClockFrame

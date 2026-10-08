@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-07",
+  "method": "Installed PS3 1.24 package records and read-only Ghidra/PINE dispatch resolution; no gameplay pass implied",
+  "eboot_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "controller": {
+    "registry": "94b164df",
+    "family": 4,
+    "index": 5,
+    "name": "o_bridge_volume",
+    "entity": "8108e3a2",
+    "trigger_component": "8108e48c"
+  },
+  "entry_repeat": {
+    "tag": "8108e530",
+    "sha256": "b0bda9904312db12d821963d1e13e65a40f24e45956be13512cb8907fab46361",
+    "outer_predicates": [
+      {
+        "schema": "8080209e",
+        "value": "811c9dc5",
+        "invert": false
+      },
+      {
+        "schema": "8080233a",
+        "identifier": "5f33bf0a",
+        "invert": true
+      }
+    ],
+    "operator": "all",
+    "true_branch": {
+      "predicate": {
+        "schema": "8080233a",
+        "identifier": "cdd7ea91",
+        "invert": false
+      },
+      "true_branch": [],
+      "false_branch": [
+        {
+          "schema": "80802388",
+          "entity": "8108e693"
+        },
+        {
+          "schema": "80802906",
+          "identifier": "0d3c3fb0",
+          "unknown_04": 0,
+          "unknown_08": "ffffffff"
+        }
+      ]
+    }
+  },
+  "exit": {
+    "tag": "8108e531",
+    "sha256": "7ad3f7ab509eb5d17915cfde5da067947b7bc69a0212a4cb1e47571b20edf809",
+    "outer_predicates": [
+      {
+        "schema": "8080209e",
+        "value": "811c9dc5",
+        "invert": false
+      },
+      {
+        "schema": "8080233a",
+        "identifier": "5f33bf0a",
+        "invert": false
+      }
+    ],
+    "operator": "all",
+    "true_branch": [
+      {
+        "schema": "80802906",
+        "identifier": "5f33bf0a",
+        "unknown_04": 0,
+        "unknown_08": "ffffffff"
+      },
+      {
+        "schema": "80802388",
+        "entity": "ffffffff"
+      }
+    ]
+  },
+  "native_consumers": {
+    "conditional": "005dd100 partitions targets into true/false contexts, executes enabled child branches at +14/+24",
+    "predicates": "00c0d92c mode0 all, mode1 any; 00c0d82c per-predicate byte1 negates result",
+    "player_predicate": "0057f7ac accepts resolved player when parameter is empty definition hash811c9dc5",
+    "effect_predicate": "005de6e0 enumerates attached component interfaces and queries00291dc0, the same identifier interface used by the player-effect filter",
+    "attach": "005dccdc",
+    "identifier_action": "0057d464"
+  },
+  "limitations": [
+    "Dynamic poison damage, exit removal, and sword exemption still require validation.",
+    "The poison modifier coefficient -33 and enum13 remain unnamed; no guessed damage timing is implemented.",
+    "Picking up a sword after already acquiring poison is not an immediate-clear branch in this pattern."
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "server_sha256": "302a8c1c47166aae36482c064eec3ca5e589f1a4b59fedca07b60cc2fc707960",
+  "scene_epoch": 14,
+  "instance": "crotas-end-a1216f158403a2f799e07582a0197dde",
+  "pid": 416505,
+  "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "actor": {
+    "key": "cbf226c5",
+    "variant": 2,
+    "index": 10,
+    "sensor_address": 1621773496,
+    "resource_address": 1618950848,
+    "resource_handle": 1845108771,
+    "sense_schema": "808005d9",
+    "auth_schema": "80800868",
+    "activity": 4,
+    "initial_pending": false,
+    "update_pending": false
+  },
+  "player_owner": 972783620,
+  "boss_owner": 1962639534,
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "inputs": {
+    "sequence": [
+      "r2",
+      "r2",
+      "r1"
+    ],
+    "hold_seconds": 0.25,
+    "released_gap_seconds": 1.2,
+    "scope": "PS3layout; wallclock intervals are trial cadence, not recovered native cooldowns"
+  },
+  "assists": [
+    "same-owner player health scaling/refresh",
+    "player super refill for actual Swordbearer kill",
+    "player ammunition reserve refill",
+    "guarded player travel and camera aiming"
+  ],
+  "samples": [
+    {
+      "at": 1791448740.4431326,
+      "actor_handle": "2ef58006",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 1.0,
+      "shield_vitality": 1.0,
+      "actor_address": 1621011904,
+      "actor_flags": 193,
+      "owner": 1962639534,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009d020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791448749.7421873,
+      "actor_handle": "2ef58006",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 1.0,
+      "shield_vitality": 0.0,
+      "actor_address": 1621011904,
+      "actor_flags": 193,
+      "owner": 1962639534,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009d020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791448752.7585459,
+      "actor_handle": "2ef58006",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 0.9255452752113342,
+      "shield_vitality": 0.0,
+      "actor_address": 1621011904,
+      "actor_flags": 193,
+      "owner": 1962639534,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009f020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791448754.01523,
+      "actor_handle": "2ef58006",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 0.8510905504226685,
+      "shield_vitality": 0.0,
+      "actor_address": 1621011904,
+      "actor_flags": 193,
+      "owner": 1962639534,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009d020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791448755.5241113,
+      "actor_handle": "2ef58006",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 0.7207947373390198,
+      "shield_vitality": 0.0,
+      "actor_address": 1621011904,
+      "actor_flags": 193,
+      "owner": 1962639534,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009d030",
+      "damage_dead": false
+    },
+    {
+      "at": 1791448757.5343215,
+      "actor_handle": "2ef58006",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 0.7207947373390198,
+      "shield_vitality": 1.0,
+      "actor_address": 1621011904,
+      "actor_flags": 193,
+      "owner": 1962639534,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009d020",
+      "damage_dead": false
+    }
+  ],
+  "accepted": [
+    "ordinary gunfire shield depletion",
+    "three separate sword body damage steps in one vulnerability window",
+    "native shield recovery with body damage preserved"
+  ],
+  "not_established": [
+    "final Crota death",
+    "exact kneel animation semantics",
+    "retail party parity"
+  ]
+}

@@ -13,6 +13,7 @@ type storyMissionState struct {
 	Kind              string
 	Ready             bool
 	Started           bool
+	PlayerReadmission bool // The encounter already started before transport replacement.
 	Request           *bubbleReference
 	RequestGeneration byte
 	RequestState      int8
@@ -69,10 +70,8 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		return fmt.Errorf("story request before admission")
 	}
 	unlock()
-	if core.Story.Kind == "devils-lair" {
-		if handled, err := s.handleGeneratedStrikeControl(ctx, req); handled || err != nil {
-			return err
-		}
+	if handled, err := s.handleGeneratedCheckpointControl(ctx, req); handled || err != nil {
+		return err
 	}
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		authority, ok := decodeWorldAuthority(req.Body)
@@ -138,7 +137,10 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	if err := a.advanceStoryStartup(ctx, s, req, core); err != nil {
 		return err
 	}
-	if a.kind == "cosmodrome-patrol" {
+	if a.patrolDestination() != nil {
+		if err := a.patrolMissionInput(ctx, s, req); err != nil {
+			return err
+		}
 		return s.handlePatrolBountyIncident(ctx, a, req)
 	}
 
@@ -171,24 +173,28 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 		}
 		sensed, ok := core.Senses[core.primaryPlayerSensorKey()]
 		current := s.towerBubble.current
-		ready := core.Published && current != nil && current.Index == core.Definition.InitialInsertion && ok && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == core.Definition.InitialInsertion>>3 && sensed.PlayerState.Core.Ready()
+		insertion := core.Definition.InitialInsertion
+		if core.Story.PlayerReadmission {
+			insertion = core.ResumedScene
+		}
+		ready := core.Published && current != nil && current.Index == insertion && ok && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == insertion>>3 && sensed.PlayerState.Core.Ready()
 		started := ready && sensed.PlayerState.Core.Started() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
 		acknowledged, opened := core.Story.Ready, core.Story.Started
 		s.mu.Unlock()
-		if core.Selection.ActivityType == directorActivityTypePatrol || core.Selection.ActivityType == directorActivityTypeSocial {
-			return a.advanceOpenWorldPlayerStartup(ctx, s, core, ready, started, acknowledged, opened)
+		if core.Story.PlayerReadmission || core.Selection.ActivityType == directorActivityTypePatrol || core.Selection.ActivityType == directorActivityTypeSocial {
+			return a.advancePlayerAdmission(ctx, s, core, ready, started, acknowledged, opened)
 		}
 		if ready && !started && !acknowledged {
 			life := initialActivityLifetimeState(ActivityLifetimeReady)
-			if a.kind == "devils-lair" {
+			if a.checkpointPolicy() != nil {
 				s.mu.Lock()
-				if retained, ok := core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}].(ActivityLifetimeState); ok {
+				if retained, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState); ok {
 					life = retained
 					life.Phase = ActivityLifetimeReady
 				}
 				s.mu.Unlock()
 			}
-			if err := a.projectStoryCommands(ctx, "activity.ready", []storySensorCommand{{Role: 1, Registry: 0x4786c0e0, Name: "lifetime", Family: 16, State: life}}); err != nil {
+			if err := a.projectStoryCommands(ctx, "activity.ready", []storySensorCommand{{Role: 1, Registry: core.lifetimeSensorKey().Key, Name: "lifetime", Family: 16, State: life}}); err != nil {
 				return err
 			}
 			s.mu.Lock()
@@ -225,17 +231,19 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 // objective or changes its already-running gameplay clock. Reef social uses
 // the same player handshake with an initially Playing social lifetime
 // (July30 frames37247/37261/37298).
-func (a *activityInstance) advanceOpenWorldPlayerStartup(ctx context.Context, s *Session, core *selectedAccountCore, ready, started, acknowledged, opened bool) error {
+// Transport replacement uses this same player-only handshake: replaying a
+// mission's opening commands would rewind the retained encounter and clock.
+func (a *activityInstance) advancePlayerAdmission(ctx context.Context, s *Session, core *selectedAccountCore, ready, started, acknowledged, opened bool) error {
 	if !ready || (acknowledged && !started) || opened {
 		return nil
 	}
 	s.mu.Lock()
 	player := core.currentMissionPlayer(core.primaryPlayerSensorKey())
 	s.mu.Unlock()
-	stage := "open-world.player-ready"
+	stage := "admission.player-ready"
 	if started {
 		player.Unknown44 = 1
-		stage = "open-world.player-started"
+		stage = "admission.player-started"
 	}
 	if err := a.projectStoryCommands(ctx, stage, []storySensorCommand{{Role: 1, Registry: core.primaryPlayerSensorKey().Key, Name: "players[0]", Family: 12, State: missionPlayerState{player}}}); err != nil {
 		return err

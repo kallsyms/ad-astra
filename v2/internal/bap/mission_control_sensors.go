@@ -4,13 +4,32 @@ import (
 	"fmt"
 )
 
-// HolderSensorState is8080065c. The reference at native+08 selects the
-// target used by ho_ghostlight and Sepiks holders. Native+10 is an optional tagged value;
-// the implemented Ghost policy clears it. The sensed8080048a tail is absent.
+// HolderSensorState is8080065c. Native+08 selects a filter; when that
+// reference is null,00c11ef0 iterates the tagged target collection at+10.
+// An absent collection selects no targets. The sensed8080048a tail is absent.
 type HolderSensorState struct {
 	Unknown00 bool
 	Unknown04 int32
 	Filter    SensorReference
+	Targets   HolderTargets
+}
+
+// HolderTargets is the native entity-collection union, separate from a
+// family33 filter. Add variants only after decoding their iterator semantics.
+type HolderTargets interface {
+	writeHolderTargets(*SchemaBitWriter) error
+}
+
+// AllPlayerHolderTargets selects80800c8f's player collection with the empty
+// selector80800e32. Native00c742d0 enumerates the20 participant slots;
+// 00c73b1c/00c73a70 resolve their live entities, skipping missing avatars.
+type AllPlayerHolderTargets struct{}
+
+func (AllPlayerHolderTargets) writeHolderTargets(w *SchemaBitWriter) error {
+	w.WriteUint(0x80800c8f, 32)
+	w.WriteBit(true)
+	w.WriteUint(0x80800e32, 32)
+	return nil
 }
 
 func (s HolderSensorState) record(reset bool) (initialSensorRecord, error) {
@@ -22,7 +41,12 @@ func (s HolderSensorState) record(reset bool) (initialSensorRecord, error) {
 	if err := s.Filter.write(&w); err != nil {
 		return initialSensorRecord{}, err
 	}
-	w.WriteBit(false)
+	w.WriteBit(s.Targets != nil)
+	if s.Targets != nil {
+		if err := s.Targets.writeHolderTargets(&w); err != nil {
+			return initialSensorRecord{}, err
+		}
+	}
 	w.WriteBit(false)
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
 }
@@ -52,6 +76,67 @@ func (s TriggerGroupState) record(reset bool) (initialSensorRecord, error) {
 // ActorFilterPredicate is its8080091d variant, used by the authored Ghost light.
 type ObjectFilterState struct{ Predicates []ObjectFilterPredicate }
 type ObjectFilterPredicate interface{ writeFilter(*SchemaBitWriter) error }
+
+// Filter operations build an ordered set of entity IDs. Native002867f4
+// includes on0 and removes on1; an exclusion does not enumerate a complement.
+type ObjectFilterOperation int8
+
+const (
+	ObjectFilterInclude ObjectFilterOperation = iota
+	ObjectFilterExclude
+)
+
+func writeObjectFilterHeader(w *SchemaBitWriter, schema uint32, operation ObjectFilterOperation) error {
+	if operation != ObjectFilterInclude && operation != ObjectFilterExclude {
+		return fmt.Errorf("unsupported object filter operation")
+	}
+	w.WriteUint(uint64(schema), 32)
+	w.WriteUint(uint64(operation+1), 2)
+	return nil
+}
+
+// PlayerFilterPredicate (808008f2) enumerates the player entity list through
+// native002868d8. It is distinct from8080091d, which resolves an AI actor.
+type PlayerFilterPredicate struct{ Operation ObjectFilterOperation }
+
+func (p PlayerFilterPredicate) writeFilter(w *SchemaBitWriter) error {
+	return writeObjectFilterHeader(w, 0x808008f2, p.Operation)
+}
+
+// PlayerEffectFilterPredicate (80800623) enumerates attached player components
+// through interface808027dc. Native00581308 passes Identifier to00291dc0;
+// implementation004a0cb4 compares it to the8080255d definition's +54 field.
+// This tests attachment, not an independently enabled/active state.
+type PlayerEffectFilterPredicate struct {
+	Operation  ObjectFilterOperation
+	Identifier uint32
+}
+
+func (p PlayerEffectFilterPredicate) writeFilter(w *SchemaBitWriter) error {
+	if err := writeObjectFilterHeader(w, 0x80800623, p.Operation); err != nil {
+		return err
+	}
+	w.WriteUint(uint64(p.Identifier), 32)
+	return nil
+}
+
+// VolumeFilterPredicate (8080046e) includes occupants or removes matches from
+// an existing set. To restrict a player set to a volume, include players first,
+// then exclude Outside; including Inside alone also admits non-player entities.
+type VolumeFilterPredicate struct {
+	Operation ObjectFilterOperation
+	Inside    bool
+	Volume    SensorReference
+}
+
+func (p VolumeFilterPredicate) writeFilter(w *SchemaBitWriter) error {
+	if err := writeObjectFilterHeader(w, 0x8080046e, p.Operation); err != nil {
+		return err
+	}
+	w.WriteBit(p.Inside)
+	return p.Volume.write(w)
+}
+
 type ActorFilterPredicate struct {
 	Unknown00 int8
 	Actor     SensorReference

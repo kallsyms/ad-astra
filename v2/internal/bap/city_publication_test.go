@@ -373,8 +373,8 @@ func TestCitySecondMovieUsesAppliedLoadAcknowledgement(t *testing.T) {
 							if err != nil {
 								t.Fatal(err)
 							}
-							if !retiredSeen || timer.Unknown14 != int32(sequence) {
-								t.Fatal("countdown lost retirement order/final header sample", sequence, timer.Unknown14)
+							if !retiredSeen || timer.SampleTick != int32(sequence) {
+								t.Fatal("countdown lost retirement order/final header sample", sequence, timer.SampleTick)
 							}
 							timerSeen = true
 						case 16:
@@ -626,7 +626,7 @@ func TestCityContinuationPreparationFailureRetainsIntent(t *testing.T) {
 		t.Fatal("countdown retry omitted typed timer")
 	}
 	timer, err := readActivityTimerRecord(stream.Records[0].initialSensorRecord)
-	if err != nil || timer.Unknown14 != int32(sequence) {
+	if err != nil || timer.SampleTick != int32(sequence) {
 		t.Fatal("countdown retry lost final clock", err)
 	}
 }

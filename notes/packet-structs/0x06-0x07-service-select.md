@@ -14,23 +14,40 @@ Capture examples:
 - Same capture: `0x07` context `2`, length `139`, head
   `00c8020000f1376a2dc7284d6f6e5f...`.
 
-Current server behavior: `sendGeneratedServiceSelectResponse` in
-`internal/bap/server.go` can synthesize the narrow `0x07` form when replay has
-a selected-account service token. Replay otherwise consumes the captured
-request/response pair.
+Current server behavior generates0007 and owns its service lease. On supported
+activity streams,0006 now decodes and retains the requested activity descriptor
+before issuing that lease. It does not replay captures.
 
-## Payload Layout
+## Request layout
 
-Request payload:
+Native0048e7f0 explicitly routes internal request_activity_host kind8 through
+0048e5bc, rather than the generic selected-account C08 wrapper. The4111-byte
+request starts with variant3 or1. Variant3 places the common block at+1.
+Variant1 inserts a u16 name length and512-byte name capacity; its common block
+starts at+203. Common-block fields are:
 
-```go
-type ServiceSelectRequest struct {
-    Body []byte // 4111 bytes in tracked captures.
-}
-```
+| Offset | Field |
+| --- | --- |
+| 000 | Big-endian u16 selector length, at most512 |
+| 002 | Selector byte capacity512; producer0048e304 includes service0517 |
+| 202 | Big-endian u16 serialized host-request length, at most3072 |
+| 204 | Host-request byte capacity3072, schema808009c5 |
+| e04 | Unknown64-bit value copied from native host-request+970 |
 
-`Body` remains opaque. The fixed length and the starting bytes are capture
-facts, not type evidence.
+Unused capacity is not a semantic field and is not required to be zero. The
+host-request prefix encodes native+00 in4 bits with bias1, +04 in32 bits,
++08 in2 bits with bias1, then8080198e `ActivityDescriptor`. Its checkpoint is
+at schema bit57, signed8 with bias128. The remaining host fields are bounded
+but uninterpreted; the parser does not use them for admission authorization.
+
+`tools/decode_service_select.py` inspects retained BAP JSONL. All56 hardware
+requests in the [survey](../../captures/ps3/analysis/20261007-encounter-workflow/director-service-select-survey.json)
+decode; one genuinely requests checkpoint0. The codec and primary service
+lease retain client intent, but durable checkpoint Resume/Restart remains a
+separate admission policy. The full [Director contract](../../captures/ps3/analysis/20261007-encounter-workflow/director-checkpoint-contract.json)
+records the producer and consumer evidence.
+
+## Response layout
 
 Response payload:
 
@@ -61,7 +78,7 @@ Field evidence:
 | `ServiceToken` | `serviceSelectStatusPayload` copies `token` into `3:11`; active gold capture has the same eight-byte token later used in `0x08/0x09`. |
 | `Locator` | `serviceSelectStatusPayload` allocates `2+1+8+128` and copies `serviceSelectLocator` at offset `11`; capture tail is zero padded. |
 
-Structification status: response can be generated now. Request remains an
-opaque body with a named wrapper until a parser boundary beyond the 4111-byte
-blob is identified in current 1.24 Ghidra.
+Structification status: the response is generated; the request wrapper and
+activity descriptor have typed decoders. Unknown remaining host-request fields
+are not interpreted as launch policy.
 

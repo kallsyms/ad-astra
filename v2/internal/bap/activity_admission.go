@@ -80,13 +80,18 @@ func activityAdmissionAuthorities(characters [20]uint64, layout ActivityAdmissio
 	states[StorySensorKey{layout.Registry, 15, layout.Scoreboard}] = initialActivityScoreboard(characters, layout.HasGameplayStatistics)
 	states[StorySensorKey{layout.Registry, 17, layout.Timer}] = missionTimerState{inactiveActivityTimer()}
 	states[StorySensorKey{layout.Registry, 16, layout.Lifetime}] = initialActivityLifetimeState(layout.LifetimePhase)
-	states[StorySensorKey{layout.Registry, 39, layout.ExperienceIndex}] = layout.Experience
+	if layout.ExperienceIndex >= 0 {
+		states[StorySensorKey{layout.Registry, 39, layout.ExperienceIndex}] = layout.Experience
+	}
 	return states
 }
 
 // Social and gameplay common registries have different player/lifetime slots.
 // Authored scene validation remains in destinationAdmissionLayout.
 func (core *selectedAccountCore) primaryPlayerSensorKey() StorySensorKey {
+	if core.Admission != nil {
+		return StorySensorKey{core.Admission.Registry, 12, core.Admission.FirstPlayer}
+	}
 	if core.Selection.ActivityType == directorActivityTypeSocial {
 		return StorySensorKey{0x40aebf90, 12, 4}
 	}
@@ -94,5 +99,25 @@ func (core *selectedAccountCore) primaryPlayerSensorKey() StorySensorKey {
 }
 
 func (core *selectedAccountCore) scoreboardSensorKey() StorySensorKey {
+	if core.Admission != nil {
+		return StorySensorKey{core.Admission.Registry, 15, core.Admission.Scoreboard}
+	}
 	return StorySensorKey{core.primaryPlayerSensorKey().Key, 15, 0}
+}
+
+func (core *selectedAccountCore) activityTimerSensorKey() StorySensorKey {
+	if core.Admission != nil {
+		return StorySensorKey{core.Admission.Registry, 17, core.Admission.Timer}
+	}
+	return StorySensorKey{core.primaryPlayerSensorKey().Key, 17, 2}
+}
+
+func (core *selectedAccountCore) lifetimeSensorKey() StorySensorKey {
+	if core.Admission != nil {
+		return StorySensorKey{core.Admission.Registry, 16, core.Admission.Lifetime}
+	}
+	if core.Selection.ActivityType == directorActivityTypeSocial {
+		return StorySensorKey{0x40aebf90, 16, 2}
+	}
+	return StorySensorKey{0x4786c0e0, 16, 3}
 }

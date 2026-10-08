@@ -246,7 +246,7 @@ func TestOfflineGameplayClockManagerReinitialization(t *testing.T) {
 					if bodyErr != nil {
 						t.Fatal(bodyErr)
 					}
-					stage, err = checkpointGameplayStage(body, clock)
+					stage, err = checkpointGameplayStageFor(body, clock, activityScoreboardKey)
 					life = next
 				}
 				if err != nil {

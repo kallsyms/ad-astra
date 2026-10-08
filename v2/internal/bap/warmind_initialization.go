@@ -83,13 +83,13 @@ func generatedWarmindTerrestrialInitialAnnotations(scene packageSceneDefinition)
 	}{
 		{"obj_placement_m2_o3a._object", []ObjectInitialArgument{
 			{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey}},
-			{Fields: &ObjectArgumentFields{Unknown08: 1}},
+			{Fields: &ObjectArgumentFields{Channel0Target: 1}},
 		}},
 		{"o_basement_door01", []ObjectInitialArgument{
-			{Fields: &ObjectArgumentFields{Unknown08: 1}},
+			{Fields: &ObjectArgumentFields{Channel0Target: 1}},
 		}},
 		{"obj_placement_m2_o4b._object", []ObjectInitialArgument{
-			{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1}},
+			{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 1}},
 			{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
 		}},
 	} {

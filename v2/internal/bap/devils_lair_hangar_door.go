@@ -34,5 +34,5 @@ func devilsLairHangarDoor(scene packageSceneDefinition, reset bool) (SensorIniti
 
 // Shared by checkpoint publication and retained authority for later refreshes.
 func devilsLairHangarDoorState() ObjectInitialState {
-	return ObjectInitialState{Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Unknown08: 1, Unknown18: 1, Unknown20: 1}}}}
+	return ObjectInitialState{Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel0Target: 1, Channel2Revision: 1, Channel2Target: 1}}}}
 }

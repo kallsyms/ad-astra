@@ -26,26 +26,56 @@ func destinationPackageScene(catalog string, index int32) (packageSceneDefinitio
 }
 
 func destinationAdmissionLayout(scene packageSceneDefinition) (ActivityAdmissionLayout, error) {
-	layout := ActivityAdmissionLayout{LifetimePhase: ActivityLifetimeInitial, Registry: 0x4786c0e0, PlayerSlots: 16, FirstPlayer: 5}
-	if _, err := scene.sensorNamed("40aebf90", "scoreboard", 15); err == nil {
-		layout = socialAdmissionLayout()
+	layout := ActivityAdmissionLayout{LifetimePhase: ActivityLifetimeInitial, PlayerSlots: 16, ExperienceIndex: -1}
+	// The raid common registry omits new_user_experience and starts players
+	// at slot4. Find the authored membership registry before resolving slots.
+	var scoreboard *SensorInitialDefinition
+	for i := range scene.Sensors {
+		def := &scene.Sensors[i]
+		if def.Name != "scoreboard" || def.Variant != 15 {
+			continue
+		}
+		if scoreboard != nil {
+			return layout, fmt.Errorf("scene %s has ambiguous common registries", scene.StateHash)
+		}
+		scoreboard = def
+	}
+	if scoreboard == nil {
+		return layout, fmt.Errorf("scene %s has no common registry", scene.StateHash)
+	}
+	key, err := scoreboard.sensorKey()
+	if err != nil {
+		return layout, err
+	}
+	layout.Registry = key.Key
+	if layout.Registry == socialAdmissionLayout().Registry {
+		layout.LifetimePhase = ActivityLifetimePlaying
+		layout.PlayerSlots = socialAdmissionLayout().PlayerSlots
 	}
 	registry := fmt.Sprintf("%08x", layout.Registry)
 	for _, field := range []struct {
 		name   string
 		family int
 		index  *int
-	}{{"scoreboard", 15, &layout.Scoreboard}, {"lifetime_timer", 17, &layout.Timer}, {"lifetime", 16, &layout.Lifetime}, {"new_user_experience", 39, &layout.ExperienceIndex}} {
+	}{{"scoreboard", 15, &layout.Scoreboard}, {"lifetime_timer", 17, &layout.Timer}, {"lifetime", 16, &layout.Lifetime}, {"players[0]", 12, &layout.FirstPlayer}} {
 		def, err := scene.sensorNamed(registry, field.name, field.family)
 		if err != nil {
 			return layout, err
 		}
 		*field.index = def.Index
 	}
+	for _, def := range scene.Sensors {
+		if def.Key == registry && def.Name == "new_user_experience" && def.Variant == 39 {
+			layout.ExperienceIndex = def.Index
+		}
+	}
 	for slot := range layout.PlayerSlots {
 		def, err := scene.sensorNamed(registry, fmt.Sprintf("players[%d]", slot), 12)
-		if err != nil || def.Index != layout.FirstPlayer+slot {
-			return layout, fmt.Errorf("invalid authored destination player layout: %w", err)
+		if err != nil {
+			return layout, err
+		}
+		if def.Index != layout.FirstPlayer+slot {
+			return layout, fmt.Errorf("scene %s has noncontiguous player slot %d", scene.StateHash, slot)
 		}
 	}
 	return layout, nil

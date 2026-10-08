@@ -87,6 +87,20 @@ def inspect_profile(connection, account_id, character_id, expected_display_name,
     if character["account_id"] != account_id:
         issue("character_owner_mismatch", "Requested character belongs to another account.")
 
+    # Membership and runtime item definitions are separate wire records. A
+    # hand-edited fixture can otherwise advertise one weapon and materialize
+    # another under the same key, invalidating subsequent gameplay evidence.
+    references = connection.execute(
+        "SELECT r.runtime_key_hex,r.raw_bap_kind AS reference_kind,"
+        "i.raw_bap_kind AS item_kind FROM selected_item_references r "
+        "JOIN items i ON i.runtime_key_hex=r.runtime_key_hex "
+        "WHERE r.character_id=? AND r.raw_bap_kind!=i.raw_bap_kind",
+        (character_id,)).fetchall()
+    for reference in references:
+        issue("item_reference_kind_mismatch",
+              f"Item {reference['runtime_key_hex']} has kind {reference['item_kind']} "
+              f"but its selected reference advertises {reference['reference_kind']}.")
+
     profile = json.loads(character["progression_json"])
     slot = definition["slot"]
     initial = profile.get("initial_progressions") or []

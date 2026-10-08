@@ -120,7 +120,7 @@ func prepareGuardianStatePublication(core *selectedAccountCore, wire towerBubble
 		return nil, err
 	}
 	if loadChanged {
-		rows, membership, err := core.guardianLoadRows(&publication.wire, token)
+		rows, membership, err := core.activityLoadRows(&publication.wire, token)
 		if err != nil {
 			return nil, err
 		}
@@ -256,28 +256,6 @@ func prepareCinematicStatePublication(core *selectedAccountCore, wire towerBubbl
 	}
 	publication.clock = clock
 	return publication, nil
-}
-
-func (core *selectedAccountCore) guardianLoadRows(wire *towerBubbleState, token [8]byte) ([]SelectedAccountResponse, towerMembership, error) {
-	globals, err := core.Globals.Marshal()
-	if err != nil {
-		return nil, towerMembership{}, err
-	}
-	membership := core.Membership
-	membership.Revision++
-	wire.global, wire.revision = globals, membership.Revision
-	return []SelectedAccountResponse{wire.generatedResponse(token, SAGlobalActivityState, globals), wire.generatedResponse(token, SAReplicateMembership, membership.marshal())}, membership, nil
-}
-
-func (s *Session) guardianLoadRowsLocked(token [8]byte) ([]SelectedAccountResponse, error) {
-	wire := *s.restorationWire()
-	rows, membership, err := s.selectedCore.guardianLoadRows(&wire, token)
-	if err != nil {
-		return nil, err
-	}
-	s.selectedCore.Membership = membership
-	*s.restorationWire() = wire
-	return rows, nil
 }
 
 // A prepared activation remains legitimate lineage for a client incident even

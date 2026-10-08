@@ -1,0 +1,4311 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "method": "Static package/native consumers only; no new gameplay observations",
+  "definitions": {
+    "8108e111": {
+      "tag": "8108e111",
+      "class_id": "80800576",
+      "sha256": "1170cce5d73941adfd4c36927e9e185f444eaf8f7f44fad84ce9e3f97b522a21",
+      "size": 3137,
+      "actions": [
+        {
+          "name_hash": "059e8ce0",
+          "schema": "80802157",
+          "offset": 44,
+          "kind": "spatial_target_query",
+          "unresolved": true,
+          "unknown_00": "00000024",
+          "action_groups": [
+            {
+              "field_offset": 12,
+              "actions": [
+                {
+                  "name_hash": "c06434ff",
+                  "schema": "80802a17",
+                  "offset": 156,
+                  "kind": "conditional",
+                  "operator": "all",
+                  "predicates": [
+                    {
+                      "schema": "8080292c",
+                      "invert": false,
+                      "offset": 252,
+                      "kind": "expression_comparison",
+                      "diagnostic_text": "illum_device_state == 1",
+                      "left": {
+                        "inputs": [
+                          {
+                            "name_hash": "00000000",
+                            "actor_context": 52,
+                            "unknown_05": "46f483"
+                          }
+                        ],
+                        "program": {
+                          "offset": 264,
+                          "bytecode": "3c003e00",
+                          "constants": [],
+                          "native_evaluator_index": 0,
+                          "instructions": [
+                            {
+                              "offset": 0,
+                              "opcode": 60,
+                              "operation": "input_a",
+                              "operand": 0
+                            },
+                            {
+                              "offset": 2,
+                              "opcode": 62,
+                              "operation": "store",
+                              "operand": 0
+                            }
+                          ],
+                          "unknown_10": 1,
+                          "unknown_14": 0,
+                          "unknown_18": 1,
+                          "analysis": {
+                            "unresolved": false,
+                            "stores": [
+                              {
+                                "output": 0,
+                                "value": {
+                                  "operation": "input_a",
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "remaining_stack": []
+                          }
+                        }
+                      },
+                      "right": {
+                        "inputs": [],
+                        "program": {
+                          "offset": 304,
+                          "bytecode": "34003e00",
+                          "constants": [
+                            [
+                              1.0,
+                              0.0,
+                              0.0,
+                              1.0
+                            ]
+                          ],
+                          "native_evaluator_index": 0,
+                          "instructions": [
+                            {
+                              "offset": 0,
+                              "opcode": 52,
+                              "operation": "constant",
+                              "operand": 0
+                            },
+                            {
+                              "offset": 2,
+                              "opcode": 62,
+                              "operation": "store",
+                              "operand": 0
+                            }
+                          ],
+                          "unknown_10": 0,
+                          "unknown_14": 0,
+                          "unknown_18": 1,
+                          "analysis": {
+                            "unresolved": false,
+                            "stores": [
+                              {
+                                "output": 0,
+                                "value": {
+                                  "operation": "constant",
+                                  "value": [
+                                    1.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                  ]
+                                }
+                              }
+                            ],
+                            "remaining_stack": []
+                          }
+                        }
+                      },
+                      "comparison_code": 0,
+                      "comparison": "approximately_equal",
+                      "compared_lane": 0,
+                      "absolute_tolerance": 0.0010000000474974513
+                    }
+                  ],
+                  "on_true": [
+                    {
+                      "name_hash": "aa102701",
+                      "schema": "808024cf",
+                      "offset": 524,
+                      "kind": "partition_target_quota",
+                      "unresolved": true,
+                      "unknown_00": "00000000",
+                      "action_groups": [
+                        {
+                          "field_offset": 20,
+                          "actions": [
+                            {
+                              "name_hash": "97508ffe",
+                              "schema": "8080286a",
+                              "offset": 620,
+                              "kind": "rebind_context",
+                              "unresolved": false,
+                              "unknown_00": "00000000",
+                              "action_groups": [
+                                {
+                                  "field_offset": 8,
+                                  "actions": [
+                                    {
+                                      "name_hash": "0372f798",
+                                      "schema": "8080247d",
+                                      "offset": 684,
+                                      "kind": "assign_variable",
+                                      "identifier": "74692c52",
+                                      "diagnostic_text": "= max(0, darkness_snare - 1)",
+                                      "value": {
+                                        "inputs": [
+                                          {
+                                            "name_hash": "00000000",
+                                            "actor_context": 116,
+                                            "unknown_05": "692c52"
+                                          }
+                                        ],
+                                        "program": {
+                                          "offset": 700,
+                                          "bytecode": "34003c00340102093e00",
+                                          "constants": [
+                                            [
+                                              0.0,
+                                              0.0,
+                                              0.0,
+                                              0.0
+                                            ],
+                                            [
+                                              1.0,
+                                              1.0,
+                                              1.0,
+                                              1.0
+                                            ]
+                                          ],
+                                          "native_evaluator_index": 0,
+                                          "instructions": [
+                                            {
+                                              "offset": 0,
+                                              "opcode": 52,
+                                              "operation": "constant",
+                                              "operand": 0
+                                            },
+                                            {
+                                              "offset": 2,
+                                              "opcode": 60,
+                                              "operation": "input_a",
+                                              "operand": 0
+                                            },
+                                            {
+                                              "offset": 4,
+                                              "opcode": 52,
+                                              "operation": "constant",
+                                              "operand": 1
+                                            },
+                                            {
+                                              "offset": 6,
+                                              "opcode": 2,
+                                              "operation": "subtract"
+                                            },
+                                            {
+                                              "offset": 7,
+                                              "opcode": 9,
+                                              "operation": "maximum"
+                                            },
+                                            {
+                                              "offset": 8,
+                                              "opcode": 62,
+                                              "operation": "store",
+                                              "operand": 0
+                                            }
+                                          ],
+                                          "unknown_10": 1,
+                                          "unknown_14": 0,
+                                          "unknown_18": 1,
+                                          "analysis": {
+                                            "unresolved": false,
+                                            "stores": [
+                                              {
+                                                "output": 0,
+                                                "value": {
+                                                  "operation": "maximum",
+                                                  "arguments": [
+                                                    {
+                                                      "operation": "constant",
+                                                      "value": [
+                                                        0.0,
+                                                        0.0,
+                                                        0.0,
+                                                        0.0
+                                                      ]
+                                                    },
+                                                    {
+                                                      "operation": "subtract",
+                                                      "arguments": [
+                                                        {
+                                                          "operation": "input_a",
+                                                          "index": 0
+                                                        },
+                                                        {
+                                                          "operation": "constant",
+                                                          "value": [
+                                                            1.0,
+                                                            1.0,
+                                                            1.0,
+                                                            1.0
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            "remaining_stack": []
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "name_hash": "e94dcdb2",
+                                      "schema": "80802a17",
+                                      "offset": 852,
+                                      "kind": "conditional",
+                                      "operator": "all",
+                                      "predicates": [
+                                        {
+                                          "schema": "8080292c",
+                                          "invert": false,
+                                          "offset": 940,
+                                          "kind": "expression_comparison",
+                                          "diagnostic_text": "darkness_snare >= 1",
+                                          "left": {
+                                            "inputs": [
+                                              {
+                                                "name_hash": "00000000",
+                                                "actor_context": 116,
+                                                "unknown_05": "692c52"
+                                              }
+                                            ],
+                                            "program": {
+                                              "offset": 952,
+                                              "bytecode": "3c003e00",
+                                              "constants": [],
+                                              "native_evaluator_index": 0,
+                                              "instructions": [
+                                                {
+                                                  "offset": 0,
+                                                  "opcode": 60,
+                                                  "operation": "input_a",
+                                                  "operand": 0
+                                                },
+                                                {
+                                                  "offset": 2,
+                                                  "opcode": 62,
+                                                  "operation": "store",
+                                                  "operand": 0
+                                                }
+                                              ],
+                                              "unknown_10": 1,
+                                              "unknown_14": 0,
+                                              "unknown_18": 1,
+                                              "analysis": {
+                                                "unresolved": false,
+                                                "stores": [
+                                                  {
+                                                    "output": 0,
+                                                    "value": {
+                                                      "operation": "input_a",
+                                                      "index": 0
+                                                    }
+                                                  }
+                                                ],
+                                                "remaining_stack": []
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "inputs": [],
+                                            "program": {
+                                              "offset": 992,
+                                              "bytecode": "34003e00",
+                                              "constants": [
+                                                [
+                                                  1.0,
+                                                  0.0,
+                                                  0.0,
+                                                  1.0
+                                                ]
+                                              ],
+                                              "native_evaluator_index": 0,
+                                              "instructions": [
+                                                {
+                                                  "offset": 0,
+                                                  "opcode": 52,
+                                                  "operation": "constant",
+                                                  "operand": 0
+                                                },
+                                                {
+                                                  "offset": 2,
+                                                  "opcode": 62,
+                                                  "operation": "store",
+                                                  "operand": 0
+                                                }
+                                              ],
+                                              "unknown_10": 0,
+                                              "unknown_14": 0,
+                                              "unknown_18": 1,
+                                              "analysis": {
+                                                "unresolved": false,
+                                                "stores": [
+                                                  {
+                                                    "output": 0,
+                                                    "value": {
+                                                      "operation": "constant",
+                                                      "value": [
+                                                        1.0,
+                                                        0.0,
+                                                        0.0,
+                                                        1.0
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "remaining_stack": []
+                                              }
+                                            }
+                                          },
+                                          "comparison_code": 3,
+                                          "comparison": "greater_or_equal",
+                                          "compared_lane": 0
+                                        }
+                                      ],
+                                      "on_true": [
+                                        {
+                                          "name_hash": "a4162e06",
+                                          "schema": "80802388",
+                                          "offset": 1212,
+                                          "kind": "attach_entity",
+                                          "unknown_00": "0000066d",
+                                          "entity": "8108e114"
+                                        }
+                                      ],
+                                      "on_false": [
+                                        {
+                                          "name_hash": "e65f8939",
+                                          "schema": "80802906",
+                                          "offset": 1260,
+                                          "kind": "identifier_action",
+                                          "identifier": "42e3c99e",
+                                          "unknown_04": "00000000",
+                                          "unknown_08": "ffffffff"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name_hash": "c62ff259",
+                                      "schema": "80802a17",
+                                      "offset": 1276,
+                                      "kind": "conditional",
+                                      "operator": "all",
+                                      "predicates": [
+                                        {
+                                          "schema": "8080292c",
+                                          "invert": false,
+                                          "offset": 1372,
+                                          "kind": "expression_comparison",
+                                          "diagnostic_text": "darkness_snare >= 10",
+                                          "left": {
+                                            "inputs": [
+                                              {
+                                                "name_hash": "00000000",
+                                                "actor_context": 116,
+                                                "unknown_05": "692c52"
+                                              }
+                                            ],
+                                            "program": {
+                                              "offset": 1384,
+                                              "bytecode": "3c003e00",
+                                              "constants": [],
+                                              "native_evaluator_index": 0,
+                                              "instructions": [
+                                                {
+                                                  "offset": 0,
+                                                  "opcode": 60,
+                                                  "operation": "input_a",
+                                                  "operand": 0
+                                                },
+                                                {
+                                                  "offset": 2,
+                                                  "opcode": 62,
+                                                  "operation": "store",
+                                                  "operand": 0
+                                                }
+                                              ],
+                                              "unknown_10": 1,
+                                              "unknown_14": 0,
+                                              "unknown_18": 1,
+                                              "analysis": {
+                                                "unresolved": false,
+                                                "stores": [
+                                                  {
+                                                    "output": 0,
+                                                    "value": {
+                                                      "operation": "input_a",
+                                                      "index": 0
+                                                    }
+                                                  }
+                                                ],
+                                                "remaining_stack": []
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "inputs": [],
+                                            "program": {
+                                              "offset": 1424,
+                                              "bytecode": "34003e00",
+                                              "constants": [
+                                                [
+                                                  10.0,
+                                                  0.0,
+                                                  0.0,
+                                                  1.0
+                                                ]
+                                              ],
+                                              "native_evaluator_index": 0,
+                                              "instructions": [
+                                                {
+                                                  "offset": 0,
+                                                  "opcode": 52,
+                                                  "operation": "constant",
+                                                  "operand": 0
+                                                },
+                                                {
+                                                  "offset": 2,
+                                                  "opcode": 62,
+                                                  "operation": "store",
+                                                  "operand": 0
+                                                }
+                                              ],
+                                              "unknown_10": 0,
+                                              "unknown_14": 0,
+                                              "unknown_18": 1,
+                                              "analysis": {
+                                                "unresolved": false,
+                                                "stores": [
+                                                  {
+                                                    "output": 0,
+                                                    "value": {
+                                                      "operation": "constant",
+                                                      "value": [
+                                                        10.0,
+                                                        0.0,
+                                                        0.0,
+                                                        1.0
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "remaining_stack": []
+                                              }
+                                            }
+                                          },
+                                          "comparison_code": 3,
+                                          "comparison": "greater_or_equal",
+                                          "compared_lane": 0
+                                        }
+                                      ],
+                                      "on_true": [
+                                        {
+                                          "name_hash": "3067762d",
+                                          "schema": "80802388",
+                                          "offset": 1644,
+                                          "kind": "attach_entity",
+                                          "unknown_00": "00000544",
+                                          "entity": "8108e115"
+                                        }
+                                      ],
+                                      "on_false": [
+                                        {
+                                          "name_hash": "a610dd3a",
+                                          "schema": "80802906",
+                                          "offset": 1692,
+                                          "kind": "identifier_action",
+                                          "identifier": "82ac2ad2",
+                                          "unknown_04": "00000000",
+                                          "unknown_08": "ffffffff"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "native_handler": "0057d288",
+                              "target_source": "context_actor_08",
+                              "context_source": "context_actor_08",
+                              "empty_context_runs_once": true
+                            }
+                          ],
+                          "role": "selected"
+                        },
+                        {
+                          "field_offset": 32,
+                          "actions": [],
+                          "role": "remaining"
+                        },
+                        {
+                          "field_offset": 44,
+                          "actions": [
+                            {
+                              "name_hash": "1d0fc9f0",
+                              "schema": "8080247d",
+                              "offset": 1756,
+                              "kind": "assign_variable",
+                              "identifier": "74692c52",
+                              "diagnostic_text": "= min(10, darkness_snare + 1)",
+                              "value": {
+                                "inputs": [
+                                  {
+                                    "name_hash": "00000000",
+                                    "actor_context": 116,
+                                    "unknown_05": "692c52"
+                                  }
+                                ],
+                                "program": {
+                                  "offset": 1772,
+                                  "bytecode": "34003c00340101083e00",
+                                  "constants": [
+                                    [
+                                      10.0,
+                                      10.0,
+                                      10.0,
+                                      10.0
+                                    ],
+                                    [
+                                      1.0,
+                                      1.0,
+                                      1.0,
+                                      1.0
+                                    ]
+                                  ],
+                                  "native_evaluator_index": 0,
+                                  "instructions": [
+                                    {
+                                      "offset": 0,
+                                      "opcode": 52,
+                                      "operation": "constant",
+                                      "operand": 0
+                                    },
+                                    {
+                                      "offset": 2,
+                                      "opcode": 60,
+                                      "operation": "input_a",
+                                      "operand": 0
+                                    },
+                                    {
+                                      "offset": 4,
+                                      "opcode": 52,
+                                      "operation": "constant",
+                                      "operand": 1
+                                    },
+                                    {
+                                      "offset": 6,
+                                      "opcode": 1,
+                                      "operation": "add"
+                                    },
+                                    {
+                                      "offset": 7,
+                                      "opcode": 8,
+                                      "operation": "minimum"
+                                    },
+                                    {
+                                      "offset": 8,
+                                      "opcode": 62,
+                                      "operation": "store",
+                                      "operand": 0
+                                    }
+                                  ],
+                                  "unknown_10": 1,
+                                  "unknown_14": 0,
+                                  "unknown_18": 1,
+                                  "analysis": {
+                                    "unresolved": false,
+                                    "stores": [
+                                      {
+                                        "output": 0,
+                                        "value": {
+                                          "operation": "minimum",
+                                          "arguments": [
+                                            {
+                                              "operation": "constant",
+                                              "value": [
+                                                10.0,
+                                                10.0,
+                                                10.0,
+                                                10.0
+                                              ]
+                                            },
+                                            {
+                                              "operation": "add",
+                                              "arguments": [
+                                                {
+                                                  "operation": "input_a",
+                                                  "index": 0
+                                                },
+                                                {
+                                                  "operation": "constant",
+                                                  "value": [
+                                                    1.0,
+                                                    1.0,
+                                                    1.0,
+                                                    1.0
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "remaining_stack": []
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "name_hash": "e94dcdb2",
+                              "schema": "80802a17",
+                              "offset": 1924,
+                              "kind": "conditional",
+                              "operator": "all",
+                              "predicates": [
+                                {
+                                  "schema": "8080292c",
+                                  "invert": false,
+                                  "offset": 2012,
+                                  "kind": "expression_comparison",
+                                  "diagnostic_text": "darkness_snare >= 1",
+                                  "left": {
+                                    "inputs": [
+                                      {
+                                        "name_hash": "00000000",
+                                        "actor_context": 116,
+                                        "unknown_05": "692c52"
+                                      }
+                                    ],
+                                    "program": {
+                                      "offset": 2024,
+                                      "bytecode": "3c003e00",
+                                      "constants": [],
+                                      "native_evaluator_index": 0,
+                                      "instructions": [
+                                        {
+                                          "offset": 0,
+                                          "opcode": 60,
+                                          "operation": "input_a",
+                                          "operand": 0
+                                        },
+                                        {
+                                          "offset": 2,
+                                          "opcode": 62,
+                                          "operation": "store",
+                                          "operand": 0
+                                        }
+                                      ],
+                                      "unknown_10": 1,
+                                      "unknown_14": 0,
+                                      "unknown_18": 1,
+                                      "analysis": {
+                                        "unresolved": false,
+                                        "stores": [
+                                          {
+                                            "output": 0,
+                                            "value": {
+                                              "operation": "input_a",
+                                              "index": 0
+                                            }
+                                          }
+                                        ],
+                                        "remaining_stack": []
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "inputs": [],
+                                    "program": {
+                                      "offset": 2064,
+                                      "bytecode": "34003e00",
+                                      "constants": [
+                                        [
+                                          1.0,
+                                          0.0,
+                                          0.0,
+                                          1.0
+                                        ]
+                                      ],
+                                      "native_evaluator_index": 0,
+                                      "instructions": [
+                                        {
+                                          "offset": 0,
+                                          "opcode": 52,
+                                          "operation": "constant",
+                                          "operand": 0
+                                        },
+                                        {
+                                          "offset": 2,
+                                          "opcode": 62,
+                                          "operation": "store",
+                                          "operand": 0
+                                        }
+                                      ],
+                                      "unknown_10": 0,
+                                      "unknown_14": 0,
+                                      "unknown_18": 1,
+                                      "analysis": {
+                                        "unresolved": false,
+                                        "stores": [
+                                          {
+                                            "output": 0,
+                                            "value": {
+                                              "operation": "constant",
+                                              "value": [
+                                                1.0,
+                                                0.0,
+                                                0.0,
+                                                1.0
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "remaining_stack": []
+                                      }
+                                    }
+                                  },
+                                  "comparison_code": 3,
+                                  "comparison": "greater_or_equal",
+                                  "compared_lane": 0
+                                }
+                              ],
+                              "on_true": [
+                                {
+                                  "name_hash": "a4162e06",
+                                  "schema": "80802388",
+                                  "offset": 2284,
+                                  "kind": "attach_entity",
+                                  "unknown_00": "0000023d",
+                                  "entity": "8108e114"
+                                }
+                              ],
+                              "on_false": [
+                                {
+                                  "name_hash": "e65f8939",
+                                  "schema": "80802906",
+                                  "offset": 2332,
+                                  "kind": "identifier_action",
+                                  "identifier": "9f7fb113",
+                                  "unknown_04": "00000000",
+                                  "unknown_08": "ffffffff"
+                                }
+                              ]
+                            },
+                            {
+                              "name_hash": "c62ff259",
+                              "schema": "80802a17",
+                              "offset": 2348,
+                              "kind": "conditional",
+                              "operator": "all",
+                              "predicates": [
+                                {
+                                  "schema": "8080292c",
+                                  "invert": false,
+                                  "offset": 2444,
+                                  "kind": "expression_comparison",
+                                  "diagnostic_text": "darkness_snare >= 10",
+                                  "left": {
+                                    "inputs": [
+                                      {
+                                        "name_hash": "00000000",
+                                        "actor_context": 116,
+                                        "unknown_05": "692c52"
+                                      }
+                                    ],
+                                    "program": {
+                                      "offset": 2456,
+                                      "bytecode": "3c003e00",
+                                      "constants": [],
+                                      "native_evaluator_index": 0,
+                                      "instructions": [
+                                        {
+                                          "offset": 0,
+                                          "opcode": 60,
+                                          "operation": "input_a",
+                                          "operand": 0
+                                        },
+                                        {
+                                          "offset": 2,
+                                          "opcode": 62,
+                                          "operation": "store",
+                                          "operand": 0
+                                        }
+                                      ],
+                                      "unknown_10": 1,
+                                      "unknown_14": 0,
+                                      "unknown_18": 1,
+                                      "analysis": {
+                                        "unresolved": false,
+                                        "stores": [
+                                          {
+                                            "output": 0,
+                                            "value": {
+                                              "operation": "input_a",
+                                              "index": 0
+                                            }
+                                          }
+                                        ],
+                                        "remaining_stack": []
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "inputs": [],
+                                    "program": {
+                                      "offset": 2496,
+                                      "bytecode": "34003e00",
+                                      "constants": [
+                                        [
+                                          10.0,
+                                          0.0,
+                                          0.0,
+                                          1.0
+                                        ]
+                                      ],
+                                      "native_evaluator_index": 0,
+                                      "instructions": [
+                                        {
+                                          "offset": 0,
+                                          "opcode": 52,
+                                          "operation": "constant",
+                                          "operand": 0
+                                        },
+                                        {
+                                          "offset": 2,
+                                          "opcode": 62,
+                                          "operation": "store",
+                                          "operand": 0
+                                        }
+                                      ],
+                                      "unknown_10": 0,
+                                      "unknown_14": 0,
+                                      "unknown_18": 1,
+                                      "analysis": {
+                                        "unresolved": false,
+                                        "stores": [
+                                          {
+                                            "output": 0,
+                                            "value": {
+                                              "operation": "constant",
+                                              "value": [
+                                                10.0,
+                                                0.0,
+                                                0.0,
+                                                1.0
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "remaining_stack": []
+                                      }
+                                    }
+                                  },
+                                  "comparison_code": 3,
+                                  "comparison": "greater_or_equal",
+                                  "compared_lane": 0
+                                }
+                              ],
+                              "on_true": [
+                                {
+                                  "name_hash": "3067762d",
+                                  "schema": "80802388",
+                                  "offset": 2716,
+                                  "kind": "attach_entity",
+                                  "unknown_00": "00000114",
+                                  "entity": "8108e115"
+                                }
+                              ],
+                              "on_false": [
+                                {
+                                  "name_hash": "a610dd3a",
+                                  "schema": "80802906",
+                                  "offset": 2764,
+                                  "kind": "identifier_action",
+                                  "identifier": "ca956e79",
+                                  "unknown_04": "00000000",
+                                  "unknown_08": "ffffffff"
+                                }
+                              ]
+                            }
+                          ],
+                          "role": "insufficient"
+                        }
+                      ],
+                      "native_handler": "0057dea8",
+                      "fraction": 1.0,
+                      "minimum": 1,
+                      "maximum": 0,
+                      "ranking_unresolved": false
+                    }
+                  ],
+                  "on_false": []
+                }
+              ]
+            }
+          ],
+          "native_handler": "0057dbc8",
+          "aggregate_targets": false,
+          "run_with_empty_targets": true,
+          "query_category": 2,
+          "query": {
+            "schema": "808028b1",
+            "offset": 80,
+            "radius": 8.0,
+            "center_offset": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    "8108e4cb": {
+      "tag": "8108e4cb",
+      "class_id": "80800861",
+      "sha256": "af68595ed74934fe33047198c640319addbf172ec283938d0e2aeec71b66404e",
+      "size": 2012,
+      "component_class": "80800610",
+      "root_offset": 840,
+      "component_layout": {
+        "initial_state": {
+          "offset": 60,
+          "schema": "8080043f",
+          "inheritance": [
+            "8080043f",
+            "8080080f",
+            "808008f7"
+          ],
+          "native_size": 16
+        },
+        "runtime": {
+          "offset": 80,
+          "schema": "8080079a",
+          "inheritance": [
+            "8080079a",
+            "8080040a",
+            "8080083d",
+            "8080039b"
+          ],
+          "native_size": 352
+        },
+        "definition": {
+          "offset": 840,
+          "schema": "80800610",
+          "inheritance": [
+            "80800610",
+            "80800912",
+            "8080038f",
+            "80800480"
+          ],
+          "native_size": 372
+        },
+        "interfaces": [
+          {
+            "offset": 80,
+            "schema": "8080079a",
+            "unknown_08": 65539
+          }
+        ]
+      },
+      "events": {
+        "triggers": [
+          {
+            "index": 0,
+            "offset": 1244,
+            "schema": "80800757",
+            "name_hash": "811c9dc5",
+            "dispatch_kind": 6,
+            "delay_seconds": [
+              0.0,
+              0.0
+            ],
+            "duration_seconds": [
+              0.0,
+              0.0
+            ],
+            "unknown_04": "ff00ffff",
+            "flags_08": "00000000",
+            "unknown_1d": "010100",
+            "children": [
+              {
+                "group": "triggers",
+                "index": 1,
+                "unknown_01": 0
+              }
+            ],
+            "range": [
+              -3.4028234663852886e+38,
+              0.0
+            ],
+            "unknown_28": "00000000",
+            "input_index": 0,
+            "range_inclusive": [
+              true,
+              true
+            ],
+            "fires_on": "enter_range"
+          },
+          {
+            "index": 1,
+            "offset": 1336,
+            "schema": "808007b0",
+            "name_hash": "811c9dc5",
+            "dispatch_kind": 0,
+            "delay_seconds": [
+              0.0,
+              0.0
+            ],
+            "duration_seconds": [
+              0.0,
+              0.0
+            ],
+            "unknown_04": "00000000",
+            "flags_08": "00000000",
+            "unknown_1d": "000100",
+            "children": [
+              {
+                "group": "sustained",
+                "index": 0,
+                "unknown_01": 0
+              },
+              {
+                "group": "one_shots",
+                "index": 0,
+                "unknown_01": 0
+              },
+              {
+                "group": "one_shots",
+                "index": 1,
+                "unknown_01": 0
+              }
+            ]
+          }
+        ],
+        "sustained": [
+          {
+            "index": 0,
+            "offset": 1448,
+            "schema": "808006ce",
+            "name_hash": "811c9dc5",
+            "dispatch_kind": 0,
+            "delay_seconds": [
+              0.0,
+              0.0
+            ],
+            "duration_seconds": [
+              4.5,
+              4.5
+            ],
+            "unknown_04": "00000001",
+            "flags_08": "04000000",
+            "unknown_1d": "000000",
+            "payload_unresolved": true
+          }
+        ],
+        "one_shots": [
+          {
+            "index": 0,
+            "offset": 1516,
+            "schema": "80802402",
+            "name_hash": "811c9dc5",
+            "dispatch_kind": 24,
+            "delay_seconds": [
+              0.0,
+              0.0
+            ],
+            "duration_seconds": [
+              0.0,
+              0.0
+            ],
+            "unknown_04": "00000001",
+            "flags_08": "00000000",
+            "unknown_1d": "000000",
+            "resource": "8108e520",
+            "relation": "event_impulse",
+            "unknown_20": "00000000"
+          },
+          {
+            "index": 1,
+            "offset": 1864,
+            "schema": "80800445",
+            "name_hash": "811c9dc5",
+            "dispatch_kind": 42,
+            "delay_seconds": [
+              0.0,
+              0.0
+            ],
+            "duration_seconds": [
+              0.0,
+              0.0
+            ],
+            "unknown_04": "00000001",
+            "flags_08": "00000000",
+            "unknown_1d": "000000",
+            "resource": "8108e5b5",
+            "relation": "event_pattern",
+            "unknown_20": "00000000"
+          }
+        ],
+        "inputs": [
+          {
+            "index": 0,
+            "offset": 1936,
+            "getter_resource": "8108e4cb",
+            "getter_offset": 704,
+            "getter_schema": "8080077d",
+            "name_hash": "ddb0f48b",
+            "unknown_18": "00000000"
+          }
+        ]
+      }
+    },
+    "8108e520": {
+      "tag": "8108e520",
+      "class_id": "80800861",
+      "sha256": "145f5c1e091770f8115823f6d454539805c2c9e4eb5ec99483a2cda6c3a38685",
+      "size": 376,
+      "component_class": "80aac3a2",
+      "root_offset": 80,
+      "component_layout": {
+        "initial_state": null,
+        "runtime": {
+          "offset": 60,
+          "schema": "80aac3a3"
+        },
+        "definition": {
+          "offset": 80,
+          "schema": "80aac3a2"
+        },
+        "interfaces": []
+      },
+      "damage_impulse": {
+        "behaviors": [
+          {
+            "offset": 312,
+            "schema": "80802976",
+            "unresolved": false,
+            "kind": "vitality_restoration",
+            "mode": 1,
+            "body_requires_full_shields": true,
+            "shield_requires_full_body": false,
+            "carry_unused_body_to_shield": false,
+            "result_flag_4": false,
+            "result_flag_8": true,
+            "unknown_03": 0,
+            "body_amount": 0.0,
+            "shield_amount": 750.0
+          }
+        ]
+      }
+    },
+    "8109635c": {
+      "tag": "8109635c",
+      "class_id": "80800861",
+      "sha256": "b9b2dce714d40af77c6fb3c5d91435111a9acf1e5be348f8350b2668e3fbceca",
+      "size": 236,
+      "component_class": "80802b8f",
+      "root_offset": 116,
+      "component_layout": {
+        "initial_state": {
+          "offset": 60,
+          "schema": "8080080f",
+          "inheritance": [
+            "8080080f",
+            "808008f7"
+          ],
+          "native_size": 8
+        },
+        "runtime": {
+          "offset": 80,
+          "schema": "80802ab9",
+          "inheritance": [
+            "80802ab9",
+            "80802470",
+            "8080040a",
+            "8080083d",
+            "8080039b"
+          ],
+          "native_size": 32
+        },
+        "definition": {
+          "offset": 116,
+          "schema": "80802b8f",
+          "inheritance": [
+            "80802b8f",
+            "80802361",
+            "80800912",
+            "8080038f",
+            "80800480"
+          ],
+          "native_size": 68
+        },
+        "interfaces": [
+          {
+            "offset": 80,
+            "schema": "80802ab9",
+            "unknown_08": 1
+          }
+        ]
+      },
+      "pattern_binding": {
+        "unknown_30": "8b87fa8a",
+        "unknown_34": "1124697d",
+        "schema": "808026da",
+        "offset": 188,
+        "unknown_00": "00000000",
+        "pattern": "810963c1"
+      }
+    },
+    "810963c1": {
+      "tag": "810963c1",
+      "class_id": "80800576",
+      "sha256": "f6b5fc14f41b4b9129e9be5fbd32060a89a630fd60f63a3f3dc5e1894a533975",
+      "size": 160,
+      "actions": [
+        {
+          "name_hash": "df219fac",
+          "schema": "8080287b",
+          "offset": 52,
+          "kind": "timer_command",
+          "identifier": "5ce9b348",
+          "set_duration": false,
+          "set_rate": true,
+          "rate": 5
+        },
+        {
+          "name_hash": "8285508a",
+          "schema": "8080287b",
+          "offset": 108,
+          "kind": "timer_command",
+          "identifier": "0e6d1bbb",
+          "set_duration": false,
+          "set_rate": true,
+          "rate": 0
+        }
+      ]
+    },
+    "8108e33e": {
+      "tag": "8108e33e",
+      "class_id": "808012d9",
+      "sha256": "3fd51160c11bfdd0b862a8a61b47d99a07884b7c07fd4339f9d7cceed849ccbb",
+      "size": 944,
+      "members": [
+        {
+          "name_hash": "19c57e65",
+          "alternatives": [
+            [
+              "8109621a"
+            ],
+            [
+              "8109621a"
+            ],
+            [
+              "8109621a"
+            ]
+          ]
+        }
+      ],
+      "candidate_placements": [
+        {
+          "name_hash": "19c57e65",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "8109621a",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 34,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "7e1ba541",
+                        "7e1ba541",
+                        "80674684",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284",
+                      "component": "81096231",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80801354",
+                        "inheritance": [
+                          "80801354",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 12
+                      },
+                      "inheritance": [
+                        "80801333",
+                        "80801354",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 52,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "04cea091"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c",
+                      "component": "81096243",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80802b15",
+                        "inheritance": [
+                          "80802b15",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 20
+                      },
+                      "inheritance": [
+                        "80802b15",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    }
+                  ]
+                },
+                "name_hash": "7e1ba541",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 400,
+                  "template": "8109621a",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 532,
+                      "schema": "80801333",
+                      "component_index": 34,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "7e1ba541",
+                        "7e1ba541",
+                        "80674684",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284",
+                      "component": "81096231",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80801354",
+                        "inheritance": [
+                          "80801354",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 12
+                      },
+                      "inheritance": [
+                        "80801333",
+                        "80801354",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    },
+                    {
+                      "offset": 568,
+                      "schema": "80802b15",
+                      "component_index": 52,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "04cea091"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c",
+                      "component": "81096243",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80802b15",
+                        "inheritance": [
+                          "80802b15",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 20
+                      },
+                      "inheritance": [
+                        "80802b15",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    }
+                  ]
+                },
+                "name_hash": "7e1ba541",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 656,
+                  "template": "8109621a",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 788,
+                      "schema": "80801333",
+                      "component_index": 34,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "7e1ba541",
+                        "7e1ba541",
+                        "80674684",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284",
+                      "component": "81096231",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80801354",
+                        "inheritance": [
+                          "80801354",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 12
+                      },
+                      "inheritance": [
+                        "80801333",
+                        "80801354",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    },
+                    {
+                      "offset": 824,
+                      "schema": "80802b15",
+                      "component_index": 52,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "04cea091"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c",
+                      "component": "81096243",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80802b15",
+                        "inheritance": [
+                          "80802b15",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 20
+                      },
+                      "inheritance": [
+                        "80802b15",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    }
+                  ]
+                },
+                "name_hash": "7e1ba541",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "8108e51c": {
+      "tag": "8108e51c",
+      "class_id": "808013f3",
+      "sha256": "1445da2818d6485b36fdbd6fd36812f00cef2e6f7231f8fad5d4e8ddf7ff8bc0",
+      "size": 2546,
+      "ai_interface": {
+        "compiled_ai": "81096252",
+        "named_inputs": [
+          {
+            "index": 0,
+            "name_hash": "cbfdca32",
+            "graphs": [
+              72
+            ]
+          },
+          {
+            "index": 1,
+            "name_hash": "46e1acae",
+            "graphs": [
+              295
+            ]
+          },
+          {
+            "index": 2,
+            "name_hash": "ab84ccd7",
+            "graphs": [
+              66
+            ]
+          },
+          {
+            "index": 3,
+            "name_hash": "aa0fd6de",
+            "graphs": [
+              69
+            ]
+          },
+          {
+            "index": 4,
+            "name_hash": "18809e0f",
+            "graphs": [
+              68
+            ]
+          },
+          {
+            "index": 5,
+            "name_hash": "9f796f4a",
+            "graphs": [
+              67
+            ]
+          },
+          {
+            "index": 6,
+            "name_hash": "c1eec284",
+            "graphs": [
+              312
+            ]
+          },
+          {
+            "index": 7,
+            "name_hash": "64afd684",
+            "graphs": [
+              75
+            ]
+          },
+          {
+            "index": 8,
+            "name_hash": "25c97cfc",
+            "graphs": [
+              311
+            ]
+          },
+          {
+            "index": 9,
+            "name_hash": "8fbe64b1",
+            "graphs": [
+              310
+            ]
+          },
+          {
+            "index": 10,
+            "name_hash": "9f91aa64",
+            "graphs": [
+              306
+            ]
+          },
+          {
+            "index": 11,
+            "name_hash": "f6168772",
+            "graphs": [
+              309
+            ]
+          },
+          {
+            "index": 12,
+            "name_hash": "a0faa3c6",
+            "graphs": [
+              308
+            ]
+          },
+          {
+            "index": 13,
+            "name_hash": "dd8adc08",
+            "graphs": [
+              307
+            ]
+          },
+          {
+            "index": 14,
+            "name_hash": "5a9d1269",
+            "graphs": [
+              304
+            ]
+          },
+          {
+            "index": 15,
+            "name_hash": "246b6209",
+            "graphs": [
+              296
+            ]
+          },
+          {
+            "index": 16,
+            "name_hash": "609e7998",
+            "graphs": [
+              303
+            ]
+          },
+          {
+            "index": 17,
+            "name_hash": "d6f24b95",
+            "graphs": [
+              302
+            ]
+          },
+          {
+            "index": 18,
+            "name_hash": "9e47069e",
+            "graphs": [
+              301
+            ]
+          },
+          {
+            "index": 19,
+            "name_hash": "80e08a5f",
+            "graphs": [
+              300
+            ]
+          },
+          {
+            "index": 20,
+            "name_hash": "1fff4789",
+            "graphs": [
+              52
+            ]
+          },
+          {
+            "index": 21,
+            "name_hash": "8f5d9d03",
+            "graphs": [
+              53
+            ]
+          },
+          {
+            "index": 22,
+            "name_hash": "65675486",
+            "graphs": [
+              46
+            ]
+          },
+          {
+            "index": 23,
+            "name_hash": "534da9d2",
+            "graphs": [
+              299
+            ]
+          },
+          {
+            "index": 24,
+            "name_hash": "810f3f8c",
+            "graphs": [
+              298
+            ]
+          },
+          {
+            "index": 25,
+            "name_hash": "a86437ef",
+            "graphs": [
+              297
+            ]
+          },
+          {
+            "index": 26,
+            "name_hash": "61ff1f93",
+            "graphs": [
+              314
+            ]
+          },
+          {
+            "index": 27,
+            "name_hash": "b0b0a86a",
+            "graphs": [
+              204
+            ]
+          },
+          {
+            "index": 28,
+            "name_hash": "e9da949e",
+            "graphs": [
+              185
+            ]
+          },
+          {
+            "index": 29,
+            "name_hash": "e9da949d",
+            "graphs": [
+              102
+            ]
+          },
+          {
+            "index": 30,
+            "name_hash": "e9da949c",
+            "graphs": [
+              100
+            ]
+          },
+          {
+            "index": 31,
+            "name_hash": "24655dc8",
+            "graphs": [
+              104
+            ]
+          },
+          {
+            "index": 32,
+            "name_hash": "24655dcb",
+            "graphs": [
+              106
+            ]
+          },
+          {
+            "index": 33,
+            "name_hash": "24655dca",
+            "graphs": [
+              107
+            ]
+          },
+          {
+            "index": 34,
+            "name_hash": "24655dcd",
+            "graphs": [
+              108
+            ]
+          },
+          {
+            "index": 35,
+            "name_hash": "46f89013",
+            "graphs": [
+              109
+            ]
+          },
+          {
+            "index": 36,
+            "name_hash": "46f89010",
+            "graphs": [
+              99
+            ]
+          },
+          {
+            "index": 37,
+            "name_hash": "8aefba13",
+            "graphs": [
+              105
+            ]
+          },
+          {
+            "index": 38,
+            "name_hash": "8aefba10",
+            "graphs": [
+              93
+            ]
+          },
+          {
+            "index": 39,
+            "name_hash": "8aefba11",
+            "graphs": [
+              95
+            ]
+          },
+          {
+            "index": 40,
+            "name_hash": "567d89be",
+            "graphs": [
+              87
+            ]
+          },
+          {
+            "index": 41,
+            "name_hash": "1702f77d",
+            "graphs": [
+              96
+            ]
+          },
+          {
+            "index": 42,
+            "name_hash": "9d133494",
+            "graphs": [
+              97
+            ]
+          }
+        ],
+        "performance_categories": [
+          {
+            "index": 0,
+            "unknown_00": 32,
+            "unknown_04": 16842752,
+            "category_hash": "18c23237",
+            "action_hashes": [
+              "42b857c9",
+              "09089bc0",
+              "9e53144d",
+              "50aeec32"
+            ]
+          },
+          {
+            "index": 1,
+            "unknown_00": 32,
+            "unknown_04": 16842496,
+            "category_hash": "bf39e12b",
+            "action_hashes": [
+              "2ea8fb98",
+              "0dd6b9cd",
+              "05b7e680",
+              "8b1f18c9",
+              "6d762604",
+              "0bbc236d",
+              "8ff2eb6a",
+              "ca3f3470",
+              "2a262239",
+              "eab1739e",
+              "304ad9fa",
+              "765bb0f9",
+              "ed5a31c0",
+              "0db34654",
+              "e987825a",
+              "19c90613"
+            ]
+          },
+          {
+            "index": 2,
+            "unknown_00": 32,
+            "unknown_04": 1024,
+            "category_hash": "afb11a12",
+            "action_hashes": [
+              "dcaf69f8",
+              "b7db0863",
+              "747bbe33",
+              "25a13390",
+              "0145b7d0",
+              "4b8d822f",
+              "51aafd6f",
+              "5eb0a59f",
+              "6cfe06a0",
+              "391c6ead",
+              "a17f1673",
+              "447f31f1",
+              "63cc0685",
+              "8c5d71a9",
+              "684f1494"
+            ]
+          }
+        ]
+      }
+    },
+    "80cb93b3": {
+      "tag": "80cb93b3",
+      "class_id": "808012d9",
+      "sha256": "1d54e59b2439f776fcf72475803a2e98a3faf72c10b25238cb1b5f4ec8459037",
+      "size": 800,
+      "members": [
+        {
+          "name_hash": "02fa1e45",
+          "alternatives": [
+            [
+              "80cb9a2d"
+            ],
+            [
+              "80cb9a2d"
+            ],
+            [
+              "80cb9a2d"
+            ]
+          ]
+        }
+      ],
+      "candidate_placements": [
+        {
+          "name_hash": "02fa1e45",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80cb9a2d",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 30,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "06d250f4",
+                        "06d250f4",
+                        "2a90aaeb",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284",
+                      "component": "80cb93dd",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80801354",
+                        "inheritance": [
+                          "80801354",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 12
+                      },
+                      "inheritance": [
+                        "80801333",
+                        "80801354",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    }
+                  ]
+                },
+                "name_hash": "06d250f4",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 352,
+                  "template": "80cb9a2d",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 484,
+                      "schema": "80801333",
+                      "component_index": 30,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "06d250f4",
+                        "06d250f4",
+                        "2a90aaeb",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284",
+                      "component": "80cb93dd",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80801354",
+                        "inheritance": [
+                          "80801354",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 12
+                      },
+                      "inheritance": [
+                        "80801333",
+                        "80801354",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    }
+                  ]
+                },
+                "name_hash": "06d250f4",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 560,
+                  "template": "80cb9a2d",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 692,
+                      "schema": "80801333",
+                      "component_index": 30,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "06d250f4",
+                        "06d250f4",
+                        "2a90aaeb",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284",
+                      "component": "80cb93dd",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "80801354",
+                        "inheritance": [
+                          "80801354",
+                          "8080080f",
+                          "808008f7"
+                        ],
+                        "native_size": 12
+                      },
+                      "inheritance": [
+                        "80801333",
+                        "80801354",
+                        "8080080f",
+                        "808008f7"
+                      ],
+                      "compatible_initializer": true
+                    }
+                  ]
+                },
+                "name_hash": "06d250f4",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "80cb93e6": {
+      "tag": "80cb93e6",
+      "class_id": "808013f3",
+      "sha256": "bff285c67cc94e3772e18622b3d73e4b7b267e364f52a65c448afc09e3980314",
+      "size": 2551,
+      "ai_interface": {
+        "compiled_ai": "80cd1a71",
+        "named_inputs": [
+          {
+            "index": 0,
+            "name_hash": "89baa129",
+            "graphs": [
+              5582
+            ]
+          },
+          {
+            "index": 1,
+            "name_hash": "ad6655cd",
+            "graphs": [
+              5583
+            ]
+          },
+          {
+            "index": 2,
+            "name_hash": "cbfdca32",
+            "graphs": [
+              640
+            ]
+          },
+          {
+            "index": 3,
+            "name_hash": "46e1acae",
+            "graphs": [
+              5584
+            ]
+          },
+          {
+            "index": 4,
+            "name_hash": "ab84ccd7",
+            "graphs": [
+              641
+            ]
+          },
+          {
+            "index": 5,
+            "name_hash": "aa0fd6de",
+            "graphs": [
+              642
+            ]
+          },
+          {
+            "index": 6,
+            "name_hash": "18809e0f",
+            "graphs": [
+              643
+            ]
+          },
+          {
+            "index": 7,
+            "name_hash": "9f796f4a",
+            "graphs": [
+              644
+            ]
+          },
+          {
+            "index": 8,
+            "name_hash": "c1eec284",
+            "graphs": [
+              5643
+            ]
+          },
+          {
+            "index": 9,
+            "name_hash": "64afd684",
+            "graphs": [
+              645
+            ]
+          },
+          {
+            "index": 10,
+            "name_hash": "25c97cfc",
+            "graphs": [
+              5825
+            ]
+          },
+          {
+            "index": 11,
+            "name_hash": "8fbe64b1",
+            "graphs": [
+              6067
+            ]
+          },
+          {
+            "index": 12,
+            "name_hash": "9f91aa64",
+            "graphs": [
+              6070
+            ]
+          },
+          {
+            "index": 13,
+            "name_hash": "f6168772",
+            "graphs": [
+              6068
+            ]
+          },
+          {
+            "index": 14,
+            "name_hash": "a0faa3c6",
+            "graphs": [
+              6069
+            ]
+          },
+          {
+            "index": 15,
+            "name_hash": "dd8adc08",
+            "graphs": [
+              6066
+            ]
+          },
+          {
+            "index": 16,
+            "name_hash": "5a9d1269",
+            "graphs": [
+              6072
+            ]
+          },
+          {
+            "index": 17,
+            "name_hash": "246b6209",
+            "graphs": [
+              6073
+            ]
+          },
+          {
+            "index": 18,
+            "name_hash": "609e7998",
+            "graphs": [
+              6074
+            ]
+          },
+          {
+            "index": 19,
+            "name_hash": "d6f24b95",
+            "graphs": [
+              6075
+            ]
+          },
+          {
+            "index": 20,
+            "name_hash": "9e47069e",
+            "graphs": [
+              6065
+            ]
+          },
+          {
+            "index": 21,
+            "name_hash": "80e08a5f",
+            "graphs": [
+              6060
+            ]
+          },
+          {
+            "index": 22,
+            "name_hash": "1fff4789",
+            "graphs": [
+              686
+            ]
+          },
+          {
+            "index": 23,
+            "name_hash": "8f5d9d03",
+            "graphs": [
+              687
+            ]
+          },
+          {
+            "index": 24,
+            "name_hash": "65675486",
+            "graphs": [
+              688
+            ]
+          },
+          {
+            "index": 25,
+            "name_hash": "534da9d2",
+            "graphs": [
+              6056
+            ]
+          },
+          {
+            "index": 26,
+            "name_hash": "810f3f8c",
+            "graphs": [
+              6057
+            ]
+          },
+          {
+            "index": 27,
+            "name_hash": "a86437ef",
+            "graphs": [
+              6058
+            ]
+          },
+          {
+            "index": 28,
+            "name_hash": "61ff1f93",
+            "graphs": [
+              6055
+            ]
+          },
+          {
+            "index": 29,
+            "name_hash": "59e3c920",
+            "graphs": [
+              6059
+            ]
+          },
+          {
+            "index": 30,
+            "name_hash": "b0b0a86a",
+            "graphs": [
+              6061
+            ]
+          },
+          {
+            "index": 31,
+            "name_hash": "e9da949e",
+            "graphs": [
+              6062
+            ]
+          },
+          {
+            "index": 32,
+            "name_hash": "e9da949d",
+            "graphs": [
+              6063
+            ]
+          },
+          {
+            "index": 33,
+            "name_hash": "e9da949c",
+            "graphs": [
+              6064
+            ]
+          },
+          {
+            "index": 34,
+            "name_hash": "24655dc8",
+            "graphs": [
+              6071
+            ]
+          },
+          {
+            "index": 35,
+            "name_hash": "24655dcb",
+            "graphs": [
+              6076
+            ]
+          },
+          {
+            "index": 36,
+            "name_hash": "24655dca",
+            "graphs": [
+              6094
+            ]
+          },
+          {
+            "index": 37,
+            "name_hash": "24655dcd",
+            "graphs": [
+              6090
+            ]
+          },
+          {
+            "index": 38,
+            "name_hash": "46f89013",
+            "graphs": [
+              6091
+            ]
+          },
+          {
+            "index": 39,
+            "name_hash": "46f89010",
+            "graphs": [
+              6092
+            ]
+          },
+          {
+            "index": 40,
+            "name_hash": "8aefba13",
+            "graphs": [
+              6089
+            ]
+          },
+          {
+            "index": 41,
+            "name_hash": "8aefba10",
+            "graphs": [
+              6093
+            ]
+          },
+          {
+            "index": 42,
+            "name_hash": "8aefba11",
+            "graphs": [
+              6095
+            ]
+          },
+          {
+            "index": 43,
+            "name_hash": "567d89be",
+            "graphs": [
+              1777
+            ]
+          },
+          {
+            "index": 44,
+            "name_hash": "9d133494",
+            "graphs": [
+              6096
+            ]
+          }
+        ],
+        "performance_categories": [
+          {
+            "index": 0,
+            "unknown_00": 32,
+            "unknown_04": 130816,
+            "category_hash": "1f992208",
+            "action_hashes": [
+              "a66643b8",
+              "86dec78f",
+              "8103e52e",
+              "3d7ba596",
+              "c80a5a67",
+              "20ada6c2",
+              "cbfdca32",
+              "848620f9"
+            ]
+          },
+          {
+            "index": 1,
+            "unknown_00": 32,
+            "unknown_04": 16842752,
+            "category_hash": "18c23237",
+            "action_hashes": [
+              "c70e31c4"
+            ]
+          },
+          {
+            "index": 2,
+            "unknown_00": 32,
+            "unknown_04": 1024,
+            "category_hash": "afb11a12",
+            "action_hashes": [
+              "28992a3a"
+            ]
+          }
+        ]
+      }
+    },
+    "80cb9a54": {
+      "tag": "80cb9a54",
+      "class_id": "80800861",
+      "sha256": "2ea41d08f9d822648b1fd6b87804097268db9457ad615cc2af013379e99c6bd7",
+      "size": 4956,
+      "component_class": "80aabd40",
+      "root_offset": 1868,
+      "component_layout": {
+        "initial_state": {
+          "offset": 60,
+          "schema": "8080080f",
+          "inheritance": [
+            "8080080f",
+            "808008f7"
+          ],
+          "native_size": 8
+        },
+        "runtime": {
+          "offset": 80,
+          "schema": "80aabd3f"
+        },
+        "definition": {
+          "offset": 1868,
+          "schema": "80aabd40"
+        },
+        "interfaces": [
+          {
+            "offset": 80,
+            "schema": "8080236c",
+            "unknown_08": 458760
+          }
+        ]
+      },
+      "damage": {
+        "base_vitality": 15000.0,
+        "sections": [
+          {
+            "offset": 2704,
+            "name_hash": "6dfe676d",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 3168,
+                "name_hash": "1678ec10",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 3356,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": true,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 2
+                  },
+                  {
+                    "offset": 3364,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80cb9a5c",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "532129ac",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 3460,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80cb9a5c",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "532129ad",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 3556,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80cb9a5c",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "532129ae",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 3652,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80cb9a5d",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "35e0a887",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 3748,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80cb9a5e",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "6dfe676d",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 0
+              }
+            ]
+          },
+          {
+            "offset": 2844,
+            "name_hash": "36932030",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": []
+          }
+        ],
+        "shield_sections": [],
+        "behaviors": [
+          {
+            "offset": 3960,
+            "schema": "808026c9",
+            "unresolved": true
+          },
+          {
+            "offset": 3968,
+            "schema": "80802374",
+            "unresolved": true
+          },
+          {
+            "offset": 3980,
+            "schema": "80802476",
+            "unresolved": true
+          },
+          {
+            "offset": 4008,
+            "schema": "80802a96",
+            "unresolved": true
+          },
+          {
+            "offset": 4016,
+            "schema": "80802a5d",
+            "unresolved": true
+          }
+        ]
+      }
+    },
+    "80ccb8f9": {
+      "tag": "80ccb8f9",
+      "class_id": "80800861",
+      "sha256": "0a5896eff78a5b60cadd24c79bf653cfb2f1773befd229bf078dbacdad30bcef",
+      "size": 32428,
+      "component_class": "80aabd40",
+      "root_offset": 3836,
+      "component_layout": {
+        "initial_state": {
+          "offset": 60,
+          "schema": "8080080f",
+          "inheritance": [
+            "8080080f",
+            "808008f7"
+          ],
+          "native_size": 8
+        },
+        "runtime": {
+          "offset": 80,
+          "schema": "80aabd3f"
+        },
+        "definition": {
+          "offset": 3836,
+          "schema": "80aabd40"
+        },
+        "interfaces": [
+          {
+            "offset": 80,
+            "schema": "8080236c",
+            "unknown_08": 458760
+          }
+        ]
+      },
+      "damage": {
+        "base_vitality": 12000.0,
+        "sections": [
+          {
+            "offset": 5568,
+            "name_hash": "6dfe676d",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 9008,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 9340,
+                    "schema": "80802375",
+                    "unresolved": false,
+                    "kind": "damage_death_request",
+                    "request_death": true,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 0
+                  },
+                  {
+                    "offset": 9348,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 9376,
+                    "schema": "80802116",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 9388,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 9416,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 9444,
+                    "schema": "80802461",
+                    "unresolved": true,
+                    "unknown_00": "00000000",
+                    "entity": "809dcf3a",
+                    "kind": "replace_retained_child",
+                    "child_slot": 0,
+                    "use_damage_instigator": false
+                  }
+                ],
+                "response_index": 0
+              },
+              {
+                "offset": 9144,
+                "name_hash": "4a3554b4",
+                "unknown_04": 30.0,
+                "vitality_threshold": 0.30000001192092896,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 9500,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 9528,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 1
+              }
+            ]
+          },
+          {
+            "offset": 5708,
+            "name_hash": "0985e73d",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 9664,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 50.0,
+                "vitality_threshold": 0.5,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 9980,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fc",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "34286316",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 10020,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 2
+              },
+              {
+                "offset": 9800,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 10092,
+                    "schema": "8080245d",
+                    "unresolved": false,
+                    "kind": "reduce_section_vitality",
+                    "section_hash": "6dfe676d",
+                    "percentage_points": 17.0
+                  },
+                  {
+                    "offset": 10104,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 10132,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8ff",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "3a12481d",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 10308,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb900",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "77935d86",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 10484,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "34286316",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 10524,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fe",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "c150c3bd",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 3
+              }
+            ]
+          },
+          {
+            "offset": 5848,
+            "name_hash": "8dd66b3e",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 10912,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 50.0,
+                "vitality_threshold": 0.5,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 11228,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fc",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "3428631d",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 11268,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 4
+              },
+              {
+                "offset": 11048,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 11340,
+                    "schema": "8080245d",
+                    "unresolved": false,
+                    "kind": "reduce_section_vitality",
+                    "section_hash": "6dfe676d",
+                    "percentage_points": 17.0
+                  },
+                  {
+                    "offset": 11352,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 11380,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8ff",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "73631d9a",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 11556,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb900",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "0cf30ec5",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 11732,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "3428631d",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 11772,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fe",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "c150c3b6",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 5
+              }
+            ]
+          },
+          {
+            "offset": 5988,
+            "name_hash": "aa54a199",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 12160,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 50.0,
+                "vitality_threshold": 0.5,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 12476,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fc",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "34286312",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 12516,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 6
+              },
+              {
+                "offset": 12296,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 12588,
+                    "schema": "8080245d",
+                    "unresolved": false,
+                    "kind": "reduce_section_vitality",
+                    "section_hash": "6dfe676d",
+                    "percentage_points": 17.0
+                  },
+                  {
+                    "offset": 12600,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 12628,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8ff",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "ab27cb1e",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 12804,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb900",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "643afd19",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 12980,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "34286312",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 13020,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fe",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "c150c3b9",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 7
+              }
+            ]
+          },
+          {
+            "offset": 6128,
+            "name_hash": "e4d1df60",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 13408,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 50.0,
+                "vitality_threshold": 0.5,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 13724,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fc",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "340ecbec",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 13764,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 8
+              },
+              {
+                "offset": 13544,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 13836,
+                    "schema": "8080245d",
+                    "unresolved": false,
+                    "kind": "reduce_section_vitality",
+                    "section_hash": "6dfe676d",
+                    "percentage_points": 17.0
+                  },
+                  {
+                    "offset": 13848,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 13876,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8ff",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "61362d98",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 14052,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb900",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "47a208c7",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 14228,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "340ecbec",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 14268,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fe",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "0191cf97",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 9
+              }
+            ]
+          },
+          {
+            "offset": 6268,
+            "name_hash": "2fcc259f",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 14656,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 50.0,
+                "vitality_threshold": 0.5,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 14972,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fc",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "340ecbe7",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 15012,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 10
+              },
+              {
+                "offset": 14792,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 15084,
+                    "schema": "8080245d",
+                    "unresolved": false,
+                    "kind": "reduce_section_vitality",
+                    "section_hash": "6dfe676d",
+                    "percentage_points": 17.0
+                  },
+                  {
+                    "offset": 15096,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 15124,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8ff",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "4d2961e3",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 15300,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb900",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "131bb1a8",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 15476,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "340ecbe7",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 15516,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fe",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "0191cf9c",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 11
+              }
+            ]
+          },
+          {
+            "offset": 6408,
+            "name_hash": "0f2d202e",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 15904,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 50.0,
+                "vitality_threshold": 0.5,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 16220,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fc",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "340ecbe8",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 16260,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 12
+              },
+              {
+                "offset": 16040,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 16332,
+                    "schema": "8080245d",
+                    "unresolved": false,
+                    "kind": "reduce_section_vitality",
+                    "section_hash": "6dfe676d",
+                    "percentage_points": 17.0
+                  },
+                  {
+                    "offset": 16344,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 16372,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8ff",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "3d645451",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 16548,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb900",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "6dc4173a",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 16724,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "340ecbe8",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 16764,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fe",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "0191cf93",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 13
+              }
+            ]
+          },
+          {
+            "offset": 6548,
+            "name_hash": "b85fba88",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 17168,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 17340,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb8fd",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "4db73382",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 17380,
+                    "schema": "80802116",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 14
+              }
+            ]
+          },
+          {
+            "offset": 6688,
+            "name_hash": "41945228",
+            "kind": 0,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 17504,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 17824,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 17852,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80aac406",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "5deacca0",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 17892,
+                    "schema": "80802116",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 15
+              },
+              {
+                "offset": 17640,
+                "name_hash": "a9d28bb0",
+                "unknown_04": 60.0,
+                "vitality_threshold": 0.6000000238418579,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 17928,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 16
+              }
+            ]
+          },
+          {
+            "offset": 6828,
+            "name_hash": "8af126b8",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 18288,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 18464,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  },
+                  {
+                    "offset": 18472,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 18500,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb901",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "cb8f0afe",
+                    "unknown_04": "00000000"
+                  }
+                ],
+                "response_index": 17
+              }
+            ]
+          },
+          {
+            "offset": 6968,
+            "name_hash": "03bc6bcd",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 18768,
+                "name_hash": "51033a3a",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 1,
+                "crossing_direction": "decreasing",
+                "once_per_component": true,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 18944,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  },
+                  {
+                    "offset": 18952,
+                    "schema": "80802894",
+                    "unresolved": true,
+                    "kind": "spawn_entity",
+                    "entity": "80ccb902",
+                    "entity_field_offset": 8,
+                    "use_damage_instigator": false,
+                    "unknown_00": "efdac443",
+                    "unknown_04": "00000000"
+                  },
+                  {
+                    "offset": 19140,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 18
+              }
+            ]
+          },
+          {
+            "offset": 7108,
+            "name_hash": "b7ff5c61",
+            "kind": 1,
+            "default_damage_scale": 0.0,
+            "rules": [],
+            "responses": []
+          },
+          {
+            "offset": 7248,
+            "name_hash": "d98ee8eb",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 19344,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 19656,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 19
+              },
+              {
+                "offset": 19480,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 19688,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 20
+              }
+            ]
+          },
+          {
+            "offset": 7388,
+            "name_hash": "7b96c50a",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 19808,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 20120,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 21
+              },
+              {
+                "offset": 19944,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 20152,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 22
+              }
+            ]
+          },
+          {
+            "offset": 7528,
+            "name_hash": "556de0cf",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 20272,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 20584,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 23
+              },
+              {
+                "offset": 20408,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 20616,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 24
+              }
+            ]
+          },
+          {
+            "offset": 7668,
+            "name_hash": "f5001c78",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 20736,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 21048,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 25
+              },
+              {
+                "offset": 20872,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 21080,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 26
+              }
+            ]
+          },
+          {
+            "offset": 7808,
+            "name_hash": "777bacf9",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 21200,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 21512,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 27
+              },
+              {
+                "offset": 21336,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 21544,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 28
+              }
+            ]
+          },
+          {
+            "offset": 7948,
+            "name_hash": "c3febd1a",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 21664,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 21976,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 29
+              },
+              {
+                "offset": 21800,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 22008,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 30
+              }
+            ]
+          },
+          {
+            "offset": 8088,
+            "name_hash": "42c26ef0",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 22128,
+                "name_hash": "c7ee8594",
+                "unknown_04": 0.0,
+                "vitality_threshold": 0.0,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 22440,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 31
+              },
+              {
+                "offset": 22264,
+                "name_hash": "95a36ffe",
+                "unknown_04": 100.0,
+                "vitality_threshold": 1.0,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 22472,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 32
+              }
+            ]
+          },
+          {
+            "offset": 8228,
+            "name_hash": "1a8feb14",
+            "kind": 4,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 22560,
+                "name_hash": "d09ad130",
+                "unknown_04": 90.0,
+                "vitality_threshold": 0.8999999761581421,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 22876,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 22904,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 33
+              },
+              {
+                "offset": 22696,
+                "name_hash": "4a3554b4",
+                "unknown_04": 10.0,
+                "vitality_threshold": 0.10000000149011612,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 22940,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  },
+                  {
+                    "offset": 22968,
+                    "schema": "80802375",
+                    "unresolved": true,
+                    "kind": "damage_death_request",
+                    "request_death": false,
+                    "suppress_if_already_dead": true,
+                    "unknown_flags": 4
+                  }
+                ],
+                "response_index": 34
+              }
+            ]
+          },
+          {
+            "offset": 8368,
+            "name_hash": "29d26405",
+            "kind": 4,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 22992,
+                "name_hash": "d09ad130",
+                "unknown_04": 90.0,
+                "vitality_threshold": 0.8999999761581421,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 23304,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 35
+              },
+              {
+                "offset": 23128,
+                "name_hash": "4a3554b4",
+                "unknown_04": 10.0,
+                "vitality_threshold": 0.10000000149011612,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 23368,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 36
+              }
+            ]
+          },
+          {
+            "offset": 8508,
+            "name_hash": "06fb6846",
+            "kind": 4,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": [
+              {
+                "offset": 23424,
+                "name_hash": "d09ad130",
+                "unknown_04": 90.0,
+                "vitality_threshold": 0.8999999761581421,
+                "crossing_mode": 2,
+                "crossing_direction": "increasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 23736,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 37
+              },
+              {
+                "offset": 23560,
+                "name_hash": "4a3554b4",
+                "unknown_04": 10.0,
+                "vitality_threshold": 0.10000000149011612,
+                "crossing_mode": 0,
+                "crossing_direction": "decreasing",
+                "once_per_component": false,
+                "unknown_0d": "000000",
+                "filter_unresolved": true,
+                "actions": [
+                  {
+                    "offset": 23800,
+                    "schema": "808020b2",
+                    "unresolved": true
+                  }
+                ],
+                "response_index": 38
+              }
+            ]
+          },
+          {
+            "offset": 8648,
+            "name_hash": "4cf9b596",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": []
+          },
+          {
+            "offset": 8788,
+            "name_hash": "cd887e07",
+            "kind": 3,
+            "default_damage_scale": 1.0,
+            "rules": [],
+            "responses": []
+          }
+        ],
+        "shield_sections": [],
+        "behaviors": [
+          {
+            "offset": 24540,
+            "schema": "80802a5d",
+            "unresolved": true
+          },
+          {
+            "offset": 24560,
+            "schema": "80802a96",
+            "unresolved": true
+          }
+        ]
+      }
+    }
+  },
+  "native_chains": {
+    "expression": [
+      "00266470 interpreter",
+      "012e2fb0 dispatch table",
+      "00c0be88 named context binding",
+      "005de240 comparisons"
+    ],
+    "placement": [
+      "001f7724 initializer selection/copy",
+      "001f8560 ordered argument insertion",
+      "0021f284 identity fallback",
+      "004a742c named slot choice fallback"
+    ],
+    "performance": [
+      "00287280 binds actor",
+      "0021e4e0 generation to inputs83/84",
+      "0022fc48 category/action lookup",
+      "0021e730 predicate then generation acknowledgment"
+    ],
+    "death": [
+      "00442468 response accumulation",
+      "004319b8 already-dead test",
+      "00447678 request consumption",
+      "0043b620 death",
+      "0043e020 dead bitmap write"
+    ],
+    "walker": [
+      "8080245d section hash and percentage points",
+      "00442468 subtracts fraction",
+      "00442330 applies section update",
+      "body zero response requests death"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "server_sha256": "302a8c1c47166aae36482c064eec3ca5e589f1a4b59fedca07b60cc2fc707960",
+  "activity": "crotas-end-a1216f158403a2f799e07582a0197dde",
+  "epoch": 9,
+  "pid": 416505,
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "accepted": "Two real sword cycles reduced the same Crota owner cumulatively. Shield recovered between cycles; no completion accepted.",
+  "assists": [
+    "player vitality scaling/refresh",
+    "player super refill for Swordbearers/Ogres",
+    "player heavy reserve refill",
+    "guarded player travel and facing"
+  ],
+  "limits": [
+    "No enemy health, sensor or completion writes.",
+    "Only one body step was observed in each attack window, regardless of requested button count.",
+    "Attempt ended in player death after a retreat failed its pre-write movement guard; no relocation receipt or write was created for the failed retreat.",
+    "No accepted final kill, rewards or results."
+  ],
+  "cycles": [
+    {
+      "trial": "retry9-fast-first",
+      "body_changes": [
+        {
+          "at": 1791444618.9422436,
+          "actor_handle": "5ef58008",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 1.0,
+          "shield_vitality": 1.0,
+          "actor_address": 1621032832,
+          "actor_flags": 193,
+          "owner": 670793735,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009d020",
+          "damage_dead": false
+        },
+        {
+          "at": 1791444632.0112243,
+          "actor_handle": "5ef58008",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 0.8417836427688599,
+          "shield_vitality": 0.0,
+          "actor_address": 1621032832,
+          "actor_flags": 193,
+          "owner": 670793735,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009d020",
+          "damage_dead": false
+        }
+      ],
+      "resource": {
+        "key": "cbf226c5",
+        "variant": 2,
+        "index": 10,
+        "sensor_address": 1621773496,
+        "resource_address": 1618950848,
+        "resource_handle": 1811554466,
+        "sense_schema": "808005d9",
+        "auth_schema": "80800868",
+        "activity": 4,
+        "initial_pending": false,
+        "update_pending": false
+      }
+    },
+    {
+      "trial": "retry9-fast-third",
+      "body_changes": [
+        {
+          "at": 1791444946.3145883,
+          "actor_handle": "5ef58008",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 0.8417836427688599,
+          "shield_vitality": 1.0,
+          "actor_address": 1621032832,
+          "actor_flags": 193,
+          "owner": 670793735,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009d020",
+          "damage_dead": false
+        },
+        {
+          "at": 1791444959.3807235,
+          "actor_handle": "5ef58008",
+          "generation": 1,
+          "retired": 0,
+          "initialized": 1,
+          "body_vitality": 0.6835673451423645,
+          "shield_vitality": 0.0,
+          "actor_address": 1621032832,
+          "actor_flags": 193,
+          "owner": 670793735,
+          "previous_owner_still_valid": true,
+          "entity_flags": "0009f020",
+          "damage_dead": false
+        }
+      ],
+      "resource": {
+        "key": "cbf226c5",
+        "variant": 2,
+        "index": 10,
+        "sensor_address": 1621773496,
+        "resource_address": 1618950848,
+        "resource_handle": 1811554466,
+        "sense_schema": "808005d9",
+        "auth_schema": "80800868",
+        "activity": 4,
+        "initial_pending": false,
+        "update_pending": false
+      }
+    }
+  ]
+}

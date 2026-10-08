@@ -24,7 +24,7 @@ func admitGeneratedMissionForTest(t *testing.T, main *Session, id string, select
 	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
 	session := &Session{id: id, role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
 	main.server.Registry.register(session)
-	if err := session.issueActivityServiceLease(); err != nil {
+	if err := session.issueActivityServiceLease(nil); err != nil {
 		t.Fatal(err)
 	}
 	token := session.currentServiceToken()

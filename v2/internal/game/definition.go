@@ -105,6 +105,9 @@ func (a commandAuthority) validate(c Command) error {
 	if !ok {
 		return fmt.Errorf("unsupported command %s/%s", c.Type, c.Objective)
 	}
+	if c.DeadlineUnixMilli < 0 || c.DeadlineUnixMilli > 9007199254740991 || (c.DeadlineUnixMilli != 0 && c.Type != "encounter.activate") {
+		return fmt.Errorf("invalid command deadline")
+	}
 	if c.Amount < capability.MinAmount || c.Amount > capability.MaxAmount {
 		return fmt.Errorf("command amount outside capability bounds")
 	}

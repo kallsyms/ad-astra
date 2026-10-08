@@ -5,13 +5,15 @@ import "fmt"
 // storySensorCommand names an authored controller. Role identifies its current
 // mission service binding; it is not a connection arrival ordinal.
 type storySensorCommand struct {
-	Role         int
-	Registry     uint32
-	Name         string
-	Family       int
-	State        missionSensorState
-	Restart      bool
-	PlayerTokens *[]uint32
+	Role                         int
+	Registry                     uint32
+	Name                         string
+	Family                       int
+	State                        missionSensorState
+	Restart                      bool
+	PlayerTokens                 *[]uint32
+	ObjectTimerDeadlineUnixMilli int64
+	SampleObjectTimer            bool // Bind the explicit object timer to its final publication tick.
 }
 
 func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {

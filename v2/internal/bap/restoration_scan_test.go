@@ -39,7 +39,7 @@ func TestRestorationScanTimerRejectsRetiredCanceledAndMissingStreams(t *testing.
 			before := runtime.Snapshot()
 			a.mu.Lock()
 			a.scheduleRestorationScan(ctx)
-			timer := a.restorationScanTimer
+			timer := a.missionTimer
 			a.mu.Unlock()
 			if mode != "missing-stream" && timer != nil {
 				t.Fatal("scheduled invalid activity")
@@ -52,7 +52,7 @@ func TestRestorationScanTimerRejectsRetiredCanceledAndMissingStreams(t *testing.
 				until := time.Now().Add(time.Second)
 				for {
 					a.mu.Lock()
-					done := a.restorationScanTimer == nil
+					done := a.missionTimer == nil
 					a.mu.Unlock()
 					if done {
 						break

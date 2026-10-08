@@ -18,7 +18,12 @@ func TestDevilsCheckpointCompleteRosterAndOwnedSupplement(t *testing.T) {
 		locals, total int
 	}{{"refinery", "aa58dac2", 73, 179}, {"blast", "e54193d4", 25, 131}, {"lair", "9c04bad4", 35, 141}} {
 		t.Run(tc.scene, func(t *testing.T) {
-			c := devilsCheckpointSession{generate: func(scene string, _ byte) ([]byte, error) { return devilsCheckpointCompleteScene(scene) }}
+			phase := map[string]string{"refinery": "barrier", "blast": "walker", "lair": "sepiks"}[tc.scene]
+			definition, err := missionCheckpointDefinition("devils-lair", tc.scene, phase)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c := checkpointSession{definition: definition, generate: func(scene string, _ byte) ([]byte, error) { return devilsCheckpointCompleteScene(scene) }}
 			body, err := c.ownedGenerator(tc.scene, 7)
 			if err != nil {
 				t.Fatal(err)
@@ -51,7 +56,7 @@ func TestDevilsCheckpointCompleteRosterAndOwnedSupplement(t *testing.T) {
 			}
 			seen := map[StorySensorKey]bool{}
 			for _, r := range p.Records {
-				if seen[r.Key] || !wanted[r.Key] || checkpointOwnedPlayerFamily(r.Key.Variant) {
+				if seen[r.Key] || !wanted[r.Key] || checkpointReservedSensor(r.Key, 0x4786c0e0) {
 					t.Fatal("duplicate, foreign or captured player", r.Key)
 				}
 				seen[r.Key] = true
@@ -70,11 +75,11 @@ func TestDevilsCheckpointCompleteRosterAndOwnedSupplement(t *testing.T) {
 				}
 			}
 			const player = 0x20000000abcdef01
-			supplements, err := devilsCheckpointPlayerRecords(player, missionStats{Kills: 17, Primary: 11, Precision: 3, Deaths: 2}, nil)
+			supplements, err := checkpointPlayerRecords(checkpointTestAdmission(), player, missionStats{Kills: 17, Primary: 11, Precision: 3, Deaths: 2}, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
-			full, err := devilsCheckpointAppendPlayers(body, supplements)
+			full, err := checkpointAppendPlayers(checkpointTestAdmission(), body, supplements)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -91,7 +96,7 @@ func TestDevilsCheckpointCompleteRosterAndOwnedSupplement(t *testing.T) {
 					t.Fatal("owned supplement changed", r.Key)
 				}
 			}
-			if _, err = checkpointOwnedScene(full); err == nil {
+			if _, err = checkpointOwnedScene(full, 0x4786c0e0); err == nil {
 				t.Fatal("captured/previous player supplement allowed back as scene")
 			}
 			before := append([]byte(nil), body...)
@@ -171,11 +176,11 @@ func TestDevilsCheckpointCompleteRosterRejectsForeignAndMissingLocal(t *testing.
 	if _, err = devilsCheckpointCompleteRoster("e54193d4", w.Bytes()); err == nil {
 		t.Fatal("missing local allowed")
 	}
-	player, err := devilsCheckpointPlayerRecords(0x20000000abcdef01, missionStats{}, nil)
+	player, err := checkpointPlayerRecords(checkpointTestAdmission(), 0x20000000abcdef01, missionStats{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	full, err := devilsCheckpointAppendPlayers(body, player)
+	full, err := checkpointAppendPlayers(checkpointTestAdmission(), body, player)
 	if err != nil {
 		t.Fatal(err)
 	}

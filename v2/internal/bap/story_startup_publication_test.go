@@ -14,7 +14,7 @@ import (
 )
 
 func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
-	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, reefActivity} {
+	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, reefActivity, crotasEndActivity, crotasEndHardActivity} {
 		kind := activityDefinitions[selection].Kind
 		for _, separate := range []bool{false, true} {
 			name := "combined"
@@ -27,12 +27,16 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				main := newPeerPublicationSession(t, NewRegistry(), nil, "story-handshake-"+name)
 				_, _ = main.resourceActivity.selectActivity(selection)
 				a := &activityInstance{kind: kind, id: "story-handshake-" + name}
-				if selection == darkWithinActivity {
-					runtime, err := game.Open(ctx, a.id, "test-owner", kind, game.DarkWithinScript, nil)
+				definition, scripted := game.BuiltinDefinition(kind)
+				if scripted {
+					runtime, err := game.OpenDefinition(ctx, a.id, "test-owner", definition, nil)
 					if err != nil {
 						t.Fatal(err)
 					}
 					a.game = runtime
+					if err := runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
+						t.Fatal(err)
+					}
 				}
 				main.activity = a
 				s, req := admitGeneratedMissionForTest(t, main, "primary", selection)
@@ -45,12 +49,8 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				// The preceding admission owns the authored initial scene. Feedback
 				// below supplies only readiness, not a guessed scene transition.
 				s.towerBubble.current = &bubbleReference{Index: s.selectedCore.Definition.InitialInsertion}
-				lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
-				playerKey := StorySensorKey{0x4786c0e0, 12, 5}
-				if selection == reefActivity {
-					lifetimeKey = StorySensorKey{0x40aebf90, 16, 2}
-					playerKey = StorySensorKey{0x40aebf90, 12, 4}
-				}
+				lifetimeKey := s.selectedCore.lifetimeSensorKey()
+				playerKey := s.selectedCore.primaryPlayerSensorKey()
 				baseline, err := s.selectedCore.storyBaselineAuthorities()
 				if err != nil {
 					t.Fatal(err)
@@ -133,7 +133,7 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				if separate {
 					want = append([]ActivityLifetimePhase{ActivityLifetimeReady}, want...)
 				}
-				if selection != darkWithinActivity {
+				if !scripted {
 					want = nil // Open-world readiness preserves its admitted lifetime.
 				}
 				if !reflect.DeepEqual(phases, want) || !s.selectedCore.Story.Ready || !s.selectedCore.Story.Started {
@@ -142,7 +142,7 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 				if clock, _ := s.selectedCore.publicationGameplayClock(); s.selectedCore.Definition.GameplayClockInitiallyPaused && !clock.started {
 					t.Fatal("successful scripted Playing publication did not start clock")
 				}
-				if selection != darkWithinActivity {
+				if !scripted {
 					player, ok := s.selectedCore.MissionAuthority[playerKey].(missionPlayerState)
 					if !ok || player.Unknown44 != 1 || player.CharacterKey != s.selectedCore.PlayerCharacterKey {
 						t.Fatal("patrol startup did not publish the admitted player's start handshake")

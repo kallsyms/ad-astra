@@ -118,6 +118,32 @@ class ProbeTests(unittest.TestCase):
             sleep.assert_called_once_with(.05)
         self.client.write_many.assert_not_called()
 
+    def test_super_camera_transition_suspends_without_accepting_failed_pose(self):
+        self.player.side_effect = player_snapshot
+        address, player = 0x60000090, 0x60110000
+        self.memory.update({0x01b28210: player, address-0x90+0xc: 123})
+        failure = RuntimeError('transform does not match the following camera owner')
+        with patch('rpcs3_memory.pose_snapshot', return_value=dict(player_index=0, camera_mode=4)), \
+             patch('rpcs3_memory.actor_snapshot', side_effect=failure), \
+             patch('rpcs3_memory.referenced_player_transform', return_value=address):
+            self.camera.side_effect = [4, 0]
+            with self.assertRaises(AssistSuspended):
+                self.probe.read()
+            self.client.write_many.assert_not_called()
+
+            # An unchanged first-person camera does not excuse the mismatch.
+            self.camera.side_effect = [4, 4]
+            with self.assertRaises(RuntimeError) as caught:
+                self.probe.read()
+            self.assertNotIsInstance(caught.exception, AssistSuspended)
+
+            # Nor may a changed player lifetime be hidden by the camera switch.
+            self.camera.side_effect = [4, 0]
+            self.memory[address-0x90+0xc] = 456
+            with self.assertRaisesRegex(RuntimeError, 'player lifetime changed'):
+                self.probe.read()
+            self.client.write_many.assert_not_called()
+
     def test_retry_revalidates_uuid_and_pid_start_before_rediscovery(self):
         for changed in ('uuid', 'pid-start'):
             with self.subTest(changed=changed):

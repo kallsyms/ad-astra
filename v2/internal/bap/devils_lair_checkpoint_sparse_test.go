@@ -28,11 +28,11 @@ func checkpointNReports(t *testing.T) []worldAuthority {
 	}
 	return reports
 }
-func checkpointNRejoined(t *testing.T) (devilsLairCheckpoint, devilsCheckpointLive) {
+func checkpointNRejoined(t *testing.T) (sceneCheckpoint, checkpointLive) {
 	t.Helper()
 	c, live, _ := checkpointLReports(t)
 	for _, d := range checkpointNReports(t) {
-		p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+		p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -50,7 +50,7 @@ func TestDevilsCheckpointNRetainsSparseRejoinFields(t *testing.T) {
 		t.Fatalf("N accumulated authority=%+v", c.observed)
 	}
 	reports := checkpointNReports(t)
-	p, err := c.advance(live, devilsCheckpointReport{Authority: &reports[1]}, checkpointTestScene)
+	p, err := c.advance(live, checkpointReport{Authority: &reports[1]}, checkpointTestScene)
 	if err != nil || len(p.Actions) != 0 {
 		t.Fatalf("duplicate N Goal3: %v %+v", err, p.Actions)
 	}
@@ -64,14 +64,14 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 			empty := worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}
 			ready := int8(5)
 			fields := []worldAuthority{
-				{SliceTransitionState: devilsCheckpointGoal(0, c.current, c.sliceTransitionStartTickWire), ResetState: devilsCheckpointExtra(3, c.resetStartTickWire)},
+				{SliceTransitionState: checkpointGoal(0, c.current, c.sliceTransitionStartTickWire), ResetState: checkpointExtra(3, c.resetStartTickWire)},
 				{WorldPresent: true, Current: &current},
 				{WorldPresent: true, Requested: &empty},
 				{WorldPresent: true, State: &ready},
 			}
 			scenes, retries := 0, 0
 			for n, i := range order {
-				p, err := c.advance(live, devilsCheckpointReport{Authority: &fields[i]}, checkpointTestScene)
+				p, err := c.advance(live, checkpointReport{Authority: &fields[i]}, checkpointTestScene)
 				if err != nil {
 					t.Fatalf("part%d: %v", i, err)
 				}
@@ -93,13 +93,13 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 				t.Fatalf("step%d scenes%d retries%d", c.step, scenes, retries)
 			}
 			// Repetition cannot reinstall scenes or issue another game retry.
-			p, err := c.advance(live, devilsCheckpointReport{Authority: &fields[0]}, checkpointTestScene)
+			p, err := c.advance(live, checkpointReport{Authority: &fields[0]}, checkpointTestScene)
 			if err != nil || len(p.Actions) != 0 {
 				t.Fatal("coalesced ready duplicate", err)
 			}
 			for _, phase := range []int8{4, 0} {
-				d := worldAuthority{ResetState: devilsCheckpointExtra(phase, c.resetStartTickWire)}
-				p, err = c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+				d := worldAuthority{ResetState: checkpointExtra(phase, c.resetStartTickWire)}
+				p, err = c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -124,7 +124,7 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 				v := byte(5)
 				d.Flags = &v
 			case "counter":
-				d.SliceTransitionState = devilsCheckpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
+				d.SliceTransitionState = checkpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
 			case "foreign-current":
 				v := c.current
 				v.Hash++
@@ -136,10 +136,10 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 			case "scene-epoch":
 				l.SceneEpoch++
 			case "skip-extra3":
-				d.ResetState = devilsCheckpointExtra(4, c.resetStartTickWire)
+				d.ResetState = checkpointExtra(4, c.resetStartTickWire)
 			}
 			before := c
-			p, err := c.advance(l, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+			p, err := c.advance(l, checkpointReport{Authority: &d}, checkpointTestScene)
 			if err == nil || len(p.Actions) != 0 || !reflect.DeepEqual(c, before) {
 				t.Fatal("invalid authority mutated operation")
 			}
@@ -160,7 +160,7 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 	applyCheckpointPlan(&live, p)
 	fresh = p.Next
 	stale := checkpointNReports(t)[1]
-	if _, err = fresh.advance(live, devilsCheckpointReport{Authority: &stale, Released: true, Purged: true}, checkpointTestScene); err == nil {
+	if _, err = fresh.advance(live, checkpointReport{Authority: &stale, Released: true, Purged: true}, checkpointTestScene); err == nil {
 		t.Fatal("previous operation Goal3 initialized new operation")
 	}
 }
@@ -169,7 +169,7 @@ func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
 	c, live, _ := checkpointLReports(t)
 	d := checkpointNReports(t)[0]
 	before := c
-	p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+	p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +182,7 @@ func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
 	// Ordinary in-flight authority before any operation counter is ignored for
 	// accumulation; it cannot establish a stale generation for the new reload.
 	d = worldAuthority{WorldPresent: true, Flags: new(byte), Current: &c.current}
-	prior, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+	prior, err := c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,10 +194,10 @@ func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
 func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
 	c, live, _ := checkpointLReports(t)
 	counter := uint32(77)
-	first := worldAuthority{ResetState: devilsCheckpointExtra(1, counter), SliceTransitionState: devilsCheckpointGoal(1, c.current, counter)}
-	next := worldAuthority{ResetState: devilsCheckpointExtra(2, counter)}
+	first := worldAuthority{ResetState: checkpointExtra(1, counter), SliceTransitionState: checkpointGoal(1, c.current, counter)}
+	next := worldAuthority{ResetState: checkpointExtra(2, counter)}
 	for _, d := range []worldAuthority{first, next} {
-		p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+		p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -212,7 +212,7 @@ func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
 	flags := byte(4)
 	state := int8(2)
 	reports := []worldAuthority{
-		{SliceTransitionState: devilsCheckpointGoal(3, c.current, counter)},
+		{SliceTransitionState: checkpointGoal(3, c.current, counter)},
 		{WorldPresent: true, Current: &empty},
 		{WorldPresent: true, Requested: &request},
 		{WorldPresent: true, Flags: &flags},
@@ -221,7 +221,7 @@ func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
 	var wire towerBubbleState
 	acquired := 0
 	for i, d := range reports {
-		p, err := c.advance(live, devilsCheckpointReport{Authority: &d}, checkpointTestScene)
+		p, err := c.advance(live, checkpointReport{Authority: &d}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -248,7 +248,7 @@ func TestDevilsCheckpointNRejoinAcknowledgementUpdatesWireCache(t *testing.T) {
 	c, live, _ := checkpointLReports(t)
 	var wire towerBubbleState
 	for _, d := range checkpointNReports(t) {
-		p, err := c.advance(live, devilsCheckpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
+		p, err := c.advance(live, checkpointReport{Authority: &d, Released: true, Purged: true}, checkpointTestScene)
 		if err != nil {
 			t.Fatal(err)
 		}

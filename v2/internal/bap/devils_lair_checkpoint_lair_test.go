@@ -94,7 +94,7 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 			t.Fatal("player state bypasses owned supplement", key)
 		}
 	}
-	resume, err := checkpointSceneLifecycle(body, "lair", true)
+	resume, err := devilsCheckpointSceneLifecycle(body, "lair", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 	writeMSBUintBits(bad, 10, 32, 0x80000006)
 	parsed, _ := parseSensorInitializationRecords(body)
 	wrong, _ := replaceInitialSensorRecords(body, parsed, map[StorySensorKey]initialSensorRecord{controller: {bad, r.Bits}})
-	if _, err = checkpointSceneLifecycle(wrong, "lair", false); err == nil {
+	if _, err = devilsCheckpointSceneLifecycle(wrong, "lair", false); err == nil {
 		t.Fatal("boss-phase baseline accepted for guard reset")
 	}
 	body[0] ^= 0xff
@@ -120,27 +120,27 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 }
 
 func TestDevilsCheckpointLairPolicyScope(t *testing.T) {
-	p, ok := devilsCheckpointPolicy("lair")
-	if !ok || p.Index != 168 || p.Hash != 0x37565730 || p.Registry != 0xfe8501fa || p.EntryPhaseIndex != 5 {
+	p, ok := missionCheckpointScene("devils-lair", "lair")
+	if !ok || p.Index != 168 || p.Registry != 0xfe8501fa || p.EntryPhaseIndex != 5 {
 		t.Fatal("Lair binding")
 	}
 	for _, phase := range []string{"sepiks_guards", "sepiks"} {
-		if !devilsCheckpointPhase("lair", phase) {
+		if !missionCheckpointPhase("devils-lair", "lair", phase) {
 			t.Fatal("missing encounter", phase)
 		}
 	}
 	for _, phase := range []string{"reach_lair", "walker", "mission_complete", "postgame", "barrier"} {
-		if devilsCheckpointPhase("lair", phase) {
+		if missionCheckpointPhase("devils-lair", "lair", phase) {
 			t.Fatal("wrong phase admitted", phase)
 		}
 	}
-	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 168, Index: 168, Hash: p.Hash}}
+	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 168, Index: 168, Hash: 0x37565730}}
 	if _, err := armDevilsLairCheckpoint("lair", 3, 4, ref, "owned-death"); err != nil {
 		t.Fatal(err)
 	}
-	ref.Hash++
+	ref.Index++
 	if _, err := armDevilsLairCheckpoint("lair", 3, 4, ref, "owned-death"); err == nil {
-		t.Fatal("foreign portal admitted")
+		t.Fatal("foreign scene admitted")
 	}
 }
 

@@ -63,7 +63,9 @@ The local policy uses an explicit per-scene actor budget (default16; server
 configuration maximum256), seed-stable authored encounter ordering, and one actor
 per member category with valid entity candidates until the budget is exhausted.
 Candidate-array lengths are alternatives, **not demand or placement counts**.
-The first AI-objective policy row is activated by local policy. Retail encounter
+Squads attach to the first AI-objective policy row. Its startup byte and
+trigger revision reset cached state; native00198fbc does not interpret them as
+Boolean enable flags. See [the consumer audit](crotas-end.md#ai-objective-reset-revisions). Retail encounter
 eligibility, scheduling, per-category demand and transport delivery are not yet
 recovered. Enabled ambient/simple templates exclude mission, event, ambush and
 transport-only squads; no historical population, clock or PRNG seed is selected

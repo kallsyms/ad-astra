@@ -327,6 +327,9 @@ func mergeSquadSensorState(old, next SquadSensorState) SquadSensorState {
 	if next.DesiredMemberCounts == nil {
 		next.DesiredMemberCounts = old.DesiredMemberCounts
 	}
+	if next.MemberSelection == nil {
+		next.MemberSelection = old.MemberSelection
+	}
 	if next.Generation == nil {
 		next.Generation = old.Generation
 	}

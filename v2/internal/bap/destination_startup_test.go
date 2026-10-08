@@ -295,7 +295,7 @@ func TestDestinationStartupRejectsObsoleteLease(t *testing.T) {
 	main := newPeerPublicationSession(t, registry, nil, "startup-lease")
 	s := &Session{id: "startup-world", role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
 	registry.register(s)
-	if err := s.issueActivityServiceLease(); err != nil {
+	if err := s.issueActivityServiceLease(nil); err != nil {
 		t.Fatal(err)
 	}
 	account, character, err := main.server.selectedAccount(ctx)

@@ -10,12 +10,13 @@ import argparse
 import json
 import math
 import struct
+import time
 
 UUID = 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
 ENTITY_STRIDE = 0xc0
 
 
-def read_target(client, entry):
+def read_target(client, entry, expected_config=None):
     if (entry['variant'] != 4 or entry.get('auth_schema') != '808007d9'
             or entry.get('sense_schema') != '80800387'):
         raise RuntimeError('unsupported interaction sensor schemas')
@@ -24,10 +25,24 @@ def read_target(client, entry):
         return client.read_many([('read32', address+4*i) for i in range(count)])
     def u(address):
         return client.read('read32', address)
-    definition, _, component = words(resource, 3)
+    header = words(resource, 3)
+    definition, _, component = header
     if component != 0x808007dd:
         raise RuntimeError('unsupported interaction component layout')
+    if expected_config is not None and definition != expected_config:
+        raise RuntimeError('interaction controller definition differs from expected config')
     sensor_handle = u(resource+0x104)
+    activity = u(sensor+0x3c)
+    if 'activity' in entry and activity != entry['activity']:
+        raise RuntimeError('interaction activity changed')
+    # 0021546c produces this full 80800387 header at component+1f0.
+    # The live byte combines entity presence and the native damage-death bit;
+    # an absent object is not independently a combat destruction notification.
+    sensed = words(resource+0x1f0, 5)
+    generation = struct.unpack('>i', struct.pack('>I', sensed[0]))[0]
+    live = sensed[1] >> 24
+    if generation < 0 or live not in (0, 1):
+        raise RuntimeError('unsupported object sensed generation or presence')
     owner = u(resource+0x2e4)
     if owner == 0xffffffff:
         raise RuntimeError('interaction has no entity')
@@ -50,23 +65,40 @@ def read_target(client, entry):
             or sense != 0x80800387 or auth != 0x808007d9):
         raise RuntimeError('interaction sensor identity changed')
     if (u(resource+0x104) != sensor_handle or u(resource+0x2e4) != owner
-            or u(address+12) != owner):
+            or u(address+12) != owner or words(resource, 3) != header
+            or words(sensor, 4) != [key, identity, sense, auth]
+            or u(sensor+0x3c) != activity or words(resource+0x1f0, 5) != sensed
+            or words(0x01a1d9e8, 2) != [table, stride]):
         raise RuntimeError('interaction references changed during read')
     return dict(key=entry['key'], variant=4, index=entry['index'],
                 definition=f'{definition:08x}', resource_address=resource,
                 sensor_address=sensor, entity_handle=f'{owner:08x}',
                 entity_address=address, entity_flags=f'{row[1]:08x}',
-                position=position, rotation_quaternion=rotation, safe_player_landing=False)
+                position=position, rotation_quaternion=rotation, safe_player_landing=False,
+                sensed_generation=generation, sensed_has_live_entity=bool(live),
+                sensed_selected_placement=struct.unpack('>i', struct.pack('>I', sensed[2]))[0],
+                sensed_used_placements=sensed[3:5], combat_destruction_proven=False)
 
 
 def main():
-    from rpcs3ctl import PineClient
+    from rpcs3ctl import PineClient, read_pid
     from rpcs3_sensor_catalog import catalog
+    from rpcs3_transition_state import verify_peer
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--key', required=True, type=lambda x: int(x, 16))
     parser.add_argument('--index', required=True, type=int)
+    parser.add_argument('--pid', type=int, help='expected owned RPCS3 PID; defaults to rpcs3ctl PID')
+    parser.add_argument('--port', type=int, default=28012)
+    parser.add_argument('--expected-config', type=lambda x: int(x, 16),
+                        help='require this object controller definition, not the spawned entity tag')
     args = parser.parse_args()
-    client = PineClient()
+    args.pid = args.pid or read_pid()
+    if (not args.pid or args.pid <= 0 or not 0 <= args.key <= 0xffffffff
+            or not 0 <= args.index <= 65535
+            or (args.expected_config is not None and not 0 <= args.expected_config <= 0xffffffff)):
+        parser.error('require positive PID and valid key, index and optional config')
+    verify_peer(args.port, args.pid)
+    client = PineClient(args.port)
     if client.query_string('uuid') != UUID:
         raise RuntimeError('unsupported executable')
     snapshot = catalog(client)
@@ -74,7 +106,12 @@ def main():
                and r['variant'] == 4 and r['index'] == args.index]
     if len(matches) != 1:
         raise RuntimeError(f'expected one loaded interaction, found {len(matches)}')
-    print(json.dumps(read_target(client, matches[0]), indent=2))
+    result = read_target(client, matches[0], args.expected_config)
+    if (client.query_string('uuid') != UUID or client.status()['status'] != 'running'
+            or client.read('read16', 0x01a1dec0) != snapshot['activity_registry']):
+        raise RuntimeError('game activity changed during observation')
+    verify_peer(args.port, args.pid)
+    print(json.dumps(dict(timestamp=time.time(), pid=args.pid, uuid=UUID, **result), indent=2))
 
 
 if __name__ == '__main__':

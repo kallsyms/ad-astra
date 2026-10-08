@@ -128,6 +128,9 @@ func (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryM
 			return err
 		}
 	}
+	if err := s.server.Store.DeliverPendingStackAwards(ctx, mutation.CharacterID); err != nil {
+		return err
+	}
 	payload, _, err := BuildInventoryMutationResources(ctx, s.server.Store, mutation)
 	if err != nil {
 		return err

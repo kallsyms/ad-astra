@@ -24,8 +24,18 @@ REFILL = struct.unpack('>f', struct.pack('>f', .9999))[0]
 def inspect_energy(client, probe=None):
     state = (probe.read() if probe is not None else
              inspect(client, DEFINITION, SCHEMA, (ENERGY, PUBLISHED)))
-    if any(not math.isfinite(v) or not 0 <= v <= 1.01 for v in state['limits']):
-        raise RuntimeError('unexpected super energy state')
+    if any(not math.isfinite(v) for v in state['limits']):
+        raise RuntimeError(f"non-finite super energy state: {state['limits']!r}")
+    if any(not 0 <= v <= 1.01 for v in state['limits']):
+        message = f"super energy outside supported range: {state['limits']!r}"
+        if probe is not None:
+            # An ongoing read may catch a native energy transition. Do not
+            # clamp it or write through it: retain the original owner/deadline
+            # and wait for a fresh, fully validated sample. Initial discovery
+            # still requires supported values before assistance can start.
+            from rpcs3_assist_probe import AssistSuspended
+            raise AssistSuspended(message)
+        raise RuntimeError(message)
     state['energy'], state['published'] = state.pop('limits')
     return state
 

@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-07",
+  "source": "Installed PS3 1.24 component81096225 and read-only Ghidra consumers",
+  "entity": "81096217",
+  "component": "81096225",
+  "sha256": "4f58f5eb1228fdf653d563d58eced1e698d4c3c74003581ae1012ba8fb57284f",
+  "definition_class": "80aabd40",
+  "definition_offset": "07e0",
+  "sections": {
+    "field_offset": "0110",
+    "element_class": "808029bc",
+    "element_stride": 140,
+    "count": 3,
+    "default_section": {
+      "offset": "0b20",
+      "name_hash": "6dfe676d",
+      "default_damage_scale": 0,
+      "rules": [
+        {
+          "offset": "0ef0",
+          "element_class": "80802b6a",
+          "stride": 84,
+          "include_category_mask": "00000010",
+          "exclude_category_mask": "00000000",
+          "ignore_included_categories": false,
+          "ignore_excluded_categories": true,
+          "ignore_included_properties": true,
+          "ignore_excluded_properties": true,
+          "damage_scale": 1
+        }
+      ]
+    }
+  },
+  "consumers": {
+    "00450d54": "Loads section+80 default float; scans section+84/+88 rules with stride54hex; first005ab704 match selects rule+50 float.",
+    "005ab704": "Tests category bits for values0..7 and property membership, gated by four independent ignore bytes at48..4b.",
+    "00443768": "Calls00450d54 during damage section application."
+  },
+  "limits": [
+    "Only incoming native category4 matches this default-section rule. The semantic name of category4 is not yet proven.",
+    "This supports native damage gating; it is not a dynamic gun-immunity or relic-sword damage pass.",
+    "No server damage multiplier, guessed filter, or enemy-memory write added."
+  ]
+}

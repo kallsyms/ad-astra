@@ -45,7 +45,7 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 		if def.Global && key.Key != 0x4786c0e0 && def.Variant != 33 {
 			continue
 		}
-		if checkpointOwnedPlayerFamily(key.Variant) {
+		if checkpointReservedSensor(key, 0x4786c0e0) {
 			continue
 		}
 		if key.Key == 0x4786c0e0 && key.Variant != 16 && key.Variant != 34 && key.Variant != 39 {
@@ -67,7 +67,7 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 			}
 			value = life
 		case 34:
-			value = devilsLairIdleWipe(false)
+			value = idleHardWipeState(false)
 		case 39:
 			value = NewUserExperienceState{}
 		case 3:
@@ -89,7 +89,7 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 	return buildPackageSceneInitial(selected, nil, retained)
 }
 
-func devilsLairIdleWipe(ready bool) HardWipeState {
+func idleHardWipeState(ready bool) HardWipeState {
 	return HardWipeState{Unknown00: true, Unknown01: ready, Timer: inactiveActivityTimer()}
 }
 
@@ -107,7 +107,7 @@ func devilsLairNeutralGlobalState(def SensorInitialDefinition) (missionSensorSta
 		life.PhaseIndex, life.PhaseHash, life.MapBubble = 4, 0x45bc13aa, 2
 		state = life
 	case 34:
-		state = devilsLairIdleWipe(false)
+		state = idleHardWipeState(false)
 	case 39:
 		state = NewUserExperienceState{}
 	case 29:
@@ -160,7 +160,7 @@ func (core *selectedAccountCore) initializeDevilsLairScene(scene packageSceneDef
 		if _, exists := core.SensorAuthority[key]; exists {
 			continue
 		}
-		if def.Global && !checkpointOwnedPlayerFamily(key.Variant) {
+		if def.Global && !checkpointReservedSensor(key, 0x4786c0e0) {
 			value, err := devilsLairNeutralGlobalState(def)
 			if err != nil {
 				return err
@@ -243,7 +243,7 @@ func (core *selectedAccountCore) initializeDevilsLairScene(scene packageSceneDef
 // preserving the mission's durable statistics and reward receipt. Reinitialize
 // every declared global and local controller so refresh cannot revive a wave.
 func (core *selectedAccountCore) resetDevilsLairScene(sceneName string) error {
-	policy, ok := devilsCheckpointPolicy(sceneName)
+	policy, ok := missionCheckpointScene("devils-lair", sceneName)
 	if !ok {
 		return fmt.Errorf("unknown checkpoint %s", sceneName)
 	}
@@ -251,25 +251,8 @@ func (core *selectedAccountCore) resetDevilsLairScene(sceneName string) error {
 	if err != nil {
 		return err
 	}
-	for _, def := range scene.Sensors {
-		if !sensorResourceScopeAllows(def, core.Role) {
-			continue
-		}
-		key, err := def.sensorKey()
-		if err != nil {
-			return err
-		}
-		if key == activityScoreboardKey {
-			// Manager reconstruction does not retire the scoreboard's world.
-			// Its received supplement merges statistics after the same-world
-			// pause receipt; preserve that receipt metadata until then.
-			continue
-		}
-		delete(core.MissionAuthority, key)
-		delete(core.SensorAuthority, key)
-		delete(core.Senses, key)
-		delete(core.passengerSenseRetired, key)
-		delete(core.VisitedSensors, key)
+	if err := core.clearCheckpointScene(scene); err != nil {
+		return err
 	}
 	if err := core.initializeDevilsLairScene(scene); err != nil {
 		return err
@@ -291,7 +274,7 @@ func (core *selectedAccountCore) resetDevilsLairScene(sceneName string) error {
 	}
 	for key, def := range globals {
 		delete(core.Senses, key)
-		if checkpointOwnedPlayerFamily(key.Variant) {
+		if checkpointReservedSensor(key, 0x4786c0e0) {
 			continue
 		}
 		value, err := devilsLairNeutralGlobalState(def)

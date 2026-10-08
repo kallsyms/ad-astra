@@ -39,7 +39,7 @@ func checkpointFixture(t *testing.T) checkpointReceipt {
 	}
 	return x
 }
-func checkpointTestContext(t *testing.T) (devilsLairCheckpoint, devilsCheckpointLive) {
+func checkpointTestContext(t *testing.T) (sceneCheckpoint, checkpointLive) {
 	t.Helper()
 	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 16, Index: 16, Hash: 0xf70c9918, Kind: 0, Mode: 0}}
 	c, e := armDevilsLairCheckpoint("blast", 3, 0, ref, "owned-death/4")
@@ -54,7 +54,7 @@ func checkpointTestContext(t *testing.T) (devilsLairCheckpoint, devilsCheckpoint
 	members[5] = bubbleMember{Index: 168, Kind: 0, Owner: 1, Group: 0, Count: 1, Name: []byte{1, 2, 3}}
 	mask := uint32(1)
 	m := towerMembership{Revision: 50, Groups: 1, Members: members, Load: make([]byte, 12), Counters: [3]*uint32{&mask, &mask, &mask}}
-	return c, devilsCheckpointLive{Membership: m, Group: 0, SceneEpoch: 3, SensorEpoch: 0, Clock: 14882}
+	return c, checkpointLive{Membership: m, Group: 0, SceneEpoch: 3, SensorEpoch: 0, Clock: 14882}
 }
 func checkpointTestScene(scene string, epoch byte) ([]byte, error) {
 	var w SchemaBitWriter
@@ -66,7 +66,7 @@ func checkpointTestScene(scene string, epoch byte) ([]byte, error) {
 	for _, r := range []struct {
 		k StorySensorKey
 		r initialSensorRecord
-	}{{StorySensorKey{0x634863c2, 3, 0}, initialSensorRecord{[]byte{0xc0}, 2}}, {StorySensorKey{0x4786c0e0, 16, 3}, initialSensorRecord{controller, 341}}, {StorySensorKey{0x4786c0e0, 34, 1}, buildDevilsLairWipeIdle(false)}} {
+	}{{StorySensorKey{0x634863c2, 3, 0}, initialSensorRecord{[]byte{0xc0}, 2}}, {StorySensorKey{0x4786c0e0, 16, 3}, initialSensorRecord{controller, 341}}, {StorySensorKey{0x4786c0e0, 34, 1}, checkpointWipeIdleRecord(false)}} {
 		w.WriteBit(true)
 		w.WriteUint(uint64(r.k.Key), 32)
 		w.WriteUint(uint64(r.k.Variant+1), 7)
@@ -77,7 +77,7 @@ func checkpointTestScene(scene string, epoch byte) ([]byte, error) {
 	w.WriteBit(false)
 	return w.Bytes(), nil
 }
-func applyCheckpointPlan(live *devilsCheckpointLive, p devilsCheckpointPlan) {
+func applyCheckpointPlan(live *checkpointLive, p checkpointPlan) {
 	live.SensorEpoch = p.Next.epoch
 	for _, a := range p.Actions {
 		if a.Membership != nil {
@@ -91,7 +91,12 @@ func applyCheckpointPlan(live *devilsCheckpointLive, p devilsCheckpointPlan) {
 
 func TestDevilsCheckpointNativeCountdownAndRelease(t *testing.T) {
 	x := checkpointFixture(t)
-	r, e := buildDevilsLairWipeCountdown(x.Countdown.Clock)
+	countdown := activityDefinitions[devilsLairActivity].Checkpoints.Countdown
+	state, e := checkpointCountdownState(x.Countdown.Clock, countdown)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r, e := state.record(true)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -100,11 +105,11 @@ func TestDevilsCheckpointNativeCountdownAndRelease(t *testing.T) {
 		t.Fatalf("countdown %x", r.Data)
 	}
 	for _, clock := range []int32{0, -1} {
-		if _, e := buildDevilsLairWipeCountdown(clock); e == nil {
+		if _, e := checkpointCountdownState(clock, countdown); e == nil {
 			t.Fatal("accepted invalid clock")
 		}
 	}
-	var p devilsCheckpointRelease
+	var p checkpointRelease
 	for _, r := range x.Release {
 		if r.Kind == 0x18 {
 			actual, e := p.response(r.Epoch)
@@ -139,7 +144,7 @@ func TestDevilsCheckpointNativeCountdownAndRelease(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	if _, e := (devilsCheckpointRelease{}).response(1); e == nil {
+	if _, e := (checkpointRelease{}).response(1); e == nil {
 		t.Fatal("incomplete accepted")
 	}
 }
@@ -172,7 +177,7 @@ func TestDevilsCheckpointNativeRoundtrip(t *testing.T) {
 		if !ok {
 			t.Fatal(row.Frame)
 		}
-		report := devilsCheckpointReport{Authority: &d}
+		report := checkpointReport{Authority: &d}
 		p, e = c.advance(live, report, checkpointTestScene)
 		if e != nil {
 			t.Fatalf("frame%d: %v", row.Frame, e)
@@ -181,7 +186,7 @@ func TestDevilsCheckpointNativeRoundtrip(t *testing.T) {
 		c = p.Next
 		// Native C20/C19 follow both coalesced 9818 C15 reports.
 		if row.Frame == 9818 && len(d.SliceTransitionState) > 0 {
-			p, e = c.advance(live, devilsCheckpointReport{Released: true, Purged: true}, checkpointTestScene)
+			p, e = c.advance(live, checkpointReport{Released: true, Purged: true}, checkpointTestScene)
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -223,7 +228,7 @@ func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
 	if !reflect.DeepEqual(before, c) {
 		t.Fatal("mutated before delivery")
 	}
-	for _, modify := range []func(*devilsCheckpointLive){func(v *devilsCheckpointLive) { v.SceneEpoch++ }, func(v *devilsCheckpointLive) { v.SensorEpoch++ }, func(v *devilsCheckpointLive) { v.Membership.Revision = ^uint32(0) }, func(v *devilsCheckpointLive) { v.Membership.Members = nil }} {
+	for _, modify := range []func(*checkpointLive){func(v *checkpointLive) { v.SceneEpoch++ }, func(v *checkpointLive) { v.SensorEpoch++ }, func(v *checkpointLive) { v.Membership.Revision = ^uint32(0) }, func(v *checkpointLive) { v.Membership.Members = nil }} {
 		v := live
 		modify(&v)
 		if _, e := c.begin(v, checkpointTestScene); e == nil {
@@ -238,13 +243,13 @@ func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
 		}
 		if len(d.SliceTransitionState) > 0 {
 			for n := 0; n < len(d.SliceTransitionState); n++ {
-				if _, _, e := decodeDevilsCheckpointGoal(d.SliceTransitionState[:n], c.current); e == nil {
+				if _, _, e := decodeCheckpointGoal(d.SliceTransitionState[:n], c.current); e == nil {
 					t.Fatal("truncated goal accepted")
 				}
 			}
 			foreign := c.current
 			foreign.Hash++
-			if _, _, e := decodeDevilsCheckpointGoal(d.SliceTransitionState, foreign); e == nil {
+			if _, _, e := decodeCheckpointGoal(d.SliceTransitionState, foreign); e == nil {
 				t.Fatal("foreign goal accepted")
 			}
 		}
@@ -267,7 +272,7 @@ func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
 
 func TestDevilsCheckpointControllerLifecycle(t *testing.T) {
 	body, _ := checkpointTestScene("blast", 1)
-	reset, err := checkpointSceneLifecycle(body, "blast", false)
+	reset, err := devilsCheckpointSceneLifecycle(body, "blast", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,7 +284,7 @@ func TestDevilsCheckpointControllerLifecycle(t *testing.T) {
 	if !bytes.Equal(records[StorySensorKey{0x4786c0e0, 16, 3}].Data, want) {
 		t.Fatal("native reset controller mismatch")
 	}
-	resume, err := checkpointSceneLifecycle(reset, "blast", true)
+	resume, err := devilsCheckpointSceneLifecycle(reset, "blast", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,4 +303,24 @@ func TestDevilsCheckpointControllerLifecycle(t *testing.T) {
 	if !bytes.Equal(records[StorySensorKey{0x4786c0e0, 34, 1}].Data, want) {
 		t.Fatal("native wipe clear mismatch")
 	}
+}
+
+// Captured entry connections used by the checkpoint reconstruction fixtures.
+// These hashes are independent of scenario state hashes and scene policy.
+func checkpointSceneReference(t *testing.T, policy checkpointScenePolicy) worldReference {
+	t.Helper()
+	hashes := map[int32]uint32{0: 0xc22b3fee, 16: 0xf70c9918, 152: 0x3b7ef6f6, 168: 0x37565730}
+	hash, ok := hashes[policy.Index]
+	if !ok {
+		t.Fatalf("missing fixture connection for scene %d", policy.Index)
+	}
+	return worldReference{bubbleReference: bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: hash}}
+}
+
+func armDevilsLairCheckpoint(scene string, sceneEpoch uint64, sensorEpoch byte, current worldReference, ownedDeathID string) (sceneCheckpoint, error) {
+	policy, supported := missionCheckpointScene("devils-lair", scene)
+	if !supported {
+		return sceneCheckpoint{}, fmt.Errorf("unsupported Devils Lair checkpoint scene %q", scene)
+	}
+	return armSceneCheckpoint(policy, "strike.checkpoint.retry", scene, sceneEpoch, sensorEpoch, current, ownedDeathID)
 }

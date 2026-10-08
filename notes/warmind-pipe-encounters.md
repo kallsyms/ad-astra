@@ -29,8 +29,11 @@ Monitor50 first enters at58611, after reinforcement is already activated; it
 is deliberately not the initial reinforcement gate. No timer, number of kills,
 or guessed player position participates.
 
-Schema808005c3 contains two mandatory booleans and two mandatory biased32
-scalars (66 bits); the sensed envelope adds its presence bit and sequence.
+Schema808005c3 contains AnyMatched, AllMatched, MatchedCount and an echo
+of authority+08 (66 bits); the sensed envelope adds its presence bit and
+sequence. Native00c13308 establishes the first three meanings by mask
+intersection, equality and population count. AllMatched alone can be true
+for an empty filter and does not establish presence.
 Missing fields, absent sensed state, malformed/truncated framing, foreign
 monitor/registry, wrong role/phase and zero sequence cannot activate these
 encounters. Nonaction observations advance their sequence watermark. Activity

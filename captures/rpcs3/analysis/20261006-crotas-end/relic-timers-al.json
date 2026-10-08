@@ -1,0 +1,114 @@
+{
+  "source": "PS3 1.24 active package definitions and read-only Ghidra analysis",
+  "entity": "81096255",
+  "timers": [
+    {
+      "component": "810962aa",
+      "schema": "80802c02",
+      "definition_offset": "0x84",
+      "identifier": "5ce9b348",
+      "duration": 30,
+      "initial_rate": 0
+    },
+    {
+      "component": "810962ab",
+      "schema": "80802c02",
+      "definition_offset": "0x84",
+      "identifier": "0e6d1bbb",
+      "duration": 45,
+      "initial_rate": 5,
+      "identifier_name": "pickup_timer",
+      "name_evidence": "Exact FNV-1 match: FNV1(\"pickup_timer\") = 0e6d1bbb; name alone does not prove its transition event."
+    }
+  ],
+  "layout": {
+    "identifier": "+0x30",
+    "duration": "+0x34",
+    "rate": "+0x38",
+    "expiry_pattern": "+0x40"
+  },
+  "consumers": {
+    "initialize": "00c88680 initializes countdown from duration then sets rate",
+    "tick": "00c88798 -> 00285670 subtracts elapsed * rate table; 00285750 tests zero",
+    "rates": "012e58c8 float table: rate0=0, rate5=1",
+    "identifier_command": "00c88a98 matches identifier and independently applies optional duration and rate"
+  },
+  "activation_pattern": {
+    "tag": "810963c1",
+    "actions": [
+      {
+        "schema": "8080287b",
+        "identifier": "5ce9b348",
+        "set_duration": false,
+        "set_rate": true,
+        "rate": 5
+      },
+      {
+        "schema": "8080287b",
+        "identifier": "0e6d1bbb",
+        "set_duration": false,
+        "set_rate": true,
+        "rate": 0
+      }
+    ],
+    "consumer": "0057edc0 sends identifier timer message; +0x30 guards duration expression, +0x31 guards rate, +0x32 holds rate",
+    "binding": {
+      "component": "8109635c",
+      "schema": "80802b8f",
+      "unknown_identifiers": [
+        "8b87fa8a",
+        "1124697d"
+      ]
+    },
+    "authored_reference_chain": [
+      {
+        "tag": "810962a8",
+        "schema": "80802580",
+        "file_offset": "0x638",
+        "reference": "81096376"
+      },
+      {
+        "tag": "81096376",
+        "schema": "80800734",
+        "component": "810963c8"
+      },
+      {
+        "tag": "810963c8",
+        "schema": "808028b6",
+        "most_derived_root": "0x84",
+        "pattern_offset_from_root": "0x34",
+        "pattern": "8109640f"
+      },
+      {
+        "tag": "8109640f",
+        "action_schema": "80802761",
+        "identifier": "8b87fa8a",
+        "binding_component": "8109635c"
+      }
+    ]
+  },
+  "expiry": {
+    "pattern": "8166a3a1",
+    "schema": "80802495",
+    "argument": 1,
+    "consumer": "00e62b80 -> 005dd830 -> 00212eb0 requests entity removal"
+  },
+  "limits": [
+    "The reference chain to the30/45 transition and exact pickup_timer name are recovered, but the component event invoking8109640f remains unresolved. Do not assert exact pickup/drop event semantics from the name alone.",
+    "No inspected activation action restores a duration; repeating810963c1 cannot replenish the30-second counter.",
+    "Native simulation timing does not establish a wall-clock server respawn delay.",
+    "Triangle drop/re-pick behavior still needs the native event consumer or a guarded live comparison; no immediate-delete policy has been established."
+  ],
+  "read_only_runtime_probe": {
+    "component": "Runtime instance of definition810962aa or810962ab; resolve full resource handle and owner before reading, do not read immutable definition as runtime state.",
+    "remaining_fixed_ticks": "+0x20 u32",
+    "rate": "+0x24 signed byte",
+    "expiry_fired": "+0x28 byte",
+    "seconds": "remaining_fixed_ticks / (20 * u32(u32(0x01ab6710)+4))",
+    "proof": [
+      "00c88680 supplies runtime+20 to00285618 after002ba570 converts seconds to native frequency units;00285618 multiplies by20.",
+      "00c88798 ticks runtime+20, tests00285750, and guards expiry dispatch with runtime+28."
+    ],
+    "experiment": "Observe both counters and full relic owner across first pickup, one Triangle drop, and ordinary Square pickup. A missing sword with expiredcounter is not evidence of a Triangle delete action."
+  }
+}

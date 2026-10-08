@@ -54,10 +54,12 @@ Static producer245640 ties4 to an actor activity threshold; field3 instead
 counts AI-reference matches, not all squad members. Field4 is quantized distance.
 See `progress_logs/2026-09-20-refinery-independent-four.md` for exact evidence.
 
-Refinery and Walker additionally accept state3 with a positive field3 in the
-same report, requiring a later observed zero before clear2 for that weaker
-witness. Cached state1 counts cannot certify sparse3. G disproved unqualified
-3→2 at startup; reuse/death resets witnesses. Lair guards now accept the same strict population witness: Z checkpoint guards reported3 with positive count and later2 with explicit zero, without4. Exact Z regression and AA live recovery verify the change: three real supers killed all10 guards and advanced Sepiks at141kills/7primary/3deaths. Sepiks itself still requires4.
+Refinery additionally accepts state3 with a positive field3 retained within
+its current requested population/lifetime, requiring a later observed zero
+before clear2 for that weaker witness. Count and state can arrive in separate
+deltas: the live Crota Wizard fixture confirms this. G disproved unqualified
+3→2 at startup with **no explicit zero**, which remains rejected. Reuse/death
+resets witnesses. Walker retains its stricter same-report population policy. Lair guards now accept the same strict population witness: Z checkpoint guards reported3 with positive count and later2 with explicit zero, without4. Exact Z regression and AA live recovery verify the change: three real supers killed all10 guards and advanced Sepiks at141kills/7primary/3deaths. Sepiks itself still requires4.
 Typed Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller

@@ -341,7 +341,7 @@ func runOfflineSelectedAccountDispatchAudit(t *testing.T) {
 			t.Fatal("director", err)
 		}
 		synctest.Wait()
-		if err := activity.issueActivityServiceLease(); err != nil {
+		if err := activity.issueActivityServiceLease(nil); err != nil {
 			t.Fatal(err)
 		}
 		token := activity.currentServiceToken()

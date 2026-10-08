@@ -1,0 +1,157 @@
+package bap
+
+import (
+	"fmt"
+	"slices"
+	"time"
+)
+
+// Scene reconstruction and encounter eligibility belong to mission policy.
+// The membership/reset handshake is shared and retains its independent client
+// readiness, ownership, publication-receipt and generation checks.
+type checkpointDefinition struct {
+	Scene     checkpointScenePolicy
+	Admission ActivityAdmissionLayout
+	Wipe      StorySensorKey
+	RetryType string
+	Countdown time.Duration
+	Reset     func(*selectedAccountCore, string) error
+}
+
+func (d checkpointDefinition) lifecycle(body []byte, resume bool) ([]byte, error) {
+	controller := StorySensorKey{d.Admission.Registry, 16, d.Admission.Lifetime}
+	return checkpointSceneLifecycleFor(body, d.Scene, controller, d.Wipe, resume)
+}
+
+// Checkpoint support is an activity capability. Encounter-specific policy is
+// registered with the activity; the wire lifecycle never selects by its name.
+type missionCheckpointPolicy struct {
+	DirectorScenes []string
+	Lifetime       func(int32) ActivityLifetimeState
+	Roster         checkpointRosterSource
+	RetryType      string
+	Countdown      time.Duration
+	Scenes         map[string]checkpointEncounter
+	Generate       func(string) ([]byte, error)
+	Reset          func(*selectedAccountCore, string) error
+}
+
+type checkpointRosterSource uint8
+
+const (
+	checkpointRosterUnavailable checkpointRosterSource = iota
+	checkpointMatchmakingRoster
+	checkpointAdmittedRoster
+)
+
+type checkpointScenePolicy struct {
+	Index           int32
+	Registry        uint32
+	EntryPhaseIndex int32
+	// Optional authored spawn-point group. Zero preserves the activity default.
+	SpawnPointName uint32
+}
+
+// The lifetime controller constrains native spawn selection to this named
+// group in the current slice. The client still chooses a safe authored point.
+func (p checkpointScenePolicy) applySpawnOverride(life *ActivityLifetimeState) {
+	if p.SpawnPointName != 0 && p.SpawnPointName != EmptyDefinitionHash {
+		life.SpawnOverrideSlice, life.SpawnPointName = p.Index, p.SpawnPointName
+	}
+}
+
+type checkpointEncounter struct {
+	Scene  checkpointScenePolicy
+	Phases []string
+}
+
+func (a *activityInstance) checkpointPolicy() *missionCheckpointPolicy {
+	if a == nil {
+		return nil
+	}
+	definition, _ := activityDefinitionByKind(a.kind)
+	return definition.Checkpoints
+}
+
+func missionCheckpointScene(kind, scene string) (checkpointScenePolicy, bool) {
+	definition, ok := activityDefinitionByKind(kind)
+	if !ok || definition.Checkpoints == nil {
+		return checkpointScenePolicy{}, false
+	}
+	encounter, ok := definition.Checkpoints.Scenes[scene]
+	return encounter.Scene, ok
+}
+
+func missionCheckpointPhase(kind, scene, phase string) bool {
+	definition, ok := activityDefinitionByKind(kind)
+	if !ok || definition.Checkpoints == nil {
+		return false
+	}
+	encounter, ok := definition.Checkpoints.Scenes[scene]
+	return ok && slices.Contains(encounter.Phases, phase)
+}
+
+func missionCheckpointDefinition(kind, scene, phase string) (checkpointDefinition, error) {
+	activity, ok := activityDefinitionByKind(kind)
+	if !ok || activity.Checkpoints == nil {
+		return checkpointDefinition{}, fmt.Errorf("activity %q has no checkpoint policy", kind)
+	}
+	policy := activity.Checkpoints
+	encounter, ok := policy.Scenes[scene]
+	if !ok || !slices.Contains(encounter.Phases, phase) {
+		return checkpointDefinition{}, fmt.Errorf("unsupported checkpoint encounter %s/%s/%s", kind, scene, phase)
+	}
+	if policy.RetryType == "" || policy.Countdown <= 0 || policy.Generate == nil || policy.Reset == nil ||
+		(policy.Roster != checkpointMatchmakingRoster && policy.Roster != checkpointAdmittedRoster) {
+		return checkpointDefinition{}, fmt.Errorf("incomplete checkpoint policy for %q", kind)
+	}
+	definition := checkpointDefinition{
+		Scene: encounter.Scene, RetryType: policy.RetryType,
+		Countdown: policy.Countdown, Reset: policy.Reset,
+	}
+
+	authored, err := destinationPackageScene(activity.Catalog, definition.Scene.Index)
+	if err != nil {
+		return definition, err
+	}
+	definition.Admission, err = destinationAdmissionLayout(authored)
+	if err != nil {
+		return definition, err
+	}
+	wipe, err := authored.sensorNamed(fmt.Sprintf("%08x", definition.Admission.Registry), "hard_wipe_globals", 34)
+	if err != nil {
+		return definition, err
+	}
+	definition.Wipe, err = wipe.sensorKey()
+	return definition, err
+}
+
+// Forget attempt-local authority and observations after a successful unload.
+// The scoreboard keeps its world clock and reward receipt across reconstruction.
+func (core *selectedAccountCore) clearCheckpointScene(scene packageSceneDefinition) error {
+	for _, def := range scene.Sensors {
+		if !core.ownsSensorResource(def) {
+			continue
+		}
+		key, err := def.sensorKey()
+		if err != nil {
+			return err
+		}
+		if key == core.scoreboardSensorKey() {
+			continue // Preserve the same world's cumulative clock and reward receipt.
+		}
+		delete(core.MissionAuthority, key)
+		delete(core.SensorAuthority, key)
+		delete(core.Senses, key)
+		delete(core.passengerSenseRetired, key)
+		delete(core.VisitedSensors, key)
+	}
+	return nil
+}
+
+// Player and scoreboard records are supplied by the admission owner. Only
+// the common registry's timer belongs to that supplement: encounter timers
+// use the same family and must remain in scene initialization.
+func checkpointReservedSensor(key StorySensorKey, commonRegistry uint32) bool {
+	return key.Variant == 12 || key.Variant == 15 || key.Variant == 17 && key.Key == commonRegistry
+}

@@ -47,6 +47,36 @@ var MissionCommon = {
         squad.active = !!squad[earnedField];
         squad.cleared = squad.active && squad.state === 2;
     },
+    // Consumed quota is scoped to the acknowledged authority generation. It
+    // includes unsuccessful placements and retired actors, so exhaustion means
+    // the requested cohort is finished, not that every member was killed.
+    // The native reference-filtered member count is not a total population and
+    // cannot gate completion. Combat incidents independently award kill credit.
+    observeQuotaClear: function(squad, event) {
+        function counter(value) { return Number.isInteger(value) && value >= 0 && value <= 2147483647; }
+        function vector(value) { return Array.isArray(value) && value.length <= 8 && value.every(counter); }
+        if (!Number.isInteger(event.sequence) || event.sequence <= 0 || event.sequence > 4294967295 ||
+            !counter(event.authorityGeneration) || !vector(event.quota) ||
+            !event.quota.some(function(count) { return count > 0; }) ||
+            (event.generation !== undefined && !counter(event.generation)) ||
+            (event.consumedByTemplate !== undefined && !vector(event.consumedByTemplate)) ||
+            !this.newerSequence(squad, event.sequence)) return false;
+        squad.sequence = event.sequence;
+        if (squad.authorityGeneration !== event.authorityGeneration) {
+            squad.authorityGeneration = event.authorityGeneration;
+            delete squad.generation;
+            delete squad.consumedByTemplate;
+            delete squad.completedGeneration;
+        }
+        if (event.generation !== undefined) squad.generation = event.generation;
+        if (squad.generation !== event.authorityGeneration ||
+            squad.completedGeneration === event.authorityGeneration) return false;
+        if (event.consumedByTemplate !== undefined) squad.consumedByTemplate = event.consumedByTemplate;
+        if (!squad.consumedByTemplate || squad.consumedByTemplate.length < event.quota.length ||
+            !event.quota.every(function(count, index) { return squad.consumedByTemplate[index] >= count; })) return false;
+        squad.completedGeneration = event.authorityGeneration;
+        return true;
+    },
     observeSimpleClear: function(squad, event, earnedField) {
         if (event.state === 4) {
             squad.active = true;
@@ -65,19 +95,25 @@ var MissionCommon = {
             delete squad.memberCount;
             delete squad.populationWitness;
         }
+        // State and member count are independently sparse native fields. A
+        // state3 transition may omit the positive count sent while state1.
         if (policy.trackEveryCount && event.memberCount !== undefined) squad.memberCount = event.memberCount;
         if (event.state === 4) {
             squad.active = true;
             squad.savedClear = false;
             squad.populationWitness = false;
-        } else if (policy.positiveState3 && event.state === 3 && event.memberCount > 0) {
+        } else if (policy.positiveState3 && event.state === 3 &&
+            (policy.trackEveryCount ? squad.memberCount : event.memberCount) > 0) {
             if (!squad.active) squad.populationWitness = true;
             squad.active = true;
             squad.savedClear = false;
         }
         if (!policy.trackEveryCount && squad.populationWitness && event.memberCount !== undefined)
             squad.memberCount = event.memberCount;
-        squad.cleared = event.state === 2 && squad.active &&
+        // A native4 witness permits sparse depletion, but cannot override a
+        // known live population in missions that retain every count.
+        var populated = policy.trackEveryCount && squad.memberCount > 0;
+        squad.cleared = event.state === 2 && squad.active && !populated &&
             (!squad.populationWitness || squad.memberCount === 0);
     }
 };

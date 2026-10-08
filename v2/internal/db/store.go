@@ -573,7 +573,18 @@ ORDER BY account_id, id`, s.accountID, s.accountID)
 		}
 		out = append(out, character)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	for i := range out {
+		if err := s.projectActivityCheckpoints(ctx, &out[i], time.Now()); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 func (s *Store) ListItems(ctx context.Context) ([]Item, error) {
@@ -627,7 +638,11 @@ type rowQuery interface {
 }
 
 func (s *Store) Character(ctx context.Context, id string) (Character, error) {
-	return s.readCharacter(ctx, s.db, id)
+	character, err := s.readCharacter(ctx, s.db, id)
+	if err == nil {
+		err = s.projectActivityCheckpoints(ctx, &character, time.Now())
+	}
+	return character, err
 }
 
 func (s *Store) readCharacter(ctx context.Context, q rowQuery, id string) (Character, error) {

@@ -74,7 +74,7 @@ func TestObjectiveSparseUpdatePreservesOptionalState(t *testing.T) {
 	original.Unknown2D4 = resourcePointer(SensorReference{9, 32, 2})
 	original.Unknown2DC = resourcePointer(float32(3.5))
 	original.Unknown2E0 = resourcePointer(uint32(99))
-	original.Timer = resourcePointer(ActivityTimerState{Running: true, Unknown04: 16, Rate: 1})
+	original.Timer = resourcePointer(ActivityTimerState{Running: true, MinElapsedTicks: 16, Rate: 1})
 	core := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{key: original}}
 	_, _, err := core.applyMissionSensorCommand(key, PlayerObjectiveState{OmitPhase: true, Completed: resourcePointer(int32(3))}, false, 101)
 	if err != nil {

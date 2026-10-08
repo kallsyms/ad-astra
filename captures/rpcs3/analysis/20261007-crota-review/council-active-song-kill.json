@@ -1,0 +1,118 @@
+{
+  "instance": "crotas-end-738d2be67696e899dd7f2421a982fce1",
+  "pid": 310510,
+  "server_sha256": "1a9152c2b870e67cbcdd8f22f3f72a9cd97acfce68297b8f0d10952a1f478a9a",
+  "fixture": "captures/rpcs3/analysis/20261007-crota-review/council-entry-fixture.patch",
+  "elf_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "assists": [
+    "guarded measured player travel",
+    "100x player vitality and bounded damage refresh",
+    "bounded Striker refill",
+    "guarded camera aiming"
+  ],
+  "song_started_at": 1791428407248,
+  "state_after_native_kill": {
+    "boss": {
+      "defeated": true
+    },
+    "deadline": 1791428583968,
+    "deadlineStage": "cleanup",
+    "songActive": false,
+    "songStartedAt": 1791428407248,
+    "started": true,
+    "startedAt": 1791428257248,
+    "unlocked": true
+  },
+  "native_life_changes": [
+    {
+      "at": 1791428434.3878229,
+      "actor_handle": "79f58000",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 1.0,
+      "shield_vitality": 0.0,
+      "actor_address": 1620949120,
+      "actor_flags": 1,
+      "owner": 1056670485,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009c020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791428440.167671,
+      "actor_handle": "79f58000",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 0.5756944417953491,
+      "shield_vitality": 0.0,
+      "actor_address": 1620949120,
+      "actor_flags": 1,
+      "owner": 1056670485,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009c020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791428449.2153528,
+      "actor_handle": "79f58000",
+      "generation": 1,
+      "retired": 0,
+      "initialized": 1,
+      "body_vitality": 0.11178415268659592,
+      "shield_vitality": 0.0,
+      "actor_address": 1620949120,
+      "actor_flags": 1,
+      "owner": 1056670485,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009c020",
+      "damage_dead": false
+    },
+    {
+      "at": 1791428463.7896223,
+      "actor_handle": "ffffffff",
+      "generation": 1,
+      "retired": 1,
+      "initialized": 1,
+      "body_vitality": 0.0,
+      "shield_vitality": 0.0,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0009c020",
+      "damage_dead": true
+    },
+    {
+      "at": 1791428469.5647216,
+      "actor_handle": "ffffffff",
+      "generation": 1,
+      "retired": 1,
+      "initialized": 1,
+      "body_vitality": 0.0,
+      "shield_vitality": 0.0,
+      "previous_owner_still_valid": true,
+      "entity_flags": "0312fefe",
+      "damage_dead": false
+    },
+    {
+      "at": 1791428469.8159263,
+      "actor_handle": "ffffffff",
+      "generation": 1,
+      "retired": 1,
+      "initialized": 1,
+      "body_vitality": 0.0,
+      "shield_vitality": 0.0,
+      "previous_owner_still_valid": false
+    }
+  ],
+  "stats_after": {
+    "deaths": 0,
+    "kills": 11,
+    "precision": 1,
+    "primary": 1
+  },
+  "limits": [
+    "Health assistance was active; survival alone is not proof of canceled damage.",
+    "Native Ir Yut life, server accepted kill, actor retirement and canceled song state independently agree.",
+    "No enemy or mission-state writes."
+  ]
+}

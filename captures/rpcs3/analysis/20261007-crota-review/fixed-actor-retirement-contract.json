@@ -1,0 +1,73 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "Read-only headless Ghidra direct-call scan, decompilation, and instruction inspection; no guest execution, live memory writes or production edits.",
+  "controller_offsets": {
+    "generation": "108",
+    "bound_actor": "174",
+    "retired_or_failed": "14c"
+  },
+  "paths": [
+    {
+      "entry": "002587bc",
+      "callee": "0025774c",
+      "effect": "Unbinds actor, unregisters subscription and explicitly sets controller+14c=1.",
+      "callers": [
+        "0021bc30 inside0021bb68",
+        "0021c1c4 inside0021c120"
+      ]
+    },
+    {
+      "entry": "0021c120",
+      "effect": "Unit retirement, once only under native flags bit0x20. Notifies bound fixed actor through002587bc; called both by damage-death handling and forced cleanup.",
+      "callers": [
+        "003b5664 damage path",
+        "002483ec inside002483b4 forced retirement"
+      ]
+    },
+    {
+      "entry": "0021bb68",
+      "effect": "Generic unit cleanup notifies fixed actor only when its boolean argument is true.",
+      "caller": "0015bc78 inside0015bc38"
+    },
+    {
+      "entry": "0021fb58",
+      "effect": "Calls0015bc38 with notify = ((owner_entity.flags & 3)==0). Owner entity is resolved through01a1d9e8/01a1d9ec; flags offset+4.",
+      "caller": "0021ee08 component cleanup"
+    },
+    {
+      "entry": "001f95a4",
+      "proof_sites": [
+        "001f97d0",
+        "001f97d4",
+        "001f97e0",
+        "001f97e4",
+        "001f97e8"
+      ],
+      "effect": "During component construction/activation, entity flags bit0 transitions to bit1: flags=(flags & ~1)|2."
+    },
+    {
+      "entry": "0013eff8",
+      "effect": "Completing entity initialization clears flags bit1."
+    },
+    {
+      "entry": "00257918",
+      "effect": "Changed authority generation can unbind/retire old actor, then resets sensed state to new generation."
+    },
+    {
+      "entry": "00256e30",
+      "effect": "Explicit disable or generation replacement removes current bound actor via00255fa8. No direct camera/distance predicate in this controller update."
+    }
+  ],
+  "conclusions": [
+    "The low-two-bit cleanup exception distinguishes incomplete construction, not damage death. A fully initialized living entity generic teardown can notify fixed-actor retirement.",
+    "The scan does not prove that this particular authored Ir Yut actor is eligible for ordinary distance/streaming teardown. Live retention over side-room travel is not a general lifetime guarantee.",
+    "Neither retirement nor prior-live plus quantized body vitality zero alone establishes a combat kill.",
+    "No additional C12 victim flag, enum or optional identity has been proved boss-specific. No type-uniqueness inference is authorized by this evidence."
+  ],
+  "combat_schema_roots": {
+    "80800986": "01187c3c",
+    "80803020": "0115abac",
+    "8080301e": "0117edb0"
+  },
+  "combat_producer_search": "Corrected descriptor-root pointer/materialization scans yielded no actionable producer; enum/flag semantics remain unresolved."
+}

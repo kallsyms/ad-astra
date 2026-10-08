@@ -1,5 +1,20 @@
 # Local Private Server
 
+October8 Crota’s End status: authored normal/hard admission, entrance/Abyss
+travel, generated populations, lamp cycles and solo recovery have native
+validation. A targeted Bridge trial completed the far-bank defense waves and
+advanced to Hall; real Shrieker kills released both Hall barriers. Council now
+has native lethal Deathsong and actual Ir Yût kill/cleanup acceptance. Finale
+Swordbearer/Sword/Chalice interactions, Ogre replacement and solo retries work
+in targeted trials. Native shield depletion/recovery and cumulative Sword damage
+are accepted. With explicitly authorized1% body preconditioning, an ordinary
+Sword kill now verifies terminal completion, Finale inventory rewards, weekly
+credit, checkpoint clearing, results and return to orbit. This does not claim
+a full-health raid clear. Results kill-count/reward-tile presentation remains
+incomplete. Durable checkpoint policy and ordinary Resume5 are accepted;
+fresh/Restart UI, full-party admission/rewards and group wipes remain separate. See
+[Crota’s End](crotas-end.md) for the fixture boundaries and remaining limits.
+
 October4 repair status: the reviewed transport, API/persistence, live inventory,
 Tower observation/crossing and mission lifecycle defects have source fixes and
 behavioral regressions. The repair log records current validation and remaining
@@ -168,6 +183,16 @@ and Glimmer; Dock 13 gold collection granted equipment and remained discovered
 after a full client/server restart. See `notes/world-collectibles.md` for the
 four-planet controller catalog, chest policy, and validation limits.
 Rare sword-quest drops remain separate from ordinary materials.
+
+Cosmodrome beacon missions now have package-derived terminal identities and
+typed offer/acceptance/objective handling. The local Cosmodrome Cordon policy
+completed ten real kills across Steppes and Mothyards in an assisted RPCS3 trial,
+persisted ten Vanguard reputation, restored offers and accepted another mission.
+The shared lifecycle now also has three authored assignments per original patrol
+planet: one combat and two Ghost scans. Offer selection and analysis timing remain
+explicit local policy; expanded dynamic coverage is recorded in the patrol notes. See `notes/patrol-missions.md` for the hardware VIP reference,
+implementation boundaries and validation evidence.
+
 Independent probes now verify ordinary Spinmetal insertion and Essential
 Elements' positional quest counters (`80801732.root.6`, 33-byte delta).
 The completion trial shows that full counters produce Completed UI only;
@@ -449,10 +474,12 @@ Current v2 debug HTTP endpoints:
   `(1,3,0)`. Projecting both rows (`moon_worldsgrave_revert_other_add_81xx`)
   restored the full Director/Tower/Moon-LZ state; projecting either `0x8150` or
   `0x8158` alone left the Moon detail map blank of LZ/activity icons, and the
-  nearby `0x954e`/`0x9558` pair was also negative. `item_kind_catalog.py` does
-  not resolve `0x8150`/`0x8158` to public hashes or investment rows; treat them
-  as opaque selected-character destination/progression state until the static
-  package/runtime table story is understood. Bisection screenshots are under
+  nearby `0x954e`/`0x9558` pair was also negative. `item_kind_catalog.py`
+  did not resolve `0x8150`/`0x8158` at the time. Later item inspection identified
+  them as the Gwalior Type 0 chest and Gwalior Type 3 helmet, respectively;
+  see `notes/v2-debug-api-tower-items-spawns-deliverables.md`. They are equipment,
+  not established destination/progression records. The reason that equipment
+  bisection affected Director availability remains unresolved. Screenshots are under
   `captures/rpcs3/destinations/20260626-worldsgrave-bisect/`. A 2026-06-26 live
   pre-login `/debug/quests` test then
   proved the same quest/ref model for Venus: adding `A Stranger's Call`

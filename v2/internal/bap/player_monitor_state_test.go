@@ -11,7 +11,7 @@ func TestPublicMonitorObservationSurvivesReplacement(t *testing.T) {
 			key := StorySensorKey{0x726e51de, 28, 53}
 			// A current, independently owned command must survive both fresh
 			// sensed initialization and replacement manager construction.
-			active := PlayerMonitorState{Unknown00: SensorReference{0x726e51de, 33, 7}, Unknown08: 1}
+			active := PlayerMonitorState{Filter: SensorReference{0x726e51de, 33, 7}, Unknown08: 1}
 			core.MissionAuthority = map[StorySensorKey]missionSensorState{key: active}
 			bind := func(s *Session) {
 				s.selectedCore.Published = true
@@ -39,7 +39,7 @@ func TestPublicMonitorObservationSurvivesReplacement(t *testing.T) {
 					t.Fatal("manager initialization omitted authority reset/state")
 				}
 				ref, value := readSensorReference(r), int32(uint32(r.u(32))^0x80000000)
-				if r.err != nil || ref != active.Unknown00 || value != active.Unknown08 {
+				if r.err != nil || ref != active.Filter || value != active.Unknown08 {
 					t.Fatal("published monitor lost active authority")
 				}
 				return r.bit()

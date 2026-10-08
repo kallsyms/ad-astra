@@ -50,7 +50,7 @@ func TestWarmindScanTimerRejectsUnavailableLaunch(t *testing.T) {
 			before := runtime.Snapshot()
 			a.mu.Lock()
 			a.scheduleWarmindScan(ctx)
-			timer := a.warmindScanTimer
+			timer := a.missionTimer
 			a.mu.Unlock()
 			if mode == "retired" || mode == "canceled" {
 				if timer != nil {
@@ -64,7 +64,7 @@ func TestWarmindScanTimerRejectsUnavailableLaunch(t *testing.T) {
 				until := time.Now().Add(time.Second)
 				for {
 					a.mu.Lock()
-					done := a.warmindScanTimer == nil
+					done := a.missionTimer == nil
 					a.mu.Unlock()
 					if done {
 						break

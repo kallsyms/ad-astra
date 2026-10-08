@@ -1,0 +1,93 @@
+{
+  "format_version": 1,
+  "source": "Registered PS3 1.24 scenario8108e004; companion crota-remaining-bindings.json holds the Council-local controllers.",
+  "global_devices": [
+    {
+      "key": "f8b8a075:4:8",
+      "name": "barriers.o_side_barrier",
+      "config_tag": "8108e391",
+      "entity": "8108e392",
+      "entity_sha256": "b02fed678b54affba6a872b27ff87783d9bcdebe9b2131338c0ab529807607c3",
+      "components": [
+        "8108e480",
+        "8108e481",
+        "810b107d",
+        "80aad785",
+        "810b107e",
+        "8108e482",
+        "8108e483",
+        "810b107c"
+      ],
+      "device_component": "810b107d"
+    },
+    {
+      "key": "f8b8a075:4:9",
+      "name": "barriers.o_window_barrier",
+      "config_tag": "8108e393",
+      "entity": "8108e394",
+      "entity_sha256": "e419932cd1fd664d350120a53ac9dad894a94754581922b4ff20769984123891",
+      "components": [
+        "8108e484",
+        "8108e485",
+        "810b107d",
+        "80aad785",
+        "810b107e",
+        "8108e486",
+        "8108e487",
+        "810b107c"
+      ],
+      "device_component": "810b107d"
+    }
+  ],
+  "device_comparison": {
+    "component_class": "808025e3",
+    "root_offset": "04b4",
+    "barrier_component": "810b107d",
+    "barrier_sha256": "73d9f579e2bf68ac546d97d55f63255806174a9c23ebb4c491a3cc3dd016ae66",
+    "invisible_door_component": "816a6104",
+    "invisible_door_sha256": "ca851732f00c5aeaf09b14972184c3b638ff5738e8df510ea9e905f433bd5b88",
+    "non_identity_differences": [
+      {
+        "file_offset": "06f4",
+        "barrier_word": "3dcccccd",
+        "invisible_door_word": "3c23d70a",
+        "intent": "unresolved authored device configuration"
+      },
+      {
+        "file_offset": "0768",
+        "barrier_word": "3ee66666",
+        "invisible_door_word": "3f000000",
+        "intent": "unresolved authored device configuration"
+      },
+      {
+        "file_offset": "07a4",
+        "barrier_word": "01000000",
+        "invisible_door_word": "00000000",
+        "intent": "unresolved authored device configuration"
+      },
+      {
+        "file_offset": "07a8",
+        "barrier_word": "1e6819f5",
+        "invisible_door_word": "811c9dc5",
+        "intent": "unresolved authored device configuration"
+      }
+    ],
+    "native_channel_consumer": "005bbea4",
+    "limit": "Shared channel layout does not independently establish barrier target polarity or physical acceptance."
+  },
+  "invulnerability": {
+    "holder": "51d22aa9:24:57",
+    "holder_config": "8108e2c0",
+    "attached_entity": "8108e350",
+    "entity_sha256": "166beaf7dedc3aaf10e56e6e10bf7b9830e91626aa86b476a4e135a38d4a4e68",
+    "boss_actor": "51d22aa9:2:37",
+    "filter": "51d22aa9:33:61"
+  },
+  "deathsong": {
+    "status": "native invocation unrecovered",
+    "actor_hash_query": "002589b0",
+    "input_builder": "0021e0c8",
+    "input_kind": "3f",
+    "limit": "ActorHash supplies an AI query value; it is not a generic pattern executor. No Deathsong command hash is asserted."
+  }
+}

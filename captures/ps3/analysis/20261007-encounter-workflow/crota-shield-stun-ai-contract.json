@@ -1,0 +1,139 @@
+{
+  "purpose": "Crota native shield-stun graph activation and value-input contract; no guest writes used to recover this contract.",
+  "static_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "live_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "sources": [
+    {
+      "tag": "8108e4b7",
+      "sha256": "288caef3c8210406966ec71348d7af914ccd3b15144f994f379f25b058e599dc"
+    },
+    {
+      "tag": "8108e4ae",
+      "sha256": "09d856701666fa70efc6687e0b60cbed6264dd77f1b959e67c9603d7c50d0c4f"
+    },
+    {
+      "tag": "8108e51c",
+      "sha256": "1445da2818d6485b36fdbd6fd36812f00cef2e6f7231f8fad5d4e8ddf7ff8bc0"
+    },
+    {
+      "tag": "81096252",
+      "sha256": "f5c1c504a9d7e0c96bf5fa28a42daf2eee9eda8d85ff9b4134c39a721ffd2ced"
+    }
+  ],
+  "named_input": {
+    "name": "temper_shield_stun",
+    "fnv1": "1702f77d",
+    "interface_row": 41,
+    "compiled_primary_graph": 96,
+    "default_graph": 0,
+    "native_consumer": "00237718 maps the named input to evaluator mask bit41;00233b98 admits its graph96 only when selected. With no replacing graph it also includes default graph0.",
+    "graph96_file_offset": "0x750",
+    "graph96_record": "0003020002180000",
+    "graph96_state_nodes": [
+      536,
+      537
+    ]
+  },
+  "shield_value": {
+    "component": "8108e4b7",
+    "input_index": 0,
+    "definition_getter_offset": "0xcb0",
+    "channel_name": "shield_vitality",
+    "channel_fnv1": "ddb0f48b",
+    "expression_component": "8108e4ae",
+    "expression_output_index": 9,
+    "native_reader": "002205b8",
+    "condition_dispatch": "002346bc opcode0x3e ->00239e7c ->002919c0 ->002205b8",
+    "read_only_formula": "Resolve the bound expression full handle and verify its owner/schema808008f6. output=float4(root+0x34+u32(root+0x34)+0x10+9*16), with output index below u32(root+0x30). Do not reuse an address across compaction/retirement.",
+    "ordinary_full_shield_sample": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "states": [
+    {
+      "node": 536,
+      "state": 418,
+      "state_file_offset": "0x6308",
+      "initial_predicate": 715,
+      "leaf": 609,
+      "condition": "value_input[0] == 0",
+      "action_records": [
+        {
+          "opcode": "0x1c",
+          "parameter": 0
+        },
+        {
+          "opcode": "0x4e",
+          "parameter": 18,
+          "variant": "80801316",
+          "fields": {
+            "unknown_00": "afb11a12",
+            "unknown_04": "684f1494",
+            "unknown_08": "ff000000"
+          }
+        }
+      ],
+      "child_node": 537,
+      "transition_predicate": 717,
+      "transition_limit": "Checks native action predicates0x65/0x67; exact status/animation labels remain unresolved."
+    },
+    {
+      "node": 537,
+      "state": 419,
+      "state_file_offset": "0x631c",
+      "initial_predicate": 718,
+      "leaf": 612,
+      "condition": "value_input[0] > 0",
+      "action_records": [
+        {
+          "opcode": "0x50",
+          "parameter": 20,
+          "variant": "8080144c",
+          "fields": {
+            "unknown_00": "afb11a12",
+            "unknown_04": "811c9dc5",
+            "unknown_08": "05e6c68c"
+          }
+        }
+      ]
+    }
+  ],
+  "other_value0_conditions": [
+    {
+      "leaf": 292,
+      "comparison": ">0.5"
+    },
+    {
+      "leaf": 306,
+      "comparison": "<=0.5"
+    },
+    {
+      "leaf": 312,
+      "comparison": "<=0"
+    }
+  ],
+  "native_graph_evaluation": "00237344 ->00237240 ->00236db4;0023682c checks graph-state initial predicates through002364e4;00236b48 checks transition predicates. Boolean tree operations0/1/2/3 are direct/not/all/any.",
+  "observed_missing_activation": {
+    "epoch": 15,
+    "pid": 416505,
+    "boss_full_owner": 184254643,
+    "sample_unix_seconds": 1791449838.822141,
+    "ai_component_schema": "80801308",
+    "compiled_graph_count": 1,
+    "compiled_resource": "81096252",
+    "compiled_graph_index": 0,
+    "named_input_mask": "0000000000000000",
+    "evaluator_offset_in_native_ai_actor": "0x128",
+    "named_input_mask_offset_in_evaluator": "0x1d48",
+    "conclusion": "The shield-stun primary graph96 was not admitted in the sampled live boss, despite a valid Crota-owned shield-value binding."
+  },
+  "production_implication": "Publish persistent ActorToggleCommand(temper_shield_stun,true) for active Crota and clear it on retirement/reset. The client owns the shield predicate and resulting action; do not emulate kneeling with server wall timers or enemy-memory writes.",
+  "limits": [
+    "The original symbol preimage is recovered for the named input, but not for action hashes afb11a12/684f1494/05e6c68c.",
+    "This contract proves an omitted native shield-stun graph. Visible kneeling, attack suppression and recovery after enabling it require dynamic acceptance.",
+    "Aggregate actor shield zero does not alone prove every sword contact is eligible. Relic input/animation gates remain independent."
+  ]
+}

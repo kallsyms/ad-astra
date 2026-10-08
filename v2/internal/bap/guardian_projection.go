@@ -100,40 +100,26 @@ func (a *activityInstance) sendGuardianEffectLocked(ctx context.Context, s *Sess
 }
 
 type guardianEffectContinuation struct {
-	name    string
-	started bool
-	batch   *storyDeliveryBatch
+	name string
+	load *missionLoadContinuation
 }
 
 func (c *guardianEffectContinuation) finish(ctx context.Context, owner *storyDeliveryOwner) error {
 	s := owner.target
 	if c.name == "ship-ready" {
-		if c.batch == nil || c.batch.receipt.core != owner.core {
+		if c.load == nil {
 			s.mu.Lock()
 			if s.selectedCore != owner.core || s.resourceJoinGeneration != owner.generation {
 				s.mu.Unlock()
 				return fmt.Errorf("%w: Guardian ship-load owner changed", errStoryStreamPending)
 			}
-			if !c.started {
-				s.startGuardianShipLoadLocked(owner.core)
-				c.started = true
-			}
-			rows, err := s.guardianLoadRowsLocked(s.serviceToken)
-			if err != nil {
-				s.mu.Unlock()
-				return err
-			}
-			receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation}
-			for i := range rows {
-				rows[i].missionPublication = receipt
-			}
-			c.batch = &storyDeliveryBatch{rows: rows, receipt: receipt}
+			s.guardianShipGoalReady = false
+			s.guardianShipContentOrdinal = nil
 			s.mu.Unlock()
+			c.load = &missionLoadContinuation{target: WorldLoadReference{Unknown00: 3, Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}}
 		}
-		if !c.batch.receipt.written.Load() {
-			if err := s.sendFrozenStoryBatch(ctx, c.batch); err != nil {
-				return err
-			}
+		if err := c.load.finish(ctx, owner); err != nil {
+			return err
 		}
 	}
 	s.mu.Lock()

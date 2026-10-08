@@ -55,11 +55,15 @@ const (
 	directorActivityTypeStrike    uint32 = 4110605575
 	directorActivityTypeCinematic uint32 = 1299744814
 	directorActivityTypePatrol    uint32 = 3497767639
+	directorActivityTypeMoonRaid  uint32 = 837773392
 )
 
-// Activity/category pairs from the hardware Director selections. Keeping the
+// Activity/category pairs from hardware selections and authored Director nodes.
+// Keeping the
 // decoded identities here makes routing independent of protobuf field order.
 var (
+	crotasEndActivity         = DirectorSelection{ActivityHash: 1836893116, ActivityType: directorActivityTypeMoonRaid}
+	crotasEndHardActivity     = DirectorSelection{ActivityHash: 1836893119, ActivityType: directorActivityTypeMoonRaid}
 	darkWithinActivity        = DirectorSelection{ActivityHash: 3120351938, ActivityType: directorActivityTypeStory}
 	devilsLairActivity        = DirectorSelection{ActivityHash: 4227723344, ActivityType: 4110605575}
 	towerActivity             = DirectorSelection{ActivityHash: 3743955707, ActivityType: directorActivityTypeSocial}

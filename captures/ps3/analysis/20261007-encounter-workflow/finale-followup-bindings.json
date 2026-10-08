@@ -1,0 +1,223 @@
+{
+  "scope": "Original Destiny 1 Crota Finale package bindings. Authored identity and native consumers do not establish retail cadence or successful live placement.",
+  "sources": {
+    "8108e35e": {
+      "sha256": "8909fb4706ee445cbcc6b6a73dc4b35896ebe1e3bbf7d3879d69701115b658e2",
+      "class": "808012d9"
+    },
+    "81096217": {
+      "sha256": "aad6e00ab36524a47961b0d88173d4e8f842fb73c235882f2d8229abcf7e8095",
+      "class": "80800734"
+    },
+    "8108e2d5": {
+      "sha256": "7a551e8ee727e1d8f75b47f8cf0d7a5d9a993cc6f109b58ede96bd7adf94101f",
+      "class": "80800861"
+    },
+    "8108e354": {
+      "sha256": "04b4487a177719892f72b8254e997f125d6e2241506ccea5bd1058a737beb7a3",
+      "class": "808012d9"
+    },
+    "8108e2f5": {
+      "sha256": "aa13fdf841790852e215c2fd17e87a49f4f0d8edcbcf9d236ad32c9a2cc6784e",
+      "class": "808012d9"
+    },
+    "8108e353": {
+      "sha256": "e9237119210c327ba66a82cf8e79bcf5164a15c54af8736a1f44d7e5f1b80365",
+      "class": "808012d9"
+    },
+    "8108e4c1": {
+      "sha256": "ef8da50bf7cc28fff2bf1037eecc636c7b1a7165ef3103ed49cebca9179db13a",
+      "class": "80800861"
+    },
+    "81096244": {
+      "sha256": "85190a41c022508d42b1f33cf4d02ca428b4e68c51ce289fc7a94f27fdd9c268",
+      "class": "80800861"
+    },
+    "8108e366": {
+      "sha256": "b9e4132b6319d14fb388a2ae89c175495ca0726ada5b69c13731ef614f6ee3ed",
+      "class": "808012d9"
+    },
+    "8108e367": {
+      "sha256": "0eeca817ce12743053c003b3f5d1d56b8d3086125319938da7572c8a9a8b341d",
+      "class": "808012d9"
+    },
+    "8108e36c": {
+      "sha256": "86a358ec5819d8496e170749e04aad7129ee77ecfc5785527b3a9dd78e138071",
+      "class": "808012d9"
+    },
+    "810964df": {
+      "sha256": "f29a095b22b55dfd42fedd23dc37c2920697c61e0afb175a1ab9ae0d4b389888",
+      "class": "80800734"
+    },
+    "81096219": {
+      "sha256": "5c6ae9a21abf8529dbc16cc891ed5cff4e43b7b7b1c0676b06dfce8357bfc28e",
+      "class": "80800734"
+    },
+    "8108e2d4": {
+      "sha256": "29ca183052f7eb92994ec6c3320483bcf9cf7c6909749bf89fcea079462a4ed1",
+      "class": "80800861"
+    },
+    "8108e2cf": {
+      "sha256": "b6c211bf80eaaa0c4aae0e81f6f3aba777a73493a5d89a36bc2da7b12ca329c1",
+      "class": "80800861"
+    }
+  },
+  "swordbearer": {
+    "squad": 11,
+    "definition": "8108e354",
+    "entity": "81096216",
+    "objective": 4,
+    "selector": 2,
+    "attachment": 0,
+    "selector_hash": "15adb524",
+    "selector_preimage": "red_knight_engaged",
+    "fixed_point_count": 0,
+    "volume_count": 1,
+    "volume_center": [
+      -611.1369018554688,
+      784.1617431640625,
+      -1144.590576171875
+    ],
+    "bridge_comparison": {
+      "definition": "8108e2f5",
+      "same_entity_and_combatant_alternatives": true,
+      "fixed_point_count": 0,
+      "volume_count": 2
+    },
+    "placement_limit": "Volume center is not a guaranteed collision-safe teleport or successful actor spawn. Native00246540 queries the volume pool through00246404; absent candidates have no authored fixed-point fallback.",
+    "native_inspection": {
+      "volume_candidate_list": "squad+0x338 (00246404 receives squad+0x1b0 and reads+0x188)",
+      "candidate_name_hash": "resolved candidate+0x84; empty811c9dc5 query is wildcard",
+      "query_hash": "0020e71c resolves current squad authority component0x7c and reads+0x4c",
+      "flags_filter": "resolved candidate+0x8c checked against requested mask",
+      "package_flag_difference": "Finale definition+10=03 vs Bridge01; bit1 observed at0021f8f0 invokes0021aee4 during actor initialization to set actor+2188=1; not established as a pre-allocation enable gate",
+      "authority_spawn_mode": "0020c218 suppresses normal population creation for authority+75 values1 and3; value4 calls alternate0020bec4. Standard server squad commands send0."
+    }
+  },
+  "crota_vitality": {
+    "component_class": "80802639",
+    "component": "8108e4c1",
+    "component_root": "0x3ec",
+    "override_offset": "0x268",
+    "override_hash": "811c9dc5",
+    "comparison": "Ir Yut81096244 uses the same empty override; native003b45b0 falls back to ordinary body vitality. AI component8108e4b7 is a different class; its eb9afc50 is the exact FNV1 hash of secondary_weapon.",
+    "native_hard_enrage_ownership": "Unresolved. No asserted native implementation or server health threshold inferred from these fields."
+  },
+  "retail_sources": [
+    "https://www.bungie.net/en/Forums/Post/91730331",
+    "https://www.bungie.net/en/Forums/Post/94881102?page=0&path=1&sort=0",
+    "https://www.reddit.com/r/DestinyTheGame/comments/2t6u0v/crotas_end_hard_mode_megathread_12115/"
+  ],
+  "unrecovered": [
+    "Native versus server ownership of Hard low-health enrage",
+    "Native acceptance of follow-up routes, cadence and Hard Gatekeeper retirement"
+  ],
+  "tower_followups": {
+    "registry": "cbf226c5",
+    "left": {
+      "boomer": 20,
+      "squad": 31,
+      "definition": "8108e366",
+      "objective": 4,
+      "selector": 8,
+      "attachment": 5,
+      "route_hash": "fcd39c5b",
+      "route_name": "left_knights_engaged"
+    },
+    "right": {
+      "boomer": 19,
+      "squad": 32,
+      "definition": "8108e367",
+      "objective": 4,
+      "selector": 5,
+      "attachment": 2,
+      "route_hash": "fafd30c4",
+      "route_name": "right_knights_engaged"
+    },
+    "candidate_sets": [
+      [
+        "810964df"
+      ],
+      [
+        "81096219"
+      ],
+      [
+        "81096219"
+      ]
+    ],
+    "normal_entity": "810964df",
+    "hard_entity": "81096219",
+    "policy": "Each cleared tower pair requests at most one outstanding same-side follow-up. Normal selects candidate set0 and Hard set1. Same-side engaged routes and retained30-second Boomer refill are reconstructed, not recovered retail schedule.",
+    "excluded": "squad21/8108e35e is Gatekeeper entity81096217, not an ordinary Normal Cleaver.",
+    "cadence_evidence": {
+      "implemented": "Each fully depleted pair may request one follow-up if none survives on that side.",
+      "primary_report": "https://www.bungie.net/en/Forums/Post/94362461?page=0&path=1&sort=0",
+      "conflicting_report": "https://destinytracker.com/guides/13/crotas-end-guide",
+      "limit": "January player guide explicitly says every pair; February guide says every other. No recovered package trigger or retail capture settles the disagreement."
+    }
+  },
+  "hard_gatekeeper": {
+    "squad": 37,
+    "definition": "8108e36c",
+    "entity": "81096217",
+    "objective": 5,
+    "selector": 2,
+    "attachment": 1,
+    "route_hash": "42775cc8",
+    "route_name": "pit",
+    "firing_area_set": 170,
+    "policy": "Spawn one with each Swordbearer; retire on Swordbearer depletion without requiring Gatekeeper death to replenish the sword."
+  },
+  "member_selection": {
+    "authority_offset": "0x40",
+    "schema": "808015e1",
+    "native_schema_root": "0x011bfad0",
+    "widths": [
+      2,
+      2,
+      2,
+      3
+    ],
+    "biases": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "fields": [
+      "CandidateSet",
+      "Unknown01",
+      "Unknown02",
+      "Unknown03"
+    ],
+    "observed_native_defaults": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "read": "0020de90 returns authority byte+40;00247530 adds value*8 to member candidate array descriptor",
+    "limits": "CandidateSet index is not itself a global difficulty enum. Hard follow-up mapping follows its recovered entity alternatives and original raid guides."
+  },
+  "low_health_enrage_scan": {
+    "conclusion": "Unresolved: neither native ownership nor server-side retail threshold recovered.",
+    "expression_component": "8108e4ae",
+    "channels": 24,
+    "empty_bytecode_channels": 23,
+    "remaining_bytecode": "3c003e00 (input to output)",
+    "ai_interface": "8108e51c",
+    "ai_interface_sha256": "1445da2818d6485b36fdbd6fd36812f00cef2e6f7231f8fad5d4e8ddf7ff8bc0",
+    "named_inputs": 43,
+    "compiled_ai": "81096252 (shared with other raid Knights)",
+    "named_input_consumer": "00237718 maps active hashes into evaluator mask; not a health comparison.",
+    "unresolved_input": {
+      "hash": "1702f77d",
+      "node": 96
+    },
+    "excluded_false_identity": {
+      "hash": "eb9afc50",
+      "exact_fnv1_preimage": "secondary_weapon"
+    },
+    "limits": "Generic shared-AI floats are not evidence of a Crota Hard threshold. Further evaluator or retail encounter-policy evidence is needed."
+  }
+}

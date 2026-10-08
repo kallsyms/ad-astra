@@ -27,9 +27,11 @@ type CombatIncidentPair struct {
 }
 
 // CombatActorIdentity is80800986, shared by both candidate actor schemas.
+// CombatantNameHash is the authored combatant identity, which can override
+// the base AI name (Ir Yut uses r1_s2_raid_moon0_major0, not major_wizard_a).
 type CombatActorIdentity struct {
 	Unknown00, Unknown01, Unknown02 bool
-	Unknown04                       *uint32
+	CombatantNameHash               *uint32
 	Unknown08, Unknown09, Unknown0A int8
 }
 
@@ -109,7 +111,7 @@ func readCombatActor(r *bubbleReader) CombatActor {
 	x.Identity.Unknown00, x.Identity.Unknown01, x.Identity.Unknown02 = r.bit(), r.bit(), r.bit()
 	readUint32 := func() uint32 { return uint32(r.u(32)) }
 	readUint64 := func() uint64 { return r.u(64) }
-	x.Identity.Unknown04 = readCombatOptional(r, readUint32)
+	x.Identity.CombatantNameHash = readCombatOptional(r, readUint32)
 	x.Identity.Unknown08 = int8(r.u(3)) - 1
 	x.Identity.Unknown09 = int8(r.u(2)) - 1
 	x.Identity.Unknown0A = int8(r.u(6)) - 3

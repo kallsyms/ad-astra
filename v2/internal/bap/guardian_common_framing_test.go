@@ -16,7 +16,7 @@ func TestGuardianCommonRecordDoesNotTerminateFollowingTimer(t *testing.T) {
 		t.Fatal(err)
 	}
 	timer, nt := inactivePlayerTimerRecord()
-	body, err = devilsCheckpointAppendPlayers(body, []orderedInitialSensorRecord{{StorySensorKey{0x4786c0e0, 17, 2}, initialSensorRecord{timer, nt}}})
+	body, err = checkpointAppendPlayers(checkpointTestAdmission(), body, []orderedInitialSensorRecord{{StorySensorKey{0x4786c0e0, 17, 2}, initialSensorRecord{timer, nt}}})
 	if err != nil {
 		t.Fatal(err)
 	}

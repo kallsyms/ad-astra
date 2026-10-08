@@ -1,0 +1,45 @@
+--- v2/internal/game/scripts/crotas_end.js
++++ bridge-entry-fixture/crotas_end.js
+@@ -133,9 +133,9 @@
+         ctx.emit("encounter.activate", {id: "hellmouth-bridge"});
+     }
+     ctx.on("activity.created", function() {
+-        ctx.state.phase = "hellmouth-descent";
+-        ctx.state.scene = "hellmouth-descent";
+-        ctx.state.sceneEpoch = 1;
++        ctx.state.phase = "bridge";
++        ctx.state.scene = "bridge";
++        ctx.state.sceneEpoch = 3;
+         ctx.state.observationEpoch = 0;
+         ctx.state.interrupted = false;
+         ctx.state.checkpointRequired = false;
+@@ -239,8 +239,7 @@
+     ctx.on("activity.ready", function() {
+         if (ctx.state.started) return;
+         ctx.state.started = true;
+-        ctx.emit("objective.activate", {id: "hellmouth-descent"});
+-        buildEntrance();
++        ctx.emit("objective.activate", {id: "bridge"});
+     });
+     ctx.on("raid.entrance.activated", function() {
+         if (ctx.state.phase !== "hellmouth-descent" || ctx.state.entranceActivated) return;
+--- v2/internal/bap/crotas_end.go
++++ bridge-entry-fixture/crotas_end.go
+@@ -60,7 +60,7 @@
+ 			// scenario8108e004 is separately named moon_hive_raid1.
+ 			ActivityIndex: 15, ActivityIdentifier: "moon_raid_1", BubbleCount: 15,
+ 			DisabledBubbles:  []int{1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14},
+-			InitialInsertion: 16, InitialSpawnHash: EmptyDefinitionHash,
++			InitialInsertion: 32, InitialSpawnHash: EmptyDefinitionHash,
+ 			PrimaryChecksum: 0xcb0397d2, WorldChecksum: 0x8a286828,
+ 		},
+ 	}
+@@ -78,7 +78,7 @@
+ }
+ 
+ func crotasEndOpeningLifetime() ActivityLifetimeState {
+-	return crotasEndPhaseLifetime(0)
++	return crotasEndPhaseLifetime(2)
+ }
+ 
+ // The entrance has no authored enemy squads. Its plate object and player

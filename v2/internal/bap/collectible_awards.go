@@ -54,6 +54,9 @@ func (s *Session) handleCollectibleIncident(ctx context.Context, a *activityInst
 	if err != nil {
 		return fmt.Errorf("decode collectible interaction: %w", err)
 	}
+	if a.isCrotasEnd() {
+		return s.handleCrotasEndChest(ctx, a, report)
+	}
 	s.mu.Lock()
 	core := s.selectedCore
 	if core == nil || !report.ownedBy(core.PlayerCharacterKey) {

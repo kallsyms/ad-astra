@@ -1,0 +1,20 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/dust_palace.js
+var dustPalaceSource string
+
+func DustPalaceDefinition() Definition {
+	return dustPalaceDefinition("dust-palace", dustPalaceSource)
+}
+
+func dustPalaceDefinition(activity, source string) Definition {
+	return AuthoredStrikeDefinition(Definition{Activity: activity, Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
+		{Type: "objective.activate", Names: []string{"reach-palace", "reach-overwatch", "reach-cortex", "console-1", "console-2", "console-3", "console-4", "clear-atrium", "clear-overwatch", "clear-cortex", "defense-1", "defense-2", "defense-3", "flayers"}},
+		{Type: "encounter.activate", Names: []string{"palace-entrance", "console-1", "console-2", "console-3", "console-4", "clear-atrium", "clear-overwatch", "clear-cortex", "defense-1", "defense-2", "defense-3", "door-open-1", "door-open-2", "door-open-3", "flayers", "flayer-reinforcements-1", "flayer-reinforcements-2", "flayers-finished"}},
+		{Type: "activity.stats", Names: []string{"current"}},
+		{Type: "activity.complete", Names: []string{activity}},
+		{Type: "activity.results", Names: []string{activity}},
+	}})
+}

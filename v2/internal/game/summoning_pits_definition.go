@@ -1,0 +1,16 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/summoning_pits.js
+var summoningPitsSource string
+
+func SummoningPitsDefinition() Definition {
+	return AuthoredStrikeDefinition(Definition{Activity: "summoning-pits", Source: AuthoredStrikeScript(summoningPitsSource), Commands: []CommandCapability{
+		{Type: "objective.activate", Names: []string{"reach-gate", "deploy-ghost", "defend-gate", "reach-phogoth", "reach-pits", "phogoth"}},
+		{Type: "encounter.activate", Names: []string{"gate-approach", "gate-wave-1", "gate-wave-2", "gate-wave-3", "gate-restore-1", "gate-restore-2", "gate-restore-3", "gate-open", "phogoth-chained", "phogoth-release", "phogoth-reinforcements-1", "phogoth-reinforcements-2", "phogoth-reinforcements-3", "phogoth-reinforcements-4", "phogoth-cleanup"}},
+		{Type: "activity.stats", Names: []string{"current"}},
+		{Type: "activity.complete", Names: []string{"summoning-pits"}},
+		{Type: "activity.results", Names: []string{"summoning-pits"}},
+	}})
+}

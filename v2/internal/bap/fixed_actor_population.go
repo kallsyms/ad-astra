@@ -5,8 +5,5 @@ package bap
 // July27 Walker authority and the Sepiks duplicate-boss trial independently
 // establish that fixed actor activation and dynamic quota are separate.
 func fixedActorSquadState(objective SensorReference, selector, attachment int32) SquadSensorState {
-	return SquadSensorState{
-		AIObjective: &objective, DesiredMemberCounts: resourcePointer([]int16{0}),
-		Unknown68: &selector, ObjectiveAttachment: &attachment,
-	}
+	return missionRoutedSquadState(objective, selector, attachment, []int16{0})
 }

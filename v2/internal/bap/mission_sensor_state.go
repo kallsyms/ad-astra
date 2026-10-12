@@ -21,7 +21,7 @@ func missionCommandRecord(state missionSensorState, reset bool) (initialSensorRe
 	// touching the separately framed sensed buffer (July30 Patrol13742/13917).
 	// Sparse optional-field controllers keep their caller's reset policy.
 	switch state.(type) {
-	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, CinematicSensorState, ObjectFilterState:
+	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, CinematicSensorState, ObjectFilterState, DeviceControllerState, GhostLinkState:
 		reset = true
 	}
 	return state.record(reset)

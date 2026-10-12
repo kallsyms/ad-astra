@@ -3,8 +3,9 @@
 This is the deeper decoding companion to
 [static encounter reconstruction](static-encounter-reconstruction.md). It covers
 Crota's End and the original Devil's Lair, using registered package resources and
-read-only Ghidra analysis. No new gameplay observation was used for this pass.
-The existing implementations are comparison cases, not proof of a package field.
+read-only Ghidra analysis. Later sections identify additional native and live
+corroboration explicitly. Existing implementations are comparison cases, not
+proof of a package field.
 
 We can reconstruct a mission by combining its scoped controller/geometry graph,
 placed entity initializers, native behavior graph and a guide-derived encounter
@@ -46,6 +47,40 @@ its definition80800386 inherits489→73a→38f→480. These parallel hierarchies
 not be flattened. Interface views at+18 use80800930 rows of12 bytes with a
 relative offset, schema and unresolved final word. `package_component_graph.py`
 exports these roots and checks native sizes when the verified type index is given.
+
+Actor retained configuration and executable actor commands have different named
+input semantics. `ActorArgumentCommand` reaches `001fe454`, which updates only
+the expression component's writable-name index. In contrast,
+`ActorRouteState.Arguments` is processed by `0025697c`: actor authority+5c is
+the count, and each20-byte row has a name at+60 and vector at+64. The native
+loop calls `001fe454` at00256bdc, then `001fe500` at00256c04. The second helper
+enumerates interface808003ce, looks up the name through00292f24 and writes the
+resolved scalar through00292fa0. Component808006f7 registers these as named
+lookup00c6d3e8 and indexed/clamped setter00c6d628. Thus a read-only expression
+getter can still read a scalar written through actor authority. SABER and Malok
+`boss_phase` are examples; they must not be labeled writable expression inputs.
+Consumer00256e30 applies this configuration on authority update to an enabled,
+nonretired, bound actor. Retained restoration reapplies it, without requiring a
+new executable command or actor generation. See
+`captures/ps3/analysis/20261008-strike-inventory/saber-component-contracts.json`.
+
+Entity root `80800906` also contains a component wiring array at `+0x0c`:
+`8080054e` rows are 44 bytes. Each row has an input view at `+0`, an output view
+at `+20`, and a signed output/channel ordinal at `+40`. A view preserves a scope
+hash, resource, resource-relative offset, schema, u16 component ordinal and an
+unresolved u16. The enclosing resource's component table independently validates
+the ordinals. A view resource can name an inherited component interface rather
+than the enclosing component resource; retain both identities.
+
+`package_component_graph.entity_bindings` exports these as `component_bindings`
+on entity definitions. This fills a gap between separately decoded event inputs
+and expression channels. For S.A.B.E.R.-2, event `80cc20e0` input at `+0xcbc`
+reads expression component `80cc20c8`, channel26 (`ed8750e2`, lexical FNV-1 name
+`boss_phase`). Its input view at `+0x1668` reads the named-variable component
+`80cc20e5`'s `8080053b` getter at `+0x12c`. That component is definition
+`808005a8`, runtime `808006f7`. This establishes the data source, not the policy
+that assigns phase values. The compact contract and native interaction findings
+are in [S.A.B.E.R. component contracts](../captures/ps3/analysis/20261008-strike-inventory/saber-component-contracts.json).
 
 ## Placements and specialized component arguments
 
@@ -191,6 +226,28 @@ are in `captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-c
 Ir Yût's `temper_dark_procession` admits graph26 and its spell bindings. Sepiks
 interface80cb93e6 independently exposes the same performance category with action
 28992a3a. An interface listing proves an available action, not a teleport schedule.
+AI definition `80801308` also contains the named value getter array at
+`+0x1a0` (`80800927`, 28-byte rows), shared with event-component inputs.
+The exporter preserves these **consumer** ordinals separately from the
+entity binding's **producer** output ordinal. Malok AI input5 (`boss_phase`,
+`ed8750e2`) is wired by entity80d580b7 to expression80d580b9 output1;
+its retained scalar is80d580d1. Equality predicate3e/operator4 dispatches
+through00239e7c and jump-table012e1250[4] to0023a044. Interface `+0x10` names
+fallback graph110; graph1401 belongs to a named input and is not the default.
+`00233b98` admits the fallback unless an admitted named-input graph has the
+replacement flag. Interface `+0x1c` contains16-byte `80801485` sequence rows:
+name hash, unknown word, relative path and resource tag. The exporter preserves
+these alongside performance categories.
+
+Fallback graph110 reaches the phase1 branch at node5384 and its phase-two
+transition sequence `80d58106` (`fe73c0a9`) at node5386. Its next branch selects
+Taken Knight fire-breath `80d55ddc` (`eb9afc50`). Phase2 at node5379 selects
+phase-three transition `80d58104` (`0ccd4632`) at node5381. These joins establish
+the transition numbering independently of the guide's health thresholds.
+The Boomer/Axion projectile behavior and native gameplay acceptance remain
+unfinished. See
+`captures/ps3/analysis/20261008-strike-inventory/malok-ai-value-contract.json`.
+
 The compiled AI predicate/action language is separate from the float4 expression VM;
 do not report full AI opcode coverage based on the97 expression programs.
 
@@ -271,3 +328,75 @@ The reusable approach is to reconstruct and test the controller state machine
 from these contracts, leaving the proven native mechanics native. Gameplay can
 then be a small acceptance check for integration, collision/navigation and
 presentation, rather than the method for discovering every event and timer.
+
+
+### Entity interface exports and carry sensed-data limit
+
+Native interface lookup uses the entity definition's GUID hash descriptor at
+`+0x28`, separate from component serialized views and inheritance.
+`tools/package_component_graph.py:entity_interface_exports` follows native
+`00284e28` / `002049e0` and preserves the entire encoded contiguous export
+range. Echo's charge `80feae9d` and SABER's `80cc27a0` each export interface
+`80800568` / GUID `bd097d7a` three times, through pickup, carry and model
+components. Their shared view metadata is `80aaf3be`, `80aaf354`, `80aabcc3`.
+
+ObjectSense producer `0021546c` enumerates these exports through wrapper
+`00290b64`, method offset `+0x38`. Guarded live bindings resolve the first two
+to `0002bb60`, and the third to `0106c940`; all return without producing sensed
+data. This path therefore does not expose charge carrier ownership. Neither
+an empty attached-effect ID nor the existence of these exports authorizes a
+deposit. Compact evidence is in
+`captures/ps3/analysis/20261008-strike-inventory/venus/echo-saber-object-sense-exports.json`.
+
+Static negative resource handles require the native signed namespace formula:
+`shifted = arithmetic_signed(handle) >> 13`, then
+`index = shifted & ((unsigned(shifted) >> 18) | 0x3ff)`.
+For example, builtin `8080206f` uses pool 1025, whereas positive runtime handles
+use the familiar low 10-bit class-pool index.
+
+The generic sensor predicates `808006d7` and `808006e5` do not add a carrier
+lookup. Their registered callbacks `00286bac` and `00286bf4` call the shared
+sensor entity resolver `00210a20` with capacities one and 32 respectively.
+For a family-4 reference, the resolver calls `002141d8`, which returns the
+Object controller's own spawned entity at runtime `+0x2e4`. It does not read
+the carried attachment's `8080279b` source field or its linked components.
+Using a charge Object reference in either predicate therefore selects the
+charge, not the player carrying it. The independently captured registry and
+consumer join is in
+`captures/ps3/analysis/20261008-strike-inventory/venus/carry-sensor-entity-filters.json`.
+
+### Object attachment-parent feedback
+
+Family4 request `8080063a` asks producer `0021546c` for dynamic value
+`80800478`: `HasParent` and `ParentCharacterKey`. The producer reads the bound
+entity's attachment parent at `+2c`, sets the boolean for any non-null parent,
+then resolves that direct parent through `00136e58`. A player parent supplies
+its character runtime key from player-table bytes `+18..1f`; a non-player
+parent leaves the key zero. Native detach `00140540` clears `+2c` and unlinks
+the child through parent `+34` / sibling `+30`. Live equipped weapons confirmed
+this relation to the guardian, whose player key matched its DB runtime key.
+
+The pickup component getter `004d4fdc` reads the same parent while its state
+at `+2b0` is nonzero. This is a candidate charge-carrier witness when joined to
+an exact authored pickup and generation, not a general claim that all attached
+objects are carried charges. Actual charge pickup/drop and wire feedback still
+require validation before authorizing deposits. An omitted dynamic value is
+distinct from an explicit detached report. The existing bound-death check uses
+the value's presence, independently of either attachment field.
+
+Evidence: `captures/ps3/analysis/20261008-strike-inventory/object-parent-sense-contract.json`.
+
+### Exact player sensor filter
+
+`PlayerSensorReferenceFilterPredicate` serializes native `808005f2`: a two-bit
+include/remove operation followed by mandatory `808004b1` SensorReference.
+The PS3 1.24 descriptor is included in the maintained schema roots. Native
+`00286a28` resolves the referenced family12 controller through `002106c0`, then
+uses its `+0x130` player handle through `00158b20` to obtain one unit. A missing
+player produces no match. This selects a player controller, not any entity
+attached to the player; carry authorization must independently validate the
+object's attachment report and map its full CharacterKey to that controller.
+
+The independent descriptor vector and offsets are recorded in
+`captures/ps3/analysis/20261008-strike-inventory/player-sensor-filter-contract.json`.
+This is a constructed codec vector, not evidence of a retail pickup.

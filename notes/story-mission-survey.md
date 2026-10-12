@@ -1,5 +1,13 @@
 # Story mission survey
 
+Current status, October10: use [the story rollout ledger](story-rollout-status.md)
+for installed campaign scope, current implementation and native acceptance.
+Guardian/City, Restoration, Dark Within and Warmind now have generated serving
+paths and later bounded completion/reward/exit proofs. Moon/Mars/Ishtar arrival
+proofs do not establish their campaign completion. The September10 sections
+below remain historical sensor/bootstrap evidence; their replay/debug-event and
+pending-completion statements do not describe current serving behavior.
+
 ## Current live result (September 10)
 
 **Restoration now advances from RECON THE CRASH SITE to ACCESS COSMODROME

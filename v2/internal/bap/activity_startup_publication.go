@@ -209,6 +209,15 @@ func (s *Session) publishDestinationStartup(ctx context.Context) error {
 	if s.selectedCore != core || a.retired || a.sockets[0] != s || s.closed.Load() {
 		return errStoryStreamPending
 	}
+	// The startup owns only the first playable admission. Later scripted
+	// phases, including another movie, retain their own lifetime authority.
+	// A completed mission can retry its pending Results before the replacement
+	// player reports Started. That player's admission must not replay Playing.
+	completedReadmission := core.Story != nil && core.Story.PlayerReadmission &&
+		a.game != nil && a.game.Snapshot().State["completed"] == true
+	if core.Startup.Complete && core.Story != nil && (core.Story.Started || completedReadmission) {
+		return nil
+	}
 	lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
 	previous, ok := core.MissionAuthority[lifetimeKey].(ActivityLifetimeState)
 	if !ok {

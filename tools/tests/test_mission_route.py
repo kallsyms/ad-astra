@@ -1,11 +1,71 @@
 from pathlib import Path
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rpcs3_mission_route import relocation_rejected_before_write, wait_for_trigger_signal
+from rpcs3_mission_route import (
+    main, relocation_rejected_before_write, require_loaded_support,
+    validate_route, wait_for_trigger_signal,
+)
+
+
+class LoadedSupportTests(unittest.TestCase):
+    def route(self):
+        return dict(version=1, mission='Known upper floor', selector_hex='00',
+                    game_uuid='native-uuid', hops=[dict(
+                        id='upper-floor', position=[-414, -834, -188], angles=[0, 0],
+                        from_bubble=88, to_bubble=200, required_loaded_bubble=200,
+                        prealign_view=True, expect_text='', verify_bubble_only=True)])
+
+    def test_replay_mismatch_leaves_memory_writer_and_prealignment_untouched(self):
+        # Reproduce the dangerous edit: source changed to88 and destination
+        # still200, but the floor's proven support remains loaded only in200.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            route = root/'route.json'
+            route.write_text(json.dumps(self.route()))
+            output = root/'result'
+            remote = Mock()
+            argv = ['rpcs3_mission_route.py', 'replay', str(route),
+                    '--container', 'owned-trial', '--trace', str(root/'trace'),
+                    '--output-dir', str(output)]
+            with patch('rpcs3_mission_route.Remote', return_value=remote), \
+                    patch('rpcs3_mission_route.live_context',
+                          return_value=(1, 88, {'uuid': 'native-uuid'})), \
+                    patch.object(sys, 'argv', argv):
+                self.assertEqual(main(), 1)
+            self.assertTrue(remote.ctl.called)
+            self.assertTrue(all(call.args[0] == 'pad'
+                                for call in remote.ctl.call_args_list))
+            remote.command.assert_not_called()
+            remote.shot.assert_not_called()
+            result = json.loads((output/'summary.json').read_text())
+            self.assertIn('requires loaded bubble 200', result['error'])
+
+    def test_requirement_is_separate_from_destination_expectation(self):
+        hop = self.route()['hops'][0]
+        hop['to_bubble'] = 88
+        with self.assertRaisesRegex(RuntimeError, 'current bubble is 88'):
+            require_loaded_support(hop, 88)
+        require_loaded_support(hop, 200)
+
+    def test_metadata_requires_a_real_bubble_index(self):
+        for value in (-1, 1024, True, '200', None):
+            with self.subTest(value=value):
+                route = self.route()
+                route['hops'][0]['required_loaded_bubble'] = value
+                with self.assertRaisesRegex(ValueError, 'required_loaded_bubble'):
+                    validate_route(route)
+
+    def test_legacy_boundary_route_is_not_universally_prohibited(self):
+        route = self.route()
+        del route['hops'][0]['required_loaded_bubble']
+        validate_route(route)
+        require_loaded_support(route['hops'][0], 88)
 
 
 class RelocationRetryTests(unittest.TestCase):

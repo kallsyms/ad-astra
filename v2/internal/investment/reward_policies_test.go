@@ -3,8 +3,12 @@ package investment
 import "testing"
 
 func TestRewardPoliciesCoverResearchAndNativeBindings(t *testing.T) {
-	if len(rewardPolicies.Activities) != 16 || len(rewardPolicies.Steps) != 16 {
-		t.Fatal("research coverage changed")
+	activityHashes := make(map[uint32]bool)
+	for _, policy := range rewardPolicies.Activities {
+		if policy.ActivityHash == 0 || activityHashes[policy.ActivityHash] || policy.Kind == "" || policy.XP <= 0 || policy.Basis == "" || len(policy.Sources) == 0 {
+			t.Fatalf("ambiguous or unsupported reward policy: %+v", policy)
+		}
+		activityHashes[policy.ActivityHash] = true
 	}
 	seen := map[[4]int]bool{}
 	marks, vendors := 0, 0

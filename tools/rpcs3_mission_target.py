@@ -29,6 +29,49 @@ DEFINITION = 0x80CD0476
 UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020, 0x9D020, 0x9D030, 0x9F020, 0x9F030))
 
 
+def resolve_unit_resource(client, handle):
+    """Resolve the native unit record, whose header differs from components."""
+    from rpcs3_ammo_pickups import checked_pointer
+    if not isinstance(handle, int) or not 0 <= handle < 0x80000000:
+        raise RuntimeError('expected a dynamic unit resource handle')
+    u = lambda address: client.read('read32', checked_pointer(address))
+    tables = u(u(0x01896D50))
+    table = checked_pointer(tables + ((handle >> 13) & 1023) * 64, 64)
+    entries = u(table + 16)
+    size, mask = client.read_many([('read32', table + i) for i in (48, 52)])
+    if not 0x60000000 <= entries < 0x68000000 or not 0 < size <= 1 << 20:
+        raise RuntimeError('invalid unit resource pool')
+    slot = entries + (handle & 8191) * size
+    if not 0x60000000 <= slot < 0x68000000 - 12:
+        raise RuntimeError('unit resource slot outside arena')
+    resolved = (slot - (u(slot + 8) & mask)) & 0xFFFFFFFF
+    if not 0x60000000 <= resolved < 0x68000000 - 64 or resolved % 16:
+        raise RuntimeError('unit resource outside arena')
+    return resolved
+
+
+def current_target(client, owner, definition):
+    """Read one exact full-generation unit without adopting a recycled slot."""
+    table, stride = client.read_many([('read32', a) for a in (0x01A1D9E8, 0x01A1D9EC)])
+    if stride != STRIDE or not 0x60000000 <= table <= 0x68000000 - STRIDE * 8192:
+        raise RuntimeError('unexpected entity table')
+    if not isinstance(owner, int) or not 0 < owner < 0xFFFFFFFF:
+        raise RuntimeError('invalid target owner')
+    address = table + (owner & 8191) * stride
+    offsets = (4, 12, 0x3C)
+    flags, actual_owner, handle = client.read_many([('read32', address + i) for i in offsets])
+    if flags not in UNIT_FLAGS or actual_owner != owner:
+        raise RuntimeError('target entity lifetime changed')
+    unit = resolve_unit_resource(client, handle)
+    header = client.read_many([('read32', unit + i * 4) for i in range(16)])
+    if header[1] != definition or header[15] != owner:
+        raise RuntimeError('target definition or unit ownership changed')
+    if (client.read_many([('read32', address + i) for i in offsets]) != [flags, owner, handle]
+            or resolve_unit_resource(client, handle) != unit):
+        raise RuntimeError('target moved during observation')
+    return dict(owner=owner, entity=address, unit=unit, unit_handle=handle, definition=definition)
+
+
 def find_targets(data, table, resolve, words, definition=None):
     if len(data) != STRIDE*8192:
         raise RuntimeError('short entity table')
@@ -63,7 +106,7 @@ def find_target(data, table, resolve, words):
 
 
 def main():
-    from rpcs3ctl import PineClient, read_pid
+    from rpcs3ctl import PineClient, read_pid, rpcs3_runtime_log_path
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--list', action='store_true', help='Read all live units matching the validated entity layout, without inferring names')
     args = parser.parse_args()
@@ -80,7 +123,7 @@ def main():
     pid = read_pid()
     if not pid or Path(f'/proc/{pid}/comm').read_text().strip() != 'rpcs3':
         raise RuntimeError('owned RPCS3 process required')
-    with Path('/root/.cache/rpcs3/RPCS3.log').open(errors='replace') as log:
+    with rpcs3_runtime_log_path().open(errors='replace') as log:
         match = re.search(r'vm::g_base_addr = ([0-9a-fA-F]+)', log.read(1048576))
     if not match:
         raise RuntimeError('guest mapping unavailable')
@@ -92,17 +135,10 @@ def main():
         data = os.pread(fd, stride*8192, base+table)
     finally:
         os.close(fd)
-    tables = u(u(0x01896D50))
     def resolve(handle):
         if handle == 0xFFFFFFFF:
             return None
-        slot_table = tables+((handle >> 13) & 1023)*64
-        entries = u(slot_table+16)
-        size, mask = words(slot_table+48, 2)
-        if not 0 < size <= 1 << 20:
-            raise RuntimeError('invalid resource stride')
-        slot = entries+(handle & 8191)*size
-        return (slot-(u(slot+8) & mask)) & 0xFFFFFFFF
+        return resolve_unit_resource(client, handle)
     result = find_targets(data, table, resolve, words) if args.list else find_target(data, table, resolve, words)
     print(json.dumps(result))
 

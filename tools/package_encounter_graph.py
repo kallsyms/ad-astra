@@ -59,8 +59,46 @@ def scalar_float(blob, field):
     return value
 
 
+def status_patterns(blob, root):
+    """Native00c87d28 activation and00c87ea4 periodic pattern dispatch.
+
+    The periodic interval is converted to native ticks before modulo dispatch.
+    It describes this component's invocation, not a sibling event duration or
+    the lifetime of entities created by its patterns.
+    """
+    activation = dict(name=package.name_at(blob, root + 0x30),
+                      pattern=hex32(package.word(blob, root + 0x34)))
+    periodic = []
+    for row in package.array(blob, root + 0x38, 0x80802721, 12):
+        periodic.append(dict(offset=row,
+                             interval_seconds=scalar_float(blob, row),
+                             name=package.name_at(blob, row + 4),
+                             pattern=hex32(package.word(blob, row + 8))))
+    return dict(activation=activation, periodic=periodic)
+
+
 def damage_impulse(blob, root):
-    """Decode the proven 80802976 restoration variant, not generic hit power."""
+    """Export authored hit data separately from native restoration behaviors.
+
+    Packaged metadata 80aac3a2 names description at +4c (80802c13, 60 bytes).
+    These amounts precede native level, attribute and section-rule scaling;
+    they are not damage fractions or a second server damage calculation.
+    """
+    description = root + 0x4c
+    package.word(blob, description + 0x38)
+    property_words = [package.word(blob, description + 0x10 + index * 4)
+                      for index in range(8)]
+    hit = dict(
+        offset=description,
+        base_damage=[scalar_float(blob, description), scalar_float(blob, description + 4)],
+        unknown_08=hex32(package.word(blob, description + 8)),
+        category=blob[description + 0x0c],
+        unknown_0d=blob[description + 0x0d:description + 0x10].hex(),
+        properties=[index * 32 + bit for index, word in enumerate(property_words)
+                    for bit in range(32) if word & (1 << bit)],
+        unknown_30=hex32(package.word(blob, description + 0x30)),
+        unknown_34=hex32(package.word(blob, description + 0x34)),
+        unknown_38=hex32(package.word(blob, description + 0x38)))
     behaviors = []
     for pointer in package.array(blob, root + 0x14, 0x8080276e, 4):
         target = relative(blob, pointer)
@@ -82,7 +120,7 @@ def damage_impulse(blob, root):
                 shield_amount=scalar_float(blob, target + 8),
                 unresolved=mode not in (0, 1, 2, 3) or unknown != 0)
         behaviors.append(behavior)
-    return dict(behaviors=behaviors)
+    return dict(description=hit, behaviors=behaviors)
 
 
 def spawn_points(blob):
@@ -231,6 +269,42 @@ def parse_ai_policies(blob, root):
                          firing_area_sets=areas))
     return dict(selectors=selectors, policies=rows)
 
+
+
+def activity_points(blob, root):
+    """Join named family44 resources to authored 808005da transforms.
+
+    The point position is a HUD/navigation target, not a player landing. This
+    layout is independently established by the captured Lair waypoint records.
+    """
+    bindings = {}
+    for p in package.array(blob, root + 0x20, 0x808003e0, 16):
+        key = sensor_reference(blob, p + 4)
+        _, family, index = key.split(":")
+        if int(family) != 44 or int(index) in bindings:
+            raise ValueError("invalid or duplicate activity-point binding")
+        bindings[int(index)] = dict(name=package.name_at(blob, p), key=key,
+                                    map_bubble=struct.unpack_from(">i", blob, p + 12)[0])
+    points = []
+    used = set()
+    for p in package.array(blob, root + 0x28, 0x808005da, 48):
+        index = struct.unpack_from(">H", blob, p + 4)[0]
+        if index not in bindings or index in used:
+            raise ValueError("activity point has no unique scoped binding")
+        binding = bindings[index]
+        if hex32(package.word(blob, p)) != package.fnv1(binding["name"]):
+            raise ValueError("activity point name hash disagrees with binding")
+        used.add(index)
+        points.append(dict(**binding, offset=p,
+                           unknown_06=struct.unpack_from(">H", blob, p + 6)[0],
+                           unknown_08=package.word(blob, p + 8),
+                           unknown_0c=package.word(blob, p + 12),
+                           quaternion=[scalar_float(blob, p + 16 + a * 4) for a in range(4)],
+                           position=[scalar_float(blob, p + 32 + a * 4) for a in range(3)],
+                           scale=scalar_float(blob, p + 44)))
+    if len(used) != len(bindings):
+        raise ValueError("activity-point binding lacks a transform")
+    return points
 
 
 def firing_area_resources(blob, root):
@@ -443,6 +517,7 @@ def inspect_tag(tag, entry, native_types=None):
             component = package.word(blob, p)
             result["components"].append(hex32(component))
             edges.append((component, "component", p))
+        result["component_bindings"] = package_component_graph.entity_bindings(blob)
     elif cls == 0x808012d9:
         result["members"] = squad_members(blob)
         result["candidate_placements"] = package_placement.squad_candidates(blob)
@@ -466,8 +541,7 @@ def inspect_tag(tag, entry, native_types=None):
         result.update(component_class=hex32(component), root_offset=root)
         result["component_layout"] = package_component_graph.layout(blob, native_types)
         if component == 0x80801308:
-            result["ai_definition"] = dict(interface=hex32(package.word(blob, root + 0x190)),
-                                            compiled_ai=hex32(package.word(blob, root + 0x194)))
+            result["ai_definition"] = package_component_graph.ai_definition(blob, root)
             edges.extend((int(value, 16), relation, root + offset)
                          for relation, value, offset in (
                              ("ai_interface", result["ai_definition"]["interface"], 0x190),
@@ -479,6 +553,28 @@ def inspect_tag(tag, entry, native_types=None):
             edges.extend(event_edges)
         elif component == 0x80800633:
             result["firing_area_resources"] = firing_area_resources(blob, root)
+        elif component == 0x808008b0:
+            result["activity_points"] = activity_points(blob, root)
+        elif component == 0x80800688:
+            result["ai"] = parse_ai_policies(blob, root)
+        elif component == 0x80800740:
+            # Holder definitions supply an entity to each object admitted by
+            # their runtime filter. The preceding +40 word is not the entity;
+            # keep the resource edge anchored to the actual +44 tag field.
+            entity = package.word(blob, root + 0x44)
+            result["holder"] = dict(entity=hex32(entity), entity_field_offset=0x44)
+            if entity != 0xffffffff:
+                edges.append((entity, "holder_entity", root + 0x44))
+        elif component == 0x808028b6:
+            result["status_patterns"] = status_patterns(blob, root)
+            activation = result["status_patterns"]["activation"]
+            if activation["pattern"] != "ffffffff":
+                edges.append((int(activation["pattern"], 16),
+                              "status_activation_pattern", root + 0x34))
+            for periodic in result["status_patterns"]["periodic"]:
+                if periodic["pattern"] != "ffffffff":
+                    edges.append((int(periodic["pattern"], 16),
+                                  "status_periodic_pattern", periodic["offset"] + 8))
         elif component == 0x80aabd40:
             result["damage"] = damage_profile(blob, root)
             for section in result["damage"]["sections"]:
@@ -581,6 +677,13 @@ def export(catalog, tags, roots=(), max_depth=2, placement_tables=(), native_typ
                 row = dict(object=obj["tag"], scopes=scope, phase_hash=placement["phase_hash"],
                            name=names[binding["variant"], binding["index"]], **binding)
                 row["family_name"] = FAMILIES.get(row["variant"], "unknown")
+                if tag not in tags:
+                    # A scoped catalog can outlive a partial tag extraction.
+                    # Preserve its declared binding, but do not invent the
+                    # resource-specific relationships we cannot inspect.
+                    row["unresolved"] = "missing_controller_definition"
+                    controllers.append(row)
+                    continue
                 blob = tags[tag][1]
                 root = binding["descriptor_offset"]
                 component = binding["component_class"]

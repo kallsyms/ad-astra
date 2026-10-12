@@ -1,0 +1,161 @@
+(function(ctx) {
+    // The guide supplies ordered Ghost access, two repairs and extraction.
+    // Installed cohorts/candidates are exact; finite demand and grouping below
+    // reconstruct the ordinary mission without a guessed progress timer.
+    var hallGroups = ["sq_downstairs_shanks", "sq_downstairs01", "sq_downstairs02", "sq_back_mc", "sq_anchor_vault01", "sq_anchor_vault02", "sq_upper_sniper"];
+    var defenseGroups = [
+        ["sq_wave0_f1", "sq_wave0_f2", "sq_wave1_f1", "sq_wave1_f2", "sq_wave1_f3", "sq_wave1_f4"],
+        ["sq_wave2_f1", "sq_wave2_f2", "sq_wave2_f3", "sq_wave2_f4", "sq_int1_f1", "sq_int1_f2", "sq_int1_f3", "sq_int1_f4", "sq_int1_f5"],
+        ["sq_wave3_f1", "sq_wave3_f2", "sq_wave3_f3", "sq_wave3_f4", "sq_wave3_f5", "sq_int2_f1", "sq_int2_f2", "sq_int2_f3", "sq_int2_f4", "sq_int2_f6"],
+        ["sq_wave4_f1", "sq_wave4_f2", "sq_wave4_f3", "sq_wave4_f4", "sq_wave4_f5", "sq_wave4_f6"]
+    ];
+    var defenseActors = [[], [], ["vault-vandal-1", "vault-vandal-2"], ["vault-servitor"]];
+    function effect(id) { ctx.emit("encounter.activate", {id: id}); }
+    function objective(id) { ctx.emit("objective.activate", {id: id}); }
+    function cleared(names, collection) {
+        return names.every(function(name) { return collection[name] === true; });
+    }
+    function beginDefense(number) {
+        ctx.state.phase = "defend";
+        ctx.state.defenseWave = number;
+        effect("defense-" + number);
+        objective(number >= 3 ? "clear-final" : "defend");
+    }
+    function finishCurrentCohort() {
+        if (ctx.state.scene === "hall" && ctx.state.phase === "clear-hall") {
+            if (!cleared(hallGroups, ctx.state.clearedGroups) || !ctx.state.clearedActors["hall-captain"]) return;
+            ctx.state.hallCleared = true;
+            ctx.state.phase = "access";
+            effect("access");
+            objective("access");
+        } else if (ctx.state.scene === "vault" && ctx.state.phase === "defend") {
+            var wave = ctx.state.defenseWave;
+            if (!cleared(defenseGroups[wave - 1], ctx.state.clearedGroups) ||
+                !cleared(defenseActors[wave - 1], ctx.state.clearedActors)) return;
+            ctx.state.clearedWaves[String(wave)] = true;
+            if (wave === 1 || wave === 2) {
+                ctx.state.phase = "repair-" + wave;
+                effect(ctx.state.phase);
+                objective(ctx.state.phase);
+            } else if (wave === 3) beginDefense(4);
+            else {
+                ctx.state.defenseComplete = true;
+                ctx.state.phase = "extract";
+                effect("extract");
+                objective("extract");
+            }
+        }
+    }
+    function restoreCurrentScene() {
+        if (ctx.state.scene === "hall") {
+            if (ctx.state.accessOpened) { ctx.state.phase = "reach-vault"; effect("vault"); objective("vault"); }
+            else if (ctx.state.hallCleared) { ctx.state.phase = "access"; effect("access"); objective("access"); }
+            else { ctx.state.phase = "clear-hall"; effect("hall"); objective("clear-hall"); }
+        } else if (ctx.state.scene === "vault" && ctx.state.accessOpened) {
+            if (!ctx.state.ghostDeployed) { ctx.state.phase = "core"; effect("core"); objective("core"); }
+            else if (ctx.state.defenseComplete) { ctx.state.phase = "extract"; effect("extract"); objective("extract"); }
+            else if (ctx.state.clearedWaves["1"] && !ctx.state.repairs[0]) { ctx.state.phase = "repair-1"; effect("repair-1"); objective("repair-1"); }
+            else if (ctx.state.clearedWaves["2"] && !ctx.state.repairs[1]) { ctx.state.phase = "repair-2"; effect("repair-2"); objective("repair-2"); }
+            else beginDefense(ctx.state.defenseWave || 1);
+        } else {
+            // Travel does not allocate a distant encounter or expose its token.
+            objective(ctx.state.accessOpened ? "vault" : "hall");
+        }
+    }
+    ctx.on("activity.created", function() {
+        AuthoredStrikeCommon.initialize(ctx.state);
+        ctx.state.phase = "loading";
+        ctx.state.clearedGroups = {};
+        ctx.state.clearedActors = {};
+        ctx.state.clearedWaves = {};
+        ctx.state.hallCleared = false;
+        ctx.state.accessOpened = false;
+        ctx.state.ghostDeployed = false;
+        ctx.state.repairs = [false, false];
+        ctx.state.defenseWave = 0;
+        ctx.state.defenseComplete = false;
+    });
+    ctx.on("activity.ready", function() {
+        if (ctx.state.phase !== "loading") return;
+        ctx.state.phase = "reach-hall";
+        objective("hall");
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+        if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+        else AuthoredStrikeCommon.enterScene(ctx.state, event.id);
+        ctx.state.needsRestore = false;
+        ctx.state.sceneToRestore = "";
+        restoreCurrentScene();
+    });
+    ctx.on("strike.squad", function(event) {
+        var expected = ctx.state.scene === "hall" && ctx.state.phase === "clear-hall" ? hallGroups :
+            ctx.state.scene === "vault" && ctx.state.phase === "defend" ? defenseGroups[ctx.state.defenseWave - 1] : [];
+        if (expected.indexOf(event.name) < 0 || !AuthoredStrikeCommon.observeSquad(ctx, event)) return;
+        ctx.state.clearedGroups[event.name] = true;
+        finishCurrentCohort();
+    });
+    function acceptActor(event, killed) {
+        var expected = ctx.state.scene === "hall" && ctx.state.phase === "clear-hall" ? ["hall-captain"] :
+            ctx.state.scene === "vault" && ctx.state.phase === "defend" ? defenseActors[ctx.state.defenseWave - 1] : [];
+        if (expected.indexOf(event.name) < 0 || !AuthoredStrikeCommon.accept(ctx.state, event)) return;
+        if (killed) AuthoredStrikeCommon.observeKill(ctx.state, event);
+        else AuthoredStrikeCommon.observeActor(ctx.state, event);
+        if (AuthoredStrikeCommon.actorDead(ctx.state, event.name)) ctx.state.clearedActors[event.name] = true;
+        finishCurrentCohort();
+    }
+    ctx.on("strike.actor", function(event) { acceptActor(event, false); });
+    ctx.on("strike.actor.killed", function(event) { acceptActor(event, true); });
+    ctx.on("strike.interaction", function(event) {
+        if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
+        if (ctx.state.scene === "hall" && ctx.state.phase === "access" && ctx.state.hallCleared && event.name === "access") {
+            ctx.state.accessOpened = true;
+            ctx.state.phase = "reach-vault";
+            effect("vault");
+            objective("vault");
+        } else if (ctx.state.scene === "vault" && ctx.state.accessOpened) {
+            if (ctx.state.phase === "core" && event.name === "core" && !ctx.state.ghostDeployed) {
+                ctx.state.ghostDeployed = true;
+                beginDefense(1);
+            } else if (ctx.state.phase === "repair-1" && event.name === "repair-1" && !ctx.state.repairs[0]) {
+                ctx.state.repairs[0] = true;
+                beginDefense(2);
+            } else if (ctx.state.phase === "repair-2" && event.name === "repair-2" && !ctx.state.repairs[1]) {
+                ctx.state.repairs[1] = true;
+                beginDefense(3);
+            } else if (ctx.state.phase === "extract" && ctx.state.defenseComplete && ctx.state.repairs[0] && ctx.state.repairs[1] && event.name === "extract") {
+                ctx.state.completed = true;
+                ctx.state.phase = "mission_complete";
+                effect("finished");
+                ctx.emit("activity.complete", {id: "the-archive"});
+            }
+        }
+    });
+    ctx.on("strike.observation.restarted", function() {
+        AuthoredStrikeCommon.restartObservations(ctx.state);
+        ctx.state.needsRestore = true;
+        ctx.state.sceneToRestore = ctx.state.scene;
+        ctx.state.scene = "";
+    });
+    ctx.on("combat.report", function(event) {
+        if (ctx.state.completed) return;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.kind === "death" && event.solo === true && ["clear-hall", "defend"].indexOf(ctx.state.phase) >= 0) ctx.state.interrupted = true;
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        AuthoredStrikeCommon.retry(ctx.state);
+        restoreCurrentScene();
+    });
+    ctx.on("player.respawned", function(event) {
+        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        ctx.state.interrupted = false;
+        AuthoredStrikeCommon.restartObservations(ctx.state);
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id: "the-archive"});
+    });
+})

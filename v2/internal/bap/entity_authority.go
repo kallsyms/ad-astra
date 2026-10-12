@@ -145,7 +145,7 @@ func (b *towerBubbleState) entityAuthorityResponses(token [8]byte, value EntityA
 		release.withdrawn = true
 		b.handoff = true
 		b.crossed = true
-		b.pendingScene = nil
+		b.setPendingScene(nil)
 		responses = append(responses, b.sensorMapResponse(token, slot, false))
 		b.sensorReleased[slot] = true
 	}
@@ -242,6 +242,7 @@ func (b *towerBubbleState) commitEntityAuthority(next towerBubbleState) {
 	b.handoff, b.crossed = next.handoff, next.crossed
 	b.purgeReceived = next.purgeReceived
 	b.pendingScene = next.pendingScene
+	b.pendingDestinationScene = next.pendingDestinationScene
 	b.current = next.current
 	b.sensorReleased = next.sensorReleased
 	b.sensorOwners = next.sensorOwners

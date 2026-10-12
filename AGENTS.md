@@ -193,8 +193,10 @@ ps -p <rpcs3-pid> -o pid,stat,pcpu,pmem,etime,command
 sample <rpcs3-pid> 3 -file "$RUN_DIR/rpcs3-sample.txt"
 ```
 
-PINE reporting `running` plus a changing screenshot means the game is still
-alive even if the UI appears stuck or slow.
+PINE reporting `running` and continued rendering do not prove gameplay is
+advancing: native game threads can stall while RPCS3 still presents frames.
+Check that bounded controller input changes the owned player or UI state and
+that expected gameplay traffic continues before ruling out a stall.
 
 For custom RPCS3 graphics diagnostics, edit the source under `.d1/rpcs3-src`
 and rebuild the custom target:
@@ -245,7 +247,8 @@ from old logs.
    Resume the same thread after an interruption in that session; start a new
    thread after restarting the game. Restrict the driver to screenshots and
    bounded RPCS3 controller actions; the supervising agent owns code, server,
-   traces, and system operations. Run only one controller at a time.
+   traces, and system operations. Run only one controller per emulator at a time;
+   independent emulator trials may run in parallel.
 3. Explore new routes visually first. Record measured player position and view,
    bubble identity, objective/marker changes, interactions, and corresponding
    sensor events at each milestone. Turn successful travel into a reusable
@@ -437,8 +440,13 @@ When using a patched EBOOT/ELF:
 
 ## Coordination
 
-If delegating to subagents, run only one subagent at a time in this repo. Give
-the subagent the current notes/capture paths and require the same standard
+Subagents may work in parallel with explicit ownership of files, tasks, and
+trial hosts. Coordinate changes to shared code and access to shared RE tools;
+each emulator must have one controller owner. Independent trials must use
+separate server state, emulator profiles, and RPCN identities. The coordinating
+agent tracks ownership, reviews results, and integrates shared changes.
+
+Give each subagent the current notes/capture paths and require the same standard
 tooling: `tools/rpcs3ctl.py` for RPCS3, the custom RPCS3 build with local
 GDB/PINE fixes, tracked captures under `captures/ps3/`, and patch manifests
 under `progress_logs/patch_manifests/`.

@@ -26,17 +26,26 @@ type missionCompletionPolicy struct {
 }
 
 func completionPolicy(kind string) (missionCompletionPolicy, bool) {
-	for selection, definition := range activityDefinitions {
-		if definition.Kind != kind || !definition.Completes {
-			continue
-		}
-		flag, ok := investment.ActivityCompletionFlag(selection.ActivityHash)
-		if !ok {
-			return missionCompletionPolicy{}, false
-		}
-		return missionCompletionPolicy{items: append([]uint16(nil), definition.RewardItems...), history: flag.SourceSlot, activity: uint16(definition.Global.ActivityIndex), statusValue: uint32(definition.MissionLevel)}, true
+	selection, definition, found := activityCatalogEntryByKind(kind)
+	if !found {
+		return missionCompletionPolicy{}, false
 	}
-	return missionCompletionPolicy{}, false
+	return activityCompletionPolicy(selection, definition)
+}
+
+func activityCompletionPolicy(selection DirectorSelection, definition activityDefinition) (missionCompletionPolicy, bool) {
+	flag, ok := investment.ActivityCompletionFlag(selection.ActivityHash)
+	if !definition.Completes || !ok {
+		return missionCompletionPolicy{}, false
+	}
+	return missionCompletionPolicy{items: append([]uint16(nil), definition.RewardItems...), history: flag.SourceSlot, activity: uint16(definition.Global.ActivityIndex), statusValue: uint32(definition.MissionLevel)}, true
+}
+
+func (a *activityInstance) completionPolicy() (missionCompletionPolicy, bool) {
+	if a.policy != nil {
+		return activityCompletionPolicy(a.selection, *a.policy)
+	}
+	return completionPolicy(a.kind)
 }
 
 func (a *activityInstance) completeMission(ctx context.Context) error {
@@ -46,8 +55,17 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 // The drain caller supplies a projection bound to its pre-drain snapshot.
 // No projection may reacquire the game mutex while Drain holds it.
 func (a *activityInstance) completeMissionWithProject(ctx context.Context, project func(context.Context, game.Command) error) error {
+	return a.completeMissionForCommand(ctx, project, game.Command{})
+}
+
+func (a *activityInstance) completeMissionForCommand(ctx context.Context, project func(context.Context, game.Command) error, command game.Command) error {
+	return a.completeMissionForSnapshot(ctx, project, command, a.game.Snapshot().State)
+}
+
+// Drain passes its saved snapshot because the runtime mutex is held during delivery.
+func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, project func(context.Context, game.Command) error, command game.Command, state map[string]any) error {
 	primary := a.sockets[0]
-	policy, ok := completionPolicy(a.kind)
+	policy, ok := a.completionPolicy()
 	if !ok || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
 		return fmt.Errorf("mission reward services unavailable")
 	}
@@ -67,6 +85,14 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	if err != nil {
 		return err
 	}
+	// A new admitted client may own an initial zero scoreboard while this
+	// durable completion is still pending. Reassert its earned statistics
+	// through the normal owned publisher before any award or Results retry.
+	if stats := state["stats"]; stats != nil {
+		if err := a.projectMissionStatsState(ctx, stats); err != nil {
+			return err
+		}
+	}
 	owner := strings.SplitN(a.owner, "/", 2)
 	if len(owner) != 2 {
 		return fmt.Errorf("invalid mission owner")
@@ -83,12 +109,12 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 			return err
 		}
 		itemKinds := policy.items
-		if a.kind == "devils-lair" {
+		if adapter := a.missionAdapter(); adapter != nil && adapter.CompletionRewards != nil {
 			character, e := store.Character(ctx, owner[1])
 			if e != nil {
 				return e
 			}
-			itemKinds, err = investment.DevilsLairRewards(a.id, owner[1], character.Class, character.Level)
+			itemKinds, err = adapter.CompletionRewards(a.id, owner[1], character.Class, character.Level)
 			if err != nil {
 				return err
 			}
@@ -109,6 +135,13 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 			}
 		}
 		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: len(rewardItems) != 0}
+		award.CompletionCommandID = command.ID
+		if command.IssuedAtUnixMilli > 0 {
+			award.CompletedAtUnixMilli = command.IssuedAtUnixMilli
+		}
+		if a.policy != nil {
+			award.ActivityHash = a.selection.ActivityHash
+		}
 		// Persist only this mission's completion, never unrelated captured flags.
 		award.CompletedHistory = []int{policy.history}
 		if a.kind == "guardian-intro" {
@@ -147,6 +180,11 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		slog.Warn("mission quest progression deferred; objective baseline required", "instance_id", a.id, "error", err)
 	}
 
+	// Publish current committed weekly rewards even when an earlier
+	// results retry has already delivered its ordinary deferred item references.
+	if err = main.pushWeeklyCompletionAwards(ctx, owner[1], receipt); err != nil {
+		return err
+	}
 	if found && receipt.DeferItemsUntilReturn {
 		pending, err := store.PendingActivityAwards(ctx, owner[1])
 		if err != nil {
@@ -300,7 +338,8 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 	// Each adapter can supply its native results preparation. Guardian uses
 	// the ship cinematic's retirement instead of an immediate controller change.
 	resultsName := strings.ReplaceAll(a.kind, "-", "_")
-	if _, err := storyEffectCommands("results.prepare/" + resultsName); err == nil || a.kind == "devils-lair" || a.isCrotasEnd() {
+	adapter := a.missionAdapter()
+	if _, err := storyEffectCommands("results.prepare/" + resultsName); err == nil || adapter != nil && adapter.PrepareResults {
 		if err = project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err
 		}

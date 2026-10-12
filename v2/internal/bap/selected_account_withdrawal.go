@@ -25,7 +25,7 @@ func (e *selectedAccountEntityPublication) valid(s *Session) bool {
 	if b.sensorOwners != before.sensorOwners || b.sensorReleased != before.sensorReleased || b.handoff != before.handoff || b.crossed != before.crossed || b.purgeReceived != before.purgeReceived {
 		return false
 	}
-	if !bytes.Equal(b.pendingScene, before.pendingScene) {
+	if !bytes.Equal(b.pendingScene, before.pendingScene) || b.pendingDestinationScene != before.pendingDestinationScene {
 		return false
 	}
 	if b.current == nil || before.current == nil {

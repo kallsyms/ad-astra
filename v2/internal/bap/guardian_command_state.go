@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/fnv"
+	"math"
 	"slices"
 )
 
@@ -71,7 +72,14 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 	case ObjectInitialState:
 		old, exists := previous.(ObjectInitialState)
 		next.Generation = old.Generation
-		if (!exists || !old.Enabled) && next.Enabled {
+		// Managed objects (definition+68) retain an existing entity when merely
+		// disabled. Native002151d0 retires it through00215104 only when this
+		// generation advances. Explicit Restart also supports a disabled final
+		// state, so an earned carry deposit can consume the old attachment.
+		if restart || ((!exists || !old.Enabled) && next.Enabled) {
+			if old.Generation < 0 || old.Generation == math.MaxInt32 {
+				return key, missionSensorApplication{}, fmt.Errorf("object generation exhausted or invalid")
+			}
 			next.Generation++
 		}
 		state = next

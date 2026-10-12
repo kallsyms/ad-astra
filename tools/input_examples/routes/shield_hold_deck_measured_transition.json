@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mission": "Shield Brothers measured Hold to Deck doorway",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08c194eeed0b1087ba8ba80f",
+  "hops": [
+    {
+      "id": "hold-measured-deck-threshold",
+      "position": [
+        95.4910659790039,
+        72.68463134765625,
+        33.8421745300293
+      ],
+      "angles": [
+        2.0384132862091064,
+        4.284860111170019e-08
+      ],
+      "required_loaded_bubble": 96,
+      "from_bubble": 96,
+      "to_bubble": 88,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.5
+        }
+      ],
+      "dwell_seconds": 3,
+      "source_evidence": "captures/rpcs3/analysis/20261009-dreadnaught-trials/shield-trial3-hold-deck-transition-native.json. Actual post-tank open-exit movement admitted Deck88. Requires tank gate opened; no clearance or kill credit from landing. Derived shortened route has not been independently replayed."
+    }
+  ]
+}

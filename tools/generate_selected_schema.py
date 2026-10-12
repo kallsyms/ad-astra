@@ -9,15 +9,16 @@ from decode_bap_schema_bits import ElfImageClient, read_fields, schema_root_layo
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--elf', type=Path, required=True)
+    p.add_argument('--roots', type=Path, default=Path(__file__).with_name('selected_schema_roots.json'),
+                   help='Maintained schema root manifest; all nested descriptors are included')
     p.add_argument('--root', type=lambda x: int(x, 0), action='append', help='Additional schema root to export')
     p.add_argument('--output', type=Path, default=Path('internal/bapwire/schema.json'))
     args = p.parse_args()
     client = ElfImageClient(args.elf, 0x10000)
-    schemas, todo = {}, [0x80801714, 0x808018c7, 0x808017fd,
-                        0x80800357, 0x808005d9, 0x80800830, 0x80802c30,
-                        0x80801732, 0x8080228d, 0x808005c3, 0x808009ed, 0x80800b8f,
-                        0x80800c56, 0x8080071e, 0x80800556, 0x808008d0, 0x80800540,
-                        0x8080048a, 0x80803167, 0x80802b18] + (args.root or [])
+    roots = json.loads(args.roots.read_text())
+    if not isinstance(roots, list) or not roots or len(roots) != len(set(roots)):
+        raise ValueError('schema root manifest must be a nonempty list of distinct handles')
+    schemas, todo = {}, [int(handle, 16) for handle in roots] + (args.root or [])
     while todo:
         handle = todo.pop()
         if str(handle) in schemas:

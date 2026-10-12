@@ -14,6 +14,9 @@ type ObjectInitialArgument struct {
 	Fields14E4 *ObjectArgument14E4     `json:"fields_14e4,omitempty"`
 	Patrol     *PatrolTerminalArgument `json:"patrol,omitempty"`
 	Timer      *ObjectTimerArgument    `json:"timer,omitempty"`
+	// Empty schema8080063a asks native0021546c to append80800478 while the
+	// object retains a valid, nonremoved entity. It has no scalar payload.
+	ReportBoundEntity bool `json:"report_bound_entity,omitempty"`
 }
 
 // ObjectTimerArgument is808027e9, consumed by the object's8080292d timer
@@ -129,10 +132,17 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 		if argument.Timer != nil {
 			branches++
 		}
+		if argument.ReportBoundEntity {
+			branches++
+		}
 		if branches != 1 {
 			return fmt.Errorf("exactly one dynamic argument schema required")
 		}
 		w.WriteBit(true)
+		if argument.ReportBoundEntity {
+			w.WriteUint(0x8080063a, 32)
+			continue
+		}
 		if timer := argument.Timer; timer != nil {
 			if math.IsNaN(float64(timer.Timer.Rate)) || math.IsInf(float64(timer.Timer.Rate), 0) {
 				return fmt.Errorf("nonfinite object timer rate")

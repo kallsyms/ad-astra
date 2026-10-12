@@ -103,6 +103,25 @@ func (p PlayerFilterPredicate) writeFilter(w *SchemaBitWriter) error {
 	return writeObjectFilterHeader(w, 0x808008f2, p.Operation)
 }
 
+// PlayerSensorReferenceFilterPredicate (808005f2) resolves one family12
+// player controller through00210a20/002106c0, then obtains its unit through
+// controller+130 and00158b20. Native00286a28 returns no entity for an unresolved
+// player. It does not enumerate all players or test an attached effect.
+type PlayerSensorReferenceFilterPredicate struct {
+	Operation ObjectFilterOperation
+	Player    SensorReference
+}
+
+func (p PlayerSensorReferenceFilterPredicate) writeFilter(w *SchemaBitWriter) error {
+	if p.Player.Family != 12 || p.Player.Index < 0 || p.Player.Registry == EmptyDefinitionHash {
+		return fmt.Errorf("player filter requires an allocated family12 reference")
+	}
+	if err := writeObjectFilterHeader(w, 0x808005f2, p.Operation); err != nil {
+		return err
+	}
+	return p.Player.write(w)
+}
+
 // PlayerEffectFilterPredicate (80800623) enumerates attached player components
 // through interface808027dc. Native00581308 passes Identifier to00291dc0;
 // implementation004a0cb4 compares it to the8080255d definition's +54 field.

@@ -18,10 +18,12 @@ type missionPublicationReceipt struct {
 	clock                 gameplayClockState
 	cinematicObservations map[StorySensorKey]uint64
 	commitStates          map[StorySensorKey]missionSensorState // Compound load/startup authority commits with its whole burst.
+	worldAuthority        *publicMissionAuthorityPublication    // Explicit new world controllers commit only after whole-write success.
 	events                []activityEventPublication
 	cityNext              cityContinuation
 	destinationLoad       *destinationPlayablePublication
 	scene                 *missionScenePublication
+	sceneLoad             *missionSceneLoadPublication
 }
 
 func (s *Session) validateMissionPublication(receipt *missionPublicationReceipt) error {
@@ -33,7 +35,10 @@ func (s *Session) validateMissionPublication(receipt *missionPublicationReceipt)
 	if receipt.retired.Load() || s.closed.Load() || s.selectedCore != receipt.core || s.resourceJoinGeneration != receipt.generation {
 		return fmt.Errorf("%w: mission publication admission changed", errStoryStreamPending)
 	}
-	return receipt.core.validateGameplayClock(receipt.clock)
+	if err := receipt.core.validateGameplayClock(receipt.clock); err != nil {
+		return err
+	}
+	return s.validatePublicMissionAuthority(receipt.core, receipt.worldAuthority)
 }
 
 func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {
@@ -46,6 +51,9 @@ func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {
 		if receipt.core.validateGameplayClock(receipt.clock) != nil {
 			return
 		}
+		if !s.commitPublicMissionAuthority(receipt.core, receipt.worldAuthority) {
+			return
+		}
 		receipt.core.retainMissionSensorStates(receipt.commitStates)
 		receipt.core.commitGameplayClock(receipt.clock)
 		receipt.core.acknowledgeGuardianObservations(receipt.cinematicObservations)
@@ -56,6 +64,9 @@ func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {
 		receipt.core.acknowledgeCityContinuation(receipt.cityNext)
 		if receipt.scene != nil {
 			receipt.core.commitOwnedPhaseScene(s.restorationWire(), receipt.scene)
+		}
+		if receipt.sceneLoad != nil {
+			receipt.core.commitMissionSceneLoad(receipt.sceneLoad)
 		}
 		receipt.written.Store(true)
 	}
@@ -337,6 +348,20 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 		s.mu.Unlock()
 		return fmt.Errorf("%w: replacement changed before frozen publication", errStoryStreamPending)
 	}
+	if batch.receipt.sceneLoad != nil {
+		rows, load, err := s.prepareMissionSceneLoad(batch.receipt.sceneLoad.target)
+		if err != nil {
+			s.mu.Unlock()
+			return err
+		}
+		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, sceneLoad: load}
+		for i := range rows {
+			rows[i].missionPublication = receipt
+		}
+		s.mu.Unlock()
+		batch.rows, batch.receipt, batch.pending, batch.prepared = clonePublicationRows(rows), receipt, nil, false
+		return nil
+	}
 	wire := *s.restorationWire()
 	clock, worldID := owner.core.publicationGameplayClock()
 	worldState := maps.Clone(owner.baseline)
@@ -378,7 +403,20 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 		}
 		rows = append(rows, row)
 	}
-	receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: clock}
+	var retained *publicMissionAuthorityPublication
+	if batch.receipt.worldAuthority != nil {
+		states := make(map[StorySensorKey]missionSensorState)
+		for key := range batch.receipt.worldAuthority.states {
+			states[key] = after[key]
+		}
+		var err error
+		retained, err = s.preparePublicMissionAuthority(owner.core, states)
+		if err != nil {
+			s.mu.Unlock()
+			return err
+		}
+	}
+	receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: clock, worldAuthority: retained}
 	for i := range rows {
 		rows[i].missionPublication = receipt
 	}

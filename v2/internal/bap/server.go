@@ -86,7 +86,8 @@ type Session struct {
 	resourcePublishMu       sync.Mutex
 	activityServiceEntropy  io.Reader // Optional owner entropy source; nil uses crypto/rand.
 	selectedCore            *selectedAccountCore
-	selectedCoreOwned       bool // Latched until this activity connection closes.
+	selectedDeparture       *selectedAccountDeparture // Successful leave permits only its final membership acknowledgement.
+	selectedCoreOwned       bool                      // Latched until this activity connection closes.
 	resourceJoin            *SelectedAccountJoin
 	resourceJoinGeneration  uint64
 	resourceJoinRole        SelectedAccountStreamRole
@@ -611,6 +612,7 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 		}
 	}
 	registry.register(session)
+	var checkpointExpiry *checkpointAuxiliaryExpiry
 	defer func() {
 		session.closed.Store(true)
 		// Release blocked writers and foreign publishers before taking retirement locks.
@@ -622,7 +624,12 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 			session.selectedCore.Publication.stopScheduling()
 		}
 		session.mu.Unlock()
-		session.cancelMissionCheckpoint()
+		if checkpointExpiry != nil {
+			// Expiry preserves only the primary operation. This closed manager's
+			// core, reservations, sensors and publication receipts are retired.
+			session.retireSelectedAccountCoreIfOwned(nil, 0)
+		}
+		session.closeMissionCheckpoint(checkpointExpiry)
 		session.closeFireteamTarget()
 		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()
@@ -659,6 +666,7 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 	for {
 		frame, err := ReadFrame(conn, s.MaxFrameBody)
 		if err != nil {
+			checkpointExpiry = session.captureCheckpointAuxiliaryExpiry(ctx, err)
 			if errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) {
 				reason = "peer_closed"
 				return
@@ -1528,6 +1536,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	if err != nil {
 		return err
 	}
+	if handled, err := s.handleDepartedMembershipAcknowledgement(req); handled {
+		return err
+	}
 	s.mu.Lock()
 	if !s.resourceServiceOwned {
 		s.serviceToken = req.ServiceToken
@@ -1720,10 +1731,14 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 				return err
 			}
 		}
-		if hash, kind, ok := directorActivityHash(req.SelectionRaw); ok && kind == directorActivityTypeStrike && !directorSelectionMatches(req.SelectionRaw, devilsLairActivity) {
+		if hash, kind, ok := directorActivityHash(req.SelectionRaw); ok && isStrikeActivityType(kind) {
 			// Matchmaking is reusable, but a strike also needs its own world
 			// admission profile. Never silently launch the Tower fallback here.
-			return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
+			selection, _ := ParseDirectorSelection(req.SelectionRaw)
+			definition, supported := activityDefinitions[selection]
+			if !supported || definition.Catalog == "" || definition.Mission == nil {
+				return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
+			}
 		}
 	}
 	var payload []byte
@@ -1755,14 +1770,14 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		definition := activityDefinitions[selection]
 		kind := definition.Kind
 		s.mu.Lock()
-		s.restorationSelected = definition.StoryProtocol && (selection.ActivityType == directorActivityTypeStory || selection.ActivityType == directorActivityTypeStrike)
+		s.restorationSelected = definition.StoryProtocol && (selection.ActivityType == directorActivityTypeStory || isStrikeActivityType(selection.ActivityType))
 		s.towerSelected = kind == "tower"
 		s.mu.Unlock()
 		selected := definition.Catalog != ""
 		if kind == "guardian-intro" {
 			selected = selected && s.guardianIntro(ctx)
 		}
-		if err := s.selectStoryInstance(ctx, selected, plain.Context, kind); err != nil {
+		if err := s.selectMissionInstance(ctx, selected, plain.Context, selection); err != nil {
 			return err
 		}
 		s.markDirectorSelection(kind == "venus", launchSelection)

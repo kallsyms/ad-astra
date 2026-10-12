@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "mission": "Blighted Chalice Hall of Wisdom104 to Shrine of Oryx72 at measured west tunnel bend",
+  "selector_hex": "08fcd4a0c4071087ba8ba80f",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Reuses only actual native-qualified resident104 west-bend floor. Earlier nominal authored row608 relocation FAILED post-write verification and is not this landing. Later actual row608 settlement and visible E/NE/W tunnel traversal are separately preserved. Original West5s crossed native72; actions split4+1 only for route-schema bound. This JSON has been validated but not replayed. Original guards/loaded104/independent settling remain mandatory; no foreign72 placement or progression write.",
+  "evidence": "captures/ps3/analysis/20261010-chalice-wisdom-earned-continuation/native-wisdom-to-shrine/receipt.json",
+  "hops": [
+    {
+      "id": "wisdom-west-bend-to-shrine",
+      "position": [
+        -167.298828125,
+        88.57920837402344,
+        -53.48572540283203
+      ],
+      "angles": [
+        3.0685389041900635,
+        0.15391595661640167
+      ],
+      "from_bubble": 104,
+      "to_bubble": 72,
+      "required_loaded_bubble": 104,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": -0.9986872601501051,
+          "y": 0.05122261623420024,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
+        }
+      ]
+    }
+  ]
+}

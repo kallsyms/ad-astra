@@ -48,6 +48,12 @@ func (s *Session) retireSelectedAccountCore() {
 // A completion waiter cannot retire a replacement admission.
 func (s *Session) retireSelectedAccountCoreIfOwned(expected *selectedAccountCore, generation uint64) bool {
 	s.retireOwnedPeerPublicationIfOwned(expected, generation)
+	return s.clearSelectedAccountCoreIfOwned(expected, generation)
+}
+
+// Core-pointer and generation checks prevent an old completion from retiring
+// a replacement. Publication retirement is performed separately by the caller.
+func (s *Session) clearSelectedAccountCoreIfOwned(expected *selectedAccountCore, generation uint64) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if expected != nil && (s.selectedCore != expected || s.resourceJoinGeneration != generation) {
@@ -56,6 +62,16 @@ func (s *Session) retireSelectedAccountCoreIfOwned(expected *selectedAccountCore
 	s.stopSensorIdle()
 	if s.selectedCore == nil {
 		return false
+	}
+	// Retirement alone is not a successful leave. leaveSelectedAccount marks
+	// this exact receipt only after all owned publications have drained.
+	s.selectedDeparture = nil
+	if s.selectedCore.Publication.leaving {
+		s.selectedDeparture = &selectedAccountDeparture{
+			core: s.selectedCore, token: s.serviceToken,
+			generation: s.resourceJoinGeneration, selection: s.selectedCore.Selection,
+			revision: s.selectedCore.Membership.Revision,
+		}
 	}
 
 	s.releasePublicSceneClaims(s.selectedCore)

@@ -10,6 +10,61 @@ type ObjectSenseState struct {
 	Values            []StoryValue
 }
 
+// ObjectBoundEntitySenseState is80800478 (native root011a79b8). Native0021546c
+// reports whether the bound entity has an attachment parent at entity+2c,
+// then resolves that direct parent through00136e58 to a player character key.
+// A non-player parent has HasParent=true and ParentCharacterKey=0.
+// Presence is useful independently: the getter emits this requested value only
+// for a valid, nonremoved bound entity, including a bound dead entity. A parent
+// is not generally a carrier; charge policy must also identify the carry object.
+type ObjectBoundEntitySenseState struct {
+	HasParent          bool   `json:"has_parent"`
+	ParentCharacterKey uint64 `json:"parent_character_key"`
+}
+
+func (s ObjectSenseState) BoundEntity() (ObjectBoundEntitySenseState, bool) {
+	var out ObjectBoundEntitySenseState
+	found := false
+	for _, value := range s.Values {
+		if value.Schema != 0x80800478 {
+			continue
+		}
+		if found || value.BoundEntity == nil || len(value.Integers) != 0 || len(value.Reals) != 0 || value.Unknown0CQuantized != nil {
+			return ObjectBoundEntitySenseState{}, false
+		}
+		out, found = *value.BoundEntity, true
+	}
+	return out, found
+}
+
+// ObjectInteractionSenseState is dynamic value80802021. The native
+// interaction component808028db emits Active from runtime+1c6 and the accepted
+// authority revision from+1c8 (00c8273c). An actual interaction changes Active
+// through00c82594/00c82424; a newer80802140 authority revision can also set it.
+// Mission policy must not force Active and then count its own echo as input.
+type ObjectInteractionSenseState struct {
+	Active   bool
+	Revision int32
+}
+
+// Interaction distinguishes an explicitly inactive value from an omitted
+// dynamic component. An absent value must not erase an earlier observation.
+func (s ObjectSenseState) Interaction() (ObjectInteractionSenseState, bool) {
+	var out ObjectInteractionSenseState
+	found := false
+	for _, value := range s.Values {
+		if value.Schema != 0x80802021 {
+			continue
+		}
+		if found || len(value.Integers) != 1 || len(value.Reals) != 0 || value.Unknown0CQuantized != nil || value.BoundEntity != nil {
+			return ObjectInteractionSenseState{}, false
+		}
+		out = ObjectInteractionSenseState{Active: value.Bool, Revision: value.Integers[0]}
+		found = true
+	}
+	return out, found
+}
+
 // ObjectState returns the family-4 interpretation without changing the legacy
 // diagnostic JSON fields. Generation acknowledges authority, SelectedPlacement
 // indexes the authored 80800406 array, and UsedPlacements records prior choices.

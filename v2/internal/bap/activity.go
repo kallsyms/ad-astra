@@ -16,6 +16,8 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
+	actorCohorts              map[string]*authoredStrikeActorCohortState
+	cinematic                 *missionCinematicState
 	checkpointAdmission       *int8
 	lastPatrolSerial          *uint32
 	patrolMission             *patrolMissionState
@@ -24,6 +26,8 @@ type activityInstance struct {
 	mu                        sync.Mutex
 	id, owner                 string
 	kind                      string
+	selection                 DirectorSelection
+	policy                    *activityDefinition // Immutable catalog policy captured for this exact launch alias.
 	game                      *game.Instance
 	startedAt                 time.Time
 	gameplayCompletedAt       time.Time
@@ -50,15 +54,16 @@ func (s *Session) missionInstance() *activityInstance {
 	defer s.mu.Unlock()
 	return s.activity
 }
-func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launchContext uint32, kinds ...string) error {
-	kind := "restoration"
-	if len(kinds) != 0 && kinds[0] != "" {
-		kind = kinds[0]
+func (s *Session) selectMissionInstance(ctx context.Context, selected bool, launchContext uint32, selection DirectorSelection) error {
+	definition, supported := activityDefinitions[selection]
+	kind := definition.Kind
+	if selected && !supported {
+		return fmt.Errorf("unknown activity selection %08x/%08x", selection.ActivityHash, selection.ActivityType)
 	}
 	s.mu.Lock()
 	old, previousContext := s.activity, s.activityLaunchContext
 	s.mu.Unlock()
-	if selected && old != nil && old.kind == kind && previousContext == launchContext {
+	if selected && old != nil && old.selection == selection && previousContext == launchContext {
 		return nil
 	}
 	var next *activityInstance
@@ -79,21 +84,22 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		}
 		id := kind + "-" + hex.EncodeToString(nonce[:])
 		var runtime *game.Instance
-		if definition, ok := game.BuiltinDefinition(kind); ok {
+		if mission, ok := definition.gameDefinition(); ok {
+			mission.ActivityHash = selection.ActivityHash
 			var err error
-			runtime, err = game.OpenDefinition(ctx, id, owner, definition, store)
+			runtime, err = game.OpenDefinition(ctx, id, owner, mission, store)
 			if err != nil {
 				return err
 			}
 			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
 				return err
 			}
-		} else if definition, ok := activityDefinitionByKind(kind); !ok || definition.Catalog == "" {
+		} else if definition.Catalog == "" {
 			return fmt.Errorf("unknown activity kind %q", kind)
 		} else if err := game.CreateUnscriptedActivity(ctx, id, owner, kind, store); err != nil {
 			return err
 		}
-		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}
+		next = &activityInstance{id: id, owner: owner, kind: kind, selection: selection, policy: &definition, game: runtime, startedAt: time.Now()}
 		if s.server != nil {
 			s.server.Metrics.WorldEvent(kind, "created")
 		}
@@ -142,12 +148,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	// Drain holds the runtime mutex while delivering its outbox. Read the
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
-	project := a.project
-	if a.kind == "devils-lair" {
-		project = func(ctx context.Context, c game.Command) error {
-			return a.projectDevilsLairState(ctx, c, snapshot.State)
-		}
-	}
+	project := a.missionProjector(snapshot.State)
 	wasProjecting := a.projectingCommands
 	a.projectingCommands = true
 	err := a.game.Drain(ctx, func(c game.Command) error {
@@ -170,7 +171,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 			return a.sendGuardianEffectLocked(ctx, s, SelectedAccountRequest{ServiceToken: token}, c.Objective)
 		}
 		if c.Type == "activity.complete" {
-			return a.completeMissionWithProject(ctx, project)
+			return a.completeMissionForSnapshot(ctx, project, c, snapshot.State)
 		}
 		if c.Type == "activity.results" {
 			return project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
@@ -195,7 +196,9 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	if err == nil {
 		a.scheduleRestorationScan(ctx)
 		a.scheduleWarmindScan(ctx)
-		a.scheduleCrotasEndDeadline(ctx)
+		if adapter := a.missionAdapter(); adapter != nil && adapter.Schedule != nil {
+			adapter.Schedule(ctx, a)
+		}
 		a.resumeMissionResults(ctx)
 		err = a.resumeGuardianCompletion(ctx)
 	}
@@ -208,20 +211,16 @@ func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAc
 	if a.retired {
 		return nil
 	}
-	if a.isCrotasEnd() {
-		if err := a.missionCombatInput(ctx, s, req); err != nil {
-			return err
-		}
-		return a.crotasEndInput(ctx, s, req)
-	}
-	if a.kind == "devils-lair" {
+	if adapter := a.missionAdapter(); adapter != nil && adapter.Input != nil {
 		if a.game == nil {
 			return nil
 		}
-		if err := a.missionCombatInput(ctx, s, req); err != nil {
-			return err
+		if adapter.CombatInput {
+			if err := a.missionCombatInput(ctx, s, req); err != nil {
+				return err
+			}
 		}
-		return a.devilsObjectiveInput(ctx, s, req)
+		return adapter.Input(ctx, a, s, req)
 	}
 	if a.kind == "warmind" {
 		if err := a.missionCombatInput(ctx, s, req); err != nil {

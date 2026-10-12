@@ -6,21 +6,18 @@ import "fmt"
 // Once a controller has owned state, neither refresh nor re-entry restores an
 // earlier demand, activation generation, interaction, or objective.
 func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefinition) error {
-	if core.Story == nil {
-		return nil
-	}
 	if core.Role != SelectedAccountPrimaryStream {
 		return nil // Shared world lifetime owns entry state across all mission labels.
+	}
+	if adapter := core.missionAdapter(); adapter != nil && adapter.InitializeScene != nil {
+		return adapter.InitializeScene(core, scene)
+	}
+	if core.Story == nil {
+		return nil
 	}
 	var annotations []namedSensorInitialState
 	var err error
 	switch {
-	case (core.Story.Kind == "crotas-end" || core.Story.Kind == "crotas-end-hard") && scene.MapBubble == 2:
-		annotations = crotasEndEntranceAnnotations()
-	case (core.Story.Kind == "crotas-end" || core.Story.Kind == "crotas-end-hard") && scene.MapBubble == 0:
-		annotations = crotasEndAbyssAnnotations()
-	case (core.Story.Kind == "crotas-end" || core.Story.Kind == "crotas-end-hard") && scene.MapBubble == 4:
-		annotations = crotasEndBridgeAnnotations()
 	case core.Story.Kind == "restoration" && scene.MapBubble == 13:
 		annotations, err = generatedRestorationDockInitialAnnotations(scene)
 	case core.Story.Kind == "warmind" && scene.MapBubble == 11:
@@ -36,6 +33,12 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 	if err != nil {
 		return err
 	}
+	return core.initializeMissionScene(scene, annotations, storySceneFilters(core.Story.Kind, scene.MapBubble))
+}
+
+// Named initial state is applied only once per owned controller. Later mission
+// commands and observed generations survive scene refresh and ordinary re-entry.
+func (core *selectedAccountCore) initializeMissionScene(scene packageSceneDefinition, annotations []namedSensorInitialState, filters []storySensorCommand) error {
 	if core.SensorAuthority == nil {
 		core.SensorAuthority = map[StorySensorKey]SensorInitialState{}
 	}
@@ -47,7 +50,7 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 		if err != nil {
 			return err
 		}
-		if !sensorResourceScopeAllows(def, core.Role) {
+		if !core.ownsSensorResource(def) {
 			return fmt.Errorf("story entry policy addresses another service's sensor %s", annotation.Name)
 		}
 		key, err := def.sensorKey()
@@ -81,10 +84,13 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 			return err
 		}
 	}
-	for _, filter := range storySceneFilters(core.Story.Kind, scene.MapBubble) {
+	for _, filter := range filters {
 		def, err := scene.sensorNamed(fmt.Sprintf("%08x", filter.Registry), filter.Name, filter.Family)
 		if err != nil {
 			return err
+		}
+		if !core.ownsSensorResource(def) {
+			return fmt.Errorf("story entry policy addresses another service's sensor %s", filter.Name)
 		}
 		key, err := def.sensorKey()
 		if err != nil {
@@ -100,14 +106,6 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 }
 
 func storySceneFilters(kind string, mapBubble int32) []storySensorCommand {
-	if kind == "crotas-end" || kind == "crotas-end-hard" {
-		switch mapBubble {
-		case 0:
-			return crotasEndAbyssFilters()
-		case 4:
-			return crotasEndSwordFilter()
-		}
-	}
 	if kind == "dark-within" && mapBubble == 8 {
 		return []storySensorCommand{{Registry: 0x41d61614, Name: "obj_placement_m1_o1b._object_filter", Family: 33, State: ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: 1051069757}}}}}
 	}

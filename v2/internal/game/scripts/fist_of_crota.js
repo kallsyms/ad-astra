@@ -1,0 +1,138 @@
+(function(ctx) {
+    var common = AuthoredStrikeCommon;
+    var ritual = "ritual_spawn_of_crota_prefab.ritual_acolytes_squad";
+    function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+    function objective(id) { ctx.emit("objective.activate", {id:id}); }
+    function restoreScene() {
+        if (ctx.state.scene === "blast") {
+            ctx.state.phase = "blast";
+            effect("blast");
+            objective("grotto");
+        } else if (ctx.state.scene === "refinery") {
+            ctx.state.phase = ctx.state.bladeDefeated ? "passage" :
+                ctx.state.ritualCleared ? "blade" : "ritual";
+            effect(ctx.state.phase);
+            objective("grotto");
+        } else if (ctx.state.scene === "grotto" && ctx.state.bladeDefeated) {
+            ctx.state.phase = ctx.state.bossStarted ? "boss" : "approach";
+            effect(ctx.state.phase);
+            objective(ctx.state.bossStarted ? "fight" : "approach");
+            if (ctx.state.bossStarted && ctx.state.thrallReleased) effect("boss-thrall");
+            if (ctx.state.bossStarted && ctx.state.acolytesReleased) effect("boss-acolytes");
+        } else {
+            objective("grotto");
+        }
+    }
+    ctx.on("activity.created", function() {
+        common.initialize(ctx.state);
+        ctx.state.phase = "loading";
+        ctx.state.ready = false;
+        ctx.state.ritualCleared = false;
+        ctx.state.bladeDefeated = false;
+        ctx.state.bossStarted = false;
+        ctx.state.thrallReleased = false;
+        ctx.state.acolytesReleased = false;
+    });
+    ctx.on("activity.ready", function() {
+        if (ctx.state.ready || ctx.state.completed) return;
+        ctx.state.ready = true;
+        restoreScene();
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
+            event.observationEpoch !== ctx.state.observationEpoch ||
+            event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+        else common.enterScene(ctx.state, event.id);
+        ctx.state.needsRestore = false;
+        ctx.state.sceneToRestore = "";
+        restoreScene();
+    });
+    ctx.on("strike.squad", function(event) {
+        if (ctx.state.scene === "refinery" && ctx.state.phase === "ritual" && event.name === ritual) {
+            if (!common.observeSquad(ctx, event)) return;
+            ctx.state.ritualCleared = true;
+            ctx.state.phase = "blade";
+            effect("blade");
+            return;
+        }
+        // Passage and reinforcement quotas stop their own finite supply. They
+        // do not replace a named boss death or require clearing optional adds.
+        common.observeSquad(ctx, event);
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "grotto" ||
+            ctx.state.phase !== "approach" || !ctx.state.bladeDefeated ||
+            event.name !== "boss_approach") return;
+        ctx.state.bossStarted = true;
+        ctx.state.phase = "boss";
+        effect("boss");
+        objective("fight");
+    });
+    function observeActor(event, killed) {
+        if (!common.accept(ctx.state, event)) return;
+        if (killed) common.observeKill(ctx.state, event);
+        else common.observeActor(ctx.state, event);
+        if (event.name === "blade" && ctx.state.scene === "refinery" &&
+            ctx.state.phase === "blade" && ctx.state.ritualCleared && common.actorDead(ctx.state, "blade")) {
+            ctx.state.bladeDefeated = true;
+            ctx.state.phase = "passage";
+            effect("passage");
+            return;
+        }
+        if (event.name !== "sardon" || ctx.state.scene !== "grotto" ||
+            ctx.state.phase !== "boss" || !ctx.state.bossStarted) return;
+        var actor = ctx.state.actors.sardon;
+        // Two ordered finite add releases reconstruct the guide's damage
+        // stages. Native quantized vitality is not a decoded retail threshold.
+        if (!killed && actor && actor.boundWitness && !actor.retired) {
+            if (!ctx.state.thrallReleased && actor.bodyVitality <= 10) {
+                ctx.state.thrallReleased = true;
+                effect("boss-thrall");
+            }
+            if (!ctx.state.acolytesReleased && actor.bodyVitality <= 5) {
+                ctx.state.acolytesReleased = true;
+                effect("boss-acolytes");
+            }
+        }
+        if (!common.actorDead(ctx.state, "sardon")) return;
+        ctx.state.completed = true;
+        ctx.state.phase = "mission_complete";
+        effect("finished");
+        ctx.emit("activity.complete", {id:"fist-of-crota"});
+    }
+    ctx.on("strike.actor", function(event) { observeActor(event, false); });
+    ctx.on("strike.actor.killed", function(event) { observeActor(event, true); });
+    ctx.on("strike.observation.restarted", function() {
+        common.restartObservations(ctx.state);
+        ctx.state.needsRestore = true;
+        ctx.state.sceneToRestore = ctx.state.scene;
+        ctx.state.scene = "";
+    });
+    ctx.on("combat.report", function(event) {
+        if (ctx.state.completed) return;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+            MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.kind === "death" && event.solo === true && ctx.state.scene === "grotto" && ctx.state.bossStarted)
+            ctx.state.interrupted = true;
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        common.retry(ctx.state);
+        ctx.state.bossStarted = false;
+        ctx.state.thrallReleased = false;
+        ctx.state.acolytesReleased = false;
+        restoreScene();
+    });
+    ctx.on("player.respawned", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        ctx.state.interrupted = false;
+        common.restartObservations(ctx.state);
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"fist-of-crota"});
+    });
+})

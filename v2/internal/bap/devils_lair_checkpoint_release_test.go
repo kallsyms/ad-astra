@@ -60,3 +60,37 @@ func TestDevilsCheckpointReleaseChecksOwnedSlotSeparately(t *testing.T) {
 		t.Fatal("accepted out-of-range slot")
 	}
 }
+
+func TestCheckpointDirectPurgeRequiresOwnedAbdicationNotAbandonment(t *testing.T) {
+	body := checkpointWillOwnedRelease(t)
+	slot := body[0]
+	release, err := (checkpointRelease{}).add(0x20, body, slot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	purge, err := release.response(17)
+	if err != nil {
+		t.Fatal("owned C20 incorrectly required optional C19", err)
+	}
+	r := newBubbleReader(purge)
+	if r.u(3) != checkpointPurgeKind || r.u(8) != 17 {
+		t.Fatal("direct purge changed kind or epoch")
+	}
+	if !bytes.Equal(readOpaqueBits(r, entityMaskBytes*8), body[1:]) || !r.padding() {
+		t.Fatal("direct purge borrowed or changed an entity mask")
+	}
+	for _, kind := range []SelectedAccountKind{0x19, 0x20} {
+		candidate := append([]byte(nil), body...)
+		if kind == 0x19 {
+			candidate = append(candidate, 0x80)
+		}
+		only, err := (checkpointRelease{}).add(kind, candidate, slot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = only.response(17)
+		if (err == nil) != (kind == 0x20) {
+			t.Fatal("abandonment alone authorized direct checkpoint purge")
+		}
+	}
+}

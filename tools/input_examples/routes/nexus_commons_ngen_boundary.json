@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "mission": "Ordinary Nexus Commons to NGEN boundary; measured floor and actual pipe corridor",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08baaef2a10c1087ba8ba80f",
+  "hops": [
+    {
+      "id": "commons-southern-floor-and-east-pipe-boundary",
+      "position": [
+        -312.60601806640625,
+        -374.11279296875,
+        25.447467803955078
+      ],
+      "angles": [
+        0,
+        0
+      ],
+      "preserve_view": false,
+      "prealign_view": true,
+      "from_bubble": 120,
+      "to_bubble": 56,
+      "required_loaded_bubble": 120,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        },
+        {
+          "kind": "press",
+          "control": "cross",
+          "seconds": 0.7,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.5
+        },
+        {
+          "kind": "press",
+          "control": "cross",
+          "seconds": 0.7,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "dwell_seconds": 2,
+      "source_evidence": "captures/rpcs3/analysis/20261009-strike-trials/nexus/fresh7-ngen-entry.json: normal eastward pipe movement, with the closed orange door bypassed, earned Current120 to 56 twice and visible Servitor admission. Source floor was separately reached and supported ordinary lateral movement with unchanged player/Current120/camera4. This composed four-action JSON merges the first two observed forward chunks to satisfy the observation limit. It has parser validation only; neither its teleport nor changed replay timing is a native pass. Require loaded Current120, exact ordinary Nexus identity, full landing/250-unit guards and normal boundary inputs. No required combat or strike-completion credit. Never retry a possibly applied failed write."
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "scope": "14 installed strike names /18 authored scenarios /70 aliases; production narrow Lair fix, broader read-only audit",
+  "source_manifest_sha256": "3c8e4e1ab90657c1bd0aaa5769f4f039928203a8154898db5978c5ea4b732981",
+  "source_files": 1265,
+  "base_revision": "e9d970bee63ca290030d7b745cd8e619c2b1cf07",
+  "captured_at_utc": "2026-10-09T02:31:19.174119+00:00",
+  "remote_scratch": "a7950x:/home/nickgregory/d1-mode-audit-20261009",
+  "validation_environment": {
+    "GOMAXPROCS": "2",
+    "go_test_parallelism": 2
+  },
+  "snapshot_paths": "git-visible go.mod/go.sum/internal/v2 and installed-strike inventory; no .git/.d1/credentials or frozen Venus directories modified",
+  "audit_source_files": [
+    {
+      "path": "captures/ps3/analysis/20261008-strike-inventory/activity-matrix.json",
+      "size": 46470,
+      "sha256": "b2b54d7469772c1ac3ffbeb45d8dee3a2e1ff27b556e6fbdfa47dd68a67ee737"
+    },
+    {
+      "path": "v2/internal/bap/activity_definitions.go",
+      "size": 16021,
+      "sha256": "7c17da48cb0f29186c056fcf90f2e0effe3f1ad4073ccafffb2ec90a6cbaaa89"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "size": 5501,
+      "sha256": "15c5ca96337afa6a6771c262332fb09e586c83a187b609aa63dabf0b774fbaa5"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike.go",
+      "size": 11372,
+      "sha256": "e5bf6840c83b53260457175a1f161bb85623929224c581269604b432d4f00a13"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_carry.go",
+      "size": 7393,
+      "sha256": "1d799b0c8a8b8cd2f82d330ff07d415e494127e20e5a0179bb93e72280fc57fb"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_carry_test.go",
+      "size": 10457,
+      "sha256": "c06336367ebb56573c15ed6c42bdbddc5d0878f682ebe01b0eb9a6371a230877"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_checkpoint.go",
+      "size": 3768,
+      "sha256": "89d1aed294f50a74809bdb47d2c4ac672a66bb98673ef8f7acce50efe6516856"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_initial.go",
+      "size": 1866,
+      "sha256": "18829563fcfbf5f6e7af16171cd1c812022488502d573a68fe13be56f03f7a08"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "size": 16726,
+      "sha256": "9727bc2537b43c2fca693ccdd561c7fc33561e3b82dd999bab459c534e26634f"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_population.go",
+      "size": 1885,
+      "sha256": "d3797fa6cb0001e134e7402ba498ced7e1f0893bc1e563815cca25a498981907"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_scene_test.go",
+      "size": 8542,
+      "sha256": "b16cdf3cfefad87ca2435cd47bb9a297589482ecc419212ebd08e844e4b3c14a"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_test.go",
+      "size": 8423,
+      "sha256": "eafb5e6ad75d61d9f3c35a11e0ff3bb7d1ed26839793a66d6b2f29b624a6ccc1"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_world_test.go",
+      "size": 5720,
+      "sha256": "651742622acdbbaadd6c6296a0a4555ee7752e48eee58cf768b9123fc3b32413"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "size": 22379,
+      "sha256": "af11ded24991c7c4d4021bbbca0d64d0d1cbecaa882c702424e221e463ac4c80"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_variant_checkpoint_test.go",
+      "size": 3242,
+      "sha256": "f31af94d63d4c85027d20deb67b786bab9cdf115140f0d606ecbe6b2fe101ff5"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_variants.go",
+      "size": 1095,
+      "sha256": "a0f8dffefd41962cb5527fb87f551c9dc4ba4186afe854a5fd240e4a91f2109d"
+    },
+    {
+      "path": "v2/internal/bap/installed_strikes.go",
+      "size": 5874,
+      "sha256": "94407fbf5ac2ac7dbff643f41b9470dbdd42b8d46d819da5002d195cf3932556"
+    },
+    {
+      "path": "v2/internal/bap/installed_strikes_generated.go",
+      "size": 21695,
+      "sha256": "c0ca6864d7095be614caed0185843ce6f25d4096acece9cedda3838fb17a9373"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+      "size": 3424,
+      "sha256": "a629661e7d25558ec9015d75ee26782e7d27b1a0e598cbe4631f54af4a2628bb"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks_test.go",
+      "size": 1716,
+      "sha256": "347121832df25b6841c2b540fa3528758df9e8afb3475a8d9c280dc677130b06"
+    },
+    {
+      "path": "v2/internal/bap/mission_completion.go",
+      "size": 18879,
+      "sha256": "0cb0dfa54a2eedb2475b86866095eadd79526c57cbb755d5b28cc552d7328b32"
+    },
+    {
+      "path": "v2/internal/bap/mission_completion_test.go",
+      "size": 24784,
+      "sha256": "cff810b0a85664c51a7b1cd4cbdc414428ca2bbb4f3f51259f1911d63bf6eb7c"
+    },
+    {
+      "path": "v2/internal/db/activity_awards.go",
+      "size": 20875,
+      "sha256": "361ef9c2cc974f805e7cb435a722c0acf4c4ec8323bd24accb78ff690ce8a9c7"
+    },
+    {
+      "path": "v2/internal/db/activity_awards_test.go",
+      "size": 15836,
+      "sha256": "9b3891f3c1dae9669d2d88667b155cf447ed4fa5270641c706320ad591ad1419"
+    },
+    {
+      "path": "v2/internal/db/weekly_awards.go",
+      "size": 2664,
+      "sha256": "56f00c8da5bc055ca69af21224fe4cb41f67f61e559e8762e45341d50b0ccc88"
+    },
+    {
+      "path": "v2/internal/db/weekly_awards_test.go",
+      "size": 10047,
+      "sha256": "8c8dd9373e57b5d1b30a7e4a48705748a19aac092aa5ff7a804a6b8278717335"
+    },
+    {
+      "path": "v2/internal/game/scripts/shield_brothers.js",
+      "size": 9952,
+      "sha256": "c6fa92b65484f82df5414cdcacceb96746407f7552107a1b4faec01a94f44b07"
+    },
+    {
+      "path": "v2/internal/game/scripts/sunless_cell.js",
+      "size": 11132,
+      "sha256": "e205a2a599e6b60c3ef59485d31d31804385629a1ead7d1efbb20d36e6ed90cf"
+    },
+    {
+      "path": "v2/internal/game/scripts/undying_mind.js",
+      "size": 10263,
+      "sha256": "cb723e9a685b7008250757455895400b01e8e7b40dbd9fca31823d72c31f7445"
+    },
+    {
+      "path": "v2/internal/game/undying_mind_definition.go",
+      "size": 1595,
+      "sha256": "01956a49e73261b20bb3593ee4711d35ce410086c580f4f84e25cb01573f1590"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "size": 5452,
+      "sha256": "93f8aa06a1647ec44c9fefe0fa657667892562d9acab60c6747be1402c39f4e9"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.json",
+      "size": 34527,
+      "sha256": "29e26c65c01eb528909e1a576d11e6d6c63814e27e040cbff1f1d24ef1f5a3c1"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies_test.go",
+      "size": 2322,
+      "sha256": "d00f1c5abe7388d208097ba22313f6a238983773ff2809514f32940d437ae195"
+    },
+    {
+      "path": "v2/internal/investment/strike_quest_policy.go",
+      "size": 2617,
+      "sha256": "c00a96b0a5de064efe8662bfef0cc3b852fb1034924841848c7549af5377a12e"
+    },
+    {
+      "path": "v2/internal/investment/strike_rewards.go",
+      "size": 2759,
+      "sha256": "25229628d31f37be84f5627d413adf8f45a928330f5b24d03e9573cb4c690551"
+    },
+    {
+      "path": "v2/internal/investment/strike_rewards_test.go",
+      "size": 1349,
+      "sha256": "c33b326962a3b7b4e21088f5e9646fa477248f47415f172f5de204248b163982"
+    }
+  ],
+  "fixed_production_files": [
+    "v2/internal/bap/installed_strikes.go",
+    "v2/internal/bap/devils_lair_variants.go",
+    "v2/internal/bap/devils_lair_variant_checkpoint_test.go"
+  ],
+  "before_regression": "Only private Lair roster clone block removed in exclusive remote scratch, focused test failed on admitted solo without search; source restored in finally and every manifest entry reverified after final tests",
+  "validation_limit": "Focused tests only; no native variant run and no full CI claim. First expanded selection failed because two historical fixture files were omitted; exact fixture copies then restored the intended test environment."
+}

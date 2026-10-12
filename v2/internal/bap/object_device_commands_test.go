@@ -29,8 +29,27 @@ func TestDeviceReversalPreservesOtherArgumentsAndNativeRevisions(t *testing.T) {
 	if _, err := reopened.record(false); err != nil {
 		t.Fatal(err)
 	}
+	repeated, err := reopened.withDeviceTargets([3]*float32{nil, nil, resourcePointer(float32(1))})
+	if err != nil || *repeated.Arguments[1].Fields != *reopened.Arguments[1].Fields {
+		t.Fatal("retry restarted an already requested device target", err)
+	}
 	fields.Channel2Revision = math.MaxInt32
 	if _, err := reopened.withDeviceTargets([3]*float32{nil, nil, resourcePointer(float32(0))}); err == nil {
 		t.Fatal("revision wrap would make the native consumer ignore the command")
+	}
+}
+
+func TestObjectDeviceTargetCannotAllocateOrResurrectObject(t *testing.T) {
+	core := selectedAccountCore{}
+	key := StorySensorKey{1, 4, 2}
+	changes := []DeviceChannelTarget{{Channel: 2, Target: 1}}
+	if _, err := core.deviceTargetState(key, changes); err == nil {
+		t.Fatal("device target implicitly allocated an object")
+	}
+	if _, _, err := core.applyMissionSensorCommand(key, ObjectInitialState{Enabled: false}, false, 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := core.deviceTargetState(key, changes); err == nil {
+		t.Fatal("device target resurrected disabled object")
 	}
 }

@@ -213,3 +213,19 @@ fresh scene/sequence evidence and preserve retained progression. Do not replace
 these predicates with elapsed time or initial empty squads, or describe their
 conservative overlap behavior as recovered retail scheduling. BAP supplies typed
 observations and projects effects; it does not own encounter completion policy.
+
+
+## Current unlocked level-40 validation
+
+The October10 ordinary167 pass is independently accepted in
+[captures/rpcs3/analysis/20261010-story-warmind-native-review/final-independent-review.json](../captures/rpcs3/analysis/20261010-story-warmind-native-review/final-independent-review.json).
+Actual Sparrow and amplifier interactions, private guards and all three required
+defense waves precede rifle destruction of the Tap’s exposed blue core. The run
+records49 owned kills, zero deaths, two once-only mission items, separate earned
+Sparrow S-10, pending0 and settled Orbit after four-second Triangle. Player
+health/super, guarded travel and measured camera aim assists are disclosed; no
+NPC vitality or mission/reward writes were used. Level40 XP was already capped
+and the associated quest was absent, so neither is new progression evidence.
+Optional entrance Dregs and retail overlapping-wave timing remain separate
+from the reconstructed sequential required-wave policy. All helpers closed;
+the healthy owned client/server session was retained for the next mission.

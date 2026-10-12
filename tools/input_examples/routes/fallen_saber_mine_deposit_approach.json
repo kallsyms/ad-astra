@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "mission": "Fallen S.A.B.E.R. actual carried-charge deposit approach",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08bc94af101087ba8ba80f",
+  "notes": [
+    "Use only after actual selected-character charge pickup in earned carry phase, with native Current128/Map16 loaded.",
+    "One standard guarded actor/physics relocation; camera0 carry uses the existing helper ownership and stationary-posture guards. Stop on refusal; no blind retry.",
+    "The native Place Relic prompt was measured here. This route reaches the prompt only; actual Square deposit and persisted interaction acknowledgement remain separate.",
+    "Source screen leaves83 missing/refused assets plus unqualified other layers/headroom. Actual settled/prompt evidence qualifies this specific floor approach."
+  ],
+  "evidence": [
+    "captures/rpcs3/analysis/20261010-saber-carry-native/actual-pickup.json",
+    "captures/rpcs3/analysis/20261010-saber-carry-native/actual-deposit.json",
+    "captures/rpcs3/analysis/20261010-saber-carry-native/independent-pickup-and-deposit-review.json"
+  ],
+  "hops": [
+    {
+      "id": "carried_deposit_prompt",
+      "position": [
+        20.263197615390514,
+        -117.15446545407575,
+        -38.95286545639601
+      ],
+      "angles": [
+        2.5566747188568115,
+        0.0
+      ],
+      "from_bubble": 128,
+      "to_bubble": 128,
+      "required_loaded_bubble": 128,
+      "preserve_view": true,
+      "expect_text": "Place Relic",
+      "dwell_seconds": 1,
+      "actions": []
+    }
+  ]
+}

@@ -7,6 +7,10 @@
 
 Completing a hop is not mission completion. Expected objective text must be
 observed after every hop; server rewards/progression require separate evidence.
+The target's supporting collision must already be loaded in the source Current.
+A pose previously safe in another Current does not establish loaded support.
+Destination-bubble checks verify subsequent native travel; they do not make
+unloaded geometry safe for the initial position write.
 """
 import argparse
 import json
@@ -98,6 +102,10 @@ def validate_route(route):
             raise ValueError('pose outside validated limits')
         if not all(isinstance(hop[k], int) and 0 <= hop[k] < 1024 for k in ('from_bubble', 'to_bubble')):
             raise ValueError('source and destination bubble required')
+        if 'required_loaded_bubble' in hop:
+            loaded = hop['required_loaded_bubble']
+            if type(loaded) is not int or not 0 <= loaded < 1024:
+                raise ValueError('required_loaded_bubble must be an integer bubble index')
         if not isinstance(hop['expect_text'], str) or (not hop['expect_text'].strip() and hop.get('verify_bubble_only') is not True):
             raise ValueError('hop requires objective text or explicit bubble-only verification')
         # Authored interaction holds can exceed the visual driver's four-second
@@ -117,6 +125,20 @@ def validate_route(route):
         if region is not None and (len(region) != 4 or not all(math.isfinite(v) and 0 <= v <= 1 for v in region) or region[0] >= region[2] or region[1] >= region[3]):
             raise ValueError('invalid text region')
     return hops
+
+
+def require_loaded_support(hop, current_bubble):
+    """Keep a known floor's residency independent of travel expectations.
+
+    This explicit pre-write requirement covers routes whose support was proved
+    in one admitted Current. Paired-spawn boundary routes need their own native
+    preload evidence; a different to_bubble is not such evidence.
+    """
+    required = hop.get('required_loaded_bubble')
+    if required is not None and current_bubble != required:
+        raise RuntimeError(
+            f"supporting collision requires loaded bubble {required} at {hop['id']}; "
+            f"current bubble is {current_bubble}")
 
 
 def live_context(remote, trace, selector, connection=None, since=0, *, require_actor=True):
@@ -228,7 +250,8 @@ def main():
             text = ocr(remote, out/'checkpoint.png')
             route['hops'].append(dict(id=args.id, objective=args.objective,
                 position=actor['position'], angles=actor['angles'], from_bubble=bubble,
-                to_bubble=bubble, actions=[], expect_text=args.objective, dwell_seconds=2,
+                to_bubble=bubble, required_loaded_bubble=bubble,
+                actions=[], expect_text=args.objective, dwell_seconds=2,
                 recorded_at=start, screenshot=str(out/'checkpoint.png'),
                 note='Observed pose; review approach/trigger actions before replay. Not an objective-completion claim.'))
             (out/'observation.json').write_text(json.dumps(dict(actor=actor, text=text, connection=conn), indent=2)+'\n')
@@ -239,6 +262,7 @@ def main():
                 _, bubble, actor = live_context(remote, args.trace, selector, conn, start)
                 if bubble != hop['from_bubble']:
                     raise RuntimeError(f"wrong source bubble at {hop['id']}")
+                require_loaded_support(hop, bubble)
                 step = dict(id=hop['id'], before=actor, started_at=time.time())
                 result['steps'].append(step)
                 if hop.get('prealign_view'):
@@ -284,6 +308,7 @@ def main():
                     _, bubble, _ = live_context(remote, args.trace, selector, conn, start, require_actor=False)
                     if bubble != hop['from_bubble']:
                         raise RuntimeError(f"source bubble changed while settling at {hop['id']}")
+                    require_loaded_support(hop, bubble)
                     step['before'] = actor
                     evidence = f"/run/shots/mission-{int(start*1000)}-{hop['id']}.json"
                     print(json.dumps(dict(hop=hop['id'], position=hop['position'], angles=hop['angles'])), flush=True)

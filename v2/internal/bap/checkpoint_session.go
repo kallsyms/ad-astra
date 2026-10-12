@@ -34,6 +34,8 @@ type checkpointSession struct {
 	player             checkpointPlayerAdmission
 	countdownPublished bool
 	respawnEvent       *game.Event
+	auxiliaryReloads   map[*Session]checkpointAuxiliaryReload
+	expiredAuxiliaries map[int]*checkpointAuxiliaryExpiry
 }
 type checkpointDelivery struct {
 	wipe         checkpointWipePublication
@@ -64,6 +66,8 @@ func (c *checkpointSession) cancel() {
 	c.countdownPublished = false
 	c.respawnEvent = nil
 	c.sourceOwner = 0
+	c.auxiliaryReloads = nil
+	c.expiredAuxiliaries = nil
 	if c.pending != nil && c.pending.owner != nil {
 		owner := c.pending.owner
 		owner.target.mu.Lock()
@@ -104,7 +108,7 @@ func (c *checkpointSession) arm(ctx context.Context, a *activityInstance, s *Ses
 	epoch, _ := state["sceneEpoch"].(float64)
 	interrupted, _ := state["interrupted"].(bool)
 	phase, _ := state["phase"].(string)
-	definition, err := missionCheckpointDefinition(a.kind, scene, phase)
+	definition, err := a.checkpointDefinition(scene, phase)
 	if err != nil || !interrupted || epoch <= 0 || epoch >= 1<<53 || generate == nil {
 		return fmt.Errorf("unsupported checkpoint encounter")
 	}
@@ -319,7 +323,7 @@ func (c *checkpointSession) live(a *activityInstance, s *Session) (checkpointLiv
 // handle must run before the generic private-bubble handler, with a.mu held.
 // It intercepts only a live, armed checkpoint; ordinary travel remains with the
 // existing handler. While the countdown runs all input is left to that handler.
-func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *Session, req SelectedAccountRequest) (bool, error) {
+func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *Session, req SelectedAccountRequest) (handled bool, returnedErr error) {
 	if c.state == nil || s == nil || a.sockets[0] != s || s.restorationSocket != 1 {
 		return false, nil
 	}
@@ -349,7 +353,7 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 			return true, err
 		}
 	}
-	if c.timer != nil || c.state.step == 0 || c.state.step == 7 {
+	if c.timer != nil || c.state.step == 0 || c.state.step == 7 && req.Kind != 0x20 && req.Kind != 0x19 {
 		return false, nil
 	}
 	selector, body, ok := selectedAccountSchemaBody(req)
@@ -376,6 +380,7 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 		return req.Kind == SAActivityClientRequestRefresh, nil
 	}
 	var report checkpointReport
+	var additionalPurge *EntityAuthorityPurge
 	switch req.Kind {
 	case SAClientAuthoritativeDataUpdate:
 		d, ok := decodeWorldAuthority(body)
@@ -384,12 +389,53 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 		}
 		report.Authority = &d
 	case 0x20, 0x19:
+		mask, err := parseEntityAuthorityMask(body, req.Kind == 0x19)
+		if err != nil || mask.SourceMapSlot > 64 {
+			return true, fmt.Errorf("malformed checkpoint entity release")
+		}
+		if mask.SourceMapSlot != byte(c.state.current.Index>>3) {
+			// Native Will300 releases Current72's slot9, then independently
+			// abandons slot0. Keep that source with the ordinary authority
+			// handler; it cannot satisfy or extend this scene's release mask.
+			return false, nil
+		}
+		if c.state.step >= 3 {
+			// Acquisition starts a new allocation lifetime in this same slot.
+			// Generationless input from the retained reset must not purge it.
+			// The owned respawn/scene retirement ends this checkpoint operation.
+			return true, nil
+		}
 		next, err := c.release.add(req.Kind, body, byte(c.state.current.Index>>3))
 		if err != nil {
 			return true, err
 		}
+		if c.state.step == 2 {
+			s.mu.Lock()
+			wire := s.restorationWire()
+			withdrawn := wire.current != nil && wire.current.Index == c.state.current.Index &&
+				wire.current.Ordinal == -1 && !wire.sensorOwners[mask.SourceMapSlot].enabled
+			s.mu.Unlock()
+			if !withdrawn {
+				return true, fmt.Errorf("checkpoint release outlived its withdrawn source")
+			}
+			purge := EntityAuthorityPurge{UnknownKind: checkpointPurgeKind}
+			for i, value := range next.Mask {
+				purge.Entities[i] = value &^ c.release.Mask[i]
+			}
+			if purge.Entities != ([entityMaskBytes]byte{}) {
+				additionalPurge = &purge
+			}
+		}
+		previous := c.release
+		defer func() {
+			// A prepared frozen delivery retains its mask for an exact retry.
+			// Failure before preparation must leave the new bits available.
+			if returnedErr != nil && c.pending == nil {
+				c.release = previous
+			}
+		}()
 		c.release = next
-		report.Released = next.Seen20 && next.Seen19
+		report.Released = next.Seen20
 		report.Purged = report.Released
 	default:
 		return false, nil
@@ -401,6 +447,9 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 	plan, err := c.state.advance(live, report, c.ownedGenerator)
 	if err != nil {
 		return true, err
+	}
+	if additionalPurge != nil {
+		plan.Actions = append(plan.Actions, checkpointAction{Kind: "purge", Purge: additionalPurge})
 	}
 
 	return true, c.deliver(ctx, a, s, plan)
@@ -498,6 +547,14 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 	releaseAck := false
 	for _, action := range plan.Actions {
 		switch action.Kind {
+		case "purge":
+			if action.Purge == nil || copyWire.epoch == 255 {
+				s.mu.Unlock()
+				return fmt.Errorf("invalid checkpoint purge continuation")
+			}
+			copyWire.epoch++
+			body := action.Purge.acknowledgement(copyWire.epoch)
+			rows = append(rows, copyWire.response(s.serviceToken, 0x18, body))
 		case "membership":
 			m := action.Membership
 			copyWire.revision = m.Revision
@@ -722,6 +779,7 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 	next := p.plan.Next
 	c.state = &next
 	c.pending = nil
+	c.retireCompletedAuxiliaryExpiries(ctx, a)
 	if p.wipe == checkpointWipeCountdown {
 		c.countdownPublished = true
 		if c.respawnEvent == nil {

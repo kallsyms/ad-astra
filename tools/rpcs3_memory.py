@@ -160,7 +160,7 @@ def actor_snapshot(client, address):
 
 def discover_actor_address(client):
     """Find the local player's transform in the live entity table, read-only."""
-    from rpcs3ctl import read_pid
+    from rpcs3ctl import read_pid, rpcs3_runtime_log_path
 
     if sys.platform != "linux":
         raise RuntimeError("automatic actor discovery requires Linux /proc")
@@ -181,7 +181,7 @@ def discover_actor_address(client):
     pid = read_pid()
     if not pid or Path(f"/proc/{pid}/comm").read_text().strip() != "rpcs3":
         raise RuntimeError("no owned RPCS3 process")
-    with Path("/root/.cache/rpcs3/RPCS3.log").open(errors="replace") as log:
+    with rpcs3_runtime_log_path().open(errors="replace") as log:
         match = re.search(r"vm::g_base_addr = ([0-9a-fA-F]+)", log.read(1024 * 1024))
     if not match:
         raise RuntimeError("guest mapping not found")
@@ -221,7 +221,7 @@ def discover_actor_address(client):
 
 def discover_physics_component(client, observed):
     """Find the live component after bubble loading compacts its allocation pool."""
-    from rpcs3ctl import read_pid
+    from rpcs3ctl import read_pid, rpcs3_runtime_log_path
 
     if sys.platform != "linux":
         raise RuntimeError("automatic physics discovery currently requires Linux /proc")
@@ -243,7 +243,7 @@ def discover_physics_component(client, observed):
     pid = read_pid()
     if not pid or Path(f"/proc/{pid}/comm").read_text().strip() != "rpcs3":
         raise RuntimeError("no owned RPCS3 process")
-    with Path("/root/.cache/rpcs3/RPCS3.log").open(errors="replace") as log:
+    with rpcs3_runtime_log_path().open(errors="replace") as log:
         match = re.search(r"vm::g_base_addr = ([0-9a-fA-F]+)", log.read(1024 * 1024))
     if not match:
         raise RuntimeError("guest mapping not found in RPCS3 log")
@@ -697,6 +697,8 @@ def compare(args):
 
 
 def configure(sub):
+    from rpcs3ctl import rpcs3_runtime_log_path
+
     parser = sub.add_parser(
         "memory", help="Snapshot/diff guest memory of the owned Linux RPCS3 process."
     )
@@ -745,7 +747,7 @@ def configure(sub):
     snap.add_argument("--output-dir", required=True)
     snap.add_argument("--pid", type=int)
     snap.add_argument("--ipc-port", type=int, default=28012)
-    snap.add_argument("--rpcs3-log", default="/root/.cache/rpcs3/RPCS3.log")
+    snap.add_argument("--rpcs3-log", default=str(rpcs3_runtime_log_path()))
     snap.add_argument("--start", type=lambda x: int(x, 0), default=0x10000)
     snap.add_argument("--end", type=lambda x: int(x, 0), default=0x80000000)
     snap.add_argument(

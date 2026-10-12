@@ -10,10 +10,13 @@ type activityDefinition struct {
 	WorldCatalog               string
 	PatrolController           *patrolControllerDefinition
 	Availability               *activityAvailability
+	Mission                    *missionAdapter
+	EntryUnknown48             uint32 // Authored activity descriptor+0x5c; incident field intent remains unresolved.
 	Checkpoints                *missionCheckpointPolicy
 	MissionLevel               uint8
 	StoryProtocol              bool
 	PrimaryHostsPrivateAreas   bool
+	PrimaryHostsPrivateGlobals bool
 	Completes                  bool
 	RewardItems                []uint16
 	Global                     ActivityGlobalDefinition
@@ -25,10 +28,92 @@ var activityDefinitions map[DirectorSelection]activityDefinition
 
 func init() {
 	activityDefinitions = builtinActivityDefinitions()
+	for _, strike := range []struct {
+		node       int16
+		definition activityDefinition
+	}{
+		{72, fallenSaberDefinitionFor(72, 42)},
+		{73, sunlessCellOrdinaryDefinition(73, 42)},
+		{74, shieldBrothersOrdinaryDefinition(74, 42)},
+		{75, dustPalaceTakenDefinition(75, 42)},
+		{76, cerberusVaeIIITakenDefinition(76, 42)},
+		{77, undyingMindTakenDefinition(77, 42)},
+		{78, devilsLairDefinitionFor(78, 42)},
+		{79, willOfCrotaDefinitionFor(79, 42)},
+		{80, dustPalaceDefinitionFor(80, 42)},
+		{81, cerberusVaeIIIDefinitionFor(81, 42)},
+		{82, ordinaryUndyingMindPolicy().definition(82, 42)},
+		{83, summoningPitsDefinitionFor(83, 42)},
+		{84, shadowThiefDefinitionFor(84, 42)},
+		{85, nexusActivityDefinition(85, 42)},
+		{86, wintersRunActivityDefinition(86, 42)},
+		{87, blightedChaliceDefinition(87, 42)},
+		{88, wintersRunTakenDefinition(88, 42)},
+		{89, echoChamberActivityDefinition(89, 42)},
+		{279, willOfCrotaDefinitionFor(279, 36)},
+		{280, fallenSaberDefinitionFor(280, 36)},
+		{281, sunlessCellOrdinaryDefinition(281, 36)},
+		{282, shieldBrothersOrdinaryDefinition(282, 36)},
+		{283, echoChamberActivityDefinition(283, 36)},
+		{284, shadowThiefDefinitionFor(284, 36)},
+		{285, fallenSaberDefinition()},
+		{286, fallenSaberSleeperQuestDefinition()},
+		{287, fallenSaberDefinitionFor(287, 40)},
+		{288, sunlessCellDefinition()},
+		{289, sunlessCellSwordQuestDefinition()},
+		{290, sunlessCellLevel40Definition()},
+		{291, shieldBrothersDefinition()},
+		{292, shieldBrothersShotgunQuestDefinition()},
+		{293, shieldBrothersLevel40Definition()},
+		{294, echoChamberDefinition()},
+		{295, dustPalaceTakenDefinition(295, 36)},
+		{296, cerberusVaeIIITakenDefinition(296, 36)},
+		{297, undyingMindHungerPangsDefinition()},
+		{298, undyingMindTakenDefinition(298, 36)},
+		{300, willOfCrotaDefinition()},
+		{301, dustPalaceDefinition()},
+		{302, cerberusVaeIIIDefinition()},
+		{303, undyingMindDefinition()},
+		{304, summoningPitsDefinition()},
+		{305, shadowThiefDefinition()},
+		{306, nexusDefinition()},
+		{307, wintersRunDefinition()},
+		{308, devilsLairDefinitionFor(308, 20)},
+		{309, willOfCrotaDefinitionFor(309, 20)},
+		{310, dustPalaceDefinitionFor(310, 20)},
+		{311, cerberusVaeIIIDefinitionFor(311, 20)},
+		{312, ordinaryUndyingMindPolicy().definition(312, 20)},
+		{313, summoningPitsDefinitionFor(313, 20)},
+		{314, shadowThiefDefinitionFor(314, 20)},
+		{315, nexusActivityDefinition(315, 20)},
+		{316, wintersRunActivityDefinition(316, 20)},
+		{318, willOfCrotaDefinitionFor(318, 41)},
+		{319, fallenSaberDefinitionFor(319, 41)},
+		{320, sunlessCellOrdinaryDefinition(320, 41)},
+		{321, shieldBrothersOrdinaryDefinition(321, 41)},
+		{322, echoChamberActivityDefinition(322, 41)},
+		{323, dustPalaceTakenDefinition(323, 41)},
+		{324, cerberusVaeIIITakenDefinition(324, 41)},
+		{325, undyingMindTakenDefinition(325, 41)},
+		{326, shadowThiefDefinitionFor(326, 41)},
+		{327, blightedChaliceDefinition(327, 41)},
+		{328, wintersRunTakenDefinition(328, 41)},
+		{335, blightedChaliceDefinition(335, 36)},
+		{336, blightedChaliceDefinition(336, 40)},
+		{337, wintersRunTakenDefinition(337, 36)},
+	} {
+		if err := registerInstalledStrike(activityDefinitions, strike.node, strike.definition); err != nil {
+			panic(err)
+		}
+	}
+	if err := registerMainStoryActivities(activityDefinitions); err != nil {
+		panic(err)
+	}
 }
 
 func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 	return map[DirectorSelection]activityDefinition{
+		hangarStakesSelection: hangarStakesDefinition(),
 		crotasEndActivity:     crotasEndDefinition(false),
 		crotasEndHardActivity: crotasEndDefinition(true),
 
@@ -55,8 +140,9 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 
 		reefActivity: {
 			Kind: "reef", Catalog: "reef", WorldCatalog: "reef_world", Destination: "reef",
-			PrimaryHostsPrivateAreas: true,
-			StoryProtocol:            true,
+			PrimaryHostsPrivateAreas:   true,
+			PrimaryHostsPrivateGlobals: true,
+			StoryProtocol:              true,
 			Global: ActivityGlobalDefinition{
 				ActivityIndex: 39, ActivityIdentifier: "social_landing", BubbleCount: 2,
 				InitialInsertion: 0, InitialSpawnHash: EmptyDefinitionHash,
@@ -115,14 +201,15 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		restorationActivity: {
-			Kind:          "restoration",
-			Catalog:       "restoration",
-			WorldCatalog:  "patrol_world",
-			Destination:   "cosmodrome",
-			MissionLevel:  2,
-			StoryProtocol: true,
-			Completes:     true,
-			RewardItems:   []uint16{0x80cf, 0x87e7},
+			PrimaryHostsPrivateGlobals: true,
+			Kind:                       "restoration",
+			Catalog:                    "restoration",
+			WorldCatalog:               "patrol_world",
+			Destination:                "cosmodrome",
+			MissionLevel:               2,
+			StoryProtocol:              true,
+			Completes:                  true,
+			RewardItems:                []uint16{0x80cf, 0x87e7},
 			Global: ActivityGlobalDefinition{
 				ActivityIndex:      163,
 				ActivityIdentifier: "act_cosmo_m0_5_hangar",
@@ -136,14 +223,15 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		darkWithinActivity: {
-			Kind:          "dark-within",
-			Catalog:       "dark-within",
-			WorldCatalog:  "patrol_world",
-			Destination:   "cosmodrome",
-			MissionLevel:  3,
-			StoryProtocol: true,
-			Completes:     true,
-			RewardItems:   []uint16{0x87ee, 0x80e5},
+			PrimaryHostsPrivateGlobals: true,
+			Kind:                       "dark-within",
+			Catalog:                    "dark-within",
+			WorldCatalog:               "patrol_world",
+			Destination:                "cosmodrome",
+			MissionLevel:               3,
+			StoryProtocol:              true,
+			Completes:                  true,
+			RewardItems:                []uint16{0x87ee, 0x80e5},
 			Global: ActivityGlobalDefinition{
 				ActivityIndex:      165,
 				ActivityIdentifier: "act_cosmo_m1_dome_a",
@@ -157,14 +245,15 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		warmindActivity: {
-			Kind:          "warmind",
-			Catalog:       "warmind",
-			WorldCatalog:  "patrol_world",
-			Destination:   "cosmodrome",
-			MissionLevel:  4,
-			StoryProtocol: true,
-			Completes:     true,
-			RewardItems:   []uint16{0x80e2, 0x87ea},
+			PrimaryHostsPrivateGlobals: true,
+			Kind:                       "warmind",
+			Catalog:                    "warmind",
+			WorldCatalog:               "patrol_world",
+			Destination:                "cosmodrome",
+			MissionLevel:               4,
+			StoryProtocol:              true,
+			Completes:                  true,
+			RewardItems:                []uint16{0x80e2, 0x87ea},
 			Global: ActivityGlobalDefinition{
 				ActivityIndex:      167,
 				ActivityIdentifier: "act_cosmo_m2_dome_c",
@@ -245,7 +334,8 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		cosmodromePatrolActivity: {
-			Kind: "cosmodrome-patrol",
+			PrimaryHostsPrivateGlobals: true,
+			Kind:                       "cosmodrome-patrol",
 			PatrolController: &patrolControllerDefinition{
 				Registry: "0ec11855", Name: "cosmo_patrol_controller",
 			},
@@ -341,6 +431,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		devilsLairActivity: {
+			Mission: devilsLairMissionAdapter(), EntryUnknown48: strikeEntryUnknown48,
 			Checkpoints: &missionCheckpointPolicy{
 				Roster: checkpointMatchmakingRoster, RetryType: "strike.checkpoint.retry",
 				Countdown: game.DevilsLairSoloWipeCountdown,
@@ -374,10 +465,6 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 }
 
 func activityDefinitionByKind(kind string) (activityDefinition, bool) {
-	for _, d := range activityDefinitions {
-		if d.Kind == kind {
-			return d, true
-		}
-	}
-	return activityDefinition{}, false
+	_, definition, found := activityCatalogEntryByKind(kind)
+	return definition, found
 }

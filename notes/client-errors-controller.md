@@ -12,16 +12,67 @@ only if the predicate did not choose a more specific code.
 
 ## Predicate map
 
-For predicate1, gameplay stage36 uses the older of the selected local user's
+For predicate1, gameplay stage36 selects the older of the selected local user's
 last digital-input change and last analog-stick category change. The updater
-at`0x008b3b04..0x008b3b50` stores that combined timestamp; `0x008b373c` returns
-its age. Other controller stages use the newer timestamp. Consequently,
-stick-only movement can still reach the gameplay inactivity limit. Restoration
-M's last recorded button release preceded its Orbit return by approximately900
-seconds despite movement17 seconds before exit. See
+at `0x008b3b04..0x008b3b50` retains the maximum of that selection and the prior
+combined timestamp, so the stored combined clock never regresses.
+`0x008b373c` returns its age. Other controller stages select the newer input
+timestamp. Consequently, stick-only movement can still reach the gameplay
+inactivity limit. Restoration M's last recorded button release preceded its
+Orbit return by approximately900 seconds despite movement17 seconds before exit.
+See
 [`the bounded audit`](../progress_logs/2026-09-17-restoration-inactivity.md)
-for exact addresses, clock/source bounds, and provenance. This does not call
-for forged server activity state or disabling the retail watchdog.
+for the original observation and provenance.
+
+The digital comparison normalizes two prefix bytes, 21 button bytes at source
+`+4`, and 21 unsigned pressure shorts at `+0x1a` to zero or one; it compares a
+zero-filled 192-byte snapshot. This is not a restricted named-button mask.
+The analog comparison detects changes between five dead-zone/hysteresis
+categories for each stick. Held buttons, memory aiming and movement within one
+stick category need not update the respective clock.
+
+`tools/rpcs3_inactivity_probe.py` reads the selected user's digital, analog and
+combined timestamps with exact executable, opcode, user, stage, process and
+configuration guards. Use it beside the sole controller's genuine inputs and
+confirm all three clocks advance. Short press/release pulses can be missed at
+low FPS; actor displacement or requested input duration is not sampling proof.
+Thresholds are read from the actual configuration in milliseconds. The effective
+substate comes from `0x01abf3ec` only when `0x01abf3e4` equals2, selecting config
+`+0x94/+0x98/+0x9c` for values0/1/2. No universal numeric default is established.
+
+When clock-ready byte `0x01a1d670` is zero, the native code calls `0x00106618`
+for a thread-local extended millisecond clock. The probe's explicit
+`--input-clocks-only` mode can still observe native timestamp advances, but
+current clock, ages and threshold predicates are null. It does not call a guest
+function or substitute host time. The default mode retains the ready-clock
+guard. These observations establish sampled input changes, not guaranteed
+long-term inactivity prevention. Independent native spans and guards are in
+`captures/rpcs3/analysis/20261009-client-inactivity/native-input-watchdog-contract.json`.
+
+Dread's trial6 qualified one genuine-input interval using Square reload for
+1.5 seconds, ordinary forward stick for 1.5 seconds and an L2/R2 attack for
+0.5 seconds. The digital, analog and combined clocks advanced by 78,184,
+80,000 and 80,000 milliseconds respectively from the guarded baseline. Its
+selected user0/stage36/substate0 configuration contained a 60,000ms stage
+minimum and 900,000ms inactivity threshold. These are observed trial values.
+The cached clock was unavailable, so ages remained null. After18 accepted
+rows the probe rejected a clock-ready race from1 to0; it did not bypass that
+guard or complete the requested30 seconds. The compact native samples and
+failure are preserved in
+[`dread-input-feedback-qualified.json`](../captures/rpcs3/analysis/20261009-client-inactivity/dread-input-feedback-qualified.json).
+This supports feedback checks around real input at safe spawns and between
+combat bursts. Requalify after any rejected guard; no watchdog memory write
+is required by this evidence.
+
+`tools/rpcs3_gameplay_liveness.py` packages those feedback checks into a bounded
+sole-controller diagnostic for short research intervals on a playable floor.
+Each ordinary reload and alternating strafe must advance digital, analog and
+combined timestamps. Exact guardian, process and Current-bubble loss, excessive
+travel or repeatedly negligible movement stop the loop. Its per-port flock
+excludes only another instance of this helper; the supervisor must stop it and
+verify pad teardown before using any other controller. With clock-ready0 it
+still supplies no age or deadline. Ownership, feedback and teardown tests pass;
+native long-term inactivity prevention remains unvalidated.
 
 | Predicate | Default | Native condition and useful observation |
 | ---: | --- | --- |

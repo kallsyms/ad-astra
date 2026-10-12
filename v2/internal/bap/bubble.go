@@ -203,6 +203,7 @@ type towerBubbleState struct {
 	sensorOwner               uint64
 	purgeReceived             bool // C1a request received and the server S18 purge queued.
 	pendingScene              []byte
+	pendingDestinationScene   *pendingDestinationScene
 	sharedScene               *bubbleReference // Last successfully initialized shared client scene.
 	current, requested        *bubbleReference
 	members                   []bubbleMember
@@ -516,7 +517,7 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 					s.mu.Unlock()
 					return true, err
 				}
-				b.pendingScene = body
+				b.setPendingScene(body)
 			} else {
 				responses = append(responses, b.sceneResponses(req.ServiceToken, body)...)
 			}

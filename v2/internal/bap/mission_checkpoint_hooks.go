@@ -37,7 +37,7 @@ func (a *activityInstance) armMissionCheckpoint(ctx context.Context, s *Session,
 	state := a.game.Snapshot().State
 	scene, _ := state["scene"].(string)
 	phase, _ := state["phase"].(string)
-	if !missionCheckpointPhase(a.kind, scene, phase) {
+	if !policy.supports(scene, phase) {
 		return nil
 	}
 	return a.checkpoint.arm(ctx, a, s, deathID, func() bool { return a.checkpointSolo(s) },
@@ -47,13 +47,22 @@ func (a *activityInstance) armMissionCheckpoint(ctx context.Context, s *Session,
 }
 
 func (s *Session) cancelMissionCheckpoint() {
+	s.closeMissionCheckpoint(nil)
+}
+
+func (s *Session) closeMissionCheckpoint(expiry *checkpointAuxiliaryExpiry) {
 	a := s.missionInstance()
 	if a == nil {
 		return
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	// Losing any owned stream invalidates a pending reload.
+	if expiry != nil && expiry.sessionID == s.id && a.checkpoint.expiredAuxiliaries[expiry.socket] == expiry &&
+		expiry.primaryLive(context.Background(), &a.checkpoint) {
+		a.checkpoint.retireCompletedAuxiliaryExpiries(context.Background(), a)
+		return
+	}
+	// An unexpected owned stream loss invalidates a pending reload.
 	for _, owned := range a.sockets {
 		if owned == s {
 			a.checkpoint.cancel()
@@ -73,7 +82,7 @@ func (a *activityInstance) admittedCheckpointSolo(s, main *Session) bool {
 	if !bound {
 		return false
 	}
-	definition, ok := activityDefinitionByKind(a.kind)
+	definition, ok := a.activityDefinition()
 	if !ok || definition.Catalog == "" {
 		return false
 	}

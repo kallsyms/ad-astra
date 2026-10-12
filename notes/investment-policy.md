@@ -56,6 +56,18 @@ counts validate these limited bindings; they do not recover the retail server's
 general event/predicate engine. Existing owned completion receipts, complete
 objective baselines and quest reward idempotence remain required.
 
+At the Gates step39320 binds to objective `b3d4c628`, target1: defeat Malok in
+Blighted Chalice. The generic `chalice.complete` policy covers the four installed
+aliases87/327/335/336 and requires persisted mission completion. Its command is
+emitted only by the existing earned shrine gate and current bound Malok death
+transition. The ordinary quest receipt path validates the owned character, exact
+activity, persisted outbox and owned step; duplicate or empty decisions cannot
+credit a later acquisition. This changes only the objective counter. Dreadfang,
+Return to Variks and questline stage500 are not inferred. Independent package,
+official manifest and guide evidence, behavior tests and source validation are in
+`captures/ps3/analysis/20261009-chalice-quest-credit/`. Native quest completion
+has not yet been observed.
+
 Only Invincible! 96fe and Eliksni Hunting 96f3 have supported bounty claim-history
 bindings. Their history hashes d50251e1/fab528d3 resolve through the current flag
 catalog. All 261 bounty reward declarations are available, but those declarations
@@ -104,9 +116,13 @@ retail predicates or wrap behavior; see
 
 Active quest components independently join item objective indices 02ea/02ec/02ed
 to hashes 726714903/2024917207/2024917204, target 1, and native selectors
-0367/0369/036a in 80a5f242 (808019fa, entries 80801e83). Their nested 8080479f
-requirement records remain unnamed; they are not proof of a general mission
-completion dispatcher. Invincible's 0142 similarly resolves to hash1730759188,
+0367/0369/036a in 80a5f242 (808019fa, entries 80801e83). October8 native RE
+names the nested8080479f records: runtime unlock flags enabled while an owned
+objective is incomplete. Native00c5a448 publishes them after00c40420 tests the
+objective value against its threshold. They are not mission-completion event
+bindings. See `notes/director-unlock-tables.md` and
+`captures/ps3/analysis/20261008-strike-inventory/director-quest-unlocks.json`.
+Invincible's 0142 similarly resolves to hash1730759188,
 target30, selector0184. These joins validate the current narrow policies.
 
 Native 00c3e9b0's item-add path can write an item root +0x4a flag through
@@ -124,3 +140,15 @@ in the inspected ELF does not prove arbitrary replacements are safe.
 Evidence and native instruction excerpts:
 `captures/ps3/analysis/20261003-investment-semantics/summary.json` and
 `progress_logs/2026-10-03-investment-semantics.md`.
+
+The Archive's normal activity hash `caa57e4c` now uses canonical reward Kind
+`the-archive`, matching its registered definition and persisted mission. XP3000
+and the existing completion history slot remain unchanged. The
+[normal completion regression](../captures/rpcs3/analysis/20261011-archive-reward-kind-completion-composition/independent-build-review.json)
+drains the actual pending command shape through the DB award path, preserves
+its issue time and tests failed statistics publication, retry, once-only XP,
+history and Continue. Completion statistics come from the saved pre-drain
+snapshot after exact resource admission; they do not require a synthetic
+combat event. Eleven completing registered Story policies are canonical.
+Exclusion Zone's existing `exclusion-zone` policy is dormant under a
+non-completing `mars` destination catalog and cannot currently emit an award.

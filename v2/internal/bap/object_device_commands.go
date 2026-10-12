@@ -10,6 +10,19 @@ import (
 // new interpolated targets. Native005bbea4 ignores a target whose revision is
 // not strictly newer, including a repeated open after a close.
 func (s ObjectInitialState) withDeviceTargets(targets [3]*float32) (ObjectInitialState, error) {
+	var changes []DeviceChannelTarget
+	for channel, target := range targets {
+		if target != nil {
+			changes = append(changes, DeviceChannelTarget{Channel: channel, Target: *target})
+		}
+	}
+	return s.withDeviceChannelTargets(changes)
+}
+
+func (s ObjectInitialState) withDeviceChannelTargets(targets []DeviceChannelTarget) (ObjectInitialState, error) {
+	if len(targets) == 0 || len(targets) > 3 {
+		return ObjectInitialState{}, fmt.Errorf("invalid object device target count")
+	}
 	s.Arguments = slices.Clone(s.Arguments)
 	index := -1
 	var fields ObjectArgumentFields
@@ -23,16 +36,27 @@ func (s ObjectInitialState) withDeviceTargets(targets [3]*float32) (ObjectInitia
 		index, fields = i, *argument.Fields
 	}
 	revisions := [3]*int32{&fields.Channel0Revision, &fields.Channel1Revision, &fields.Channel2Revision}
+	immediateRevisions := [3]*int32{&fields.Channel0ImmediateRevision, &fields.Channel1ImmediateRevision, &fields.Channel2ImmediateRevision}
 	values := [3]*float32{&fields.Channel0Target, &fields.Channel1Target, &fields.Channel2Target}
-	for channel, target := range targets {
-		if target == nil {
+	var seen [3]bool
+	for _, target := range targets {
+		channel := target.Channel
+		if channel < 0 || channel >= 3 || seen[channel] || math.IsNaN(float64(target.Target)) || target.Target < 0 || target.Target > 1 {
+			return ObjectInitialState{}, fmt.Errorf("invalid or duplicate object device channel")
+		}
+		seen[channel] = true
+		immediate := *immediateRevisions[channel] == *revisions[channel]
+		if *revisions[channel] > 0 && *values[channel] == target.Target && immediate == target.Immediate {
 			continue
 		}
-		if math.IsNaN(float64(*target)) || *target < 0 || *target > 1 || *revisions[channel] == math.MaxInt32 {
+		if *revisions[channel] == math.MaxInt32 {
 			return ObjectInitialState{}, fmt.Errorf("invalid device channel %d target or exhausted revision", channel)
 		}
 		*revisions[channel] = *revisions[channel] + 1
-		*values[channel] = *target
+		*values[channel] = target.Target
+		if target.Immediate {
+			*immediateRevisions[channel] = *revisions[channel]
+		}
 	}
 	if index < 0 {
 		s.Arguments = append(s.Arguments, ObjectInitialArgument{Fields: &fields})

@@ -23,6 +23,15 @@ func equipmentRecordForItem(item db.Item, items []db.Item, class string) (equipm
 	if definition, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind)); ok && definition.Visual != nil {
 		record.pattern = definition.Visual.WeaponPattern
 		record.arrangement = definition.Visual.ArrangementForClass(class)
+		if pattern, installed := investment.InstalledGhostWeaponPattern(uint16(item.RawBAPKind), definition.Hash); installed {
+			if item.PublicHash != 0 && item.PublicHash != int64(definition.Hash) {
+				return equipmentRecord{}, fmt.Errorf("conflicting installed Ghost identity %04x/%x", item.RawBAPKind, item.PublicHash)
+			}
+			record.pattern = pattern
+		}
+		if definition.BucketHash == investment.BucketHashes["ghost"] && record.pattern >= investment.InstalledGhostPatternCount {
+			return equipmentRecord{}, fmt.Errorf("unsupported installed Ghost pattern %04x/%d", item.RawBAPKind, record.pattern)
+		}
 	}
 	if record.pattern < -1 || record.pattern > 32767 || record.arrangement < -1 || record.arrangement > 32767 {
 		return equipmentRecord{}, fmt.Errorf("invalid equipment visual indices %04x", item.RawBAPKind)

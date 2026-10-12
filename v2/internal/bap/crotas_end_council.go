@@ -29,55 +29,55 @@ const crotasEndCouncilSongTemper uint32 = 0x06434647
 // 8108e004/configs8108e2b2..b8. Counts and finite cleanup cohorts are reconstructed
 // policy, not lengths of the squad template's candidate arrays.
 var crotasEndCouncilOpeningGuards = []indexedRaidPopulation{
-	{11, raidPopulation{"sq_intro_acolytes[0]", 2, 0, 8, 7}},
-	{12, raidPopulation{"sq_intro_acolytes[1]", 2, 0, 9, 8}},
-	{13, raidPopulation{"sq_intro_acolytes[2]", 2, 0, 10, 9}},
-	{14, raidPopulation{"sq_intro_acolytes[3]", 2, 0, 11, 10}},
-	{15, raidPopulation{"sq_intro_knight_1", 1, 0, 6, 5}},
-	{16, raidPopulation{"sq_intro_knight_2", 1, 0, 7, 6}},
-	{17, raidPopulation{"sq_top_cleaver_left", 1, 1, 1, 0}},
-	{18, raidPopulation{"sq_top_cleaver_right", 1, 1, 2, 1}},
-	{21, raidPopulation{"sq_left_acolytes_1", 2, 2, 4, 3}},
-	{22, raidPopulation{"sq_left_acolytes_2", 2, 2, 5, 4}},
-	{23, raidPopulation{"sq_left_cleaver_1", 1, 2, 2, 1}},
-	{24, raidPopulation{"sq_left_cleaver_2", 1, 2, 2, 1}},
-	{25, raidPopulation{"sq_right_acolytes_1", 2, 3, 2, 1}},
-	{26, raidPopulation{"sq_right_acolytes_2", 2, 3, 4, 3}},
-	{29, raidPopulation{"sq_right_cleaver_1", 1, 3, 3, 2}},
-	{30, raidPopulation{"sq_right_cleaver_2", 1, 3, 3, 2}},
-	{49, raidPopulation{"sq_intro_boomer_1", 1, 0, 5, 4}},
-	{50, raidPopulation{"sq_intro_boomer_2", 1, 0, 4, 3}},
-	{51, raidPopulation{"sq_boss_knight_1", 1, 6, 2, 1}},
-	{52, raidPopulation{"sq_boss_knight_2", 1, 6, 2, 1}},
+	{11, missionPopulation{"sq_intro_acolytes[0]", 2, 0, 8, 7}},
+	{12, missionPopulation{"sq_intro_acolytes[1]", 2, 0, 9, 8}},
+	{13, missionPopulation{"sq_intro_acolytes[2]", 2, 0, 10, 9}},
+	{14, missionPopulation{"sq_intro_acolytes[3]", 2, 0, 11, 10}},
+	{15, missionPopulation{"sq_intro_knight_1", 1, 0, 6, 5}},
+	{16, missionPopulation{"sq_intro_knight_2", 1, 0, 7, 6}},
+	{17, missionPopulation{"sq_top_cleaver_left", 1, 1, 1, 0}},
+	{18, missionPopulation{"sq_top_cleaver_right", 1, 1, 2, 1}},
+	{21, missionPopulation{"sq_left_acolytes_1", 2, 2, 4, 3}},
+	{22, missionPopulation{"sq_left_acolytes_2", 2, 2, 5, 4}},
+	{23, missionPopulation{"sq_left_cleaver_1", 1, 2, 2, 1}},
+	{24, missionPopulation{"sq_left_cleaver_2", 1, 2, 2, 1}},
+	{25, missionPopulation{"sq_right_acolytes_1", 2, 3, 2, 1}},
+	{26, missionPopulation{"sq_right_acolytes_2", 2, 3, 4, 3}},
+	{29, missionPopulation{"sq_right_cleaver_1", 1, 3, 3, 2}},
+	{30, missionPopulation{"sq_right_cleaver_2", 1, 3, 3, 2}},
+	{49, missionPopulation{"sq_intro_boomer_1", 1, 0, 5, 4}},
+	{50, missionPopulation{"sq_intro_boomer_2", 1, 0, 4, 3}},
+	{51, missionPopulation{"sq_boss_knight_1", 1, 6, 2, 1}},
+	{52, missionPopulation{"sq_boss_knight_2", 1, 6, 2, 1}},
 }
 
 var crotasEndCouncilHallGuards = [2][]indexedRaidPopulation{
 	{
-		{31, raidPopulation{"sq_left_hall_acolytes_1", 2, 4, 1, 0}},
-		{32, raidPopulation{"sq_left_hall_acolytes_2", 2, 4, 4, 3}},
-		{33, raidPopulation{"sq_left_hall_knight", 1, 4, 2, 1}},
-		{34, raidPopulation{"sq_left_hall_cleaver_1", 1, 4, 3, 2}},
-		{35, raidPopulation{"sq_left_hall_cleaver_2", 1, 4, 3, 2}},
+		{31, missionPopulation{"sq_left_hall_acolytes_1", 2, 4, 1, 0}},
+		{32, missionPopulation{"sq_left_hall_acolytes_2", 2, 4, 4, 3}},
+		{33, missionPopulation{"sq_left_hall_knight", 1, 4, 2, 1}},
+		{34, missionPopulation{"sq_left_hall_cleaver_1", 1, 4, 3, 2}},
+		{35, missionPopulation{"sq_left_hall_cleaver_2", 1, 4, 3, 2}},
 	},
 	{
-		{38, raidPopulation{"sq_right_hall_acolytes_1", 2, 5, 1, 0}},
-		{39, raidPopulation{"sq_right_hall_acolytes_2", 2, 5, 4, 3}},
-		{40, raidPopulation{"sq_right_hall_knight", 1, 5, 2, 1}},
-		{41, raidPopulation{"sq_right_hall_cleaver_1", 1, 5, 3, 2}},
-		{42, raidPopulation{"sq_right_hall_cleaver_2", 1, 5, 3, 2}},
+		{38, missionPopulation{"sq_right_hall_acolytes_1", 2, 5, 1, 0}},
+		{39, missionPopulation{"sq_right_hall_acolytes_2", 2, 5, 4, 3}},
+		{40, missionPopulation{"sq_right_hall_knight", 1, 5, 2, 1}},
+		{41, missionPopulation{"sq_right_hall_cleaver_1", 1, 5, 3, 2}},
+		{42, missionPopulation{"sq_right_hall_cleaver_2", 1, 5, 3, 2}},
 	},
 }
 
 func councilGuards(groups []indexedRaidPopulation, clear bool) []storySensorCommand {
-	populations := make([]raidPopulation, 0, len(groups))
+	populations := make([]missionPopulation, 0, len(groups))
 	for _, group := range groups {
-		population := group.raidPopulation
+		population := group.missionPopulation
 		if clear {
 			population.Count = 0
 		}
 		populations = append(populations, population)
 	}
-	return raidPopulationCommands(crotasEndCouncilRegistry, populations...)
+	return missionPopulationCommands(crotasEndCouncilRegistry, populations...)
 }
 
 func crotasEndCouncilPrepare() []storySensorCommand {
@@ -114,9 +114,9 @@ func crotasEndCouncilPopulation(name string) ([]storySensorCommand, bool) {
 		return crotasEndCouncilPrepare(), true
 	case "council-opening":
 		commands := councilGuards(crotasEndCouncilOpeningGuards, false)
-		commands = append(commands, raidPopulationCommands(crotasEndCouncilRegistry,
-			raidPopulation{"sq_left_wizard", 1, 2, 3, 2},
-			raidPopulation{"sq_right_wizard", 1, 3, 5, 4})...)
+		commands = append(commands, missionPopulationCommands(crotasEndCouncilRegistry,
+			missionPopulation{"sq_left_wizard", 1, 2, 3, 2},
+			missionPopulation{"sq_right_wizard", 1, 3, 5, 4})...)
 		// The actor config8108e2bd binds sq_boss, but dynamic quota does
 		// not adopt that named actor. Requesting both creates two Ir Yuts.
 		commands = append(commands,
@@ -131,15 +131,15 @@ func crotasEndCouncilPopulation(name string) ([]storySensorCommand, bool) {
 		return []storySensorCommand{{Role: 1, Registry: crotasEndCouncilRegistry, Name: "ho_invulnerable", Family: 24,
 			State: HolderSensorState{Filter: nullSensorReference()}}}, true
 	case "council-boss-cleared":
-		return raidPopulationCommands(crotasEndCouncilRegistry, raidPopulation{Name: "sq_boss"}), true
+		return missionPopulationCommands(crotasEndCouncilRegistry, missionPopulation{Name: "sq_boss"}), true
 	case "council-cleared":
 		commands := councilGuards(crotasEndCouncilOpeningGuards, true)
 		for _, groups := range crotasEndCouncilHallGuards {
 			commands = append(commands, councilGuards(groups, true)...)
 		}
-		commands = append(commands, raidPopulationCommands(crotasEndCouncilRegistry,
-			raidPopulation{Name: "sq_left_wizard"}, raidPopulation{Name: "sq_right_wizard"},
-			raidPopulation{Name: "sq_turret_left"}, raidPopulation{Name: "sq_turret_right"}, raidPopulation{Name: "sq_boss"})...)
+		commands = append(commands, missionPopulationCommands(crotasEndCouncilRegistry,
+			missionPopulation{Name: "sq_left_wizard"}, missionPopulation{Name: "sq_right_wizard"},
+			missionPopulation{Name: "sq_turret_left"}, missionPopulation{Name: "sq_turret_right"}, missionPopulation{Name: "sq_boss"})...)
 		return commands, true
 	}
 	for side, label := range []string{"left", "right"} {
@@ -147,7 +147,7 @@ func crotasEndCouncilPopulation(name string) ([]storySensorCommand, bool) {
 			return councilGuards(crotasEndCouncilHallGuards[side], false), true
 		}
 		if name == fmt.Sprintf("council-wizard-cleared-%d", side) {
-			return raidPopulationCommands(crotasEndCouncilRegistry, raidPopulation{Name: "sq_" + label + "_wizard"}), true
+			return missionPopulationCommands(crotasEndCouncilRegistry, missionPopulation{Name: "sq_" + label + "_wizard"}), true
 		}
 		if name == fmt.Sprintf("council-shrieker-%d", side) || name == fmt.Sprintf("council-shrieker-cleared-%d", side) {
 			count := int16(1)
@@ -167,7 +167,7 @@ func crotasEndCouncilPopulation(name string) ([]storySensorCommand, bool) {
 	}
 	for _, group := range groups {
 		if name == fmt.Sprintf("council-guard-cleared-%d", group.Index) {
-			return raidPopulationCommands(crotasEndCouncilRegistry, raidPopulation{Name: group.Name}), true
+			return missionPopulationCommands(crotasEndCouncilRegistry, missionPopulation{Name: group.Name}), true
 		}
 	}
 	return nil, false

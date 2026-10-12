@@ -110,7 +110,7 @@ func (s *Session) updateSharedTowerAuthority(ctx context.Context, a *towerInstan
 	// The source's nonempty release owns a purge barrier. A new Current may
 	// precede that purge; retain its scene until the matching claim is observed.
 	if b.handoff && !b.purgeReceived {
-		b.pendingScene = body
+		b.setPendingScene(body)
 		b.handoff = false
 		s.mu.Unlock()
 		return a.reconcileSensorOwnership(ctx)
@@ -172,7 +172,7 @@ func (s *Session) handleSharedTowerCrossingControl(ctx context.Context, a *tower
 		next.acknowledgeEntityPurge(purge)
 		if next.purgeReceived && next.pendingScene != nil {
 			scene = next.pendingScene
-			next.pendingScene = nil
+			next.setPendingScene(nil)
 		}
 	} else {
 		mask, err := parseEntityAuthorityMask(data, req.Kind == 0x19)

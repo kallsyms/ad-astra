@@ -5,6 +5,7 @@ Consumes ignored tiger-pkg extracts, never connects to RPCS3 or changes a server
 Package inventories describe possible resources, not authoritative mission state.
 """
 import argparse
+import copy
 from collections import Counter
 import hashlib
 import json
@@ -101,6 +102,57 @@ def scene_roster(catalog, object_tags, map_bubble=None, object_groups=None):
                         row['resource_groups'] = sorted(set(previous['resource_groups']) | set(row['resource_groups']))
                 rows[ident] = row
     return list(rows.values())
+
+
+def retain_primary_dependencies(selected, complete):
+    """Keep a selected mission roster plus every declared primary resource.
+
+    Registry selection is a policy aid, not a package loading boundary. A
+    directly declared group0 object can contain startup dependencies outside
+    the mission registry. Keep those bindings without importing group1 world
+    populations or inventing activation commands.
+    """
+    if selected.get('format_version') != 1:
+        raise ValueError('unsupported selected runtime catalog')
+    authored = complete['scenario']
+    if any(selected['scenario'].get(field) != authored.get(field)
+           for field in ('tag', 'name')):
+        raise ValueError('selected runtime scenario differs from authored scenario')
+    scenes = {}
+    for scene in authored['scenes']:
+        key = scene['state_hash']
+        if key in scenes:
+            raise ValueError('duplicate authored scenario state')
+        scenes[key] = scene
+    result = copy.deepcopy(selected)
+    seen = set()
+    for scene in result['scenario']['scenes']:
+        state = scene['state_hash']
+        if state in seen or state not in scenes:
+            raise ValueError('duplicate or unknown selected scenario state')
+        seen.add(state)
+        source = scenes[state]
+        if any(scene.get(field) != source.get(field) for field in
+               ('entry_tag', 'state_index', 'public', 'map_bubble')):
+            raise ValueError('selected scene differs from authored scene')
+        definitions = {}
+        for definition in source['sensors']:
+            key = definition['key'], definition['variant'], definition['index']
+            if key in definitions:
+                raise ValueError('duplicate authored sensor binding')
+            if not definition.get('resource_groups'):
+                raise ValueError('authored sensor lacks resource scope')
+            definitions[key] = definition
+        retained = set()
+        for definition in scene['sensors']:
+            key = definition['key'], definition['variant'], definition['index']
+            if key in retained or definitions.get(key) != definition:
+                raise ValueError('selected sensor differs from authored binding')
+            retained.add(key)
+        for key, definition in definitions.items():
+            if key not in retained and 0 in definition['resource_groups']:
+                scene['sensors'].append(copy.deepcopy(definition))
+    return result
 
 
 def fnv1(text):
@@ -352,8 +404,11 @@ def main():
     parser.add_argument('--live', type=Path, action='append', default=[], help='Saved read-only sensor catalog to compare')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--runtime-output', type=Path, help='Also write the compact scenario roster consumed by the server')
+    parser.add_argument('--runtime-base', type=Path, help='Retain a selected runtime roster and all directly declared primary dependencies')
     parser.add_argument('--encounter-output', type=Path, help='Also join scoped controllers, volumes, entities and supported native patterns')
     args = parser.parse_args()
+    if args.runtime_base and (args.scenario is None or not args.runtime_output):
+        parser.error('--runtime-base requires --scenario and --runtime-output')
     tags = load_tags(args.tags)
     scenes = []
     selected = {int(v, 16) for v in args.object}
@@ -402,6 +457,15 @@ def main():
                                        primary_checksum=f'{word(raw, 8):08x}',
                                        world_checksum=f'{word(raw, 12):08x}',
                                        source_hashes={tag: source['sha256'] for tag, source in result['sources'].items()}))
+        if args.runtime_base:
+            selected = json.loads(args.runtime_base.read_text())
+            source_provenance = compact['provenance']
+            compact = retain_primary_dependencies(selected, compact)
+            compact['provenance'] = {
+                **compact.get('provenance', {}),
+                **dict(selected_runtime_sha256=hashlib.sha256(args.runtime_base.read_bytes()).hexdigest(),
+                       complete_runtime_provenance=source_provenance),
+            }
         args.runtime_output.parent.mkdir(parents=True, exist_ok=True)
         args.runtime_output.write_text(json.dumps(compact, indent=2) + '\n')
     print(json.dumps(dict(summary=result['summary'], missing_tags=result['missing_tags'],

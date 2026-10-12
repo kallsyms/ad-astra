@@ -157,6 +157,9 @@ def rpcs3_cache_dir() -> Path:
 
 
 def rpcs3_runtime_log_path() -> Path:
+    configured_log = os.environ.get("RPCS3_RUNTIME_LOG")
+    if configured_log:
+        return Path(configured_log)
     return rpcs3_cache_dir() / "RPCS3.log"
 
 

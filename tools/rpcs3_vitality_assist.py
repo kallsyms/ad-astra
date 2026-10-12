@@ -21,6 +21,7 @@ DEFINITION, SCHEMA = 0x80A6A11F, 0x80AABD40
 OFFSETS = (0x20, 0x24, 0x98, 0x9C)
 BASELINE = (82.5, 82.5, 85.0, 85.0)
 BASELINES = (BASELINE, (65.0, 65.0, 85.0, 85.0))  # Level-one Guardian intro.
+MAX_PREWRITE_LIMIT_TRANSITIONS = 4
 
 
 def component_candidates(data, address, owner, definition=DEFINITION, schema=SCHEMA):
@@ -56,21 +57,13 @@ def component_is_current(client, component):
     return resolved == component and u(component+0x14) == handle
 
 
-def inspect(client, definition=DEFINITION, schema=SCHEMA, offsets=OFFSETS):
-    from rpcs3ctl import read_pid
-    from rpcs3_memory import actor_snapshot, discover_actor_address
-    if sys.platform != 'linux' or client.status()['status'] != 'running':
-        raise RuntimeError('running custom Linux RPCS3 required')
-    actor = actor_snapshot(client, discover_actor_address(client))
-    if actor['uuid'] != UUID or actor['camera']['camera_mode'] != 4:
-        raise RuntimeError('expected supported executable and first-person player')
-    owner = client.read('read32', actor['address'] - 0x90 + 0xC)
-    if owner == 0xFFFFFFFF:
-        raise RuntimeError('player owner invalid')
+def discover_owned_component(client, owner, definition, schema):
+    """Read-only arena scan shared by explicitly owned diagnostic probes."""
+    from rpcs3ctl import read_pid, rpcs3_runtime_log_path
     pid = read_pid()
     if not pid or Path(f'/proc/{pid}/comm').read_text().strip() != 'rpcs3':
         raise RuntimeError('tracked RPCS3 process required')
-    with Path('/root/.cache/rpcs3/RPCS3.log').open(errors='replace') as f:
+    with rpcs3_runtime_log_path().open(errors='replace') as f:
         match = re.search(r'vm::g_base_addr = ([0-9a-fA-F]+)', f.read(1024*1024))
     if not match:
         raise RuntimeError('guest mapping unavailable')
@@ -93,8 +86,22 @@ def inspect(client, definition=DEFINITION, schema=SCHEMA, offsets=OFFSETS):
         os.close(fd)
     found = {p for p in found if component_is_current(client, p)}
     if len(found) != 1:
-        raise RuntimeError(f'expected unique live vitality component, found {sorted(found)}')
+        raise RuntimeError(f'expected unique live owned component, found {sorted(found)}')
     component = found.pop()
+    return pid, component
+
+
+def inspect(client, definition=DEFINITION, schema=SCHEMA, offsets=OFFSETS):
+    from rpcs3_memory import actor_snapshot, discover_actor_address
+    if sys.platform != 'linux' or client.status()['status'] != 'running':
+        raise RuntimeError('running custom Linux RPCS3 required')
+    actor = actor_snapshot(client, discover_actor_address(client))
+    if actor['uuid'] != UUID or actor['camera']['camera_mode'] != 4:
+        raise RuntimeError('expected supported executable and first-person player')
+    owner = client.read('read32', actor['address'] - 0x90 + 0xC)
+    if owner == 0xFFFFFFFF:
+        raise RuntimeError('player owner invalid')
+    pid, component = discover_owned_component(client, owner, definition, schema)
     words = client.read_many([('read32', component+i) for i in (0, 8, 0x1C, *offsets)])
     if words[:3] != [definition, schema, owner]:
         raise RuntimeError('component moved while scanning')
@@ -174,6 +181,17 @@ def maintained_values(state, owner):
     return planned_values(state, 100)
 
 
+def known_limit_transition(previous, current):
+    """Only a known baseline and its own fixed100x counterpart may alternate.
+
+    A mismatch never authorizes a write. The caller must discard the complete
+    observation and reacquire every lifetime, ownership and layout guard.
+    """
+    pair = {tuple(previous), tuple(current)}
+    return any(pair == {tuple(baseline), tuple(v*100 for v in baseline)}
+               for baseline in BASELINES)
+
+
 def maintain_limits(client, seconds, output):
     if not 0 < seconds <= 600:
         raise ValueError('maintenance duration must be in(0,600] seconds')
@@ -232,6 +250,7 @@ def combined_assistance(client, seconds, output):
     probe = OwnedComponentProbe(client, first, DEFINITION, SCHEMA, OFFSETS)
     deadline = time.monotonic()+seconds
     offsets = (0x4E0, 0x4EC, 0x508, 0x514)
+    limit_transitions = 0
     with output.open('x') as log:
         def record(**fields):
             log.write(json.dumps(dict(time=time.time(), **fields))+'\n')
@@ -260,7 +279,20 @@ def combined_assistance(client, seconds, output):
                 if writes:
                     current = probe.guard(state)
                     if current['limits'] != state['limits']:
-                        raise RuntimeError('limits changed before write; inspect again')
+                        if not known_limit_transition(state['limits'], current['limits']):
+                            raise RuntimeError('limits changed before write; inspect again')
+                        limit_transitions += 1
+                        record(status='prewrite_limits_changed', owner=state['owner'],
+                               component=base, previous=state['limits'],
+                               current=current['limits'], attempt=limit_transitions)
+                        if limit_transitions > MAX_PREWRITE_LIMIT_TRANSITIONS:
+                            raise RuntimeError('limits kept changing before write; inspect again')
+                        # No planned/write call exists for this observation.
+                        # Read again through the same bound probe; never reuse
+                        # its damage words, component or proposed writes.
+                        time.sleep(.05)
+                        continue
+                    limit_transitions = 0
                     if client.read_many([('read32', base+i) for i in (0x4D0, 0x4D4)]) != [4, 0x80802C31]:
                         raise RuntimeError('damage pool changed before write')
                     # The process remains running: this PINE batch is not CPU atomic.
@@ -273,6 +305,8 @@ def combined_assistance(client, seconds, output):
                     if limit_writes and client.read_many([('read32', a) for _, a, _ in limit_writes]) != [v for _, _, v in limit_writes]:
                         raise RuntimeError('post-write limit verification failed')
                     record(status='written', owner=state['owner'], component=base)
+                else:
+                    limit_transitions = 0
             except AssistSuspended as exc:
                 record(status='suspended', reason=str(exc))
             except Exception as exc:

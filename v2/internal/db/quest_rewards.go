@@ -12,8 +12,8 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-const legendaryMarksHash = 2534352370
-const legendaryMarksCap = 200
+const legendaryMarksHash = investment.LegendaryMarksHash
+const legendaryMarksCap = investment.LegendaryMarksCap
 
 type QuestRewardClaim struct {
 	CompletedProgress QuestProgress `json:"completed_progress"`
@@ -149,14 +149,8 @@ func claimQuestRewardTx(ctx context.Context, tx *transaction, accountID, cid, ke
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	claim := QuestRewardClaim{CharacterID: cid, RuntimeKeyHex: key, StepHash: policy.StepHash, ChoiceHash: choice, ClaimedAt: now, CompletedProgress: p}
 	if policy.Marks > 0 {
-		var before int
-		e = tx.QueryRowContext(ctx, `SELECT value FROM account_currencies WHERE account_id=? AND public_hash=?`, accountID, legendaryMarksHash).Scan(&before)
-		if e != nil && !errors.Is(e, sql.ErrNoRows) {
-			return fail(e)
-		}
-		after := min(legendaryMarksCap, before+policy.Marks)
-		claim.Marks = max(0, after-before)
-		if _, e = tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?) ON CONFLICT(account_id,public_hash) DO UPDATE SET value=excluded.value`, accountID, legendaryMarksHash, before+claim.Marks); e != nil {
+		claim.Marks, e = grantCappedAccountCurrencyTx(ctx, tx, accountID, legendaryMarksHash, policy.Marks, legendaryMarksCap)
+		if e != nil {
 			return fail(e)
 		}
 	}

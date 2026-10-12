@@ -63,6 +63,7 @@ func waitStartupDelivery(t *testing.T, ctx context.Context, done <-chan error) e
 }
 
 func TestDestinationStartupOwnsLaunchPublicationLifetime(t *testing.T) {
+	useBuiltinDestinationSurveyForTest(t, venusIshtarActivity)
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "startup-delivery")
@@ -128,6 +129,7 @@ func TestDestinationStartupOwnsLaunchPublicationLifetime(t *testing.T) {
 }
 
 func TestDestinationStartupFailedWriteRebasesFullRosterAfterReplacement(t *testing.T) {
+	useBuiltinDestinationSurveyForTest(t, venusIshtarActivity)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "startup-retry")
@@ -461,6 +463,7 @@ func TestDestinationRetirementReceiptPreservesLaterMembership(t *testing.T) {
 }
 
 func TestDestinationRetirementReplacementRecoversPendingLoad(t *testing.T) {
+	useBuiltinDestinationSurveyForTest(t, moonDarkBeyondActivity)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "destination-retirement-replacement")

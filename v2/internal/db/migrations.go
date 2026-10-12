@@ -74,6 +74,10 @@ func (s *Store) migrate(ctx context.Context) error {
 			_, err := tx.ExecContext(ctx, activityCheckpointsSchema)
 			return err
 		}),
+		step("account-weekly-activity-allowances", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, accountWeeklyAwardsSchema)
+			return err
+		}),
 	})
 }
 

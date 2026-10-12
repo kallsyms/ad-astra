@@ -50,13 +50,29 @@ func directorSelectionMatches(raw []byte, activity DirectorSelection) bool {
 }
 
 const (
-	directorActivityTypeStory     uint32 = 1686739444
-	directorActivityTypeSocial    uint32 = 1589650888
-	directorActivityTypeStrike    uint32 = 4110605575
-	directorActivityTypeCinematic uint32 = 1299744814
-	directorActivityTypePatrol    uint32 = 3497767639
-	directorActivityTypeMoonRaid  uint32 = 837773392
+	directorActivityTypeStory           uint32 = 1686739444
+	directorActivityTypeSocial          uint32 = 1589650888
+	directorActivityTypeStrike          uint32 = 4110605575
+	directorActivityTypeStrikePlaylist  uint32 = 0xac34f818
+	directorActivityTypeNightfall       uint32 = 0x224e8c03
+	directorActivityTypeCinematic       uint32 = 1299744814
+	directorActivityTypeHangarCinematic uint32 = 0x833234ad // Installed node226 and actual post-Cayde automatic selection.
+	directorActivityTypePatrol          uint32 = 3497767639
+	directorActivityTypeMoonRaid        uint32 = 837773392
 )
+
+func isCinematicActivityType(kind uint32) bool {
+	return kind == directorActivityTypeCinematic || kind == directorActivityTypeHangarCinematic
+}
+
+func isStrikeActivityType(kind uint32) bool {
+	switch kind {
+	case directorActivityTypeStrike, directorActivityTypeStrikePlaylist, directorActivityTypeNightfall:
+		return true
+	default:
+		return false
+	}
+}
 
 // Activity/category pairs from hardware selections and authored Director nodes.
 // Keeping the

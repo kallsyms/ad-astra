@@ -5,10 +5,12 @@ import "fmt"
 // Descriptor-backed +48 hashes have lexical FNV-1 preimages "portal" and
 // "daily", but the native field intent is unresolved. The bounded authored,
 // manifest and native lookup is recorded in activity-entry-category-evidence.json.
-// These defaults apply only to the named selections below, not their categories.
+// The registered PS3 activity descriptor80a60d9f has the same +5c value for
+// all21 Strike-category nodes. Each supported selection still declares that
+// authored input in its definition; an unknown strike is not admitted by type.
 const (
-	devilsLairEntryUnknown48 uint32 = 0xb9d966e7
-	patrolEntryUnknown48     uint32 = 0x71aec1dc
+	strikeEntryUnknown48 uint32 = 0xb9d966e7
+	patrolEntryUnknown48 uint32 = 0x71aec1dc
 )
 
 // Core-owned primary activities retain an explicit player-entry occurrence.
@@ -54,8 +56,12 @@ func (core *selectedAccountCore) admittedEntrySelection() (DirectorSelection, bo
 	if core.City != nil {
 		return cityArrivalActivity, true
 	}
+	if isStrikeActivityType(core.Selection.ActivityType) {
+		definition, registered := activityDefinitions[core.Selection]
+		return core.Selection, registered && definition.EntryUnknown48 != 0
+	}
 	switch core.Selection {
-	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, venusIshtarActivity, devilsLairActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, towerActivity, reefActivity:
+	case guardianActivity, restorationActivity, darkWithinActivity, warmindActivity, venusIshtarActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, towerActivity, reefActivity:
 		return core.Selection, true
 	default:
 		return DirectorSelection{}, false
@@ -240,15 +246,15 @@ func (core *selectedAccountCore) activityPlayerEvent(selection DirectorSelection
 	case directorActivityTypeStory, directorActivityTypeSocial, directorActivityTypeCinematic:
 		event.Unknown44 = directorActivityTypeStory
 		event.Unknown48 = selection.ActivityType
-	case directorActivityTypeStrike:
-		if selection != devilsLairActivity {
+	case directorActivityTypeStrike, directorActivityTypeStrikePlaylist, directorActivityTypeNightfall:
+		definition, supported := activityDefinitions[selection]
+		if !supported || definition.EntryUnknown48 == 0 {
 			return event, fmt.Errorf("activity event strike category inputs unresolved for %08x", selection.ActivityHash)
 		}
-		// The original Devils' Lair startup has its selected Strike category
-		// followed by this separate hash. Descriptor-backed field48 has no
-		// established native name; this policy is bounded to that activity.
+		// Keep the descriptor input separate from the selected Strike category.
+		// Its lexical preimage does not establish the incident field's intent.
 		event.Unknown44 = selection.ActivityType
-		event.Unknown48 = devilsLairEntryUnknown48
+		event.Unknown48 = definition.EntryUnknown48
 	default:
 		if selection.ActivityType != directorActivityTypePatrol || activityDefinitions[selection].PatrolController == nil {
 			return event, fmt.Errorf("activity event category inputs unresolved for %08x", selection.ActivityType)

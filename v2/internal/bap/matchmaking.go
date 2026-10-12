@@ -139,8 +139,8 @@ func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
 	}
 	switch req.Subtype {
 	case DirectorActivitySubtypeDirectorSelection:
-		_, kind, ok := directorActivityHash(req.SelectionRaw)
-		if ok && kind == directorActivityTypeStrike {
+		selection, err := ParseDirectorSelection(req.SelectionRaw)
+		if err == nil && strikeMatchmakingAllowed(selection) {
 			m.enter(s, req.SelectionRaw, time.Now())
 		} else {
 			m.remove(s)

@@ -1,0 +1,36 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/fallen_saber.js
+var fallenSaberSource string
+
+func FallenSaberDefinition() Definition {
+	return fallenSaberDefinition(false)
+}
+
+// FallenSaberSleeperQuestDefinition credits the owned quest objective joined
+// to Director286. Weapon Frame rewards and the successor transition are unproved.
+func FallenSaberSleeperQuestDefinition() Definition {
+	return fallenSaberDefinition(true)
+}
+
+func fallenSaberDefinition(sleeperQuest bool) Definition {
+	source := fallenSaberSource
+	if sleeperQuest {
+		source = "(function(ctx) { (" + source + ")(ctx, {sleeperQuest:true}); })"
+	}
+	definition := Definition{Activity: "fallen-saber", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
+		{Type: "objective.activate", Names: []string{"approach", "warsat_deploy", "warsat", "shore_scan", "reach_bunker", "bunker", "coolant", "carry", "arena", "saber"}},
+		{Type: "objective.complete", Names: []string{"warsat", "shore_scan", "bunker", "coolant", "carry", "saber"}},
+		{Type: "encounter.activate", Names: []string{"warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
+		{Type: "activity.stats", Names: []string{"current"}},
+		{Type: "strike.quest.credit", Names: []string{"saber.complete"}},
+		{Type: "activity.complete", Names: []string{"fallen-saber"}},
+		{Type: "activity.results", Names: []string{"fallen-saber"}},
+	}}
+	if sleeperQuest {
+		definition.Commands = append(definition.Commands, CommandCapability{Type: "strike.quest.credit", Names: []string{"saber.sleeper"}})
+	}
+	return AuthoredStrikeDefinition(definition)
+}

@@ -13,7 +13,7 @@ func TestCrotaRetirementPublishesOneNewGenerationWithoutReplenishment(t *testing
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	core := &selectedAccountCore{Catalog: "crotas-end"}
-	spawn := raidPopulationCommands(crotasEndFinaleRegistry, raidPopulation{"sq_knights_red_center", 1, 4, 2, 0})[0]
+	spawn := missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{"sq_knights_red_center", 1, 4, 2, 0})[0]
 	key, err := spawn.sensorKey(core.Catalog)
 	if err != nil {
 		t.Fatal(err)
@@ -28,7 +28,7 @@ func TestCrotaRetirementPublishesOneNewGenerationWithoutReplenishment(t *testing
 		outbound: make(chan outboundBatch, 1), conn: conn, cryptoReady: true,
 		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	a.sockets[0] = s
-	commands := raidPopulationCommands(crotasEndFinaleRegistry, raidPopulation{Name: "sq_knights_red_center"})
+	commands := missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: "sq_knights_red_center"})
 	done := make(chan error, 1)
 	project := func() { done <- a.projectStoryCommands(ctx, "retire-swordbearer", commands) }
 	go project()

@@ -71,12 +71,12 @@ func crotasEndBridgeAnnotations() []namedSensorInitialState {
 // The other routes are named sg_near_lower_aco and sg_near_lower_thrall.
 // Counts are bounded encounter policy, not lengths of candidate arrays.
 func crotasEndBridgeOpening() []storySensorCommand {
-	return raidPopulationCommands(crotasEndBridgeRegistry,
-		raidPopulation{"sq_red_knight", 1, 7, 2, 1},
-		raidPopulation{"sq_near_lower_aco[0]", 3, 7, 1, 0},
-		raidPopulation{"sq_near_lower_aco[1]", 3, 7, 1, 0},
-		raidPopulation{"sq_near_lower_thrall[0]", 4, 7, 10, 8},
-		raidPopulation{"sq_near_lower_thrall[1]", 4, 7, 10, 8},
+	return missionPopulationCommands(crotasEndBridgeRegistry,
+		missionPopulation{"sq_red_knight", 1, 7, 2, 1},
+		missionPopulation{"sq_near_lower_aco[0]", 3, 7, 1, 0},
+		missionPopulation{"sq_near_lower_aco[1]", 3, 7, 1, 0},
+		missionPopulation{"sq_near_lower_thrall[0]", 4, 7, 10, 8},
+		missionPopulation{"sq_near_lower_thrall[1]", 4, 7, 10, 8},
 	)
 }
 

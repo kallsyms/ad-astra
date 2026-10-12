@@ -135,8 +135,30 @@ def component(blob, root):
                              input_indices=[struct.unpack_from(">h", blob, p)[0]
                                             for p in package.array(blob, row + 0x24,
                                                                    0x80800007, 2)],
-                             unknown_2c=f"{package.word(blob, row + 0x2c):08x}"))
-    return dict(channels=channels)
+                             writable_slot=struct.unpack_from(">h", blob, row + 0x2c)[0],
+                             unknown_2e=struct.unpack_from(">H", blob, row + 0x2e)[0]))
+
+    def named_channels(field, writable):
+        result, names = [], set()
+        for row in package.array(blob, root + field, 0x8080087b, 12):
+            scope, name, index = struct.unpack_from(">III", blob, row)
+            if index >= len(channels):
+                raise ValueError("named expression channel outside channel table")
+            identity = (scope, name)
+            if identity in names:
+                raise ValueError("duplicate scoped expression channel name")
+            names.add(identity)
+            if writable and channels[index]["writable_slot"] < 0:
+                raise ValueError("writable expression name resolves to a read-only channel")
+            result.append(dict(scope_hash=f"{scope:08x}", name_hash=f"{name:08x}",
+                               channel_index=index))
+        return result
+
+    # Native001fdbe8 searches the writable index;001fe344 writes the selected
+    # channel's retained float4 slot and marks it dirty. Getter names are a
+    # separate index. A named getter does not grant write access to its input.
+    return dict(channels=channels, writable_names=named_channels(0x88, True),
+                native_input_names=named_channels(0x90, False))
 
 
 def contextual_expression(blob, offset):

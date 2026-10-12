@@ -260,7 +260,7 @@ type selectedAccountPublicationReceipt struct {
 // Caller holds Session.mu. Only one timer belongs to this admission.
 func (s *Session) scheduleSelectedAccountPublication(ctx context.Context, core *selectedAccountCore) {
 	p := &core.Publication
-	if p.leaving || p.prepared != nil && p.prepared.rejected != nil {
+	if s.selectedCore != core || p.leaving || p.prepared != nil && p.prepared.rejected != nil {
 		return
 	}
 	if p.ctx == nil {

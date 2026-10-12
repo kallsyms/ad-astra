@@ -1,0 +1,111 @@
+program EBOOT.1.24.elf executable_sha256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+REFS 13053e0
+REFS 1342950
+REFS 1342c90
+REFS 11f7a68
+FUNCTION FUN_00c4bbcc 00c4bbcc END 00c4bf33
+
+void FUN_00c4bbcc(undefined8 param_1,short param_2,short param_3,undefined8 param_4)
+
+{
+  undefined8 uVar1;
+  int *piVar4;
+  int iVar5;
+  int iVar6;
+  int iVar7;
+  undefined8 uVar2;
+  int *piVar8;
+  int iVar9;
+  longlong lVar3;
+  int *piVar10;
+  int iVar11;
+  int iVar12;
+  int iVar13;
+  
+  uVar1 = FUN_00d98a00();
+  piVar4 = (int *)FUN_001cb820();
+  piVar10 = (int *)param_4;
+  if (param_2 != -1) {
+    iVar5 = (*(code *)**(undefined4 **)(*piVar4 + 0x188))(piVar4);
+    iVar6 = 0;
+    if (iVar5 != 0) {
+      iVar6 = 0;
+      if (*(char *)(iVar5 + 0x60) != -1) {
+        iVar6 = (*(code *)**(undefined4 **)(*piVar4 + 0x1c8))(piVar4);
+      }
+      if (*(int *)(iVar5 + 0x24) != 0) {
+        iVar5 = iVar5 + *(int *)(iVar5 + 0x24);
+        iVar11 = 0;
+        piVar8 = (int *)(iVar5 + 0x24);
+        for (iVar9 = 0; iVar9 < *piVar8; iVar9 = iVar9 + 1) {
+          iVar13 = iVar11 + *(int *)(iVar5 + 0x28);
+          iVar12 = (int)piVar8 + iVar13 + 0x14;
+          iVar7 = FUN_00c5d4fc(iVar12);
+          if ((iVar7 == 0) || (iVar7 = FUN_00c5cfd0(uVar1,iVar12), iVar7 != 0)) {
+            uVar2 = (*(code *)**(undefined4 **)(*piVar4 + 0x240))
+                              (piVar4,*(undefined2 *)((int)piVar8 + iVar13 + 0x1c));
+            if ((int)uVar2 != 0) {
+              (*(code *)**(undefined4 **)(*piVar10 + 4))
+                        (param_4,*(undefined2 *)((int)piVar8 + iVar13 + 0x1c),uVar2);
+            }
+          }
+          iVar11 = iVar11 + 0xc;
+        }
+      }
+    }
+    if (((param_3 != -1) &&
+        (iVar5 = (*(code *)**(undefined4 **)(*piVar4 + 0x188))(piVar4), iVar5 != 0)) &&
+       (*(int *)(iVar5 + 0x24) != 0)) {
+      iVar5 = iVar5 + *(int *)(iVar5 + 0x24);
+      iVar11 = 0;
+      piVar8 = (int *)(iVar5 + 0x24);
+      for (iVar9 = 0; iVar9 < *piVar8; iVar9 = iVar9 + 1) {
+        iVar13 = iVar11 + *(int *)(iVar5 + 0x28);
+        iVar12 = (int)piVar8 + iVar13 + 0x14;
+        iVar7 = FUN_00c5d4fc(iVar12);
+        if ((iVar7 == 0) || (iVar7 = FUN_00c5cfd0(uVar1,iVar12), iVar7 != 0)) {
+          uVar2 = (*(code *)**(undefined4 **)(*piVar4 + 0x240))
+                            (piVar4,*(undefined2 *)((int)piVar8 + iVar13 + 0x1c));
+          if ((int)uVar2 != 0) {
+            (*(code *)**(undefined4 **)(*piVar10 + 4))
+                      (param_4,*(undefined2 *)((int)piVar8 + iVar13 + 0x1c),uVar2);
+          }
+        }
+        iVar11 = iVar11 + 0xc;
+      }
+    }
+    if ((iVar6 != 0) &&
+       (uVar2 = (*(code *)**(undefined4 **)(*piVar4 + 0x240))(piVar4,*(undefined2 *)(iVar6 + 6)),
+       (int)uVar2 != 0)) {
+      (*(code *)**(undefined4 **)(*piVar10 + 4))(param_4,*(undefined2 *)(iVar6 + 6),uVar2);
+    }
+  }
+  piVar8 = (int *)FUN_001cb820();
+  piVar8 = (int *)(*(code *)**(undefined4 **)(*piVar8 + 0x110))();
+  if (piVar8 != (int *)0x0) {
+    iVar6 = 0;
+    for (iVar5 = 0; iVar5 < *piVar8; iVar5 = iVar5 + 1) {
+      iVar11 = iVar6 + piVar8[1];
+      iVar13 = (int)piVar8 + iVar11 + 0x14;
+      iVar9 = FUN_00c5d4fc(iVar13);
+      if (iVar9 == 0) {
+LAB_00c4bed0:
+        uVar2 = (*(code *)**(undefined4 **)(*piVar4 + 0x240))
+                          (piVar4,*(undefined2 *)((int)piVar8 + iVar11 + 0x1c));
+        if ((int)uVar2 != 0) {
+          (*(code *)**(undefined4 **)(*piVar10 + 4))
+                    (param_4,*(undefined2 *)((int)piVar8 + iVar11 + 0x1c),uVar2);
+        }
+      }
+      else {
+        lVar3 = FUN_00c3467c(uVar1);
+        iVar9 = FUN_00c5cfa4(lVar3 + 4,iVar13);
+        if (iVar9 != 0) goto LAB_00c4bed0;
+      }
+      iVar6 = iVar6 + 0xc;
+    }
+  }
+  return;
+}
+
+

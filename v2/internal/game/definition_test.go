@@ -52,6 +52,54 @@ func sampleDefinition(body string) game.Definition {
 	}
 }
 
+func TestCancelledDeadlineStaysCancelledAfterRestore(t *testing.T) {
+	store := &definitionStore{}
+	definition := game.Definition{Activity: "timer-test", Source: `(function(ctx) {
+        ctx.on("arm", function(event) {
+            ctx.state.phase = "playing";
+            ctx.state.fired = ctx.state.fired || 0;
+            ctx.state.deadline = event.deadline;
+        });
+        ctx.on("cancel", function() { delete ctx.state.deadline; });
+        ctx.on("tick", function(event) {
+            if (ctx.state.deadline !== undefined && event.now >= ctx.state.deadline) {
+                ctx.state.fired++;
+                delete ctx.state.deadline;
+            }
+        });
+    })`}
+	open := func() *game.Instance {
+		t.Helper()
+		instance, err := game.OpenDefinition(t.Context(), "timer", "owner", definition, store)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return instance
+	}
+	instance := open()
+	dispatch := func(id, kind string, data map[string]any) {
+		t.Helper()
+		if err := instance.Dispatch(t.Context(), game.Event{ID: id, Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dispatch("arm-first", "arm", map[string]any{"deadline": 100})
+	dispatch("cancel-first", "cancel", nil)
+	instance = open()
+	dispatch("late-tick", "tick", map[string]any{"now": 200})
+	state := instance.Snapshot().State
+	if state["fired"] != float64(0) || state["phase"] != "playing" {
+		t.Fatalf("canceled timer fired or unrelated progress was lost: %+v", state)
+	}
+	dispatch("arm-second", "arm", map[string]any{"deadline": 300})
+	dispatch("due-tick", "tick", map[string]any{"now": 300})
+	instance = open()
+	dispatch("later-tick", "tick", map[string]any{"now": 400})
+	if got := instance.Snapshot().State["fired"]; got != float64(1) {
+		t.Fatalf("rearmed timer did not fire exactly once: %v", got)
+	}
+}
+
 func TestDefinitionDurableNamedCommands(t *testing.T) {
 	ctx := context.Background()
 	store := &definitionStore{}
@@ -229,6 +277,32 @@ func TestDefinitionRevalidatesPersistedOutbox(t *testing.T) {
 	store.state, _ = json.Marshal(snapshot)
 	if _, err := game.OpenDefinition(ctx, "one", "owner", d, store); err == nil {
 		t.Fatal("unvalidated persisted command accepted")
+	}
+}
+
+func TestDefinitionRestoresOnlyAdmittedActivityVariant(t *testing.T) {
+	ctx := context.Background()
+	store := &definitionStore{}
+	definition := sampleDefinition(`ctx.emit("objective.activate",{id:"network"});`)
+	definition.ActivityHash = 0x10203040
+	instance, err := game.OpenDefinition(ctx, "variant", "owner", definition, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := instance.Dispatch(ctx, game.Event{ID: "advance", Type: "advance"}); err != nil {
+		t.Fatal(err)
+	}
+	before := instance.Snapshot()
+	for _, wrongHash := range []uint32{0, 0x10203041} {
+		other := definition
+		other.ActivityHash = wrongHash
+		if _, err := game.OpenDefinition(ctx, "variant", "owner", other, store); err == nil {
+			t.Fatalf("reopened as different activity %08x", wrongHash)
+		}
+	}
+	restored, err := game.OpenDefinition(ctx, "variant", "owner", definition, store)
+	if err != nil || !reflect.DeepEqual(before, restored.Snapshot()) {
+		t.Fatal("variant or outbox changed across restore", err)
 	}
 }
 

@@ -115,7 +115,7 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 
 func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 	c, live := checkpointNRejoined(t)
-	for _, name := range []string{"generation", "counter", "foreign-current", "foreign-request", "scene-epoch", "skip-extra3"} {
+	for _, name := range []string{"generation", "counter", "foreign-current", "foreign-request", "scene-epoch", "early-extra0"} {
 		t.Run(name, func(t *testing.T) {
 			d := worldAuthority{WorldPresent: true}
 			l := live
@@ -135,8 +135,8 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 				d.Requested = &v
 			case "scene-epoch":
 				l.SceneEpoch++
-			case "skip-extra3":
-				d.ResetState = checkpointExtra(4, c.resetStartTickWire)
+			case "early-extra0":
+				d.ResetState = checkpointExtra(0, c.resetStartTickWire)
 			}
 			before := c
 			p, err := c.advance(l, checkpointReport{Authority: &d}, checkpointTestScene)

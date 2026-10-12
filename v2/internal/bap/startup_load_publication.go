@@ -52,7 +52,18 @@ func (s *Session) resumeStartupAfterLoad(ctx context.Context, core *selectedAcco
 	case city:
 		return s.publishCityArrivalInput(ctx, SelectedAccountRequest{ServiceToken: token})
 	case destination:
-		return s.publishDestinationStartup(ctx)
+		if err := s.publishDestinationStartup(ctx); err != nil {
+			return err
+		}
+		// A scripted destination can receive its playable player's Ready/Started
+		// before the final load-idle write. That write completes the bootstrap;
+		// retain the same observation for the ordinary scripted admission below.
+		if story && a != nil {
+			a.mu.Lock()
+			defer a.mu.Unlock()
+			return a.advanceRetainedStoryStartup(ctx, s, core)
+		}
+		return nil
 	case story && a != nil:
 		a.mu.Lock()
 		defer a.mu.Unlock()

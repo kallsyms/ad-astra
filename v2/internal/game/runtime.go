@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	_ "embed"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -49,6 +50,7 @@ const recentEventCacheSize = 256
 type Snapshot struct {
 	ID             string          `json:"instance_id"`
 	Activity       string          `json:"activity"`
+	ActivityHash   uint32          `json:"activity_hash,omitempty"`
 	Owner          string          `json:"owner"`
 	ScriptHash     string          `json:"script_hash"`
 	DefinitionHash string          `json:"definition_hash,omitempty"`
@@ -126,7 +128,14 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 	}
 	sum := sha256.Sum256([]byte(definition.Source))
 	hash := hex.EncodeToString(sum[:])
-	i := &Instance{store: store, source: definition.Source, authority: authority, snapshot: Snapshot{ID: id, Owner: owner, Activity: definition.Activity, ScriptHash: hash, DefinitionHash: definitionHash, State: map[string]any{"phase": "loading"}, Seen: map[string]bool{}}}
+	i := &Instance{
+		store: store, source: definition.Source, authority: authority,
+		snapshot: Snapshot{
+			ID: id, Owner: owner, Activity: definition.Activity, ActivityHash: definition.ActivityHash,
+			ScriptHash: hash, DefinitionHash: definitionHash,
+			State: map[string]any{"phase": "loading"}, Seen: map[string]bool{},
+		},
+	}
 	if store != nil {
 		b, err := store.LoadGameState(ctx, id)
 		if err != nil {
@@ -138,7 +147,7 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 				return nil, err
 			}
 			i.snapshot = restored
-			if i.snapshot.ID != id || i.snapshot.State == nil || i.snapshot.Seen == nil || i.snapshot.Owner != owner || i.snapshot.Activity != definition.Activity {
+			if i.snapshot.ID != id || i.snapshot.State == nil || i.snapshot.Seen == nil || i.snapshot.Owner != owner || i.snapshot.Activity != definition.Activity || i.snapshot.ActivityHash != definition.ActivityHash {
 				return nil, fmt.Errorf("instance identity or script version mismatch")
 			}
 			if i.snapshot.DefinitionHash != definitionHash && !(legacy && i.snapshot.DefinitionHash == "") {
@@ -184,6 +193,14 @@ func (i *Instance) bind() error {
 	i.vm.SetRandSource(func() float64 { return 0 })
 	i.handlers = make(map[string][]goja.Callable)
 	i.host = i.vm.NewObject()
+	// Mission policy can choose a deterministic encounter branch without
+	// wall-clock randomness or exposing account identity. The instance ID stays
+	// unchanged across script reloads, transport replacement and checkpoint retry.
+	seedHash := sha256.Sum256([]byte(i.snapshot.ID))
+	seed := binary.BigEndian.Uint32(seedHash[:4])
+	if err := i.host.DefineDataProperty("seed", i.vm.ToValue(seed), goja.FLAG_FALSE, goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+		return err
+	}
 	if err := i.host.Set("on", func(call goja.FunctionCall) goja.Value {
 		name := call.Argument(0).String()
 		fn, ok := goja.AssertFunction(call.Argument(1))
@@ -276,6 +293,29 @@ func (i *Instance) bounded(run func() error) error {
 }
 func clone[T any](v T) T               { b, _ := json.Marshal(v); var out T; _ = json.Unmarshal(b, &out); return out }
 func (i *Instance) Snapshot() Snapshot { i.mu.Lock(); defer i.mu.Unlock(); return clone(i.snapshot) }
+
+// EventSeen reads this instance's receipt authority without dispatching an event
+// or changing its state. Older receipts remain authoritative after the small
+// snapshot cache rolls over, including in instances without a durable store.
+func (i *Instance) EventSeen(ctx context.Context, id string) (bool, error) {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if id == "" || len(id) > 256 {
+		return false, fmt.Errorf("event identity required")
+	}
+	return i.eventSeenLocked(ctx, id)
+}
+
+func (i *Instance) eventSeenLocked(ctx context.Context, id string) (bool, error) {
+	if i.snapshot.Seen[id] || i.memorySeen[id] {
+		return true, nil
+	}
+	if i.store != nil {
+		return i.store.GameEventSeen(ctx, i.snapshot.ID, id, i.snapshot.Revision)
+	}
+	return false, nil
+}
+
 func (i *Instance) save(ctx context.Context, next Snapshot, event Event, processedIDs ...string) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -322,17 +362,12 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 	if event.ID == "" || len(event.ID) > 256 {
 		return fmt.Errorf("event identity required")
 	}
-	if i.snapshot.Seen[event.ID] || i.memorySeen[event.ID] {
-		return nil
+	seen, err := i.eventSeenLocked(ctx, event.ID)
+	if err != nil {
+		return err
 	}
-	if i.store != nil {
-		seen, err := i.store.GameEventSeen(ctx, i.snapshot.ID, event.ID, i.snapshot.Revision)
-		if err != nil {
-			return err
-		}
-		if seen {
-			return nil
-		}
+	if seen {
+		return nil
 	}
 	if err := ctx.Err(); err != nil {
 		return err
@@ -367,12 +402,17 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 		if err != nil {
 			return err
 		}
-		if err := json.Unmarshal(b, &next.State); err != nil {
+		// The script exports the whole next state. Decoding into the old map
+		// would retain deleted properties, resurrecting canceled deadlines and
+		// other retired state on the next event or restart.
+		var updatedState map[string]any
+		if err := json.Unmarshal(b, &updatedState); err != nil {
 			return err
 		}
-		if next.State == nil {
+		if updatedState == nil {
 			return fmt.Errorf("mission state must be an object")
 		}
+		next.State = updatedState
 		return nil
 	})
 	if err != nil {

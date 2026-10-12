@@ -1,0 +1,267 @@
+(function(ctx) {
+    var common = AuthoredStrikeCommon;
+    // Wave membership is server encounter policy over authored controllers.
+    // Deposits and boss death are separate native observations, not kill totals.
+    var openingTaken = ["opening-taken-left", "opening-taken-right"];
+    var hiveWaves = [
+        ["hive-thrall-1", "hive-floor-1"],
+        ["hive-thrall-2", "hive-floor-2", "hive-upper-2"],
+        ["hive-thrall-3", "hive-floor-3", "hive-upper-3"]
+    ];
+    var worshipers = ["shrine-worshipers"];
+    var passageBlights = ["blight-door", "blight-reactor", "blight-reactor-tunnel", "blight-outer-tunnel"];
+
+    function effect(name) { ctx.emit("encounter.activate", {id:name}); }
+    function objective(name) { ctx.emit("objective.activate", {id:name}); }
+    function requiredGroups() {
+        if (ctx.state.phase === "opening-taken") return openingTaken;
+        if (ctx.state.phase === "hive-wave") return hiveWaves[ctx.state.locksOpened];
+        if (ctx.state.phase === "acolytes") return worshipers;
+        return [];
+    }
+    function cancelBlightRefresh() {
+        if (ctx.state.blightRefreshPending && !ctx.state.completed)
+            ctx.state.blightCycle = ctx.state.blightRefreshFrom;
+        ctx.state.blightRefreshPending = false;
+        delete ctx.state.blightRefreshFrom;
+    }
+    function beginHiveWave() {
+        ctx.state.phase = "hive-wave";
+        ctx.state.huskReady = false;
+        ctx.state.clearedGroups = {};
+        hiveWaves[ctx.state.locksOpened].forEach(function(name) { delete ctx.state.squads[name]; });
+        objective("chalice-hive");
+        effect("chalice-hive-" + (ctx.state.locksOpened + 1));
+    }
+    function offerHusk() {
+        ctx.state.phase = "husk-deposit";
+        ctx.state.huskReady = true;
+        objective("chalice-husk");
+        effect("chalice-husk-" + (ctx.state.locksOpened + 1));
+    }
+    function enterScene() {
+        if (ctx.state.scene === "pits") {
+            for (var lock = 1; lock <= ctx.state.locksOpened; lock++)
+                effect("chalice-unlock-" + lock);
+            if (ctx.state.gateComplete) {
+                effect("chalice-pits-open");
+                objective("chalice-hunt");
+            } else if (ctx.state.huskReady) {
+                // A new scene allocation gives an unspent key a fresh native
+                // object, while earned locks remain open and cannot pay twice.
+                offerHusk();
+            } else if (ctx.state.openingComplete) {
+                beginHiveWave();
+            } else {
+                ctx.state.phase = "opening-taken";
+                ctx.state.clearedGroups = {};
+                effect("chalice-introduction");
+                objective("chalice-exit");
+            }
+        } else if (ctx.state.gateComplete && ctx.state.scene === "wormway") {
+            ctx.state.phase = "hunt";
+            effect("chalice-wormway");
+            objective("chalice-hunt");
+        } else if (ctx.state.gateComplete && ctx.state.scene === "wisdom") {
+            ctx.state.phase = "hunt";
+            effect("chalice-wisdom");
+            objective("chalice-shrine");
+        } else if (ctx.state.gateComplete && ctx.state.scene === "shrine") {
+            // Leaving a live boss scene forfeits that attempt, not the earned
+            // opening gate. Its new actor never borrows old death witnesses.
+            ctx.state.phase = "outer-blight";
+            ctx.state.malokPhase = 0;
+            ctx.state.blightCycle = 0;
+            ctx.state.blightRefreshPending = false;
+            delete ctx.state.blightRefreshFrom;
+            ctx.state.clearedGroups = {};
+            ctx.state.clearedBlights = {};
+            effect("chalice-shrine-approach");
+            objective("chalice-blight");
+        }
+    }
+    function completeMalok() {
+        if (ctx.state.completed || ctx.state.scene !== "shrine" || ctx.state.phase !== "malok" ||
+            !ctx.state.gateComplete || !common.actorDead(ctx.state, "malok")) return;
+        ctx.state.completed = true;
+        cancelBlightRefresh();
+        ctx.state.phase = "mission_complete";
+        effect("chalice-finished");
+        ctx.emit("strike.quest.credit", {id:"chalice.complete"});
+        ctx.emit("activity.complete", {id:"blighted-chalice"});
+    }
+    ctx.on("activity.created", function() {
+        common.initialize(ctx.state);
+        ctx.state.phase = "loading";
+        ctx.state.locksOpened = 0;
+        ctx.state.openingComplete = false;
+        ctx.state.gateComplete = false;
+        ctx.state.huskReady = false;
+        ctx.state.clearedGroups = {};
+        ctx.state.clearedBlights = {};
+        ctx.state.blightRefreshPending = false;
+    });
+    ctx.on("activity.ready", function() {
+        if (ctx.state.phase !== "loading") return;
+        ctx.state.phase = "arrival";
+        objective("chalice-exit");
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
+            event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        cancelBlightRefresh();
+        common.enterScene(ctx.state, event.id);
+        enterScene();
+        common.refreshCarryAuthorization(ctx);
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "pits" ||
+            event.name !== "malok-introduction" || ctx.state.introRetreated) return;
+        ctx.state.introRetreated = true;
+        effect("chalice-introduction-retreat");
+    });
+    ctx.on("strike.squad", function(event) {
+        var groups = requiredGroups();
+        if (groups.indexOf(event.name) < 0) {
+            if (typeof event.name === "string" && event.name.indexOf("optional:") === 0)
+                common.observeSquad(ctx, event);
+            return;
+        }
+        if (!common.observeSquad(ctx, event)) return;
+        ctx.state.clearedGroups[event.name] = true;
+        if (!groups.every(function(name) { return ctx.state.clearedGroups[name]; })) return;
+        if (ctx.state.phase === "opening-taken") {
+            ctx.state.openingComplete = true;
+            ctx.state.introRetreated = true;
+            effect("chalice-introduction-retreat");
+            beginHiveWave();
+        } else if (ctx.state.phase === "hive-wave") offerHusk();
+        else {
+            ctx.state.phase = "malok";
+            ctx.state.malokPhase = 0;
+            ctx.state.blightCycle = 0;
+            effect("chalice-malok");
+            objective("chalice-malok");
+        }
+    });
+    ctx.on("strike.object", function(event) {
+        if (/^husk-[123]$/.test(event.name)) {
+            common.observeCarry(ctx, event);
+            return;
+        }
+        if (typeof event.name === "string" && event.name.indexOf("husk-lock-") === 0 &&
+            (ctx.state.scene !== "pits" || ctx.state.phase !== "husk-deposit" || !ctx.state.huskReady ||
+                event.name !== "husk-lock-" + (ctx.state.locksOpened + 1))) return;
+        var object = common.observeObject(ctx.state, event);
+        if (object === null) return;
+        if (ctx.state.scene === "pits" && ctx.state.phase === "husk-deposit" && ctx.state.huskReady &&
+            event.name === "husk-lock-" + (ctx.state.locksOpened + 1) && object.interactionAccepted) {
+            ctx.state.huskReady = false;
+            ctx.state.locksOpened++;
+            effect("chalice-unlock-" + ctx.state.locksOpened);
+            if (ctx.state.locksOpened === 3) {
+                ctx.state.gateComplete = true;
+                ctx.state.phase = "hunt";
+                effect("chalice-pits-open");
+                objective("chalice-hunt");
+            } else beginHiveWave();
+        } else if (ctx.state.scene === "shrine" && ctx.state.phase === "outer-blight" &&
+            event.name === "entrance-blight" && object.boundDead) {
+            ctx.state.phase = "acolytes";
+            ctx.state.clearedGroups = {};
+            effect("chalice-shrine-clear");
+            effect("chalice-acolytes");
+            objective("chalice-acolytes");
+        } else if (ctx.state.scene === "shrine" && object.boundDead &&
+            ["outer-blight", "acolytes", "malok"].indexOf(ctx.state.phase) >= 0 &&
+            (passageBlights.indexOf(event.name) >= 0 || ctx.state.phase === "malok" &&
+                ["left", "center", "right"].some(function(side) { return event.name === "blight-" + side; })) &&
+            !ctx.state.clearedBlights[event.name]) {
+            ctx.state.clearedBlights[event.name] = true;
+            effect("chalice-" + event.name + "-clear");
+        }
+    });
+    ctx.on("strike.actor", function(event) {
+        if (ctx.state.phase !== "malok" || event.name !== "malok") return;
+        var vitality = common.observeActor(ctx.state, event);
+        completeMalok();
+        if (ctx.state.completed || vitality === null || vitality <= 0) return;
+        // Retail changes from Boomer to napalm at 75%, then Axion Darts at
+        // 25%. With four-bit vitality, wait for the first observation known
+        // to be below each threshold rather than switching prematurely.
+        [11, 3].forEach(function(threshold, index) {
+            if (vitality <= threshold && ctx.state.malokPhase <= index) {
+                ctx.state.malokPhase = index + 1;
+                effect("chalice-malok-phase-" + (index + 1));
+            }
+        });
+        // Blights and attendants return per reconstructed 10% health lost, independently of
+        // the attack stages. Coalescing a large hit into one refresh avoids
+        // spawning obsolete intermediate cohorts. Healing and duplicate
+        // observations never reset the high-water mark.
+        var cycle = Math.floor((15 - vitality) * 2 / 3);
+        if (cycle > ctx.state.blightCycle) {
+            if (!ctx.state.blightRefreshPending) ctx.state.blightRefreshFrom = ctx.state.blightCycle;
+            ctx.state.blightCycle = cycle;
+            ctx.state.blightRefreshPending = true;
+        }
+    });
+    ctx.on("strike.chalice.sense-complete", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "shrine" ||
+            ctx.state.phase !== "malok" || !ctx.state.blightRefreshPending) return;
+        // All getters in one C06 belong to the authority copied before its
+        // dispatch. Settle their clears before creating replacement sources.
+        ctx.state.clearedBlights = {};
+        ctx.state.blightRefreshPending = false;
+        delete ctx.state.blightRefreshFrom;
+        effect("chalice-blights-refresh");
+    });
+    ctx.on("strike.carry.batch-complete", function(event) {
+        var required = ctx.state.scene === "pits" && ctx.state.phase === "husk-deposit" &&
+            ctx.state.huskReady && !ctx.state.gateComplete && ctx.state.locksOpened < 3 ?
+            "husk-" + (ctx.state.locksOpened + 1) : "";
+        common.recoverRequiredCarry(ctx, event, required);
+    });
+    ctx.on("strike.actor.killed", function(event) {
+        if (ctx.state.phase !== "malok" || event.name !== "malok") return;
+        common.observeKill(ctx.state, event);
+        completeMalok();
+    });
+    ctx.on("strike.observation.restarted", function() {
+        cancelBlightRefresh();
+        common.restartObservations(ctx.state);
+        common.refreshCarryAuthorization(ctx);
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        cancelBlightRefresh();
+        common.retry(ctx.state);
+        common.refreshCarryAuthorization(ctx);
+        ctx.state.huskReady = false;
+        enterScene();
+    });
+    ctx.on("combat.report", function(event) {
+        if (ctx.state.completed) return;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+            MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.kind === "death" && event.solo === true &&
+            ["opening-taken", "hive-wave", "husk-deposit", "outer-blight", "acolytes", "malok"].indexOf(ctx.state.phase) >= 0) {
+            ctx.state.interrupted = true;
+            common.refreshCarryAuthorization(ctx);
+        }
+    });
+    ctx.on("player.respawned", function(event) {
+        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            ctx.state.interrupted = false;
+            cancelBlightRefresh();
+            common.restartObservations(ctx.state);
+            common.refreshCarryAuthorization(ctx);
+        }
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"blighted-chalice"});
+    });
+})

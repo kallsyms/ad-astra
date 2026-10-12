@@ -89,8 +89,8 @@ func (core *selectedAccountCore) destinationSensorSnapshot(index int32, reset bo
 	return core.buildDestinationSensorSnapshot(index, reset, false)
 }
 
-// initializeClient installs current authority into a newly committed client
-// manager. Authored visitation is not native initialization: pre-load records
+// initializeClient installs current authority for a newly committed scene.
+// Authored visitation is not native initialization: pre-load records
 // can be discarded before resources exist. Native001df82c discards nonreset
 // authority for an initial_pending sensor, independently of the stream-start
 // gate. Observations have a separate reset bit and must not be rewound here.
@@ -107,8 +107,9 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 	if err != nil {
 		return nil, err
 	}
-	if core.Catalog == "devils-lair" && core.Role == SelectedAccountPrimaryStream {
-		scene, err = devilsLairSceneWithGlobals(scene)
+	adapter := core.missionAdapter()
+	if adapter != nil && adapter.SceneGlobals != nil && core.Role == SelectedAccountPrimaryStream {
+		scene, err = adapter.SceneGlobals(scene)
 		if err != nil {
 			return nil, err
 		}
@@ -131,9 +132,6 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 	// authored object table is in resource group1. Preserve that source scope.
 	scene, err = sceneWithGlobalDefinitions(scene, privateGlobals)
 	if err != nil {
-		return nil, err
-	}
-	if err := core.initializeDevilsLairScene(scene); err != nil {
 		return nil, err
 	}
 	if err := core.initializeGuardianScene(scene, index); err != nil {
@@ -394,12 +392,14 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	if core.Senses == nil {
 		core.Senses = map[StorySensorKey]StorySenseRecord{}
 	}
+	core.freshSquadSenseGenerations = nil
 	changedAuthority := map[StorySensorKey]int32{}
-	for _, record := range update.Records {
-		if old, exists := core.Senses[record.Sensor]; exists && record.Sequence <= old.Sequence {
+	for recordIndex, record := range update.Records {
+		if !core.admitSenseSequence(record) {
 			continue
 		}
 		core.Senses[record.Sensor] = record
+		core.noteCommittedSquadSense(record, recordIndex)
 		if record.Sensor.Variant == 37 {
 			if core.passengerSenseRetired == nil {
 				core.passengerSenseRetired = map[StorySensorKey]bool{}
@@ -468,22 +468,63 @@ func sensorResourceScopeAllows(def SensorInitialDefinition, role SelectedAccount
 // same ownership handoff and scene-registration boundary.
 func (s *Session) destinationSceneRowsLocked(token [8]byte, index int32, committed bool, scene []byte) []SelectedAccountResponse {
 	core, b := s.selectedCore, s.restorationWire()
-	return destinationSceneRows(core, b, token, index, committed, scene)
+	supersession := b.destinationSceneSupersession(core, index, committed)
+	rows := destinationSceneRows(core, b, token, index, committed, scene)
+	if supersession != nil && len(rows) != 0 {
+		rows[len(rows)-1].missionPublication = &missionPublicationReceipt{core: core, generation: s.resourceJoinGeneration,
+			scene: &missionScenePublication{scene: index, supersession: supersession}}
+	}
+	return rows
+}
+
+// Only destination snapshots carry a known scene identity. Legacy pending
+// snapshots retain their existing purge fence and cannot be inferred obsolete.
+type pendingDestinationScene struct {
+	index int32
+}
+
+func (b *towerBubbleState) setPendingScene(body []byte) {
+	b.pendingScene, b.pendingDestinationScene = body, nil
+}
+
+type destinationSceneSupersession struct {
+	pending    *pendingDestinationScene
+	current    bubbleReference
+	occurrence uint64
+}
+
+func (b *towerBubbleState) destinationSceneSupersession(core *selectedAccountCore, index int32, committed bool) *destinationSceneSupersession {
+	if !committed || b.handoff || b.pendingScene == nil || b.pendingDestinationScene == nil ||
+		b.pendingDestinationScene.index == index || b.current == nil || b.current.Ordinal < 0 || b.current.Index != index {
+		return nil
+	}
+	return &destinationSceneSupersession{pending: b.pendingDestinationScene, current: *b.current, occurrence: core.PhaseScenes.occurrence}
+}
+
+func (b *towerBubbleState) commitDestinationSceneSupersession(core *selectedAccountCore, publication *destinationSceneSupersession) {
+	if publication != nil && b.pendingDestinationScene == publication.pending && b.current != nil &&
+		*b.current == publication.current && core.PhaseScenes.occurrence == publication.occurrence {
+		// The newer Current's complete scene write has succeeded. Its snapshot
+		// supersedes the old source demand without inventing an entity purge.
+		b.setPendingScene(nil)
+	}
 }
 
 func destinationSceneRows(core *selectedAccountCore, b *towerBubbleState, token [8]byte, index int32, committed bool, scene []byte) []SelectedAccountResponse {
 	core.VisitedScenes[index] = true
 	ready := core.Role == SelectedAccountPrimaryStream || committed
+	supersession := b.destinationSceneSupersession(core, index, committed)
 	var rows []SelectedAccountResponse
 	if b.handoff && ready {
 		b.pendingScene, b.handoff = scene, false
+		b.pendingDestinationScene = &pendingDestinationScene{index: index}
 	} else if b.handoff {
 		// Preload does not reacquire a released source's map.
 		rows = append(rows, b.sensorResponse(token, scene))
 	} else {
 		rows = append(rows, b.sceneResponses(token, scene)...)
 	}
-	if ready {
+	if ready && supersession == nil {
 		rows = append(rows, b.readySceneResponses(token)...)
 	}
 	return rows

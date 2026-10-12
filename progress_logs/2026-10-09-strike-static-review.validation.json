@@ -1,0 +1,35 @@
+{
+  "manifest_sha256": "a304d9d76e7476c11b4f383c39d8c9e5471fa083c51d7c7f475a3f81d834cd6d",
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "AuthoredStrike|Dreadnaught|Crotas|Devils|Sunless|Shield|Nexus|Winters|Summoning|Dust|Undying|Cerberus|Shadow|FallenSaber|Echo|Blighted|Lifetime",
+    "-count=1",
+    "-json"
+  ],
+  "exit_code": 0,
+  "source_files": 2747,
+  "source_verified_before_and_after": true,
+  "log_sha256": "056ea0e9319f43f890cf2f97034b2f267ab73ec8beb249ae2bfebc2bac45e5d9",
+  "package_outcomes": [
+    {
+      "Time": "2026-10-09T01:08:56.345695539-04:00",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 1.915
+    },
+    {
+      "Time": "2026-10-09T01:08:57.289332316-04:00",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Elapsed": 2.859
+    }
+  ],
+  "failed_tests": [],
+  "passed_tests": 630
+}

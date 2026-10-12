@@ -145,9 +145,23 @@ func TestBAPMetricsRejectedConnectionAndCancellation(t *testing.T) {
 func TestMissionMetricsUseActualDestination(t *testing.T) {
 	for _, tc := range []struct{ kind, destination string }{
 		{"moon", "moon"}, {"venus", "venus"}, {"mars", "mars"},
+		{"dark-beyond", "moon"}, {"a-strangers-call", "venus"}, {"coming-war", "unknown"},
+		{"ishtar-collective", "venus"},
+		{"the-archive", "venus"},
+		{"scourge-of-winter", "venus"},
+		{"fist-of-crota", "cosmodrome"},
+		{"siege-warmind", "cosmodrome"},
+		{"the-dreadnaught", "dreadnaught"},
+		{"sword-crota", "moon"},
+		{"the-wakening", "moon"},
 		{"guardian-intro", "cosmodrome"}, {"city-arrival", "tower"}, {"warmind", "cosmodrome"},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
+			if tc.kind == "moon" {
+				useBuiltinDestinationSurveyForTest(t, moonDarkBeyondActivity)
+			} else if tc.kind == "venus" {
+				useBuiltinDestinationSurveyForTest(t, venusIshtarActivity)
+			}
 			registry := NewRegistry()
 			metrics := observability.New("d1", nil)
 			metrics.Registry.MustRegister(NewMetricsCollector(registry))

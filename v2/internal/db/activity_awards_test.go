@@ -284,6 +284,56 @@ func TestAllStoryMissionPoliciesAtCompletionBoundary(t *testing.T) {
 	}
 }
 
+func TestCompletionUsesPersistedActivityVariant(t *testing.T) {
+	ctx := context.Background()
+	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "variants.sqlite"), "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, ok := investment.MissionRewardByKind("devils-lair")
+	if !ok {
+		t.Fatal("missing base strike reward policy")
+	}
+	// A second variant sharing a script does not inherit the base strike's
+	// bonus. Its explicit progression award stands until its own policy exists.
+	const variantHash = uint32(0x10203040)
+	state, err := json.Marshal(map[string]any{
+		"owner": a.ID + "/" + c.ID, "activity": "devils-lair", "activity_hash": variantHash,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CommitGameState(ctx, "variant", 0, state, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	award := ActivityAward{
+		InstanceID: "variant", EventID: "mission-complete", AccountID: a.ID, CharacterID: c.ID,
+		ActivityHash: base.ActivityHash, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 25}},
+	}
+	if _, _, err := s.ApplyActivityAward(ctx, award); err == nil {
+		t.Fatal("base activity award accepted for different admitted variant")
+	}
+	if _, found, err := s.ActivityAwardReceipt(ctx, "variant", "mission-complete", c.ID); err != nil || found {
+		t.Fatal("rejected variant left a completion receipt", err)
+	}
+	award.ActivityHash = 0 // Recover identity from the durable launch.
+	receipt, applied, err := s.ApplyActivityAward(ctx, award)
+	if err != nil || !applied || receipt.ActivityHash != variantHash || !reflect.DeepEqual(receipt.Progressions, award.Progressions) {
+		t.Fatalf("variant completion: %+v %v %v", receipt, applied, err)
+	}
+	award.ActivityHash = variantHash
+	award.Progressions = []ActivityProgressionAward{{Slot: 3, Amount: 999}}
+	retried, applied, err := s.ApplyActivityAward(ctx, award)
+	if err != nil || applied || !reflect.DeepEqual(receipt, retried) {
+		t.Fatalf("retry changed earned rewards: %+v %v %v", retried, applied, err)
+	}
+}
+
 func TestActivityDeliveryEquipsOnlyEmptyBuckets(t *testing.T) {
 	for _, occupied := range []bool{false, true} {
 		t.Run(fmt.Sprint(occupied), func(t *testing.T) {

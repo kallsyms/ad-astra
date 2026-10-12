@@ -6,19 +6,22 @@ import (
 )
 
 // CombatIncidentContext is80803024, including its808009c2 base. Offsets name
-// native fields, not wire positions. No meaning is assigned to the byte arrays.
+// native fields, not wire positions. AppliedHitTags at+4b is the compact attack
+// classification published from native applied-hit context+2e4; see mission_shotgun.go.
 type CombatIncidentContext struct {
-	Header                          SensorIncidentHeader
-	Unknown18, Unknown19            *int8
-	Unknown20                       [3]float32
-	Unknown30                       *int16
-	Unknown34                       *float32
-	Unknown38                       uint32
-	Unknown3C                       int32
-	Unknown40                       int8
-	Unknown41                       *CombatIncidentPair
-	Unknown43                       bool
-	Unknown44, Unknown4B, Unknown52 [7]byte
+	Header               SensorIncidentHeader
+	Unknown18, Unknown19 *int8
+	Unknown20            [3]float32
+	Unknown30            *int16
+	Unknown34            *float32
+	Unknown38            uint32
+	Unknown3C            int32
+	Unknown40            int8
+	Unknown41            *CombatIncidentPair
+	Unknown43            bool
+	Unknown44            [7]byte
+	AppliedHitTags       [7]byte
+	Unknown52            [7]byte
 }
 
 type CombatIncidentPair struct {
@@ -98,7 +101,7 @@ func readCombatContext(r *bubbleReader) CombatIncidentContext {
 	x.Unknown40 = int8(r.u(3)) - 1
 	x.Unknown41 = readCombatOptional(r, func() CombatIncidentPair { return CombatIncidentPair{uint8(r.u(8)), uint8(r.u(3))} })
 	x.Unknown43 = r.bit()
-	for _, field := range []*[7]byte{&x.Unknown44, &x.Unknown4B, &x.Unknown52} {
+	for _, field := range []*[7]byte{&x.Unknown44, &x.AppliedHitTags, &x.Unknown52} {
 		for i := range field {
 			field[i] = byte(r.u(8))
 		}

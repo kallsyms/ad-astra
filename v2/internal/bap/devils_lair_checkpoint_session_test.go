@@ -37,12 +37,27 @@ func TestCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 		{custom.Kind, "abyss", "abyss"},
 	} {
 		t.Run(test.kind+"/"+test.scene, func(t *testing.T) {
-			testCheckpointSessionFlow(t, test.kind, test.scene, test.phase)
+			testCheckpointSessionFlow(t, test.kind, test.scene, test.phase, false)
 		})
 	}
 }
 
-func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
+func TestCheckpointOwnedC20WithoutSameSourceAbandonment(t *testing.T) {
+	// Will's captured owned C20 is combined with the independent accepted
+	// reload phase fixture. This checks the handshake policy, not a new native
+	// Will wipe pass; the next ordinary trial must establish that boundary.
+	testCheckpointSessionFlow(t, "devils-lair", "blast", "walker", true)
+}
+
+func TestCheckpointPendingAxesFrozenDeliveryRetry(t *testing.T) {
+	for _, phase := range []int8{3, 4} {
+		t.Run(fmt.Sprint(phase), func(t *testing.T) {
+			testCheckpointSessionFlow(t, "devils-lair", "blast", "walker", true, phase)
+		})
+	}
+}
+
+func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20Only bool, pendingExtra ...int8) {
 	definition, err := missionCheckpointDefinition(kind, scene, phase)
 	if err != nil {
 		t.Fatal(err)
@@ -220,6 +235,10 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 			t.Fatalf("kind%x handled%v: %v", kind, handled, e)
 		}
 	}
+	testCheckpointIndependentSourceRelease(t, c, s, request)
+	// The independent claim shares the entity epoch, but does not contribute
+	// to this scene's purge mask. Its next purge uses the live epoch.
+	expectedPurgeEpoch := wire.epoch + 1
 	// A pre-unload death core is not the new player admission, even when its
 	// ordinal matches the next load. Actual O C11 unload must invalidate it.
 	deathCore, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
@@ -231,12 +250,53 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 		t.Fatal("unload retained death metadata")
 	}
 	x := checkpointFixture(t)
+	failedPurgeBatch := -1
+	failedConvergenceBatch := -1
+	testedReacquiredRelease := false
 	for _, r := range x.Authority {
 		raw, _ := hex.DecodeString(r.Hex)
 		if scene != "blast" {
 			raw = checkpointAuthorityForScene(t, raw, policy)
 		}
-		request(SAClientAuthoritativeDataUpdate, raw)
+		if len(pendingExtra) > 0 && r.Frame == 9837 {
+			// Scene/current convergence must freeze its exact output even when
+			// reset progress arrived first. A failed write cannot dispatch retry,
+			// commit the pending axis, or create a differently numbered batch.
+			before := *c.state
+			mu.Lock()
+			failed := len(batches)
+			failedConvergenceBatch = failed
+			mu.Unlock()
+			fail.Store(true)
+			a.mu.Unlock()
+			_, err := s.handleGeneratedCheckpointControl(ctx, NewSelectedAccountRequest(s.serviceToken, SAClientAuthoritativeDataUpdate, raw, 0))
+			a.mu.Lock()
+			if err == nil || c.pending == nil || !reflect.DeepEqual(*c.state, before) || g.Snapshot().State["retries"] != float64(0) {
+				t.Fatal("failed convergence committed pending reset", err)
+			}
+			request(SAClientAuthoritativeDataUpdate, raw)
+			mu.Lock()
+			same := reflect.DeepEqual(batches[failed], batches[failed+1])
+			mu.Unlock()
+			if !same || c.pending != nil {
+				t.Fatal("convergence retry changed frozen output")
+			}
+		} else {
+			request(SAClientAuthoritativeDataUpdate, raw)
+		}
+		if len(pendingExtra) > 0 && r.Frame == 9826 {
+			var pending SchemaBitWriter
+			pending.WriteBit(true)
+			writeWorldDelta(&pending, worldAuthority{ResetState: checkpointExtraFields(pendingExtra[0], c.state.resetUnknown01, c.state.resetStartTickWire)})
+			request(SAClientAuthoritativeDataUpdate, pending.Bytes())
+			if c.state.step != 3 || c.state.playerReadyAck {
+				t.Fatal("early reset bypassed Current convergence")
+			}
+		}
+		if c.state.step == 3 && !testedReacquiredRelease {
+			testCheckpointReleaseAfterAcquisition(t, c, s, request)
+			testedReacquiredRelease = true
+		}
 		if r.Frame == 9826 {
 			// Even a ready core observed before the reacquired scene reset
 			// must not satisfy the new lifetime's first-player requirement.
@@ -262,6 +322,9 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 			// A duplicate Extra3 remains pending and cannot dispatch twice.
 			request(SAClientAuthoritativeDataUpdate, raw)
 			wantStep := 5
+			if len(pendingExtra) > 0 && pendingExtra[0] == 4 {
+				wantStep = 6
+			}
 			if scene == "refinery" {
 				var w SchemaBitWriter
 				w.WriteBit(true)
@@ -289,6 +352,13 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 		}
 		d, _ := decodeWorldAuthority(raw)
 		if r.Frame == 9818 && len(d.SliceTransitionState) > 0 {
+			if ownedC20Only {
+				body := checkpointWillOwnedRelease(t)
+				// Translate only the source slot to this phase fixture's scene.
+				body[0] = byte(slot)
+				request(0x20, body)
+				continue
+			}
 			for _, v := range x.Release {
 				if v.Kind == 0x18 {
 					continue
@@ -301,13 +371,60 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 				if v.Tail != nil {
 					body = append(body, *v.Tail)
 				}
+				if v.Kind == 0x19 && c.state.step == 2 {
+					// A late fragment reserves exactly one next-epoch delta.
+					// Failed delivery retains the same frozen operation; retrying
+					// its duplicate must not prepare a second purge or epoch.
+					beforeEpoch := wire.epoch
+					beforeRelease := c.release
+					s.mu.Lock()
+					s.selectedCore.MissionPublishing = true
+					s.mu.Unlock()
+					a.mu.Unlock()
+					_, err := s.handleGeneratedCheckpointControl(ctx, SelectedAccountRequest{
+						ServiceToken: s.serviceToken, Kind: v.Kind, Body: body,
+					})
+					a.mu.Lock()
+					s.mu.Lock()
+					s.selectedCore.MissionPublishing = false
+					s.mu.Unlock()
+					if err != errStoryStreamPending || c.pending != nil || wire.epoch != beforeEpoch || c.release != beforeRelease {
+						t.Fatal("preparation failure consumed late release bits", err)
+					}
+					fail.Store(true)
+					a.mu.Unlock()
+					_, err = s.handleGeneratedCheckpointControl(ctx, SelectedAccountRequest{
+						ServiceToken: s.serviceToken, Kind: v.Kind, Body: body,
+					})
+					a.mu.Lock()
+					if err == nil || c.pending == nil || wire.epoch != beforeEpoch+1 {
+						t.Fatal("failed late purge did not retain its single frozen epoch", err)
+					}
+					mu.Lock()
+					failedPurgeBatch = len(batches) - 1
+					mu.Unlock()
+					request(v.Kind, body)
+					mu.Lock()
+					same := reflect.DeepEqual(batches[failedPurgeBatch], batches[failedPurgeBatch+1])
+					mu.Unlock()
+					if !same || c.pending != nil || wire.epoch != beforeEpoch+1 {
+						t.Fatal("late purge retry rebuilt its mask, context or epoch")
+					}
+				} else {
+					request(v.Kind, body)
+				}
+				epoch, release := wire.epoch, c.release
 				request(v.Kind, body)
+				if wire.epoch != epoch || c.release != release {
+					t.Fatal("duplicate owned release changed its delivered mask or epoch")
+				}
 			}
 		}
 	}
 	if c.state.step != 7 {
 		t.Fatal(c.state.step)
 	}
+	testCheckpointReleaseAfterAcquisition(t, c, s, request)
 	resumed, world := s.selectedCore.publicationGameplayClock()
 	if resumed.paused || resumed.stopped || resumed.ticks != paused.ticks || resumed.origin != clock.origin || resumed.revision != paused.revision+1 || world != clock.worldID {
 		t.Fatal("actual checkpoint resume lost cumulative time or transitioned twice", resumed, world)
@@ -331,7 +448,11 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 	mu.Lock()
 	purges := 0
 	initials := 0
-	for _, batch := range batches {
+	var publishedPurgeMask [entityMaskBytes]byte
+	for index, batch := range batches {
+		if index == failedPurgeBatch || index == failedConvergenceBatch {
+			continue // The failed delta is inspected against its exact retry above.
+		}
 		var resumeOrder []string
 		hasResume := false
 		for _, msg := range batch {
@@ -413,15 +534,17 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 			}
 			purges++
 			r := newBubbleReader(row.Body)
-			if r.u(3) != 2 || r.u(8) != 3 {
+			if r.u(3) != 2 || r.u(8) != uint64(expectedPurgeEpoch)+uint64(purges-1) {
 				mu.Unlock()
-				t.Fatal("ownership slot leaked into purge kind")
+				t.Fatal("purge kind or live authority epoch changed")
 			}
 			for i := 0; i < entityMaskBytes; i++ {
-				if r.u(8) != uint64(c.release.Mask[i]) {
+				value := byte(r.u(8))
+				if value&publishedPurgeMask[i] != 0 {
 					mu.Unlock()
-					t.Fatal("release mask changed")
+					t.Fatal("late release purged an already delivered entity again")
 				}
+				publishedPurgeMask[i] |= value
 			}
 			if !r.padding() {
 				mu.Unlock()
@@ -430,7 +553,7 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 		}
 		if hasResume {
 			want := []string{"load3", "player"}
-			if scene == "refinery" {
+			if scene == "refinery" || len(pendingExtra) > 0 && pendingExtra[0] == 4 {
 				want = append(want, "load4")
 			}
 			if !reflect.DeepEqual(resumeOrder, want) {
@@ -442,7 +565,11 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string) {
 	if initials != 3 {
 		t.Fatalf("initial batches = %d, want initial failed+retry and reacquired", initials)
 	}
-	if purges != 1 {
+	wantPurges := 2
+	if ownedC20Only {
+		wantPurges = 1
+	}
+	if purges != wantPurges || publishedPurgeMask != c.release.Mask {
 		t.Fatalf("purges=%d", purges)
 	}
 

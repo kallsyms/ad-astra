@@ -13,48 +13,54 @@ import (
 // selectedAccountCore owns one admitted activity stream. Request counters never
 // advance this lifecycle: admission, world publication and live references do.
 type selectedAccountCore struct {
-	MissionPublishing       bool
-	DeferredMissionSnapshot *missionSnapshotDemand
-	Publication             selectedAccountPublication
-	ActivityEvents          activityEventState
-	PhaseScenes             activityPhaseSceneState
-	PlayerEntry             *activityPlayerEntry
-	entryBinding            activityEntryBinding
-	Selection               DirectorSelection
-	StoryRecovery           *storyRecoveryBaseline
-	AuxiliaryScene          *worldReference // Copied validated admission-owned scene, independent of player membership.
-	PublicWorld             *publicWorldState
-	Story                   *storyMissionState
-	PlayerCharacterKey      uint64
-	ResumedScene            int32
-	MissionSeed             uint64
-	ResumedMission          bool
-	City                    *cityArrivalState
-	Guardian                *guardianMissionState
-	MissionAuthority        map[StorySensorKey]missionSensorState
-	MissionClock            uint32
-	Startup                 *destinationStartup
-	Catalog                 string
-	Role                    SelectedAccountStreamRole
-	SensorAuthority         map[StorySensorKey]SensorInitialState
-	VisitedScenes           map[int32]bool
-	VisitedSensors          map[StorySensorKey]bool
-	Load                    MembershipLoadState
-	Join                    SelectedAccountJoin
-	Membership              towerMembership
-	Definition              ActivityGlobalDefinition
-	Admission               *ActivityAdmissionLayout
-	Globals                 GlobalActivityState
-	World                   WorldGlobalsState
-	Published               bool
-	ClientSceneInitialized  bool
-	Senses                  map[StorySensorKey]StorySenseRecord
-	PlayerSenseOwners       map[StorySensorKey]uint64 // Validated observation owner; not a sensed schema field.
-	passengerSenseRetired   map[StorySensorKey]bool   // One-way within a mission controller lifetime, independent of authority rollback.
-	InspirationRefresh      *int32
-	MembershipAcknowledged  uint32
-	HighWater               *SelectedAccountHighWater
-	Allocated               [entityMaskBytes]byte
+	PeerWithdrawn              bool // Authentication survives an owned peer reset; gameplay does not.
+	MissionPublishing          bool
+	PendingMissionSceneLoad    *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
+	DeferredMissionSnapshot    *missionSnapshotDemand
+	Publication                selectedAccountPublication
+	ActivityEvents             activityEventState
+	PhaseScenes                activityPhaseSceneState
+	PlayerEntry                *activityPlayerEntry
+	entryBinding               activityEntryBinding
+	Selection                  DirectorSelection
+	StoryRecovery              *storyRecoveryBaseline
+	AuxiliaryScene             *worldReference  // Copied validated admission-owned scene, independent of player membership.
+	AuxiliaryTarget            *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
+	PublicWorld                *publicWorldState
+	Story                      *storyMissionState
+	PlayerCharacterKey         uint64
+	ResumedScene               int32
+	MissionSeed                uint64
+	ResumedMission             bool
+	City                       *cityArrivalState
+	Guardian                   *guardianMissionState
+	MissionAuthority           map[StorySensorKey]missionSensorState
+	MissionClock               uint32
+	Startup                    *destinationStartup
+	Catalog                    string
+	Role                       SelectedAccountStreamRole
+	SensorAuthority            map[StorySensorKey]SensorInitialState
+	VisitedScenes              map[int32]bool
+	VisitedSensors             map[StorySensorKey]bool
+	Load                       MembershipLoadState
+	Join                       SelectedAccountJoin
+	combatAdmissionIdentity    [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
+	Membership                 towerMembership
+	Definition                 ActivityGlobalDefinition
+	Admission                  *ActivityAdmissionLayout
+	Globals                    GlobalActivityState
+	World                      WorldGlobalsState
+	Published                  bool
+	ClientSceneInitialized     bool
+	Senses                     map[StorySensorKey]StorySenseRecord
+	squadGenerationProofs      map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
+	freshSquadSenseGenerations map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
+	PlayerSenseOwners          map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
+	passengerSenseRetired      map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
+	InspirationRefresh         *int32
+	MembershipAcknowledged     uint32
+	HighWater                  *SelectedAccountHighWater
+	Allocated                  [entityMaskBytes]byte
 }
 
 func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership {
@@ -170,6 +176,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 
 	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
+	core.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)
 	core.Role = s.selectedAccountStreamRole()
 	core.PlayerCharacterKey = join.Identity.CharacterKey
 	if core.PlayerCharacterKey == 0 && s.server != nil && s.server.Store != nil {
@@ -285,6 +292,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		return nil, err
 	}
 	s.selectedCore = core
+	s.selectedDeparture = nil
 	s.selectedCoreOwned = true
 	b := &s.towerBubble
 	b.tower = selection == towerActivity
@@ -444,9 +452,13 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			return true, err
 		}
 		core := s.selectedCore
+		withdrawnGameplay := core != nil && core.PeerWithdrawn && (req.Kind == SAKind06 || req.Kind == SAIncident)
 		unlock()
 		if core == nil {
 			return true, fmt.Errorf("activity request before admission or after departure")
+		}
+		if withdrawnGameplay {
+			return true, fmt.Errorf("withdrawn peer cannot report gameplay")
 		}
 		if core.Catalog != "" && (req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a) {
 			handled, err := s.handlePrivateBubble(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil })
@@ -469,7 +481,11 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		admitted, generation := s.selectedCore, s.resourceJoinGeneration
 		s.mu.Unlock()
 		if admitted != nil && admitted.Startup != nil && admitted.Role == SelectedAccountPrimaryStream {
-			if err := s.attachGeneratedMission(admitted.Catalog); err != nil {
+			kind := admitted.Catalog
+			if admitted.Story != nil {
+				kind = admitted.Story.Kind
+			}
+			if err := s.attachGeneratedMission(kind); err != nil {
 				return true, err
 			}
 		}
@@ -588,6 +604,26 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		if authority.Current != nil {
 			v := authority.Current.bubbleReference
+			if b.current == nil || b.current.Index != v.Index {
+				// Seamless travel can replace Current without an intervening
+				// withdrawal. Globals published before their destination loads
+				// may still be absent from the native registry. Initialize the
+				// committed slice from retained authority, even when its keys
+				// were visited during an earlier preload.
+				core.ClientSceneInitialized = false
+				// The retained Moon capture resets the player sequence2→1
+				// between cinematic9 and playable8, which share content ordinal1.
+				// A scripted destination must await this playable manager's own
+				// readiness instead of reusing the movie's Ready/Started report.
+				if core.Role == SelectedAccountPrimaryStream && core.Story != nil && !core.Story.PlayerReadmission &&
+					core.Startup != nil && core.Startup.CinematicKey != nil && core.Startup.PlayableRequested &&
+					!core.Story.Started && v.Index == core.Startup.Playable.Index {
+					delete(core.Senses, core.primaryPlayerSensorKey())
+				}
+				if core.missionCinematicLoadTarget(v.Index) {
+					delete(core.Senses, core.primaryPlayerSensorKey())
+				}
+			}
 			core.PhaseScenes.observeCurrent(v)
 			b.setCurrent(&v)
 			if v.Index < 0 {
@@ -759,8 +795,8 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 				}
 				rows = append(rows, s.destinationSceneRowsLocked(req.ServiceToken, sceneReference.Index, committed, scene)...)
 			}
-			// Authored visitation and pre-load publication do not initialize the
-			// native manager created when this client commits its first scene.
+			// Authored visitation and pre-load publication do not establish
+			// initialization of resources loaded by the committed scene.
 			if committed {
 				core.ClientSceneInitialized = true
 				b.active = true
@@ -822,6 +858,10 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		return true, s.publishDestinationStartup(ctx)
 	case SAActivityClientKeepaliveRequest:
 		s.mu.Lock()
+		if s.selectedCore != nil && s.selectedCore.PeerWithdrawn {
+			s.mu.Unlock()
+			return true, nil // Authenticated transport liveness, no gameplay status.
+		}
 		if s.ownsSensorIdle(s.sensorIdle) {
 			s.mu.Unlock()
 			return true, nil
@@ -938,6 +978,10 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			return true, err
 		}
 		s.mu.Lock()
+		if s.selectedCore != nil && s.selectedCore.PeerWithdrawn {
+			s.mu.Unlock()
+			return true, nil // The validated revision cannot refresh a retired scene.
+		}
 		destination := s.selectedCore != nil && s.selectedCore.Catalog != ""
 		s.mu.Unlock()
 		var rows []SelectedAccountResponse
@@ -963,6 +1007,10 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			return true, err
 		}
 		core := s.selectedCore
+		if core != nil && core.PeerWithdrawn {
+			unlock()
+			return true, nil // Telemetry does not restore collectibles or startup.
+		}
 		if core != nil && !core.Published && core.Role == SelectedAccountPrimaryStream && core.Publication.loadBaseline == nil {
 			core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
 		}

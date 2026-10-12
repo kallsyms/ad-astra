@@ -8,6 +8,7 @@ identifiers, not inferred human-readable class names.
 import argparse
 import json
 from pathlib import Path
+import sys
 from rpcs3ctl import PineClient
 
 
@@ -79,6 +80,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--ipc-port', type=int, default=28012)
     ap.add_argument('--output', type=Path)
+    ap.add_argument('--require-initialized', action='store_true',
+                    help='fail after saving the survey if any loaded sensor still awaits initial authority')
     args = ap.parse_args()
     result = catalog(PineClient(args.ipc_port))
     text = json.dumps(result, indent=2)+'\n'
@@ -86,7 +89,13 @@ def main():
         args.output.write_text(text)
     else:
         print(text, end='')
+    pending = [sensor for sensor in result['sensors'] if sensor['initial_pending']]
+    if args.require_initialized and pending:
+        print(f"{len(pending)} loaded sensors await initial authority; "
+              "the native initialization barrier may block gameplay updates", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

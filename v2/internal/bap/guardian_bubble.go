@@ -95,7 +95,7 @@ func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAcc
 		}
 		full := d.Requested != nil && d.Current == nil || d.State != nil && (*d.State == 3 || *d.State == 2 && b.membersDirty)
 		if current != nil && scene != nil && b.handoff {
-			b.pendingScene = scene
+			b.setPendingScene(scene)
 		}
 		if current != nil && b.handoff {
 			d.State = nil

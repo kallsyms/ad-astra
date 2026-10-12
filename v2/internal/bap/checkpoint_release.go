@@ -2,8 +2,15 @@ package bap
 
 import "fmt"
 
-// July27 9818 C20 + 9820 C19 -> 9823 S18: OR both masks. The
-// incoming eight-bit source slot and outgoing three-bit authority kind are
+// July27 9818 C20 + 9820 C19 -> 9823 S18: OR owned-source masks
+// received before readiness. Native0091f914 emits C20 independently of
+// optional per-map C19 abandonment. Will300 instead abandons another slot.
+// Its validated C20 can use the same direct S18 reload publication; reset
+// and transition readiness still gate that publication in sceneCheckpoint.
+// Native0092bdd0/008e6c84 process the purge epoch/mask without a C19 dependency.
+// See captures/ps3/analysis/20261009-checkpoint-release/.
+//
+// The incoming eight-bit source slot and outgoing three-bit authority kind are
 // different fields. This direct checkpoint path does not use S17 / C1a.
 // 80800d10 field0 is width3, bias1: raw2 decodes1. Its semantic enum name
 // remains unresolved; retain only the captured Blast checkpoint policy.
@@ -37,7 +44,7 @@ func (p checkpointRelease) add(kind SelectedAccountKind, body []byte, sensorSlot
 	return p, nil
 }
 func (p checkpointRelease) response(epoch byte) ([]byte, error) {
-	if !p.Seen19 || !p.Seen20 {
+	if !p.Seen20 {
 		return nil, fmt.Errorf("checkpoint release incomplete")
 	}
 	var w SchemaBitWriter

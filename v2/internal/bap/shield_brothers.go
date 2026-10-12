@@ -1,0 +1,252 @@
+package bap
+
+import (
+	"fmt"
+	"sort"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const (
+	shieldCommon       uint32 = 0xf29221f5
+	shieldMission      uint32 = 0xdb5602f1
+	shieldHold         uint32 = 0xeff1b0c8
+	shieldDeck         uint32 = 0xce021118
+	shieldNarthex      uint32 = 0xfe74a4d7
+	shieldHoldDoors    uint32 = 0x02a9932b
+	shieldDeckDoors    uint32 = 0xf5e6b957
+	shieldNarthexDoors uint32 = 0x74c2d39e
+	// Fixed terminal identity is resolved AI initializer+10 (C12 actor+04).
+	shieldTankCombatant   uint32 = 0x6d125842
+	shieldMeleeCombatant  uint32 = 0x61668c75
+	shieldMortarCombatant uint32 = 0x61668c74
+)
+
+func shieldBrothersDefinition() activityDefinition {
+	return shieldBrothersOrdinaryDefinition(291, 36)
+}
+
+func shieldBrothersLevel40Definition() activityDefinition {
+	return shieldBrothersOrdinaryDefinition(293, 40)
+}
+
+func shieldBrothersOrdinaryDefinition(node int16, level uint8) activityDefinition {
+	return shieldBrothersActivityDefinition(node, level, false)
+}
+
+func shieldBrothersShotgunQuestDefinition() activityDefinition {
+	return shieldBrothersActivityDefinition(292, 42, true)
+}
+
+func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool) activityDefinition {
+	spec := shieldBrothersVariantSpec(shotgunQuest)
+	return activityDefinition{
+		Kind: "shield-brothers", Catalog: "shield-brothers", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
+		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		Completes: true, Mission: spec.adapter(),
+		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_overlord", BubbleCount: 20, DisabledBubbles: []int{7},
+			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum: 0x2e6a6c60, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
+		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
+			"hold": {Scene: checkpointScenePolicy{Index: 12 * 8, Registry: shieldCommon, EntryPhaseIndex: 2}, Phases: []string{"tank", "travel"}},
+			"narthex": {Scene: checkpointScenePolicy{Index: 10 * 8, Registry: shieldCommon, EntryPhaseIndex: 5},
+				Phases: []string{"arena", "scan", "melee", "intermission_1", "mortar", "intermission_2", "joint"}},
+		}, 4*time.Second, shieldBrothersLifetime),
+	}
+}
+
+func shieldBrothersSpec() authoredStrikeSpec {
+	return shieldBrothersVariantSpec(false)
+}
+
+func shieldBrothersVariantSpec(shotgunQuest bool) authoredStrikeSpec {
+	spec := authoredStrikeSpec{Catalog: "shield-brothers", Definition: game.ShieldBrothersDefinition,
+		ResultsPhaseIndex: 6, Initialize: shieldBrothersInitialize, Effects: shieldBrothersEffects,
+		CompletionRewards: func(instance, character, class string, level int) ([]uint16, error) {
+			return investment.OrdinaryStrikeRewards("shield-brothers", instance, character, class, level)
+		},
+	}
+	if shotgunQuest {
+		spec.Definition = game.ShieldBrothersShotgunQuestDefinition
+	}
+	var effects []string
+	for id := range shieldBrothersEncounters {
+		effects = append(effects, id)
+	}
+	sort.Strings(effects)
+	for _, route := range []struct {
+		id    string
+		index int32
+	}{{"mausoleum", 152}, {"hold", 96}, {"deck", 88}, {"narthex", 80}} {
+		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
+			{ID: "player", Registry: shieldCommon, Name: "players[0]", Family: 12},
+		}}
+		seen := map[string]bool{}
+		for _, effect := range effects {
+			encounter := shieldBrothersEncounters[effect]
+			if encounter.MapBubble*8 != route.index {
+				continue
+			}
+			for _, group := range encounter.Groups {
+				if seen[group.Name] {
+					continue
+				}
+				seen[group.Name] = true
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name,
+					Registry: encounter.Registry, Name: group.Name, Family: 1})
+			}
+		}
+		if route.id == "hold" {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "tank", Registry: shieldHold,
+				Name: "sq_tank__tank", Family: 2, CombatantHash: shieldTankCombatant})
+		} else if route.id == "narthex" {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "scan", Registry: shieldMission,
+					Name: "overlord_crux_boss_phase.pf_interact_boss_placement._object", Family: 4},
+				authoredStrikeBinding{ID: "melee", Registry: shieldNarthex,
+					Name: "sq_boss_melee__boss_melee", Family: 2, CombatantHash: shieldMeleeCombatant},
+				authoredStrikeBinding{ID: "mortar", Registry: shieldNarthex,
+					Name: "sq_boss_mortar__boss_mortar", Family: 2, CombatantHash: shieldMortarCombatant})
+		}
+		spec.Scenes = append(spec.Scenes, scene)
+	}
+	return spec
+}
+
+func shieldBrothersLifetime(phase int32) ActivityLifetimeState {
+	state := initialActivityLifetimeState(ActivityLifetimePlaying)
+	state.PhaseIndex = phase
+	phases := []struct {
+		name   string
+		bubble int32
+	}{{"overlord_hold_goto_phase", 12}, {"overlord_hold_door_phase", 12},
+		{"overlord_hold_tank_phase", 12}, {"overlord_deck_goto_phase", 11},
+		{"overlord_crux_goto_phase", 10}, {"overlord_crux_boss_phase", 10},
+		{"overlord_crux_post_boss_phase", 10}}
+	if phase >= 0 && int(phase) < len(phases) {
+		state.PhaseHash = authoredPhaseHash(phases[phase].name)
+		state.MapBubble = phases[phase].bubble
+	}
+	return state
+}
+
+func shieldBrothersCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
+}
+
+func shieldBrothersDevice(registry uint32, name string, open bool) storySensorCommand {
+	target := float32(0)
+	if open {
+		target = 1
+	}
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
+		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
+}
+
+func shieldBrothersScan(enabled bool) storySensorCommand {
+	state := initialFilteredInteraction(StorySensorKey{shieldMission, 33, 32})
+	state.Enabled = enabled
+	state.Arguments[0].Filter.Field2 = 1
+	command := shieldBrothersCommand(shieldMission, "overlord_crux_boss_phase.pf_interact_boss_placement._object", 4, state)
+	command.Restart = true
+	return command
+}
+
+func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+		Registries: []uint32{shieldCommon, shieldMission, shieldHold, shieldDeck, shieldNarthex,
+			shieldHoldDoors, shieldDeckDoors, shieldNarthexDoors},
+		Lifetime: shieldBrothersLifetime(0), EnableTriggers: true,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	device := func(registry uint32, name string, open bool) {
+		target := float32(0)
+		if open {
+			target = 1
+		}
+		commands = append(commands, shieldBrothersCommand(registry, name, 22, DeviceControllerState{Channels: [3]DeviceControllerChannel{
+			{Target: target, Revision: 1}, {Target: 1, Revision: 1}, {},
+		}}))
+	}
+	switch scene.MapBubble {
+	case 12:
+		device(shieldHoldDoors, "bay1_door_device", true)
+		device(shieldHoldDoors, "deck_door_device", false)
+	case 11:
+		device(shieldDeckDoors, "hull_door_device", true)
+		device(shieldDeckDoors, "crux_door_device", true)
+	case 10:
+		device(shieldNarthexDoors, "arena1_door_device", true)
+		device(shieldNarthexDoors, "boss1_door_device", true)
+		commands = append(commands, shieldBrothersScan(false),
+			shieldBrothersCommand(shieldMission, "overlord_crux_boss_phase.pf_interact_boss_placement._object_filter", 33,
+				ObjectFilterState{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{}}}))
+		for _, brother := range []struct {
+			name  string
+			actor int16
+		}{{"melee", 14}, {"mortar", 12}} {
+			commands = append(commands,
+				shieldBrothersCommand(shieldNarthex, "sq_boss_"+brother.name+"__boss_"+brother.name, 2, ActorSensorState{}),
+				shieldBrothersCommand(shieldNarthex, "of_"+brother.name+"_safeguard", 33,
+					ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{shieldNarthex, 2, brother.actor}}}}),
+				shieldBrothersCommand(shieldNarthex, "ho_"+brother.name+"_safeguard", 24, HolderSensorState{Filter: nullSensorReference()}))
+		}
+		commands = append(commands,
+			shieldBrothersCommand(shieldNarthex, "of_ultra_health", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{
+				ActorFilterPredicate{Actor: SensorReference{shieldNarthex, 2, 14}},
+				ActorFilterPredicate{Actor: SensorReference{shieldNarthex, 2, 12}},
+			}}),
+			shieldBrothersUltraHealth(false))
+	}
+	return annotations, commands, nil
+}
+
+func shieldBrothersEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	switch command.Type {
+	case "objective.activate":
+		return shieldBrothersObjective(command.Objective)
+	case "encounter.activate":
+		return shieldBrothersPopulation(command.Objective, state)
+	default:
+		return nil, fmt.Errorf("unsupported Shield Brothers projection %s/%s", command.Type, command.Objective)
+	}
+}
+
+func shieldBrothersObjective(id string) ([]storySensorCommand, error) {
+	objectives := []struct {
+		id, name string
+		phase    int32
+		point    int16
+		bubble   int32
+		position [3]float32
+	}{
+		{"approach", "overlord_hold_goto_phase.pf_enter_hold._player_objective", 0, 54, 12, [3]float32{34.86347, 154.78024, 14.339304}},
+		{"tank", "overlord_hold_tank_phase.pf_destroy_tank._player_objective", 2, 39, 12, [3]float32{-8.193384, 9.790437, 18.165499}},
+		{"deck", "overlord_deck_goto_phase.pf_enter_deck._player_objective", 3, 55, 12, [3]float32{86.931625, 88.04994, 33.258575}},
+		{"arena", "overlord_crux_goto_phase.pf_enter_crux._player_objective", 4, 66, 11, [3]float32{-279.6622, 232.14926, 19.884249}},
+		{"scan", "overlord_crux_boss_phase.pf_interact_boss_objective._player_objective", 5, 38, 10, [3]float32{-261.25052, 239.96709, 21.543955}},
+		{"brothers", "overlord_crux_boss_phase.pf_kill_bosses._player_objective", 5, 35, 10, [3]float32{-283.86258, 246.43631, 22.227829}},
+	}
+	var commands []storySensorCommand
+	found := false
+	for _, objective := range objectives {
+		state := initialPlayerObjectiveState()
+		if id == objective.id {
+			found = true
+			state.Phase = 3
+			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
+				Source: nullSensorReference(), Target: SensorReference{shieldMission, 44, objective.point},
+				MapBubble: objective.bubble, Position: objective.position})
+			commands = append(commands, shieldBrothersCommand(shieldCommon, "lifetime", 16, shieldBrothersLifetime(objective.phase)))
+		}
+		commands = append(commands, shieldBrothersCommand(shieldMission, objective.name, 32, state))
+	}
+	if !found {
+		return nil, fmt.Errorf("unknown Shield Brothers objective %q", id)
+	}
+	return commands, nil
+}

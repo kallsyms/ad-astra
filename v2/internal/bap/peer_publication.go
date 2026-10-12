@@ -283,6 +283,12 @@ func (s *Session) retireOwnedPeerPublicationIfOwned(expected *selectedAccountCor
 	}
 	main.resourcePublishMu.Lock()
 	defer main.resourcePublishMu.Unlock()
+	s.retireOwnedPeerPublicationLocked(main, expected, expectedGeneration)
+}
+
+// Caller holds the investment publication lock. A successful story-world
+// departure uses this worker while retiring its exact auxiliary role too.
+func (s *Session) retireOwnedPeerPublicationLocked(main *Session, expected *selectedAccountCore, expectedGeneration uint64) {
 	s.mu.Lock()
 	if expected != nil && (s.selectedCore != expected || s.resourceJoinGeneration != expectedGeneration) {
 		s.mu.Unlock()

@@ -41,14 +41,15 @@ func (core *selectedAccountCore) ownsPhaseScenePublication() bool {
 }
 
 type missionScenePublication struct {
-	rows       []SelectedAccountResponse
-	states     map[StorySensorKey]missionSensorState
-	initial    map[StorySensorKey]SensorInitialState
-	visited    map[StorySensorKey]bool
-	events     []activityEventPublication
-	scene      int32
-	entry      uint64
-	initialize bool
+	rows         []SelectedAccountResponse
+	states       map[StorySensorKey]missionSensorState
+	initial      map[StorySensorKey]SensorInitialState
+	visited      map[StorySensorKey]bool
+	events       []activityEventPublication
+	scene        int32
+	entry        uint64
+	initialize   bool
+	supersession *destinationSceneSupersession
 }
 
 // Caller holds the session lock. Constructors work on private maps; only the
@@ -110,6 +111,7 @@ func (s *Session) prepareOwnedPhaseScene(demand *missionSnapshotDemand) (*missio
 			}
 		}
 	}
+	publication.supersession = wire.destinationSceneSupersession(core, demand.scene, committed)
 	publication.rows = append(publication.rows, destinationSceneRows(&private, &wire, s.serviceToken, demand.scene, committed, body)...)
 	if demand.coupled {
 		globals, err := core.Globals.Marshal()
@@ -137,6 +139,7 @@ func (s *Session) prepareOwnedPhaseScene(demand *missionSnapshotDemand) (*missio
 }
 
 func (core *selectedAccountCore) commitOwnedPhaseScene(wire *towerBubbleState, publication *missionScenePublication) {
+	wire.commitDestinationSceneSupersession(core, publication.supersession)
 	if core.SensorAuthority == nil {
 		core.SensorAuthority = make(map[StorySensorKey]SensorInitialState)
 	}

@@ -1,0 +1,17 @@
+{
+  "label": "focused-final",
+  "exit_code": 0,
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-p",
+    "2",
+    "-count=1",
+    "-run",
+    "TestDevils.*Checkpoint|TestDevilsCheckpoint|TestDevilsNightfall|TestDevilsMatchmade|TestEarthSameScenario|TestStrikeVariantSearch|TestDirectorRejectsUnsupportedStrike|TestInstalledStrike|TestStrikeInitial|TestCrotasSoloRecoveryRequiresAdmittedMembership",
+    "./v2/internal/bap"
+  ],
+  "passed_tests": 287,
+  "failed_tests": []
+}

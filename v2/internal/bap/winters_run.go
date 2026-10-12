@@ -1,0 +1,218 @@
+package bap
+
+import (
+	"fmt"
+	"sort"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const (
+	wintersCommon     uint32 = 0x4786c0e0
+	wintersMission    uint32 = 0x8f025a50
+	wintersDock       uint32 = 0x95ea1a17
+	wintersLair       uint32 = 0x53061783
+	wintersAsh        uint32 = 0x27ae5a6d
+	wintersArena      uint32 = 0xb51c3dae
+	wintersGhostToken uint32 = 0xaee9ac74
+	// Native C12 takes initializer80801333+10 through actor runtime+38.
+	wintersAksorCombatant uint32 = 0xaaa2c1f3
+)
+
+func wintersRunDefinition() activityDefinition {
+	return wintersRunActivityDefinition(307, 14)
+}
+
+func wintersRunActivityDefinition(node int16, level uint8) activityDefinition {
+	spec := wintersRunSpec()
+	return activityDefinition{
+		Kind: "winters-run", Catalog: "winters-run", WorldCatalog: "venus_world", Destination: "venus",
+		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		Completes: true, Mission: spec.adapter(),
+		Global: ActivityGlobalDefinition{ActivityIdentifier: "venus_portal_2", BubbleCount: 29,
+			DisabledBubbles: []int{14, 19}, InitialInsertion: 20 * 8, InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum: 0x3fdd058e, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables()},
+		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
+			"dock":  {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: wintersCommon, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense", "travel"}},
+			"arena": {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: wintersCommon, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_reinforcements", "summon", "aksor"}},
+		}, 4*time.Second, wintersRunLifetime),
+	}
+}
+
+func wintersRunSpec() authoredStrikeSpec {
+	spec := authoredStrikeSpec{Catalog: "winters-run", Definition: game.WintersRunDefinition,
+		ResultsPhaseIndex: 7, Initialize: wintersRunInitialize, Effects: wintersRunEffects,
+		CompletionRewards: func(instance, character, class string, level int) ([]uint16, error) {
+			return investment.OrdinaryStrikeRewards("winters-run", instance, character, class, level)
+		},
+	}
+	for _, route := range []struct {
+		id    string
+		index int32
+	}{
+		{"headlands", 160}, {"ember_caves", 72}, {"lair_approach", 24}, {"winters_lair", 184}, {"dock", 48}, {"ash_coves", 8}, {"arena", 176},
+	} {
+		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
+			{ID: "player", Registry: wintersCommon, Name: "players[0]", Family: 12},
+		}}
+		seen := map[string]bool{}
+		var groups []string
+		for effect := range wintersRunEncounters {
+			groups = append(groups, effect)
+		}
+		sort.Strings(groups)
+		for _, effect := range groups {
+			encounter := wintersRunEncounters[effect]
+			if encounter.MapBubble*8 != route.index {
+				continue
+			}
+			for _, group := range encounter.Groups {
+				if seen[group.Name] {
+					continue
+				}
+				seen[group.Name] = true
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: route.id + ":" + group.Name,
+					Registry: encounter.Registry, Name: group.Name, Family: 1})
+			}
+		}
+		if route.id == "dock" {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "ghost_terminal", Registry: wintersDock,
+				Name: "pf_door_terminal._object", Family: 4, InteractionToken: wintersGhostToken})
+		} else if route.id == "arena" {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "summon", Registry: wintersArena, Name: "pt_summon_boss", Family: 29},
+				authoredStrikeBinding{ID: "aksor", Registry: wintersArena, Name: "sq_boss__ultra_captain", Family: 2, CombatantHash: wintersAksorCombatant})
+		}
+		spec.Scenes = append(spec.Scenes, scene)
+	}
+	return spec
+}
+
+func wintersRunLifetime(phase int32) ActivityLifetimeState {
+	state := initialActivityLifetimeState(ActivityLifetimePlaying)
+	state.PhaseIndex = phase
+	phases := []string{"phase_thieves_den_goto", "phase_dock_objective01", "phase_dock_defend", "phase_technogod_goto", "phase_technogod_objective02", "phase_technogod_boss", "phase_technogod_boss"}
+	if phase >= 0 && int(phase) < len(phases) {
+		state.PhaseHash = authoredPhaseHash(phases[phase])
+	}
+	state.MapBubble = 3
+	if phase == 1 || phase == 2 {
+		state.MapBubble = 6
+	} else if phase == 3 {
+		state.MapBubble = 1
+	} else if phase >= 4 {
+		state.MapBubble = 22
+	}
+	return state
+}
+
+func wintersRunInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+		Registries: []uint32{wintersCommon, wintersMission, wintersDock, wintersLair, wintersAsh, wintersArena},
+		Lifetime:   wintersRunLifetime(0), EnableTriggers: true,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if scene.MapBubble == 6 {
+		commands = append(commands, wintersRunDeviceInitial(wintersMission, "phase_dock_defend.o_fallen_door"), wintersRunTerminal(false),
+			wintersRunCommand(wintersDock, "pf_door_terminal._object_filter", 33, interactionTokenFilter(wintersGhostToken)))
+	} else if scene.MapBubble == 22 {
+		commands = append(commands, wintersRunDeviceInitial(wintersArena, "soul_coffin_prefab.o_soul_coffin"),
+			wintersRunCommand(wintersArena, "sq_boss__ultra_captain", 2, ActorSensorState{}),
+			wintersRunCommand(wintersArena, "ho_invincible", 24, HolderSensorState{Filter: nullSensorReference()}))
+	}
+	return annotations, commands, nil
+}
+
+func wintersRunCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
+}
+
+func wintersRunDoor(open bool) storySensorCommand {
+	return wintersRunDevice(wintersMission, "phase_dock_defend.o_fallen_door", open)
+}
+
+func wintersRunCoffin(open bool) storySensorCommand {
+	return wintersRunDevice(wintersArena, "soul_coffin_prefab.o_soul_coffin", open)
+}
+
+func wintersRunDeviceInitial(registry uint32, name string) storySensorCommand {
+	return wintersRunCommand(registry, name, 4, ObjectInitialState{Enabled: true,
+		Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{
+			Channel0Revision: 1, Channel0Target: 1, Channel2Revision: 1,
+		}}}})
+}
+
+func wintersRunDevice(registry uint32, name string, open bool) storySensorCommand {
+	target := float32(0)
+	if open {
+		target = 1
+	}
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
+		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
+}
+
+func wintersRunTerminal(enabled bool) storySensorCommand {
+	state := ObjectInitialState{}
+	if enabled {
+		state = initialFilteredInteraction(StorySensorKey{wintersDock, 33, 48})
+	}
+	return wintersRunCommand(wintersDock, "pf_door_terminal._object", 4, state)
+}
+
+func wintersRunEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+	switch command.Type {
+	case "objective.activate":
+		return wintersRunObjective(command.Objective)
+	case "encounter.activate":
+		return wintersRunPopulation(command.Objective)
+	default:
+		return nil, fmt.Errorf("unsupported Winter's Run projection %s/%s", command.Type, command.Objective)
+	}
+}
+
+func wintersRunObjective(id string) ([]storySensorCommand, error) {
+	type presentation struct {
+		id, name string
+		phase    int32
+		waypoint ObjectiveWaypoint
+	}
+	point := func(index int16, bubble int32, kind int8, position [3]float32) ObjectiveWaypoint {
+		return ObjectiveWaypoint{Kind: kind, Source: nullSensorReference(), MapBubble: bubble, Target: SensorReference{wintersMission, 44, index}, Position: position}
+	}
+	// Native scoped activity points in config80fec5e2. These are HUD targets,
+	// not safe teleport positions. The terminal marker uses its authored point.
+	objectives := []presentation{
+		{"approach", "phase_thieves_den_goto.pf_goto_thieves_den._player_objective", 0, point(51, 3, 1, [3]float32{-240.3, 483.7, 79.3})},
+		{"dock_clear", "phase_dock_objective01.pf_clear_dock._player_objective", 1, point(60, 6, 8, [3]float32{-287.0879, 728.9583, 74.02923})},
+		{"terminal", "phase_dock_defend.pf_open_door._player_objective", 2, point(50, 6, 1, [3]float32{-337.51794, 750.0773, 70.65521})},
+		{"defense", "phase_dock_defend.pf_defend_ghost._player_objective", 2, point(43, 6, 8, [3]float32{-337.16907, 749.9535, 72.52856})},
+		{"travel", "phase_technogod_goto.pf_goto_technogod._player_objective", 3, point(32, 1, 1, [3]float32{-594.8513, 1136.7981, 20.2})},
+		{"arena_clear", "phase_technogod_objective02.pf_kill_fallen._player_objective", 4, point(39, 22, 8, [3]float32{-587.23694, 1078.2478, 11.350555})},
+		{"summon", "phase_technogod_boss.pf_summon_boss._player_objective", 5, point(46, 22, 1, [3]float32{-575.35, 1071.85, 5.1})},
+		{"aksor", "phase_technogod_boss.pf_kill_archon._player_objective", 6, point(46, 22, 8, [3]float32{-575.35, 1071.85, 5.1})},
+	}
+	found := false
+	var commands []storySensorCommand
+	for _, objective := range objectives {
+		state := initialPlayerObjectiveState()
+		if objective.id == id {
+			found = true
+			state.Phase, state.Waypoints = 3, objectiveWaypoints(objective.waypoint)
+			commands = append(commands, wintersRunCommand(wintersCommon, "lifetime", 16, wintersRunLifetime(objective.phase)))
+		}
+		commands = append(commands, wintersRunCommand(wintersMission, objective.name, 32, state))
+	}
+	if !found {
+		return nil, fmt.Errorf("unknown Winter's Run objective %q", id)
+	}
+	tokens := []uint32{}
+	if id == "terminal" {
+		tokens = append(tokens, wintersGhostToken)
+	}
+	commands = append(commands, storySensorCommand{Role: 1, Registry: wintersCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+	return commands, nil
+}

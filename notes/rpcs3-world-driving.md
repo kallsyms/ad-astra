@@ -7,6 +7,23 @@ menu inputs with OCR checkpoints and a fresh in-world camera gate.
 Remote Linux testing uses a dedicated Xvfb display
 inside an owned GPU container; local Mac RPCS3 must remain headless.
 
+On a3950x, the current shared base is
+`/home/nickgregory/d1-shared-runtime/current-ps3-1.24`: bind `config-lower` to
+`/config-lower` and `bin/rpcs3` to `/run/rpcs3`, both read-only. The
+[recovery receipt](../captures/rpcs3/analysis/20261012-shared-runtime-deletion-recovery/receipt.json)
+records the exact custom binary, full supported firmware/game copy and ownership
+manifest. Owner profile/RPCN/upper, cache and mission database remain separate.
+The shared base is license-free. Preserve the user's existing title-license
+`exdata` in the private owner profile and verify its title identity before a
+fresh boot; the [private recovery addendum](../captures/rpcs3/analysis/20261012-shared-runtime-deletion-recovery/private-license-recovery-addendum.json)
+records only hashes and matching identity, with no license material.
+RE exports resolve each declared package through the installed base `packages`
+and update `a0000001/packages` subtrees, then use the original manifest/block/hash
+verifier. Check both live and stopped container mounts and
+tool dependencies before retiring shared assets; the old tower-pair experiment
+root still supplied a running Moon client when it was deleted. New client
+readiness and mission progress require separate native qualification.
+
 ## Visual driver
 
 `tools/rpcs3_visual_drive.py` takes a checked-in route description, live server
@@ -27,6 +44,24 @@ and are not given to Luna. The route is
 `tools/input_examples/routes/tower_hangar_roundtrip.md`.
 
 ## Observed pose fields
+
+In the Dark Beyond trial, the custom Linux build's PINE `uuid` reported a
+precompiled diagnostic ELF rather than the running boot ELF. The virtual
+`PPU Exec Worker` calls `ppu_load_exec`, which updates the emulator's executable
+hash cache; restoring `main_ppu_module` afterward does not restore that cache.
+The loader log, exact boot path/file hash, and four loaded canonical code spans
+independently identified the unchanged game image. This was not an ordinary
+PRX load or evidence that the diagnostic ELF had replaced the running game.
+
+The reviewed [session profile](../captures/rpcs3/analysis/20261010-dark-beyond-helper-identity/session-profile-independent-review.json)
+is limited to its exact PID/start time, PINE peer, custom binary, boot ELF and
+cache value. Five invocation-specific helper copies change only the expected
+UUID literal; the original memory, physics, ownership, layout, write and
+maintenance guards remain unchanged. Every gameplay command also requires a
+fresh normal activity/Current and playable player. A changed process or image
+requires new qualification; there is no general UUID allowlist. The original
+refusal and the first empty target list are preserved. That list ran in Orbit
+and does not establish absence of enemies in the mission.
 
 These observations apply to the US PS3 01.24 client, local player slot zero,
 Titan in the Tower and Restoration opening. Client patch provenance:
@@ -58,6 +93,14 @@ In the live-p trial this was `0x3265a000`. The component's owner handle at
 The helper additionally checks the root against the camera subsystem's head
 position, requires stationary motion histories, and validates pointer ranges,
 finite values, expected position/angles and quaternion length.
+
+Supporting collision must be loaded in the currently admitted source scene
+before relocation. A floor measured safely in Current200 can be absent in
+Current88 after map resources retire; identity and pose guards alone cannot
+prove loaded support. Cross scene boundaries with ordinary input from a landing
+whose collision is loaded. If a position write applies and its stationarity
+check then fails, preserve evidence and use native recovery without repeating
+the write or disabling guards.
 
 Relocation shifts XYZ at body+0x120, +0x130 and +0x140 by the same delta,
 preserving their fourth words and the observed 1.11-unit center-of-mass Z

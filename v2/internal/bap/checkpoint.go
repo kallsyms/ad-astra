@@ -26,7 +26,7 @@ type sceneCheckpoint struct {
 	resetUnknown01                                     byte // 80800c21+01: copied from server control byte0; meaning unresolved.
 	haveExtra, haveGoal, released, purged, goalPending bool
 	extraReady                                         bool
-	playerReadyAck                                     bool // Extra3 Load2/phase0 delivered; fresh player may still be pending.
+	playerReadyAck                                     bool // Reset-ready Load2/phase0 delivered; fresh player may still be pending.
 	generation                                         byte
 	observed                                           worldAuthority // Present fields from this begun operation only; never admission state.
 }
@@ -43,13 +43,14 @@ type checkpointLive struct {
 type checkpointReport struct {
 	Authority *worldAuthority
 	Released  bool // A validated C20 for the owned current scene.
-	Purged    bool // Its matching C19; never infer either flag from C15 alone.
+	Purged    bool // Validated owned mask permits the direct S18 purge during withdrawal; C19 is optional.
 }
 
 type checkpointAction struct {
-	Kind        string // membership, scene, withdraw, acquire, retry
+	Kind        string // membership, scene, withdraw, acquire, retry, purge
 	Membership  *towerMembership
 	Scene       []byte
+	Purge       *EntityAuthorityPurge
 	SensorEpoch byte
 	SensorSlot  int
 	Retry       *game.Event
@@ -127,7 +128,7 @@ func (c sceneCheckpoint) validate(live checkpointLive, starting bool) error {
 
 // advance is a pure planner: retain Next only after all actions are delivered.
 // On a partial write failure retry the SAME plan, not a newly numbered plan.
-// Call with Released/Purged on their actual C20/C19 too, so coalesced C15-before-
+// Call with validated release readiness on C20 too, so coalesced C15-before-
 // C20 ordering does not lose the pending goal. Unknown/truncated tails fail.
 func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, generate checkpointSceneBuilder) (checkpointPlan, error) {
 	p := checkpointPlan{Next: c}
@@ -149,6 +150,9 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 			if ref != nil && ref.Index >= 0 && !checkpointReference(ref, c.current) {
 				return checkpointPlan{}, fmt.Errorf("foreign checkpoint world reference")
 			}
+			if ref != nil && ref.Index < 0 && !checkpointEmptyReference(ref) {
+				return checkpointPlan{}, fmt.Errorf("unsupported checkpoint empty world reference")
+			}
 		}
 		if len(d.ResetState) > 0 {
 			phase, unknown01, startTickWire, err := decodeCheckpointExtraFields(d.ResetState)
@@ -156,6 +160,9 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 				return checkpointPlan{}, err
 			}
 			extra = phase
+			if phase < 0 || phase > 4 {
+				return checkpointPlan{}, fmt.Errorf("unsupported checkpoint extra phase: %d", phase)
+			}
 			if p.Next.haveExtra && (startTickWire != p.Next.resetStartTickWire || unknown01 != p.Next.resetUnknown01) {
 				return checkpointPlan{}, fmt.Errorf("checkpoint extra operation changed: unknown01=%d want=%d startTickWire=%d want=%d", unknown01, p.Next.resetUnknown01, startTickWire, p.Next.resetStartTickWire)
 			}
@@ -168,6 +175,9 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 				return checkpointPlan{}, err
 			}
 			goal = phase
+			if phase < 0 || phase > 3 {
+				return checkpointPlan{}, fmt.Errorf("unsupported checkpoint goal phase: %d", phase)
+			}
 			if p.Next.haveGoal && (startTickWire != p.Next.sliceTransitionStartTickWire || transition.Reference.Unknown00 != p.Next.sliceReferenceUnknown00) {
 				return checkpointPlan{}, fmt.Errorf("checkpoint goal operation changed")
 			}
@@ -183,21 +193,64 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		if observed.Flags != nil && d.Flags != nil && *observed.Flags != *d.Flags {
 			return checkpointPlan{}, fmt.Errorf("checkpoint member generation changed")
 		}
+		// Extra and Goal advance independently. A later sparse or duplicate
+		// report must not erase an already witnessed reset phase while the
+		// slice transition is still pending. Phase0 is consumed only after
+		// delivered Load4 below; the initial operation identity remains strict.
+		delta := *d
+		if extra >= 1 && len(observed.ResetState) > 0 {
+			previous, _, _, err := decodeCheckpointExtraFields(observed.ResetState)
+			if err != nil {
+				return checkpointPlan{}, err
+			}
+			if previous > extra {
+				delta.ResetState = observed.ResetState
+			}
+		}
+		if goal >= 0 && len(observed.SliceTransitionState) > 0 {
+			previous, _, err := decodeCheckpointGoal(observed.SliceTransitionState, c.current)
+			if err != nil {
+				return checkpointPlan{}, err
+			}
+			// Goal0 is completion after3, rather than the lowest phase.
+			// Lower same-operation snapshots cannot erase that completion.
+			if previous == 0 && goal != 0 || goal != 0 && previous > goal {
+				delta.SliceTransitionState = observed.SliceTransitionState
+			}
+		}
+		if c.step >= 3 {
+			// Ready fields can arrive independently before Goal0. A lower
+			// or duplicate same-operation snapshot must not erase any already
+			// witnessed part. This exact world remains the checkpoint target
+			// until completion/cancel; no packet sequence distinguishes older
+			// full tuples. Forward missing fields still merge independently.
+			if checkpointReference(observed.Current, c.current) && delta.Current != nil && delta.Current.Index < 0 {
+				delta.Current = nil
+			}
+			if checkpointEmptyReference(observed.Requested) && delta.Requested != nil && !checkpointEmptyReference(delta.Requested) {
+				delta.Requested = nil
+			}
+			if observed.State != nil && *observed.State == 5 && delta.State != nil && *delta.State != 5 {
+				delta.State = nil
+			}
+		}
 		var err error
-		observed, err = mergeCheckpointAuthority(observed, *d)
+		observed, err = mergeCheckpointAuthority(observed, delta)
 		if err != nil {
 			return checkpointPlan{}, err
 		}
 	}
 	// M's first report was Extra2+Goal2 after both actual release masks.
 	// Phase1 is transient and need not be emitted. Admit only this observed
-	// complete, scene-bound snapshot; do not accept arbitrary future phases.
+	// scene-bound snapshot; State may arrive later as a separate sparse field.
+	// A conflicting State still rejects startup, and acquisition below requires
+	// the complete State2/empty-Current/Goal3 tuple. Do not accept future phases.
 	// Reset and transition start ticks identify separate machines. Each remains
 	// stable within its operation, but the two clocks need not be equal.
 	phaseTwo := func() bool {
 		return extra == 2 && goal == 2 && c.step <= 3 &&
 			p.Next.released && p.Next.purged && d != nil &&
-			observed.State != nil && *observed.State == 2 && observed.Flags != nil &&
+			(observed.State == nil || *observed.State == 2) && observed.Flags != nil &&
 			checkpointReference(observed.Requested, c.current) &&
 			(observed.Current == nil || observed.Current.Index == -1 && observed.Current.Ordinal == -1)
 	}
@@ -226,7 +279,7 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 	if c.step == 1 && (goal == 1 || observedStart) {
 		p.Next.goalPending = true
 	}
-	if c.step == 1 && extra == 2 {
+	if c.step == 1 && extra >= 2 && extra <= 4 {
 		p.Next.extraReady = true
 	}
 	if p.Next.step == 1 && p.Next.goalPending && p.Next.extraReady && p.Next.released {
@@ -234,9 +287,9 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		current := c.current
 		current.Ordinal = -1
 		goalPhase := int8(1)
-		if intermediate {
+		if intermediate || goal == 2 {
 			goalPhase = 2
-		} // Echo M's observed phase, not an invented phase1.
+		} // Preserve the witnessed transition phase, including independent Goal2.
 		ack := worldAuthority{WorldPresent: true, Current: &current, ResetState: checkpointExtraFields(2, p.Next.resetUnknown01, p.Next.resetStartTickWire), SliceTransitionState: checkpointGoalFields(goalPhase, c.current, p.Next.sliceReferenceUnknown00, p.Next.sliceTransitionStartTickWire)}
 		if err := p.membership(live, &ack, 2, 2, false, nil); err != nil {
 			return checkpointPlan{}, err
@@ -245,14 +298,15 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 	}
 	// A coalesced rejoin may now follow the withdrawal in this same plan.
 	// No actions are delivered if any remaining rejoin/phase guard fails.
-	if extra == 3 && c.step < 4 && !(c.step == 3 && goal == 0) || extra == 4 && c.step < 5 && !(c.step == 4 && c.playerReadyAck) || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || incomingGoal == 2 && !intermediate {
+	// Reset phases3/4 do not depend on Goal0 or source acquisition: native
+	// 00391100 advances on its transition channel and own deadline. Retain
+	// them in this begun operation, but keep scene/retry publication behind
+	// the independently validated Goal/current/player convergence below.
+	if extra == 0 && c.step < 6 || goal == 0 && c.step < 3 {
 		return checkpointPlan{}, fmt.Errorf("out-of-order checkpoint phase: step=%d extra=%d goal=%d extraReady=%t goalPending=%t released=%t purged=%t", c.step, extra, goal, p.Next.extraReady, p.Next.goalPending, p.Next.released, p.Next.purged)
 	}
 
-	if goal == 3 && p.Next.step == 2 && !p.Next.purged {
-		return checkpointPlan{}, fmt.Errorf("checkpoint rejoin lacks purge")
-	}
-	if goal == 3 && p.Next.step == 2 && observed.State != nil && *observed.State == 2 && observed.Flags != nil && checkpointReference(observed.Requested, c.current) && observed.Current != nil && observed.Current.Index == -1 && observed.Current.Ordinal == -1 {
+	if goal == 3 && p.Next.step == 2 && p.Next.purged && observed.State != nil && *observed.State == 2 && observed.Flags != nil && checkpointReference(observed.Requested, c.current) && observed.Current != nil && observed.Current.Index == -1 && observed.Current.Ordinal == -1 {
 		p.Next.generation = *observed.Flags
 		p.Actions = append(p.Actions, checkpointAction{Kind: "acquire", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
 		ready := false
@@ -261,7 +315,7 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		}
 		p.Next.step = 3
 	}
-	if goal == 0 && p.Next.step == 3 && observed.State != nil && *observed.State == 5 && checkpointReference(observed.Current, c.current) && observed.Requested != nil && observed.Requested.Index == -1 && observed.Requested.Ordinal == -1 {
+	if goal == 0 && p.Next.step == 3 && observed.State != nil && *observed.State == 5 && checkpointReference(observed.Current, c.current) && checkpointEmptyReference(observed.Requested) {
 		if err := p.scene(generate); err != nil {
 			return checkpointPlan{}, err
 		}
@@ -271,7 +325,7 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		}
 		p.Next.step = 4
 	}
-	if extra == 3 && p.Next.step == 4 {
+	if (extra == 3 || extra == 4) && p.Next.step == 4 {
 		if !p.Next.playerReadyAck {
 			if err := p.membership(live, &observed, 2, 0, false, nil); err != nil {
 				return checkpointPlan{}, err
@@ -287,7 +341,11 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		p.Actions = append(p.Actions, checkpointAction{Kind: "retry", SensorEpoch: c.epoch, Retry: &event})
 		p.Next.step = 5
 	}
-	if incomingExtra == 4 && p.Next.step == 4 && p.Next.playerReadyAck {
+	previousExtra := int8(-1)
+	if len(c.observed.ResetState) > 0 {
+		previousExtra, _, _ = decodeCheckpointExtra(c.observed.ResetState)
+	}
+	if incomingExtra == 4 && previousExtra < 4 && c.step == 4 && c.playerReadyAck && p.Next.step == 4 {
 		// P advances Extra4 after receiving Load2/phase0, before a fresh
 		// player core exists. Retain/ack the validated same-operation phase,
 		// but do not release Load3 or resume gameplay without that player.
@@ -323,7 +381,11 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		if p.Next.step >= 6 {
 			state = 4
 		}
-		if err := p.membership(live, d, state, phase, false, nil); err != nil {
+		ack := *d
+		if p.Next.haveExtra || p.Next.haveGoal {
+			ack = observed
+		}
+		if err := p.membership(live, &ack, state, phase, false, nil); err != nil {
 			return checkpointPlan{}, err
 		}
 	}
@@ -370,6 +432,12 @@ func mergeCheckpointAuthority(old, delta worldAuthority) (worldAuthority, error)
 
 func checkpointReference(ref *worldReference, want worldReference) bool {
 	return ref != nil && ref.Ordinal == want.Ordinal && ref.Index == want.Index && ref.Hash == want.Hash && ref.Kind == want.Kind && ref.Mode == want.Mode
+}
+
+// The native empty Requested tuple names no slice. Kind/Mode are retained
+// decoded fields; the sentinel identity is the ordinal/index/hash triple.
+func checkpointEmptyReference(ref *worldReference) bool {
+	return ref != nil && ref.Ordinal == -1 && ref.Index == -1 && ref.Hash == EmptyDefinitionHash
 }
 
 func (p *checkpointPlan) scene(generate checkpointSceneBuilder) error {

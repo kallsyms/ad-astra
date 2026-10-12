@@ -1,0 +1,86 @@
+{
+  "manifest_sha256": "e86995547094a04abd26cfca54c83e4703ea8b4dde02fadbac59e4b1e0076d39",
+  "source_files": 1278,
+  "source_verified_before": true,
+  "fixtures": [
+    {
+      "path": "progress_logs/mission-player-state-20260917-evidence/devils-lair-checkpoint.json",
+      "size": 2915,
+      "sha256": "3f6a6478f7a7eabf33f54a9e7093baf728cc77de00ada2094f5d0bb588641c62"
+    },
+    {
+      "path": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "size": 18412247,
+      "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099"
+    }
+  ],
+  "runs": [
+    {
+      "backend": "sqlite",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/investment",
+        "./v2/internal/db",
+        "./v2/internal/bap",
+        "-run",
+        "TestHeroic|TestWeeklyAward|TestWeeklyLoot|TestDestinyWeeklyReset|TestQuestMarks|TestActivityAward|TestActivityDelivery|TestDeferredActivityAward|TestGuardianCompletion|TestAllStoryMissionPolicies|TestCompletionUsesPersisted|TestCopyDurableStateToBackend|TestConcurrentStartupMigratesLegacyStateOnce|TestCryptarch|TestMissionCompletion|TestDevilsLairDrainCompletionAndResults|TestDevilsLairVariantCheckpoint|TestInstalledStrike",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b4d94bad77b27664407edfc60ca81d5893ffab6f0aedc0bf3868a932df954a1c",
+      "package_outcomes": [
+        {
+          "Time": "2026-10-08T23:39:00.907027659-04:00",
+          "Action": "pass",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "Elapsed": 0.077
+        },
+        {
+          "Time": "2026-10-08T23:39:05.010537011-04:00",
+          "Action": "pass",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "Elapsed": 1.978
+        },
+        {
+          "Time": "2026-10-08T23:39:16.052669883-04:00",
+          "Action": "pass",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Elapsed": 6.744
+        }
+      ],
+      "tests_passed": 249,
+      "failed_tests": []
+    },
+    {
+      "backend": "postgres",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/db",
+        "-run",
+        "TestHeroic|TestWeeklyAward|TestWeeklyLoot|TestDestinyWeeklyReset|TestQuestMarks|TestActivityAward|TestActivityDelivery|TestDeferredActivityAward|TestGuardianCompletion|TestAllStoryMissionPolicies|TestCompletionUsesPersisted|TestCopyDurableStateToBackend|TestConcurrentStartupMigratesLegacyStateOnce|TestCryptarch|TestMissionCompletion|TestDevilsLairDrainCompletionAndResults|TestDevilsLairVariantCheckpoint|TestInstalledStrike",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "6101ea36741f4e5285c6c56c0602adb19ef7b2c68def39f9ee230ceff8383277",
+      "package_outcomes": [
+        {
+          "Time": "2026-10-08T23:39:50.448271498-04:00",
+          "Action": "pass",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "Elapsed": 33.248
+        }
+      ],
+      "tests_passed": 63,
+      "failed_tests": []
+    }
+  ],
+  "source_verified_after": true
+}

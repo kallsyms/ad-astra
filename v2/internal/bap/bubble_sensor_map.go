@@ -99,6 +99,6 @@ func (b *towerBubbleState) readySceneResponses(token [8]byte) []SelectedAccountR
 		return nil
 	}
 	out := b.sceneResponses(token, b.pendingScene)
-	b.pendingScene = nil
+	b.setPendingScene(nil)
 	return out
 }

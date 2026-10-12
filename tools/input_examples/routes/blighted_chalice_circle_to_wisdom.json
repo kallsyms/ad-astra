@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "mission": "Blighted Chalice Circle of Bones40 to Hall of Wisdom104 on measured lower connector",
+  "selector_hex": "08fcd4a0c4071087ba8ba80f",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Reuses only later independent native-qualified floor. The earlier unqualified serialized tuple write failed verification and is NOT this landing. Loaded40 only; actual lower-floor ESE/South/South route produced Current104. Bounded player vitality/ammo/super/inactivity assistance disclosed in receipt. No door/progression writes.",
+  "evidence": "captures/ps3/analysis/20261010-chalice-wisdom-earned-continuation/native-circle-to-wisdom/receipt.json",
+  "hops": [
+    {
+      "id": "circle-lower-connector-first-strip",
+      "position": [
+        -92.64203643798828,
+        -48.46599197387695,
+        -62.67552947998047
+      ],
+      "angles": [
+        3.1415927410125732,
+        0.30000001192092896
+      ],
+      "from_bubble": 40,
+      "to_bubble": 40,
+      "required_loaded_bubble": 40,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0.949179100002115,
+          "y": -0.31473645502098274,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "id": "lower-strip-to-hall-wisdom",
+      "position": [
+        -85.75553131103516,
+        -51.20750427246094,
+        -63.759517669677734
+      ],
+      "angles": [
+        5.904207229614258,
+        0.30000001192092896
+      ],
+      "from_bubble": 40,
+      "to_bubble": 104,
+      "required_loaded_bubble": 40,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0.3580807632626701,
+          "y": -0.9336906163077915,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        },
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0.1895259862103322,
+          "y": -0.9818757052453233,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    }
+  ]
+}

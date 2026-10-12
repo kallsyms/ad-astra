@@ -1,0 +1,39 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/shield_brothers.js
+var shieldBrothersSource string
+
+// ShieldBrothersDefinition describes the ordinary Taken King strike.
+func ShieldBrothersDefinition() Definition {
+	return shieldBrothersDefinition(false)
+}
+
+// ShieldBrothersShotgunQuestDefinition credits each brother independently when
+// the native applied-hit tags prove a shotgun final blow.
+func ShieldBrothersShotgunQuestDefinition() Definition {
+	return shieldBrothersDefinition(true)
+}
+
+func shieldBrothersDefinition(shotgunQuest bool) Definition {
+	source := shieldBrothersSource
+	if shotgunQuest {
+		source = "(function(ctx) { (" + source + ")(ctx, {shotgunQuest:true}); })"
+	}
+	definition := Definition{Activity: "shield-brothers", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
+		{Type: "objective.activate", Names: []string{"approach", "tank", "deck", "arena", "scan", "brothers"}},
+		{Type: "encounter.activate", Names: []string{"hold_approach", "tank", "tank_adds", "hold_open", "deck", "arena_initial",
+			"scan_arm", "arena_reset", "melee", "melee_resume", "melee_retreat", "intermission_1",
+			"mortar", "mortar_resume", "mortar_retreat", "intermission_2",
+			"joint", "melee_empowered", "mortar_empowered", "finished"}},
+		{Type: "activity.stats", Names: []string{"current"}},
+		{Type: "strike.quest.credit", Names: []string{"shield.complete"}},
+		{Type: "activity.complete", Names: []string{"shield-brothers"}},
+		{Type: "activity.results", Names: []string{"shield-brothers"}},
+	}}
+	if shotgunQuest {
+		definition.Commands = append(definition.Commands, CommandCapability{Type: "strike.quest.credit", Names: []string{"shield.valus-mauual", "shield.valus-tluurn"}})
+	}
+	return AuthoredStrikeDefinition(definition)
+}

@@ -10,6 +10,8 @@ import (
 // owns a queued write even if this caller is canceled; its existing receipt
 // still decides whether that exact publication committed.
 func (s *Session) leaveSelectedAccount(ctx context.Context, core *selectedAccountCore) error {
+	main := s.associatedMain()
+	reload := s.prepareCheckpointAuxiliaryReload(ctx, core)
 	s.mu.Lock()
 	if s.selectedCore != core || core == nil {
 		s.mu.Unlock()
@@ -92,8 +94,19 @@ func (s *Session) leaveSelectedAccount(ctx context.Context, core *selectedAccoun
 			return fmt.Errorf("leave replication did not commit to its owner")
 		}
 	}
-	if !s.retireSelectedAccountCoreIfOwned(core, generation) {
+	if reload != nil {
+		return s.withdrawCheckpointAuxiliaryPeer(ctx, reload)
+	}
+	if err := s.settleDepartedStoryWorldEffects(ctx, core, generation); err != nil {
+		return err
+	}
+	if !s.retireSelectedAccountAfterLeave(core, generation) {
 		return fmt.Errorf("leave retirement lost its selected-account owner")
 	}
+	s.mu.Lock()
+	if receipt := s.selectedDeparture; receipt != nil && receipt.core == core && receipt.generation == generation && s.selectedCore == nil {
+		receipt.owner = main
+	}
+	s.mu.Unlock()
 	return nil
 }

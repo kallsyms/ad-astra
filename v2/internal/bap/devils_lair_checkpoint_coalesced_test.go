@@ -146,8 +146,8 @@ func TestDevilsCheckpointIndependentSparseReadiness(t *testing.T) {
 	}
 }
 
-func TestDevilsCheckpointLRejectsMixedOperationsAndIncompleteRejoin(t *testing.T) {
-	for _, bad := range []string{"extra-counter", "goal-counter", "no-release", "no-purge", "foreign-request", "no-goal1", "no-extra2"} {
+func TestDevilsCheckpointLRejectsMixedOperations(t *testing.T) {
+	for _, bad := range []string{"extra-counter", "goal-counter", "foreign-request", "no-goal1"} {
 		t.Run(bad, func(t *testing.T) {
 			c, live, ds := checkpointLReports(t)
 			first := ds[0]
@@ -167,16 +167,10 @@ func TestDevilsCheckpointLRejectsMixedOperationsAndIncompleteRejoin(t *testing.T
 				d.ResetState = checkpointExtra(2, c.resetStartTickWire+1)
 			case "goal-counter":
 				d.SliceTransitionState = checkpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)
-			case "no-release":
-				report.Released = false
-			case "no-purge":
-				report.Purged = false
 			case "foreign-request":
 				ref := *d.Requested
 				ref.Index = 16
 				d.Requested = &ref
-			case "no-extra2":
-				d.ResetState = nil
 			}
 			before := c
 			p, err = c.advance(live, report, checkpointTestScene)

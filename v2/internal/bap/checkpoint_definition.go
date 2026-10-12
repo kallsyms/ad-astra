@@ -69,7 +69,7 @@ func (a *activityInstance) checkpointPolicy() *missionCheckpointPolicy {
 	if a == nil {
 		return nil
 	}
-	definition, _ := activityDefinitionByKind(a.kind)
+	definition, _ := a.activityDefinition()
 	return definition.Checkpoints
 }
 
@@ -87,7 +87,14 @@ func missionCheckpointPhase(kind, scene, phase string) bool {
 	if !ok || definition.Checkpoints == nil {
 		return false
 	}
-	encounter, ok := definition.Checkpoints.Scenes[scene]
+	return definition.Checkpoints.supports(scene, phase)
+}
+
+func (policy *missionCheckpointPolicy) supports(scene, phase string) bool {
+	if policy == nil {
+		return false
+	}
+	encounter, ok := policy.Scenes[scene]
 	return ok && slices.Contains(encounter.Phases, phase)
 }
 
@@ -96,6 +103,19 @@ func missionCheckpointDefinition(kind, scene, phase string) (checkpointDefinitio
 	if !ok || activity.Checkpoints == nil {
 		return checkpointDefinition{}, fmt.Errorf("activity %q has no checkpoint policy", kind)
 	}
+	return checkpointDefinitionFor(activity, scene, phase)
+}
+
+func (a *activityInstance) checkpointDefinition(scene, phase string) (checkpointDefinition, error) {
+	activity, ok := a.activityDefinition()
+	if !ok || activity.Checkpoints == nil {
+		return checkpointDefinition{}, fmt.Errorf("activity %q has no checkpoint policy", a.kind)
+	}
+	return checkpointDefinitionFor(activity, scene, phase)
+}
+
+func checkpointDefinitionFor(activity activityDefinition, scene, phase string) (checkpointDefinition, error) {
+	kind := activity.Kind
 	policy := activity.Checkpoints
 	encounter, ok := policy.Scenes[scene]
 	if !ok || !slices.Contains(encounter.Phases, phase) {

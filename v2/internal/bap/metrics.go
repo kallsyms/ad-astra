@@ -128,9 +128,6 @@ func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 		if s.role != "activity" || d == "" {
 			continue
 		}
-		if players[d] == nil {
-			d = "unknown"
-		}
 		var instance any = account // legacy solo worlds: all streams for account/destination
 		if a != nil {
 			a.mu.Lock()
@@ -162,6 +159,9 @@ func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 		// Re-check after taking locks: teardown may have happened during the snapshot.
 		if s.closed.Load() {
 			continue
+		}
+		if players[d] == nil {
+			d = "unknown"
 		}
 		if activity == "" {
 			activity = d

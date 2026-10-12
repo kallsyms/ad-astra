@@ -246,6 +246,88 @@ operation changing its reference. This does not extend checkpoint party policy.
 The server-side all-dead predicate, multiplayer coordination, S04 Load phases,
 and the separate four-second solo-wipe initiation policy remain unrecovered.
 
+### October 9: independent reset and transition progress
+
+The ordinary Will300 native wipe reported Extra1/Goal1, then Extra2/Goal3,
+then Extra3 alone while Goal3 was still retained. The former primary planner
+rejected that valid ordering before Goal0. This matches the independent native
+machines above: neither Extra3 nor its own deadline-driven Extra4 requires
+world acquisition or Goal0. Goal2/3 likewise does not require Extra2 or a
+release report reaching the server first.
+
+The planner now retains the highest witnessed same-operation Extra1..4 and
+Goal1..3, then Goal0. It validates each machine's initial proof, tick and
+reference before treating lower snapshots as duplicates. Pending progress
+cannot bypass owned release/purge, delivered acquisition, exact Current and
+State5 convergence, or fresh player admission. After delivered acquisition,
+the exact Current, canonical empty Requested and State5 readiness fields
+accumulate individually for this one-world operation. Lower, equal-phase and
+axis-free retransmissions cannot erase those fields or echo the former unloaded
+tuple. Cancellation/new arm discards them; this monotonic policy does not apply
+to ordinary travel or a later scene. Extra0 still requires delivered Load4.
+
+Exact native bodies from the failed wipe and a separate primary continuation
+are retained in
+`captures/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json`.
+The latter continuation followed a canceled checkpoint and does not establish
+recovery. Tests exercise 420 machine/release/purge interleavings, 144 split
+readiness orderings, coalesced reports, lower full snapshots, changed operation
+identities and frozen delivery retries. The fixed cd344c69 build subsequently
+accepted a real unassisted Will300 death through Extra3, Goal0 with exact
+Current/empty Requested/State5, Extra4 and Extra0. The retry persisted scene
+epoch2 to3 and cleared interruption. That trial proved the primary reset
+progression but then failed when a neighboring public preload was incorrectly
+claimed by the old auxiliary expiry receipt.
+The sanitized chronology and authored private/public scope are retained in
+`captures/rpcs3/analysis/20261009-earth-post-reset-preload/native-sequence.json`.
+
+The correction uses the activity's authored `PrimaryHostsPrivateAreas` policy:
+a fresh public Requested can own an auxiliary service while the group's private
+Current remains primary context. The admission keeps that public scene index
+through later controls and same-lease peer resets. A subsequent private wipe
+uses the exact primary Current for checkpoint participation and the separately
+validated public scene for auxiliary source withdrawal and reload. Private
+controls never authorize auxiliary gameplay; its own public Current must finish
+publication. A fresh manager also needs new authentication and delivered primary
+acquisition, without old reservations or sensed authority.
+
+Delivered primary completion retires only unbound expired auxiliary history.
+Already-bound delayed peers still owe their own Current publication, and the
+primary's completed-operation fence continues to absorb late generationless
+release masks. Tests cover the captured first C03/full/sparse C15 sequence with
+and without prior reset, second-cycle C0e/C20/C24/EOF, different public roles,
+failed delivery, early acquisition retries, and foreign-context rejection.
+Exact reviewed source and relevant checks are in
+`captures/rpcs3/analysis/20261009-earth-post-reset-preload-build/`.
+The integrated a9902869 build subsequently passed one ordinary Will300 native
+reset and neighboring preload on the unchanged custom LLVM emulator. A real
+unassisted death completed Extra3/Goal0/Extra4/Extra0; the fresh service's first
+C03/full Current72+Requested88 and sparse owned Requested88 were accepted.
+Primary and auxiliary traffic continued for over100 seconds, and ordinary
+forward input moved the owned player6.06 metres after respawn. The same session
+continued into real combat. This is a solo checkpoint/preload acceptance, not
+full strike completion or fireteam proof. The compact witness is
+`captures/rpcs3/analysis/20261009-earth-native-recovery/proof.json`.
+
+### October 10: sparse phase-two reset admission
+
+The ordinary SABER285 Mine death sent owned C20 and C19 releases followed by
+an initial Extra2/Goal2 C15 with exact Requested128 and Flags3. Both Current
+and State were absent from that delta. Requiring an explicit State2 at this
+initial admission rejected a valid sparse report. The planner now permits
+absent State there, while rejecting any present state other than2. It retains
+the exact request/reference/tick, operation, ownership and release fences.
+Acquisition still requires Goal3, explicit State2 and empty Current; no later
+Goal3 was captured in the failed sequence to justify changing that boundary.
+
+The [three original report bodies](../captures/rpcs3/analysis/20261010-saber-mine-sparse-reset/native-reset.json)
+and [independent decode](../captures/rpcs3/analysis/20261010-saber-mine-sparse-reset/independent-admission-evidence.json)
+bind the regression to the native sequence. Handler tests cover frozen failed
+delivery/retry, explicit conflicts, missing release masks and six acquisition
+field orders. The reviewed build passes those tests and an old-planner negative
+control. Fresh Mine entry and early player-assist attachment are qualified
+separately; actual reset recovery on this build remains pending.
+
 ## Door arguments: repeated commands, not a boolean enum
 
 Adding the already recovered type34 dynamic-body wire handling to the offline
@@ -335,3 +417,28 @@ Restoration's 28/30/36-second mission stages. A safe next replacement must
 identify each start input, consumer completion/readiness condition, and clock
 domain, then compare multiple capture histories. Similar observed delays alone
 do not establish a general timing policy.
+
+## Applied-hit weapon categories
+
+Combat context `80803024+4b` carries the actual hit's classification tags,
+separately from the attacker set at `+44` and victim set at `+52`. Native health
+processing `0044837c -> 00464164 -> 00463180` decompresses hit context `+28`
+through `0044cf88`, then copies its 32-byte set to context `+2e4` at
+`00463798..004637b4`. Both combat serializers (`00e5a008`, `00e59c50`) publish
+that same set at fixed `+4b`; the two compatible tail schemas do not affect it.
+Attack-description tags enter hit `+28` through `00441f68` and the union helper
+`0044d02c`. This is attack attribution, not a weapon-slot inference.
+
+Global `01aa47f0` resolves installed `80aac384` (`808006ba`). Its 221-entry
+dictionary has `0314a289`, FNV1 of `shotgun`, at index 80, and its authored
+`weapon` set includes that index. Encoder `0027f630` publishes 13 direct flags
+and 12 bounded category selectors in 55 bits of seven-byte storage. Shotgun
+is selector 68 at bits 13 through 19. `missionShotgunWeaponKill` requires an
+owned terminal kill and validates the fixed compact set before crediting it.
+
+[The compact native contract](../captures/ps3/analysis/20261008-strike-inventory/combat-attack-tags.json)
+includes the dictionary, ranges, producer joins and captured melee/primary
+comparisons. The positive policy fixture substitutes the source-derived shotgun
+category into an independently decoded owned terminal report; it is not an
+actual shotgun final-blow capture. Ordinary strike validation should retain
+such a capture when available. Incident tags `1165` and `1167` remain unnamed.

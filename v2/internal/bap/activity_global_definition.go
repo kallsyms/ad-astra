@@ -99,13 +99,24 @@ func activityGlobalDefinition(selection DirectorSelection) (ActivityGlobalDefini
 	// Callers own their mutable slices.
 	d.DisabledBubbles = append([]int(nil), d.DisabledBubbles...)
 	d.InitialVariables = append([]ActivityVariable(nil), d.InitialVariables...)
+	if installed, found := installedStrikeActivities[d.ActivityIndex]; found && installed.Selection == selection {
+		variables, err := installedStrikeInitialVariables(installed.VariableInitializer, d.InitialVariables)
+		if err != nil {
+			return ActivityGlobalDefinition{}, err
+		}
+		variables, err = installedStrikeOverlayVariables(installed.VariableOverlays, variables)
+		if err != nil {
+			return ActivityGlobalDefinition{}, err
+		}
+		d.InitialVariables = variables
+	}
 	// Cinematic-only activities have explicitly empty statistic vectors.
 	// A story that starts by loading a cinematic still owns gameplay statistics.
-	d.HasGameplayStatistics = selection.ActivityType != directorActivityTypeCinematic
+	d.HasGameplayStatistics = !isCinematicActivityType(selection.ActivityType)
 	// Story/strike gameplay and cinematic-only admissions begin at zero. Social
 	// and patrol clocks are already running and require a publication-time sample.
 	switch selection.ActivityType {
-	case directorActivityTypeStory, directorActivityTypeStrike, directorActivityTypeCinematic, directorActivityTypeMoonRaid:
+	case directorActivityTypeStory, directorActivityTypeStrike, directorActivityTypeStrikePlaylist, directorActivityTypeNightfall, directorActivityTypeCinematic, directorActivityTypeHangarCinematic, directorActivityTypeMoonRaid:
 		d.GameplayClockInitiallyPaused = true
 	}
 	return d, nil

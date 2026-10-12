@@ -31,7 +31,7 @@ func directorSelectionState(selection DirectorSelection) bapwire.DirectorSelecti
 		policy.UnknownField5 = uint32Ptr(1)
 		policy.UnknownField6 = nil
 		policy.UnknownField7 = nil
-	} else if selection.ActivityType == directorActivityTypeStrike {
+	} else if strikeMatchmakingAllowed(selection) {
 		policy.UnknownField1 = 4055346497
 		policy.UnknownField2 = 1
 		policy.SearchTimeoutSeconds = uint32(strikeMatchmakingWait.Seconds())

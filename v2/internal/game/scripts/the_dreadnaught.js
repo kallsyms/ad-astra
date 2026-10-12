@@ -1,0 +1,205 @@
+(function(ctx) {
+    var common = AuthoredStrikeCommon;
+    var cores = ["breech", "passage", "wall"];
+    function objective(id) { ctx.emit("objective.activate", {id:id}); }
+    function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+    function allCoresDead() {
+        return cores.every(function(name) { return ctx.state.coreDead[name] === true; });
+    }
+    function armCores() {
+        var revision = ctx.state.scanRevision;
+        if (!Number.isInteger(revision) || revision < 0 || revision >= 2147483647)
+            throw new Error("Dreadnaught core scan revision exhausted");
+        ctx.state.scanRevision = revision + 1;
+        ctx.state.scanSequences = {};
+        effect("cores");
+    }
+    function armTraversal() {
+        var revision = ctx.state.traversalRevision;
+        // A reviewed older snapshot has no traversal observations. Begin its
+        // new diagnostic revision at zero without changing earned facts.
+        if (revision === undefined) revision = 0;
+        if (!Number.isInteger(revision) || revision < 0 || revision >= 2147483647)
+            throw new Error("Dreadnaught traversal revision exhausted");
+        ctx.state.traversalRevision = revision + 1;
+        ctx.state.traversalSequences = {};
+        ctx.state.traversalReports = {};
+        effect("traversal");
+    }
+    function resume() {
+        if (ctx.state.scene === "landing" && ctx.state.phase === "infiltrate") {
+            objective("infiltrate");
+            effect("infiltrate");
+            armTraversal();
+        } else if (ctx.state.scene === "cores" && ctx.state.phase === "cores") {
+            objective("cores");
+            armCores();
+            armTraversal();
+        } else if (ctx.state.scene === "hull" && ctx.state.phase === "beacon") {
+            objective("beacon");
+            effect("beacon");
+        } else if (ctx.state.scene === "hull" && ctx.state.phase === "tank") {
+            objective("tank");
+            effect("tank");
+        } else if (ctx.state.scene === "hull" && ctx.state.phase === "outro") {
+            ctx.emit("cinematic.activate", {id:"dustoff"});
+        }
+    }
+    function finishCore(name) {
+        if (ctx.state.scene !== "cores" || ctx.state.phase !== "cores" ||
+            !ctx.state.coreScanned[name] || ctx.state.coreDead[name]) return;
+        var object = ctx.state.objects[name];
+        var witness = ctx.state.coreLive[name];
+        if (!object || object.boundDead !== true || !witness ||
+            witness.generation !== object.authorityGeneration ||
+            witness.observationEpoch !== ctx.state.observationEpoch) return;
+        ctx.state.coreDead[name] = true;
+        effect("core-state");
+        if (allCoresDead()) {
+            ctx.state.phase = "beacon";
+            effect("traversal");
+            objective("beacon");
+        }
+    }
+    function finishTank() {
+        if (ctx.state.scene !== "hull" || ctx.state.phase !== "tank" ||
+            !ctx.state.beaconPlaced || !allCoresDead() || !common.actorDead(ctx.state, "goliath")) return;
+        ctx.state.tankDead = true;
+        ctx.state.phase = "outro";
+        ctx.emit("cinematic.activate", {id:"dustoff"});
+    }
+    ctx.on("activity.created", function() {
+        common.initialize(ctx.state);
+        ctx.state.phase = "loading";
+        ctx.state.coreScanned = {};
+        ctx.state.coreDead = {};
+        ctx.state.coreLive = {};
+        ctx.state.optionalClears = {};
+        ctx.state.scanRevision = 0;
+        ctx.state.scanSequences = {};
+        ctx.state.traversalRevision = 0;
+        ctx.state.traversalSequences = {};
+        ctx.state.traversalReports = {};
+        ctx.state.beaconPlaced = false;
+        ctx.state.tankDead = false;
+    });
+    ctx.on("activity.ready", function() {
+        if (ctx.state.phase !== "loading") return;
+        ctx.state.phase = "infiltrate";
+        objective("infiltrate");
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
+            event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        common.enterScene(ctx.state, event.id);
+        ctx.state.coreLive = {};
+        if (event.id === "cores" && ctx.state.phase === "infiltrate") ctx.state.phase = "cores";
+        resume();
+    });
+    ctx.on("strike.ghost-link", function(event) {
+        var name = typeof event.name === "string" && event.name.indexOf("scan:") === 0 ? event.name.slice(5) : "";
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "cores" || ctx.state.phase !== "cores" ||
+            cores.indexOf(name) < 0 || ctx.state.coreDead[name] ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0 ||
+            event.sequence <= (ctx.state.scanSequences[name] || 0) ||
+            event.authorityRevision !== ctx.state.scanRevision || event.restartRevision !== event.authorityRevision ||
+            typeof event.scanning !== "boolean" || !Number.isFinite(event.normalizedProgress) ||
+            event.normalizedProgress < 0) return;
+        ctx.state.scanSequences[name] = event.sequence;
+        if (event.normalizedProgress < 1 || ctx.state.coreScanned[name]) return;
+        ctx.state.coreScanned[name] = true;
+        effect("core-state");
+    });
+    // These are current native observations, not traversal or core credit.
+    // No source-qualified scan-to-bridge command has been recovered.
+    ctx.on("the-dreadnaught.traversal", function(event) {
+        if (!common.accept(ctx.state, event) ||
+            !(ctx.state.scene === "landing" && ctx.state.phase === "infiltrate" ||
+              ctx.state.scene === "cores" && ctx.state.phase === "cores") ||
+            event.revision !== ctx.state.traversalRevision ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0 ||
+            event.sequence <= (ctx.state.traversalSequences[event.name] || 0)) return;
+        if (event.name === "highlight" && typeof event.scanning === "boolean" &&
+            Number.isFinite(event.normalizedProgress) && event.normalizedProgress >= 0) {
+            ctx.state.traversalReports[event.name] = {scanning:event.scanning, normalizedProgress:event.normalizedProgress};
+        } else if (["activate", "deactivate"].indexOf(event.name) >= 0 &&
+                   Number.isInteger(event.count) && event.count >= 0) {
+            ctx.state.traversalReports[event.name] = {count:event.count};
+        } else return;
+        ctx.state.traversalSequences[event.name] = event.sequence;
+    });
+    ctx.on("strike.object", function(event) {
+        if (cores.indexOf(event.name) < 0 || ctx.state.scene !== "cores" || ctx.state.phase !== "cores") return;
+        var object = common.observeObject(ctx.state, event);
+        if (!object) return;
+        if (object.hasLiveEntity === true)
+            ctx.state.coreLive[event.name] = {generation:object.authorityGeneration, observationEpoch:ctx.state.observationEpoch};
+        finishCore(event.name);
+    });
+    ctx.on("strike.interaction", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "hull" || ctx.state.phase !== "beacon" ||
+            event.name !== "beacon" || !allCoresDead() || ctx.state.beaconPlaced) return;
+        ctx.state.beaconPlaced = true;
+        ctx.state.phase = "tank";
+        effect("beacon");
+        effect("tank");
+        objective("tank");
+    });
+    ctx.on("strike.actor", function(event) {
+        if (ctx.state.scene !== "hull" || ctx.state.phase !== "tank" || event.name !== "goliath") return;
+        common.observeActor(ctx.state, event);
+        finishTank();
+    });
+    ctx.on("strike.actor.killed", function(event) {
+        if (ctx.state.scene !== "hull" || ctx.state.phase !== "tank" || event.name !== "goliath") return;
+        common.observeKill(ctx.state, event);
+        finishTank();
+    });
+    ctx.on("strike.squad", function(event) {
+        if (typeof event.name === "string" && event.name.indexOf("optional:") === 0 &&
+            common.observeSquad(ctx, event)) ctx.state.optionalClears[event.name] = true;
+    });
+    ctx.on("the-dreadnaught.dustoff.retired", function() {
+        if (ctx.state.completed || ctx.state.phase !== "outro" || !ctx.state.tankDead ||
+            !ctx.state.beaconPlaced || !allCoresDead()) return;
+        ctx.state.completed = true;
+        ctx.state.phase = "mission_complete";
+        ctx.emit("activity.complete", {id:"the-dreadnaught"});
+        ctx.emit("strike.quest.credit", {id:"the-dreadnaught.complete"});
+    });
+    ctx.on("strike.observation.restarted", function() {
+        common.restartObservations(ctx.state);
+        ctx.state.scene = "";
+        ctx.state.scanSequences = {};
+        ctx.state.coreLive = {};
+        ctx.state.traversalSequences = {};
+        ctx.state.traversalReports = {};
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        common.retry(ctx.state);
+        ctx.state.coreLive = {};
+        resume();
+    });
+    ctx.on("combat.report", function(event) {
+        if (ctx.state.completed) return;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+            MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.kind === "death" && event.solo === true &&
+            ["cores", "tank"].indexOf(ctx.state.phase) >= 0) ctx.state.interrupted = true;
+    });
+    ctx.on("player.respawned", function(event) {
+        if (event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        ctx.state.interrupted = false;
+        common.restartObservations(ctx.state);
+        ctx.state.coreLive = {};
+        ctx.state.scanSequences = {};
+        resume();
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"the-dreadnaught"});
+    });
+})

@@ -1,0 +1,177 @@
+{
+  "format_version": 1,
+  "mission": 238,
+  "resident_current": 8,
+  "map_bubble": 1,
+  "bubble_hash": "69f9e3f6",
+  "sources": {
+    "80cda002": {
+      "class": "81062ce5",
+      "filename": "80cda002_ref-81062ce5_type-80_subtype-00.bin",
+      "size": 136,
+      "sha256": "40c7eaf4e16cc4e7c92747094852d83a9804afbb6291fc931ae9751c42c36039"
+    },
+    "80cda003": {
+      "class": "80800636",
+      "filename": "80cda003_ref-80800636_type-10_subtype-00.bin",
+      "size": 6646,
+      "sha256": "62f03743a43f537ce915900f4dea58e729cbda28bee0d801dd1366b1b019b261"
+    },
+    "80cda2df": {
+      "class": "81062ce9",
+      "filename": "80cda2df_ref-81062ce9_type-80_subtype-00.bin",
+      "size": 68,
+      "sha256": "661c2718be4d53d560e09a1b2f710d52b3b026ba21c257dfd7737fdaeb5f1060"
+    },
+    "80ce11d6": {
+      "class": "80800343",
+      "filename": "80ce11d6_ref-80800343_type-10_subtype-00.bin",
+      "size": 128,
+      "sha256": "76abc3c2c8e284eb3e6a6b94f61e2f388c68ae48bda3fcd9d114b4593f3d9a5b"
+    },
+    "80cda319": {
+      "class": "808009a2",
+      "filename": "80cda319_ref-808009a2_type-10_subtype-00.bin",
+      "size": 176,
+      "sha256": "4adbd102afc12dd0f0932b4fe9e1b90a434b3ed6a2d4428352170e8e8396fe4c"
+    },
+    "80cda349": {
+      "class": "80800701",
+      "filename": "80cda349_ref-80800701_type-10_subtype-00.bin",
+      "size": 752,
+      "sha256": "8596d6304ad013409371e9eea95cbfbfd2736aed78b1f0ffd39f514f2706940c"
+    }
+  },
+  "joins": {
+    "root_map_offset": 52,
+    "name_row": 120,
+    "map_primary_offset": 32,
+    "primary_table_offset": 84,
+    "placement": {
+      "offset": 32,
+      "template": "80aad893",
+      "template_offset": 12,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "arguments": [
+        {
+          "offset": 164,
+          "schema": "808003de",
+          "component_index": 0,
+          "unresolved": false,
+          "kind": "player_spawn_table",
+          "resource": "80cda349",
+          "native_consumer": "00c15e40"
+        }
+      ]
+    },
+    "spawn_point": {
+      "offset": 272,
+      "rotation": [
+        0.0,
+        0.0,
+        -0.04361947998404503,
+        0.999048113822937
+      ],
+      "position": [
+        -251.27420043945312,
+        -504.6732177734375,
+        310.06524658203125
+      ],
+      "unknown_1c": 1.0,
+      "name_hash": "4fbe0667",
+      "unknown_24": "00000000",
+      "unknown_28": "00000000",
+      "unknown_2c": "00000000"
+    }
+  },
+  "raw_spans": [
+    {
+      "tag": "80cda002",
+      "offset": 52,
+      "length": 4,
+      "role": "map1",
+      "raw_hex": "80cda2df"
+    },
+    {
+      "tag": "80cda003",
+      "offset": 120,
+      "length": 24,
+      "role": "named Spire map1",
+      "raw_hex": "e3cde73de626117769f9e3f6000000030000000101000000"
+    },
+    {
+      "tag": "80cda2df",
+      "offset": 32,
+      "length": 4,
+      "role": "primary0",
+      "raw_hex": "80ce11d6"
+    },
+    {
+      "tag": "80ce11d6",
+      "offset": 84,
+      "length": 4,
+      "role": "player table",
+      "raw_hex": "80cda319"
+    },
+    {
+      "tag": "80cda319",
+      "offset": 32,
+      "length": 128,
+      "role": "identity player placement",
+      "raw_hex": "80aad8930000000c80800906000000000000000000000000000000003f8000000000000000000000000000003f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc50403000000000000ffffffffffffffff0000000c00000000"
+    },
+    {
+      "tag": "80cda319",
+      "offset": 160,
+      "length": 16,
+      "role": "typed player initializer",
+      "raw_hex": "808003de000000000000000080cda349"
+    },
+    {
+      "tag": "80cda349",
+      "offset": 272,
+      "length": 48,
+      "role": "authored row272",
+      "raw_hex": "0000000000000000bd32aa573f7fc19ec37b4632c3fc562c439b085a3f8000004fbe0667000000000000000000000000"
+    }
+  ],
+  "limits": [
+    "Authored resident player position only; no collision, active layer or standing support is qualified",
+    "Original current/full ownership/body/physics/PID/UUID and distance<=250m guard required",
+    "One original diagnostic only; no blind retry after refusal or uncertain write",
+    "Genuine trigger/bubble traversal remains ordinary input"
+  ],
+  "purpose": "Independent identity-placed player-spawn rows for phase-derived recovery, not safe landing guarantees or earned checkpoints",
+  "spawn_groups": [
+    {
+      "name": "entry",
+      "row": 176,
+      "raw_hex": "0000000000000000bf7ffffeb33bbd2dc36f2c98c3fd3c9241baec183f800000bc803900000000000000000000000000"
+    },
+    {
+      "name": "gantry",
+      "row": 272,
+      "raw_hex": "0000000000000000bd32aa573f7fc19ec37b4632c3fc562c439b085a3f8000004fbe0667000000000000000000000000"
+    },
+    {
+      "name": "climb_checkpoint",
+      "row": 368,
+      "raw_hex": "00000000000000003f7746eabe8483edc2fb59b8c40271fe43b320003f800000c591b3d6000000000000000000000000"
+    },
+    {
+      "name": "boss",
+      "row": 80,
+      "raw_hex": "00000000000000003f5873e43f08b0b4c30b1346c4037925440016893f800000f2714b62000000000000000000000000"
+    }
+  ]
+}

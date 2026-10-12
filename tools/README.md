@@ -3048,6 +3048,14 @@ uv run --with capstone tools/disasm_ppc_elf.py \
 The start and stop arguments are virtual addresses; the range must stay inside
 one executable ELF section.
 
+`package_encounter_graph.py` exports AI-component `value_inputs` alongside
+its interface and compiled-AI resource. Join an input's `offset` to the owning
+entity's `component_bindings` input view before interpreting an AI predicate
+ordinal: the producer's output index can differ (Malok AI input5 reads
+expression output1). Event and AI getters use the shared `80800927` decoder.
+Unknown getter words remain explicit; named graph toggles and value getters
+are separate namespaces.
+
 ## World-Controller Goal-Member Runtime Snapshot
 
 `dump_world_goal_member_state.py` takes one read-only PINE snapshot of the
@@ -3169,12 +3177,130 @@ pose differences; the script deliberately does not declare a gameplay pass.
 
 ### In-world visual driving and bubble verification
 
+For a fresh GPU container, compare its full environment, GPU device requests,
+devices and mount permissions with the successful owned trial before booting.
+The NVIDIA runtime needs `NVIDIA_DRIVER_CAPABILITIES=all` in the known setup;
+`--gpus all` alone did not expose Vulkan in the Dark Beyond trial. Verify the
+effective renderer and PPU/SPU decoder settings in the native RPCS3 log, as well
+as the profile YAML. Its setup correction and reusable preflight are retained
+under `captures/rpcs3/analysis/20261010-dark-beyond-implementation/`.
+
+`tools/input_examples/routes/dark_beyond_accelerator.md` covers the first normal
+Moon mission's opening after actual playable admission. It stops before the
+accelerator scan so the supervisor can correlate owned native kills and the
+interaction prompt. Use one Luna conversation for the game session; resume it
+after supervisor checks.
+
 `rpcs3_visual_drive.py` runs a Luna controller conversation against an existing
 RPCS3 instance in a dedicated Linux/Xvfb Docker container. Complete title,
 character selection and Tower launch with the existing deterministic input
 scripts first. The visual agent is only for in-world movement; the route tells
 it to stop if it sees menus. It defaults to `gpt-5.6-luna`, **fast mode**, low reasoning effort, and
 resumes one exact Codex thread across every screenshot/action turn.
+
+`tools/input_examples/director_select_nexus_headless.d1script` selects the
+ordinary level 14 Nexus card from the centered Solar System map at 1280x720;
+inspect the card before launching. `routes/nexus_commons_ngen_spawn.json`
+replays a physically verified native Commons player spawn near the approach.
+It remains a source-area landing; `routes/nexus_approach.md` explores the
+actual passage and does not claim a completed boundary or strike.
+`routes/nexus_commons_southern_approach.json` preserves the later measured
+southern source-floor approach near[-312.61,-374.11,25.45]. It requires loaded
+Current120 and the standard identity, distance and physics guards. Ordinary
+movement qualified this floor; the JSON teleport itself is not yet validated,
+and no combat credit follows from it. `routes/nexus_commons_ngen_boundary.json`
+composes eastward pipe inputs from the two actual Current56 admissions. It
+merges two observed forward chunks into one four-second action to fit the
+observation limit. Parser validation passed; the changed timing and combined
+teleport/replay remain unexecuted. Inspect each landing and native boundary receipt. The closed orange side door needs no toggle. The rejected TURN BACK
+exterior point is excluded.
+
+`tools/input_examples/director_select_winters_run_headless.d1script` selects
+the ordinary level 14 Winter's Run card from the same centered Solar System
+map. Inspect the selected card before launching. `routes/winters_run_approach.md`
+describes initial exploration toward the Cinders; it is not an accepted route
+or evidence of strike completion.
+`routes/winters_run_cinders.md` drives the opening clear, native Ghost interaction
+and defense waves with ordinary inputs. It requires independently confirmed
+Current48 and discloses optional bounded vitality/ammo/super assistance.
+Use `--pause-while-thinking` for decisions and actual stick movement between
+bursts; stationary attacks and memory hops do not prevent native inactivity.
+
+`tools/input_examples/routes/sunless_cell.md` and
+`tools/input_examples/routes/shield_brothers.md` describe ordinary Director
+strike travel, interactions, and combat milestones. Start them only in the
+loaded activity, retain one conversation for the game session, and compare
+every reported milestone with native observations and server traces. These
+descriptions are exploration instructions; they are not measured memory-hop
+routes or evidence of completed strikes.
+
+`tools/input_examples/routes/echo_chamber_pickup_probe.md` stops before a real
+charge pickup, after pickup, and after an explicitly resumed drop step. Keep
+the deposit disabled during that development probe and correlate each boundary
+with BAP packets, sensor observations, and screenshots.
+
+`tools/input_examples/routes/echo_chamber_campus_doorway.json` replays the
+verified Waking-side native player-spawn landing near the Campus passage.
+It checks Current224, physics ownership and the visible objective; subsequent
+ordinary walking must earn the Campus boundary. This assisted route does not
+claim courtyard travel or a completed strike.
+
+`tools/input_examples/routes/echo_chamber_campus_guards.json` lands at the
+measured playable guard firing approach. Earn both guard kills with actual
+attacks before replaying `tools/input_examples/routes/echo_chamber_first_charge.json`
+to the measured first-charge ground. Relocation earns no encounter progress.
+
+`tools/input_examples/routes/echo_chamber_campus_inner_spawn.json` replays an
+exact native Campus player spawn with bubble/physics guards. The landing is
+stable. The native entrance spawn is also retained in
+`tools/input_examples/routes/echo_chamber_campus_entrance_spawn.json`.
+Ordinary walking from the entrance around the central boulder and through the
+riverbed reached the first socket. The settled final foot position is reusable
+through `tools/input_examples/routes/echo_chamber_first_socket.json`. Use
+`tools/input_examples/routes/echo_chamber_charge_delivery.md` for bounded
+ordinary carrying input. Stop repeated movement with no displacement and do
+not use the failed outer east cliff route as a landing. A native prompt and
+accepted issued-revision acknowledgement are required to credit a deposit:
+hold Square continuously for two seconds after the Place Relic prompt appears.
+First-socket proof is retained in
+`captures/rpcs3/analysis/20261008-strike-trials/venus-dreadnaught/echo-first-deposit-ack.json`.
+It proves the acknowledgment and earned gate. Explicit managed Object Restart
+now retires only the earned pickup lifetime; the next native trial verified
+generation advance, cleared bindings and ordinary camera restoration in
+`captures/rpcs3/analysis/20261008-strike-trials/venus-dreadnaught/echo-managed-charge-retirement.json`.
+
+Measured `echo_chamber_second_charge.json`, `echo_chamber_second_socket.json`,
+`echo_chamber_third_charge.json` and `echo_chamber_third_socket.json` in the same
+route directory replace the failed lower-river climbing attempts. Each landing
+requires current Campus ownership and physical settling before actual Square
+pickup/deposit input. All three southern deliveries are preserved in
+`captures/rpcs3/analysis/20261008-strike-trials/venus-dreadnaught/echo-southern-deliveries.json`.
+`echo_chamber_campus_to_steps.md` is bounded visual exploration of the next
+passage; it does not establish a measured crossing or full strike pass.
+The normal staircase route remains unresolved. One exact paired Steps native
+spawn relocation earned Current104 but replaced its physics component during
+post-write verification; no retry was made. Fresh read-only ownership and
+normal movement verified arrival. Measured `echo_chamber_north_charge.json`
+and `echo_chamber_north_socket.json` retain the accepted northern approaches.
+The pickup candidate settled lower than requested; its route uses the actual
+measured floor. Actual Square pickup/deposit and native acknowledgement proof
+are in `captures/rpcs3/analysis/20261008-strike-trials/venus-dreadnaught/echo-northern-delivery.json`.
+
+`rpcs3_carry_observe.py` adds a read-only native carry observation to those
+boundaries. Pass the family-4 object's `--key`, `--index`, `--expected-config`,
+the verified `--component-tag` resource, an observation `--label`, and a new
+`--output` path. It guards the emulator, charge owner, sensor identity, component
+resource handle, definition view, and activity before returning the native
+state byte, raw context words, and attachment-parent handle. A direct player
+parent is resolved through the native 20-slot mapping and returned as a
+16-digit hexadecimal character key; duplicate mappings or changed generations
+fail closed. A parent alone does not establish carrying. Diagnostic memory
+reads never authorize a deposit. The ordinary Echo charge pickup/drop/repickup
+probe now corroborates the requested native BAP parent report against the
+pickup state and direct-parent mapping; compact proof is retained in
+`captures/rpcs3/analysis/20261008-strike-trials/venus-dreadnaught/echo-carry-parent-cycle.json`.
+Production carry authorization uses that requested current-generation BAP
+report and the authoritative full-key fireteam roster, without reading memory.
 
 `tools/input_examples/routes/tower_shared_player_observation.md` provides a
 bounded Plaza avatar check for shared-Tower trials. Supply the expected public
@@ -3499,6 +3625,16 @@ low rail). It bounds the duration, gives the pad state an expiry, and clears
 it in `finally`, including interruption. Separate jump/walk actions may land
 before walking starts.
 
+For a Titan with Lift installed, the explicit `--lift-jump` visual-driver option
+adds `press lift_jump` with a total duration of0.36..4seconds and optional left
+stick movement. Existing ctl replay runs Cross0.12s, release0.12s, Cross0.12s,
+then the remaining movement time in one remote process. This avoids SSH latency
+between airborne presses; ordinary Cross is unchanged. Input receipts retain
+the full script, hash and completed/unverified result. The stationary native
+comparison is in
+`captures/ps3/analysis/20261009-dreadnaught-trials/sunless-lift-control.json`.
+This calibrates input timing, not a safe landing or a completed encounter.
+
 ### Story surveys and measured objective routes
 
 `rpcs3_tower_setup.py --stop-at-orbit` runs the deterministic title/character
@@ -3562,6 +3698,20 @@ Combat hops may set `preserve_view: true` and use a bounded `face` action to
 turn with controller feedback after relocation; replay requires the heading
 check to succeed before moving. This avoids mixing a camera write with damage
 flinch while retaining the position and activity guards.
+Before a position write, establish that the target's supporting collision is
+loaded in the currently admitted source scene. A previously passing coordinate
+in another Current is insufficient: the same floor can be absent after its map
+resources retire. Source/destination bubble fields and post-write checks do not
+establish loaded collision. Use a supported landing in the loaded source scene
+and ordinary controller movement across the actual transition. A post-write
+stationarity failure may mean the write applied over absent collision; preserve
+the journal, stop, and use native recovery instead of repeating the write.
+Known-floor hops declare `required_loaded_bubble` independently of their
+source/destination expectations. Replay checks this source-residency requirement
+before view or position writes, and newly recorded poses include it. Changing
+`to_bubble` or `from_bubble` cannot override the declared loaded-support scene.
+Existing paired-spawn boundary routes retain their own evidenced readiness
+conditions; this field does not establish collision preload for those routes.
 The script prints each target pose before writing and saves the write evidence,
 post-hop screenshot and summary. It stops on mismatches and clears controller
 state. Passing a route does not establish quest progression or mission completion.
@@ -3571,6 +3721,16 @@ departure, entity-ownership exchange and client-time metadata through
 hashing historical S05 sensor payloads. Final `verify_bubble_roundtrip.analyze`
 still performs the full sensor decoding and acceptance checks; metadata alone
 does not establish sensor initialization or a passed round trip.
+
+`input_examples/routes/dark_beyond_court_upper.json` retains the ordinary
+The Dark Beyond 171 Court approach's measured raised entrance and upper floor.
+The successful route follows the right-hand stairs around the central cover,
+then the exposed outer paving; distant shots from the entrance were occluded.
+Both reuse points require loaded Current 24, fresh owned stationary full physics
+and the original relocation guards. The route is known-floor reuse, not a
+certified corridor or completion proof. Native combat, final Ghost and Orbit
+evidence are indexed in
+`captures/rpcs3/analysis/20261011-dark-beyond-native-completion/receipt.json`.
 
 For remote live traces, use `rpcs3_trace_mirror.py` instead of repeatedly copying
 the growing whole file. It verifies any existing local prefix, transfers only
@@ -3730,6 +3890,13 @@ not a sword material. `input_examples/routes/steppes_shed_dead_ghost.json`
 revisits the first visually discovered Ghost prompt through the existing guarded
 mission-route runner; it deliberately does not collect it. A previously
 collected Ghost may fail the prompt check.
+For routine driving, `--preview-width 640` attaches small JPEG previews to
+Luna and saves them locally. Run through `uv run --with pillow` for this mode.
+Each full PNG remains in the remote container; its local `.source.json` sidecar
+records the exact path, size and SHA-256 alongside the preview hash. A failed
+preview or original-hash check refuses capture without downloading a full PNG
+as a fallback. Omit the option to retain the existing full screenshot behavior.
+
 The expanded survey now permits other Cosmodrome areas, records named-area
 checkpoints and 30-second dwells, and pauses after the first Spinmetal harvest
 for independent inventory/quest verification. This is a test instruction, not
@@ -4205,6 +4372,135 @@ control to Luna. The experimental debug `equipment_sync` event now emits
 both gameplay(page0) and inventory(page4) equipment state using independent
 parent sequences; its full in-world launcher behavior is not yet validated.
 
+### Winter presentation/FIFO snapshot
+
+`rpcs3_rsxfifo_probe.py` collects a bounded read-only Winter Current176 snapshot
+from exact Linux `be149eae…`, with explicit PID/start/guardian and PINE peer,
+code, user, stage and mapping guards. It reads no more than64 bytes at GET and
+never attaches a debugger, pauses a process, sends input or writes memory.
+It has20 offline tests; live qualification remains pending. See
+[`notes/winters-run-fifo-diagnostic.md`](../notes/winters-run-fifo-diagnostic.md)
+for the owner-run command, new-output requirement, accepted travel provenance
+and `qualified=true/coherent=false` torn-snapshot limit.
+
+```sh
+python3 -m unittest discover -s tools/tests -p test_rsxfifo_probe.py
+```
+
+### Native inactivity input feedback
+
+`rpcs3_inactivity_probe.py` reads Destiny1.24's selected local-user input clocks
+inside the custom Linux RPCS3 environment. It sends no inputs and writes no
+guest memory. Run it beside the sole controller's genuine actions:
+
+```sh
+python3 /run/tools/rpcs3_inactivity_probe.py \
+  --input-clocks-only --seconds 30 --interval 0.5 \
+  --output /run/shots/new-input-watchdog.jsonl
+```
+
+The output file must be new. Exact UUID/opcode, active selected-user, gameplay
+stage36, process and configuration guards reject unrelated state. Each row
+reports changes since the first sample. Require `digital_advanced`,
+`analog_advanced` and `combined_advanced` after real button and stick-category
+changes; requested duration and actor displacement do not prove sampling.
+Gameplay chooses the older category timestamp and keeps its combined clock
+monotonic. A held button or a missed low-FPS pulse may leave one category stale.
+At a safe spawn, qualify a real press/release such as reload and ordinary stick
+movement with this feedback before replaying an encounter. Repeat checks
+between combat bursts; a rejected guard requires a new baseline. Dread's sole
+controller qualified all three clocks with Square1.5s, forward1.5s and L2/R2
+0.5s. Those durations are one successful input sequence, not a sampling rule.
+
+Without `--input-clocks-only`, the probe requires the native cached clock to be
+ready. The explicit option also permits the native fallback-clock path, while
+reporting `age_available=false` and null clock, age and threshold predicates.
+It observes category/combined changes and actual configured thresholds without
+calling a guest function or substituting host time. Feedback alone supplies no
+long-term prevention guarantee. Native provenance and remaining limits are in
+`notes/client-errors-controller.md` and
+`captures/rpcs3/analysis/20261009-client-inactivity/native-input-watchdog-contract.json`.
+The compact successful interval and subsequent clock-ready race rejection are
+in `captures/rpcs3/analysis/20261009-client-inactivity/dread-input-feedback-qualified.json`.
+
+`rpcs3_inactivity_assist.py` is a separate opt-in diagnostic duration assist.
+It changes only the currently selected gameplay inactivity configuration word
+from an observed 900000ms to 43200000ms (12 hours). Native code loads a 32-bit
+word, sign-extends it, and compares the millisecond age directly; the extension
+is positive and below 2^31. It does not refresh clocks, send inputs, or change
+mission, authentication or progression state. The configuration is shared by
+the guest process, rather than belonging to one guardian. Use it only in the
+owned disposable trial and keep the sole controller's gameplay inputs useful.
+One native application/restoration qualification passed, with independent
+900000→43200000→900000 snapshots and useful real gameplay input. Its receipt is
+`captures/rpcs3/analysis/20261009-dreadnaught-trials/shield-inactivity-duration-native-qualification.json`.
+This does not demonstrate long-term inactivity prevention.
+
+```sh
+python3 /run/tools/rpcs3_inactivity_assist.py \
+  --pid CURRENT_PID --user 0 --seconds 30 \
+  --output /run/shots/new-duration-qualification.jsonl
+```
+
+`--seconds` bounds the helper lifetime to 1..43200s. There is one install, with
+the plan flushed to disk before writing, and a conditional restore on normal
+exit or SIGINT/SIGTERM. A process-wide duration-assist lock excludes concurrent
+instances of this helper; it neither claims controller ownership nor excludes
+other memory tools. Every install requires exact PINE peer/PID/starttime,
+executable/opcodes, active selected user, gameplay stage 36 and configuration
+guards. Maintenance checks this policy without sampling volatile clock
+readiness; the initial install still uses the unchanged strict input probe.
+Read-only maintenance also accepts decision-paused emulation with all the same
+process, opcode, configuration and user/stage checks. Install and restoration
+still require the game to be running. Keep the extension during a live trial;
+restore after independently verified input-clock refresh or during owned
+teardown. Visible movement alone does not establish fresh watchdog clocks.
+A changed stage, user or substate ends the assist. Restore also works
+after a stage change, but requires the same process/configuration/roots and
+unchanged sibling timer values. It writes only if the selected word still has
+this helper's extended value; an already restored original needs no write.
+An uncertain PINE reply never triggers an install retry. Inspect the journal;
+an explicit conditional restore uses the same guards:
+
+```sh
+python3 /run/tools/rpcs3_inactivity_assist.py \
+  --pid SAME_PID --restore /run/shots/new-duration-qualification.jsonl \
+  --output /run/shots/new-duration-restore.jsonl
+```
+
+SIGKILL, host failure or a rejected teardown guard can leave the value extended
+until a valid explicit restore or guest restart. Read/check/write is not a
+CPU-atomic transaction. This changes a duration measured from the native
+combined input timestamp, rather than creating a new deadline 12 hours from
+installation; it cannot reverse an already started return-to-orbit operation
+or repair a simulation stall. Qualification should retain independent original,
+extended and restored probe snapshots plus actual same-session movement.
+The exact field/type evidence is in
+`captures/rpcs3/analysis/20261009-client-inactivity-duration/assist-contract.json`.
+
+For a short static-research interval, `rpcs3_gameplay_liveness.py` can be the
+sole controller. It requires a freshly measured guardian full owner, emulator
+PID and Current bubble. It sends an ordinary1.5s reload and1.5s alternating
+strafe every interval and requires both native category clocks and their
+combined timestamp to advance after every cycle:
+
+```sh
+python3 /run/tools/rpcs3_gameplay_liveness.py \
+  --pid CURRENT_PID --owner CURRENT_FULL_OWNER --bubble CURRENT_BUBBLE \
+  --seconds 120 --interval 30 --output /run/shots/new-liveness.jsonl
+```
+
+Use a new output path and a locally playable floor with room for short strafes.
+Duration is bounded to600s and intervals to10..60s. Wrong owner/scene/process,
+unobserved clock changes, travel beyond12m in one strafe, or three negligible
+movement attempts stop the loop. SIGINT/SIGTERM clears the pad only if the
+original PINE peer/process still matches. Stop and verify teardown before
+another visual driver or controller: its per-port flock excludes only another
+instance of this helper, not arbitrary pad tools. With native clock-ready0 it
+can qualify input changes, but still reports no age or deadline. Its tests
+cover guard ordering and feedback rejection; native inactivity prevention has
+not yet been validated. It never writes native clocks or mission state.
+
 ### Diagnostic vitality assistance
 
 Inside the custom Linux RPCS3 container, `python3 /run/tools/rpcs3_vitality_assist.py`
@@ -4275,6 +4571,21 @@ journal and before/after screenshots. During a burst the camera follows the same
 owned target with bounded repeated angle writes, compensating for recoil/flinch.
 Target generation and player ownership are checked on each tick. A successful
 burst or disappearance from the unit list is not proof of a kill.
+
+The current unlocked40 Restoration run also qualified this helper for its final
+two Dock supports: fresh list/owner/entity80cd02c5, height1 and actual3second
+L1/R1 bursts killed both immediately after slow visual aiming had missed.
+Use `input_examples/routes/restoration_guarded_combat.md` for the supervisor
+procedure and actual cohort/kill checks. Preserve the owned remote runtime-log
+environment when using a container-specific wrapper; do not change shared helper
+guards to accommodate a stale process or target.
+
+`input_examples/routes/last_array_first_drop.md` bounds normal169's initial
+native trial to Skywatch arrival, a real Vandal drop and an actual pickup.
+The current scaffold has no qualified recovery callback. Kills, Family35
+integers and generic collectible messages do not earn Ghost recovery. The
+supervisor owns guarded travel/aim assists and trace inspection; Luna stays
+within screenshots and ordinary controller input until the pickup is recorded.
 
 `rpcs3_dark_within.py --boss-super` adds `rpcs3_dark_within_boss.py` after the
 checked travel route. The helper records the live target, moves only the player
@@ -4699,12 +5010,138 @@ native addresses and evidence are in `notes/client-error-codes.md`.
 
 ### Stored-state audit maintenance
 
+`tools/package_destination_map.py` resolves destination map membership for
+player spawn tables independently of scenario sensor placements. For example:
+
+```sh
+python3 tools/package_destination_map.py --tags "$DESTINATION_TAG_DIR" \
+  --destination 81004002 --scenario 80fe00bf --map 7 --map 15 \
+  --output "$RUN_DIR/venus-map-spawns.json" --missing "$RUN_DIR/missing.json"
+```
+
+Verify requested source blocks before extracting missing tags, then repeat.
+The output retains map ordinals/world slices, resource-layer metadata, source
+hashes, exact placement arguments and authored spawn coordinates. Layer
+activation, loaded collision and safe teleport floors remain separate checks.
+Placement initializer `808028fa` also exports `device_group_binding` with the
+relative string at+8 as `device_group`. This connects a placed wrapper to names
+such as `dg_lowergarden_door`; the name alone does not establish its opening
+condition or make the placement origin a safe player landing.
+Optional `--scenario` resolves area display names in that scenario's string
+bank. Keep the bank scope: identical hashes can name different places in
+different destinations. Missing localized strings remain null.
+See `notes/static-encounter-reconstruction.md` for the recovered PS3 graph and
+the independent Commons native-position check.
+
+`tools/package_havok_convex.py` reads verified extracted PS3 Havok resources
+with the exact 32-bit big-endian `hk_2012.2.0-r1` packfile profile:
+
+```sh
+python3 tools/package_havok_convex.py <ignored-havok-resource.bin> \
+  --minimum-clearance 0.5 --output "$RUN_DIR/local-convex-faces.json"
+```
+
+It validates fixups and serialized bounds, decodes convex hull vertices, and
+exports upward faces with their local plane, polygon, convex radius and XY edge
+clearance. Unsupported classes remain listed in the output; compressed mesh
+decoding is outside its scope. Join the owning component and full placement
+transform separately. These faces are static landing candidates: collision
+filters, body activation, animation, other nearby geometry and residency in the
+current loaded map still require independent evidence and an unchanged guarded
+trial. Supported moving surfaces can carry a neutral player and fail the
+stationarity guard; their authored transform is not a current stationary anchor.
+See `captures/rpcs3/analysis/20261008-strike-trials/sunless-static-collision-landings.json`
+for the Asylum source joins and bounded validation plan.
+
+`tools/package_terrain_render.py` decodes the constrained PS3 `80801b2e`
+mode3 terrain render profile from verified extracted resources:
+
+```sh
+python3 tools/package_terrain_render.py <terrain-root.bin> \
+  <raw-position-buffer.bin> <raw-index-buffer.bin> --near -437 -730 \
+  --minimum-clearance 1 --output "$RUN_DIR/terrain-render-candidates.json"
+```
+
+It verifies all six decoded bounds and restarted strip indices, then
+exports nearby upward triangles with source bytes, edge clearance and overlap
+evidence. Candidate height stays anchored to the selected triangle; only upward
+support within `--lod-height-tolerance` (default0.10m) can reconcile detail-level
+variation. Standing-band obstructions are flagged instead of raising the point
+to another level. This is render support, not collision proof. Other objects,
+activation and the required loaded Current remain independent checks. See
+`captures/rpcs3/analysis/20261008-strike-trials/undying-terrain-render-candidates.json`.
+Authored offsets may differ from the tile-derived values: verified Trenchway
+root `8129a257` has a Y difference of -18 while every decoded endpoint matches
+its declared bounds. The reader preserves `tile_offsets` and
+`tile_offset_delta` as unnamed metadata; it does not require equality or relax
+the bounds check. The independent endpoint fixture and original-reader refusal
+are retained in
+`captures/ps3/analysis/20261012-the-dreadnaught-first-chasm-terrain/receipt.json`.
+
+`tools/package_static_render.py` follows the constrained PS3 static render
+path `80801ac6` descriptor → `808008b4` instance row → `80801ab5` mesh:
+
+```sh
+python3 tools/package_static_render.py --tags <verified-tag-directory> \
+  --descriptor 8129b05d --near 337.712679 464.740046 --z-range 20 23 \
+  --minimum-clearance 1 --output "$RUN_DIR/static-render-candidates.json"
+```
+
+It reuses the package array reader, decodes signed16 XYZ with mesh scale/shift
+and the full instance matrix, and validates authored finite/ordered bounds and
+Z endpoints. Supported position strides are8/12; indices are BE uint16 triangle
+lists. Output retains exact source bytes/hashes, selected height and nearby
+model obstruction evidence. Use `--z-range` to exclude unrelated levels at the
+same XY. Coordinates are in the model-instance frame: join the owning placement
+transform separately. Collision, other objects and loaded Current remain
+unproved. The Sunless pedestal report retains an exact reader reproduction.
+
+`tools/package_havok_local_convex.py` inspects the recovered single-section
+`0x11` local convex stream in Will shape `80ce0a94`. It rejects general or mixed
+compressed meshes, checks every local bound endpoint, applies an explicit
+`hkQsTransform`, and recovers supporting hull faces:
+
+```sh
+python3 tools/package_havok_local_convex.py <verified-shape-resource.bin> \
+  --translation -647.6142578125 -287.01483154296875 95.40437316894531 \
+  --rotation 0 0 .9238795042037964 .3826834261417389 --scale 1 1 1 \
+  --output "$RUN_DIR/local-convex-faces.json"
+python3 captures/ps3/analysis/20261009-strike-landings/validate_will_roof_geometry.py
+```
+
+The output is a collision vertex face, without a runtime convex-margin or
+player-root-origin correction. Will's first native hop failed strict settling;
+these coordinates are not an accepted landing. The source spans and failed
+receipt are preserved in `notes/will-sniper-roof-geometry.md` and its fixture.
+
+The same profile also permits odd vertex counts. Each primitive starts at an
+eight-byte storage unit; an odd count requires four zero padding bytes, which
+are retained separately and never decoded as a vertex. The reader validates
+every record start, zero padding, complete stream consumption and all bounds.
+Six independent retained Dust resources exercise 68 hulls, including 17 odd
+counts, in
+`captures/ps3/analysis/20261009-local-convex-odd-count/retained-byte-fixture.json`.
+This adds no mixed-mesh, render stride 4/20, collision-margin or landing support.
+
+Within that same stream, three-vertex records are validated and retained under
+`bounds_validation.excluded_planar_records`; they are excluded from supporting
+face output because their sidedness and runtime margin are unqualified. The
+retained `8129e388` fixture has 93 records, with 91 eligible hulls and two such
+planar records. Complete stream consumption and authored bounds include all
+93 records; malformed padding or degenerate triples still refuse. Actual
+other compressed profiles remain unsupported. See
+`captures/ps3/analysis/20261012-local-convex-planar-records/retained-byte-fixture.json`.
+
 - `go run ./v2/cmd/d1-fixture-catalog` exports the explicitly named offline demo
   inventory/progression seed from durable capture evidence. Run `-h` for output
   options. It is not part of login or item granting; runtime initialization reads
   the checked-in definition catalog and persists it once.
 - `python3 tools/generate_selected_schema.py --elf <retail-1.24-ELF> --output
   internal/bapwire/schema.json` exports structural schema metadata only.
+  Its maintained roots are `tools/selected_schema_roots.json`; add newly used
+  independent roots there so later regeneration retains them. `--root` adds
+  temporary research roots for a one-off export. The checked-in root closure
+  includes account, activity, world, inventory, timer and dynamic sensor codecs.
   The shared codec uses native field descriptors to locate optional fields and
   serialize reconstructed records, including nested arrays and dynamic schemas.
   It does not export captured player values.
@@ -4914,6 +5351,25 @@ explicit; candidate arrays do not specify desired population. See
 Crota/Devil's Lair contracts and the boundary between package mechanisms and
 reconstructed server policy. Independent fixtures run with:
 
+Entity definitions also export `component_bindings`: exact input and output
+resource/schema/offset views, component ordinals, and output channel ordinals
+from the native `8080054e` wiring table. Join an event's input view to the
+expression output, then join the expression input to its native getter. Preserve
+`component_resource` separately from the view's `resource`; inherited views can
+name different resources in the same component slot. S.A.B.E.R.-2's `boss_phase`
+is an independent fixture for this join.
+
+`package_component_graph.entity_interface_exports(blob, guid)` resolves the
+entity's separate GUID hash export table. Use the GUID from the verified native
+type index, and retain every matching 28-byte export: several components may
+implement the same interface. Component inheritance and serialized runtime views
+do not enumerate these exports. Join each `interface_metadata` resource to its
+native method table before assigning meaning; SABER/Echo charge exports for
+`80800568` all have no-op sensed-data methods and do not establish a carrier.
+When inspecting static metadata through the native resource pools, negative tag
+handles use the signed namespace calculation, preserving bit10 after shifting;
+the low 10-bit pool mask is only valid for positive runtime handles.
+
 ```sh
 python3 -m unittest discover -s tools/tests -p 'test_package_*py'
 ```
@@ -4939,6 +5395,16 @@ schema handles and source hashes. Runtime scene bindings preserve `resource_grou
 from the three authored resource arrays, including multiple source memberships; do
 not flatten them when selecting primary/ambient ownership. Missing provenance is
 not a common/all scope. It does not connect to RPCS3 or modify the server. See `notes/package-sensor-state.md` for findings and limits.
+
+When regenerating a roster that selects mission controllers, pass
+`--runtime-base <existing-runtime-catalog.json>` together with `--scenario` and
+`--runtime-output`. The extractor validates every retained binding against the
+complete authored scenario and restores all directly declared group0 resources.
+Registry selection must not omit resident startup dependencies. Additional
+group1 public populations remain outside the selected roster; existing selected
+bindings keep their original ownership. The
+[Cerberus dependency fixture](../captures/ps3/analysis/20261010-cerberus-dependencies/README.md)
+records the native initialization barrier and exact regeneration boundary.
 
 Extract class `8080076e` objects, their placement roots (`808003f6`) and direct
 configuration tags (`80800861`) from a coherent active package view. With the
@@ -5180,6 +5646,18 @@ Use Triangle held four seconds for Continue, then verify Orbit and durable rewar
 delivery. See `progress_logs/warmind-20260917-evidence/n3-completion-receipt.json`.
 
 ### Devils' Lair strike survey
+
+For the isolated October 8 strike clients on a3950x, a7950x and epyc2, see
+[`strike_trials/README.md`](strike_trials/README.md). It records container
+ownership, network/profile isolation, accepted client boot path, lifecycle
+commands and the Vulkan setup required by the reusable runtime images. The AMD
+host uses `strike_trials/Dockerfile.amd` and `launch_amd_client.sh` with a
+separate writable profile, read-only game/firmware and only its render device.
+For the AMD client's ordinary Will300 selection,
+`input_examples/epyc2_director_select_will_of_crota.d1script` records the
+individually verified Director inputs from a settled Solar System map. It
+stops on the launch panel; verify the native title and level16 before Launch.
+Its complete unattended replay has not been validated.
 
 `input_examples/routes/devils_lair_survey.md` is the in-world task for the
 continuous Luna fast/low controller conversation. Use deterministic
@@ -5453,7 +5931,12 @@ for the incompatible Cosmodrome chain and validated Moon/Mars/Venus provenance.
 
 `public_world_catalog.py` exports typed squad member categories and candidate
 entity alternatives from verified manifest-selected tags. It never converts
-candidate counts into live population. Supply the primary extracted tag directory
+candidate counts into live population. Each named sibling AI objective also
+retains its exact key/index, source hash, selectors and authored policy rows.
+An objective with selectors but no policies remains detached at attachment−1;
+the solo routing choice uses a policy row index, not its selector number. See
+`notes/public-world-ai-routing.md` for the native contract and regression.
+Supply the primary extracted tag directory
 and independently verified missing definitions:
 
 ```sh
@@ -6131,6 +6614,32 @@ change during gameplay; this is a read-only observation, not an ammo refill or
 proof of a particular drop's collection. No server policy depends on these
 tooling offsets.
 
+`rpcs3_ammo_assist.py` is the separate opt-in reserve refill helper for the same
+supported custom Linux client. It reuses the complete owned selector → weapon →
+magazine chain, full generation checks and player-lifetime probe. It writes only
+reserve counts up to the observed total capacity minus loaded rounds; magazines
+still require normal reloads. It neither fires weapons nor changes mission state.
+
+```sh
+python3 tools/rpcs3_ammo_assist.py
+python3 tools/rpcs3_ammo_assist.py --fill --output "$RUN_DIR/ammo-refill.jsonl"
+python3 tools/rpcs3_ammo_assist.py --maintain-seconds 120 \
+  --output "$RUN_DIR/ammo-maintain.jsonl"
+```
+
+Maintenance is bounded to600 seconds and suspends writes during supported
+camera transitions. Firing/reloading between the two pre-write samples also
+suspends that refill without writing; the next iteration takes a fresh sample.
+A changed owner, equipment race, or uncertain write stops
+the helper; inspect its journal before restarting. Each write requires a new
+receipt path. Stop it on trial teardown, and disclose ammo assistance alongside
+health/super assistance in validation records. Static tests cover refill versus
+loaded rounds, stale ownership and partial-write failure. Native reserve refill,
+normal primary reload and actual firing passed in the Pits trial; see
+`captures/rpcs3/analysis/20261008-strike-trials/guarded-ammo-refill.json`.
+Maintenance and other weapon reloads remain separate validation cases.
+
+
 ### Decode ordinary Director checkpoint intent
 
 `python3 tools/decode_service_select.py <decrypted_bap.jsonl>` decodes client
@@ -6142,3 +6651,496 @@ the peer tool's8080198e descriptor decoder, and leaves the remaining host schema
 uninterpreted. See `notes/packet-structs/0x06-0x07-service-select.md` and the
 hardware `director-service-select-survey.json` for independent checkpoint0 and
 fresh-start evidence. It only inspects files and does not mutate server state.
+
+### Generate installed strike identities
+
+The installed PS3 Activity-node research matrix is the source for the typed
+server alias catalog:
+
+```sh
+python3 tools/generate_strike_activity_catalog.py \
+  captures/ps3/analysis/20261008-strike-inventory/activity-matrix.json \
+  v2/internal/bap/installed_strikes_generated.go
+```
+
+The generator validates the source table fingerprint and the70 unique node and
+selection identities. It emits identifiers, scenario references and descriptor
+categories, exact base initializer selections and per-node variable overlays.
+`--initializers` defaults to the adjacent tracked
+`activity-variable-initializers.json` research catalog; it supplies typed
+declarations using the recovered native conversion. Missing resource lists,
+unknown value kinds and conditional overlays fail generation. The output
+excludes newer public-manifest level labels. Mission factories
+explicitly register only implemented variants through `registerInstalledStrike`.
+The catalog itself does not enable gameplay, unlock accounts or infer a rotating
+modifier schedule or checkpoint/reward policy. See `notes/strike-reconstruction.md`.
+
+### Inspect Director discovery and presentation gates
+
+`package_director_groups.py` exports class808017ae group members and ordered
+state expressions, including a different gate that may leave a visible map
+icon grey even when Activity-node admission has no simple requirement:
+
+```sh
+python3 tools/package_director_groups.py --tags-dir "$TAG_DIR" \
+  --unlock-sources "$SOURCE_MAP" --node 294 \
+  --output "$OUTPUT_DIR/director-groups.json"
+```
+
+First verify the selected package blocks with `verify_package_tag_blocks.py`.
+Supply the extracted80a5f249 mapping as `SOURCE_MAP`; its account history,
+account offers and character history stay separate. Repeat `--node` to select
+several activities, or omit it for all groups. Output records resource hashes,
+record offsets, postfix opcodes and exact source slots. Optionally pass
+`--objectives <extracted-80a5f242>` to annotate flags enabled by owned incomplete
+objectives, including the ordinary Sunless/Shield/SABER discovery quests. This
+keeps objective-definition indices, value selectors and runtime flags distinct.
+Other unmapped flags remain unresolved: source-less does not mean global
+availability, since native computed conditions also lack persistent slots.
+No account data is modified.
+See `notes/director-unlock-tables.md` and the independent Crota/Echo joins in
+`captures/ps3/analysis/20261008-strike-inventory/director-discovery-gates.json`.
+
+### Summoning Pits launch and gate survey
+
+`input_examples/director_select_summoning_pits_headless.d1script` selects the
+ordinary level10 strike from the settled Solar System map at1280x720. Follow
+it with `activity_card_launch_headless.d1script`. The ordinary matchmaking
+window still applies before a solo launch.
+
+Once in-world, `input_examples/routes/summoning_pits_gate_approach.md` supplies
+the Luna visual driver's Hellmouth-to-gate survey. Record the real approach
+pose before deploying Ghost; reaching the gate is not encounter completion.
+A persistent blue Level Up tutorial on the unlocked account is separate from
+loading and does not prevent normal movement.
+
+The encounter graph's `activity_points` output decodes scoped family44 HUD
+waypoints from component `808008b0`, preserving exact names, map ordinals and
+transforms. Use it to generate objective targets; these positions do not prove
+a safe teleport landing. See `notes/static-encounter-reconstruction.md`.
+
+The encounter graph's expression component output separates `writable_names`
+from `native_input_names`, each resolving a scoped hash pair to a channel.
+`writable_slot=-1` marks a channel without a retained writable vector slot.
+Use these indexes before constructing actor argument commands; matching a
+channel's name alone does not prove that it accepts writes.
+
+### Nonlethal enemy vitality preconditioning
+
+`rpcs3_enemy_vitality.py` is an explicit one-shot diagnostic for the custom
+Linux PS3 1.24 client. It defaults to read-only inspection. Supply the exact
+extracted entity and damage-component resources, current full entity owner,
+and emulator PID:
+
+```sh
+python3 tools/rpcs3_enemy_vitality.py \
+  --entity-tag <entity_ref-80800734_type-10_subtype-00.bin> \
+  --damage-tag <component_ref-80800861_type-10_subtype-00.bin> \
+  --owner <full-owner> --pid <rpcs3-pid>
+```
+
+The entity file has root `80800906`; its component array binds the damage
+resource. Class `80800861` is a generic component wrapper, so that filename
+alone does not identify damage. Select the uniquely bound component whose
+runtime view is `80aabd3f` and definition view is `80aabd40`, as decoded by
+`package_component_graph.layout`. Other components with the same wrapper class
+must be rejected. Six ordinary Cinders/Will enemy bindings already pass the
+unchanged validator; see
+`captures/ps3/analysis/20261009-ordinary-enemy-vitality/layout-contracts.json`.
+
+After reviewing that observation, an explicitly authorized trial may add
+`--remaining 0.01 --output <new-journal.jsonl>`. The tool derives the named body
+pool and serialized storage layout from those resources, requires an exact
+entity/component binding and live generation, and lowers only the authoritative
+and local body remaining fractions. It rejects zero, healing, dead targets,
+player targets, shield aliases, changed ownership and changed pre-write values.
+All other pools must remain unchanged on readback. No failed write is retried.
+The printed plan and journal include the actual addresses and values before the
+single write batch. Source hashes and the process lifetime are retained.
+
+For an explicitly authorized weak-point mechanic check, `--section c172fc31`
+selects that exact authored section name instead of the body. It must uniquely
+bind a valid kind-0 vitality pool, with no other section aliasing that pool.
+Missing, ambiguous, shield and other section kinds are rejected. Both selected
+storages must remain positive and decrease while the body remains alive; all
+other pools must be unchanged after the write. For the Shield Brothers Goliath,
+the exact engine name/kind/pool bytes are retained in
+`captures/ps3/analysis/20261009-dreadnaught-trials/shield-tank-engine-section-storage.json`.
+Use positive near-break preconditioning followed by actual attacks to cross
+the part's native damage response. The body-only default is unchanged.
+
+These raw storage writes bypass native damage-response callbacks and dirty
+notifications. They cannot validate skipped health gates. Use ordinary attacks
+to cross each mechanic under test and deliver the final hit; verify the native
+terminal report and durable reward independently. Disclose preconditioning in
+trial evidence. This is not a server option or a gameplay completion mechanism.
+See `captures/ps3/analysis/20261007-encounter-workflow/crota-body-vitality-storage.json`
+for the native storage evidence. Unit tests cover nonlethality, shield preservation,
+stale observations and uncertain write outcomes.
+
+### Ordinary Undying Mind courtyard route
+
+`input_examples/routes/undying_mind_ordinary.md` describes the ordinary
+Director303 visual trial.
+`input_examples/routes/undying_mind_lower_open_floor.json` records the measured
+open combat floor reached by ordinary movement in trial3. Actual rifle combat
+worked from it, and its exact guarded hop passed on the next ordinary launch.
+
+`input_examples/routes/undying_mind_lower_courtyard.json` provides a guarded
+replay target within lower-garden bubble104. Its guarded live replay passed
+during the third defense wave. Use `rpcs3_mission_route.py` with the owned client,
+current trace and a new output directory. Arrival does not clear any squads:
+actual combat reports and authored cohort exhaustion must advance the waves.
+
+`input_examples/routes/undying_mind_lower_exit.md` is a bounded visual survey
+from the cleared lower defense's exit-side authored spawn. It includes measured
+obstructions and supports navigation telemetry through `rpcs3_visual_drive.py`.
+It is exploration guidance, not a validated map-transition route or strike pass.
+`input_examples/routes/undying_mind_lower_exit_approach.json` now provides the
+validated alternative authored approach spawn beside the exit corridor. Its
+`observed_controller_sequence` is documentary metadata for the manually driven
+lower-to-upper crossing; the route helper executes only the guarded approach
+hop. The crossing was confirmed by native scene200 and server upper-residents.
+
+`input_examples/routes/undying_mind_upper_approach.json` preserves authored
+player spawn1d9e6fd1, which passed guarded landing after that crossing. It is an
+approach point, not proof of upper-garden population or completion.
+
+`input_examples/director_select_undying_mind_headless.d1script` selects ordinary
+Undying Mind303 from the Mars map immediately after the shared Mars-selection
+script. Inspect the card for **The Undying Mind, Level20** before Launch. The
+recorded pad durations are bounded navigation aids; compilation/menu frame rate
+can change their landing, so the script does not claim automatic acceptance.
+
+Before diagnosing an empty encounter after a zone crossing, run
+`rpcs3_sensor_catalog.py --require-initialized --output <survey.json>` beside
+RPCS3 in its container. It preserves the read-only survey and exits nonzero if
+any currently loaded sensor still awaits initial authority. Player readiness
+alone can precede native001df358's all-sensor initialization barrier; inspect
+pending identities before spending time exploring or changing encounter logic.
+A transient failure while loading calls for a later read, not a memory write.
+
+`package_encounter_graph.py` follows holder definition `80800740`'s entity
+resource at definition-view offset `+0x44` and emits a `holder_entity` edge.
+This makes status/debuff attachments reachable during recursive export. For
+example, Blighted Chalice's eight miasma holders bind `80d57713`, while its
+regeneration holder binds `80d57714`. The adjacent `+0x40` word is not an entity
+tag. Authored volume/filter names identify spatial relationships; activation
+and clearing policies require separate evidence.
+
+The encounter export also follows definition `808028b6`'s activation pattern
+at `+0x34` and its typed `80802721` periodic rows, preserving their authored
+intervals separately from event durations and attached entity lifetimes. The
+Blighted Chalice fixture distinguishes a paused3.5-second countdown, a1-second
+rate-only start poll and a separate3.7-second sustained action. See
+`captures/ps3/analysis/20261008-blighted-chalice/shadow-touched-pattern-contract.json`
+for native consumer offsets and the partial attachment graph. These edges do
+not establish the server's filter recipients or repeated regeneration cadence.
+
+The focused Chalice status validator checks retained raw placement, timing and
+identifier-receiver fields without requiring local package binaries:
+
+```sh
+python3 captures/ps3/analysis/20261008-blighted-chalice/validate_status_policy.py
+```
+
+Its `status-policy-review.json` / `status-policy-native.txt` companions prove
+that regeneration trigger0 runs its3.7-second sustained wait before the
+restoration child. They preserve the source associations used by the explicit
+server passage policy, with original authority activation/reset limits. See
+`notes/blighted-chalice-status-policy.md`; validator success is not native
+status or gameplay acceptance.
+
+`package_compiled_ai.py` exports a compiled AI resource's selected graph,
+runtime traversal slots, conditions and sustained/entry/exit action records:
+
+```sh
+python3 tools/package_compiled_ai.py <compiled-ai.bin> --graph 107 --output <ai.json>
+```
+
+Graph-local node references use child-first traversal, including distinct
+instances of a repeated authored node. Predicate operands are limited to arities
+verified in the native consumer; unknown opcodes expose a labelled storage
+preview. Adjacent argument-pool words do not establish a timer or operand count.
+The independent Echo slice in `tools/tests/fixtures/echo-compiled-ai-slice.json`
+records source hashes and native consumer addresses. This exporter preserves
+scheduling evidence; it does not simulate AI or establish a damage window.
+
+
+`input_examples/epyc2_director_select_sunless_cell.d1script` is the measured
+AMD1280x720/30fps Solar System→Dreadnaught→ordinary Sunless Cell level36 menu
+selection. Begin only on the settled centered Solar map after destination
+reveal popups. It stops on the reviewed activity panel; Launch remains a
+separate bounded controller action after checking the title and level.
+
+`input_examples/epyc2_director_select_shield_brothers.d1script` uses the same
+settled Solar map and stops on ordinary Shield Brothers level36. Its measured
+Mausoleum/Hold travel remains separate from this menu selection. Inspect the
+title and level before pressing Launch.
+
+`input_examples/routes/sunless_founts_west_combat_approach.json` reuses the
+Current0 authored west-room spawn that passed two native guarded relocations.
+It exposes the real Wizard room and staircase; it establishes travel only.
+Check each required Wizard cohort, actual attacks and earned gate opening
+separately. Native limits and source joins are retained in
+`captures/ps3/analysis/20261009-dreadnaught-trials/sunless-founts-native-approaches.json`.
+
+The combined player vitality helper (`--combined-seconds`, maximum600seconds)
+uses one bound `OwnedComponentProbe` for fixed100x limits and damage refresh.
+A prewrite change between a supported baseline and its own fixed100x limits
+discards the complete observation and permits at most four fresh guarded reads.
+Unknown limits, a different owner/lifetime, or any possibly applied write failure
+still stop assistance. The native transition and super-camera suspension proof
+is `captures/ps3/analysis/20261009-dreadnaught-trials/vitality-known-limit-native.json`.
+
+`input_examples/routes/sunless_founts_upper_passage.json` reuses the actual
+grounded west Wizard-room upper passage after two independent native settling
+checks. It requires loaded Current0; real attacks and all three current-generation
+Wizard clears remain necessary to open the Founts exit.
+
+`strike_trials/prepare_expansion_offers.py` prepares a new SQLite copy for an
+explicitly authorized fully unlocked disposable account. It enables the exact
+installed expansion offer slots222/223/248 with packed value3, preserves all
+other entries/accounts/table contents, and checks integrity and foreign keys.
+It requires an existing complete trusted offer baseline and never edits the
+source DB. See [the strike trial setup](strike_trials/README.md) for stopped
+installation, fresh account publication, and optional clean-runtime checks.
+Offer223 is House of Wolves; enabling TTK at248 alone does not admit Shadow Thief.
+
+The existing `v2/cmd/d1-strike-quest-setup` command also prepares the independently
+bound incomplete story steps `38913` (The Coming War), `39105` (The Dark
+Beyond), `38915` (Cayde's Stash), and `39107` (The World's Grave), using the same
+`-db NEW-copy.sqlite -account ACCOUNT -character CHARACTER -kind KIND` arguments.
+It grants an absent owned quest or initializes
+an existing owned item at objective zero through `GrantItem` and
+`ApplyQuestProgress`. It rejects foreign, ambiguous or already-earned state;
+these story additions change no unlock flags or native questline scalars. Preserve
+the stopped original and compare all table/selected-reference changes before
+fresh authentication. [The source/check receipt](../captures/ps3/analysis/20261010-story-incomplete-quest-setup/source-validation.json)
+and [Coming War clone delta](../captures/ps3/analysis/20261010-coming-war-source/starting-quest-setup.json)
+separate this explicit starting setup from actual mission completion.
+The [Cayde's Stash binding](../captures/ps3/analysis/20261010-story-rollout-inventory/caydes-stash-quest-binding.json)
+requires raw kind38915 and objectivefeaf6922; adjacent38914 is the separate
+Talk to Cayde-6 step and is not provisioned or completed by this mission.
+The [World's Grave binding](../captures/ps3/analysis/20261010-story-rollout-inventory/worlds-grave-quest-binding.json)
+requires raw kind `39107` and objective `8cf3e12f`; this preparation grants no
+completion, successor, reward, or mission sensor state.
+The same helper supports raw kind `38916` (The Dreadnaught), public hash
+`a19e91c9` and objective `7e966fb8`, from its
+[independent installed declaration](../captures/ps3/analysis/20261011-dreadnaught-quest-initializer-declarations/independent-declaration-review.json).
+It prepares only an owned incomplete starting step on a stopped disposable
+copy; ordinary mission272 must earn the completion separately.
+The same typed zero setup supports raw kind `39081` (The Sword of Crota), public
+hash `934b568b`, objective `fd1c4d4a`, and selector 859, from the
+[installed declaration](../captures/ps3/analysis/20261011-sword-crota-quest-declarations/binding.json).
+This is the Dark Below Sword prerequisite, separate from Moon Chamber of Night.
+Prepare only a new stopped disposable copy and preserve the accepted baseline;
+the helper grants no earned objective, successor, XP, or mission state.
+
+`input_examples/routes/sword_crota_hellmouth_gatehouse.md` describes the bounded
+retail sequence for ordinary 175: Archer 8, Hellmouth 16, Gatehouse 96, actual
+Sword attachment and three distinct Princes. It is a visual-driving brief,
+not a measured travel replay or native completion receipt. The supervisor must
+verify actual scene admission and fresh player ownership at each boundary.
+
+`input_examples/routes/worlds_grave_circle_to_grave.json` preserves six measured
+Current 40 floors and the ordinary final crossing into Grave 88. The route goes
+north around the column before following the farther east southern passage;
+source connection spawns can face back into the prior room. Validate it with
+`rpcs3_mission_route.py validate`; its complete guarded replay has not run.
+`input_examples/routes/worlds_grave_console_and_defense.md` records the actual
+Deploy Ghost hold, fresh respawn qualification and automatic completion after
+the final cohort. [The native completion packet](../captures/rpcs3/analysis/20261011-worlds-grave-native-completion/receipt.json)
+separates uncertain source-spawn writes from later stationary support, actual
+combat from assistance, and mission XP from active-owned quest credit.
+
+`prepare_earned_will_restoration.py` prepares only the user-authorized exact
+earned Will backup with its separately reviewed restoration binary and source
+manifest. It creates a new directory, journals before copying, preserves every
+row and compares complete table digests. It refuses changed inputs and existing
+trial directories; it starts no server or emulator. The isolated server overlay
+is absent from production. See [the restoration runbook](../captures/rpcs3/analysis/20261009-will-earned-restoration/README.md)
+for pinned artifacts, fresh normal admission and the remaining gameplay/native
+qualification boundaries. The isolated binary uses `-seed none` and the exact
+instance-valued `D1_EARNED_WILL_RESTORE`; actual Current72/Ready/Started and a
+safe native floor must be verified before travel. Run the exact-fixture tests with
+`D1_EARNED_WILL_SETUP_ROOT` pointing at the reviewed remote directory; local
+tests without that private fixture explicitly skip those four cases.
+
+`prepare_earned_shadow_restoration.py` creates only a review-only copy of the
+exact earned Shadow backup, pinned isolated binary and source manifest. It
+starts no process, preserves all 49 tables and snapshot bytes, journals before
+copying, and marks preparation `approval_pending=true`, `native_release=false`.
+Changed inputs and existing output directories are refused. The isolated Go
+bootstrap is absent from production; see [the Shadow continuation proposal](../captures/rpcs3/analysis/20261009-shadow-earned-restoration/README.md)
+for the exact pins and separate approval/application boundary. Run all six
+setup tests with `D1_EARNED_SHADOW_SETUP_ROOT` pointing at the reviewed remote
+directory; four private-fixture cases explicitly skip without that environment.
+
+`rpcs3_echo_wall_probe.py` captures one read-only Echo F4 wall/F22 physical
+binding snapshot under exact process, executable, Current200 and guardian
+lifetime guards. It uses bounded allocation-marker/resource resolution and
+rechecks both owners and schemas, with exclusive output creation before PINE.
+It sends no controls or guest calls and follows no body/bone transforms. Eight
+offline tests cover a retained floor allocation and empty-wall/refusal cases;
+live wall-specific qualification is pending. See the
+[allocation-only runbook](../captures/ps3/analysis/20261010-echo-wall-allocation-probe/README.md)
+for the separately pinned future diagnostic variant and the safe stopping point.
+
+`input_examples/routes/blighted_chalice_circle_to_wisdom.json` reuses the
+measured lower Circle connector under loaded Current40 and the standard owner,
+body and standing-physics guards. Its two hops lead into ordinary ESE/South
+movement that produced native Current104. It excludes the earlier unqualified
+source-tuple relocation, which failed post-write verification; a later natural
+landing was independently qualified before travel. Inspect each completed hop
+before further inputs and resolve the new physics component after the Hall
+transition. The compact proof and assistance disclosure are in
+`captures/ps3/analysis/20261010-chalice-wisdom-earned-continuation/native-circle-to-wisdom/receipt.json`.
+
+`input_examples/routes/blighted_chalice_wisdom_to_shrine.json` reuses an actual
+standing floor at the resident Current104 west tunnel bend, followed by ordinary
+West movement across the native72 boundary. It is schema-validated; this route
+file has not been replayed. The earlier nominal authored row608 relocation
+failed verification and is excluded from the landing. Keep original ownership,
+loaded104 and independent settling guards, inspect each completed result, and
+resolve the changed physics component after Shrine entry. The corresponding
+receipt is `captures/ps3/analysis/20261010-chalice-wisdom-earned-continuation/native-wisdom-to-shrine/receipt.json`.
+
+### Fallen S.A.B.E.R. carried-charge deposit
+
+`input_examples/routes/fallen_saber_mine_deposit_approach.json` records the actual
+selected-character carry approach to the native **Place Relic** prompt in
+Mine128/Map16. It uses one guarded relocation to a source-qualified floor that
+was subsequently settled natively while retaining the carried charge. The
+route has no scripted interaction: perform the genuine Square deposit and
+verify its generation/revision acknowledgement and the resulting mission phase
+separately. The source screen has missing geometry and layer/headroom limits;
+this is a measured prompt approach, not a general clearance claim. See
+`captures/rpcs3/analysis/20261010-saber-carry-native/actual-deposit.json` and its
+independent review for the actual interaction and disclosed travel assistance.
+
+`input_examples/routes/fallen_saber_carry_and_arena.md` supplies visual guidance
+for the same game session. Mine exit devices102/103 are north near XY90/-69 and
+86/-65; the far-south arena waypoint belongs to the next map and is not a Mine
+navigation heading. Exit coordinates are approach locators, not safe landings.
+
+`input_examples/routes/a-strangers-call.md` describes ordinary Venus181's two
+console interactions, Academy clear/conflux/three defenses and authored outro.
+Use it only after the supervisor verifies the playable scene and current phase;
+resume after earned objectives rather than repeating its first step. It provides
+visual driving guidance, not measured teleport floors. The normal181 adapter is
+separate from the older Ishtar184 survey flow above.
+
+`input_examples/routes/ishtar_collective_first_drop.md` bounds ordinary184's
+normal first-drop diagnostic. The supervisor first qualifies current admission
+and floor, then real Cyclops combat and the actual Vex Mind Core appearance.
+The driver stops before the first pickup input for request/entity capture; a
+kill or quota is not recovery, and the scaffold remains at collect_core until
+that ingress is understood. Use the normal184 selection, one Luna fast/low
+thread and original helper guards; no Academy/reward/completion claim follows
+from this route.
+
+`input_examples/routes/ishtar_collective.md` continues the normal184 production
+run after the owned automatic core pickup path was qualified. It separates
+supervised combat, actual Campus entry, Ghost analysis, three defenses and the
+return-Ghost terminal. Use the current earned stage and one continuous controller
+conversation; automatic contact pickup requires no Square input. The route is
+visual guidance, not a measured landing or proof of the remaining objectives.
+
+`input_examples/routes/ishtar_collective_analysis_access.md` uses the retained
+continuous retail front-door landmarks to reach Campus's actual Deploy Ghost
+prompt. Enter through the west/front oval doorway, then contour the interior
+console bank; the side panel is not the entrance. This route stops before
+Square for the supervisor's current token/phase and real interaction check.
+Its native analysis, defenses and natural return/rewards/Orbit evidence is in
+`captures/rpcs3/analysis/20261011-ishtar-collective-completion-native/receipt.json`.
+For ordinary Striker input through the visual driver, use `super`, which expands
+to L2+R2; literal `l2+r2` is not a supported compound button alias. Original aim
+range and player guards still apply, and target position does not prove exposure.
+
+`input_examples/routes/last_array_dome_recovery_approach.json` reuses native-supported resident Skywatch floor approaches for normal Last Array169. Fresh original actor/physics/current guards remain mandatory; resolve the actual dome member for aim and walk through its genuine drop separately. `last_array_recovery_and_array.md` is the single-conversation visual route for remaining recovery, Array admission, station combat and three defense waves.
+
+`input_examples/routes/last_array_outdoor_combat_approach.json` and `last_array_console_return.json` reuse measured player floors in Current72. Their exact observations and successful original-guard settlement journals are in `captures/rpcs3/analysis/20261011-last-array-array-floor-approaches/receipt.json`. They preserve view and require fresh ownership/physics/current guards; real combat and interaction remain separate. The outdoor ramp avoids the garage and pillar that obscured earlier rifle bursts.
+
+After the three defense waves, `last_array_return_after_defense.md` returns to
+the console floor, then ordinary westward movement enters the phase-armed
+return volume. No second Square is required. The genuine new return event,
+Results, held Triangle4, once-only XP and settled Orbit are accepted in
+`captures/rpcs3/analysis/20261011-last-array-native-completion/independent-review.json`.
+The guarded floor relocation alone grants no return or completion credit.
+
+`input_examples/routes/the_archive.md` supplies the normal 186 visual route and
+objective boundaries. Its source connection chain and resident spawn hints do
+not qualify landing support. The assisted route, real combat/repairs/extraction,
+once-only reward and final Results/Orbit are accepted in
+`captures/rpcs3/analysis/20261011-archive-completion-native/independent-review.json`.
+Use the continuous retail segments early
+when choosing an unfamiliar branch, and keep the supervisor's earned stage
+ahead of the base route instructions.
+
+`input_examples/routes/scourge_of_winter.md` supplies ordinary 188's guide-derived
+hideout, Guard, dock, boarding and Draksis boundaries. Its source candidates and
+motion polarity require native qualification; it is not a measured route or
+completion claim. Keep one Luna fast/low conversation, check reached facing,
+and use ordinary movement through the source-qualified spatial gates.
+
+`input_examples/routes/fist_of_crota_guide.md` provides ordinary204's first
+guide-derived visual survey from Blast through the Refinery ritual/Blade to
+Sardon in the Grottos. It allows the guide's Omnigul bypass and describes native
+sword pickup and the automatic Sardon-death ending without an invented Ghost
+interaction. It is not a measured route or native completion proof. Use one
+Luna fast/low conversation after startup; the supervisor verifies current
+scene/lifetime and owns guarded fresh-target aim, assists and reward/exit checks.
+
+`input_examples/routes/fist_of_crota_blast_refinery.json` records the measured
+Current16 approach and ordinary one-second forward crossing into Current152.
+Its original no-hop native crossing is accepted in
+`captures/rpcs3/analysis/20261011-fist-of-crota-native-refinery/independent-review.json`.
+The guarded replay recipe has been syntax-validated but was not replayed in this
+trial. It requires current16 and the original player/physics guards; the resident
+spawn/source vectors remain separate from the measured route.
+
+The [Cayde lift/climb/cache route](input_examples/routes/caydes_stash_lift_climb_cache.md)
+pairs exact car-b allocation/occupancy with the physical23→310m ride, real power
+scan, checkpoint and cache interaction. Its
+[checkpoint-to-Echo JSON](input_examples/routes/caydes_stash_checkpoint_to_echo.json)
+reuses only resident Current8 floors after earned power, requires the ordinary
+owned checkpoint callback before upper row80, and retains original hop guards.
+Route-schema validation passed; this combined JSON has not been replayed as a
+fresh automated run. Final Results is proven; the automatic226 successor exit
+remains a separate server boundary.
+
+`input_examples/routes/siege_of_the_warmind_guide.md` provides ordinary206's
+guide-derived first survey through Mothyards, Forgotten Shore, Bunker RAS-2 and
+the Seraphim Vault. It uses console approach, Omnigul retreat, three portal waves
+and the Might's automatic ending. It supplies no measured landings or native
+completion proof. Consult continuous retail landmarks before long exploration,
+use image-relative actions unless the compass is measured, and keep one Luna
+fast/low conversation. The supervisor checks fresh scene/lifetime, phase-armed
+reports, real combat, once-only rewards and the actual exit.
+
+`input_examples/routes/siege_of_the_warmind_shore_entry.json` adapts the previously
+measured Steppes56→Mothyards48→Shore88 approach to the exact normal206 selector.
+It preserves the four original guarded placements and ordinary crossing inputs;
+the accepted normal167 run separately qualifies their reuse. It supplies no
+Bunker landing or Siege objective credit. Require fresh owned physics/current
+checks and inspect each possible-write refusal before continuing.
+
+`input_examples/routes/siege_of_the_warmind_north_arena_floor.json` and
+`input_examples/routes/siege_of_the_warmind_north_ring_floor.json` reuse exact
+Current136 stationary supported floors from the completed206 run. Original
+samples and separate guarded repeat journals are pinned in the final native
+completion route addendum. Preserve the original full ownership/physics/current
+guards, same loaded scene and view, with ordinary attacks after fresh target aim;
+these routes award no mission credit. Use a full panorama and continuous retail
+landmarks at junctions, await reached facing, and keep concurrent Jump+Forward
+and simultaneous L2+R2 distinct from sequential commands.
+
+`input_examples/routes/the_dreadnaught.md` supplies ordinary272's first visual
+route through the trench, Ghost-revealed platforms, Hall of Souls cores and Hull
+Breach. It is guide-derived context without measured landings or native pass
+credit. The supervisor verifies the normal intro/playable admission order,
+distinct scan/core lifetimes, beacon token, Goliath terminal, dustoff retirement
+and once-only quest/rewards/exit. Use the retained continuous route landmarks
+before long exploration; source candidates retain the original ownership,
+stationary physics and250m guards.

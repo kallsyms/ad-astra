@@ -351,6 +351,56 @@ Each eight-byte requirement record is currently decoded as:
 runtime IDs. Join them back through `0x80a5f249` to recover the corresponding
 source slot and public unlock-flag hash.
 
+## Director map group states
+
+Activity-node simple requirements are separate from map presentation states.
+`tools/package_director_groups.py` decodes group resources808017ae. Root+4 is
+an array of20-byte80801918 records: group hash, member count/relative pointer,
+then state count/relative pointer. Members8080177d have stride16 and carry the
+group hash, a16-bit Activity-node index, and a count/relative expression.
+State rows80801791 have stride12: state byte, three reserved bytes, and a
+count/relative expression. Both use the existing80801776 postfix steps.
+Relative pointers name the array header; elements follow its16 bytes.
+
+For Echo Chamber, verified80a5e24a group14d36b1a selects node294. State3
+requires runtime0f07, mapped by80a5f249 to character history935/publice4864a2a.
+State4 separately requires completion0f15/source949. This explains why a
+level40/Light300 test character with TTK and PlayStation offers can still show
+an inactive grey strike. It is the same structure as the independently
+validated Crota discovery296 condition, not a reason to grant completion.
+An October8 native retry confirmed that changing only discovery935 (leaving
+completion949 unchanged) made the ordinary level36 Echo card selectable.
+The retail progression action that discovers Echo remains unrecovered.
+
+Sunless288, Shield291 and SABER285 instead use state3 runtime flags0e0f,
+0e0c and0e13. Their reverse-map entries have source kind0/indexffff and do not
+map to any of the three persistent arrays or installed time-schedule entries.
+Native00c5b068 case10 calls00c5a7bc over the selected inventory. For an applicable
+owned item,00c5a448 resolves its+10 objective component808018b5 and80804f8d
+objective-definition indices. Each resolves through manager virtual+20c into
+80a5f242 (root808019fa,40-byte80801e83 records). If00c40420 finds the objective
+incomplete, its+18/+1c array8080479f supplies16-bit runtime flags to enable.
+These are computed incomplete-objective flags, not persistent discovery slots:
+
+| Strike | Quest raw kind | Objective hash | Value selector | Enabled flag |
+| --- | ---: | --- | --- | --- |
+| Shield Brothers | 39060 | 511bba1c | 0344 | 0e0c |
+| The Sunless Cell | 39066 | c78202db | 034a | 0e0f |
+| Fallen S.A.B.E.R. | 39069 | c1527dc3 | 034d | 0e13 |
+
+All three use comparison mode0 and threshold1. Native00c44018 considers mode0
+complete when current>=threshold; a nonzero mode instead requires a nonzero
+current value<=threshold. The value can come from the owned instance or merged
+scalar state. Objective-definition indices, value selectors and unlock IDs are
+distinct. An unlocked disposable account can own these incomplete steps through
+the existing item/quest APIs; no global availability override is required.
+This static producer proof does not establish their native launch or the full
+retail quest event dispatcher. The compact item/definition/native joins are in
+`captures/ps3/analysis/20261008-strike-inventory/director-quest-unlocks.json`.
+
+Compact rows and source fingerprints, including a Crota cross-check, are in
+`captures/ps3/analysis/20261008-strike-inventory/director-discovery-gates.json`.
+
 ## Public Manifest Cross-Checks
 
 The local public Bungie manifest is useful for names and semantic checks, but

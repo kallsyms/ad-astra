@@ -14,6 +14,17 @@ import package_sensor_catalog as package
 import package_placement
 
 
+def ai_objective_metadata(config, binding):
+    # The encounter exporter imports squad_members from this module. Load its
+    # shared native AI decoder after both modules have finished initialization.
+    from package_encounter_graph import parse_ai_policies
+
+    return dict(key=binding['key'], index=binding['index'],
+                config_tag=binding['config_tag'],
+                config_sha256=hashlib.sha256(config).hexdigest(),
+                **parse_ai_policies(config, binding['descriptor_offset']))
+
+
 def squad_members(blob):
     if package.word(blob, 0) != len(blob):
         raise ValueError('squad definition size mismatch')
@@ -36,10 +47,18 @@ def export(tags, scenario, resource_groups=(1,)):
         scene_rows.append((state, scene))
         objects.update(int(tag, 16) for tag in scene['objects'])
     catalog = package.build_catalog(tags, objects)
-    definitions, missing = {}, set()
+    definitions, objectives, missing = {}, {}, set()
     for obj in catalog['objects']:
         for placement in obj['placements']:
             for binding in placement['bindings']:
+                if binding['variant'] == 3 and binding['component_class'] == '80800560':
+                    config = tags[int(binding['config_tag'], 16)][1]
+                    key = (obj['tag'], binding['key'], binding['index'])
+                    row = ai_objective_metadata(config, binding)
+                    if key in objectives and objectives[key] != row:
+                        raise ValueError('conflicting AI objective bindings')
+                    objectives[key] = row
+                    continue
                 if binding['variant'] != 1 or binding['component_class'] != '808007bc':
                     continue
                 config = tags[int(binding['config_tag'], 16)][1]
@@ -70,7 +89,24 @@ def export(tags, scenario, resource_groups=(1,)):
                 continue
             if any(row != matches[0] for row in matches):
                 raise ValueError('ambiguous scene squad definition')
-            squads.append(dict(key=sensor['key'], index=sensor['index'], name=sensor['name'], **matches[0]))
+            row = dict(key=sensor['key'], index=sensor['index'], name=sensor['name'], **matches[0])
+            if '._squad[' in sensor['name']:
+                objective_name = sensor['name'].split('._squad[', 1)[0] + '._objective'
+                siblings = [candidate for candidate in sensors
+                            if candidate['key'] == sensor['key']
+                            and candidate['variant'] == 3
+                            and candidate['name'] == objective_name]
+                if len(siblings) > 1:
+                    raise ValueError('ambiguous named AI objective')
+                if siblings:
+                    sibling = siblings[0]
+                    routes = [objectives[(obj, sibling['key'], sibling['index'])]
+                              for obj in scene['objects']
+                              if (obj, sibling['key'], sibling['index']) in objectives]
+                    if not routes or any(route != routes[0] for route in routes):
+                        raise ValueError('missing or ambiguous AI objective definition')
+                    row['ai_objective'] = dict(name=objective_name, **routes[0])
+            squads.append(row)
         scenes.append(dict(map_bubble=scene['map_bubble'], state_index=state['state_index'],
                            state_hash=state['state_hash'], squads=squads))
     return dict(format_version=1, scenario_tag=f'{scenario:08x}', scenes=scenes), sorted(missing)

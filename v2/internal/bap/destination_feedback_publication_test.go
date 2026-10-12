@@ -148,7 +148,14 @@ func populationFeedbackRequest(token [8]byte, key StorySensorKey, count uint64, 
 	w.WriteUint(uint64(key.Index+32768), 16)
 	w.WriteBit(true)
 	for field := 0; field < 6; field++ {
-		w.WriteBit(field == 3)
+		// Physical PS3 public Venus b9d50318:1:26 reports generation1 at
+		// sequence1 (20260728/frame14015); the cohort fixture retains its
+		// exact C06. Seed these simulated populations before sparse clears.
+		seed := field == 0 && sequence == 1
+		w.WriteBit(seed || field == 3)
+		if seed {
+			w.WriteUint(1, 31)
+		}
 		if field == 3 {
 			w.WriteUint(count, 6)
 		}

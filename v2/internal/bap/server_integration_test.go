@@ -903,8 +903,11 @@ func TestMoonDirectorSelectionUsesMoonFixtureWithoutVenusTopology(t *testing.T) 
 	if got.msgID != MsgDirectorActivityResp || got.context != 44 || !bytes.Equal(got.payload, expected) {
 		t.Fatalf("Moon Director response = id %#x ctx %d len %d", got.msgID, got.context, len(got.payload))
 	}
-	if !session.moonMissionSelected || session.worldMissionSelected {
-		t.Fatalf("Moon selection flags = moon:%v world:%v", session.moonMissionSelected, session.worldMissionSelected)
+	activity := session.missionInstance()
+	if activity == nil || activity.kind != "dark-beyond" || activity.selection != moonDarkBeyondActivity ||
+		activity.policy == nil || !activity.policy.StoryProtocol || activity.policy.Catalog != "moon" ||
+		session.moonMissionSelected || session.worldMissionSelected {
+		t.Fatal("ordinary171 did not bind its scripted Moon policy without legacy destination handlers")
 	}
 }
 

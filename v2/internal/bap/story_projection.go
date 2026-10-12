@@ -13,12 +13,14 @@ import (
 var errStoryStreamPending = errors.New("mission service is not available yet")
 
 func (a *activityInstance) project(ctx context.Context, command game.Command) error {
-	if a.isCrotasEnd() {
-		return a.projectCrotasEnd(ctx, command)
+	var state map[string]any
+	if a.game != nil {
+		state = a.game.Snapshot().State
 	}
-	if a.kind == "devils-lair" {
-		return a.projectDevilsLair(ctx, command)
-	}
+	return a.missionProjector(state)(ctx, command)
+}
+
+func (a *activityInstance) projectStoryCommand(ctx context.Context, command game.Command) error {
 	commands, err := storyEffectCommands(command.Type + "/" + command.Objective)
 	if err != nil {
 		return err
@@ -66,6 +68,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		worldID     uint64
 		worldState  map[StorySensorKey]missionSensorState
 		boundStates map[StorySensorKey]missionSensorState
+		retainWorld map[StorySensorKey]bool
 	}
 	type pendingPublication struct {
 		role      int
@@ -94,7 +97,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				target.mu.Unlock()
 				return fmt.Errorf("mission role %d has not joined", command.Role)
 			}
-			if target.selectedCore.MissionPublishing {
+			if target.selectedCore.PeerWithdrawn || target.selectedCore.MissionPublishing {
 				target.mu.Unlock()
 				return fmt.Errorf("%w: role %d is held by another publication", errStoryStreamPending, command.Role)
 			}
@@ -104,7 +107,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				return err
 			}
 			prepared := target.selectedCore.prepareMissionCommands()
-			p = &pendingStream{target: target, core: target.selectedCore, generation: target.resourceJoinGeneration, initial: baseline, annotations: maps.Clone(target.selectedCore.SensorAuthority), commands: prepared}
+			p = &pendingStream{target: target, core: target.selectedCore, generation: target.resourceJoinGeneration, initial: baseline, annotations: maps.Clone(target.selectedCore.SensorAuthority), commands: prepared, retainWorld: make(map[StorySensorKey]bool)}
 			clock := *target.restorationWire()
 			clock.advanceSensorClock(time.Now())
 			prepared.core.MissionClock = clock.sensorSequence
@@ -122,6 +125,11 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			return err
 		}
 		if consumed != 0 {
+			for _, startupCommand := range commands[commandIndex : commandIndex+consumed] {
+				if startupCommand.RetainWorld {
+					return fmt.Errorf("startup cannot retain an unadmitted world controller")
+				}
+			}
 			publication.builder.addStartup(startup)
 			publication.after = maps.Clone(p.commands.changed)
 			commandIndex += consumed - 1
@@ -131,13 +139,43 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		if err != nil {
 			return err
 		}
+		if command.RetainWorld {
+			if command.Role != 2 {
+				return fmt.Errorf("retained world authority requires mission role2")
+			}
+			p.retainWorld[key] = true
+		}
 		var state missionSensorState
+		if command.ActorArguments != nil && (command.PlayerTokens != nil || command.State != nil || command.Restart || command.DeviceTargets != nil) {
+			return fmt.Errorf("actor argument update cannot replace or restart authority")
+		}
+		if command.DeviceTargets != nil && (command.PlayerTokens != nil || command.State != nil || command.Restart) {
+			return fmt.Errorf("device target update cannot replace or restart authority")
+		}
 		if command.PlayerTokens != nil {
 			player := p.commands.core.currentMissionPlayer(key)
 			player.ObjectTokens = append([]uint32(nil), (*command.PlayerTokens)...)
 			state = missionPlayerState{player}
 			p.commands.retain(key, state)
 		} else {
+			if command.ActorArguments != nil {
+				command.State, err = p.commands.core.actorNamedArgumentState(key, command.ActorArguments)
+				if err != nil {
+					return err
+				}
+			}
+			if command.DeviceTargets != nil {
+				command.State, err = p.commands.core.deviceTargetState(key, command.DeviceTargets)
+				if err != nil {
+					return err
+				}
+			}
+			if command.RetainWorld && p.commands.core.newPublicMissionCohort(key, command.State) {
+				// An omitted public controller has no ambient constructor to
+				// start it. Use the existing generation/seed path once; normal
+				// projections and replacement snapshots keep that occurrence.
+				command.Restart = true
+			}
 			p.commands.core.MissionClock++
 			result, applyErr := p.commands.apply(key, command.State, command.Restart, p.commands.core.MissionClock)
 			state, err = result.Publication, applyErr
@@ -265,8 +303,29 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			}
 		}
 	}
+	// New mission-owned world controllers are absent from the ambient cache.
+	// Validate their exact current scene now, but adopt them only through the
+	// successful whole-write receipt below.
+	worldPublications := make(map[*pendingPublication]*publicMissionAuthorityPublication)
+	for _, publication := range publications {
+		p := publication.stream
+		states := make(map[StorySensorKey]missionSensorState)
+		for key := range p.retainWorld {
+			if state, present := publication.after[key]; present {
+				states[key] = state
+			}
+		}
+		retained, err := p.target.preparePublicMissionAuthority(p.core, states)
+		if err != nil {
+			for _, held := range locked {
+				held.target.mu.Unlock()
+			}
+			return err
+		}
+		worldPublications[publication] = retained
+	}
 	for _, p := range locked {
-		p.commands.commit(p.target.selectedCore)
+		p.commands.commitWithDeferredWorld(p.target.selectedCore, p.retainWorld)
 		p.target.selectedCore.MissionPublishing = true
 		wire := p.target.restorationWire()
 		wire.sensorSequence, wire.responseContext = p.wire.sensorSequence, p.wire.responseContext
@@ -285,7 +344,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	for _, publication := range publications {
 		rows := clonePublicationRows(publication.responses)
 		owner := plan.owners[publication.role]
-		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock}
+		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock, worldAuthority: worldPublications[publication]}
 		for i := range rows {
 			rows[i].missionPublication = receipt
 		}

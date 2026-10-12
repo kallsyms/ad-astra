@@ -12,8 +12,16 @@ import (
 // keep retries stable before the durable award receipt exists. Once committed,
 // the receipt (not this function or current character state) owns the results.
 func DevilsLairRewards(instanceID, characterID, className string, level int) ([]uint16, error) {
+	return OrdinaryStrikeRewards("devils-lair", instanceID, characterID, className, level)
+}
+
+// OrdinaryStrikeRewards shares the curated world-gear fallback between ordinary
+// Director strikes. The strike name separates pre-commit reward choices; named
+// exclusive drops, playlists and weekly rewards require their own policies.
+// Pool membership and probabilities are preservation tuning, not retail RNG.
+func OrdinaryStrikeRewards(strike, instanceID, characterID, className string, level int) ([]uint16, error) {
 	class, ok := ParseClass(className)
-	if !ok || instanceID == "" || characterID == "" {
+	if !ok || strike == "" || instanceID == "" || characterID == "" {
 		return nil, fmt.Errorf("invalid strike reward identity")
 	}
 	// Explicit base-game world-gear subset. Do not admit every item of a rarity:
@@ -29,7 +37,7 @@ func DevilsLairRewards(instanceID, characterID, className string, level int) ([]
 	}
 	out := make([]uint16, 2)
 	for slot := range out {
-		sum := sha256.Sum256([]byte(fmt.Sprintf("devils-lair-world-gear-v1/%s/%s/%d", instanceID, characterID, slot)))
+		sum := sha256.Sum256([]byte(fmt.Sprintf("%s-world-gear-v1/%s/%s/%d", strike, instanceID, characterID, slot)))
 		tier := 0
 		// Explicit preservation tuning, not a measured Bungie probability. Avoid
 		// awarding higher-level rare gear to a new level-eight Guardian.

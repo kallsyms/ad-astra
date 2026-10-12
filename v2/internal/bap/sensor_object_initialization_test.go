@@ -126,6 +126,7 @@ func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
 	for _, state := range []ObjectInitialState{
 		{Arguments: make([]ObjectInitialArgument, 4)},
 		{Arguments: []ObjectInitialArgument{{}}},
+		{Arguments: []ObjectInitialArgument{{ReportBoundEntity: true, Filter: &ObjectFilterArgument{}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{}, Fields: &ObjectArgumentFields{}}}},
 		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{Field0: -4}}}},
 		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{Field0: 61}}}},

@@ -935,6 +935,14 @@ zero-count non-array wrapper in the descriptor contributes no wire presence
 bit; adding one was the source of the earlier generic-decoder misalignment.
 Event-specific payload bytes still require separate schemas/semantics.
 
+C06 schema-state spans flatten top-level repeated field groups. A fixed array
+reuses its descriptor fields for every repetition; flattened span indices are
+not descriptor indices. The native ordinary Echo Campus packet contains three
+family27/schema8080077e reports, each repeating one scalar twice. The decoder
+retains both values and rejects truncated framing; the independent client
+fixture and provenance are in
+`v2/internal/bap/testdata/echo_campus_c06_initial.json`.
+
 ## Initial public-host identity and authority
 
 C15's outer presence bit precedes `80800c56`. Its optional identity child

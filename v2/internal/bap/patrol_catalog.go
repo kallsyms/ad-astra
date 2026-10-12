@@ -92,7 +92,7 @@ var patrolDestinations = func() map[string]*patrolDestinationDefinition {
 }()
 
 func (a *activityInstance) patrolDestination() *patrolDestinationDefinition {
-	definition, ok := activityDefinitionByKind(a.kind)
+	definition, ok := a.activityDefinition()
 	if !ok {
 		return nil
 	}

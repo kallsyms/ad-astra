@@ -19,24 +19,24 @@ const crotasEndCrotaShieldStunTemper uint32 = 0x1702f77d
 // exact FNV1 preimages corroborated by their authored firing-area geometry.
 // Counts are reconstructed encounter policy, not template alternative counts.
 var crotasEndFinalePopulations = []indexedRaidPopulation{
-	{9, raidPopulation{"sq_ultra_knight", 0, 2, 5, 4}},        // fixed actor10 routes through position_0
-	{11, raidPopulation{"sq_knights_red_center", 1, 4, 2, 0}}, // red_knight_engaged
-	{12, raidPopulation{"sq_knights_right_chamber", 2, 4, 3, 4}},
-	{13, raidPopulation{"sq_knights_left_chamber", 2, 4, 6, 7}},
-	{15, raidPopulation{"sq_acolytes_left_hall_initial", 3, 4, 12, 11}},
-	{17, raidPopulation{"sq_acolytes_right_hall_initial", 3, 4, 9, 8}},
-	{18, raidPopulation{"sq_acolytes_center", 3, 4, 15, 14}},
-	{19, raidPopulation{"sq_knights_boomer_right", 2, 3, 2, 1}},
-	{20, raidPopulation{"sq_knights_boomer_left", 2, 3, 1, 0}},
-	{22, raidPopulation{"sq_thrall[0]", 3, 6, 2, 0}},
-	{23, raidPopulation{"sq_thrall[1]", 3, 6, 3, 1}},
-	{27, raidPopulation{"sq_ogre_left", 1, 7, 1, 0}},
-	{29, raidPopulation{"sq_ogre_right", 1, 7, 1, 0}},
+	{9, missionPopulation{"sq_ultra_knight", 0, 2, 5, 4}},        // fixed actor10 routes through position_0
+	{11, missionPopulation{"sq_knights_red_center", 1, 4, 2, 0}}, // red_knight_engaged
+	{12, missionPopulation{"sq_knights_right_chamber", 2, 4, 3, 4}},
+	{13, missionPopulation{"sq_knights_left_chamber", 2, 4, 6, 7}},
+	{15, missionPopulation{"sq_acolytes_left_hall_initial", 3, 4, 12, 11}},
+	{17, missionPopulation{"sq_acolytes_right_hall_initial", 3, 4, 9, 8}},
+	{18, missionPopulation{"sq_acolytes_center", 3, 4, 15, 14}},
+	{19, missionPopulation{"sq_knights_boomer_right", 2, 3, 2, 1}},
+	{20, missionPopulation{"sq_knights_boomer_left", 2, 3, 1, 0}},
+	{22, missionPopulation{"sq_thrall[0]", 3, 6, 2, 0}},
+	{23, missionPopulation{"sq_thrall[1]", 3, 6, 3, 1}},
+	{27, missionPopulation{"sq_ogre_left", 1, 7, 1, 0}},
+	{29, missionPopulation{"sq_ogre_right", 1, 7, 1, 0}},
 	// 8108e366/367 select Knight810964df or Wizard81096219. Route the
 	// follow-up into its same-side engaged areas; counts/cadence are policy.
-	{31, raidPopulation{"sq_knights_cleaver_left", 1, 4, 8, 5}},
-	{32, raidPopulation{"sq_knights_cleaver_right", 1, 4, 5, 2}},
-	{37, raidPopulation{"sq_knights_blue_pit", 1, 5, 2, 1}}, // exact FNV1("pit")
+	{31, missionPopulation{"sq_knights_cleaver_left", 1, 4, 8, 5}},
+	{32, missionPopulation{"sq_knights_cleaver_right", 1, 4, 5, 2}},
+	{37, missionPopulation{"sq_knights_blue_pit", 1, 5, 2, 1}}, // exact FNV1("pit")
 }
 
 func crotasEndFinalePopulation(name string) ([]storySensorCommand, bool) {
@@ -50,15 +50,15 @@ func crotasEndFinalePopulation(name string) ([]storySensorCommand, bool) {
 		}, true
 	}
 	if name == "finale-clear-9" {
-		return append(raidPopulationCommands(crotasEndFinaleRegistry, raidPopulation{Name: "sq_ultra_knight"}),
+		return append(missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: "sq_ultra_knight"}),
 			crotasEndCrotaActorCommand(false, false)), true
 	}
 	for _, group := range crotasEndFinalePopulations {
 		if name == fmt.Sprintf("finale-spawn-%d", group.Index) {
-			return raidPopulationCommands(crotasEndFinaleRegistry, group.raidPopulation), true
+			return missionPopulationCommands(crotasEndFinaleRegistry, group.missionPopulation), true
 		}
 		if name == fmt.Sprintf("finale-clear-%d", group.Index) {
-			return raidPopulationCommands(crotasEndFinaleRegistry, raidPopulation{Name: group.Name}), true
+			return missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: group.Name}), true
 		}
 	}
 	// Retargeting a live Crota must neither restart his squad nor reset his
@@ -128,7 +128,7 @@ func (a *activityInstance) crotasEndFinaleCommands(name string) ([]storySensorCo
 		presence(false)
 		object(crotasEndFinaleRegistry, "o_health_chalice", false)
 		for _, group := range crotasEndFinalePopulations {
-			commands = append(commands, raidPopulationCommands(crotasEndFinaleRegistry, raidPopulation{Name: group.Name})...)
+			commands = append(commands, missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: group.Name})...)
 		}
 	default:
 		return nil, false, nil

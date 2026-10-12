@@ -11,19 +11,27 @@ type ActivityVariableValue struct {
 	Schema  uint32
 	Boolean bool
 	Real    float32
+	Integer int32
+	Enum    int8
 	Bytes   [16]int8
 }
 
 const (
-	activityVariableBoolean              uint32 = 0x80800004
-	activityVariableReal                 uint32 = 0x8080000f
-	activityVariableBytes16              uint32 = 0x80804376
+	activityVariableBoolean uint32 = 0x80800004
+	activityVariableInteger uint32 = 0x80800007
+	activityVariableReal    uint32 = 0x8080000f
+	activityVariableBytes16 uint32 = 0x80804376
+	// Native002139dc selects these schemas from specialized package
+	// initializers. Both transmit a signed byte in -1..2, with wire bias1.
+	activityVariableTier                 uint32 = 0x8080443f
+	activityVariableAIAggression         uint32 = 0x80804616
 	activityVariableFirstPlay            uint32 = 0x06e8f892
 	activityVariableAllowIdleControllers uint32 = 0xb3e043b7
 	activityVariableObjectiveType        uint32 = 0x66a8938f
 	activityVariableObjectiveParameter   uint32 = 0xf00beea0
 	activityVariableCompleteTimer        uint32 = 0x2d5bb36e
 	activityVariablePostgameTimer        uint32 = 0x295eea83
+	activityVariableDarknessRespawnTime  uint32 = 0x11fec628
 )
 
 type ActivityVariable struct {
@@ -42,6 +50,13 @@ func (v *ActivityVariableValue) write(w *SchemaBitWriter) error {
 		w.WriteBit(v.Boolean)
 	case activityVariableReal:
 		w.WriteUint(uint64(math.Float32bits(v.Real)), 32)
+	case activityVariableInteger:
+		w.WriteUint(uint64(uint32(v.Integer)^0x80000000), 32)
+	case activityVariableTier, activityVariableAIAggression:
+		if v.Enum < -1 || v.Enum > 2 {
+			return fmt.Errorf("activity variable enum %08x outside -1..2: %d", v.Schema, v.Enum)
+		}
+		w.WriteUint(uint64(v.Enum+1), 2)
 	case activityVariableBytes16:
 		for _, b := range v.Bytes {
 			w.WriteUint(uint64(uint8(b)^0x80), 8)
@@ -61,6 +76,10 @@ func readActivityVariableValue(r *bubbleReader) *ActivityVariableValue {
 		v.Boolean = r.bit()
 	case activityVariableReal:
 		v.Real = math.Float32frombits(uint32(r.u(32)))
+	case activityVariableInteger:
+		v.Integer = int32(uint32(r.u(32)) ^ 0x80000000)
+	case activityVariableTier, activityVariableAIAggression:
+		v.Enum = int8(r.u(2)) - 1
 	case activityVariableBytes16:
 		for i := range v.Bytes {
 			v.Bytes[i] = int8(uint8(r.u(8)) ^ 0x80)

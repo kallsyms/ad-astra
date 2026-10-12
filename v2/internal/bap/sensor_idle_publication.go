@@ -36,7 +36,7 @@ type sensorWriteReceipt struct {
 }
 
 func (s *Session) ownsSensorIdle(p *sensorIdlePublication) bool {
-	return p != nil && s.sensorIdle == p && !s.closed.Load() && s.selectedCore == p.core &&
+	return p != nil && (s.selectedCore == nil || !s.selectedCore.PeerWithdrawn) && s.sensorIdle == p && !s.closed.Load() && s.selectedCore == p.core &&
 		s.resourceJoin == p.join && s.resourceJoinGeneration == p.generation && s.serviceToken == p.token
 }
 
@@ -75,6 +75,9 @@ func (s *Session) captureSensorWrite(messages []outboundMessage) *sensorWriteRec
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.selectedCore != nil && s.selectedCore.PeerWithdrawn {
+		return nil
+	}
 	if s.lifetime == nil || token != s.serviceToken || s.closed.Load() || (s.selectedCore == nil && !s.selectedCoreOwned && !s.towerBubble.active) {
 		return nil
 	}

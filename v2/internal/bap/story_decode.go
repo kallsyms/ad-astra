@@ -21,7 +21,8 @@ type StoryValue struct {
 	Reals    []float32 `json:"reals,omitempty"`
 	// 8080244d's optional native+0c quantized real. Preserve its four-bit
 	// code and presence; its gameplay meaning is not established.
-	Unknown0CQuantized *uint8 `json:"unknown0c_quantized,omitempty"`
+	Unknown0CQuantized *uint8                       `json:"unknown0c_quantized,omitempty"`
+	BoundEntity        *ObjectBoundEntitySenseState `json:"bound_entity,omitempty"`
 }
 
 // SenseSchemaField retains present scalar and nested fields, including fields
@@ -51,8 +52,9 @@ type StorySenseRecord struct {
 	// PlayerCore is schema80800540's72-bit live content/readiness metadata.
 	PlayerCore  []byte             `json:"player_core,omitempty"`
 	PlayerState *PlayerSensorState `json:"player_state,omitempty"`
-	// NativeFields retains present scalar fields for encounter schemas; keys
-	// are schema field indices, and values are raw encoded values.
+	// NativeFields retains present scalar fields in schema order. For a
+	// top-level array, indices continue across each repeated field group.
+	// Values are raw encoded values.
 	NativeFields map[int]uint64 `json:"native_fields,omitempty"`
 	Sensor       StorySensorKey `json:"sensor"`
 	State        int32          `json:"state"`
@@ -129,8 +131,12 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 				x.PlayerState = &state
 			}
 			x.NativeFields = make(map[int]uint64)
+			fields := selectedSchemas[handle].Fields
 			for i, span := range spans {
-				field := selectedSchemas[handle].Fields[i]
+				// The scanner flattens top-level array repetitions. Each group
+				// uses the same descriptor fields; its flattened span index can
+				// exceed the descriptor's field count.
+				field := fields[i%len(fields)]
 				if !span.Present || field.Nested != 0 {
 					continue
 				}
@@ -156,6 +162,8 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			if r.bit() {
 				v.Schema = uint32(r.u(32))
 				switch v.Schema {
+				case 0x80800478:
+					v.BoundEntity = &ObjectBoundEntitySenseState{HasParent: r.bit(), ParentCharacterKey: r.u(64)}
 				case 0x808014b3:
 					// One mandatory six-bit scalar with bias3, from the
 					// native descriptor at01179240. Numeric meaning unknown.

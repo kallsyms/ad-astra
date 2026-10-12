@@ -1,0 +1,21 @@
+{
+  "label": "nightfall-before",
+  "exit_code": 1,
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-p",
+    "2",
+    "-count=1",
+    "-run",
+    "^TestDevilsNightfallRecoveryRequiresAdmittedSoloMembership$",
+    "./v2/internal/bap"
+  ],
+  "passed_tests": 2,
+  "failed_tests": [
+    "TestDevilsNightfallRecoveryRequiresAdmittedSoloMembership/solo_without_search",
+    "TestDevilsNightfallRecoveryRequiresAdmittedSoloMembership",
+    "github.com/kallsyms/ad-astra/v2/internal/bap"
+  ]
+}

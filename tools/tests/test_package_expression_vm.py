@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import sys
+import struct
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -18,6 +19,27 @@ def walk(actions):
 
 
 class ExpressionBehaviorTests(unittest.TestCase):
+    def test_native_body_vitality_is_not_a_writable_actor_argument(self):
+        fixture = json.loads((Path(__file__).parent / "fixtures/taniks-expression-channels.json").read_text())
+        blob = bytes.fromhex(fixture["hex"])
+        decoded = vm.component(blob, fixture["component_root"])
+        writable = {row["name_hash"]: row["channel_index"] for row in decoded["writable_names"]}
+        native = {row["name_hash"]: row["channel_index"] for row in decoded["native_input_names"]}
+        # Independent native named tables: body_vitality is getter-only;
+        # shield_vitality can be written through retained vector slot7.
+        self.assertEqual(native["be57ce2e"], 8)
+        self.assertNotIn("be57ce2e", writable)
+        self.assertEqual(writable["ddb0f48b"], 26)
+        self.assertEqual(decoded["channels"][8]["writable_slot"], -1)
+        self.assertEqual(decoded["channels"][26]["writable_slot"], 7)
+
+        first = vm.package.array(blob, fixture["component_root"] + 0x88, 0x8080087b, 12)[0]
+        for invalid_index in (8, len(decoded["channels"])):
+            corrupted = bytearray(blob)
+            struct.pack_into(">I", corrupted, first + 8, invalid_index)
+            with self.assertRaises(ValueError):
+                vm.component(corrupted, fixture["component_root"])
+
     def test_walker_expression_combines_absolute_components(self):
         # Untouched channel54 bytecode from809dcdfc. The native15 handler
         # clears sign bits; this expression adds the absolute XYZ of input1

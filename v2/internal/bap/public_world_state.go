@@ -61,13 +61,54 @@ type publicSquadMember struct {
 	Alternatives [3][]string `json:"alternatives"`
 }
 type publicSquadDefinition struct {
-	Key              string              `json:"key"`
-	Index            int                 `json:"index"`
-	Name             string              `json:"name"`
-	DefinitionTag    string              `json:"definition_tag"`
-	DefinitionSHA256 string              `json:"definition_sha256"`
-	Members          []publicSquadMember `json:"members"`
+	Key              string                       `json:"key"`
+	Index            int                          `json:"index"`
+	Name             string                       `json:"name"`
+	DefinitionTag    string                       `json:"definition_tag"`
+	DefinitionSHA256 string                       `json:"definition_sha256"`
+	Members          []publicSquadMember          `json:"members"`
+	AIObjective      *publicAIObjectiveDefinition `json:"ai_objective"`
 }
+
+type publicAIObjectiveDefinition struct {
+	Key          string                     `json:"key"`
+	Index        int                        `json:"index"`
+	Name         string                     `json:"name"`
+	ConfigTag    string                     `json:"config_tag"`
+	ConfigSHA256 string                     `json:"config_sha256"`
+	Selectors    []string                   `json:"selectors"`
+	Policies     []publicAIPolicyDefinition `json:"policies"`
+}
+
+type publicAIPolicyDefinition struct {
+	Row      int    `json:"row"`
+	Selector int    `json:"selector"`
+	NameHash string `json:"name_hash"`
+}
+
+// The first authored policy remains the reconstructed solo routing choice.
+// A selector name does not prove that any policy row exists. Native 0020b7a4
+// treats attachment -1 as detached; an absent row must never become row 0.
+func publicSquadPolicyRow(squad publicSquadDefinition, objective SensorInitialDefinition) (int32, error) {
+	definition := squad.AIObjective
+	if definition == nil || definition.Key != objective.Key || definition.Index != objective.Index || definition.Name != objective.Name {
+		return -1, fmt.Errorf("missing authored public AI objective: %s", squad.Name)
+	}
+	seen := make(map[int]bool, len(definition.Policies))
+	var revisions AIObjectiveInitialState
+	for _, policy := range definition.Policies {
+		if policy.Row < 0 || policy.Row >= len(revisions.PolicyRevisions) || seen[policy.Row] ||
+			policy.Selector < 0 || policy.Selector >= len(definition.Selectors) || policy.NameHash != definition.Selectors[policy.Selector] {
+			return -1, fmt.Errorf("invalid authored public AI policy: %s", squad.Name)
+		}
+		seen[policy.Row] = true
+	}
+	if len(definition.Policies) == 0 {
+		return -1, nil
+	}
+	return int32(definition.Policies[0].Row), nil
+}
+
 type publicEncounterScene struct {
 	MapBubble  int32                   `json:"map_bubble"`
 	StateIndex int32                   `json:"state_index"`
@@ -273,6 +314,10 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 			return nil, err
 		}
 		objectiveKey, _ := objective.sensorKey()
+		policyRow, err := publicSquadPolicyRow(squad, objective)
+		if err != nil {
+			return nil, err
+		}
 		counts := make([]int16, len(squad.Members))
 		active := false
 		if budget > 0 {
@@ -288,17 +333,17 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 			}
 		}
 		key := squadKey(squad)
-		command := SquadSensorState{AIObjective: resourcePointer(SensorReference{objectiveKey.Key, 3, int16(objectiveKey.Index)}), DesiredMemberCounts: &counts, Unknown68: resourcePointer(int32(-1)), ObjectiveAttachment: resourcePointer(int32(0))}
+		command := SquadSensorState{AIObjective: resourcePointer(SensorReference{objectiveKey.Key, 3, int16(objectiveKey.Index)}), DesiredMemberCounts: &counts, Unknown68: resourcePointer(int32(-1)), ObjectiveAttachment: resourcePointer(policyRow)}
 		if _, _, err := owned.applyMissionSensorCommand(key, command, true, core.MissionClock); err != nil {
 			return nil, err
 		}
 		state.Squads[key] = &publicSquadState{}
-		// Local startup resets the first policy row and trigger latches.
-		// Native00198fbc consumes revisions; these values do not enable a
+		// Local startup resets the chosen authored row and trigger latches.
+		// Native 00198fbc consumes revisions; these values do not enable a
 		// policy row. Squad ObjectiveAttachment selects its routing row.
-		if active {
+		if active && policyRow >= 0 {
 			objectiveState := zeroAIObjectiveInitialState()
-			objectiveState.PolicyRevisions[0] = resourcePointer(uint8(1))
+			objectiveState.PolicyRevisions[policyRow] = resourcePointer(uint8(1))
 			objectiveState.TriggerRevision = 1
 			state.Initial[objectiveKey] = SensorInitialState{AIObjective: objectiveState}
 		}
@@ -431,6 +476,7 @@ func (core *selectedAccountCore) auxiliarySceneReference(update *worldAuthority)
 	}
 	owned := func(reference *worldReference) bool {
 		return reference != nil && reference.Index >= 0 &&
+			(core.AuxiliaryTarget == nil || reference.Index == core.AuxiliaryTarget.Index) &&
 			(reference.Peer == nil || reference.Peer.Owner == 0 || reference.Peer.Owner == core.Join.ServiceToken)
 	}
 	if owned(current) {

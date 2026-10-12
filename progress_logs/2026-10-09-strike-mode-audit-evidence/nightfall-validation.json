@@ -1,0 +1,122 @@
+{
+  "format_version": 1,
+  "source_overlay_manifest": "progress_logs/2026-10-09-strike-mode-audit-evidence/nightfall-source-overlay-manifest.json",
+  "source_overlay_sha256": "eeae125b06954ae41712747cc73da3db602f91e3a7b14c4cc534915a9108dccf",
+  "source_verification": {
+    "before": {
+      "files": 5582,
+      "sha256": "af43d84d052bc9914675c509372a12791611b3df8dcbb6b14cbf5f61cc23f1f4"
+    },
+    "after": {
+      "files": 5582,
+      "sha256": "af43d84d052bc9914675c509372a12791611b3df8dcbb6b14cbf5f61cc23f1f4"
+    },
+    "owned_go_formatting": true,
+    "results": [
+      {
+        "name": "staticcheck-relevant",
+        "command": [
+          "go",
+          "run",
+          "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+          "./v2/internal/investment",
+          "./v2/internal/db",
+          "./v2/internal/bap"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 17.146
+      },
+      {
+        "name": "full-relevant-sqlite",
+        "command": [
+          "go",
+          "test",
+          "-p",
+          "2",
+          "-count=1",
+          "-json",
+          "./v2/internal/investment",
+          "./v2/internal/db",
+          "./v2/internal/bap"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 41.748
+      },
+      {
+        "name": "focused-postgres",
+        "command": [
+          "go",
+          "test",
+          "-p",
+          "2",
+          "-count=1",
+          "-json",
+          "./v2/internal/db",
+          "-run",
+          "Test(Nightfall|WeeklyProgression|WeeklyAward|WeeklyLoot|DestinyWeeklyReset|HeroicCompletion)"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 43.683
+      }
+    ]
+  },
+  "test_counts": {
+    "full-relevant-sqlite": {
+      "sha256": "4e77b5b6f67e5637c9db5bc015bff31db64ac7fe3556e0a01674fed6067807f2",
+      "test_pass_events": 2185,
+      "failed_events": 0,
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "elapsed": 0.206
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "elapsed": 10.956
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "elapsed": 39.747
+        }
+      ]
+    },
+    "focused-postgres": {
+      "sha256": "fa7d48b7a323e2c4fe35a739fcaf4bec68789df8f42c5e337e8f567f89dfbef4",
+      "test_pass_events": 47,
+      "failed_events": 0,
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "elapsed": 42.635
+        }
+      ]
+    }
+  },
+  "focused_sqlite": {
+    "command": "go test -p2 -count=1 -json ./v2/internal/investment ./v2/internal/db ./v2/internal/bap -run 'Test(Nightfall|WeeklyProgression)'",
+    "passed_events": 26,
+    "failed_events": 0,
+    "journal_sha256": "17cb30eefe1ed986ef4d9700f0ab99d5db94aa00a336cf506ebed843d526817e"
+  },
+  "postgres": {
+    "container": "d1-nightfall-weekly-2e8aae6117",
+    "image": "postgres:17-alpine",
+    "image_id": "sha256:79bd7c99e923138f136f8009d6bffa66e21e9d4fda5c0c561b00fc9c90cfe537",
+    "server_version": "17.11",
+    "cpus": 0.5,
+    "memory_mib": 384,
+    "loopback_only": true,
+    "container_removed": true,
+    "network_removed": true,
+    "credentials_removed": true
+  },
+  "owned_local_diff_check": true,
+  "source_hashes_match_local_after_checks": true,
+  "native_variant_acceptance": false,
+  "full_repository_ci_for_overlay": false,
+  "limits": [
+    "Checks validate the exact bounded Nightfall overlay atop the fully checked dae3c9e47 parent. They do not replace a future exact integrated-tree CI run.",
+    "Base strike reputation, streaks, Nightfall loot and rotating modifiers are not introduced.",
+    "No emulator control, guest-memory writes or live database changes were performed."
+  ]
+}

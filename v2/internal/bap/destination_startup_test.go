@@ -17,6 +17,13 @@ func startupSession(t *testing.T, selection DirectorSelection, character uint64)
 
 func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]byte, join SelectedAccountJoin, observe ...func(outboundBatch)) (*Session, SelectedAccountRequest, context.Context) {
 	t.Helper()
+	// These publisher fixtures exercise destination-only startup. Scripted
+	// admission is covered separately with a real mission service and captures.
+	survey, hasSurvey := builtinActivityDefinitions()[selection]
+	if hasSurvey && !survey.StoryProtocol && activityDefinitions[selection].StoryProtocol &&
+		(survey.Kind == "moon" || survey.Kind == "venus" || survey.Kind == "mars") {
+		useBuiltinDestinationSurveyForTest(t, selection)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	body, err := join.Marshal()
@@ -54,6 +61,18 @@ func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]
 		t.Fatal(err)
 	}
 	return s, req, ctx
+}
+
+func useBuiltinDestinationSurveyForTest(t *testing.T, selection DirectorSelection) {
+	t.Helper()
+	definition, found := builtinActivityDefinitions()[selection]
+	if !found || definition.StoryProtocol || definition.Mission != nil ||
+		(definition.Kind != "moon" && definition.Kind != "venus" && definition.Kind != "mars") {
+		t.Fatal("selection has no explicit destination survey profile", selection)
+	}
+	prior := activityDefinitions[selection]
+	activityDefinitions[selection] = definition
+	t.Cleanup(func() { activityDefinitions[selection] = prior })
 }
 func startupLoadRequest(req SelectedAccountRequest, phase int8, goal WorldLoadReference) SelectedAccountRequest {
 	var w SchemaBitWriter

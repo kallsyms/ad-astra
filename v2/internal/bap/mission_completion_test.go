@@ -22,6 +22,38 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 	}
 }
 
+func TestLastArrayCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "last-array", false)
+}
+
+func TestFistOfCrotaCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "fist-of-crota", false)
+}
+
+func TestSiegeOfTheWarmindCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "siege-warmind", false)
+}
+
+func TestSwordOfCrotaCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "sword-crota", false)
+}
+
+func TestScourgeOfWinterCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "scourge-of-winter", false)
+}
+
+func TestTheWakeningCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "the-wakening", false)
+}
+
+func TestTheArchiveCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "the-archive", false)
+}
+
+func TestTheDreadnaughtCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	testMissionCompletion(t, "the-dreadnaught", false)
+}
+
 func TestMissionCompletionWithUnresolvedQuestBaseline(t *testing.T) {
 	testMissionCompletion(t, "warmind", true)
 }
@@ -32,8 +64,26 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		seed, script, rewardCount, xp = "guardian-intro", game.GuardianScript, 1, 500
 	}
 
-	if kind == "restoration" || kind == "warmind" || kind == "devils-lair" {
+	historyOnly := kind == "the-dreadnaught"
+	usesRewardFixture := historyOnly || kind == "restoration" || kind == "warmind" || kind == "devils-lair" || kind == "last-array" || kind == "fist-of-crota" || kind == "siege-warmind" || kind == "the-archive" || kind == "sword-crota" || kind == "scourge-of-winter" || kind == "the-wakening"
+	if historyOnly || kind == "last-array" || kind == "fist-of-crota" || kind == "siege-warmind" || kind == "the-archive" || kind == "sword-crota" || kind == "scourge-of-winter" || kind == "the-wakening" {
+		rewardCount = 0 // These normal definitions infer no item grant.
+	}
+	if historyOnly {
+		xp = 0 // Normal272 has no qualified XP policy.
+	} else if kind == "sword-crota" {
+		xp = 2000 // Independent historical normal-guide fallback; no item inference.
+	} else if kind == "scourge-of-winter" {
+		xp = 3000 // Independent historical normal-guide fallback; installed XPBonus is 0.
+	} else if kind == "the-wakening" {
+		xp = 4000 // Historical Level26 guide fallback; installed MissionLevel14 is unchanged.
+	} else if usesRewardFixture {
 		policy, ok := investment.MissionRewardByKind(kind)
+		if kind == "the-archive" {
+			// Keep the actual launch hash so an old wrong-kind policy reaches
+			// the normal DB award guard instead of failing fixture setup.
+			policy, ok = investment.MissionRewardByActivity(theArchiveSelection.ActivityHash)
+		}
 		if !ok {
 			t.Fatal("missing mission reward policy")
 		}
@@ -73,9 +123,36 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		t.Fatal(err)
 	}
 	var g *game.Instance
-	if kind == "restoration" || kind == "warmind" || kind == "devils-lair" {
-		// Isolate the award/Continue lifecycle from adapter objective logic.
-		g, err = game.OpenDefinition(ctx, "completion-test", account.ID+"/"+character.ID, game.Definition{Activity: kind, Source: `(function(ctx) { ctx.on("activity.created", function() { ctx.state.postgameControllerPhase = "complete"; }); ctx.on("mission.countdown.elapsed", function() { ctx.state.phase = "postgame"; }); })`}, store)
+	if usesRewardFixture {
+		// Isolate the award/Continue lifecycle with an explicitly completed encounter.
+		// Admission and Results still use the normal publication/retry path.
+		definition := game.Definition{Activity: kind, Source: `(function(ctx) { ctx.on("activity.created", function() { ctx.state.postgameControllerPhase = "complete"; ctx.state.completed = true; }); ctx.on("mission.countdown.elapsed", function() { ctx.state.phase = "postgame"; }); })`}
+		if kind == "sword-crota" {
+			definition.ActivityHash = swordCrotaSelection.ActivityHash
+		}
+		if kind == "scourge-of-winter" || kind == "the-wakening" {
+			definition.ActivityHash = scourgeOfWinterSelection.ActivityHash
+			if kind == "the-wakening" {
+				definition.ActivityHash = theWakeningSelection.ActivityHash
+			}
+			definition.Source = fmt.Sprintf(`(function(ctx) {
+				ctx.on("activity.created", function() {
+					ctx.state.postgameControllerPhase = "complete";
+					ctx.state.completed = true;
+					ctx.emit("activity.complete", {id: %q});
+				});
+				ctx.on("mission.countdown.elapsed", function() {
+					ctx.state.phase = "postgame";
+				});
+			})`, kind)
+			definition.Commands = []game.CommandCapability{{Type: "activity.complete", Names: []string{kind}}}
+		}
+		if kind == "the-archive" {
+			definition.ActivityHash = theArchiveSelection.ActivityHash
+			definition.Source = `(function(ctx) { ctx.on("activity.created", function() { ctx.state.postgameControllerPhase = "complete"; ctx.state.completed = true; ctx.state.stats = {kills:50, precision:10, deaths:4, primary:50}; ctx.emit("activity.complete", {id:"the-archive"}); }); ctx.on("mission.countdown.elapsed", function() { ctx.state.phase = "postgame"; }); })`
+			definition.Commands = []game.CommandCapability{{Type: "activity.complete", Names: []string{"the-archive"}}}
+		}
+		g, err = game.OpenDefinition(ctx, "completion-test", account.ID+"/"+character.ID, definition, store)
 	} else {
 		g, err = game.Open(ctx, "completion-test", account.ID+"/"+character.ID, kind, script, store)
 	}
@@ -90,7 +167,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	publishInitialMissionLevelForTest(t, main, account, character)
 	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
-	if kind == "restoration" || kind == "dark-within" || kind == "warmind" || kind == "devils-lair" {
+	if usesRewardFixture || kind == "dark-within" {
 		characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
 		primary.selectedCore = &selectedAccountCore{Catalog: kind, Role: SelectedAccountPrimaryStream, Story: &storyMissionState{Kind: kind}, PlayerCharacterKey: characterKey}
 		primary.selectedCoreOwned = true
@@ -101,6 +178,8 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	server.Registry.register(primary)
 	var mu sync.Mutex
 	var mainMessages []outboundMessage
+	var statisticMessages [][]byte
+	failedStatistics := false
 	for _, s := range []*Session{main, primary} {
 		go func(s *Session) {
 			for {
@@ -112,6 +191,22 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 						mainMessages = append(mainMessages, batch.messages...)
 						mu.Unlock()
 						writeErr = s.writeMessages(batch.messages)
+					} else if kind == "the-archive" && len(batch.messages) == 1 {
+						response, err := ParseSelectedAccountResponse(batch.messages[0].payload)
+						if err == nil {
+							got := append([]byte(nil), response.Body...)
+							if len(got) >= 6 {
+								got[0] = 0
+								writeMSBUintBits(got, 9, 32, 0)
+								mu.Lock()
+								statisticMessages = append(statisticMessages, got)
+								if !failedStatistics {
+									failedStatistics = true
+									writeErr = io.ErrClosedPipe
+								}
+								mu.Unlock()
+							}
+						}
 					}
 					if batch.done != nil {
 						batch.done <- writeErr
@@ -145,6 +240,56 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		}
 		if !primary.guardianShipGoalReady || core.Publication.startup {
 			t.Fatal("successful ship completion remained due")
+		}
+	} else if kind == "the-archive" {
+		before := g.Snapshot()
+		if len(before.Pending) != 1 || before.Pending[0].Type != "activity.complete" {
+			t.Fatal("completed checkpoint lacks its pending command", before.Pending)
+		}
+		if err := a.drain(ctx); !errors.Is(err, io.ErrClosedPipe) {
+			t.Fatal("statistics write failure did not retain completion", err)
+		}
+		if _, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID); err != nil || found {
+			t.Fatal("failed statistics publication granted an award", found, err)
+		}
+		if pending := g.Snapshot().Pending; len(pending) != 1 || pending[0] != before.Pending[0] {
+			t.Fatal("failed publication changed the pending completion", pending)
+		}
+		if err := a.drain(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if len(g.Snapshot().Pending) != 0 {
+			t.Fatal("successful retry retained completion")
+		}
+		want, err := buildMissionStatsSensorState(primary.selectedCore.scoreboardSensorKey(), missionStats{Kills: 50, Precision: 10, Deaths: 4, Primary: 50}, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mu.Lock()
+		first, second := append([]byte(nil), statisticMessages[0]...), append([]byte(nil), statisticMessages[1]...)
+		mu.Unlock()
+		if string(first) != string(want) || string(second) != string(want) {
+			t.Fatal("completion retry did not publish saved50/10/4 statistics")
+		}
+		receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID)
+		if err != nil || !found || receipt.CompletionCommandID != before.Pending[0].ID || receipt.CompletedAtUnixMilli != before.Pending[0].IssuedAtUnixMilli {
+			t.Fatal("retry replaced the original completion command or time", receipt, err)
+		}
+	} else if kind == "scourge-of-winter" || kind == "the-wakening" {
+		// The fixture explicitly declares completed gameplay; only its pending
+		// command may reach the normal award path. Opening it grants nothing.
+		before := g.Snapshot()
+		if before.State["completed"] != true || len(before.Pending) != 1 || before.Pending[0].Type != "activity.complete" {
+			t.Fatal("completed reward fixture lacks its command", before.Pending)
+		}
+		if _, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID); err != nil || found {
+			t.Fatal("opening granted an award before completion drain", found, err)
+		}
+		if err := a.drain(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if len(g.Snapshot().Pending) != 0 {
+			t.Fatal("completion retained a pending command")
 		}
 	} else if err = a.completeMission(ctx); err != nil {
 		t.Fatal(err)
@@ -229,8 +374,8 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 					}
 				}
 			}
-			if !found {
-				t.Fatal("completion retry omitted reward membership")
+			if found != (rewardCount > 0) {
+				t.Fatal("completion retry changed reward membership outside the committed item receipt")
 			}
 		}
 		for _, item := range receipt.Items {
@@ -287,8 +432,12 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	if err = main.deliverMissionRewardsOnReturn(ctx); err != nil {
 		t.Fatal(err)
 	}
+	pendingCount := 0
+	if rewardCount > 0 {
+		pendingCount = 1
+	}
 	pending, err := store.PendingActivityAwards(ctx, character.ID)
-	if err != nil || len(pending) != 1 {
+	if err != nil || len(pending) != pendingCount {
 		t.Fatalf("early delivery: %+v %v", pending, err)
 	}
 	// Reach postgame through the real mission script while its socket stays
@@ -311,7 +460,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		}
 		events = append(events, game.Event{Type: "guardian.cinematic.retired"})
 	}
-	if kind == "restoration" || kind == "warmind" || kind == "devils-lair" {
+	if usesRewardFixture {
 		events = []game.Event{{Type: "mission.countdown.elapsed"}}
 	}
 	for i, event := range events {
@@ -327,7 +476,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		t.Fatal(err)
 	}
 	pending, err = store.PendingActivityAwards(ctx, character.ID)
-	if err != nil || len(pending) != 1 {
+	if err != nil || len(pending) != pendingCount {
 		t.Fatal("summary request delivered rewards", err)
 	}
 	if err = main.handleGenerated(ctx, Plaintext{Payload: []byte{0, 0x68, 0}, Context: 501}); err != nil {

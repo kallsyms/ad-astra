@@ -42,7 +42,17 @@ func DecodeCollectibleIncident(in StoryIncident) (CollectibleIncident, error) {
 	if len(in.Arguments) != 0 || !incidentHasEvent(in, incidentCollectibleInteraction) || len(in.Payload) != 74 {
 		return x, fmt.Errorf("unsupported collectible incident")
 	}
-	r := newBubbleReader(in.Payload)
+	return decodeCollectibleContext(in.Payload)
+}
+
+// Both source-qualified report classes use native80800cb6. Event applicability
+// and mission/investment admission stay with their respective callers.
+func decodeCollectibleContext(payload []byte) (CollectibleIncident, error) {
+	var x CollectibleIncident
+	if len(payload) != 74 {
+		return x, fmt.Errorf("unsupported collectible context size")
+	}
+	r := newBubbleReader(payload)
 	x.Header = readIncidentHeader(r)
 	x.Actor.UnknownReference = uint32(r.u(25))
 	x.Actor.Unknown08, x.Actor.Unknown09, x.Actor.Unknown0A = r.bit(), r.bit(), r.bit()
@@ -63,7 +73,7 @@ func DecodeCollectibleIncident(in StoryIncident) (CollectibleIncident, error) {
 		}
 	}
 	x.MapBubble = int32(uint32(r.u(32)) ^ 0x80000000)
-	if err := storyPadding(r, len(in.Payload)); err != nil {
+	if err := storyPadding(r, len(payload)); err != nil {
 		return CollectibleIncident{}, err
 	}
 	if x.MapBubble < 0 || x.MapBubble > 255 {

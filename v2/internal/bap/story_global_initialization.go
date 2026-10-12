@@ -16,7 +16,12 @@ const blastTransitionInitialRespawnTicks int32 = 300
 // Public areas have a separately hosted ambient service.
 // Keep this explicit activity policy separate from the original resource groups.
 func storyPrivateGlobalCatalog(catalog string) bool {
-	return catalog == "restoration" || catalog == "dark-within" || catalog == "warmind" || catalog == "patrol" || catalog == "reef" || catalog == "crotas-end"
+	for _, definition := range activityDefinitions {
+		if definition.Catalog == catalog && definition.PrimaryHostsPrivateGlobals {
+			return true
+		}
+	}
+	return false
 }
 
 var loadStoryPrivateGlobals = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {

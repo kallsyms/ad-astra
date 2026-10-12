@@ -5,6 +5,7 @@ indices. Export their separate namespaces: flattening them changes execution.
 """
 import struct
 
+import package_component_graph
 import package_sensor_catalog as package
 
 
@@ -64,6 +65,15 @@ def export(blob, root):
                 relation = "event_pattern" if schema == 0x80800445 else "event_impulse"
                 entry.update(resource=f"{ref:08x}", relation=relation,
                              unknown_20=f"{package.word(blob, offset + 0x20):08x}")
+                if schema == 0x80802402:
+                    # Native 00451260 targets the event owner's entity, or its
+                    # parent at entity+2c when this flag is set. The impulse's
+                    # native routing/exemption rules still apply afterward.
+                    package.word(blob, offset + 0x78)
+                    use_parent = blob[offset + 0x78]
+                    if use_parent not in (0, 1):
+                        raise ValueError("invalid impulse parent-target flag")
+                    entry["target_parent_entity"] = bool(use_parent)
                 edges.append((ref, relation, offset + 0x24))
             else:
                 entry["payload_unresolved"] = True
@@ -73,14 +83,7 @@ def export(blob, root):
         for child in trigger["children"]:
             if child["index"] >= len(result[child["group"]]):
                 raise ValueError("event child index outside its namespace")
-    result["inputs"] = [dict(index=index, offset=row,
-                              getter_resource=f"{package.word(blob, row):08x}",
-                              getter_offset=package.word(blob, row + 4),
-                              getter_schema=f"{package.word(blob, row + 8):08x}",
-                              name_hash=f"{package.word(blob, row + 0x14):08x}",
-                              unknown_18=f"{package.word(blob, row + 0x18):08x}")
-                        for index, row in enumerate(package.array(
-                            blob, root + 0xd0, 0x80800927, 28))]
+    result["inputs"] = package_component_graph.value_inputs(blob, root + 0xd0)
     for trigger in result["triggers"]:
         if "input_index" in trigger and trigger["input_index"] >= len(result["inputs"]):
             raise ValueError("range trigger input outside binding array")

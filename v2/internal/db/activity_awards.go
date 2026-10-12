@@ -26,11 +26,13 @@ type ActivityAward struct {
 	DeferItemsUntilReturn       bool                       `json:"defer_items_until_return,omitempty"`
 	EquipEmptyBucketsOnDelivery bool                       `json:"equip_empty_buckets_on_delivery,omitempty"`
 	CompletedAtUnixMilli        int64                      `json:"completed_at_unix_milli,omitempty"`
+	CompletionCommandID         string                     `json:"completion_command_id,omitempty"`
 	Progressions                []ActivityProgressionAward `json:"progressions,omitempty"`
 	Items                       []GrantItemInput           `json:"items,omitempty"`
 	Stacks                      []StackAward               `json:"stacks,omitempty"`
 	QueueStacksOnOverflow       bool                       `json:"queue_stacks_on_overflow,omitempty"`
 	Weekly                      []WeeklyAward              `json:"weekly,omitempty"`
+	AccountWeekly               []AccountWeeklyAward       `json:"account_weekly,omitempty"`
 	Discovery                   *DiscoveryAward            `json:"discovery,omitempty"`
 	Glimmer                     int                        `json:"glimmer,omitempty"`
 }
@@ -105,11 +107,16 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		return fail(err)
 	}
 	var instance struct {
-		Owner    string `json:"owner"`
-		Activity string `json:"activity"`
+		Owner        string                   `json:"owner"`
+		Activity     string                   `json:"activity"`
+		ActivityHash uint32                   `json:"activity_hash"`
+		Pending      []completionAwardCommand `json:"pending"`
 	}
 	if err = json.Unmarshal([]byte(state), &instance); err != nil || instance.Owner != award.AccountID+"/"+award.CharacterID {
 		return fail(fmt.Errorf("activity award instance ownership mismatch"))
+	}
+	if award.ActivityHash != 0 && instance.ActivityHash != 0 && award.ActivityHash != instance.ActivityHash {
+		return fail(fmt.Errorf("mission reward activity mismatch"))
 	}
 	var stored string
 	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`, award.InstanceID, award.EventID, award.CharacterID).Scan(&stored)
@@ -126,7 +133,12 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if err = applyCheckpointMutationTx(ctx, tx, &award, instance.Activity); err != nil {
 		return fail(err)
 	}
+	addHeroicStrikeCompletionAwards(&award, instance.Activity, instance.ActivityHash, instance.Pending)
+	addNightfallStrikeCompletionAwards(&award, instance.Activity, instance.ActivityHash, instance.Pending)
 	if err = claimWeeklyAwardsTx(ctx, tx, &award); err != nil {
+		return fail(err)
+	}
+	if err = claimAccountWeeklyAwardsTx(ctx, tx, &award); err != nil {
 		return fail(err)
 	}
 	if award.Discovery != nil {
@@ -159,7 +171,11 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		award.CompletedHistory = append(append([]int(nil), award.CompletedHistory...), discovery.Slot)
 	}
 	if award.EventID == "mission-complete" {
-		if policy, ok := investment.MissionRewardByKind(instance.Activity); ok {
+		if instance.ActivityHash != 0 {
+			// The launch, rather than the first policy sharing a mission name,
+			// owns variant identity across retries and server restarts.
+			award.ActivityHash = instance.ActivityHash
+		} else if policy, ok := investment.MissionRewardByKind(instance.Activity); ok {
 			if award.ActivityHash != 0 && award.ActivityHash != policy.ActivityHash {
 				return fail(fmt.Errorf("mission reward activity mismatch"))
 			}
@@ -168,19 +184,24 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	}
 	if award.ActivityHash != 0 {
 		policy, ok := investment.MissionRewardByActivity(award.ActivityHash)
-		if !ok || award.EventID != "mission-complete" {
+		if award.EventID != "mission-complete" || (!ok && instance.ActivityHash == 0) || (ok && policy.Kind != instance.Activity) {
 			return fail(fmt.Errorf("unsupported story completion policy"))
 		}
-		xp := investment.CharacterXPProgressions()
-		progressions := []ActivityProgressionAward{{Slot: xp[0].Slot, Amount: policy.XP}, {Slot: xp[1].Slot, Amount: policy.XP}}
-		for _, p := range award.Progressions {
-			if p.Slot != xp[0].Slot && p.Slot != xp[1].Slot {
-				progressions = append(progressions, p)
+		// Raids and the introductory mission use their own reward policies.
+		// An admitted activity without an XP policy must not inherit another
+		// variant's bonus just because it shares the same script.
+		if ok {
+			xp := investment.CharacterXPProgressions()
+			progressions := []ActivityProgressionAward{{Slot: xp[0].Slot, Amount: policy.XP}, {Slot: xp[1].Slot, Amount: policy.XP}}
+			for _, p := range award.Progressions {
+				if p.Slot != xp[0].Slot && p.Slot != xp[1].Slot {
+					progressions = append(progressions, p)
+				}
 			}
+			award.Progressions = progressions
 		}
-		award.Progressions = progressions
 	}
-	if award.Checkpoint == nil && len(award.Weekly) == 0 && len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 {
+	if award.Checkpoint == nil && len(award.Weekly) == 0 && len(award.AccountWeekly) == 0 && len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 {
 		return fail(fmt.Errorf("empty activity award"))
 	}
 	const glimmerHash, glimmerCap = 3159615086, 25000
@@ -208,9 +229,6 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	pendingStacks := false
 	if len(award.Stacks) != 0 {
-		if award.DeferItemsUntilReturn {
-			return fail(fmt.Errorf("stack awards require immediate delivery"))
-		}
 		if pendingStacks, err = grantOrQueueStacksTx(ctx, tx, award, now); err != nil {
 			return fail(err)
 		}

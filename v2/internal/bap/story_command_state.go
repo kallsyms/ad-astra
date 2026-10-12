@@ -11,7 +11,10 @@ type storySensorCommand struct {
 	Family                       int
 	State                        missionSensorState
 	Restart                      bool
+	RetainWorld                  bool // Retain explicitly mission-owned world authority after its whole write succeeds.
 	PlayerTokens                 *[]uint32
+	ActorArguments               []ActorRouteArgument  // Merge named expression/scalar inputs into an existing actor.
+	DeviceTargets                []DeviceChannelTarget // Merge targets into family4 or family22 device channels.
 	ObjectTimerDeadlineUnixMilli int64
 	SampleObjectTimer            bool // Bind the explicit object timer to its final publication tick.
 }

@@ -785,3 +785,12 @@ ordinary social startup, not a recovered calendar/event or NPC-dialog scheduler.
 [October4 Reef acceptance](../captures/rpcs3/analysis/20261004-gameplay-acceptance/reef.json)
 confirms native arrival, visible residents, live movement, a connected70-second
 dwell and normal Orbit return. No gameplay assistance was used.
+
+A seamless `Current` change can load previously advertised global sensors
+without an intervening withdrawal. Treat each newly committed slice as an
+initialization boundary and republish retained authority with reset framing;
+publication during an earlier preload is not proof of native registration.
+Duplicate reports for the same slice must not repeat that boundary. Undying's
+104→200 crossing exposed21 uninitialized respawn timers that blocked all queued
+upper-encounter commands in001df358. Evidence and native-retest status are in
+`captures/rpcs3/analysis/20261008-strike-trials/undying-upper-initialization.json`.

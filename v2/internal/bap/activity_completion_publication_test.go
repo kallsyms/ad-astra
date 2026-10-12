@@ -21,7 +21,14 @@ func prepareMissionResourcesForTest(t *testing.T, main, primary *Session, kind s
 		"guardian-intro": guardianActivity, "restoration": restorationActivity,
 		"city-arrival": cityArrivalActivity,
 		"dark-within":  darkWithinActivity, "warmind": warmindActivity,
-		"devils-lair": devilsLairActivity,
+		"devils-lair": devilsLairActivity, "last-array": lastArraySelection,
+		"fist-of-crota":     fistOfCrotaSelection,
+		"siege-warmind":     siegeOfTheWarmindSelection,
+		"the-dreadnaught":   theDreadnaughtSelection,
+		"the-archive":       theArchiveSelection,
+		"sword-crota":       swordCrotaSelection,
+		"scourge-of-winter": scourgeOfWinterSelection,
+		"the-wakening":      theWakeningSelection,
 	}[kind]
 	if !ok {
 		t.Fatal("unknown fixture mission", kind)

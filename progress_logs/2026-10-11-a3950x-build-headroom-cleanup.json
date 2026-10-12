@@ -1,0 +1,118 @@
+{
+  "format_version": 1,
+  "root_assignment": "Urgent ENOSPC support; authorized cleanup of exact inactive/reproducible build artifacts, preserve active jobs and all accepted source/binaries/earned DB/evidence/archives/game/profiles/secrets.",
+  "host": "a3950x",
+  "final_available_bytes": 79667232768,
+  "receipts": [
+    {
+      "remote_path": "/home/nickgregory/d1-enospc-cleanup-20261011-cyclops/source-copy-cleanup.json",
+      "sha256": "931638bb289f160b7b3818840536243240752bb5a065551467d38d4e4692c2e3",
+      "receipt": {
+        "format_version": 1,
+        "host": "a3950x",
+        "kind": "owned_inactive_unaccepted_source_copy_cleanup",
+        "before_available_bytes": 5689344,
+        "after_available_bytes": 2834329600,
+        "active_go_build_processes": [],
+        "actions": [
+          {
+            "root": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review",
+            "removed_source_directory": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review/source",
+            "source_disk_kib_before": 1177032,
+            "retained_archive": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review/input.tar.gz",
+            "archive_sha256": "318e22867216ddfc6c0f0d3f63528176c734222aad80033bc93c6c0539d6a0cb",
+            "input_manifest_sha256": "60a29b3d57be9593b802654b551fb4109cd12f63009294c106cace4fa0f0a786",
+            "input_archive_files_verified": 5,
+            "retained_metadata": [
+              "checks.json",
+              "compose_and_check.py",
+              "diagnostic-overlay.json",
+              "diagnostic.log",
+              "diagnostic_test.go",
+              "format.log",
+              "input.json",
+              "lifecycle-focus.log",
+              "overlay-manifest.json",
+              "parent-source-manifest.json",
+              "source-manifest.json"
+            ]
+          },
+          {
+            "root": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review-final2",
+            "removed_source_directory": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review-final2/source",
+            "source_disk_kib_before": 1177036,
+            "retained_archive": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review-final2/input.tar.gz",
+            "archive_sha256": "30e70e2cde97a0def4643758b743f4ad15f0a6cc0fff4aba5305bb9f30e052db",
+            "input_manifest_sha256": "93a4a72a999bc32b0c593e7bc5eb99e3abae1831f5ffb98f157494a1f8b60a51",
+            "input_archive_files_verified": 5,
+            "retained_metadata": [
+              "checks.json",
+              "compose_and_check.py",
+              "format.log",
+              "initial-checks.json",
+              "initial-diagnostic-overlay.json",
+              "initial-diagnostic.log",
+              "initial-diagnostic_test.go",
+              "initial-lifecycle-focus.log",
+              "input.json",
+              "lifecycle-focus.log",
+              "old-production-overlay.json",
+              "old-production-semantic-control.log",
+              "overlay-manifest.json",
+              "parent-source-manifest.json",
+              "source-manifest.json"
+            ]
+          },
+          {
+            "root": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review-final3",
+            "removed_source_directory": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review-final3/source",
+            "source_disk_kib_before": 408284,
+            "retained_archive": "/home/nickgregory/d1-story-fixed-actor-terminal-lifecycle-20261011-review-final3/input-final3.tar.gz",
+            "archive_sha256": "87b83b32dc0ef34ca27074bbe3d85c53625ffbff5dcb3f8c113be92a2ec5e761",
+            "input_manifest_sha256": "fccbb6d9f415878b72db66fbb0239ebb26815a1c15277652e841afb113904daa",
+            "input_archive_files_verified": 5,
+            "retained_metadata": [
+              "initial-checks.json",
+              "initial-diagnostic-overlay.json",
+              "initial-diagnostic.log",
+              "initial-diagnostic_test.go",
+              "initial-lifecycle-focus.log",
+              "second-checks.json",
+              "second-lifecycle-focus.log",
+              "second-old-production-overlay.json",
+              "second-old-production-semantic-control.log"
+            ]
+          }
+        ],
+        "prior_preflight_refusal": "Archive path lookup assumed v2/... rather than actual input/v2/...; stopped before any deletion. Corrected exact archive member checks all passed.",
+        "retained_scope": "All input archives/input manifests/metadata logs/controls/refusal receipts/old-production kept; only reviewer-approved exact source children removed. Required immutable parent and all accepted binaries/evidence/earned DB/archives/game/profile untouched."
+      }
+    },
+    {
+      "remote_path": "/home/nickgregory/d1-enospc-cleanup-20261011-cyclops/go-build-cache-cleanup.json",
+      "sha256": "5de927805be6ad41a088f440957844a7fd33856e7a0ff0ac9ae330d33e95a790",
+      "receipt": {
+        "format_version": 1,
+        "host": "a3950x",
+        "kind": "default_regenerable_go_build_cache_cleanup",
+        "command": [
+          "go",
+          "clean",
+          "-cache"
+        ],
+        "gocache": "/home/nickgregory/.cache/go-build",
+        "cache_disk_kib_before": 75032252,
+        "active_go_processes_before": [],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "elapsed_seconds": 4.548469543457031,
+        "before_available_bytes": 2834231296,
+        "after_available_bytes": 79667232768,
+        "scope": "Only default Go build cache; no module downloads, staticcheck/other caches, source, binaries, DB, evidence, archive, game, emulator/profile or secrets deleted."
+      }
+    }
+  ],
+  "coordination": "Reviewer identified exact superseded/incomplete children and protected required immutable parent. Moon protected accepted source/application/earned prefixes. Earth/Venus/Dread notified brief build hold and subsequent resume. No compiler/linker/Go/staticcheck jobs present at either mutation guard.",
+  "limits": "Deleting regenerable Go build cache causes subsequent checks to rebuild dependencies; their source and evidence remain unchanged."
+}

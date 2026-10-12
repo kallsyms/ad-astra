@@ -198,8 +198,10 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 	if err := a.resumeStoryDelivery(previous, s, core, 1, core.ResumedScene); err != nil {
 		return err
 	}
-	if err := a.restartCrotasEndObservations(ctx, s.id); err != nil {
-		return err
+	if adapter := a.missionAdapter(); adapter != nil && adapter.Resume != nil {
+		if err := adapter.Resume(ctx, a, s.id); err != nil {
+			return err
+		}
 	}
 	s.mu.Lock()
 	s.activity, s.restorationSocket = a, 1

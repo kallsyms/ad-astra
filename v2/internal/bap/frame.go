@@ -34,6 +34,11 @@ func ReadFrame(r io.Reader, maxBody int) (Frame, error) {
 	}
 	body := make([]byte, bodyLen)
 	if _, err := io.ReadFull(r, body); err != nil {
+		// The header has already begun this frame. EOF before its first body
+		// byte is truncation, not an orderly close between complete frames.
+		if err == io.EOF {
+			err = io.ErrUnexpectedEOF
+		}
 		return Frame{}, err
 	}
 	return Frame{Kind: header[1], Body: body}, nil

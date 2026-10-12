@@ -31,14 +31,14 @@ func crotasEndHallPopulation(name string) ([]storySensorCommand, bool) {
 		return crotasEndHallPrepare(), true
 	}
 	if name == "hall-opening" {
-		return raidPopulationCommands(crotasEndHallRegistry,
-			raidPopulation{"sq_turret[0]", 1, 4, 1, 0}, raidPopulation{"sq_turret[1]", 1, 5, 1, 0},
-			raidPopulation{"sq_thrall[0]", 4, 4, 1, 0}, raidPopulation{"sq_thrall[1]", 4, 5, 1, 0},
-			raidPopulation{"sq_exploder[0]", 1, 4, 1, 0}, raidPopulation{"sq_exploder[1]", 1, 5, 1, 0}), true
+		return missionPopulationCommands(crotasEndHallRegistry,
+			missionPopulation{"sq_turret[0]", 1, 4, 1, 0}, missionPopulation{"sq_turret[1]", 1, 5, 1, 0},
+			missionPopulation{"sq_thrall[0]", 4, 4, 1, 0}, missionPopulation{"sq_thrall[1]", 4, 5, 1, 0},
+			missionPopulation{"sq_exploder[0]", 1, 4, 1, 0}, missionPopulation{"sq_exploder[1]", 1, 5, 1, 0}), true
 	}
 	for index := range 2 {
 		if name == fmt.Sprintf("hall-shrieker-cleared-%d", index) {
-			return raidPopulationCommands(crotasEndHallRegistry, raidPopulation{Name: fmt.Sprintf("sq_turret[%d]", index)}), true
+			return missionPopulationCommands(crotasEndHallRegistry, missionPopulation{Name: fmt.Sprintf("sq_turret[%d]", index)}), true
 		}
 	}
 	return nil, false

@@ -232,6 +232,9 @@ func (a *activityInstance) flushStorySnapshots(ctx context.Context, owner *story
 			if len(rows) != 0 {
 				receipt := &missionPublicationReceipt{core: core, generation: owner.generation}
 				for i := range rows {
+					if scenePublication == nil && rows[i].missionPublication != nil {
+						scenePublication = rows[i].missionPublication.scene
+					}
 					rows[i].missionPublication = receipt
 				}
 				var after map[StorySensorKey]missionSensorState

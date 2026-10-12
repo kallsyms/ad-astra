@@ -22,6 +22,8 @@ func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPrepara
 	prepared := &missionCommandPreparation{core: *core, changed: map[StorySensorKey]missionSensorState{}}
 	prepared.core.MissionAuthority = maps.Clone(core.MissionAuthority)
 	prepared.core.Senses = maps.Clone(core.Senses)
+	prepared.core.squadGenerationProofs = maps.Clone(core.squadGenerationProofs)
+	prepared.core.freshSquadSenseGenerations = maps.Clone(core.freshSquadSenseGenerations)
 	prepared.core.passengerSenseRetired = maps.Clone(core.passengerSenseRetired)
 	if prepared.core.MissionAuthority == nil {
 		prepared.core.MissionAuthority = map[StorySensorKey]missionSensorState{}
@@ -47,7 +49,11 @@ func (p *missionCommandPreparation) retain(key StorySensorKey, state missionSens
 }
 
 func (p *missionCommandPreparation) commit(core *selectedAccountCore) {
-	core.retainMissionSensorStates(p.changed)
+	p.commitWithDeferredWorld(core, nil)
+}
+
+func (p *missionCommandPreparation) commitWithDeferredWorld(core *selectedAccountCore, deferred map[StorySensorKey]bool) {
+	core.retainMissionSensorStatesWithDeferredWorld(p.changed, deferred)
 	core.MissionClock = p.core.MissionClock
 }
 
@@ -56,6 +62,10 @@ func (core *selectedAccountCore) retainMissionSensorState(key StorySensorKey, st
 }
 
 func (core *selectedAccountCore) retainMissionSensorStates(states map[StorySensorKey]missionSensorState) {
+	core.retainMissionSensorStatesWithDeferredWorld(states, nil)
+}
+
+func (core *selectedAccountCore) retainMissionSensorStatesWithDeferredWorld(states map[StorySensorKey]missionSensorState, deferred map[StorySensorKey]bool) {
 	if core.MissionAuthority == nil {
 		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
 	}
@@ -70,8 +80,9 @@ func (core *selectedAccountCore) retainMissionSensorStates(states map[StorySenso
 		// prepared fresh-sense annotation, including on a replacement core.
 		state = core.preservePassengerSenseLifetime(key, state)
 		state = core.preserveGameplayClock(key, state)
+		core.invalidateSquadSenseGeneration(key, state)
 		core.MissionAuthority[key] = state
-		if world != nil {
+		if world != nil && !deferred[key] {
 			for _, scene := range world.Scenes {
 				if _, exists := scene.Authority[key]; exists {
 					scene.Authority[key] = state

@@ -139,3 +139,16 @@ independent earlier resource comparison verified its initial owned state.
 Player travel/vitality/damage/camera assistance is disclosed, all attacks were
 ordinary controller inputs, and owned runtime was stopped/restored. See
 `captures/rpcs3/analysis/20261003-native-restoration-w/proof.json`.
+
+The October10 current unlocked40 run on shared production d51272e3 is also
+independently accepted. Both real scans, Dock104/Ready13, all six currentg1
+active4→clear2 cohorts and fourteen owned kills led to Results, once-only
+Scoutmail/Calcutta-LR1 delivery and settled Orbit. Its capped native XP remained
+346000; absent39093 produced the normal quest-not-owned receipt rather than new
+owned quest credit. Player travel, vitality, super and camera assistance are
+disclosed; no enemy vitality write was used. Fresh guarded mission aim with real
+three-second L1/R1 bursts quickly cleared the final two supports after visual
+nudging had missed. See `tools/input_examples/routes/restoration_guarded_combat.md`
+and `captures/rpcs3/analysis/20261010-story-restoration-native-review/final-independent-review.json`.
+The original strike DB was preserved, helpers were closed, and the healthy owned
+session was retained at Orbit for the next normal story launch.

@@ -46,8 +46,11 @@ func TestRestorationDirectorAndReturnToTower(t *testing.T) {
 		t.Fatal("Restoration leaked into next Tower launch")
 	}
 	selectActivity(venusIshtarDirectorSelectionRaw)
-	if !s.worldMissionSelected || (activity.generatedStoryActive()) {
-		t.Fatal("explicit Venus research launch regressed")
+	venus := s.missionInstance()
+	if s.worldMissionSelected || !activity.generatedStoryActive() || venus == nil ||
+		venus.kind != "ishtar-collective" || venus.selection != venusIshtarActivity ||
+		venus.policy == nil || !venus.policy.StoryProtocol || venus.policy.Mission == nil {
+		t.Fatal("ordinary184 did not bind its registered Venus mission adapter")
 	}
 	// Another Earth story node must not silently become Venus.
 	selectActivity([]byte{0x08, 0xc2, 0x95, 0xf3, 0xcf, 0x0b, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06})

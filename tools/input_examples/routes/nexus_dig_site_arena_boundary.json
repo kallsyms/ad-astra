@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "mission": "Ordinary Nexus measured loaded40 cave approach and real east boundary",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08baaef2a10c1087ba8ba80f",
+  "hops": [
+    {
+      "id": "dig-site-measured-cave-east",
+      "position": [
+        -108.24057006835938,
+        -164.72154235839844,
+        19.685810089111328
+      ],
+      "angles": [
+        0,
+        0
+      ],
+      "prealign_view": true,
+      "preserve_view": false,
+      "from_bubble": 40,
+      "to_bubble": 216,
+      "required_loaded_bubble": 40,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [
+        {
+          "kind": "press",
+          "control": "square",
+          "seconds": 1.5,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ],
+      "dwell_seconds": 3,
+      "source_evidence": "captures/rpcs3/analysis/20261009-strike-trials/nexus/fresh8-completion-results-and-rewards.json: actual measured loaded40 approach and identical hop/input sequence passed in Nexus8. Require loaded Current40 and unchanged identity/physics guards. No uncertain-write retry."
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/fnv"
+	"reflect"
 	"strings"
 )
 
@@ -23,6 +24,22 @@ type destinationStartup struct {
 	LastIncident        *uint32
 	observed            map[StorySensorKey]observedCinematicState
 	nextObservation     uint64
+	definition          *destinationStartupDefinition
+	lifetimeKey         StorySensorKey
+}
+
+// A mission opts into the existing cinematic/load handshake with authored
+// names and scene references. This metadata does not grant Ready or completion.
+type destinationStartupDefinition struct {
+	CinematicRegistry  uint32
+	CinematicName      string
+	ObjectiveRegistry  uint32
+	ObjectiveName      string
+	NoObjective        bool
+	Playable           WorldLoadReference
+	InitialPhaseHash   uint32
+	PlayablePhaseIndex int32
+	PlayablePhaseHash  uint32
 }
 
 func authoredPhaseHash(name string) uint32 {
@@ -38,6 +55,9 @@ func authoredNameHash(name string) uint32 {
 func newDestinationStartup(core *selectedAccountCore) (*destinationStartup, error) {
 	if core.Role != SelectedAccountPrimaryStream || core.Catalog == "" {
 		return nil, nil
+	}
+	if adapter := core.missionAdapter(); adapter != nil && adapter.Startup != nil {
+		return newConfiguredDestinationStartup(core, *adapter.Startup)
 	}
 	scene, err := destinationPackageScene(core.Catalog, core.Definition.InitialInsertion)
 	if err != nil {
@@ -106,13 +126,89 @@ func newDestinationStartup(core *selectedAccountCore) (*destinationStartup, erro
 	}
 	return startup, nil
 }
+
+func newConfiguredDestinationStartup(core *selectedAccountCore, definition destinationStartupDefinition) (*destinationStartup, error) {
+	if definition.Playable.Index < 0 || definition.Playable.Unknown00 != 1 || definition.PlayablePhaseIndex < 0 ||
+		definition.NoObjective && (definition.ObjectiveName != "" || definition.ObjectiveRegistry != 0) ||
+		!definition.NoObjective && (definition.ObjectiveName == "" || definition.ObjectiveRegistry == 0) ||
+		(definition.CinematicName == "") != (definition.CinematicRegistry == 0) {
+		return nil, fmt.Errorf("invalid destination startup definition")
+	}
+	initial, err := destinationPackageScene(core.Catalog, core.Definition.InitialInsertion)
+	if err != nil {
+		return nil, err
+	}
+	playable, err := destinationPackageScene(core.Catalog, definition.Playable.Index)
+	if err != nil {
+		return nil, err
+	}
+	layout, err := destinationAdmissionLayout(initial)
+	if err != nil {
+		return nil, err
+	}
+	// Existing movie publication and load consumers use this gameplay common
+	// registry. Opt-in metadata does not extend their supported layout.
+	if layout.Registry != 0x4786c0e0 || layout.Lifetime != 3 || layout.FirstPlayer != 5 {
+		return nil, fmt.Errorf("destination startup requires the gameplay common layout")
+	}
+	playableLayout, err := destinationAdmissionLayout(playable)
+	if err != nil || !reflect.DeepEqual(playableLayout, layout) {
+		return nil, fmt.Errorf("destination startup changes its admission layout")
+	}
+	lifetime := initialActivityLifetimeState(ActivityLifetimeInitial)
+	lifetime.PhaseIndex = 0
+	lifetime.PhaseHash = definition.InitialPhaseHash
+	lifetime.MapBubble = definition.Playable.Index >> 3
+	startup := &destinationStartup{
+		definition: &definition, lifetimeKey: StorySensorKey{layout.Registry, 16, layout.Lifetime},
+		Playable: definition.Playable, Lifetime: lifetime,
+		InitialLoadComplete: core.Definition.InitialLoad == InitialActivityLoadIdle,
+	}
+	if !definition.NoObjective {
+		objective, err := playable.sensorNamed(fmt.Sprintf("%08x", definition.ObjectiveRegistry), definition.ObjectiveName, 32)
+		if err != nil {
+			return nil, err
+		}
+		startup.ObjectiveKey, err = objective.sensorKey()
+		if err != nil {
+			return nil, err
+		}
+	}
+	if definition.CinematicName != "" {
+		movie, err := initial.sensorNamed(fmt.Sprintf("%08x", definition.CinematicRegistry), definition.CinematicName, 6)
+		if err != nil {
+			return nil, err
+		}
+		key, err := movie.sensorKey()
+		if err != nil {
+			return nil, err
+		}
+		startup.CinematicKey = &key
+		startup.Cinematic = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}
+	}
+	if core.MissionAuthority == nil {
+		core.MissionAuthority = make(map[StorySensorKey]missionSensorState)
+	}
+	core.MissionAuthority[startup.lifetimeSensorKey()] = startup.Lifetime
+	if startup.CinematicKey != nil {
+		core.MissionAuthority[*startup.CinematicKey] = startup.Cinematic
+	}
+	return startup, nil
+}
+
+func (s *destinationStartup) lifetimeSensorKey() StorySensorKey {
+	if s.definition != nil {
+		return s.lifetimeKey
+	}
+	return StorySensorKey{0x4786c0e0, 16, 3}
+}
 func (s *destinationStartup) records(reset bool) (map[StorySensorKey]initialSensorRecord, error) {
 	records := map[StorySensorKey]initialSensorRecord{}
 	life, err := missionCommandRecord(s.Lifetime, reset)
 	if err != nil {
 		return nil, err
 	}
-	records[StorySensorKey{0x4786c0e0, 16, 3}] = life
+	records[s.lifetimeSensorKey()] = life
 	if s.CinematicKey != nil {
 		record, err := missionCommandRecord(s.Cinematic, reset)
 		if err != nil {
@@ -134,6 +230,14 @@ func (core *selectedAccountCore) activateDestinationObjective() {
 	startup.Lifetime.Phase = ActivityLifetimePlaying
 	startup.Lifetime.PhaseIndex = 1
 	startup.Complete = true
+	if startup.definition != nil {
+		startup.Lifetime.PhaseIndex = startup.definition.PlayablePhaseIndex
+		startup.Lifetime.PhaseHash = startup.definition.PlayablePhaseHash
+		if !startup.definition.NoObjective {
+			startup.Objective = &PlayerObjectiveState{Phase: 1}
+		}
+		return
+	}
 	switch core.Catalog {
 	case "moon":
 		startup.Lifetime.PhaseHash = authoredPhaseHash("phase_1_accelerator")
@@ -167,7 +271,11 @@ func (core *selectedAccountCore) advanceDestinationStartup(clock uint32) (bool, 
 		}
 		return false, nil
 	}
-	player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
+	playerKey := StorySensorKey{0x4786c0e0, 12, 5}
+	if startup.definition != nil {
+		playerKey = core.primaryPlayerSensorKey()
+	}
+	player, ok := core.Senses[playerKey]
 	if !ok || player.PlayerState == nil {
 		return false, nil
 	}

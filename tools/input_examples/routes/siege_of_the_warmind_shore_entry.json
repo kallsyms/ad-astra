@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mission": "Siege of the Warmind \u2014 reused measured Steppes to Shore approach",
+  "selector_hex": "08c595f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Only existing measured source-current approaches are reused. Prior normal167 independently accepted the same four placements and ordinary56\u219248\u219288 crossings. Require fresh normal206 ownership/physics/current guards. No Sparrow or amplifier objective belongs to this route, and reaching Shore does not prove Bunker access or mission progress.",
+  "hops": [
+    {
+      "id": "western-loading-boundary",
+      "position": [
+        -182.78961181640625,
+        -713.6121826171875,
+        -3.3823204040527344
+      ],
+      "angles": [
+        2.8342015743255615,
+        -0.004573277197778225
+      ],
+      "from_bubble": 56,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        }
+      ],
+      "recorded_at": 1789099661.922077,
+      "source": "captures/rpcs3/analysis/20260910-collection/manual-exploration-incidents.json"
+    },
+    {
+      "id": "second-wreck-open-approach",
+      "position": [
+        -331.4693908691406,
+        -615.3008422851562,
+        10.088499069213867
+      ],
+      "angles": [
+        3.9269908169872414,
+        0
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 0,
+      "actions": [],
+      "recorded_at": 1789157144.993761,
+      "source": "captures/rpcs3/analysis/20260911-collection/mothyards-second-wreck.json",
+      "note": "Measured exterior before northern tree/hull trap. Face southwest to inspect lower side."
+    },
+    {
+      "id": "waterfall-canyon",
+      "position": [
+        -436.2998962402344,
+        -535.24072265625,
+        10.663249969482422
+      ],
+      "angles": [
+        1.628076434135437,
+        4.654226586353616e-07
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [],
+      "recorded_at": 1789161051.440243,
+      "source": "captures/rpcs3/analysis/20260911-collection/mothyards-waterfall-canyon.json",
+      "note": "Controller-measured first waterfall canyon road."
+    },
+    {
+      "id": "shore-loading-boundary",
+      "position": [
+        -444.8634948730469,
+        -335.3951416015625,
+        -7.15341854095459
+      ],
+      "angles": [
+        1.6273231506347656,
+        9.401395004715596e-07
+      ],
+      "from_bubble": 48,
+      "to_bubble": 88,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 30,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.5
+        },
+        {
+          "kind": "wait",
+          "control": "",
+          "x": 0,
+          "y": 0,
+          "seconds": 30
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
+        }
+      ],
+      "recorded_at": 1789161838.351518,
+      "source": "captures/rpcs3/analysis/20260911-collection/shore-loading-boundary.json",
+      "note": "Measured pre-loading approach. First input starts loading; after preparation, the second forward input crosses. P automated route verified current88 and30-second dwell."
+    }
+  ]
+}

@@ -21,7 +21,11 @@ Sources checked 2026-09-20.
 
 ## Implemented preservation policy
 
-`investment.DevilsLairRewards` selects two pieces of direct gear: one weapon and
+`investment.DevilsLairRewards` delegates to the shared
+`investment.OrdinaryStrikeRewards` policy with the preserved `devils-lair` hash
+domain. Other ordinary strikes may explicitly use their own domain; this does
+not establish their exclusive drop tables or weekly rewards. The policy selects
+two pieces of direct gear: one weapon and
 one class-matching armor item. The explicit base-game subset includes Cydonia,
 Shingen, Psi Tempus, Jigoku and Nox Cantor; rare alternatives include Silvered
 Hushwind, Galahad, Shingen-E and Acheron. Armor comes from Agema/Arihant,

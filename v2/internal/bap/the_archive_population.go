@@ -1,0 +1,141 @@
+package bap
+
+import "fmt"
+
+type theArchiveFixedActor struct {
+	ID, Squad, Name   string
+	Registry          uint32
+	Map, SquadIndex   int32
+	Member, Combatant uint32
+}
+
+var theArchiveFixedActors = []theArchiveFixedActor{
+	{"hall-captain", "sq_anchor_vault01", "sq_anchor_vault01__captain_major", theArchiveHall, 0, 5, 0x3f823af5, 0xa1825ea5},
+	{"vault-servitor", "sq_wave4_f1", "sq_wave4_f1__servitor_major", theArchiveVault, 26, 18, 0x81ec6f87, 0xa1825ea4},
+	{"vault-vandal-1", "sq_int2_f5", "sq_int2_f5__vandal1", theArchiveVault, 26, 34, 0xb2184bc0, 0xf0b819f4},
+	{"vault-vandal-2", "sq_int2_f5", "sq_int2_f5__vandal2", theArchiveVault, 26, 34, 0xb2184bc3, 0xf0b819f4},
+}
+
+// Selector/attachment pairs and categories are installed facts. Assignment,
+// one actor per dynamic category and these finite cohorts are reconstruction.
+// Fixed categories have independent authority and zero dynamic demand.
+var theArchiveCohorts = map[string]missionEncounter{
+	"hall": {0, theArchiveHall, "obj_archive_amb1", []missionEncounterGroup{
+		{"sq_downstairs_shanks", 1, 0, []int16{1}},
+		{"sq_downstairs01", 2, 1, []int16{1, 1}},
+		{"sq_downstairs02", 4, 2, []int16{1, 1}},
+		{"sq_back_mc", 5, 3, []int16{1}},
+		{"sq_anchor_vault01", 3, 4, []int16{0, 1}},
+		{"sq_anchor_vault02", 7, 5, []int16{1}},
+		{"sq_upper_sniper", 6, 6, []int16{1}},
+	}},
+	"defense-1": {26, theArchiveVault, "obj_vault_m05", []missionEncounterGroup{
+		{"sq_wave0_f1", 1, 0, []int16{1}},
+		{"sq_wave0_f2", 3, 1, []int16{1}},
+		{"sq_wave1_f1", 4, 2, []int16{1}},
+		{"sq_wave1_f2", 2, 3, []int16{1}},
+		{"sq_wave1_f3", 6, 4, []int16{1}},
+		{"sq_wave1_f4", 5, 5, []int16{1}},
+	}},
+	"defense-2": {26, theArchiveVault, "obj_vault_m05", []missionEncounterGroup{
+		{"sq_wave2_f1", 1, 0, []int16{1, 1}},
+		{"sq_wave2_f2", 3, 1, []int16{1}},
+		{"sq_wave2_f3", 4, 2, []int16{1, 1}},
+		{"sq_wave2_f4", 2, 3, []int16{1, 1}},
+		{"sq_int1_f1", 6, 4, []int16{1}},
+		{"sq_int1_f2", 5, 5, []int16{1}},
+		{"sq_int1_f3", 8, 6, []int16{1}},
+		{"sq_int1_f4", 9, 7, []int16{1}},
+		{"sq_int1_f5", 7, 8, []int16{1}},
+	}},
+	"defense-3": {26, theArchiveVault, "obj_vault_m05", []missionEncounterGroup{
+		{"sq_wave3_f1", 1, 0, []int16{1}},
+		{"sq_wave3_f2", 3, 1, []int16{1}},
+		{"sq_wave3_f3", 4, 2, []int16{1}},
+		{"sq_wave3_f4", 2, 3, []int16{1}},
+		{"sq_wave3_f5", 6, 4, []int16{1}},
+		{"sq_int2_f1", 5, 5, []int16{1}},
+		{"sq_int2_f2", 8, 6, []int16{1}},
+		{"sq_int2_f3", 9, 7, []int16{1}},
+		{"sq_int2_f4", 7, 8, []int16{1}},
+		{"sq_int2_f5", 11, 9, []int16{0, 0}},
+		{"sq_int2_f6", 10, 10, []int16{1}},
+	}},
+	"defense-4": {26, theArchiveVault, "obj_vault_m05", []missionEncounterGroup{
+		{"sq_wave4_f1", 1, 0, []int16{0, 1, 1}},
+		{"sq_wave4_f2", 3, 1, []int16{1, 1}},
+		{"sq_wave4_f3", 4, 2, []int16{1}},
+		{"sq_wave4_f4", 2, 3, []int16{1, 1}},
+		{"sq_wave4_f5", 6, 4, []int16{1}},
+		{"sq_wave4_f6", 5, 5, []int16{1}},
+	}},
+}
+
+func theArchiveCohortCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	cohort, ok := theArchiveCohorts[id]
+	if !ok {
+		return nil, fmt.Errorf("unknown Archive cohort %q", id)
+	}
+	scene, err := destinationPackageScene("the-archive", cohort.MapBubble*8)
+	if err != nil {
+		return nil, err
+	}
+	clearedGroups, _ := snapshot["clearedGroups"].(map[string]any)
+	clearedActors, _ := snapshot["clearedActors"].(map[string]any)
+	var commands []storySensorCommand
+	for _, group := range cohort.Groups {
+		members, err := missionSquadMembers("the-archive", scene, cohort.Registry, group.Name)
+		if err != nil {
+			return nil, err
+		}
+		counts := append([]int16(nil), group.Counts...)
+		if clearedGroups[group.Name] == true {
+			counts = make([]int16, len(counts))
+		}
+		definition := missionSquadDefinition{Registry: cohort.Registry, Name: group.Name, Objective: cohort.Objective, Selector: group.Selector, Attachment: group.Attachment, Members: members}
+		for _, actor := range theArchiveFixedActors {
+			if actor.Map == cohort.MapBubble && actor.Squad == group.Name {
+				definition.FixedActors = append(definition.FixedActors, missionFixedActorDefinition{Name: actor.Name, SquadIndex: int(actor.SquadIndex), MemberNameHash: actor.Member, State: ActorSensorState{Enabled: clearedActors[actor.ID] != true}})
+			}
+		}
+		batch, err := missionSquadCommands(scene, definition, counts, true)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, batch...)
+	}
+	return commands, nil
+}
+
+func theArchivePopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	mapBubble := int32(-1)
+	if snapshot["scene"] == "hall" {
+		mapBubble = 0
+	} else if snapshot["scene"] == "vault" {
+		mapBubble = 26
+	}
+	interaction := ""
+	for _, binding := range theArchiveInteractions {
+		if binding.ID == id {
+			interaction = id
+		}
+	}
+	commands := theArchiveInteractionCommands(mapBubble, interaction)
+	commands = append(commands, theArchivePlayerTokens(interaction))
+	if mapBubble == 0 && snapshot["accessOpened"] == true {
+		commands = append(commands, theArchiveDoor(1))
+	}
+	if _, ok := theArchiveCohorts[id]; ok {
+		batch, err := theArchiveCohortCommands(id, snapshot)
+		if err != nil {
+			return nil, err
+		}
+		return append(commands, batch...), nil
+	}
+	switch id {
+	case "access", "vault", "core", "repair-1", "repair-2", "extract", "finished":
+		return commands, nil
+	default:
+		return nil, fmt.Errorf("unknown Archive encounter %q", id)
+	}
+}

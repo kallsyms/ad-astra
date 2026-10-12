@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
+	"fmt"
 	"io"
 	"testing"
 )
@@ -39,6 +41,42 @@ func TestReadFrameBuffersShortReads(t *testing.T) {
 	}
 	if plain.ID != 0xfa || plain.Context != 7 {
 		t.Fatalf("plaintext = %+v", plain)
+	}
+}
+
+func TestReadFrameDistinguishesBoundaryEOFAndTruncation(t *testing.T) {
+	// Independent literal framing: marker, kind, big-endian body length, body.
+	wire := []byte{0x01, FrameKindClear, 0, 0, 0, 3, 0xaa, 0xbb, 0xcc}
+	for length := range len(wire) {
+		t.Run(fmt.Sprintf("prefix-%d", length), func(t *testing.T) {
+			_, err := ReadFrame(bytes.NewReader(wire[:length]), 1024)
+			want := io.ErrUnexpectedEOF
+			if length == 0 {
+				want = io.EOF
+			}
+			if !errors.Is(err, want) {
+				t.Fatalf("prefix length %d: error = %v, want %v", length, err, want)
+			}
+		})
+	}
+	reader := bytes.NewReader(wire)
+	frame, err := ReadFrame(reader, 1024)
+	if err != nil || frame.Kind != FrameKindClear || !bytes.Equal(frame.Body, []byte{0xaa, 0xbb, 0xcc}) {
+		t.Fatalf("complete frame = %+v, error = %v", frame, err)
+	}
+	if _, err := ReadFrame(reader, 1024); !errors.Is(err, io.EOF) {
+		t.Fatalf("close after complete frame = %v, want EOF", err)
+	}
+}
+
+func TestReadFrameEmptyBodyCompletesBeforeBoundaryEOF(t *testing.T) {
+	reader := bytes.NewReader([]byte{0x01, FrameKindClear, 0, 0, 0, 0})
+	frame, err := ReadFrame(reader, 1024)
+	if err != nil || frame.Kind != FrameKindClear || len(frame.Body) != 0 {
+		t.Fatalf("empty complete frame = %+v, error = %v", frame, err)
+	}
+	if _, err := ReadFrame(reader, 1024); !errors.Is(err, io.EOF) {
+		t.Fatalf("close after empty complete frame = %v, want EOF", err)
 	}
 }
 

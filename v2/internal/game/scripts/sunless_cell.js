@@ -1,0 +1,313 @@
+(function(ctx, variant) {
+    var common = AuthoredStrikeCommon;
+    var swordQuest = !!(variant && variant.swordQuest);
+    // The opening Wizard-clear door is described by the retail guide. These
+    // three normal Wizard squads and their AI routes are authored; requiring
+    // all admitted Wizard cohorts is explicit finite reconstruction policy.
+    var fountsWizards = ["sq_wizard1", "sq_wizard2", "sq_anchor_wizard"];
+    // Unique authored choices identify Cleaver/Arc, Boomer/Void and the
+    // Taken/Solar Warden. The identity join is preserved with its guide limits.
+    var wardens = [
+        {name:"sq_blademaster0", credit:"sunless.arc"},
+        {name:"sq_blademaster1", credit:"sunless.void"},
+        {name:"sq_blademaster2", credit:"sunless.solar"}
+    ];
+    var waves = [
+        ["sq_terrace_left", "sq_terrace_right"],
+        ["sq_suppress_left", "sq_suppress_right"],
+        ["sq_stormers_weak", "sq_stormers_strong"],
+        ["sq_door_bouncer", "sq_door_enforcer", "sq_door_guardian"]
+    ];
+    function objective(phase, id) {
+        ctx.state.phase = phase;
+        ctx.emit("objective.activate", {id:id});
+    }
+    function encounter(id) { ctx.emit("encounter.activate", {id:id}); }
+    function startFounts() {
+        encounter("founts_reset");
+        encounter("founts");
+        objective("founts", "approach");
+    }
+    function startAsylum() {
+        ctx.state.runes = {};
+        ctx.state.wave = 0;
+        objective("runes", "runes");
+        encounter("runes_arm");
+        if (!ctx.state.asylumVisited) {
+            ctx.state.asylumVisited = true;
+            encounter("asylum_initial");
+        }
+    }
+    function restoreCompletedAsylum() {
+        // Scene reconstruction closes the exit and forgets local authority.
+        // Keep the earned runes/waves while restoring travel through this
+        // Current, until actual Crypts admission takes checkpoint ownership.
+        objective("travel", "crypts");
+        encounter("runes_complete");
+        encounter("asylum_open");
+        encounter("after_door");
+    }
+    function startCell() {
+        ctx.state.bossAdds = 0;
+        ctx.state.enraged = false;
+        ctx.state.descended = false;
+        ctx.state.wardens = {};
+        ctx.state.questKills = {};
+        ctx.state.questCredits = {};
+        ctx.state.questReconciliation = null;
+        encounter("cell_reset");
+        if (swordQuest) encounter("wardens_reset");
+        objective("cell_intro", "cell_intro");
+    }
+    function reconcileWarden(index) {
+        var name = wardens[index].name;
+        var warden = ctx.state.wardens[name];
+        var kill = ctx.state.questKills[name];
+        // Quota exhaustion also includes failed placements. It corroborates
+        // the generation but never substitutes for the terminal combat event.
+        if (!warden || !kill || warden.completedGeneration !== kill.authorityGeneration ||
+            warden.retired || kill.requiresDeathWitness) return;
+        warden.retired = true;
+        // A sealed eligible terminal kill keeps its existing demand until
+        // quota corroboration arrives. Retirement never admits a new actor.
+        encounter("warden_retire_" + index);
+    }
+    function creditSwordQuest() {
+        if (!swordQuest || !common.actorDead(ctx.state, "darkblade")) return;
+        var boss = ctx.state.actors.darkblade;
+        var bossKill = ctx.state.questKills.darkblade;
+        if (!bossKill || bossKill.authorityGeneration !== boss.authorityGeneration) return;
+        wardens.forEach(function(definition) {
+            var warden = ctx.state.wardens[definition.name];
+            var kill = ctx.state.questKills[definition.name];
+            if (!warden || !warden.retired || !kill || ctx.state.questCredits[definition.credit]) return;
+            var elapsed = bossKill.atUnixMilli - kill.atUnixMilli;
+            if (elapsed < 0 || elapsed > 30000) return;
+            ctx.state.questCredits[definition.credit] = true;
+            ctx.emit("strike.quest.credit", {id:definition.credit});
+        });
+    }
+    function sealSwordReconciliation() {
+        if (!swordQuest) return;
+        var boss = ctx.state.actors.darkblade;
+        var bossKill = ctx.state.questKills.darkblade;
+        var eligible = {};
+        if (bossKill && bossKill.authorityGeneration === boss.authorityGeneration) {
+            wardens.forEach(function(definition) {
+                var kill = ctx.state.questKills[definition.name];
+                var warden = ctx.state.wardens[definition.name];
+                if (!warden || !kill || kill.requiresDeathWitness ||
+                    (warden.authorityGeneration !== undefined && warden.authorityGeneration !== kill.authorityGeneration)) return;
+                var elapsed = bossKill.atUnixMilli - kill.atUnixMilli;
+                if (elapsed >= 0 && elapsed <= 30000) eligible[definition.name] = kill.authorityGeneration;
+            });
+        }
+        // Only facts admitted before the proven boss death can be reconciled.
+        // Completion continues immediately; later kills cannot enlarge this set.
+        ctx.state.questReconciliation = {
+            scene:ctx.state.scene, epoch:ctx.state.sceneEpoch,
+            observationEpoch:ctx.state.observationEpoch, eligible:eligible
+        };
+    }
+    function acceptSealedWardenQuota(event) {
+        var sealed = ctx.state.questReconciliation;
+        return ctx.state.completed && sealed && !ctx.state.interrupted &&
+            event.scene === sealed.scene && event.scene === ctx.state.scene &&
+            event.epoch === sealed.epoch && event.epoch === ctx.state.sceneEpoch &&
+            event.observationEpoch === sealed.observationEpoch &&
+            event.observationEpoch === ctx.state.observationEpoch &&
+            Object.prototype.hasOwnProperty.call(sealed.eligible, event.name) &&
+            event.authorityGeneration === sealed.eligible[event.name] &&
+            event.generation === event.authorityGeneration;
+    }
+    function finish() {
+        if (ctx.state.phase !== "darkblade" || !common.actorDead(ctx.state, "darkblade")) return;
+        sealSwordReconciliation();
+        creditSwordQuest();
+        ctx.state.completed = true;
+        ctx.state.phase = "mission_complete";
+        encounter("finished");
+        ctx.emit("strike.quest.credit", {id:"sunless.complete"});
+        ctx.emit("activity.complete", {id:"sunless-cell"});
+    }
+    ctx.on("activity.ready", function() {
+        if (ctx.state.ready) return;
+        common.initialize(ctx.state);
+        ctx.state.ready = true;
+        ctx.state.fountsComplete = false;
+        ctx.state.asylumComplete = false;
+        objective("approach", "approach");
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (!ctx.state.ready || ctx.state.completed || ctx.state.interrupted ||
+            event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch ||
+            ctx.state.scene === event.id) return;
+        common.enterScene(ctx.state, event.id);
+        if (event.id === "founts") {
+            if (!ctx.state.fountsComplete) startFounts();
+            else encounter("founts_open");
+        } else if (event.id === "asylum" && ctx.state.fountsComplete) {
+            if (!ctx.state.asylumComplete) startAsylum();
+            else restoreCompletedAsylum();
+        } else if (event.id === "crypts" && ctx.state.asylumComplete) {
+            startCell();
+            if (!ctx.state.cryptsVisited) {
+                ctx.state.cryptsVisited = true;
+                encounter("shriekers");
+            }
+        }
+    });
+    ctx.on("strike.object", function(event) {
+        if (ctx.state.phase !== "runes" || ctx.state.scene !== "asylum" ||
+            (event.name !== "rune_left" && event.name !== "rune_right")) return;
+        var object = common.observeObject(ctx.state, event);
+        if (!object || !object.interactionAccepted || ctx.state.runes[event.name]) return;
+        ctx.state.runes[event.name] = true;
+        encounter(event.name);
+        if (!ctx.state.runes.rune_left || !ctx.state.runes.rune_right) {
+            ctx.emit("objective.activate", {id:"runes"});
+            return;
+        }
+        ctx.state.wave = 1;
+        encounter("runes_complete");
+        objective("defense", "defense");
+        encounter("wave_1");
+    });
+    ctx.on("strike.squad", function(event) {
+        if (ctx.state.phase === "founts") {
+            if (ctx.state.scene !== "founts" || fountsWizards.indexOf(event.name) < 0 ||
+                !common.observeSquad(ctx, event)) return;
+            if (!fountsWizards.every(function(name) {
+                return ctx.state.squads[name] && ctx.state.squads[name].cleared;
+            })) return;
+            ctx.state.fountsComplete = true;
+            encounter("founts_open");
+            objective("approach", "asylum");
+            return;
+        }
+        var wardenIndex = wardens.findIndex(function(definition) { return definition.name === event.name; });
+        if (wardenIndex >= 0) {
+            if (!swordQuest) return;
+            var late = acceptSealedWardenQuota(event);
+            if (!late && (ctx.state.phase !== "darkblade" || !common.accept(ctx.state, event))) return;
+            var warden = ctx.state.wardens[event.name];
+            if (!warden || warden.retired) return;
+            MissionCommon.observeQuotaClear(warden, event);
+            // Keep positive authority demand until the terminal incident has
+            // also arrived; retiring on quota first would discard that proof.
+            reconcileWarden(wardenIndex);
+            if (late) creditSwordQuest();
+            return;
+        }
+        if (ctx.state.phase !== "defense") {
+            if (waves.some(function(names) { return names.indexOf(event.name) >= 0; })) return;
+            common.observeSquad(ctx, event);
+            return;
+        }
+        var required = waves[ctx.state.wave - 1];
+        if (required.indexOf(event.name) < 0 || !common.observeSquad(ctx, event)) return;
+        if (!required.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared; })) return;
+        if (ctx.state.wave < waves.length) {
+            ctx.state.wave++;
+            encounter("wave_" + ctx.state.wave);
+        } else {
+            ctx.state.asylumComplete = true;
+            objective("travel", "crypts");
+            encounter("asylum_open");
+            encounter("after_door");
+        }
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "crypts" || !ctx.state.asylumComplete) return;
+        if (event.name === "bridge" && !ctx.state.bridgeVisited) {
+            ctx.state.bridgeVisited = true;
+            encounter("bridge");
+        } else if (event.name === "descended" && ctx.state.phase === "cell_intro") {
+            ctx.state.descended = true;
+            objective("darkblade", "darkblade");
+            encounter("darkblade");
+        }
+    });
+    ctx.on("strike.actor", function(event) {
+        if (ctx.state.phase !== "darkblade" || event.name !== "darkblade") return;
+        var health = common.observeActor(ctx.state, event);
+        finish();
+        if (ctx.state.completed || health === null || health <= 0) return;
+        // Quarter-health support waves, rounded to the native four-bit
+        // vitality samples. They never create an artificial immunity gate.
+        [11, 7, 3].forEach(function(threshold, index) {
+            if (health <= threshold && ctx.state.bossAdds <= index) {
+                ctx.state.bossAdds = index + 1;
+                encounter("boss_adds_" + (index + 1));
+                if (swordQuest) {
+                    ctx.state.wardens[wardens[index].name] = {};
+                    // The authored named Wardens and their order are known;
+                    // these quarter-health admission points are reconstructed.
+                    encounter("warden_" + index);
+                }
+            }
+        });
+        // Guides place the helmet break near15%. The package independently
+        // establishes boss_phase2 as its trigger, not this exact threshold.
+        if (health <= 2 && !ctx.state.enraged) {
+            ctx.state.enraged = true;
+            encounter("enrage");
+        }
+    });
+    ctx.on("strike.quest.kill", function(event) {
+        if (!swordQuest || ctx.state.phase !== "darkblade" || !common.accept(ctx.state, event) ||
+            !Number.isSafeInteger(event.atUnixMilli) || event.atUnixMilli < 0 ||
+            !Number.isInteger(event.authorityGeneration) || event.authorityGeneration < 0) return;
+        var index = wardens.findIndex(function(definition) { return definition.name === event.name; });
+        if (event.name !== "darkblade" && (index < 0 || !ctx.state.wardens[event.name])) return;
+        var previous = ctx.state.questKills[event.name];
+        if (previous && previous.authorityGeneration === event.authorityGeneration) return;
+        ctx.state.questKills[event.name] = {
+            atUnixMilli:event.atUnixMilli, authorityGeneration:event.authorityGeneration,
+            requiresDeathWitness:event.requiresDeathWitness === true
+        };
+        if (index >= 0) reconcileWarden(index);
+    });
+    ctx.on("strike.actor.killed", function(event) {
+        if (ctx.state.phase !== "darkblade" || event.name !== "darkblade") return;
+        common.observeKill(ctx.state, event);
+        finish();
+    });
+    ctx.on("strike.observation.restarted", function() {
+        if (ctx.state.ready) common.restartObservations(ctx.state);
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        // The shared checkpoint handshake publishes only scene and the next
+        // scene epoch after verified owned death/reload; no observation epoch.
+        if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
+            event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        common.retry(ctx.state);
+        ctx.state.sceneEpoch = event.epoch;
+        if (ctx.state.scene === "founts") {
+            if (!ctx.state.fountsComplete) startFounts();
+            else encounter("founts_open");
+        } else if (ctx.state.scene === "asylum" && ctx.state.fountsComplete) {
+            if (!ctx.state.asylumComplete) startAsylum();
+            else restoreCompletedAsylum();
+        } else if (ctx.state.scene === "crypts" && ctx.state.asylumComplete) startCell();
+    });
+    ctx.on("combat.report", function(event) {
+        if (!ctx.state.ready || ctx.state.completed) return;
+        if (event.kind === "death" && event.solo === true &&
+            (ctx.state.scene === "founts" || ctx.state.scene === "asylum" ||
+             ctx.state.scene === "crypts")) ctx.state.interrupted = true;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+            MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+    });
+    ctx.on("player.respawned", function(event) {
+        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            ctx.state.interrupted = false;
+            common.restartObservations(ctx.state);
+        }
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"sunless-cell"});
+    });
+})

@@ -136,3 +136,138 @@ class LimitMaintenanceTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d,patch('rpcs3_vitality_assist.inspect',side_effect=states),patch('rpcs3_vitality_assist.time.monotonic',return_value=0),patch('rpcs3_vitality_assist.time.sleep'):
                 with self.assertRaises(RuntimeError):maintain_limits(c,1,Path(d)/'receipt.jsonl')
             c.write_many.assert_not_called()
+
+
+class CombinedAssistanceTests(unittest.TestCase):
+    def state(self, limits):
+        return dict(pid=7, owner=123, component=0x60001000, limits=list(limits))
+
+    def run_assistance(self, observations, guards, *, write_error=None,
+                       bad_verification=False):
+        import json
+        import tempfile
+        from unittest.mock import Mock, patch
+        from rpcs3_vitality_assist import combined_assistance, OFFSETS
+
+        baseline = self.state([65, 65, 85, 85])
+        probe = Mock()
+        probe.read.side_effect = observations
+        probe.guard.side_effect = guards
+        client = Mock()
+        clock = [0.0]
+        memory = {}
+        for offset, value in zip(OFFSETS, baseline['limits']):
+            memory[baseline['component']+offset] = struct.unpack(
+                '>I', struct.pack('>f', value))[0]
+        for offset in (0x4E0, 0x4EC, 0x508, 0x514):
+            memory[baseline['component']+offset] = struct.unpack(
+                '>I', struct.pack('>f', .25))[0]
+
+        def read_many(requests):
+            if requests == [('read32', baseline['component']+offset)
+                            for offset in (0x4D0, 0x4D4)]:
+                return [4, 0x80802C31]
+            if bad_verification and client.write_many.called:
+                return [0 for _ in requests]
+            return [memory[address] for _, address in requests]
+
+        def write_many(writes):
+            if write_error is not None:
+                raise write_error
+            for _, address, word in writes:
+                memory[address] = word
+            clock[0] = 2.0
+
+        client.read_many.side_effect = read_many
+        client.write_many.side_effect = write_many
+        self.client, self.probe = client, probe
+        with tempfile.TemporaryDirectory() as directory, \
+                patch('rpcs3_vitality_assist.inspect', return_value=baseline), \
+                patch('rpcs3_assist_probe.OwnedComponentProbe', return_value=probe), \
+                patch('rpcs3_vitality_assist.time.monotonic', side_effect=lambda: clock[0]), \
+                patch('rpcs3_vitality_assist.time.sleep', side_effect=lambda delay: clock.__setitem__(0, clock[0]+delay)):
+            path = Path(directory)/'receipt.jsonl'
+            try:
+                combined_assistance(client, 1, path)
+            finally:
+                self.receipts = [json.loads(line) for line in path.read_text().splitlines()]
+
+    def test_prewrite_native_reset_reacquires_before_one_verified_write(self):
+        baseline = self.state([65, 65, 85, 85])
+        boosted = self.state([6500, 6500, 8500, 8500])
+        self.run_assistance([boosted, baseline], [baseline, baseline, boosted])
+        self.client.write_many.assert_called_once()
+        self.assertEqual(self.probe.read.call_count, 2)
+        self.assertEqual([row['status'] for row in self.receipts],
+                         ['started', 'observed', 'prewrite_limits_changed',
+                          'observed', 'planned', 'written'])
+        changed = self.receipts[2]
+        self.assertEqual(changed['previous'], boosted['limits'])
+        self.assertEqual(changed['current'], baseline['limits'])
+        self.assertEqual(changed['attempt'], 1)
+        # The discarded boosted observation proposed damage-only writes;
+        # the fresh baseline must instead raise limits and clear damage.
+        self.assertEqual(len(self.client.write_many.call_args.args[0]), 8)
+
+    def test_prewrite_boost_is_reacquired_without_compounding(self):
+        baseline = self.state([65, 65, 85, 85])
+        boosted = self.state([6500, 6500, 8500, 8500])
+        self.run_assistance([baseline, boosted], [boosted, boosted, boosted])
+        self.client.write_many.assert_called_once()
+        self.assertEqual(len(self.client.write_many.call_args.args[0]), 4)
+        self.assertTrue(all(word == 0 for _, _, word in self.client.write_many.call_args.args[0]))
+
+    def test_unknown_or_different_baseline_transition_never_writes(self):
+        baseline = self.state([65, 65, 85, 85])
+        for limits in ([66, 65, 85, 85], [8250, 8250, 8500, 8500],
+                       [82.5, 82.5, 85, 85], [float('nan'), 65, 85, 85]):
+            with self.subTest(limits=limits):
+                with self.assertRaisesRegex(RuntimeError, 'limits changed before write'):
+                    self.run_assistance([baseline], [self.state(limits)])
+                self.client.write_many.assert_not_called()
+                self.assertEqual(self.receipts[-1]['status'], 'failed')
+
+    def test_repeated_known_transitions_are_bounded_without_writes(self):
+        from rpcs3_vitality_assist import MAX_PREWRITE_LIMIT_TRANSITIONS
+        baseline = self.state([65, 65, 85, 85])
+        boosted = self.state([6500, 6500, 8500, 8500])
+        attempts = MAX_PREWRITE_LIMIT_TRANSITIONS+1
+        with self.assertRaisesRegex(RuntimeError, 'limits kept changing before write'):
+            self.run_assistance([boosted]*attempts, [baseline]*attempts)
+        self.client.write_many.assert_not_called()
+        self.assertEqual(self.probe.read.call_count, attempts)
+        self.assertEqual(self.receipts[-1]['status'], 'failed')
+
+    def test_same_probe_suspends_read_only_and_revalidates_before_write(self):
+        from rpcs3_assist_probe import AssistSuspended
+        baseline = self.state([65, 65, 85, 85])
+        boosted = self.state([6500, 6500, 8500, 8500])
+        self.run_assistance([AssistSuspended('following camera'), baseline],
+                            [baseline, boosted])
+        self.client.write_many.assert_called_once()
+        self.assertEqual([row['status'] for row in self.receipts],
+                         ['started', 'suspended', 'observed', 'planned', 'written'])
+
+    def test_lifetime_change_after_read_only_reset_never_writes(self):
+        baseline = self.state([65, 65, 85, 85])
+        boosted = self.state([6500, 6500, 8500, 8500])
+        with self.assertRaisesRegex(RuntimeError, 'player lifetime changed'):
+            self.run_assistance([boosted, RuntimeError('player lifetime changed')],
+                                [baseline])
+        self.client.write_many.assert_not_called()
+
+    def test_possibly_applied_write_or_failed_verification_is_never_retried(self):
+        from rpcs3_assist_probe import AssistSuspended
+        baseline = self.state([65, 65, 85, 85])
+        boosted = self.state([6500, 6500, 8500, 8500])
+        for options, guard in [
+                ({'write_error': RuntimeError('uncertain write')}, boosted),
+                ({'bad_verification': True}, boosted),
+                ({}, AssistSuspended('camera changed after write'))]:
+            with self.subTest(options=options, guard=guard):
+                with self.assertRaises(RuntimeError):
+                    self.run_assistance([baseline], [baseline, guard], **options)
+                self.client.write_many.assert_called_once()
+                self.assertEqual(self.probe.read.call_count, 1)
+                self.assertEqual([row['status'] for row in self.receipts][-2:],
+                                 ['planned', 'failed'])

@@ -43,6 +43,12 @@ def placement(blob, offset):
         elif schema == 0x808003de:
             argument.update(kind="player_spawn_table", resource=f"{package.word(blob, node + 8):08x}",
                             native_consumer="00c15e40", unresolved=False)
+        elif schema == 0x808028fa:
+            # The placed device wrapper resolves a named map device group;
+            # +8 is a relative string, not a numerical device identifier.
+            argument.update(kind="device_group_binding",
+                            device_group=package.name_at(blob, node + 8),
+                            unresolved=False)
         elif schema == 0x80802b15:
             # 004a742c matches each key against definition+60's named slots,
             # validates the selected value against that slot's choices, and

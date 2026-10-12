@@ -104,7 +104,11 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
 		return nil
 	}
-	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
+	identity, admitted := a.missionCombatEventIdentity(s, req, kind, serial)
+	if !admitted {
+		return nil
+	}
+	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
 	if a.isCrotasEnd() && kind == "death" {
 		event.Data["personal"] = s.restorationSocket == 1
 		event.Data["epoch"] = a.game.Snapshot().State["sceneEpoch"]

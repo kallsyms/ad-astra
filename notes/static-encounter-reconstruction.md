@@ -98,6 +98,19 @@ They are not runtime identities and do not carry authority generations.
 | 55/56/58/60/61 | Bubble reference/path/volume/phase/slot reference | Named resources may have no wire schemas; do not emit every named slot as a sensor. |
 | 59 | Meaning unresolved | Named slots include `crystal`, `barriers`, objective containers and bridge assemblies. Their presence does not prove a wire controller or a scripting interface. |
 
+For a phase-owned return trigger, separate volume proximity from when its
+controller is armed. Ishtar's accepted completion kept F29:31 disabled through
+defense, enabled it after the final required quota, then received an owned2665
+from current occupancy about0.43 seconds later. This is evidence that this
+controller can report after enabling while the player is already in its volume;
+it does not require an invented second interaction. Last Array's old baseline
+enabled F29:23 at scene entry, consuming its approach before defense. Its normal
+correction now keeps it unarmed until finish and requires a fresh report.
+Cold initializer commands are first-wins, so replace the exact baseline State
+before construction rather than append another command with the same key.
+See the [native order](../captures/rpcs3/analysis/20261011-ishtar-collective-completion-native/independent-review.json)
+and [finish controls](../captures/rpcs3/analysis/20261011-last-array-finish-approach-composition/receipt.json).
+
 Families5/6/37/40 were already documented or implemented elsewhere; their
 previous absence here was a catalogue omission, not a new protocol discovery.
 See `notes/package-sensor-state.md` and `v2/internal/bap/sensor_commands.go`.
@@ -378,6 +391,17 @@ the impulse definition and its description at root+4c. The description's
 reference chain, offsets and hashes are preserved in
 `captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json`.
 Native sword hits and the shield lifecycle remain acceptance requirements.
+The exporter also preserves each impulse's authored amount pair, category and
+property bits separately from restoration overrides. Shadow Thief's three boss
+damage holders reference impulses with paired amounts 5600, 12600 and 11200 despite
+having empty behavior arrays. Empty overrides therefore do not mean no damage.
+Their compact chain is in
+`captures/ps3/analysis/20261008-shadow-thief/authored-damage-impulses.json`.
+Native event callback 00451260 selects the event entity or, when action+78 is set,
+its parent; it then builds an impulse through 0043e220 and invokes 004320d0.
+The target flag is exported as `target_parent_entity`. Downstream damage routing,
+level scaling and holder activation remain separate contracts; these raw amounts
+must not be converted directly into server-side boss health fractions.
 The exporter leaves behavior variants explicitly unresolved and does
 not infer final scaled hit points from `base_vitality`. Keep these rules native;
 do not add a second server damage model merely because a raid guide describes
@@ -616,3 +640,370 @@ spawn, which is why map identity alone cannot restore a late encounter.
 The independent Lens fixture and decoded groups are in
 `tools/tests/fixtures/crota-spawn-points.json` and
 `captures/ps3/analysis/20261007-encounter-workflow/crota-spawn-points.json`.
+
+Player spawn placement tables also belong to the **destination map graph**,
+which is separate from the scenario's sensor resource lists. For PS3 1.24,
+destination `81004002` (Venus) has a map-reference array `8080410a` at+0c and
+name-table `80800636` at+4. Each map has an array `80800767` at+4, referring to
+resource containers `80800343`. Each container has an array `80804109` at+14,
+referring to placement tables `808009a2`. Follow their exact `808003de`
+arguments to player spawn tables as above. Name-table rows `808006db` are24
+bytes, with bubble hash+8 and map index+10; several named subareas can share a
+map, and negative map indices do not designate a playable slice.
+
+`tools/package_destination_map.py` exports this join and missing dependency
+requests. It preserves container words+4/+8/+c/+10 as unknown layer metadata, rather
+than assuming every resource layer is active. It also preserves placement
+transforms without treating them as a proven transform of spawn-table rows.
+The scoped Commons/map15 table `8100a6d3` predicts the native Nexus build4
+initial position within2cm. Map7/N/GEN resolves separately to `8100504f`;
+shared table `8100edeb` has no spawn rows. This supplies map membership for the
+previously unscoped Venus spawn-table survey. The full join and source hashes
+are in `captures/ps3/analysis/20261008-strike-inventory/venus/nexus-map-spawns.json`.
+Neither that agreement nor a named spawn group proves arbitrary teleport
+collision is loaded: retain the ownership/floor guards and ordinary movement
+across boundaries.
+
+Pass `--scenario` to resolve bubble hashes through the scenario's exact localized
+string bank: scenario+24 references `8080035a`, whose+0c selects the English
+resource. Reuse `client_error_catalog.decode_bank` for the string codec. Hashes
+are not globally unique: `1ad5e415` means Ishtar Commons in Venus bank `81656cea`
+but Tower Plaza in bank `80c8800a`. A merged string dictionary can silently assign
+the wrong destination name. Unresolved strings remain null. The complete
+`map-<destination>-spawns.json` artifacts in
+`captures/ps3/analysis/20261008-strike-inventory/` include this scope and source
+hashes. They establish map1 as Ash Coves and map23 as Winter's Lair on Venus.
+
+For travel investigation, compare named spawn groups in neighboring map
+exports before following an objective marker up arbitrary geometry. The same
+nondefault group can place player entries on either side of a connection:
+Mars `b72b95e3` has map13 entries around[-609,-1086,-245] and map25 entries
+around[-553,-1076,-245]; Venus `f46be2ba` has map28 entries around[246,-487,9]
+and map21 entries around[276,-472,11]. These are **candidate approaches**, not
+an inferred portal edge or proof that a gate is open. Generic group hashes
+such as `default` can recur across unrelated maps. Use the already loaded
+source map, preserve ownership/physics guards, inspect the settled landing,
+and walk the boundary normally. Record actual transition and mission evidence
+separately from assisted travel. Mars provenance is in
+`captures/ps3/analysis/20261008-strike-inventory/undying-authored-spawns.json`.
+
+### Geometry-backed landing candidates
+
+`tools/package_havok_convex.py` reads only the PS3 32-bit big-endian
+`hk_2012.2.0-r1` profile. It validates fixups and bounds and reconstructs actual
+upward convex faces; a bounding-box top is not a floor. Compressed meshes,
+body transforms, filters and activation remain unresolved. Sunless's decoded
+outer ring height agreed with native player support, but the neutral player
+was carried around the ring and failed the unchanged stationarity guard.
+An authored transform therefore does not establish stationary support. The
+source join and uncertainty are in
+`captures/rpcs3/analysis/20261008-strike-trials/sunless-static-collision-landings.json`.
+
+One compressed-container profile is now recovered separately:
+`tools/package_havok_local_convex.py` accepts only a single HK2012 section with
+the `0x11` local convex record stream, as in Will shape `80ce0a94`. It decodes
+BE32 positions with 11/11/10 bits over serialized local bounds, requires all six
+bound endpoints and complete stream consumption, applies an explicit native
+`hkQsTransform`, and reconstructs supporting hull faces. General triangle or
+mixed compressed meshes remain unsupported. The source bytes, strict package
+block provenance and independent validator are in
+`captures/ps3/analysis/20261009-strike-landings/will-sniper-upper-support.json`;
+the exact join is in `notes/will-sniper-roof-geometry.md`.
+
+The same single-section `0x11` profile supports odd vertex counts with four
+zero padding bytes at the end of that primitive's eight-byte storage units.
+The reader checks this padding separately, retains it as source evidence and
+requires contiguous record starts and complete consumption. Six retained Dust
+resources reproduce all authored endpoints across 68 hulls, 17 with odd counts;
+their bytes and verified package blocks are in
+`captures/ps3/analysis/20261009-local-convex-odd-count/retained-byte-fixture.json`.
+Static render strides 4/20 and mixed compressed shapes remain unsupported.
+
+This profile supplies collision vertex faces without a runtime convex-margin
+or player-root-origin correction. Will's selected face was at Z95.884378, while
+the first owned root after relocation was Z95.647842. The unchanged strict
+settle check failed, with no retry, accepted floor or combat pass. Preserve
+those heights separately; neither endpoint agreement nor authored map
+membership resolves collision margins, active layers or clearance above a
+surface. No numerical correction is authorized by that failed receipt.
+
+Undying Current88/map11 also has a regular convex face at
+`(-531.743832, -547.725095, -154.754270)`, with 1.027m of XY edge clearance
+and serialized convex radius zero. The exact resource0 collision-table join,
+compound instance427/import `i5`, raw shape bytes, transform and verified
+compressed-block provenance are in
+`captures/ps3/analysis/20261009-strike-landings/undying-entry-platform-support.json`.
+Standing clearance remains unqualified because a separate compressed-mesh
+instance overlaps this face. The trial reached native Still There before the
+proposed relocation; no floor, stationarity or combat pass is claimed.
+
+Winter's Run Current176/map22 has a recovered local-convex support face at
+`(-586.519573, 1029.999999, 11.638384)`, with 2.446m of XY edge clearance.
+Primary resource `8100cc9f` joins collision table `8100cc9a`, descriptor
+`8100ccaf` and compound `8100cd5c` instance 615/import `i14` to shape
+`8100d81f`. The existing single-section `0x11` decoder consumes both primitives
+and reproduces all six shape bounds. A scoped standing-band bounds query found
+no external overlap at this face; it covers 319 of 807 compound instances and
+does not qualify other layers, loaded collision, actor clearance or line of
+sight. A closer face at(-591.5,1035.004) was excluded because a central-rock
+shape's bounds overlap its standing band. Exact raw spans, package block hashes
+and the unattempted one-trial candidate are retained in
+`captures/ps3/analysis/20261009-strike-landings/winters-run-arena-ledge-support.json`.
+
+A second bounded Winter candidate uses compound instance 230/import `i21`,
+shape `8100d2b7` primitive 20: its horizontal cap is at
+`(-601.753020, 1044.243668, 7.048637)` with 2.845m of XY edge clearance.
+This exact two-section `0x11` record stream consumes 202 hull records and
+1100 eight-byte vertex words; odd vertex counts consume the next whole word.
+All six decoded bounds agree with the source, and the cap reaches its
+transformed maximum Z. The checked-in single-section decoder remains unchanged.
+The lower slab near(-599.014,1044.132,1.725) was conservatively excluded because
+other reconstructed hulls overlap its standing band. That geometric exclusion
+does not establish active collision filters, NPC obstruction or failed native
+access. Exact source spans and the scoped clearance limits are retained in
+`captures/ps3/analysis/20261009-strike-landings/winters-run-arena-lower-support.json`.
+
+For `80801b2e` mode3 terrain render geometry, run
+`tools/package_terrain_render.py <root> <raw-positions> <raw-indices> --near X Y`.
+Eight-byte vertices contain signed16 XY, signed16 Z and a constrained0/1 height
+carry. XY is `(short+rootOffset)/64`; Z is
+`(shortZ+carry*65536+rootOffsetZ)/8192+rootOffsetW*8`. Root offsets are at+30.
+The reader requires all six decoded bounds to agree with authored bounds and
+decodes `ffff`-restarted big-endian uint16 triangle strips. It anchors candidates
+to selected upward triangles, reconciles only nearby upward overlaps within
+the explicit0.10m default tolerance, and flags standing-band obstructions.
+Undying map25 block20 reproduces its bounds exactly; raw bytes, hashes,
+triangles and Current200-only validation plan are retained in
+`captures/rpcs3/analysis/20261008-strike-trials/undying-terrain-render-candidates.json`.
+The primary candidate later passed the unchanged guarded relocation in loaded
+Current200. Ordinary forward/back0.2s inputs then settled at
+`(-436.814423,-729.044128,-177.049622)`, with standing eyeheight, zero velocity,
+preserved ownership and a visible flat platform. This qualifies support near
+that measured point in Current200; mission credit and other surfaces remain
+separate evidence.
+
+For base static models, `tools/package_static_render.py` follows `80801ac6`
+descriptor+4/+8 to `808008b4` root and selected `808004ba` row (96bytes).
+Offsets in this path are hexadecimal.
+Row+4 has `80800175` 64-byte instance matrices; row+14 has `808043a5` mesh
+references. Mesh `80801ab5` has `80801bbf` 144-byte parts, scaleXYZ at+0,
+shiftXYZ at+10, position header at+30 and index header at+40. Decode BE signed16
+XYZ/32767, scale/shift, then the column-axis instance matrix. Supported position
+strides are8/12 and BE uint16 triangle lists. The reader requires finite,
+ordered authored bounds, XYZ containment and agreement at both Z endpoints.
+Pass `--descriptor TAG --near X Y --z-range MIN MAX` with verified tag extracts;
+the owning placement transform is a separate join. Sunless descriptor
+`8129b05d` reproduces the central triangle and candidate exactly, including
+2.14455m edge clearance. Height scoping excludes deep shaft geometry at the
+same XY; it does not establish which surface has active collision.
+
+Render triangles plus their authored transforms can support one bounded native
+trial when visible architecture agrees. They do not prove collision, other
+scene-object clearance, layer activation or residency in the loaded Current.
+Enemy positions do not supply player-floor proof. Preserve ownership and
+physics guards, never retry an uncertain write, and retain a settled player
+pose before promoting a candidate to a travel reference. The Sunless central
+pedestal is still a render-supported candidate in
+`captures/rpcs3/analysis/20261008-strike-trials/sunless-pedestal-render-candidate.json`.
+
+### Scoped activity points and visible objective navigation
+
+`package_encounter_graph.py` now decodes component `808008b0`: its paired
+`808003e0` bindings and `808005da` transforms join family44 key, authored name,
+map ordinal and position. It validates the name hash and unique binding; this
+is not a scan for plausible coordinates. The output `activity_points` is a
+HUD/navigation source, not collision evidence or a safe player landing.
+Pits config `80d568d0` supplies15 such points; normalized proof is in
+`captures/ps3/analysis/20261008-summoning-pits/activity-points.json`.
+
+Initial native Pits and Nexus trials exposed a presentation distinction:
+setting objective phase1 alone leaves Ghost's tracked-objective list empty.
+Established Lair/Crota presentation uses phase3; waypoint mode1 publishes a
+route target and mode8 an area target. New mission projections must supply
+the actual scoped point and its authored map/position, and clear retired
+waypoint lists. Player spawn and a drained objective outbox do not prove HUD
+presentation. Test the visible objective separately.
+
+### Writable expression inputs versus native getters
+
+An expression channel name alone is not a writable actor parameter.
+`package_expression_vm.py` exports the distinct scoped-name indexes at
+expression definition+88 (writable) and+90 (native getter input), alongside
+channel+2c's signed `writable_slot` and still-unknown+2e word. Names in an
+index may be scoped aliases rather than the channel's diagnostic name.
+
+Actor key8 (`ActorArgumentCommand`) reaches00289640→001fe454.
+001fdcdc/001fdbe8 search the writable-name index on interface808003e8;
+001fe344 updates the retained float4 slot and dirty bit. Setter lookup can
+fail for a valid getter name. For Taniks, body_vitality is getter channel8
+with slot-1, while shield_vitality is writable channel26 with slot7.
+SABER boss_phase is also absent from its writable expression index, so key8
+alone cannot drive it. This does **not** establish that a named input is
+globally read-only: the independent retained `ActorRouteState.Arguments` path
+applies both001fe454 and scalar setter001fe500 from0025697c. The latter searches
+interface808003ce and reaches the scalar-variable setter00c6d628. SABER's
+boss_phase is supplied by exactly that scalar component, so retained named
+authority can drive it without a writable expression slot. Trace both the
+consumer and the producer before declaring an input unavailable. The shared
+`storySensorCommand.ActorArguments` operation preserves allocation and other
+actor state while publishing this retained input. The independent
+Taniks fixture and the index-boundary regression are in
+`tools/tests/fixtures/taniks-expression-channels.json` and
+`tools/tests/test_package_expression_vm.py`.
+
+### Existing device controllers and object device arguments
+
+Family22 (`80803087` runtime) binds an existing device. Its `80803217`
+authority has three target(float32), revision(int16), immediate(bool) triples.
+Native00c8ad34 accepts positive revisions newer than live device counters;
+00c8aa24 exposes current values and applied int32 revisions in80803167.
+Targets clamp to[0,1]; immediate copies target into current without interpolation.
+
+Its channel order differs from family4's8080279a dynamic argument:
+
+| Family22 channel | Family4 channel | Native current/target | Applied revision |
+| --- | --- | --- | --- |
+| 0 | 2 | +190/+198 | +3f0 |
+| 1 | 0 | +78/+80 | +3e0 |
+| 2 | 1 | +2d8/+2e0 | +3e8 |
+
+`DeviceControllerState` and `storySensorCommand.DeviceTargets` preserve this
+native order. Target updates retain other channels, increment revisions for
+actual changes, and preserve a retry's revision. Family4 target changes require
+an already enabled object, so they cannot allocate or resurrect one. Decode
+the authored physical selector/collision relationship before choosing polarity.
+
+### Future story fixture work (2026-10-11)
+
+These are proposed improvements to the existing fixtures, not new runtime
+capabilities or additional gates on ordinary travel. The dated examples and
+remaining native limits are recorded in the
+[story follow-up addendum](../progress_logs/2026-10-10-strike-rollout-retrospective.md#2026-10-11-story-fixture-follow-ups).
+
+- Reuse one complete outer-handler admission fixture per adapter: main selection,
+  leased C03, heartbeat, actual Current/load, Ready-only, Started, and any
+  cinematic-to-playable transition. Cover replacement and failed whole writes.
+  Direct policy events or seeded readiness cannot establish this ordering. The
+  [272 startup case](../captures/ps3/analysis/20261011-the-dreadnaught-source/independent-source-review.json)
+  now checks it through real handlers; [native 272 intro and landing](../captures/ps3/analysis/20261011-the-dreadnaught-source/native-intro-and-landing/independent-review.json)
+  are independently accepted, with core gameplay still pending.
+- Record each producer's reporting service and required evidence. F1 consumes
+  finite category quotas; F2 uses the bound current actor lifetime and required
+  terminal witness; F35 requires its enabled producer and an actual owned target
+  and serial callback. Repeated source identities do not imply ordered unique
+  kills, and neither a death nor a quota supplies a pickup callback.
+- Test tokens and motion through the serving projector and successful whole-write
+  receipt. A State-only command walker misses merged updates; retained intent is
+  distinct from published authority. Keep Family22 channel0 and Family4 channel2
+  distinct, omit nil-State token updates from cold constructors, and qualify
+  endpoint polarity natively.
+- Cover every authored scene's cold defaults and earned restoration: named F16
+  checkpoint spawn, current-scene gates, F32 objective presentation, and phase
+  trigger withdrawal. Preserve durable old-serial rejection with a legitimate
+  new-serial positive after reconnect.
+- Keep native proof complete and small: safe inner body, bit length/padding,
+  source/owner/serial binding, once-only DB/quest/reward audit, and actual Results
+  to Orbit or automatic successor. Preserve an unverified write separately from
+  later natural support, and assist application separately from restoration.
+- Inventory traversal producers before combat: Ghost highlights, activation and
+  deactivation monitors, platform controllers and their scene ownership. The
+  [272 source comparison](../captures/ps3/analysis/20261011-the-dreadnaught-source/traversal-scan-scope/source-scope-comparison.json)
+  finds two distinct F63 highlight producers omitted by the initial adapter.
+  That source gap does not identify the blocked rubble, a scan's retail role or
+  a bridge motion endpoint. A traversal checklist remains proposed tooling.
+  Keep Ghost highlight/proximity scanners distinct from held Deploy/Hack
+  devices: the continuous272 retail chasm comparison uses NAV MODE and Ghost
+  to reveal platforms. F63 or a prompt label alone does not establish Square
+  input semantics; the exact controller and native chronology must qualify it.
+- Parameterize trial preparation with one run-directory identity and verify the
+  container mount, server binary, DB and emulator profile together. An unlaunched
+  Archive6 script inherited Archive5's mount and was caught during setup review.
+  The [reviewed presentation setup](../captures/rpcs3/analysis/20261011-archive-earned-results-presentation/independent-review.json)
+  retains the concrete boundary; a reusable launcher/manifest remains proposed,
+  with no current refactor or new travel gate.
+
+Current validated completion checks also compare each completing Story reward
+Kind with its registered and runtime Kind. The [Archive correction](../captures/rpcs3/analysis/20261011-archive-reward-kind-completion-composition/independent-source-review.json)
+preserves the original pending command and time, publishes saved counters before
+the award, and tests a failed statistics write followed by retry. Two exact
+Heroic/Nightfall regressions were [run separately](../captures/rpcs3/analysis/20261011-sword-crota-normal-composition/completion-variant-regression-addendum.json)
+after the initial test selector omitted their full names. Check actual executed
+test names when reusing results.
+
+The [completed-player readmission regression](../captures/rpcs3/analysis/20261011-completed-player-readmission-composition/independent-source-review.json)
+uses the real outer handlers to show that cached startup Playing could overwrite
+earned Results before a replacement player's Started report. The narrow guard
+preserves Results and the ordinary handshake; unfinished failed-write retry
+still passes. This validates source behavior, not corrected native presentation.
+
+Typed absent-only quest setup needs its complete seven-table grant delta,
+including default item talent state, plus immediate raw helper receipts. Existing
+selected-reference values can remain exact while their timestamps refresh. The
+[175 stopped setup review](../captures/ps3/analysis/20261011-sword-crota-trial-preflight/independent-release.json)
+records that distinction and preserves the refused first clone. This verifies
+eligibility preparation, not native mission credit.
+
+Use one native script with simultaneous button and stick state for combined
+actions, such as Cross plus Forward or L2 plus R2. Separate orchestration calls
+produce serialized inputs, even when a driver's caption calls them a jump or
+Super. The Siege trial's simultaneous jump/forward crossed a visible railing
+and landed supported; its earlier serialized attempt did not. The suggested
+jump-flight/orchestration-latency explanation was not sampled and remains an
+inference. Check the actual input journal and measured outcome, using the
+[native pad-script workflow](rpcs3-remote-pad-control.md), before naming the
+action or its cause. This is a current input technique; reusable atomic-action
+fixtures remain future tooling.
+
+The [bounded local-convex fixture](../captures/ps3/analysis/20261012-local-convex-planar-records/receipt.json) now preserves two non-collinear three-vertex records in the known single-section profile while keeping them out of support-face consumers. The other91 convex records retain their prior interpretation. The unchanged narrow chasm query still finds no qualifying floor; six other compressed profiles remain unsupported. Record preservation and a matched stream/bounds invariant do not establish collision sidedness or a safe landing.
+
+Keep full remote trace and screenshot originals separate from small local review windows. The current [trace mirror](../tools/rpcs3_trace_mirror.py) preserves complete lines, verifies the resumed prefix and remote file lifetime, and protects its sole local writer; it does not cap retained history. Remote milestone extraction into complete safe inner bodies is validated by the [188 cold-publication audit](../captures/rpcs3/analysis/20261011-scourge-winter-first-admission-wait/independent-findings.json). A capped live mirror is future tooling: it must retain authentic lease/selection, C03, Current, Ready/Started and occurrence context without synthesizing admission. Keep the driver's fresh traffic guards. Use small JPEG previews for routine visual review while retaining exact full screenshots remotely.
+
+An F1 terminal quota is also distinct from a personal kill receipt. The [Siege intro retry](../captures/rpcs3/analysis/20261011-siege-intro-retry-native/independent-review.json) has six cleared category quotas and five owned personal kills; the sixth terminal follows an unowned NPC attack and receives no personal kill credit. Keep those evidence streams separate in future fixtures and summaries.
+
+
+The Scourge 188 catalog normalizer selected five quest registries and removed 52
+source-required registrations from its initial private map3. An independent
+scenario/resource-group/descriptor reparse recovered all 92 source rows, and the
+unchanged native catalog reader found exactly the removed 52 in initial_pending;
+the retained 40 had initialized. Two applicable private globals make the cold
+publication union 94. The [independent coverage finding](../captures/ps3/analysis/20261011-scourge-winter-initial-slice-coverage/independent-findings.json)
+binds the raw source, captured resource/startup semantic comparison and native
+pending set. Retaining all 27 authored scenes now passes full-source coverage,
+five constructor cases and failed whole-write/frozen-retry/replacement tests
+([source review](../captures/ps3/analysis/20261011-scourge-winter-initial-slice-coverage/independent-source-review.json)).
+The corrected normal build now naturally reaches Current24/load0, Ready3-only,
+then Started and a standing first-person player
+([independent admission review](../captures/rpcs3/analysis/20261012-scourge-winter-corrected-native-admission/independent-review.json)).
+No readiness override was used. This proves natural playability after the source
+correction; a direct post-correction reread of the native pending array was not
+performed. Route, combat and completion remain separate milestones.
+
+Keep mission binding selection separate from declared registration coverage.
+Source group/public metadata and the existing hosting policy decide resource
+ownership; a registry key alone does not classify a scene as public. This is a
+validated source and fixture distinction. Applying a common source-to-runtime
+coverage audit across story generators is future tooling; no other mission is
+declared broken by this one observed stall.
+
+The [finite actor-cohort fixture](../captures/rpcs3/analysis/20261012-authored-strike-actor-cohort/independent-source-review.json)
+now covers ordinary sequential and one-shot kills with both captured sparse BODY
+getters and explicitly encoded full BODY15. Requiring every actor to have taken
+intermediate damage would prevent normal play. The validated baseline uses the
+existing same-generation, non-retired terminal-sequence rule; four distinct owned
+terminals and all four later explicit retired-zero getters still form one aggregate
+proof. A future fixture checklist should include the first kill before any other
+actor takes damage, as well as all terminals arriving before the retirements.
+
+
+The [ordered Dreadnaught Nav test](../captures/ps3/analysis/20261012-the-dreadnaught-first-chasm-terrain/native-nav-after-positive-occupancy/independent-review.json)
+now records actual F28 occupancy before Select and shows Ghost with platform
+outlines. An earlier Nav press preceded occupancy, so that attempt did not test
+the same order. A source-supported nearer edge shortened the first root bearing
+from21.4m to8.2m; original guarded placement and separate settlement preceded
+[two actual stationary platform supports](../captures/ps3/analysis/20261012-the-dreadnaught-first-chasm-terrain/native-two-platform-supports/independent-review.json).
+Their native input journals contain simultaneous forward and Titan Lift button
+states. The later failed crossing and third death remain retained. These results
+do not identify an individual F22 collision body or endpoint polarity. In
+particular, pre-Nav zero body metadata cannot establish post-reveal collision.
+Full chasm traversal and core progress remain pending, with the remaining travel
+explicitly assisted by the previously qualified resident spawn.

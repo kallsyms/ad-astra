@@ -120,6 +120,24 @@ func (s *Store) ApplyQuestProgress(ctx context.Context, input QuestProgressMutat
 }
 
 func (s *Store) applyQuestProgressAttempt(ctx context.Context, input QuestProgressMutation) (QuestProgress, bool, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return QuestProgress{}, false, err
+	}
+	defer tx.Rollback()
+	state, applied, err := s.applyQuestProgressTx(ctx, tx, input)
+	if err != nil || !applied {
+		return state, applied, err
+	}
+	if err := tx.Commit(); err != nil {
+		return QuestProgress{}, false, err
+	}
+	return state, true, nil
+}
+
+// applyQuestProgressTx shares validation, counters, claims and event receipts
+// with callers that atomically credit several owned quests in one activity.
+func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input QuestProgressMutation) (QuestProgress, bool, error) {
 	fail := func(err error) (QuestProgress, bool, error) { return QuestProgress{}, false, err }
 	key, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(input.RuntimeKeyHex), "0x"), 16, 64)
 	if err != nil || key == 0 {
@@ -143,11 +161,6 @@ func (s *Store) applyQuestProgressAttempt(ctx context.Context, input QuestProgre
 		}
 	}
 	request, _ := json.Marshal(input)
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fail(err)
-	}
-	defer tx.Rollback()
 	// Check the scoped owner before either the active item or a redeemed-event
 	// retry can expose another character's receipt or update its progress.
 	var owned int
@@ -262,9 +275,6 @@ func (s *Store) applyQuestProgressAttempt(ctx context.Context, input QuestProgre
 		if _, err = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), input.CharacterID, policy.StepHash); err != nil {
 			return fail(err)
 		}
-	}
-	if err = tx.Commit(); err != nil {
-		return fail(err)
 	}
 	return state, true, nil
 }

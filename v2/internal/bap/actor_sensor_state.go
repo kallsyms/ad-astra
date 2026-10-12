@@ -23,7 +23,9 @@ type ActorRouteState struct {
 	Unknown08            []uint32
 	Reference            SensorReference
 	Operation            int64 // native+2c, uint32 with a wire bias of one
-	Arguments            []ActorRouteArgument
+	// Native0025697c writes these names to expression inputs and scalar
+	// variables. They are retained configuration, not AI performance arguments.
+	Arguments []ActorRouteArgument
 }
 
 type ActorRouteArgument struct {
@@ -77,6 +79,11 @@ type ActorToggleCommand struct {
 	NameHash uint32
 	Enabled  bool
 }
+
+// ActorArgumentCommand writes a named expression input on the actor entity.
+// Native00289640 calls001fe454, which resolves the authored writable-name
+// index before updating its retained vector. Native getter-only channels are
+// separate and cannot be written by naming them here.
 type ActorArgumentCommand ActorRouteArgument
 type ActorPerformanceCommand struct {
 	Unknown00, Unknown04, Unknown08 uint32

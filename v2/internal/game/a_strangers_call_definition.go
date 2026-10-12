@@ -1,0 +1,23 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/a_strangers_call.js
+var aStrangersCallSource string
+
+// AStrangersCallDefinition requires the two real console interactions, the
+// Academy clear, conflux scan and three defenses before the authored outro.
+func AStrangersCallDefinition() Definition {
+	return AuthoredStrikeDefinition(Definition{
+		Activity: "a-strangers-call", Source: AuthoredStrikeScript(aStrangersCallSource),
+		Commands: []CommandCapability{
+			{Type: "objective.activate", Names: []string{"sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "defense"}},
+			{Type: "encounter.activate", Names: []string{"sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "wave_1", "wave_2", "wave_3", "finished"}},
+			{Type: "cinematic.activate", Names: []string{"outro"}},
+			{Type: "activity.stats", Names: []string{"current"}},
+			{Type: "activity.complete", Names: []string{"a-strangers-call"}},
+			{Type: "strike.quest.credit", Names: []string{"a-strangers-call.complete"}},
+			{Type: "activity.results", Names: []string{"a-strangers-call"}},
+		},
+	})
+}

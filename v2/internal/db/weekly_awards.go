@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const weeklyAwardClaimsSchema = `CREATE TABLE IF NOT EXISTS weekly_award_claims (
@@ -17,9 +19,10 @@ const weeklyAwardClaimsSchema = `CREATE TABLE IF NOT EXISTS weekly_award_claims 
 // the activity, encounter and difficulty when those have separate lockouts.
 // Claimed is an output recorded in the immutable ActivityAward receipt.
 type WeeklyAward struct {
-	PolicySlot string       `json:"policy_slot"`
-	Stacks     []StackAward `json:"stacks"`
-	Claimed    bool         `json:"claimed,omitempty"`
+	PolicySlot   string                     `json:"policy_slot"`
+	Stacks       []StackAward               `json:"stacks"`
+	Progressions []ActivityProgressionAward `json:"progressions,omitempty"`
+	Claimed      bool                       `json:"claimed,omitempty"`
 }
 
 // DestinyWeeklyReset is the original Destiny Tuesday 09:00 UTC boundary. It is
@@ -41,7 +44,7 @@ func claimWeeklyAwardsTx(ctx context.Context, tx *transaction, award *ActivityAw
 	if len(award.Weekly) == 0 {
 		return nil
 	}
-	if len(award.Weekly) > 8 || award.CompletedAtUnixMilli <= 0 || award.DeferItemsUntilReturn {
+	if len(award.Weekly) > 8 || award.CompletedAtUnixMilli <= 0 {
 		return fmt.Errorf("invalid weekly award")
 	}
 	period := DestinyWeeklyReset(time.UnixMilli(award.CompletedAtUnixMilli)).Unix()
@@ -49,8 +52,13 @@ func claimWeeklyAwardsTx(ctx context.Context, tx *transaction, award *ActivityAw
 	award.Weekly = append([]WeeklyAward(nil), award.Weekly...)
 	for i := range award.Weekly {
 		bundle := &award.Weekly[i]
-		if bundle.PolicySlot == "" || len(bundle.PolicySlot) > 128 || seen[bundle.PolicySlot] || len(bundle.Stacks) == 0 {
+		if bundle.PolicySlot == "" || len(bundle.PolicySlot) > 128 || seen[bundle.PolicySlot] || (len(bundle.Stacks) == 0 && len(bundle.Progressions) == 0) {
 			return fmt.Errorf("invalid weekly award slot")
+		}
+		for _, progression := range bundle.Progressions {
+			if progression.Slot < 0 || progression.Slot >= len(investment.ProgressionDefinitions()) || progression.Amount <= 0 {
+				return fmt.Errorf("invalid weekly progression award")
+			}
 		}
 		seen[bundle.PolicySlot] = true
 		result, err := tx.ExecContext(ctx, `INSERT INTO weekly_award_claims(character_id,policy_slot,period_start) VALUES(?,?,?)
@@ -66,6 +74,7 @@ WHERE weekly_award_claims.period_start<excluded.period_start`, award.CharacterID
 		bundle.Claimed = changed == 1
 		if bundle.Claimed {
 			award.Stacks = append(award.Stacks, bundle.Stacks...)
+			award.Progressions = append(award.Progressions, bundle.Progressions...)
 		}
 	}
 	return nil

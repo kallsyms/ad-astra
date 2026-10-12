@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import io
 import json
 import math
 import os
@@ -65,7 +66,28 @@ def route_reference_images(route):
     return refs
 
 
+def preview_reference_images(references, output_dir, width):
+    """Keep source landmarks unchanged and attach only smaller JPEG copies."""
+    from PIL import Image
+
+    previews = []
+    for index, reference in enumerate(references):
+        output = output_dir / f"reference-{index}.jpg"
+        with Image.open(reference) as source:
+            preview = source.convert("RGB")
+            preview.thumbnail((width, width), Image.Resampling.LANCZOS)
+            preview.save(output, format="JPEG", quality=75)
+        output.with_suffix(".source.json").write_text(json.dumps({
+            "source": str(reference), "source_bytes": reference.stat().st_size,
+            "source_sha256": hashlib.sha256(reference.read_bytes()).hexdigest(),
+            "preview_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+        }, indent=2) + "\n")
+        previews.append(output)
+    return previews
+
+
 BUTTON_ALIASES = {"super": ("l2", "r2"), "aim_fire": ("l1", "r1")}
+BUTTON_PRESETS = ("lift_jump",)
 BUTTONS = (
     "cross",
     "circle",
@@ -84,6 +106,7 @@ BUTTONS = (
     "dpad_left",
     "dpad_right",
     *BUTTON_ALIASES,
+    *BUTTON_PRESETS,
 )
 SCHEMA = {
     "type": "object",
@@ -120,7 +143,7 @@ SCHEMA = {
 }
 
 
-def validate(decision, *, press_limit=4, allow_face=False):
+def validate(decision, *, press_limit=4, allow_face=False, allow_lift_jump=False):
     if decision["status"] not in ("continue", "done", "blocked", "disconnected"):
         raise ValueError("invalid status")
     if len(decision["actions"]) > 4:
@@ -150,7 +173,38 @@ def validate(decision, *, press_limit=4, allow_face=False):
             )
         if a["kind"] == "press" and a["control"] not in BUTTONS:
             raise ValueError("invalid button")
+        if a["control"] == "lift_jump":
+            if a["kind"] != "press" or not allow_lift_jump:
+                raise ValueError("lift_jump requires explicit --lift-jump permission")
+            if not 0.36 <= a["seconds"] <= 4:
+                raise ValueError("lift_jump total duration must be 0.36..4 seconds")
     return decision
+
+
+def lift_jump_script(action):
+    """Keep the second Cross press airborne, without a separate SSH round trip."""
+    from rpcs3ctl import normalized_axis_to_raw
+
+    validate({"status": "continue", "actions": [action]}, allow_lift_jump=True)
+    if action["control"] != "lift_jump":
+        raise ValueError("expected the named Lift preset")
+    lx, ly = (normalized_axis_to_raw(action[key]) for key in ("x", "y"))
+    ttl = int(action["seconds"] * 1000) + 500
+    movement = f"lx={lx} ly={ly} ttl_ms={ttl}"
+    lines = [
+        "pad clear",
+        f"pad state buttons=cross {movement}",
+        "wait 0.12",
+        f"pad state buttons= {movement}",
+        "wait 0.12",
+        f"pad state buttons=cross {movement}",
+        "wait 0.12",
+        f"pad state buttons= {movement}",
+    ]
+    if action["seconds"] > 0.36:
+        lines.append(f"wait {action['seconds'] - 0.36:.9f}")
+    lines.append("pad clear")
+    return "\n".join(lines) + "\n"
 
 
 def primary_activity_connection(sessions, selected_at):
@@ -180,13 +234,16 @@ def primary_activity_connection(sessions, selected_at):
 
 
 class Remote:
-    def __init__(self, host, container, control, display):
+    def __init__(self, host, container, control, display, *, allow_lift_jump=False,
+                 preview_width=None):
         self.host, self.container, self.control, self.display = (
             host,
             container,
             control,
             display,
         )
+        self.allow_lift_jump = allow_lift_jump
+        self.preview_width = preview_width
 
     def command(self, argv, **kwargs):
         args = [
@@ -232,15 +289,77 @@ class Remote:
         remote_path = f"/run/shots/driver-{uuid.uuid4().hex}.png"
         try:
             self.ctl("screenshot", remote_path, "--full-screen")
-            with dest.open("wb") as f:
-                self.command(["cat", remote_path], stdout=f)
+            if self.preview_width:
+                try:
+                    from PIL import Image
+
+                    raw = self.command(["cat", remote_path], capture_output=True).stdout
+                    original_hash = hashlib.sha256(raw).hexdigest()
+                    retained = self.command(["sha256sum", remote_path], capture_output=True)
+                    if retained.stdout.decode().split()[0] != original_hash:
+                        raise RuntimeError("remote original hash changed")
+                    with Image.open(io.BytesIO(raw)) as source:
+                        original_size = source.size
+                        preview = source.convert("RGB")
+                        preview.thumbnail((self.preview_width, self.preview_width),
+                                          Image.Resampling.LANCZOS)
+                        preview.save(dest, format="JPEG", quality=75)
+                    dest.with_suffix(".source.json").write_text(json.dumps({
+                        "host": self.host, "container": self.container,
+                        "remote_original": remote_path,
+                        "original_bytes": len(raw),
+                        "original_sha256": original_hash,
+                        "original_size": original_size,
+                        "preview_size": preview.size,
+                        "preview_sha256": hashlib.sha256(dest.read_bytes()).hexdigest(),
+                    }, indent=2) + "\n")
+                except Exception as exc:
+                    raise RuntimeError(
+                        f"preview capture refused; original location retained: "
+                        f"{self.host}/{self.container}:{remote_path}: {exc}"
+                    ) from exc
+            else:
+                with dest.open("wb") as f:
+                    self.command(["cat", remote_path], stdout=f)
         finally:
-            with contextlib.suppress(subprocess.SubprocessError):
-                self.command(["rm", "-f", remote_path], stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL)
+            if not self.preview_width:
+                with contextlib.suppress(subprocess.SubprocessError):
+                    self.command(["rm", "-f", remote_path], stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
 
     def action(self, a):
         self.action_details = None
+        if a["control"] == "lift_jump":
+            if not self.allow_lift_jump:
+                raise ValueError("lift_jump is not enabled for this controller")
+            script = lift_jump_script(a)
+            path = f"/run/shots/lift-jump-{uuid.uuid4().hex}.d1script"
+            self.action_details = dict(
+                preset="lift_jump", duration_seconds=a["seconds"],
+                cross_press_seconds=0.12, cross_release_seconds=0.12,
+                script_sha256=hashlib.sha256(script.encode()).hexdigest(),
+                script=script, status="planned",
+            )
+            # Existing ctl replay owns all pad timing and cleanup. The entire
+            # script runs in one emulator-side process; no memory writes occur.
+            runner = (
+                "import runpy,sys\nfrom pathlib import Path\n"
+                "control,path,script=sys.argv[1:]\npath=Path(path)\n"
+                "sys.path.insert(0,str(Path(control).parent))\n"
+                "path.write_text(script)\nsys.argv=[control,'script',str(path)]\n"
+                "try: runpy.run_path(control,run_name='__main__')\n"
+                "finally: path.unlink(missing_ok=True)\n"
+            )
+            try:
+                result = self.command(
+                    ["python3", "-c", runner, self.control, path, script],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                )
+            except BaseException:
+                self.action_details["status"] = "unverified"
+                raise
+            self.action_details.update(status="completed", replay_output=result.stdout.decode())
+            return self.action_details
         if a["kind"] == "face":
             target = math.atan2(a["y"], a["x"])
             detail = self.action_details = {"target_yaw": target, "pulses": [], "reached": False}
@@ -343,6 +462,8 @@ def decide(args, screenshot, prompt, folder, thread_id=None):
     schema_object = json.loads(json.dumps(SCHEMA))
     if not getattr(args, "navigation_telemetry", False):
         schema_object["properties"]["actions"]["items"]["properties"]["kind"]["enum"].remove("face")
+    if not getattr(args, "lift_jump", False):
+        schema_object["properties"]["actions"]["items"]["properties"]["control"]["enum"].remove("lift_jump")
     schema.write_text(json.dumps(schema_object))
     output = folder / "decision.json"
     # Ignore connector/project configuration and disable system-interaction tools.
@@ -475,6 +596,8 @@ def main():
     ap.add_argument("--control", default="/run/tools/rpcs3ctl.py")
     ap.add_argument("--display", default=":99")
     ap.add_argument("--output-dir", required=True, type=Path)
+    ap.add_argument("--preview-width", type=int,
+                    help="Attach small JPEG previews; retain full PNG originals remotely with hash sidecars")
     ap.add_argument(
         "--trace",
         required=True,
@@ -509,6 +632,8 @@ def main():
     ap.add_argument("--objective-survey", action="store_true", help="record objective observations without asserting round-trip or mission completion")
     ap.add_argument("--navigation-telemetry", action="store_true",
                     help="Supply measured position and heading to the controller agent; default remains visual only")
+    ap.add_argument("--lift-jump", action="store_true",
+                    help="Enable an explicit locally timed two-Cross Lift preset; ordinary Cross is unchanged")
     ap.add_argument("--squad-key", help="Optional loaded squad registry hex key for read-only combat hints")
     ap.add_argument("--squad-index", type=int, action="append", default=[],
                     help="Squad index to observe each turn, repeat up to32; requires navigation telemetry")
@@ -517,6 +642,8 @@ def main():
     ap.add_argument("--camera-mode", type=int, default=0, choices=[0, 4],
                     help="expected playable camera: 0 Tower following, 4 story first person")
     args = ap.parse_args()
+    if args.preview_width is not None and not 320 <= args.preview_width <= 1920:
+        ap.error("--preview-width must be 320..1920")
     if args.objective_survey and not args.selector_hex:
         ap.error("--objective-survey requires --selector-hex")
     if args.squad_key or args.squad_index:
@@ -531,6 +658,12 @@ def main():
     args.reference_images = route_reference_images(args.route)
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=False)
+    if args.preview_width:
+        try:
+            args.reference_images = preview_reference_images(
+                args.reference_images, out, args.preview_width)
+        except Exception as exc:
+            raise RuntimeError("route reference preview refused; no full-image fallback") from exc
     from verify_bubble_roundtrip import analyze, read_activity_sessions
 
     initial = {"sessions": read_activity_sessions(args.trace, decode_sensor_state=False)}
@@ -554,7 +687,8 @@ def main():
                   if args.selector_hex else max(eligible, key=lambda key: eligible[key]['last_client']))
     if connection not in eligible:
         raise RuntimeError('selected launch primary is stale, left, or outside the expected bubble')
-    remote = Remote(args.host, args.container, args.control, args.display)
+    remote = Remote(args.host, args.container, args.control, args.display,
+                    allow_lift_jump=args.lift_jump, preview_width=args.preview_width)
     controller_workspace = tempfile.TemporaryDirectory(prefix="d1-controller-session-")
     args.controller_cwd = controller_workspace.name
     route = args.route.read_text()
@@ -577,6 +711,7 @@ def main():
         "model": args.model,
         "service_tier": "fast",
         "navigation_telemetry": args.navigation_telemetry,
+        "preview_width": args.preview_width,
         "reasoning_effort": args.reasoning_effort,
         "compact_tokens": args.compact_tokens,
         "compact_scope": "total",
@@ -639,7 +774,8 @@ def main():
             require_live_world()
             # Pause observation/telemetry too: scanning the actor can take seconds.
             with thinking_pause(remote, out / "emulation-pauses.jsonl", args.pause_while_thinking):
-                shot = out / f"{step:03d}.png"
+                extension = "jpg" if args.preview_width else "png"
+                shot = out / f"{step:03d}.{extension}"
                 remote.shot(shot)
                 # Preserve measured waypoints for the separate memory-based test.
                 # Default visual-only runs save these for later replay. Optional
@@ -724,6 +860,16 @@ def main():
                     prompt += "\nThese supersede old target coordinates. Members are targeting hints, not proven alive or safe player landings. Empty/missing samples do not mean mission complete. Use the current screenshot for terrain and actual combat feedback. Never walk through cover or cliffs to reach a coordinate."
                 prompt += "\n" + bubble_feedback()
                 prompt += "\nDuring sustained exploration, use normal button actions when useful: Select to check the objective in NavMode, L3 to sprint on a clear path, or Cross to jump an obstacle. Gameplay inactivity tracks button changes separately from stick movement, so walking and turning alone can still return the player to Orbit. Record these actions normally; do not fire blindly or invent interactions."
+                if args.lift_jump:
+                    prompt += (
+                        '\nOptional Titan Lift preset: {"kind":"press","control":"lift_jump",'
+                        '"x":0,"y":-1,"seconds":1.2} keeps movement active while issuing '
+                        'Cross for0.12s, release0.12s, then Cross0.12s, all in one remote '
+                        'input-script process. seconds is the TOTAL action duration, bounded '
+                        '0.36..4s. Use only for a visible safe ledge or landing; inspect afterward. '
+                        'Separate Cross actions have SSH latency and may miss airborne Lift. '
+                        'Ordinary cross remains a single press. This preset does not prove a safe path.'
+                    )
                 prompt += "\nSmall right-stick inputs can fall inside the game's deadzone. If a turn does not change the reticle or measured heading, use a stronger but shorter pulse, then observe before firing. Do not repeat fire at the old location while claiming that an ineffective turn aimed at a new target."
                 if args.steering_file:
                     note = args.steering_file.read_text()
@@ -753,7 +899,7 @@ def main():
                                 (folder / "agent.jsonl").read_bytes()
                             )
             try:
-                validate(decision, allow_face=args.navigation_telemetry)
+                validate(decision, allow_face=args.navigation_telemetry, allow_lift_jump=args.lift_jump)
             except (ValueError, KeyError, TypeError) as exc:
                 decision = {
                     "status": "continue",

@@ -60,6 +60,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		}
 		return nil
 	}
+	if handled, err := s.handleCheckpointAuxiliaryReload(ctx, req); handled || err != nil {
+		return err
+	}
 	unlock, err := s.lockDestinationAdmission(req)
 	if err != nil {
 		return err
@@ -68,6 +71,10 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	if core == nil || core.Story == nil {
 		unlock()
 		return fmt.Errorf("story request before admission")
+	}
+	if core.PeerWithdrawn && (req.Kind == SAKind06 || req.Kind == SAIncident) {
+		unlock()
+		return fmt.Errorf("withdrawn peer cannot report gameplay")
 	}
 	unlock()
 	if handled, err := s.handleGeneratedCheckpointControl(ctx, req); handled || err != nil {
@@ -82,12 +89,24 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 			return err
 		}
 	}
+	crossingHandled := false
 	if req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a {
-		if handled, err := s.handlePrivateBubble(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil }); handled || err != nil {
+		crossingHandled, err = s.handlePrivateBubble(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil })
+		if err != nil {
 			return err
 		}
+		// Authored scenes reconcile retained player readiness after a successful
+		// crossing acknowledgement. Other adapters keep their existing flow.
+		if crossingHandled {
+			adapter := core.missionAdapter()
+			if adapter == nil || adapter.ReconcileScene == nil {
+				return nil
+			}
+		}
 	}
-	if req.Kind != SAIncident {
+	// Scripted destinations retain the existing owned intro-cinematic
+	// consumer. Other mission incidents still enter only the adapter below.
+	if (req.Kind != SAIncident || core.Startup != nil) && !crossingHandled {
 		if _, err := s.handleSelectedAccountCore(ctx, req); err != nil {
 			return err
 		}
@@ -96,6 +115,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 			// Departure cannot continue through gameplay admission checks.
 			return nil
 		}
+	}
+	if withdrawn, err := s.finishCheckpointAuxiliaryReload(ctx); withdrawn || err != nil {
+		return err
 	}
 	main := s.associatedMain()
 	if main == nil {
@@ -128,14 +150,28 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	if a.retired || s.restorationSocket < 1 || a.sockets[s.restorationSocket-1] != s {
 		return nil
 	}
-	if err := a.input(ctx, s, req); err != nil {
+	if err := a.observeMissionCinematic(ctx, s, req); err != nil {
 		return err
+	}
+	if err := a.advanceMissionCinematic(ctx, s); err != nil {
+		return err
+	}
+	movieActive := a.cinematic != nil && !a.cinematic.completed
+	if !movieActive {
+		if err := a.input(ctx, s, req); err != nil {
+			return err
+		}
 	}
 	if err := s.handleCollectibleIncident(ctx, a, req); err != nil {
 		return err
 	}
 	if err := a.advanceStoryStartup(ctx, s, req, core); err != nil {
 		return err
+	}
+	if adapter := a.missionAdapter(); !movieActive && adapter != nil && adapter.ReconcileScene != nil {
+		if err := adapter.ReconcileScene(ctx, a, s); err != nil {
+			return err
+		}
 	}
 	if a.patrolDestination() != nil {
 		if err := a.patrolMissionInput(ctx, s, req); err != nil {
@@ -174,10 +210,14 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 		sensed, ok := core.Senses[core.primaryPlayerSensorKey()]
 		current := s.towerBubble.current
 		insertion := core.Definition.InitialInsertion
+		startupComplete := true
 		if core.Story.PlayerReadmission {
 			insertion = core.ResumedScene
+		} else if core.Startup != nil {
+			insertion = core.Startup.Playable.Index
+			startupComplete = core.Startup.Complete
 		}
-		ready := core.Published && current != nil && current.Index == insertion && ok && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == insertion>>3 && sensed.PlayerState.Core.Ready()
+		ready := startupComplete && core.Published && current != nil && current.Index == insertion && ok && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == insertion>>3 && sensed.PlayerState.Core.Ready()
 		started := ready && sensed.PlayerState.Core.Started() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
 		acknowledged, opened := core.Story.Ready, core.Story.Started
 		s.mu.Unlock()
@@ -300,10 +340,11 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 		}
 		return nil
 	}
-	// Scripted auxiliary roles are Cosmodrome mission projections. Other
-	// destinations retain their world state through the shared world owner.
-	if activityDefinitions[core.Selection].Destination != "cosmodrome" {
-		return nil
+	// Fresh target intent uses the same authored ownership split with or
+	// without checkpoint history. It does not inherit the context Current.
+	target := core.initialPublicAuxiliaryTarget(authority)
+	if target != nil {
+		reference = target
 	}
 	if reference == nil || reference.Index < 0 {
 		return nil
@@ -312,21 +353,75 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 		return err
 	}
 	role := 0
-	switch reference.Index >> 3 {
-	case 7, 12:
-		role = 2
-	case 6:
-		role = 3
-	case 11:
-		role = 4
+	if adapter := a.missionAdapter(); adapter != nil && adapter.WorldSceneRole != nil {
+		role = adapter.WorldSceneRole(core, reference.Index)
+	}
+	if role == 0 && activityDefinitions[core.Selection].Destination == "cosmodrome" {
+		// Older Cosmodrome scripts have separate auxiliary projections for
+		// authored public areas. These service roles are not player slots.
+		switch reference.Index >> 3 {
+		case 7, 12:
+			role = 2
+		case 6:
+			role = 3
+		case 11:
+			role = 4
+		}
 	}
 	if role == 0 {
-		return nil
+		// A checkpoint may recreate its Current service in a mission scene
+		// normally projected by the primary. Only the retained operation and
+		// fresh authenticated Current lease can recover that former socket.
+		for socket, expiry := range a.checkpoint.expiredAuxiliaries {
+			if expiry.current.Index != reference.Index {
+				continue
+			}
+			previous := a.sockets[socket-1]
+			replaced, err := s.bindExpiredCheckpointAuxiliary(a, previous, core, socket, *reference, authority)
+			if err != nil {
+				return err
+			}
+			if replaced {
+				role = socket
+				break
+			}
+		}
+		if role == 0 {
+			// A public scene can use its ambient manager without an authored
+			// story socket. Its validated preload target still fences scene
+			// publication; the group's private Current is only context.
+			if target != nil {
+				s.mu.Lock()
+				if s.selectedCore != core {
+					s.mu.Unlock()
+					return fmt.Errorf("public target admission retired")
+				}
+				err := s.validatePublicWorldReferences(core, authority)
+				if err == nil {
+					core.AuxiliaryTarget = resourcePointer(target.bubbleReference)
+					core.AuxiliaryScene = cloneWorldReference(target)
+				}
+				s.mu.Unlock()
+				return err
+			}
+			return nil
+		}
 	}
 	previous := a.sockets[role-1]
 	if previous != nil && previous != s {
 		if !previous.closed.Load() {
 			return fmt.Errorf("story world already has an admitted owner")
+		}
+		replaced, err := s.bindExpiredCheckpointAuxiliary(a, previous, core, role, *reference, authority)
+		if err != nil {
+			return err
+		}
+		if replaced {
+			s.mu.Lock()
+			s.activity, s.restorationSocket = a, role
+			s.mu.Unlock()
+			a.sockets[role-1] = s
+			return nil
 		}
 		previous.mu.Lock()
 		old := previous.selectedCore
@@ -357,6 +452,10 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 		main.mu.Unlock()
 	}
 	s.mu.Lock()
+	if target != nil {
+		core.AuxiliaryTarget = resourcePointer(target.bubbleReference)
+		core.AuxiliaryScene = cloneWorldReference(target)
+	}
 	s.activity, s.restorationSocket = a, role
 	s.mu.Unlock()
 	a.sockets[role-1] = s

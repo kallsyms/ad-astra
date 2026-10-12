@@ -48,6 +48,8 @@ func crotasEndDefinition(hard bool) activityDefinition {
 	d := activityDefinition{
 		Kind: "crotas-end", Catalog: "crotas-end", Destination: "moon",
 		WorldCatalog: "crotas-end-world", MissionLevel: 30,
+		Mission:                    crotasEndMissionAdapter(hard),
+		PrimaryHostsPrivateGlobals: true,
 		Checkpoints: &missionCheckpointPolicy{
 			Lifetime:       func(index int32) ActivityLifetimeState { return crotasEndPhaseLifetime(int(index)) },
 			DirectorScenes: []string{"hellmouth-descent", "abyss", "bridge", "hall", "council", "finale"},

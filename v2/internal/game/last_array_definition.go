@@ -1,0 +1,20 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/last_array.js
+var lastArraySource string
+
+// LastArrayDefinition advances recovery only from admitted owned drop pickups.
+func LastArrayDefinition() Definition {
+	return AuthoredStrikeDefinition(Definition{
+		Activity: "last-array", Source: AuthoredStrikeScript(lastArraySource),
+		Commands: []CommandCapability{
+			{Type: "objective.activate", Names: []string{"reach_ghosts", "recover_ghosts", "station", "defense", "defense_end", "finish"}},
+			{Type: "encounter.activate", Names: []string{"reach_ghosts", "recover_ghosts", "recover_ghosts_retry", "recovery_exhausted", "ghosts_recovered", "station", "terminal", "wave_1", "wave_2", "wave_3", "finish", "finished"}},
+			{Type: "activity.stats", Names: []string{"current"}},
+			{Type: "activity.complete", Names: []string{"last-array"}},
+			{Type: "activity.results", Names: []string{"last-array"}},
+		},
+	})
+}

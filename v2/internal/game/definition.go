@@ -14,8 +14,11 @@ import (
 // must resolve those names in the current activity/scene/lifetime themselves.
 type Definition struct {
 	Activity string
-	Source   string
-	Commands []CommandCapability
+	// ActivityHash identifies the admitted Director variant. Zero preserves the
+	// identity of legacy definitions that predate explicit variant binding.
+	ActivityHash uint32
+	Source       string
+	Commands     []CommandCapability
 }
 
 // CommandCapability grants one operation on an exact set of names. Only
@@ -51,7 +54,7 @@ func compileDefinition(d Definition) (commandAuthority, string, error) {
 	var canonical []CommandCapability
 	for _, capability := range d.Commands {
 		switch capability.Type {
-		case "objective.activate", "objective.complete", "encounter.activate", "activity.stats", "activity.complete", "activity.results", "guardian.effect":
+		case "objective.activate", "objective.complete", "encounter.activate", "cinematic.activate", "activity.stats", "activity.complete", "activity.results", "guardian.effect", "strike.quest.credit":
 			if capability.MinAmount != 0 || capability.MaxAmount != 0 {
 				return nil, "", fmt.Errorf("command %q does not accept an amount", capability.Type)
 			}
@@ -90,9 +93,10 @@ func compileDefinition(d Definition) (commandAuthority, string, error) {
 		return canonical[a].Type < canonical[b].Type
 	})
 	b, err := json.Marshal(struct {
-		Activity string              `json:"activity"`
-		Commands []CommandCapability `json:"commands"`
-	}{d.Activity, canonical})
+		Activity     string              `json:"activity"`
+		Commands     []CommandCapability `json:"commands"`
+		ActivityHash uint32              `json:"activity_hash,omitempty"`
+	}{d.Activity, canonical, d.ActivityHash})
 	if err != nil {
 		return nil, "", err
 	}

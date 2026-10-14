@@ -19,6 +19,8 @@ func queensRansomClear(send func(string, map[string]any), groups ...string) {
 		counts := []int{1}
 		if name == "sq_vex_btm01" || name == "sq_top_front01" {
 			counts = []int{1, 1}
+		} else if name == "sq_vex_btm03" {
+			counts = []int{1, 0}
 		}
 		chamberNightQuota(send, name, 1, 1, counts)
 	}
@@ -29,7 +31,7 @@ func queensRansomReachLift(t *testing.T) (*game.Instance, func(string, map[strin
 	run, send := queensRansomTrial(t)
 	send("strike.scene.ready", map[string]any{"id": "juncture"})
 	send("strike.trigger", map[string]any{"name": "lower"})
-	queensRansomClear(send, "sq_fallen_entrance", "sq_fallen_btm01", "sq_major_vandal_blade", "sq_vex_btm01", "sq_cloud")
+	queensRansomClear(send, "sq_fallen_entrance", "sq_fallen_btm01", "sq_major_vandal_blade", "sq_vex_btm01", "sq_vex_btm03")
 	if run.Snapshot().State["phase"] != "lift" {
 		t.Fatal("separate lower quotas did not arm the lift")
 	}
@@ -205,5 +207,36 @@ func TestQueensRansomResumePreservesEarnedLiftAndClearsCaptureWitness(t *testing
 	send("strike.actor", map[string]any{"name": "skolas", "authorityGeneration": 1, "sequence": 5, "retired": true, "bodyVitality": 0})
 	if run.Snapshot().State["completed"] != true {
 		t.Fatal("fresh bound actor did not acknowledge restored capture")
+	}
+}
+
+func TestQueensRansomLowerRestoreKeepsFourClearsAndRequiresHydra(t *testing.T) {
+	run, send := queensRansomTrial(t)
+	send("strike.scene.ready", map[string]any{"id": "juncture"})
+	send("strike.trigger", map[string]any{"name": "lower"})
+	prior := []string{"sq_fallen_entrance", "sq_fallen_btm01", "sq_major_vandal_blade", "sq_vex_btm01"}
+	queensRansomClear(send, prior...)
+	// A cloud report cannot replace a kill of the independently authored
+	// Hydra category, including after ordinary observation restoration.
+	queensRansomClear(send, "sq_cloud")
+	if run.Snapshot().State["phase"] != "lower-clear" || run.Snapshot().State["lowerCleared"] == true {
+		t.Fatal("cloud completion substituted for the required Hydra")
+	}
+	send("strike.observation.restarted", nil)
+	send("strike.scene.ready", map[string]any{"id": "juncture"})
+	state := run.Snapshot().State
+	cleared := state["clearedGroups"].(map[string]any)
+	for _, group := range prior {
+		if cleared[group] != true {
+			t.Fatal("restoration lost an earned lower clear", group)
+		}
+	}
+	if cleared["sq_vex_btm03"] == true || cleared["sq_cloud"] == true || state["liftActivated"] == true {
+		t.Fatal("restoration invented Hydra credit or lift interaction")
+	}
+	queensRansomClear(send, "sq_vex_btm03")
+	if run.Snapshot().State["phase"] != "lift" || run.Snapshot().State["lowerCleared"] != true ||
+		run.Snapshot().State["liftActivated"] == true || run.Snapshot().State["completed"] == true {
+		t.Fatal("new Hydra quota did not arm only the real lift interaction")
 	}
 }

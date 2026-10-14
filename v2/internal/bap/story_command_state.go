@@ -2,6 +2,13 @@ package bap
 
 import "fmt"
 
+// An opt-in guard belongs to one immutable source admission/request. The
+// writer checks it under Session.mu; rebasing must retain the original guard.
+// Ordinary publications have no guard and retain their existing behavior.
+type storyPublicationGuard interface {
+	validateStoryPublication(*Session, *selectedAccountCore) error
+}
+
 // storySensorCommand names an authored controller. Role identifies its current
 // mission service binding; it is not a connection arrival ordinal.
 type storySensorCommand struct {
@@ -17,6 +24,7 @@ type storySensorCommand struct {
 	DeviceTargets                []DeviceChannelTarget // Merge targets into family4 or family22 device channels.
 	ObjectTimerDeadlineUnixMilli int64
 	SampleObjectTimer            bool // Bind the explicit object timer to its final publication tick.
+	PublicationGuard             storyPublicationGuard
 }
 
 func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {

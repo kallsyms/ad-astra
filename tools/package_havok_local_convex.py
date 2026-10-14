@@ -33,6 +33,33 @@ def float32(value):
     return struct.unpack(">f", struct.pack(">f", value))[0]
 
 
+def authored_endpoint_matches(actual, expected):
+    """Retain the original small-value tolerance or two exact float32 ULPs.
+
+    The native domain/vertex arithmetic rounds to float32. Retained Juncture
+    shape8100a2cd closes every leaf and stream guard, but its decoded Y maximum
+    differs from the serialized endpoint by two ULPs. Count adjacent float32
+    values rather than widening one absolute epsilon across all magnitudes.
+    """
+    if not math.isfinite(actual) or not math.isfinite(expected):
+        return False
+    if abs(actual - expected) <= 0.000001:
+        return True
+    try:
+        if float32(actual) != actual or float32(expected) != expected:
+            return False
+        actual_bits = struct.unpack(">I", struct.pack(">f", actual))[0]
+        expected_bits = struct.unpack(">I", struct.pack(">f", expected))[0]
+    except OverflowError:
+        return False
+
+    def ordered(bits):
+        # IEEE sign-magnitude words become monotonic across negative values.
+        return (~bits & 0xFFFFFFFF) if bits & 0x80000000 else bits ^ 0x80000000
+
+    return abs(ordered(actual_bits) - ordered(expected_bits)) <= 2
+
+
 def child_domain(parent, node):
     scale = [float32(float32(parent[1][axis] - parent[0][axis]) * NODE_DOMAIN_SCALE)
              for axis in range(3)]
@@ -229,7 +256,7 @@ def local_convex_shapes(blob):
         raise ValueError("local convex stream is not fully consumed")
     actual_minimum = [min(point[axis] for point in decoded) for axis in range(3)]
     actual_maximum = [max(point[axis] for point in decoded) for axis in range(3)]
-    if any(abs(actual - expected) > 0.000001 for actual, expected in
+    if any(not authored_endpoint_matches(actual, expected) for actual, expected in
            zip(actual_minimum + actual_maximum, minimum + maximum)):
         raise ValueError("local convex vertices disagree with authored endpoints")
     return shapes, dict(authored_minimum=minimum, authored_maximum=maximum,

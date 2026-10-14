@@ -253,7 +253,7 @@ func queensRansomEffects(command game.Command, snapshot map[string]any) ([]story
 			// consumer. A new scene must not update an old local device.
 			commands = append(commands,
 				queensRansomDevice(queensRansomLower, "o_gravlift_shield_controller", 0),
-				queensRansomDevice(queensRansomMission, "phase_lower_tower_elevator.invisible_device_networked", 1),
+				queensRansomLiftBeam(),
 				queensRansomDevice(queensRansomLower, "pf_tower_elevator._object", 1))
 		}
 		return commands, nil
@@ -276,4 +276,19 @@ func queensRansomDevice(registry uint32, name string, target float32) storySenso
 	// Target polarity/physical passage remain native validation boundaries.
 	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
 		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
+}
+
+// queensRansomLiftBeam enables only the earned Juncture lift. Native005bbea4
+// applies channel0 separately from motion; the cold beam's zero-power argument
+// remains unchanged until the accepted console interaction. The named group's
+// native power and motion were0/1 during the blocked entry. Physical lift
+// response after this source-owned update remains a native validation boundary.
+func queensRansomLiftBeam() storySensorCommand {
+	command := queensRansomDevice(queensRansomMission,
+		"phase_lower_tower_elevator.invisible_device_networked", 1)
+	command.DeviceTargets = []DeviceChannelTarget{
+		{Channel: 0, Target: 1},
+		{Channel: objectDeviceMotionChannel, Target: 1},
+	}
+	return command
 }

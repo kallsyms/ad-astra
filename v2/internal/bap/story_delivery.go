@@ -2,11 +2,17 @@ package bap
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"reflect"
 	"sync/atomic"
 )
+
+// A retired optional request scope must not block the next valid input from
+// reaching its owning adapter's cancellation path. This is still pending
+// publication, never a successful write or permission to replay its bytes.
+var errStoryPublicationScope = fmt.Errorf("%w: publication request scope changed", errStoryStreamPending)
 
 // A receipt belongs to an exact admission. Writer completion never takes the
 // activity lock: the projector can be holding it while waiting for this write.
@@ -24,6 +30,16 @@ type missionPublicationReceipt struct {
 	destinationLoad       *destinationPlayablePublication
 	scene                 *missionScenePublication
 	sceneLoad             *missionSceneLoadPublication
+	guards                []storyPublicationGuard
+}
+
+func (receipt *missionPublicationReceipt) validateGuards(s *Session, core *selectedAccountCore) error {
+	for _, guard := range receipt.guards {
+		if err := guard.validateStoryPublication(s, core); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Session) validateMissionPublication(receipt *missionPublicationReceipt) error {
@@ -38,6 +54,9 @@ func (s *Session) validateMissionPublication(receipt *missionPublicationReceipt)
 	if err := receipt.core.validateGameplayClock(receipt.clock); err != nil {
 		return err
 	}
+	if err := receipt.validateGuards(s, receipt.core); err != nil {
+		return err
+	}
 	return s.validatePublicMissionAuthority(receipt.core, receipt.worldAuthority)
 }
 
@@ -49,6 +68,9 @@ func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {
 	defer s.mu.Unlock()
 	if !receipt.written.Load() && !receipt.retired.Load() && !s.closed.Load() && s.selectedCore == receipt.core && s.resourceJoinGeneration == receipt.generation {
 		if receipt.core.validateGameplayClock(receipt.clock) != nil {
+			return
+		}
+		if receipt.validateGuards(s, receipt.core) != nil {
 			return
 		}
 		if !s.commitPublicMissionAuthority(receipt.core, receipt.worldAuthority) {
@@ -90,6 +112,7 @@ type storyDeliveryOwner struct {
 	// Nil values represent authority absent before the effect. They must
 	// remove the effect's committed value when restoring a new manager.
 	baseline       map[StorySensorKey]missionSensorState
+	guards         []storyPublicationGuard
 	initial        map[StorySensorKey]SensorInitialState
 	recovery       *storyRecoveryBaseline
 	snapshot       *storyDeliveryBatch
@@ -138,6 +161,11 @@ func (s *Session) resumePendingMissionPublications(ctx context.Context) error {
 		for _, owner := range plan.owners {
 			if owner.target == s && owner.core == core && owner.generation == generation {
 				if err := a.deliverStoryPlan(ctx, id, plan); err != nil {
+					if errors.Is(err, errStoryPublicationScope) {
+						// Leave cancellation to the adapter that owns this scope.
+						// No further stale batch may write or acquire a receipt.
+						continue
+					}
 					return err
 				}
 				break
@@ -158,6 +186,17 @@ type storyDeliveryPlan struct {
 }
 
 func (a *activityInstance) deliverStoryPlan(ctx context.Context, id string, plan *storyDeliveryPlan) error {
+	// Optional request scopes apply to recovery and deferred snapshots too.
+	// A replacement retains the original guard rather than borrowing its request.
+	for _, batch := range plan.batches {
+		owner := plan.owners[batch.role]
+		owner.target.mu.Lock()
+		err := batch.receipt.validateGuards(owner.target, owner.core)
+		owner.target.mu.Unlock()
+		if err != nil {
+			return err
+		}
+	}
 	// Continuations can remain after every sensor batch succeeded. Their new
 	// owner still needs the replacement baseline before any continuation.
 	for _, owner := range plan.owners {
@@ -240,6 +279,11 @@ func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDelivery
 			s.projectionMu.Unlock()
 			return fmt.Errorf("%w: frozen mission batch owner changed", errStoryStreamPending)
 		}
+		if err := batch.receipt.validateGuards(s, s.selectedCore); err != nil {
+			s.mu.Unlock()
+			s.projectionMu.Unlock()
+			return err
+		}
 		// Authority was applied once. Retry observes only the immutable
 		// batch's wire state, without applying controller commands again.
 		if !batch.prepared {
@@ -277,6 +321,9 @@ func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDelivery
 		// implementations can provide the same successful acknowledgement.
 		s.commitMissionPublication(batch.receipt)
 		if !batch.receipt.written.Load() {
+			if err := s.validateMissionPublication(batch.receipt); err != nil {
+				return err
+			}
 			return fmt.Errorf("%w: mission owner changed during write", errStoryStreamPending)
 		}
 		return nil
@@ -348,13 +395,17 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 		s.mu.Unlock()
 		return fmt.Errorf("%w: replacement changed before frozen publication", errStoryStreamPending)
 	}
+	if err := batch.receipt.validateGuards(s, owner.core); err != nil {
+		s.mu.Unlock()
+		return err
+	}
 	if batch.receipt.sceneLoad != nil {
 		rows, load, err := s.prepareMissionSceneLoad(batch.receipt.sceneLoad.target)
 		if err != nil {
 			s.mu.Unlock()
 			return err
 		}
-		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, sceneLoad: load}
+		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, sceneLoad: load, guards: append([]storyPublicationGuard(nil), batch.receipt.guards...)}
 		for i := range rows {
 			rows[i].missionPublication = receipt
 		}
@@ -416,7 +467,7 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 			return err
 		}
 	}
-	receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: clock, worldAuthority: retained}
+	receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: clock, worldAuthority: retained, guards: append([]storyPublicationGuard(nil), batch.receipt.guards...)}
 	for i := range rows {
 		rows[i].missionPublication = receipt
 	}

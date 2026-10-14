@@ -15,6 +15,11 @@ const (
 	blackGardenCatacombs uint32 = 0xc1c8a8ac
 	blackGardenUpper     uint32 = 0x975aff36
 	blackGardenLower     uint32 = 0x369a44dd
+	// Start816ce0b4 and destination809c43a8 each have a non-inverted
+	// 808026a0 identifier filter. Native F12 apply copies ObjectTokens
+	// into the same actor list checked at both ends by00508edc.
+	blackGardenPortalToken            uint32 = 0xe80a9810
+	blackGardenPortalDestinationToken uint32 = 0x530db6cc
 )
 
 var marsBlackGardenActivity = DirectorSelection{ActivityHash: 0x53ad8482, ActivityType: directorActivityTypeStory}
@@ -225,6 +230,10 @@ func blackGardenInteractionCommands(snapshot map[string]any) ([]storySensorComma
 
 func blackGardenPlayerTokens(snapshot map[string]any) storySensorCommand {
 	tokens := []uint32{}
+	if snapshot["scene"] == "valley" && snapshot["phase"] == "gate" &&
+		snapshot["gateGuardsCleared"] == true && snapshot["gateEntered"] != true && snapshot["completed"] != true {
+		tokens = append(tokens, blackGardenPortalToken, blackGardenPortalDestinationToken)
+	}
 	if snapshot["scene"] == "lower" && snapshot["lowerReached"] == true && snapshot["confluxScanned"] != true {
 		for _, interaction := range blackGardenInteractions {
 			if interaction.ID == "conflux" {

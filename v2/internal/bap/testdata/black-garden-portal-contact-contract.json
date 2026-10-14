@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "scope": "Source start and destination admission filters and normal F12 actor-list setter; no native arrival claim",
+  "source": {
+    "tag": "816ce0b4",
+    "bytes": 492,
+    "sha256": "ea4a4d1c422869e88b647c03d9eafd9651d9930cc4789291d8a019ab1f768223",
+    "definition_offset": 196,
+    "definition_schema": "808027f0",
+    "spans": [
+      {
+        "offset": 280,
+        "hex": "00011500"
+      },
+      {
+        "offset": 356,
+        "hex": "00000020000000000000000100000030"
+      },
+      {
+        "offset": 432,
+        "hex": "0000000000000008808026a0e80a9810"
+      }
+    ]
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime_class": "80802236",
+    "apply_ordinal": 3,
+    "apply_opd": "0185daa8",
+    "apply_code": "00581d64",
+    "authority_schema": "808022a5",
+    "authority_base_destination": 324,
+    "copy_bytes": 116,
+    "authority_count_offset": 72,
+    "authority_elements_offset": 76,
+    "actor_view_offset": 384,
+    "actor_count_offset": 396,
+    "actor_elements_offset": 400,
+    "spans": [
+      {
+        "address": "00581dec",
+        "bytes": 40,
+        "hex": "809f018c80c300487ca507747fbd28107c0430004182000c3bc000014800004463c7000063e60000",
+        "sha256": "ba66b30fdc1e731b1e46779705f5bfd8625fb2d4015f417d093926d3135c356a"
+      },
+      {
+        "address": "00581e20",
+        "bytes": 48,
+        "hex": "810601908125004c7c0848004182000c3bc000014800001830e7000130c6000430a500047c0720004180ffd860640000",
+        "sha256": "0eea7229510716d060dde39932196dabe71883a7c1f689f37c66d3b4f1577908"
+      },
+      {
+        "address": "00581e4c",
+        "bytes": 16,
+        "hex": "60640000307f014438a000744841c529",
+        "sha256": "2ab26fc36260249b728a770c811ecea068d7b4e1a191ecf758fd16049c8ac421"
+      },
+      {
+        "address": "00581f74",
+        "bytes": 16,
+        "hex": "2c1e0000418200084be1418d63e30000",
+        "sha256": "387ad5beb04937ca3ddb42317d280356fc1320f73548219dcf241d03de346a0a"
+      },
+      {
+        "address": "005de0a8",
+        "bytes": 100,
+        "hex": "7c0802a6487ba975f821ff71f80100a0607f0000306100703bc000004bb59101806100702c03ffff4182003063c4000083df0000609f00004bb7a1012c030000418200143081007493c100744bb7a265607f000063fe000063c3000038210090487ba97c",
+        "sha256": "a19a50fd33314f59b0d61d4ae9e121db4bfcc18cffbe2234ed145a8423492260"
+      },
+      {
+        "address": "00158358",
+        "bytes": 68,
+        "hex": "38c0000080a3000c60c700002c0500004081002c81030010812400007c0848004082000c38e000014800001430c60001306300047c0628004180ffdc60e300004e800020",
+        "sha256": "90fbdbb90080f19661b3e7a575674c05d66ac584b3728dba63da46bc941d5764"
+      }
+    ],
+    "destination_resolution": {
+      "code": "005090b8",
+      "start_filter_call": "00509634",
+      "destination_filter_call": "005092ac",
+      "predicate": "00508edc",
+      "order": "start then registered mode0/2 same-group destination; both filters must pass before actor transform"
+    }
+  },
+  "destination": {
+    "tag": "809c43a8",
+    "bytes": 620,
+    "sha256": "6a771e493d668e104e040d1d4c6a79b28323505c8e1e2ecf884e675885a7a25f",
+    "definition_offset": 196,
+    "definition_schema": "808027f0",
+    "spans": [
+      {
+        "offset": 280,
+        "hex": "00021500"
+      },
+      {
+        "offset": 356,
+        "hex": "000000200000000000000001000000b0"
+      },
+      {
+        "offset": 560,
+        "hex": "0000000000000008808026a0530db6cc"
+      }
+    ]
+  }
+}

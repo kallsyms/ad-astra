@@ -66,3 +66,46 @@ actions in a `done` decision are not executed by the current driver.
 Guide context: the historical lowest House of Wolves tier is level26, distinct
 from the installed16 declaration. XP policy and zero-progress quest eligibility
 are separately disclosed; no item reward or Reef hand-in is inferred here.
+
+## Measured travel from the completed assisted trial
+
+The [final native packet](../../../captures/ps3/analysis/20261013-a-kell-rising-native-completion/receipt.json)
+retains the original guard, position, input and native admission evidence for
+these points. Requalify the current world, player lifetime and standing physics;
+historical owners and memory addresses are not replay parameters. Three route
+JSON files pass the existing route validator; their replay in another lifetime
+has not been tested.
+
+| Loaded Current | Measured point | Use |
+| --- | --- | --- |
+| 48 | -165.125443,652.041016,98.540298 | Rock-side metal walkway; [one guarded anchor](a_kell_rising_walkway48.json) |
+| 48 | -175.850418,561.109253,93.623512 | Final cave turn; [ordinary north crossing to184](a_kell_rising_cave48_to184.json) |
+| 184 | -178.142929,584.937927,93.923500 | Source diagnostic passed; short west movement earned the actual den-flee callback |
+| 184 | -241.292328,558.935303,69.665367 | Independent stationary blue-pool floor; [one guarded defense anchor](a_kell_rising_pit184.json) |
+
+From the source48 row800 approach, the successful cave route went southwest,
+then south while crouched, slightly east to about[-160.69,559.04,93.25], west to
+[-175.85,561.11,93.62], then north into184. A westward rock probe from the
+outside ridge and a southwest probe inside the tunnel were dead ends. The
+recorded north4-second crossing reached[-175.45,570.29,94.25] with actual
+Current184; continuing north earned the Ledge callback. Its player report used
+encoded content23 with Ready+Started together. It was not a fresh Ready-only
+cycle.
+
+The den-flee trigger lay above the Captain arena. A finite source face query,
+followed by the original guarded write and real west0.6-second movement, earned
+the callback. A missing guest dispatcher caused the first request to refuse
+before any write or journal; staging the exact bytes preceded the sole actual
+invocation. Source184 row608 near[-182.70,561.87,82.64] then exposed the Captain
+room by moving west and north. The final blue-pool anchor shortened defense
+travel and separately passed stationary native physics. These are floor and
+travel facts; enabled cohorts still require genuine combat.
+
+The final trial used guarded100x player limits, bounded maintenance, Striker
+refills, aim assistance and strictly positive0.001 enemy BODY preconditioning
+followed by actual attacks. Results showed22 kills,1 precision kill and3 deaths;
+primary19 is a persisted statistic. Two Exploder quota consumptions did not add
+personal kills. Held Triangle4 seconds, release and native departure preceded
+original inactivity restoration. Player limits and timers returned to baseline,
+and responsive Orbit was observed. A brief duplicate health-maintainer overlap
+was stopped and disclosed in the packet; this is an assisted completion.

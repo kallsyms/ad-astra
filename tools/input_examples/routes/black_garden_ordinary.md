@@ -1,6 +1,7 @@
 # The Black Garden ordinary201
 
-Native201 route is pending. Use this source/retail plan with the standard
+Native201 has reached the final worshipper encounter. Use this measured route
+and source/retail plan with the standard
 custom RPCS3, PINE and one controller owner. Normal level18/Easy201 only;
 Heroic202 is unsupported. Source proof is
 `captures/ps3/analysis/20261013-black-garden-owner-source/receipt.json`.
@@ -76,3 +77,31 @@ the Valley approach. Combat later measured standing raised support at
 F4:7 is separate from the physical gate41. All six earned clears must activate
 41 before another bounded ordinary crossing. F29:56 is a Garden destination
 arrival volume; neither ring contact nor a future-map hop substitutes for it.
+
+The actual earned187 portal continuation applied both source actor identifiers
+`e80a9810` and `530db6cc` before traversal. From the measured raised Mars floor,
+real forward4s transported to Garden `[-138.5998,-948.4783,-174.8093]` and earned
+arrival. Preserve this separately from negative one-token crossings.
+
+In actual200, the start volume is around X[-327,-290],Y[-1005,-968],Z[-195,-165];
+the HUD pit point is a different later objective. Source floor
+`[-314.1395,-984.9394,-185.5870]` followed by ordinary jump/forward earned the start;
+its original postguard refusal remains, so requalify actual support rather than
+blindly replaying that write. The measured pit combat floor
+`[-372.7264,-847.3266,-189.3294]` supported real Cyclops/Hydra attacks.
+
+After actual104, measured scan approaches are west
+`[-708.3460,-1228.8533,-262.0169]`, east
+`[-796.3319,-1144.8328,-250.8771]` and conflux
+`[-785.7281,-1211.7926,-249.9469]`. Require each visible prompt and real Square4s.
+The heart threshold source floor `[-813.8205,-1236.5775,-248.5669]` initially
+produced no callback from an already nearby contact. Departure to the measured
+east floor plus real movement outside both volume bounds, then separate guarded
+re-entry and native jump/forward produced actual movie105. This is a measured
+sequence, not a general native contact-cache claim. Readmission after retirement
+changed the player owner; renew every ownership-dependent helper.
+
+The source-qualified lower arena floor `[-859.4873,-1299.8544,-265.9525]` passed
+the original hop guard and supported real worshipper attacks. Short ordinary
+movement toward `[-859.5360,-1277.8041,-266.7476]` provided closer supported
+combat. Actor positions guide aim and do not replace floor qualification.

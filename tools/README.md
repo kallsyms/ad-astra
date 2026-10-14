@@ -3198,6 +3198,13 @@ scripts first. The visual agent is only for in-world movement; the route tells
 it to stop if it sees menus. It defaults to `gpt-5.6-luna`, **fast mode**, low reasoning effort, and
 resumes one exact Codex thread across every screenshot/action turn.
 
+`tools/input_examples/routes/wolves_gambit_opening.md` covers bounded Vault
+opening combat after independently qualified Current128/content16 readiness.
+It records the current PS3 mapping: L1 aim, R1 rifle fire, L2+R2 Striker super.
+The supervisor verifies quotas and the Oracle transition; the driver cannot
+infer a kill from a disappearing target or an empty room. Start a new driver
+thread after a native client restart.
+
 `tools/input_examples/director_select_nexus_headless.d1script` selects the
 ordinary level 14 Nexus card from the centered Solar System map at 1280x720;
 inspect the card before launching. `routes/nexus_commons_ngen_spawn.json`
@@ -5136,6 +5143,14 @@ retain the exact section, proxy, node and vertex associations. The earlier Will
 validator checks a superseded global-domain reconstruction; its coordinates are
 not source-qualified by the corrected reader. Actual measured floors remain
 separate evidence.
+
+Global endpoint comparison retains the existing absolute tolerance of `1e-6`
+or allows at most two adjacent, exact finite float32 values. The
+[retained Juncture fixture and regressions](../captures/ps3/analysis/20261014-local-convex-float32-endpoints/receipt.json)
+cover the two-ULP rounding difference, larger mismatches and binade boundaries.
+Leaf containment and stream guards remain unchanged. Inline `hkpBoxShape`
+children remain unsupported; this precision correction does not qualify them
+or establish a landing or headroom.
 
 For a bounded source support query, select declared assets using their authored
 AABBs transformed through each owning placement. Placement-origin distance can

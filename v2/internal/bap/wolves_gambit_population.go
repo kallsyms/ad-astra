@@ -1,5 +1,7 @@
 package bap
 
+import "fmt"
+
 type wolvesGambitActorDefinition struct {
 	ID, Squad, Name   string
 	SquadIndex        int
@@ -131,4 +133,70 @@ func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorComm
 		commands = append(commands, batch...)
 	}
 	return commands, nil
+}
+
+// Cold cohort identity precedes demand. Allocate it through the shared command
+// path once, while quotas are zero and the fixed actors are disabled. Ordinary
+// projections keep that identity; only explicit Oracle resets start a new one.
+func initializeWolvesGambitColdCohorts(core *selectedAccountCore, scene packageSceneDefinition) error {
+	if scene.MapBubble != 16 {
+		return nil
+	}
+	var commands []storySensorCommand
+	for _, encounter := range wolvesGambitEncounters {
+		batch, err := missionEncounterCommands("wolves-gambit", encounter.missionEncounter, true)
+		if err != nil {
+			return err
+		}
+		commands = append(commands, batch...)
+	}
+	for _, actor := range wolvesGambitActors {
+		batch, err := wolvesGambitFixedActor(actor, false)
+		if err != nil {
+			return err
+		}
+		commands = append(commands, batch...)
+	}
+	prepared := core.prepareMissionCommands()
+	for _, command := range commands {
+		definition, err := scene.sensorNamed(fmt.Sprintf("%08x", command.Registry), command.Name, command.Family)
+		if err != nil {
+			return err
+		}
+		if !core.ownsSensorResource(definition) {
+			return fmt.Errorf("wolves' gambit cold cohort belongs to another service: %s", command.Name)
+		}
+		key, err := definition.sensorKey()
+		if err != nil {
+			return err
+		}
+		switch retained := prepared.core.MissionAuthority[key].(type) {
+		case SquadSensorState:
+			if retained.Generation != nil && *retained.Generation > 0 {
+				continue
+			}
+			if retained.DesiredMemberCounts != nil {
+				for _, count := range *retained.DesiredMemberCounts {
+					if count != 0 {
+						return fmt.Errorf("wolves' gambit cold cohort already has live demand: %s", command.Name)
+					}
+				}
+			}
+		case ActorSensorState:
+			if retained.Generation != nil && *retained.Generation > 0 {
+				continue
+			}
+			if retained.Enabled {
+				return fmt.Errorf("wolves' gambit cold actor is already enabled: %s", command.Name)
+			}
+		case nil:
+		default:
+			return fmt.Errorf("wolves' gambit cold cohort has unexpected authority: %s", command.Name)
+		}
+		if _, err := prepared.apply(key, command.State, true, core.MissionClock); err != nil {
+			return err
+		}
+	}
+	prepared.commit(core)
+	return nil
 }

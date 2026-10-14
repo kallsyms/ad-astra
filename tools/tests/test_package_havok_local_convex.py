@@ -7,13 +7,61 @@ import unittest
 from unittest.mock import patch
 
 from tools.package_havok_convex import packfile
-from tools.package_havok_local_convex import export, local_convex_shapes
+from tools.package_havok_local_convex import authored_endpoint_matches, export, local_convex_shapes
 
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "captures/ps3/analysis/20261009-local-convex-odd-count/retained-byte-fixture.json"
 PLANAR_FIXTURE = REPO / "captures/ps3/analysis/20261012-local-convex-planar-records/retained-byte-fixture.json"
 BOARDING_FIXTURE = REPO / "captures/ps3/analysis/20261012-scourge-winter-boarding-support"
+ENDPOINT_FIXTURE = REPO / "captures/ps3/analysis/20261014-local-convex-float32-endpoints"
+
+
+class LocalConvexEndpointPrecisionTests(unittest.TestCase):
+    def adjacent(self, value, steps):
+        bits, = struct.unpack(">I", struct.pack(">f", value))
+        return struct.unpack(">f", struct.pack(">I", bits + steps))[0]
+
+    def test_two_ulps_are_allowed_at_distinct_magnitudes_and_signs(self):
+        for value in (15.692132949829102, 1024.0, -15.692132949829102, -1024.0):
+            for steps in (-2, 2):
+                with self.subTest(value=value, steps=steps):
+                    self.assertTrue(authored_endpoint_matches(self.adjacent(value, steps), value))
+
+    def test_three_ulps_are_rejected_including_at_binade_boundaries(self):
+        for value in (15.692132949829102, 16.0, 1024.0, -16.0):
+            for steps in (-3, 3):
+                with self.subTest(value=value, steps=steps):
+                    self.assertFalse(authored_endpoint_matches(self.adjacent(value, steps), value))
+
+    def test_existing_small_value_tolerance_is_preserved(self):
+        self.assertTrue(authored_endpoint_matches(0.0000005, 0.0))
+        self.assertFalse(authored_endpoint_matches(0.000002, 0.0))
+
+    def test_nonfinite_or_nonserialized_values_cannot_use_ulp_allowance(self):
+        for value in (float("nan"), float("inf"), -float("inf"), 1e100):
+            with self.subTest(value=value):
+                self.assertFalse(authored_endpoint_matches(value, 16.0))
+        self.assertFalse(authored_endpoint_matches(16.0 + 0.0000015, 16.0))
+
+    def test_retained_juncture_stream_closes_with_exact_two_ulp_endpoint(self):
+        fixture = json.loads((ENDPOINT_FIXTURE / "fixture.json").read_text())
+        packed = (ENDPOINT_FIXTURE / "8100a2cd.bin.gz").read_bytes()
+        self.assertEqual(hashlib.sha256(packed).hexdigest(), fixture["gzip_sha256"])
+        blob = gzip.decompress(packed)
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), fixture["source_sha256"])
+        self.assertEqual(len(blob), fixture["source_bytes"])
+        shapes, proof = local_convex_shapes(blob)
+        self.assertEqual(proof["primitive_count"], 18)
+        self.assertEqual(len(shapes) + len(proof["excluded_planar_records"]), 18)
+        self.assertEqual(proof["authored_maximum"][1], 15.692132949829102)
+        self.assertEqual(proof["decoded_maximum"][1], 15.692134857177734)
+        self.assertGreater(abs(proof["decoded_maximum"][1] - proof["authored_maximum"][1]), 1e-6)
+        for record in shapes + proof["excluded_planar_records"]:
+            for point in record["vertices"]:
+                for axis in range(3):
+                    self.assertLessEqual(record["owning_leaf"]["domain"][0][axis] - 1e-5, point[axis])
+                    self.assertLessEqual(point[axis], record["owning_leaf"]["domain"][1][axis] + 1e-5)
 
 
 class LocalConvexPaddingTests(unittest.TestCase):

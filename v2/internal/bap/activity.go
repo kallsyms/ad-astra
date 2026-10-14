@@ -16,6 +16,7 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
+	wolvesPreload             *wolvesGambitDoorPreload
 	actorCohorts              map[string]*authoredStrikeActorCohortState
 	cinematic                 *missionCinematicState
 	checkpointAdmission       *int8

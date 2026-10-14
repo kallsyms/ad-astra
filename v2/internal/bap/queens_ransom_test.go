@@ -3,13 +3,16 @@ package bap
 import (
 	"compress/gzip"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"os"
 	"reflect"
 	"testing"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
@@ -18,7 +21,14 @@ type queensRansomFixture struct {
 	Candidates    []missionCandidateScene  `json:"full_candidates"`
 	CatalogSHA    string                   `json:"sensor_catalog_sha256"`
 	CandidatesSHA string                   `json:"candidates_sha256"`
-	AI            []struct {
+	Resources     []struct {
+		Tag   string `json:"tag"`
+		Spans []struct {
+			Offset int    `json:"offset"`
+			Hex    string `json:"hex"`
+		} `json:"spans"`
+	} `json:"resources"`
+	AI []struct {
 		Key      string `json:"key"`
 		Index    int    `json:"index"`
 		Policies struct {
@@ -385,5 +395,173 @@ func TestQueensRansomEncodedCurrentActorIngressPublishesOwnCapture(t *testing.T)
 	if !ok || performance.Command == nil || performance.Command.Task != 0xd5b8056c ||
 		activity.game.Snapshot().State["phase"] != "capture" || activity.game.Snapshot().State["completed"] == true {
 		t.Fatal("actual encoded current damage did not publish only own capture", performance)
+	}
+}
+
+func TestQueensRansomLowerHydraUsesIndependentSourceCategory(t *testing.T) {
+	fixture := queensRansomSourceFixture(t)
+	spanWord := func(tag string, offset int) uint32 {
+		t.Helper()
+		for _, resource := range fixture.Resources {
+			if resource.Tag != tag {
+				continue
+			}
+			for _, span := range resource.Spans {
+				blob, err := hex.DecodeString(span.Hex)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if offset >= span.Offset && offset+4 <= span.Offset+len(blob) {
+					return binary.BigEndian.Uint32(blob[offset-span.Offset : offset-span.Offset+4])
+				}
+			}
+		}
+		t.Fatalf("independent source span missing: %s+%d", tag, offset)
+		return 0
+	}
+	hash := fnv.New32()
+	_, _ = hash.Write([]byte("hydra"))
+	if spanWord("80fe7684", 80) != hash.Sum32() || spanWord("80fe7684", 176) != 0x80ff50a7 ||
+		spanWord("80fe7684", 304) != 0x80801333 || spanWord("80fe7684", 312) != 32 ||
+		spanWord("80ffb05e", 3732) != 0x80ffb05f || spanWord("80ffb05f", 4) != 0xbafc73b7 {
+		t.Fatal("literal Hydra category lost its typed AI/combatant source join")
+	}
+	hash.Reset()
+	_, _ = hash.Write([]byte("cloud"))
+	if spanWord("80fe7685", 80) != hash.Sum32() || spanWord("80fe7685", 144) != 0x80ffa2bd {
+		t.Fatal("independent cloud category changed")
+	}
+	commands, err := queensRansomPopulation("lower-clear", map[string]any{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, command := range commands {
+		if command.Name == "sq_cloud" {
+			t.Fatal("cloud demand substituted for the source Hydra encounter")
+		}
+		if command.Name == "sq_vex_btm03" {
+			state, ok := command.State.(SquadSensorState)
+			if !ok || state.DesiredMemberCounts == nil ||
+				!reflect.DeepEqual(*state.DesiredMemberCounts, []int16{1, 0}) {
+				t.Fatal("Hydra-only finite reconstruction lost its source category shape")
+			}
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("the literal source Hydra was never requested")
+	}
+}
+
+// This constructs native-schema C06 fields for an adversarial ingress test.
+// It is not a captured Hydra kill or a native gameplay completion claim.
+func queensRansomHydraQuotaRequest(t *testing.T, key StorySensorKey, generation, sequence uint32, consumed []int32) []byte {
+	t.Helper()
+	schemas, err := loadSensedSchemas()
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries := make(map[int]bapwire.SchemaFields, len(consumed))
+	for index, count := range consumed {
+		entries[index] = bapwire.SchemaFields{0: {Scalar: uint64(uint32(count) ^ 0x80000000)}}
+	}
+	fields := bapwire.SchemaFields{
+		0: {Scalar: uint64(generation)},
+		3: {Scalar: 0}, 6: {}, 7: {}, 8: {}, 9: {},
+		10: {Fields: bapwire.SchemaFields{
+			0: {Scalar: uint64(len(consumed))},
+			1: {Array: &bapwire.SchemaArray{Count: len(consumed), Entries: entries}},
+		}},
+	}
+	var writer SchemaBitWriter
+	writer.WriteUint(0, 10)
+	writer.WriteBit(true)
+	writer.WriteUint(uint64(key.Key), 32)
+	writer.WriteUint(uint64(key.Variant+1), 7)
+	writer.WriteUint(uint64(key.Index+32768), 16)
+	writer.WriteBit(true)
+	if err := (bapwire.SchemaRecord{Schema: bapwire.SchemaID(schemas[1]), Fields: fields}).WriteTo(&writer); err != nil {
+		t.Fatal(err)
+	}
+	writer.WriteUint(uint64(sequence), 32)
+	writer.WriteBit(false)
+	return writer.Bytes()
+}
+
+func TestQueensRansomActualHydraQuotaIngressAfterFourEarnedClears(t *testing.T) {
+	queensRansomRegisterForTest(t)
+	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	main.outbound = make(chan outboundBatch, 8)
+	startTriggerAdmissionWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(queensRansomSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, queensRansomSelection); err != nil {
+		t.Fatal(err)
+	}
+	activity := main.missionInstance()
+	primary, join := admitTriggerReporter(t, main, "ransom-hydra-primary", 215)
+	core := primary.selectedCore
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	current := func(index int32, content int32, sequence uint32) {
+		t.Helper()
+		var writer SchemaBitWriter
+		writer.WriteBit(true)
+		writeWorldDelta(&writer, worldAuthority{
+			Current:   &worldReference{bubbleReference: bubbleReference{Index: index, Ordinal: index, Hash: EmptyDefinitionHash, Kind: 1}},
+			Requested: &worldReference{bubbleReference: bubbleReference{Index: -1, Ordinal: -1, Hash: EmptyDefinitionHash}},
+			State:     resourcePointer(int8(0)),
+		})
+		runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), content, sequence, true, false))
+		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), content, sequence+1, true, true))
+	}
+	current(224, 28, 1)
+	current(96, 12, 3)
+	if !core.Story.Started || activity.game.Snapshot().State["scene"] != "juncture" {
+		t.Fatal("ordinary Current96/Ready12/Started did not admit the Hydra scene")
+	}
+	send := func(kind string, data map[string]any) {
+		t.Helper()
+		state := activity.game.Snapshot().State
+		data["scene"], data["epoch"], data["observationEpoch"] = state["scene"], state["sceneEpoch"], state["observationEpoch"]
+		if err := activity.game.Dispatch(t.Context(), game.Event{ID: fmt.Sprintf("earned/%d/%s", activity.game.Snapshot().Revision, kind), Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Prior trigger/four earned clears are explicit test prerequisites. Only
+	// the remaining Hydra reports below exercise authenticated native ingress.
+	send("strike.trigger", map[string]any{"name": "lower"})
+	for _, prior := range []struct {
+		name   string
+		counts []int16
+	}{{"sq_fallen_entrance", []int16{1}}, {"sq_fallen_btm01", []int16{1}},
+		{"sq_major_vandal_blade", []int16{1}}, {"sq_vex_btm01", []int16{1, 1}}} {
+		send("strike.squad", map[string]any{"name": prior.name, "generation": 1, "authorityGeneration": 1,
+			"sequence": 1, "quota": prior.counts, "consumedByTemplate": prior.counts})
+	}
+	if err := activity.drain(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	key := StorySensorKey{queensRansomLower, 1, 14}
+	demand, ok := core.MissionAuthority[key].(SquadSensorState)
+	if !ok || demand.Generation == nil || demand.DesiredMemberCounts == nil ||
+		!reflect.DeepEqual(*demand.DesiredMemberCounts, []int16{1, 0}) {
+		t.Fatal("whole-written source Hydra demand is missing", demand)
+	}
+	stats := activity.game.Snapshot().State["stats"]
+	for index, consumed := range [][]int32{{0, 0}, {1, 0}} {
+		body := queensRansomHydraQuotaRequest(t, key, *demand.Generation, uint32(index+1), consumed)
+		runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SAKind06, body, 0))
+		if index == 0 && activity.game.Snapshot().State["lowerCleared"] == true {
+			t.Fatal("unconsumed Hydra seed armed the lift")
+		}
+	}
+	state := activity.game.Snapshot().State
+	lift, ok := core.MissionAuthority[StorySensorKey{queensRansomLower, 4, 17}].(ObjectInitialState)
+	if state["lowerCleared"] != true || state["phase"] != "lift" || state["liftActivated"] == true ||
+		state["completed"] == true || !reflect.DeepEqual(state["stats"], stats) || !ok || !lift.Enabled {
+		t.Fatal("authenticated Hydra quota did not publish only the pending lift", state, lift)
 	}
 }

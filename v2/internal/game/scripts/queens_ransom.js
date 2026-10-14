@@ -1,7 +1,7 @@
 (function(ctx) {
     var common = AuthoredStrikeCommon;
     var groups = {
-        "lower-clear": ["sq_fallen_entrance", "sq_fallen_btm01", "sq_major_vandal_blade", "sq_vex_btm01", "sq_cloud"],
+        "lower-clear": ["sq_fallen_entrance", "sq_fallen_btm01", "sq_major_vandal_blade", "sq_vex_btm01", "sq_vex_btm03"],
         "upper-clear": ["sq_top_front01", "sq_captain"],
         servitors: ["sq_servitor01", "sq_servitor02"]
     };

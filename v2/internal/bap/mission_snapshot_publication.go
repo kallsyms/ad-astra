@@ -105,6 +105,12 @@ func (a *activityInstance) flushStorySnapshots(ctx context.Context, owner *story
 			return errStoryStreamPending
 		}
 		core := owner.core
+		for _, guard := range owner.guards {
+			if err := guard.validateStoryPublication(s, core); err != nil {
+				s.mu.Unlock()
+				return err
+			}
+		}
 		owner.advanceWrittenSnapshot()
 		// Builders run under this lock; publication ownership remains held while
 		// the resulting frozen batch waits for its writer.
@@ -230,7 +236,7 @@ func (a *activityInstance) flushStorySnapshots(ctx context.Context, owner *story
 			// Initial publication can already be satisfied by a replacement's
 			// baseline. Clear that demand without manufacturing a write receipt.
 			if len(rows) != 0 {
-				receipt := &missionPublicationReceipt{core: core, generation: owner.generation}
+				receipt := &missionPublicationReceipt{core: core, generation: owner.generation, guards: append([]storyPublicationGuard(nil), owner.guards...)}
 				for i := range rows {
 					if scenePublication == nil && rows[i].missionPublication != nil {
 						scenePublication = rows[i].missionPublication.scene

@@ -1,0 +1,36 @@
+# A Hero's Return cinematic dependency
+
+Black Garden201's actual held Continue requested installed node203, `cine_end`,
+hash `55173a82`, category `4d78882e`, selector
+`0882f5dca80510ae90e2eb04`. The missing resource disconnected with WEASEL.
+Its earned9053 completion, all twelve worshippers and three Progeny, and once
+4000XP/history54/owned39142 remain preserved by the
+[reward review](../captures/ps3/analysis/20261014-black-garden-native-completion/independent-root-reward-review.json).
+The ending is still pending.
+
+The [source packet](../captures/ps3/analysis/20261014-heroes-return203-source/receipt.json)
+retains57 registered resources and all five declared slices0,8,16,17,24.
+Scenario `80c3e004` is `cinematic_trv`; its literal primary/world checksums are
+`a3198561`/`d56dca6e`. Its single phase is ordinal0/hash `721afe96`, distinct
+from scenario hash `f2749b24` and controller ordinals. Map2/state1/slice17
+contains the only applicable placed movie, `5c6751f4:F6:0`, named
+`cine_123a_end_phase.cine_123a_end._cinematic`. Object `80c3e018` joins placed
+wrapper `80c3e019` to config `80c3e01b`, runtime `80802286`, authority
+`8080254d`. All21 common globals remain in every slice. The unplaced same-name
+object does not grant another executable film.
+
+The [normal review](../captures/ps3/analysis/20261014-hero-return203-normal-composition/independent-normal-review.json)
+accepts own203 registration and adapter on source `59cce07f`, server `57f122ff`.
+Cold movie Idle waits for normal leased admission, actual Current17/ordinal17
+and separate player content2 Ready/Started. Only owned declared retirement
+publishes the existing terminal lifetime. This noncompleting adapter emits no
+201 completion, reward, quest credit, or forced next destination. Six focused
+tests, two precise semantic controls, affected staticcheck and one server build
+passed with full source membership checks.
+
+Initial17/default Empty and terminal lifetime8 remain reconstructed conventions
+until native203 validates them. The single phase ordinal0 is literal source.
+Opaque config words `99e41606`/`01000000` establish no film duration or next
+destination. The newer public manifest's Story display label does not alias this
+installed cinematic category to ordinary Tower or CityArrival162. Actual movie
+playback, retirement and subsequent client departure remain required.

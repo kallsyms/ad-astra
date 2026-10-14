@@ -15,7 +15,10 @@ var queensRansomEncounters = []queensRansomEncounter{
 		{"sq_fallen_btm01", 1, 0, []int16{1}},
 		{"sq_major_vandal_blade", 2, 1, []int16{1}},
 		{"sq_vex_btm01", 4, 2, []int16{1, 1}},
-		{"sq_cloud", 5, 3, []int16{1}},
+		// The source names category0 "hydra". sq_cloud is a separate
+		// non-AI template, not the combat encounter. One Hydra and no new
+		// Goblin in category1 are explicit finite-population reconstruction.
+		{"sq_vex_btm03", 5, 3, []int16{1, 0}},
 	}}},
 	{"upper-clear", missionEncounter{24, queensRansomTop, "obj_tower_m09", []missionEncounterGroup{
 		{"sq_top_front01", 2, 0, []int16{1, 1}},

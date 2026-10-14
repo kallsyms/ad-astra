@@ -322,3 +322,100 @@ The authored row80 diagnostic was UNVERIFIED after its original postguard; a lat
 Actual rifle attacks cleared both pursuit Dregs and sniper Shanks, after the Servitor. The Shank aim loops stopped on target lifecycle changes after firing, and no dead target was retried. Pursuit advanced to Summit-clear. Two actual Vandal kills followed. The exact source Captain entity80fe6dd6 has one declared damage component80ff545a, runtime80aabd3f/definition80aabd40 and a unique BODY pool0 without a shield alias. An original guarded read observed both BODY stores0.9368949533; one authorized positive precondition lowered both to0.001, then actual rifle fire killed the Captain. Rev4324 reached den-approach with kills10, precision1, deaths3, primary8 and pending0. Positive assistance remains separate from the real native damage/terminal/quota evidence.
 
 The frozen Current48 row800 cave approach returned APPLIED and separately passed stationary physics at [-154.7539825,568.5684204,92.4909821]. Routine travel is now directed by Venus188's measured reverse boundary segment rather than repeated rock variants. Bulk original screenshots remain remote; routine previews are bounded JPEGs. Current ignored session evidence is under `.d1/runlogs/a-kell-rising-earned-pursuit3482-20261013`; these observations are not a final completion or reward claim.
+
+### 2026-10-13 — actual Den, defense, rewards and normal exit
+
+The successful cave approach reversed the earlier188 measured passage. From
+row800 the player moved southwest, south while crouched, slightly east near
+[-160.69,559.04,93.25], then west to[-175.85,561.11,93.62]. One ordinary north
+four-second segment crossed into actual Current184 at frame5369. The complete
+player report at5374/sequence38 carried encoded content23 and Ready+Started
+together; no new Ready-only/load0 cycle is claimed. Fresh same-owner physics
+and the new health component were independently read before further assists.
+Two short north segments earned the real Ledge trigger. Two subsequent wall
+probes stopped rather than becoming another routing loop.
+
+A bounded current184 primary→808005f8→descriptor8100d425→compound8100d46b
+query screened1612 transforms and74 declared asset headers. The corrected
+owning-BVH-leaf decoder and existing standing/headroom math selected
+instance1434/hull5 of8100d802 near[-178.14293,584.93795,93.92350], inside the
+actual den-flee polygon. Known-shape clearance was finite: unsupported headers,
+decoder refusals, missing imports and other layers remained explicit. The
+first dispatcher invocation refused before execution because its guest copy was
+missing; no journal or effect existed. After exact guest staging, the sole
+actual invocation returned APPLIED. Real west0.6-second movement earned
+den-flee. Source184 row608 and a short west/north reveal reached the Captain
+room. Two actual Dreg kills and a Scorch Captain kill released defense.
+
+Defense1's two sniper Shanks died during actual rifle input. Its remaining two
+Dregs stayed behind cover, so each received one original guarded, strictly
+positive0.001 BODY precondition. A reused finite face query selected a lower
+blue-pool floor at[-241.29233,558.93527,69.66537]; one guarded write and a
+separate full stationary native physics read passed. Actual fire then killed
+both Dregs. Defense2 consumed two Exploder quota entries without adding
+personal kills. An existing accepted unit flag9e020 identified the remaining
+stealth Vandal; no helper or flag guard changed. One actual melee killed it.
+Defense3's two Vandals, Servitor and Captain each received one positive BODY
+precondition and real attacks. Native damage recomputed one Vandal's remaining
+fraction after the first burst; a further real burst killed it without another
+health write. The final natural Super missed the Captain. Moving closer and
+firing a real three-second rifle burst produced its owned terminal and
+automatic completion at revision5104.
+
+The [final packet](../captures/ps3/analysis/20261013-a-kell-rising-native-completion/receipt.json)
+freezes1504 complete C06,38 complete C12 envelopes and2421 whole S05 framing
+records. Native schema decoding refused none. Twenty new owned kill reports
+plus the preserved baseline two match22 kills; two nonowned Exploder reports
+are separate. Results labels were22 kills,1 precision kill and3 deaths.
+Primary19 is persisted, not a Results column. The frozen revision5106 database
+passed all49-table/schema/integrity/FK and old receipt/history preservation
+checks. Root independently accepted the reward audit99ca15ef: one4000XP award
+through progression slots3 and5, history147, and one active-owned39116/native897
+credit. The amount remains the disclosed historical lowest-HoW-tier guide
+fallback, distinct from installed level16. No item, Emblem or Reef hand-in was
+inferred; the earlier offline zero eligibility setup remains separate from
+earned credit.
+
+Health was scaled100x and refreshed in bounded600-second windows. I renewed
+one window about six seconds early, briefly overlapping two player-health
+writers. The new duplicate alone was stopped; both original journals and the
+supervision error are retained. Later writers used a fresh no-writer guard.
+Maintenance gaps are disclosed, rather than described as continuous coverage.
+After genuine completion, the final sole writer was stopped. The original
+restoration requalified the same player owner despite component compaction,
+restored65/65/85/85, and an independent baseline read passed. A cave Super
+refill refused before writing because its energy pair exceeded the supported
+range; no relaxation or retry occurred.
+
+Held Triangle4 seconds began at1791937447.3697, with explicit release afterward.
+Actual empty Current at10569/1791937451.1214, C20, C0e and C1a purges preceded
+the original idle helper's auto-restoration at1791937452.8400. Three independent
+normal900000 timer reads followed. This was normal Continue departure, not an
+idle-driven exit. Orbit responded to Start opening the character menu and
+Circle closing it. A fresh owned-process guard found no live assist writers;
+the old duration PID was a zombie with an empty command line. Healthy108 and
+server4 remain alive. Native acceptance is with the reviewer; no additional
+gameplay, input replay or teardown is needed.
+
+Reusable route files now preserve the measured
+[walkway48](../tools/input_examples/routes/a_kell_rising_walkway48.json),
+[cave48→184 crossing](../tools/input_examples/routes/a_kell_rising_cave48_to184.json)
+and [Pit184 floor](../tools/input_examples/routes/a_kell_rising_pit184.json).
+They pass the existing route validator. A first offline route validation refused
+an eight-second facing budget; the recorded turn had actually reached in about
+three seconds, so the saved route uses the supported four-second budget and
+still stops if heading is not reached. No native route replay was performed.
+
+2026-10-13 final acceptance addendum: reviewer
+[c342b50d](../captures/ps3/analysis/20261013-a-kell-rising-native-completion/independent-final-review.json)
+accepted the assisted normal211 pass. All31 payloads/10 references and original
+32 helper,36 combat and227 session-text hashes matched. Independent decoding
+confirmed20 unique new owned kill reports plus the preserved baseline two,
+three actual defense waves, Results, held Continue and responsive Orbit. The
+observed duplicate-maintainer overlap was5.535 seconds; the earlier prose's
+“about six seconds” remains an approximation. Original uncertain-write,
+positive-assistance, delayed-effect, quota, earned-derivation and restoration
+limits remain part of acceptance. Root's reward/all49 review99ca15ef is reused.
+Healthy108 is retained with no live helpers, and no new mission or extra native
+input is started. Current findings are summarized in
+[A Kell Rising](../notes/a-kell-rising.md).

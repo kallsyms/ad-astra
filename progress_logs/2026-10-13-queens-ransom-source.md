@@ -71,3 +71,51 @@ ignored provenance) shows the lower gateway and interior stairs. The native
 ordinary arrival road[55.935,-160.808,40.175] was restored under original
 guards for a single directed approach. Same live client/server, six-hour
 helper deadline05:36:26UTC, no launcher/regrant/restart.
+
+### Native Citadel–Juncture route correction
+
+The same normal215 session earned actual Juncture96 and its real lower F29:38 trigger. Resident Citadel row224 is a usable route anchor with west centering, a north/east stair turn, and the north-then-east corridor described in `tools/input_examples/routes/queens_ransom.md`. The earlier diagonal northeast failure did not invalidate that floor. Juncture row224 wrote once but its postcheck remained UNVERIFIED; no retry occurred. Ordinary displacement later resolved fresh crouched physics, and the original guarded return to the already measured Juncture entrance passed. Real east/south movement fired the lower trigger and reached visible combat. Source vectors remain bearings, and the raised source ledge remains withdrawn as route continuation.
+
+
+## October14 Hydra encounter and earned473 continuation
+
+The original normal trial reached actual Juncture96 and earned four lower
+quota terminals. Exact snapshot473 keeps kills3, precision1, deaths0,
+primary2 and the four clears. The apparent Hydra target was instead the
+literal cloud member of F1:15/template80ffa2bd. Its one positive BODY.01
+precondition, real rifle bursts and visible Super animation produced no Hydra
+terminal or quota. These effects remain diagnostic negatives.
+
+Own raw source and complete native publication show the required Hydra is
+F1:14/sq_vex_btm03, member hydra, template80ff50a7 and typed AI
+combatantbafc73b7. The old policy never positively requested that population;
+its sole authority/getter were reset/baseline records. The normal correction
+preserves the four clears and requires this distinct Hydra before lift. Counts
+[1,0], selector5 and attachment3 remain explicit reconstruction. See
+`captures/ps3/analysis/20261014-queens-ransom-hydra-encounter-correction/receipt.json`
+and its actual-Hydra omission addendum. The combined normal b572 acceptance
+inherits all four owner leaves unchanged.
+
+The private continuation pins the original immutable473 database and all49
+tables, claims only its authenticated activity ID, and uses ordinary
+OpenDefinition script Reload followed by normal Resume. No native C06/C12,
+kill, quota or award is replayed. Fresh96/Ordinal96 and player content12
+Ready-only, whole Ready, Started and new owner/full physics remain mandatory.
+The first exact-handler focus passed claim/once/history preservation, full
+cold admission, only-remaining-Hydra projection and failed-baseline frozen
+retry. Two negative assertions wrongly treated ordinary player-readmission
+flags as the private lifetime latch. The test-only successor instead checks
+actual outgoing F16 Ready and unchanged earned/unearned facts. Only those
+negative cases reran; the helper-only old-Ready control failed semantically,
+and pinned staticcheck/server build passed. Original failed source/logs remain
+immutable. See
+`captures/rpcs3/analysis/20261014-queens-ransom-earned-hydra-continuation/receipt.json`.
+
+Before setup, the original player's limits were restored and independently
+read as65/65/85/85. Idle SIGINT recorded its finally restoration; a later
+selected-user input-clock probe refused, so no independent idle readback is
+claimed. Only the owned client and server stopped, and the complete old trace
+was hash-frozen remotely. The new stopped clone is byte-identical to the
+original backup, with no helper invocation or launcher execution. Native
+remaining combat/lift/capture/ending and rewards are still pending at this
+source/setup boundary.

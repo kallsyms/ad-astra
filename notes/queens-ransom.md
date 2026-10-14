@@ -9,7 +9,9 @@ mission's selected bindings and finite encounter policy.
 
 The source names Waking Ruins224/map28, Citadel32/map4, Juncture96/map12 and
 Terminus192/map24. Opening at Waking Ruins with empty/default spawn selection
-is reconstructed; no original215 native admission or standing floor is claimed.
+is reconstructed. The later normal trial accepted actual224/content28
+Ready-only→Started, fresh ownership and native physics; this does not establish
+the original retail215 spawn choice.
 World Current/Ordinal224 and player content ordinal28 are separate fields.
 The constructed outer-handler regression uses both values explicitly.
 
@@ -48,8 +50,8 @@ joins owned kind39128/publicfc66feb3, item80a62fc0, selector909/objective02a6f15
 and history148/public323302c3/runtime0128. The accepted217 baseline has no
 matching owned quest. Only an active, incomplete, exact owned quest can receive
 future mission credit. The [offset clarification](../captures/ps3/analysis/20261013-queens-ransom-quest-declarations/offset-label-addendum.json)
-keeps payload/count target200 separate from the class word196. No quest setup
-or credit has run for215.
+keeps payload/count target200 separate from the class word196. One typed zero
+setup ran on the stopped disposable baseline; earned215 credit remains pending.
 
 The historical [walkthrough](https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/queens-ransom)
 provides the route/capture behavior and ordinary4000XP fallback. It is not an

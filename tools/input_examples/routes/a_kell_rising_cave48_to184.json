@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "mission": "A Kell Rising \u2014 measured travel only",
+  "selector_hex": "088ef087f60a10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "hops": [
+    {
+      "id": "measured-cave48-final-crossing",
+      "position": [
+        -175.8504180908203,
+        561.1092529296875,
+        93.6235122680664
+      ],
+      "angles": [
+        3.147169828414917,
+        0.14968764781951904
+      ],
+      "from_bubble": 48,
+      "to_bubble": 184,
+      "required_loaded_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 2,
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0,
+          "y": 1,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -0.85,
+          "seconds": 4
+        }
+      ],
+      "source": "captures/ps3/analysis/20261013-a-kell-rising-native-completion/receipt.json"
+    }
+  ],
+  "note": "Use after actual Skolas escape, pursuit and Summit clear. Starting supported floor is Current48 before ordinary north4s crossing to184; no landing into unloaded184. North is positive worldY, forward uses negative left-stickY. Reverse crossing untested. The recorded face request allowed8s but reached in3.045s; this route uses the existing4s replay budget and refuses if heading is not reached."
+}

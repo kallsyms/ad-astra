@@ -73,11 +73,92 @@ unexpected cinematic/departure request before recovery; do not replay combat
 or rewards. Helpers and temporary assists must close with explicit restoration
 evidence and limits.
 
-October13 native route limit: row224 and two exact physical-source floor
-faces near[189.84,-23.81,76.60] and[193.29,-22.45,86.72] passed original
-position guards, but did not establish a usable Juncture approach. The lower
-face led to a wall; the raised face showed an above-corridor view. A third
-south face also has physical support only. Do not reuse these as corridor
-waypoints. The prior ordinary arrival road[55.935,-160.808,40.175] was
-restored with an original route pass for one retail gateway/stair approach.
-Source support and actual route/trigger passage remain separate.
+October13 native route: the resident Citadel row224 floor
+[163.657,-52.754,72.441] now anchors an actual32 →96 passage. Center west to
+x≈161.74, face north and walk to y≈-47.42, then turn east up the visible
+stairs. Align slightly south to y≈-50.84 and advance east to the measured
+stationary floor[186.441,-51.103,76.481]. Face north and follow the corridor
+to[190.235,-13.145,76.605], then turn east and enter actual96 at
+[215.335,-13.655,76.458]. Negative left-stick Y moves forward. Keep the
+north/east turns: diagonal northeast hits the long wall. The raised source
+face[193.29,-22.45,86.72] and third south face remain support observations
+without route credit.
+
+Juncture's resident row224 diagnostic at[241.257,-37.269,76.693] remained
+UNVERIFIED after its original physics postcheck; never retry it or call that
+point a supported route. Ordinary backstep/crouch/strafe later restored a fresh
+body observation, allowing a guarded return to the already measured actual96
+entrance floor. From the entrance, follow east near y≈-14 to x≈251, then
+face south into the visible chamber. The real lower-tower trigger fired during
+that east approach; ordinary south movement reached[252.559,-29.041,76.375]
+and acquired the first visible hostile. Preserve these native outcomes
+separately from the failed source-spawn diagnostic.
+
+October14 actual lower encounter approach: after the dark east-wall stop at
+[321.449,-27.111,81.860], face west and retreat to[316.464,-27.918,81.568].
+Face north and advance to[316.620,-12.563,82.071], then turn east through the
+visible corner to[327.544,-12.905,82.284]. East up the stairs reaches the
+separately full-physics-qualified native floor[334.757,-12.536,84.731].
+These are measured native travel points; the two source platform candidates
+near343/-30 and347/-21 remain held because opaque inline Box domains were
+not qualified. The bounded Codec6 read grounded the six-byte writer, but
+not its read-side leaf-to-instance association; no Box halfextent/radius or
+right-child indexing was assumed.
+
+
+October14 Juncture correction: the previous remaining-Hydra label was wrong.
+The policy requested `sq_cloud`/template80ffa2bd, whose named cloud category has
+no typed AI identity. Its positive BODY0.01 write and subsequent real rifle and
+point-blank Super inputs did not establish Hydra damage or completion. The
+authored Hydra is category0 of `sq_vex_btm03`/F1:14, template80ff50a7, with typed
+AI combatantbafc73b7. The original native prefix has no positive authority for14
+and the loaded squad has zero members. The correction requests explicit
+reconstructed demand[1,0] and retains the four earned combat clears. The later
+fresh Hydra recovery earned native F1:14 generation1 consumed[1,0]/sequence23
+through an actual owned kill; the source AI combatant and the native terminal
+victim remain separately identified. See
+[captured discriminator and correction](../../../captures/ps3/analysis/20261014-queens-ransom-hydra-encounter-correction/receipt.json).
+
+The measured console floor[398.591888,-40.523113,88.744011] passed an original
+guarded return and separate stationary full physics. Reuse it after fresh
+Current96 and new player/body guards, then walk east across the bridge. The
+actual Square interaction accepted the console while standing here. The beam
+rim around[422.622,-41.314,88.761] allowed ordinary movement but the full
+physics auto guard later returned no component targets; do not use that
+posture as a relocation origin or retry its uncertain physics.
+
+After the interaction, the lift's motion channel2 reached1 while its power
+channel0 remained0. The accepted normal correction emits channel0target1 only
+for `grav_lift_tower` during ascend and keeps the independent shield intent
+unchanged. Physical lift ascent is still pending. The source proof and actual
+interaction are retained in
+[the lift discriminator](../../../captures/ps3/analysis/20261014-queens-ransom-lift-enable-discriminator/receipt.json)
+and
+[the native Hydra/lift packet](../../../captures/rpcs3/analysis/20261014-queens-ransom-hydra-lift-native/receipt.json).
+
+The source-face diagnostic at[342.989624,-30.206280,86.359474] passed the original
+write guard and a separate stationary full-physics read. Opaque Box329/330
+bounds remained unqualified; this was a root-authorized diagnostic, not static
+headroom clearance. Subsequent ordinary movement naturally settled around
+Z86.159 and reached[361.991,-27.293,86.159], then[367.015,-27.153,86.159] and
+[371.155,-27.153,86.159]. These are measured native approach positions under
+Current96 and the own Juncture source binding, not NPC coordinates or a claim
+that each intermediate point had a stationary relocation guard.
+
+
+October14 disposable shield B1 observation: with the exact earned Juncture
+shield MotionTarget/current1 and beam1/0/1, ordinary east traversal from the
+measured console floor passed the prior A0 stop422.55. Standing native points
+425.670776/-40.522381/88.775681 and430.146057/-40.005981/88.888527 passed
+separate original fullphysics reads. The latter was reached by ordinary movement,
+not a retry of the older uncertain430 hop. Actual Current192/Ordinal192 and
+content24 Started followed, then Anteater from the disposable Project wrapper's
+all-scenes interception. These points are conditional B1 passage evidence;
+they do not prove a normal-policy passage, settled upper floor or physical
+ascent. The corrected disposable wrapper delegates every scene/phase outside
+exact earned Juncture ascend. Recover only original518, not the failed561
+retry tail, and require fresh upper admission/physics before later route steps.
+See the
+[B1 passage and transition](../../../captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-probe/native-passage-transition/receipt.json)
+and
+[private dispatch correction](../../../captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-dispatch-correction/owner/receipt.json).

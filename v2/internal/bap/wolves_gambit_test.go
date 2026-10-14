@@ -14,8 +14,11 @@ import (
 	"os"
 	"reflect"
 	"strconv"
+	"sync"
 	"testing"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 type wolvesSourceFixture struct {
@@ -443,5 +446,469 @@ func TestWolvesGambitAuthenticatedHeadlandsCurrentReadyStarted(t *testing.T) {
 	state := activity.game.Snapshot().State
 	if !core.Published || !core.Startup.Complete || !core.Story.Started || state["scene"] != "headlands" || state["phase"] != "ruins-approach" {
 		t.Fatal("normal authenticated source entry failed", state)
+	}
+}
+
+// Read native8080071e field widths independently of the initializer. The full
+// S05 framing is validated by parseSensorInitializationRecords before this read.
+func wolvesGambitSquadWireIdentity(t *testing.T, record initialSensorRecord) (generation, seed *uint32, counts []int16) {
+	t.Helper()
+	r := newBubbleReader(record.Data)
+	r.bit() // reset
+	if !r.bit() {
+		return nil, nil, nil
+	}
+	for range 2 { // objective references
+		if r.bit() {
+			r.u(55)
+		}
+	}
+	if r.bit() {
+		for n := r.u(3); n > 0; n-- {
+			r.u(32)
+		}
+	}
+	if r.bit() {
+		counts = make([]int16, int(r.u(4)))
+		for i := range counts {
+			counts[i] = int16(uint16(r.u(16)) ^ 0x8000)
+		}
+	}
+	if r.bit() {
+		r.u(9) // 808015e1 candidate selection, 2/2/2/3 bits
+	}
+	if r.bit() {
+		generation = resourcePointer(uint32(r.u(31)))
+	}
+	if r.bit() {
+		seed = resourcePointer(uint32(r.u(32)))
+	}
+	if r.bit() {
+		r.u(32)
+	}
+	for range 2 {
+		if r.bit() {
+			r.u(55)
+		}
+	}
+	for range 2 {
+		if r.bit() {
+			r.u(31)
+		}
+	}
+	for _, width := range []int{6, 5, 31} {
+		if r.bit() {
+			r.u(width)
+		}
+	}
+	r.u(5) // mandatory native enums
+	if r.bit() {
+		r.u(32)
+	}
+	if r.bit() || r.err != nil || r.Position != record.Bits || !r.padding() {
+		t.Fatal("squad authority extent or sensed suffix changed", record.Bits, r.Position, r.err)
+	}
+	return generation, seed, counts
+}
+
+func wolvesGambitControlledSquadKeys() []StorySensorKey {
+	// Literal retained map16 descriptor indexes. Intro fixedF2:6 and unused
+	// authored squads2..4/10/13/16 are deliberately outside this policy.
+	indexes := []int{5, 7, 8, 11, 14, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 41, 42}
+	keys := make([]StorySensorKey, len(indexes))
+	for i, index := range indexes {
+		keys[i] = StorySensorKey{wolvesVault, 1, index}
+	}
+	return keys
+}
+
+func TestWolvesGambitColdCohortsAreSeededWithoutSpawningOrBorrowingIntro(t *testing.T) {
+	d := wolvesGambitDefinition()
+	scene, err := destinationPackageScene(d.Catalog, 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: d.Catalog, Selection: wolvesGambitSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
+	if err := d.Mission.InitializeScene(core, scene); err != nil {
+		t.Fatal(err)
+	}
+	body, err := core.buildDestinationSensorSnapshot(128, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := map[StorySensorKey]initialSensorRecord{}
+	for _, record := range parsed.Records {
+		records[record.Key] = record.initialSensorRecord
+	}
+	for _, key := range wolvesGambitControlledSquadKeys() {
+		generation, seed, counts := wolvesGambitSquadWireIdentity(t, records[key])
+		if generation == nil || *generation != 1 || seed == nil || len(counts) == 0 {
+			t.Fatal("cold full authority omitted cohort identity or zero quota", key, generation, seed, counts)
+		}
+		for _, count := range counts {
+			if count != 0 {
+				t.Fatal("cold identity spawned a future cohort", key, counts)
+			}
+		}
+	}
+	for _, index := range []int{9, 12, 15} {
+		r := newBubbleReader(records[StorySensorKey{wolvesVault, 2, index}].Data)
+		reset := r.bit()
+		present := r.bit()
+		hasGeneration := r.bit()
+		if !reset || !present || !hasGeneration || r.u(31) != 1 {
+			t.Fatal("disabled final actor lacks a full cold generation", index)
+		}
+		r.u(5)
+		if r.bit() || r.err != nil {
+			t.Fatal("cold final actor is enabled", index)
+		}
+	}
+	intro := core.MissionAuthority[StorySensorKey{wolvesVault, 2, 6}].(ActorSensorState)
+	if intro.Enabled || intro.Generation != nil {
+		t.Fatal("intro fixed actor was bound alongside its dynamic quota", intro)
+	}
+	prior := maps.Clone(core.MissionAuthority)
+	if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
+		t.Fatal("refresh regenerated cold identities", err)
+	}
+	other, err := destinationPackageScene(d.Catalog, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := initializeWolvesGambitColdCohorts(core, other); err != nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
+		t.Fatal("other scene allocated Vault cohorts", err)
+	}
+}
+
+func TestWolvesGambitColdSeedingRejectsUnseededLiveDemandAtomically(t *testing.T) {
+	scene, err := destinationPackageScene("wolves-gambit", 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sample := range []struct {
+		name  string
+		key   StorySensorKey
+		state missionSensorState
+	}{
+		{"positive squad demand", StorySensorKey{wolvesVault, 1, 42}, SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1})}},
+		{"enabled fixed actor", StorySensorKey{wolvesVault, 2, 15}, ActorSensorState{Enabled: true}},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			core := &selectedAccountCore{Catalog: "wolves-gambit", Role: SelectedAccountPrimaryStream,
+				MissionAuthority: map[StorySensorKey]missionSensorState{sample.key: sample.state}}
+			prior := maps.Clone(core.MissionAuthority)
+			for range 2 {
+				if err := initializeWolvesGambitColdCohorts(core, scene); err == nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
+					t.Fatal("refused seeding backfilled a live cohort or leaked earlier seeds", err)
+				}
+			}
+		})
+	}
+}
+
+// Use normal C03/service ownership and normal complete writer commits. Retain
+// only S05 rows after writeMessages succeeds, never planned authority alone.
+func wolvesGambitRecordingPrimary(t *testing.T) (*activityInstance, *Session, SelectedAccountRequest, func() []SelectedAccountResponse) {
+	t.Helper()
+	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	main.outbound = make(chan outboundBatch, 8)
+	startTriggerAdmissionWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(wolvesGambitSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, wolvesGambitSelection); err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	primary := &Session{id: "wolves-generation-primary", role: "activity", server: main.server,
+		authenticatedAccountID: main.authenticatedAccountID, lifetime: ctx, outbound: make(chan outboundBatch, 8),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	var mu sync.Mutex
+	var rows []SelectedAccountResponse
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-primary.outbound:
+				err := primary.writeMessages(batch.messages)
+				if err == nil {
+					for _, message := range batch.messages {
+						if message.msgID != MsgSelectedAccountResp {
+							continue
+						}
+						row, parseErr := ParseSelectedAccountResponse(message.payload)
+						if parseErr != nil {
+							err = parseErr
+							break
+						}
+						if row.RowKind == SASensorAuthUpdate {
+							mu.Lock()
+							rows = append(rows, row)
+							mu.Unlock()
+						}
+					}
+				}
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-done; primary.retireSelectedAccountCore() })
+	main.server.Registry.register(primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
+		AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 2201}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	return main.missionInstance(), primary, request, func() []SelectedAccountResponse {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]SelectedAccountResponse(nil), rows...)
+	}
+}
+
+// Independent2665 supplies native envelope fields; only test owner, serial and
+// the exact Wolves source controller are re-encoded. This is not captured220.
+func wolvesGambitGenerationTrigger(t *testing.T, primary *Session, index int16, serial uint32) SelectedAccountRequest {
+	t.Helper()
+	_, body, _ := loadAuthoredTriggerReportFixture(t)
+	incident, err := DecodeStoryIncident(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trigger, err := DecodeTriggerIncident(incident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner := primary.selectedCore.Join.Identity.CharacterKey
+	trigger.Header.Serial, trigger.Header.Subject.Key, trigger.Player.CharacterKey = serial, owner, owner
+	trigger.Sensor = SensorReference{wolvesMission, 29, index}
+	var w SchemaBitWriter
+	for _, write := range []func(*SchemaBitWriter) error{trigger.Header.write, trigger.Player.write, trigger.Sensor.write} {
+		if err := write(&w); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w.WriteUint(uint64(trigger.Unknown48), 32)
+	incident.Payload = w.Bytes()
+	body, err = incident.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return NewSelectedAccountRequest(primary.serviceToken, SAIncident, body, 0)
+}
+
+// Declared sensed80800357 with labelled test seed/quota. Nil generation is a
+// sparse report; a present value is received evidence, not borrowed authority.
+func wolvesGambitGenerationSense(t *testing.T, primary *Session, generation *uint32, sequence uint32, consumed int32) SelectedAccountRequest {
+	t.Helper()
+	schemas, err := loadSensedSchemas()
+	if err != nil || schemas[1] != 0x80800357 {
+		t.Fatal("retained family1 sensed declaration changed", schemas[1], err)
+	}
+	fields := bapwire.SchemaFields{3: {Scalar: 1}, 10: {Fields: bapwire.SchemaFields{
+		0: {Scalar: 1}, 1: {Array: &bapwire.SchemaArray{Count: 1, Entries: map[int]bapwire.SchemaFields{
+			0: {0: {Scalar: uint64(uint32(consumed) ^ 0x80000000)}},
+		}}},
+	}}}
+	if generation != nil {
+		fields[0] = bapwire.SchemaValue{Scalar: uint64(*generation)}
+	}
+	var w SchemaBitWriter
+	w.WriteUint(0, 10)
+	w.WriteBit(true)
+	w.WriteUint(uint64(wolvesVault), 32)
+	w.WriteUint(2, 7)      // family1 +1
+	w.WriteUint(32773, 16) // source intro squad5 +32768
+	w.WriteBit(true)
+	if err := (bapwire.SchemaRecord{Schema: bapwire.SchemaID(schemas[1]), Fields: fields}).WriteTo(&w); err != nil {
+		t.Fatal(err)
+	}
+	w.WriteUint(uint64(sequence), 32)
+	w.WriteBit(false)
+	if _, err := DecodeStorySense(w.Bytes()); err != nil {
+		t.Fatal(err)
+	}
+	return NewSelectedAccountRequest(primary.serviceToken, SAKind06, w.Bytes(), 0)
+}
+
+func TestWolvesGambitActualColdWriteThenSparseDemandRequiresReceivedGeneration(t *testing.T) {
+	a, primary, join, written := wolvesGambitRecordingPrimary(t)
+	advance := func(request SelectedAccountRequest) {
+		t.Helper()
+		runTriggerAdmissionRequest(t, primary, request)
+		if err := primary.flushSelectedAccountPublication(t.Context(), primary.selectedCore); err != nil {
+			t.Fatal(err)
+		}
+	}
+	advance(NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	advance(movieCurrentRequest(join, 24, 0x2ea8fb98))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 3, 1, true, false))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 3, 2, true, true))
+	advance(movieCurrentRequest(join, 16, EmptyDefinitionHash))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 2, 3, true, true))
+	advance(wolvesGambitGenerationTrigger(t, primary, 32, 101))
+	if a.game.Snapshot().State["ruinsReached"] != true {
+		t.Fatal("normal owned ruins callback did not advance route")
+	}
+	advance(movieCurrentRequest(join, 128, EmptyDefinitionHash))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 16, 4, true, true))
+	advance(wolvesGambitGenerationTrigger(t, primary, 30, 102))
+	advance(wolvesGambitGenerationTrigger(t, primary, 29, 103))
+	if a.game.Snapshot().State["phase"] != "opening" {
+		t.Fatal("actual outer route did not reach opening", a.game.Snapshot().State)
+	}
+	key := StorySensorKey{wolvesVault, 1, 5}
+	var coldAt, demandAt int = -1, -1
+	var deliveredGeneration uint32
+	for i, row := range written() {
+		parsed, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range parsed.Records {
+			if record.Key != key {
+				continue
+			}
+			generation, seed, counts := wolvesGambitSquadWireIdentity(t, record.initialSensorRecord)
+			if generation != nil && *generation > 0 && seed != nil && reflect.DeepEqual(counts, []int16{0}) && coldAt < 0 {
+				coldAt, deliveredGeneration = i, *generation
+			}
+			if reflect.DeepEqual(counts, []int16{1}) {
+				if generation != nil || seed != nil {
+					t.Fatal("ordinary positive demand restarted or republished its cold cohort")
+				}
+				if demandAt < 0 {
+					demandAt = i
+				}
+			}
+		}
+	}
+	if coldAt < 0 || demandAt <= coldAt || deliveredGeneration == 0 {
+		t.Fatal("positive sparse demand lacked an earlier successful full cold identity", coldAt, demandAt, deliveredGeneration)
+	}
+	before := maps.Clone(core.MissionAuthority)
+	demand := before[key].(SquadSensorState)
+	if demand.Generation == nil || *demand.Generation != deliveredGeneration {
+		t.Fatal("positive retained demand changed delivered cold generation")
+	}
+	// This is the original unqualified native report, with its exact body/hash.
+	// It cannot earn quota before this NEW client's explicit generation seed.
+	fixture, err := os.ReadFile("testdata/wolves-gambit-unseeded-opening-native.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var old struct{ BodyHex, SHA256 string }
+	if err := json.Unmarshal(fixture, &old); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(old.BodyHex)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != old.SHA256 {
+		t.Fatal("captured unseeded2911 body changed", err)
+	}
+	update, err := DecodeStorySense(body)
+	if err != nil || len(update.Records) != 1 || update.Records[0].Sensor != key || update.Records[0].Sequence != 83 {
+		t.Fatal("captured unseeded2911 framing", err)
+	}
+	if observed, ok := update.Records[0].SquadState(); !ok || observed.Generation != nil || !reflect.DeepEqual(observed.ConsumedByTemplate, []int32{1}) {
+		t.Fatal("captured2911 no longer discriminates sparse consumed quota", observed)
+	}
+	advance(NewSelectedAccountRequest(primary.serviceToken, SAKind06, body, 0))
+	if len(core.squadGenerationProofs) != 0 || len(a.game.Snapshot().State["squads"].(map[string]any)) != 0 {
+		t.Fatal("captured old quota borrowed new authority generation")
+	}
+	advance(wolvesGambitGenerationSense(t, primary, resourcePointer(deliveredGeneration+1), 1, 1))
+	if len(core.squadGenerationProofs) != 0 {
+		t.Fatal("foreign generation established a current native cohort")
+	}
+	advance(wolvesGambitGenerationSense(t, primary, &deliveredGeneration, 1, 0))
+	advance(wolvesGambitGenerationSense(t, primary, nil, 2, 1))
+	squads := a.game.Snapshot().State["squads"].(map[string]any)
+	cleared, ok := squads["sq_intro_cap"].(map[string]any)
+	if !ok || cleared["cleared"] != true || len(squads) != 1 || a.game.Snapshot().State["openingCleared"] == true {
+		t.Fatal("new seeded sparse quota failed to earn only its current cohort", squads)
+	}
+	for _, other := range wolvesGambitControlledSquadKeys() {
+		prior := before[other].(SquadSensorState)
+		now := core.MissionAuthority[other].(SquadSensorState)
+		if !reflect.DeepEqual(prior.Generation, now.Generation) || !reflect.DeepEqual(prior.SpawnSeed, now.SpawnSeed) ||
+			other != key && !reflect.DeepEqual(prior, now) {
+			t.Fatal("clearing one cohort restarted an unrelated cohort", other)
+		}
+	}
+	revision := a.game.Snapshot().Revision
+	advance(wolvesGambitGenerationSense(t, primary, nil, 2, 1))
+	if a.game.Snapshot().Revision != revision {
+		t.Fatal("duplicate sparse quota earned another occurrence")
+	}
+}
+
+func TestWolvesGambitFinalActorsActivateInTheirColdGeneration(t *testing.T) {
+	d := wolvesGambitDefinition()
+	scene, err := destinationPackageScene(d.Catalog, 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: d.Catalog, Role: SelectedAccountPrimaryStream}
+	if err := d.Mission.InitializeScene(core, scene); err != nil {
+		t.Fatal(err)
+	}
+	for _, actor := range wolvesGambitActors {
+		key := StorySensorKey{wolvesVault, 2, actor.SquadIndex + 1}
+		cold := core.MissionAuthority[key].(ActorSensorState)
+		commands, err := wolvesGambitFixedActor(actor, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, command := range commands {
+			resolved, err := command.sensorKey(d.Catalog)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, result, err := core.applyMissionSensorCommand(resolved, command.State, command.Restart, core.MissionClock)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resolved == key {
+				active := result.Retained.(ActorSensorState)
+				delta := result.Publication.(ActorSensorState)
+				if cold.Generation == nil || *cold.Generation == 0 || !active.Enabled ||
+					!reflect.DeepEqual(cold.Generation, active.Generation) || delta.Generation != nil || command.Restart {
+					t.Fatal("fixed final actor activation did not retain its delivered cold generation", actor.ID, cold, result)
+				}
+			}
+		}
 	}
 }

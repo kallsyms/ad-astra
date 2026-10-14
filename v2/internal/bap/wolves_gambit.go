@@ -35,6 +35,14 @@ func wolvesGambitLifetime(index int32) ActivityLifetimeState {
 func wolvesGambitDefinition() activityDefinition {
 	spec := wolvesGambitSpec()
 	adapter := spec.adapter()
+	adapter.Input = wolvesGambitPreloadInput(adapter.Input)
+	baseInitialize := adapter.InitializeScene
+	adapter.InitializeScene = func(core *selectedAccountCore, scene packageSceneDefinition) error {
+		if err := baseInitialize(core, scene); err != nil {
+			return err
+		}
+		return initializeWolvesGambitColdCohorts(core, scene)
+	}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: wolvesMission, ObjectiveName: "phase_baby_ruins.trough_trigger_volume_objective._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 24, Hash: 0x2ea8fb98},
@@ -147,12 +155,7 @@ func wolvesGambitInitialize(scene packageSceneDefinition) ([]namedSensorInitialS
 		return nil, nil, err
 	}
 	if scene.MapBubble == 2 {
-		for _, name := range wolvesGambitRuinsDoors {
-			commands = append(commands, storySensorCommand{Role: 1, Registry: wolvesRuins, Name: name, Family: 4,
-				State: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{
-					Channel0Revision: 1, Channel0Target: 1, Channel2Revision: 1,
-				}}}}})
-		}
+		commands = append(commands, wolvesGambitDoorConstructors()...)
 	}
 	if scene.MapBubble == 16 {
 		for _, oracle := range wolvesGambitOracles {

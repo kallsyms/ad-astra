@@ -78,6 +78,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		responses []SelectedAccountResponse
 		after     map[StorySensorKey]missionSensorState
 		clock     gameplayClockState
+		guards    []storyPublicationGuard
 	}
 	var publications []*pendingPublication
 	pending := map[int]*pendingStream{}
@@ -120,11 +121,19 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			publications = append(publications, &pendingPublication{role: command.Role, stream: p})
 		}
 		publication := publications[len(publications)-1]
+		if command.PublicationGuard != nil {
+			publication.guards = append(publication.guards, command.PublicationGuard)
+		}
 		startup, consumed, err := p.commands.prepareStoryStartup(p.core.Catalog, commands[commandIndex:])
 		if err != nil {
 			return err
 		}
 		if consumed != 0 {
+			for _, rest := range commands[commandIndex+1 : commandIndex+consumed] {
+				if rest.PublicationGuard != nil {
+					publication.guards = append(publication.guards, rest.PublicationGuard)
+				}
+			}
 			for _, startupCommand := range commands[commandIndex : commandIndex+consumed] {
 				if startupCommand.RetainWorld {
 					return fmt.Errorf("startup cannot retain an unadmitted world controller")
@@ -324,6 +333,16 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		}
 		worldPublications[publication] = retained
 	}
+	for _, publication := range publications {
+		for _, guard := range publication.guards {
+			if err := guard.validateStoryPublication(publication.stream.target, publication.stream.core); err != nil {
+				for _, held := range locked {
+					held.target.mu.Unlock()
+				}
+				return err
+			}
+		}
+	}
 	for _, p := range locked {
 		p.commands.commitWithDeferredWorld(p.target.selectedCore, p.retainWorld)
 		p.target.selectedCore.MissionPublishing = true
@@ -344,7 +363,8 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	for _, publication := range publications {
 		rows := clonePublicationRows(publication.responses)
 		owner := plan.owners[publication.role]
-		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock, worldAuthority: worldPublications[publication]}
+		owner.guards = append(owner.guards, publication.guards...)
+		receipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock, worldAuthority: worldPublications[publication], guards: append([]storyPublicationGuard(nil), publication.guards...)}
 		for i := range rows {
 			rows[i].missionPublication = receipt
 		}

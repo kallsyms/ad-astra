@@ -437,6 +437,23 @@ aliases select different sensor sets under the same registry key.
 
 ### September 26 destination catalog boundary
 
+Registered story resource checksums come from the scenario's big-endian header:
+primary/full uses `+8`, world/compact uses `+0c`. The native consumer at `00272a78`
+compares the published checksum with `resourceRoot+8+lane*4`. A targeted Wakening
+observation found lane0 rejecting `895aa862` against installed `f7aa543f`, then
+producing no-active Lime. The corrected definition uses `f7aa543f` and preserves
+world checksum `4776b394`.
+
+The [registered story inventory](../captures/rpcs3/analysis/20261012-story-resource-checksum-static-scan/receipt.json)
+checks all sixteen implemented story scenarios against retained full resources
+or pinned raw header spans, with four fresh block-qualified full reads. Wakening
+was the sole primary mismatch; all sixteen world values matched. The corrected
+normal tree matches both header lanes. Future story extraction should qualify
+the resource hash and length, compare both header words with serving provenance,
+then roundtrip published global state for each role. Insertion, spawn and phase
+hashes have separate source joins. This static invariant does not establish native
+activity admission or mission completion.
+
 Primary and ambient Moon/Mars/Venus normalized catalogs now retain the authored
 state-array index and source hashes. `destinationPackageScene` selects by map
 bubble and state index; constructor resets describe authored resources, while

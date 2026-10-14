@@ -129,9 +129,11 @@ func aStrangersCallInteraction(interaction strangerInteraction, enabled bool) []
 }
 
 func aStrangersCallInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := aStrangersCallLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{strangerCommon, strangerMission, strangerAcademy},
-		Lifetime:   aStrangersCallLifetime(0), EnableTriggers: true,
+		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err

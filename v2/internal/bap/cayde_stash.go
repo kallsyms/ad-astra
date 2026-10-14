@@ -136,9 +136,11 @@ func caydeStashMotion(registry uint32, name string, family int) storySensorComma
 }
 
 func caydeStashInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := caydeStashLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{caydeStashCommon, caydeStashMission, caydeStashBall},
-		Lifetime:   caydeStashLifetime(0), EnableTriggers: true})
+		Lifetime:   life, EnableTriggers: true})
 	if err != nil {
 		return nil, nil, err
 	}

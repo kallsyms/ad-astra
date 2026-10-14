@@ -87,6 +87,13 @@ def preview_reference_images(references, output_dir, width):
 
 
 BUTTON_ALIASES = {"super": ("l2", "r2"), "aim_fire": ("l1", "r1")}
+BUTTON_MAPPING_INSTRUCTIONS = (
+    "PS3 button mapping: press super uses L2+R2. L1 aims and R1 fires; "
+    "press aim_fire uses L1+R1. Square reloads or holds the displayed interaction. "
+    "A full energy bar does not prove a Super activated; observe the actual attack. "
+    "At mission Results, hold Triangle for four seconds for Continue, release it, "
+    "then observe departure and Orbit; a short tap does not test this exit."
+)
 BUTTON_PRESETS = ("lift_jump",)
 BUTTONS = (
     "cross",
@@ -822,6 +829,7 @@ def main():
                     prompt = f"Latest screenshot after the actions below. Same controller conversation. {clock_note} Elapsed {time.monotonic() - start:.1f}s. Previous result: {json.dumps(history[-1])}. Compare with earlier images; previous conclusions may be wrong. Observe current scene, choose bounded actions and return the same JSON schema. Maximum four actions; raw right-stick camera holds <=0.4s, face heading helper budget 4s, movement <=4s, waits <=30s. A press may use x/y to hold the LEFT stick concurrently; cross with x=0,y=-1 jumps forward. Keep concise route breadcrumbs and arrival times in memory."
                     if current_route != route or step == 0:
                         prompt += f"\nRoute update: {current_route}"
+                prompt += "\n" + BUTTON_MAPPING_INSTRUCTIONS
                 route = current_route
                 if args.navigation_telemetry:
                     displacement, stalled_attempts = navigation_delta(

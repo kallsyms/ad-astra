@@ -23,6 +23,7 @@ func theDreadnaughtDefinition() activityDefinition {
 	spec := theDreadnaughtSpec()
 	adapter := spec.adapter()
 	adapter.Input = theDreadnaughtTraversalInput(adapter.Input)
+	adapter.Input = theDreadnaughtCoreTerminalInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
 		CinematicRegistry: theDreadnaughtMission,
 		CinematicName:     "phase_touchdown_cinematic_landing.pf_cinematic_bookend._cinematic",

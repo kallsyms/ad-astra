@@ -25,6 +25,9 @@ type committedSquadGeneration struct {
 // sequence by itself. An explicit, matching native generation acknowledges the
 // new cohort; sparse reports require that acknowledgement first.
 func (core *selectedAccountCore) admitSenseSequence(record StorySenseRecord) bool {
+	if record.Sensor == core.primaryPlayerSensorKey() && core.missionPlayerSequence != nil {
+		return core.admitMissionPlayerSequence(record)
+	}
 	if demand, owned := core.MissionAuthority[record.Sensor].(SquadSensorState); record.Sensor.Variant == 1 && owned && demand.Generation != nil {
 		observed, valid := record.SquadState()
 		if !valid || record.Sequence == 0 {

@@ -47,6 +47,7 @@ func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDelive
 		*s.restorationWire() = wire
 		c.started = true
 		c.batch = &storyDeliveryBatch{rows: rows, receipt: receipt}
+		owner.core.prepareMissionPlayerSequenceLoad(s, receipt, c.target)
 		s.mu.Unlock()
 	}
 	if !c.batch.receipt.written.Load() {

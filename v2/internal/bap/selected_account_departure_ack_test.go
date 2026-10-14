@@ -181,7 +181,7 @@ func TestDepartedMembershipAcknowledgementRequiresSuccessfulLeaveWrite(t *testin
 	// leave into a successful native departure.
 	primary.retireSelectedAccountCore()
 	ack := NewSelectedAccountRequest(primary.serviceToken, SAMembershipAcknowledgement, []byte{0, 0, 0, 0}, 0)
-	if handled, _ := primary.handleDepartedMembershipAcknowledgement(ack); handled {
+	if handled, _ := primary.handleDepartedSelectedAccountTail(ack); handled {
 		t.Fatal("failed leave acquired post-departure acknowledgement applicability")
 	}
 }

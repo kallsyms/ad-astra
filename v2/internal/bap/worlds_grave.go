@@ -121,12 +121,14 @@ func worldsGraveConsole(enabled bool) []storySensorCommand {
 }
 
 func worldsGraveInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := worldsGraveLifetime(0)
+	life.MapBubble = scene.MapBubble
 	registries := []uint32{worldsGraveCommon, worldsGraveMission, worldsGraveHelper, worldsGraveRoom}
 	if scene.Public == nil || !*scene.Public {
 		registries = append(registries, worldsGraveCircle, worldsGraveHall)
 	}
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: registries, Lifetime: worldsGraveLifetime(0), EnableTriggers: true,
+		Registries: registries, Lifetime: life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err

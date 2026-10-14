@@ -113,6 +113,7 @@ func init() {
 
 func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 	return map[DirectorSelection]activityDefinition{
+		keyAwaitsSelection:    keyAwaitsDefinition(),
 		hangarStakesSelection: hangarStakesDefinition(),
 		crotasEndActivity:     crotasEndDefinition(false),
 		crotasEndHardActivity: crotasEndDefinition(true),

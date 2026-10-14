@@ -33,7 +33,7 @@ type ObjectTimerArgument struct {
 // differ from the later scan/return animation parameters.
 func initialFilteredInteraction(filter StorySensorKey) ObjectInitialState {
 	return ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{
-		{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filter}},
+		{Filter: &ObjectFilterArgument{Field0: ObjectFilterRequireExternal, Reference: &filter}},
 		{Fields: &ObjectArgumentFields{Channel0Target: 1}},
 	}}
 }
@@ -62,14 +62,35 @@ type ObjectArgument14E4 struct {
 	Field1 int32 `json:"field1"`
 }
 
+// ObjectFilterMode retains the existing signed wire storage. Native005755e0
+// distinguishes retaining, requiring and clearing the external-filter check.
+// The alias preserves existing numeric callers and the codec's unknown -1.
+type ObjectFilterMode = int8
+
+const (
+	ObjectFilterKeepExternalRequirement ObjectFilterMode = iota
+	ObjectFilterRequireExternal
+	ObjectFilterIntrinsicOnly
+)
+
+// initialIntrinsicInteraction is for a source-qualified interaction without an
+// authored external filter. It retains intrinsic, distance and view checks.
+// Revision1 is armed inactive until the client acknowledges that revision.
+func initialIntrinsicInteraction(enabled bool) ObjectInitialState {
+	return ObjectInitialState{Enabled: enabled, Arguments: []ObjectInitialArgument{
+		{Filter: &ObjectFilterArgument{Field0: ObjectFilterIntrinsicOnly, Field2: 1}},
+		{Fields: &ObjectArgumentFields{Channel0Target: 1}},
+	}}
+}
+
 // ObjectFilterArgument is schema80802140. Reference can identify a named
 // package object filter; the other fields retain wire names until their full
 // semantics are known. A nil Reference uses the native null reference.
 type ObjectFilterArgument struct {
-	Field0    int8            `json:"field0"`
-	Reference *StorySensorKey `json:"reference,omitempty"`
-	Field2    int32           `json:"field2"`
-	Field3    bool            `json:"field3"`
+	Field0    ObjectFilterMode `json:"field0"`
+	Reference *StorySensorKey  `json:"reference,omitempty"`
+	Field2    int32            `json:"field2"`
+	Field3    bool             `json:"field3"`
 }
 
 // ObjectArgumentFields is schema8080279a. Native005bbea4 accepts a channel

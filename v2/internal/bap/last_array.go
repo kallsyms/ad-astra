@@ -148,9 +148,11 @@ func lastArrayDoor(registry uint32, name string, target float32) storySensorComm
 }
 
 func lastArrayInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := lastArrayLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{lastArrayCommon, lastArrayMission, lastArrayUpper, lastArrayRoom},
-		Lifetime:   lastArrayLifetime(0), EnableTriggers: true,
+		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err

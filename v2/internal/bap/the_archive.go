@@ -153,8 +153,10 @@ func theArchiveDoor(target float32) storySensorCommand {
 }
 
 func theArchiveInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := theArchiveLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{theArchiveCommon, theArchiveMission, theArchiveHall, theArchiveVault}, Lifetime: theArchiveLifetime(0),
+		Registries: []uint32{theArchiveCommon, theArchiveMission, theArchiveHall, theArchiveVault}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err

@@ -12,6 +12,14 @@ not repeatedly jump an unqualified gap. Beyond the platforms, the route uses a
 small passage and crouching before the large interior hall. Take a wide camera
 view when the apparent route ends, and stop after one distinct blocker.
 
+Use verified guarded waypoints first for routine travel. Keep actual Ghost,
+core, beacon and boundary input separate. The measured Hall/core/Hull floors are
+in [the core and Hull route](the_dreadnaught_cores_and_hull.json); use only the
+currently admitted bubble and original ownership/physics/distance guards.
+After one or two failed visual approaches, use a known floor or a focused source
+lookup instead of circling the room. The final Goliath source approach had moving
+post-write contact and is not recorded as a stationary waypoint.
+
 Start with the earlier Scan the Chasm interaction. The resident row32 corridor
 point used in the first trial skipped this approach and led to an unresolved
 slab-side view. Do not use that point as a substitute for the real Ghost reveal
@@ -45,6 +53,14 @@ trench, Ghost platform crossing, arched approach, grated frontage and large Hall
 of Souls. These are visual landmarks, not compass directions or safe player
 coordinates. The supervisor can compare that segment early when an approach is
 unclear; do not spend a long loop rediscovering the same wall or switchback.
+
+The corridor bypass has separate source and native support at
+`[317.75, -363.98, 20.628568]` in resident128. After one supervisor-owned original
+guarded placement, faceWest (yaw3.166734) and move forward2s to312.784, then2s to
+308.708/−363.555/20.911. The latter ordinary movement commits Hall of Souls72.
+This shortens incidental corridor travel; it does not prove the full unaided
+bridge route or permit reusing retired player handles. Do not return to the
+x324 north roof/rubble branch. Preserve three deaths from the earlier attempts.
 
 At each of the three shield cores, locate the enabled Ghost interaction and
 complete the real scan before attacking the exposed core. Keep the shell/core

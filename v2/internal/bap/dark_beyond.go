@@ -108,6 +108,8 @@ func darkBeyondSpec() authoredStrikeSpec {
 }
 
 func darkBeyondInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := darkBeyondLifetime(0)
+	life.MapBubble = scene.MapBubble
 	registries := []uint32{darkBeyondCommon, darkBeyondMission, darkBeyondAccelerator, darkBeyondTemple}
 	// Anchor's public resource group1 belongs to the current world service.
 	// Private scene hosting remains separate from these authored resource groups.
@@ -116,7 +118,7 @@ func darkBeyondInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	}
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: registries,
-		Lifetime:   darkBeyondLifetime(0), EnableTriggers: true,
+		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err

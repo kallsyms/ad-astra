@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mission": "Ordinary188 earned Ketch entry and first interior hall measured floors",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08cffc95d50c10f4b3a6a406",
+  "hops": [
+    {
+      "id": "before-ketch-boundary",
+      "position": [
+        -284.4054870605469,
+        882.9586791992188,
+        86.70520782470703
+      ],
+      "angles": [
+        0.4432845711708069,
+        0.15
+      ],
+      "preserve_view": false,
+      "prealign_view": true,
+      "from_bubble": 48,
+      "to_bubble": 88,
+      "required_loaded_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -0.85,
+          "seconds": 1.7
+        }
+      ],
+      "dwell_seconds": 3,
+      "source_evidence": "captures/ps3/analysis/20261012-scourge-winter-ketch-entry-native/receipt.json: actual stationary current48 owner/body/physics immediately before ordinary northeast negative-Y crossing into88. Requires already earned boardingClear and F4:6 channel2 target1 before replay. Native Current88 and Ready11/Started, not hop success alone, verify crossing. Never retry uncertain writes."
+    },
+    {
+      "id": "first-interior-hall",
+      "position": [
+        -255.92037963867188,
+        903.2847290039062,
+        91.68242645263672
+      ],
+      "angles": [
+        6.268158912658691,
+        0
+      ],
+      "preserve_view": false,
+      "prealign_view": true,
+      "from_bubble": 88,
+      "to_bubble": 88,
+      "required_loaded_bubble": 88,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [],
+      "dwell_seconds": 2,
+      "source_evidence": "Same actual current88 stationary floor after ordinary stair climb and east corner. Subsequent guarded view exposes the real first interior enemy. Requalify current process/player/body/physics and loaded88. This is a measured floor, not NPC/marker coordinates. Native remaining combat/phase gates stay required."
+    }
+  ]
+}

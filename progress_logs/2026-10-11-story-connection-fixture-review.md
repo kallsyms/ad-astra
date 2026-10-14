@@ -953,3 +953,35 @@ ClockReady0 never supplies clock ages. Input counters advancing and independent
 must stop the game before contracting the threshold, or retain guarded restore
 refusal after stop; no corrective write targets a retired lifetime. The fresh
 recovered client has separately qualified current ownership and protection.
+
+### 2026-10-12 UTC — Sword core completion and review handoff
+
+Cyclops handed off the independent-review ledger with no active job or process
+mutation. The latest ledger `bc994ee6` verifies287 reference occurrences/252
+unique paths and records14/35 current replays,15/36 including carried Guardian.
+The additional three-Guard188 review `4f005e33` remains a partial:544 complete
+C06 and9 C12, distinct owned members followed by newer retained-g1 retiredzero,
+and the consistent6588/find-Draksis/5-0 checkpoint. Earlier complete source
+batches explicitly establish g1 and positive blade BODY14; later g2 is
+uncredited. Its enumeration is48 application tables, corrected additively from
+the owner's49-count prose; no all49 reward/end audit is claimed.
+
+The [final175 review](../captures/rpcs3/analysis/20261012-sword-crota-native-completion/independent-review.json)
+(`12c90f75`) checks all59 local/remote owner artifacts,2811 complete C06/9 C12,
+two selected whole S05 batches and the immutable all49 comparison. Actual
+selected-parent Sword claim precedes Prince1's real R2 terminal; the later two
+distinct Princes die after actual assisted Striker input and before their
+newer g1 retired-zero batch. Short button release and the later native effect
+timestamps are distinguished. Results13/0/1, once2000XP and separate active
+39081/859 credit qualify core completion, while original173 game history and
+awards remain exact. Source-floor uncertainty, natural support, real death and
+fresh-lifetime known-floor return retain their earlier separate attribution.
+
+The departure is an operational limitation. Earlier Cross attempts and the
+short Triangle attempt did not establish a leave. Original idle restoration
+43200000 to900000 at6302.081 precedes C20/C0e/Current−1 at6302.238/.269/.270;
+actual “Still There?” confirms the idle return. Health baseline restoration
+and independent readback pass, all9 original assistant journals are byte-exact,
+and the supported same-process client remains in healthy Orbit with no assist
+writer. No normal Continue or fresh-age-safe contraction is claimed. Root
+accepted core completion with this named exit gap and directed no175 replay.

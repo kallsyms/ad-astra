@@ -1,0 +1,23 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/ruling_house.js
+var rulingHouseSource string
+
+// RulingHouseDefinition separates both source Servitor cohorts from the three
+// final captain cohorts. Travel requires fresh admitted scenes and the two
+// authored player triggers; a future or unobserved cohort cannot finish it.
+func RulingHouseDefinition() Definition {
+	return AuthoredStrikeDefinition(Definition{
+		Activity: "ruling-house", Source: AuthoredStrikeScript(rulingHouseSource),
+		Commands: []CommandCapability{
+			{Type: "objective.activate", Names: []string{"grottos", "servitor-a", "refinery", "servitor-b", "kings-watch", "barons-approach", "barons"}},
+			{Type: "encounter.activate", Names: []string{"travel", "grottos", "servitor-a", "refinery", "servitor-b", "kings-watch", "barons", "finished"}},
+			{Type: "activity.stats", Names: []string{"current"}},
+			{Type: "activity.complete", Names: []string{"ruling-house"}},
+			{Type: "strike.quest.credit", Names: []string{"ruling-house.complete"}},
+			{Type: "activity.results", Names: []string{"ruling-house"}},
+		},
+	})
+}

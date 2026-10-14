@@ -779,6 +779,23 @@ unchanged. The normal `dd37b121` activity has an explicit XP2000-only historical
 guide fallback, separate from heroic176 and with no inferred item reward.
 Central actual-launch/DB award tests verify once-only XP/history and Continue;
 reverting only that XP row reaches the normal DB path and fails the expected
-progression. Registered destination metrics retain Moon. Source/build and
-helper are accepted; fresh175 gameplay/recovery/quest/reward/Results/Orbit
-remain pending.
+progression. Registered destination metrics retain Moon.
+
+The [native175 final review](../captures/rpcs3/analysis/20261012-sword-crota-native-completion/independent-review.json)
+accepts assisted core completion: actual Banuk, private intro, selected-parent
+Sword pickup and three distinct current-generation Prince terminals followed
+by newer retired BODY0. First Prince uses the claimed Sword; the later two
+follow actual player Striker input after a guarded refill. Results13/0/1 and
+one2000XP mission receipt plus a separate owned39081/selector859 credit are
+verified. The quest was absent in the original173 baseline and received a
+reviewed zero-value setup before this trial. All49 tables/schema and the four
+prior instances/events/receipts/six awards match the frozen comparison.
+
+Ordinary Continue remains unvalidated. The idle threshold contraction at
+1791786302.081 precedes C20 at6302.238, C0e at6302.269 and complete Current−1
+at6302.270; the client displays “Still There?” before its dismissed healthy
+Orbit40/light284. Player limits65/65/85/85 are restored with independent
+readback and no assist writer remains. ClockReady0 supplies no age safety:
+future teardown must stop the game before threshold contraction, or preserve
+guarded restoration refusal afterward. This exit limitation remains explicit
+in the acceptance ledger; no175 replay is required.

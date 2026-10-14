@@ -144,6 +144,103 @@ def polygon_distance(xy, polygon):
     return min(distances)
 
 
+def footprint_support(triangles, xy, radius, reference_height,
+                      maximum_height_delta=0.4, minimum_normal_z=0.9):
+    """Prove square coverage across adjoining source triangles.
+
+    Internal triangle seams are not floor edges. A vertical sweep checks the
+    complete clipped polygon union between every vertex and edge intersection.
+    This is finite geometry only; active collision and native standing are not
+    inferred. The caller separately checks obstacles and remaining layers.
+    """
+    values = [*xy, radius, reference_height, maximum_height_delta, minimum_normal_z]
+    if (len(xy) != 2 or not all(math.isfinite(v) for v in values)
+            or radius <= 0 or maximum_height_delta < 0
+            or not 0 < minimum_normal_z <= 1):
+        raise ValueError("invalid footprint support query")
+    bounds = [xy[0] - radius, xy[0] + radius, xy[1] - radius, xy[1] + radius]
+
+    def clip(polygon, axis, bound, above):
+        result = []
+        for left, right in zip(polygon, polygon[1:] + polygon[:1]):
+            a, b = left[axis] - bound, right[axis] - bound
+            inside_a = a >= 0 if above else a <= 0
+            inside_b = b >= 0 if above else b <= 0
+            if inside_a:
+                result.append(left)
+            if inside_a != inside_b:
+                fraction = a / (a - b)
+                result.append([left[i] + fraction * (right[i] - left[i]) for i in range(3)])
+        return result
+
+    polygons, support_indices = [], []
+    for index, points in enumerate(triangles):
+        if len(points) != 3 or not all(math.isfinite(v) for p in points for v in p):
+            raise ValueError("invalid footprint source triangle")
+        face = surface_triangle(points)
+        if face is None or face["normal"][2] < minimum_normal_z:
+            continue
+        polygon = [list(p) for p in points]
+        for axis, low, high in [(0, bounds[0], bounds[1]), (1, bounds[2], bounds[3])]:
+            polygon = clip(polygon, axis, low, True)
+            if not polygon:
+                break
+            polygon = clip(polygon, axis, high, False)
+            if not polygon:
+                break
+        if (len(polygon) < 3
+                or any(abs(p[2] - reference_height) > maximum_height_delta for p in polygon)):
+            continue
+        polygons.append(polygon)
+        support_indices.append(index)
+
+    edges = [(a, b) for polygon in polygons
+             for a, b in zip(polygon, polygon[1:] + polygon[:1])]
+    critical = {bounds[0], bounds[1]}
+    for a, b in edges:
+        critical.update([a[0], b[0]])
+    for index, (a, b) in enumerate(edges):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        for c, d in edges[index + 1:]:
+            ex, ey = d[0] - c[0], d[1] - c[1]
+            denominator = dx * ey - dy * ex
+            if abs(denominator) < 1e-12:
+                continue
+            fraction = ((c[0] - a[0]) * ey - (c[1] - a[1]) * ex) / denominator
+            other = ((c[0] - a[0]) * dy - (c[1] - a[1]) * dx) / denominator
+            if 0 <= fraction <= 1 and 0 <= other <= 1:
+                critical.add(a[0] + fraction * dx)
+
+    def covered_at(x):
+        intervals = []
+        for polygon in polygons:
+            crossings = []
+            for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+                if min(a[0], b[0]) < x < max(a[0], b[0]):
+                    crossings.append(a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]))
+            if crossings:
+                intervals.append((min(crossings), max(crossings)))
+        reached = bounds[2]
+        for low, high in sorted(intervals):
+            if low > reached + 1e-7:
+                return False
+            reached = max(reached, high)
+        return reached >= bounds[3] - 1e-7
+
+    intervals = []
+    ordered = sorted(critical)
+    for left, right in zip(ordered, ordered[1:]):
+        if right - left <= 1e-10:
+            continue
+        covered = covered_at((left + right) / 2)
+        intervals.append(dict(minimum_x=left, maximum_x=right, covered=covered))
+    return dict(supported=bool(polygons) and all(v["covered"] for v in intervals),
+                footprint_bounds=bounds, reference_height=reference_height,
+                radius=radius, support_triangle_indices=support_indices,
+                clipped_polygons=polygons, sweep_intervals=intervals,
+                scope="Source polygon coverage only; no native collision or layer qualification.")
+
+
 def export(root, positions, indices, near, radius=15, minimum_clearance=1, limit=5,
            lod_height_tolerance=0.1):
     if radius <= 0 or minimum_clearance < 0 or limit < 1 or lod_height_tolerance < 0:

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "mission": "Chamber of Night ordinary177: known lowerTemple24 floor to Grave88",
+  "selector_hex": "08a0e2dee90d10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "hops": [
+    {
+      "id": "known-temple24-lower-grave-passage",
+      "position": [
+        295.4261474609375,
+        -92.4784164428711,
+        -53.850467681884766
+      ],
+      "angles": [
+        0,
+        0
+      ],
+      "preserve_view": true,
+      "from_bubble": 24,
+      "to_bubble": 88,
+      "required_loaded_bubble": 24,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 1,
+      "source": "captures/rpcs3/analysis/20261012-chamber-night-native-completion/peer-current24-stationary-floor.json",
+      "source_sha256": "086cbd4035c070e6c1f4b8457289458cfe833009af4677f3c4d20d9bff4c0c6d",
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": -1,
+          "y": -0.35,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -0.85,
+          "seconds": 4
+        }
+      ],
+      "note": "Exact peer208 stationaryCurrent24 floor reused by177 originalguard hop/APPLIED, separate stationaryphysics and ordinarycrossing. Supervisor must first verify earned177movieRetired and normalgateprojection; runner checks selector/current/loaded support but does not establish earnedphase. No objective/combat credit from hop."
+    }
+  ],
+  "limits": "Reuse only after own actualCurrent24 and original fresh process/UUID/player/fullbody stationary/distance guards; no uncertainretry. Native88 and mission conditions require actual callbacks.",
+  "native_evidence": "captures/rpcs3/analysis/20261012-chamber-night-native-completion/temple-grave-peer-final1.json",
+  "native_acceptance": "captures/rpcs3/analysis/20261012-chamber-night-native-completion/independent-final-review.json"
+}

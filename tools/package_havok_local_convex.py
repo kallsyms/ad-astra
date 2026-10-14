@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Inspect one recovered PS3 HK2012 local convex vertex-stream profile.
 
-This deliberately accepts only the single-section 0x11 record profile found in
-Will Current72 shape80ce0a94 and retained Dust assets. Odd vertex counts have
+This accepts the 0x11 record profile found in Will Current72 shape80ce0a94,
+retained Dust assets, and Scourge boarding shapes. The native consumer uses
+each convex primitive's BVH leaf AABB, not the whole asset bounds. Odd vertex counts have
 one zero BE32 padding word before the next eight-byte storage unit. It recovers
 hull vertices and supporting faces. It does not model the runtime convex
 margin, select active layers, or certify a player landing. Three-vertex records
@@ -23,16 +24,71 @@ except ImportError:
     from package_havok_convex import packfile, top_faces
 
 
+# Native0003cf40 and00da4918 constants, retained with the consumer fixture.
+NODE_DOMAIN_SCALE = struct.unpack(">f", bytes.fromhex("3b90fdbc"))[0]
+VERTEX_DOMAIN_SCALE = struct.unpack(">3f", bytes.fromhex("3a0010023a0010023a802008"))
+
+
+def float32(value):
+    return struct.unpack(">f", struct.pack(">f", value))[0]
+
+
+def child_domain(parent, node):
+    scale = [float32(float32(parent[1][axis] - parent[0][axis]) * NODE_DOMAIN_SCALE)
+             for axis in range(3)]
+    minimum = [float32(parent[0][axis] + scale[axis] * (node[axis] >> 4) ** 2)
+               for axis in range(3)]
+    maximum = [float32(parent[1][axis] - scale[axis] * (node[axis] & 15) ** 2)
+               for axis in range(3)]
+    if any(left > right for left, right in zip(minimum, maximum)):
+        raise ValueError("local convex node produced inverted bounds")
+    return minimum, maximum
+
+
+def leaf_domains(nodes, domain, primitive_count):
+    """Reconstruct all Axis4 leaf domains from the owning section's root."""
+    if len(nodes) != primitive_count * 2 - 1:
+        raise ValueError("local convex node tree has incomplete coverage")
+    leaves, visited = {}, set()
+
+    def visit(index, current_domain, path):
+        if index >= len(nodes) or index in visited:
+            raise ValueError("local convex node traversal escaped or repeated")
+        visited.add(index)
+        node = nodes[index]
+        if not node[3] & 1:
+            primitive = node[3] >> 1
+            if primitive >= primitive_count or primitive in leaves:
+                raise ValueError("local convex node tree has duplicate or outside primitive")
+            leaves[primitive] = dict(index=index, domain=current_domain, path=path)
+            return index + 1
+        right = index + (node[3] & 254)
+        if not index + 1 < right < len(nodes):
+            raise ValueError("local convex node tree has invalid child skip")
+        end = visit(index + 1, child_domain(current_domain, nodes[index + 1]), path + [index + 1])
+        if end != right:
+            raise ValueError("local convex left subtree does not end at right child")
+        return visit(right, child_domain(current_domain, nodes[right]), path + [right])
+
+    if visit(0, domain, [0]) != len(nodes) or leaves.keys() != set(range(primitive_count)):
+        raise ValueError("local convex node tree does not cover all primitive leaves")
+    return leaves
+
+
 def decode_vertex_stream(raw, minimum, maximum):
     if not raw or len(raw) % 4:
         raise ValueError("unsupported local convex vertex extent")
+    scale = [float32(float32(maximum[axis] - minimum[axis]) * VERTEX_DOMAIN_SCALE[axis])
+             for axis in range(3)]
     vertices = []
     for offset in range(0, len(raw), 4):
         value, = struct.unpack_from(">I", raw, offset)
         packed = (value & 0x7FF, (value >> 11) & 0x7FF, value >> 22)
-        denominators = (0x7FF, 0x7FF, 0x3FF)
-        vertices.append([minimum[axis] + packed[axis] / denominators[axis]
-                         * (maximum[axis] - minimum[axis]) for axis in range(3)])
+        point = [float32(minimum[axis] + packed[axis] * scale[axis]) for axis in range(3)]
+        if any(point[axis] < minimum[axis] - 1e-5 or point[axis] > maximum[axis] + 1e-5
+               for axis in range(3)):
+            raise ValueError("local convex vertex escaped owning leaf domain")
+        vertices.append(point)
     return vertices
 
 
@@ -65,13 +121,66 @@ def local_convex_shapes(blob):
     primitives, primitive_count = extent(0x98, 4)
     records, record_count = extent(0xA4, 2)
     vertices, vertex_words = extent(0xBC, 8)
-    if (section_count != 1 or word(0xB4) != 0
-            or record_count != primitive_count * 2
-            or word(section + 72) != 0 or word(section + 76) != 0
-            or word(section + 80) != primitive_count
-            or blob[origin + section + 88] != 0
-            or blob[origin + section + 89] != record_count):
+    if word(0xB4) != 0 or record_count != primitive_count * 2:
         raise ValueError("unsupported section or primitive pairing")
+
+    section_proof, record_domains = [], {}
+    consumed_primitives = 0
+    for index in range(section_count):
+        offset = section + index * 96
+        shared_info = word(offset + 76)
+        primitive_info = word(offset + 80)
+        first_record = shared_info >> 8
+        first_primitive = primitive_info >> 8
+        count = primitive_info & 0xFF
+        packed_count = blob[origin + offset + 88]
+        paired_record_count = blob[origin + offset + 89]
+        if (word(offset + 72) != 0 or shared_info & 0xFF != 0
+                or packed_count != 0 or count == 0
+                or first_primitive != consumed_primitives
+                or first_record != first_primitive * 2
+                or paired_record_count != count * 2
+                or first_primitive + count > primitive_count
+                or first_record + paired_record_count > record_count):
+            raise ValueError("unsupported section or primitive pairing")
+        # Native000200c8 adds page*0x80000 to the global convex vertex pointer.
+        # The retained0x11 fixtures all use page0; other pages stay unsupported.
+        if blob[origin + offset + 92] != 0:
+            raise ValueError("unsupported local convex vertex page")
+        domain = [list(struct.unpack_from(">3f", blob, origin + offset + field))
+                  for field in (16, 32)]
+        if (not all(math.isfinite(value) for point in domain for value in point)
+                or any(left > right for left, right in zip(*domain))
+                or any(domain[0][axis] < minimum[axis] - 1e-5
+                       or domain[1][axis] > maximum[axis] + 1e-5 for axis in range(3))):
+            raise ValueError("local convex section domain outside authored bounds")
+        nodes_start, node_count = extent(offset, 4)
+        nodes = [blob[origin + nodes_start + node * 4:origin + nodes_start + (node + 1) * 4]
+                 for node in range(node_count)]
+        leaves = leaf_domains(nodes, domain, count)
+        for local_primitive in range(count):
+            primitive_index = first_primitive + local_primitive
+            proxy_offset = origin + primitives + primitive_index * 4
+            proxy = blob[proxy_offset:proxy_offset + 4]
+            if (proxy[1] != proxy[2] or proxy[2] != proxy[3]
+                    or proxy[0] & 1 or proxy[0] >= paired_record_count
+                    or proxy[1] != leaves[local_primitive]["index"]):
+                raise ValueError("local convex proxy does not identify its record and owning leaf")
+            record_index = first_record // 2 + proxy[0] // 2
+            if record_index in record_domains:
+                raise ValueError("local convex paired record reused")
+            record_domains[record_index] = dict(section_index=index, primitive_index=primitive_index,
+                                                proxy_offset=proxy_offset, proxy_hex=proxy.hex(),
+                                                **leaves[local_primitive])
+        section_proof.append(dict(index=index, offset=origin + offset,
+                                  source_hex=blob[origin + offset:origin + offset + 96].hex(),
+                                  primitive_first=first_primitive, primitive_count=count,
+                                  record_first=first_record, record_count=paired_record_count,
+                                  domain=domain, node_offset=origin + nodes_start, node_count=node_count))
+        consumed_primitives += count
+    if (consumed_primitives != primitive_count
+            or record_domains.keys() != set(range(primitive_count))):
+        raise ValueError("local convex sections do not cover all primitive records")
 
     shapes, decoded, planar_records = [], [], []
     consumed_words = 0
@@ -80,12 +189,10 @@ def local_convex_shapes(blob):
         info, first_word = struct.unpack_from(">2H", blob, origin + record_offset)
         count, kind = info >> 8, info & 0xFF
         stored_words = (count + 1) // 2
-        proxy = blob[origin + primitives + index * 4:
-                     origin + primitives + index * 4 + 4]
+        owning = record_domains[index]
         if (kind != 0x11 or count < 3 or count > 128
                 or first_word != consumed_words
-                or first_word + stored_words > vertex_words
-                or proxy[1] != proxy[2] or proxy[2] != proxy[3]):
+                or first_word + stored_words > vertex_words):
             raise ValueError("unsupported local convex primitive record")
         vertex_offset = vertices + first_word * 8
         raw = blob[origin + vertex_offset:origin + vertex_offset + count * 4]
@@ -93,13 +200,14 @@ def local_convex_shapes(blob):
                        origin + vertex_offset + stored_words * 8]
         if padding not in (b"", bytes(4)):
             raise ValueError("unsupported local convex vertex padding")
-        points = decode_vertex_stream(raw, minimum, maximum)
+        points = decode_vertex_stream(raw, *owning["domain"])
         decoded.extend(points)
         consumed_words += stored_words
         record = dict(index=index, record_offset=origin + record_offset,
                       source_record_hex=blob[origin + record_offset:
                                              origin + record_offset + 4].hex(),
-                      source_proxy_hex=proxy.hex(), vertex_count=count,
+                      source_proxy_hex=owning["proxy_hex"], vertex_count=count,
+                      owning_leaf=owning,
                       vertex_offset=origin + vertex_offset,
                       source_vertex_hex=raw.hex(),
                       source_padding_hex=padding.hex(), vertices=points)
@@ -127,6 +235,7 @@ def local_convex_shapes(blob):
     return shapes, dict(authored_minimum=minimum, authored_maximum=maximum,
                         decoded_minimum=actual_minimum, decoded_maximum=actual_maximum,
                         data_section_offset=origin, section_offset=origin + section,
+                        sections=section_proof,
                         primitive_count=primitive_count,
                         convex_primitive_count=len(shapes),
                         excluded_planar_records=planar_records)
@@ -158,7 +267,7 @@ def export(blob, translation, rotation, scale, minimum_clearance=0.5):
                 face.pop("convex_radius")
                 faces.append(dict(**face, world_vertices=points, source=shape))
     return dict(format_version=1,
-                profile="PS3 hk_2012.2.0-r1 single-section 0x11 local convex stream",
+                profile="PS3 hk_2012.2.0-r1 partitioned 0x11 local convex stream",
                 sha256=hashlib.sha256(blob).hexdigest(), bounds_validation=bounds,
                 translation=translation, rotation=rotation, scale=scale,
                 runtime_convex_margin=None, player_root_origin=None,

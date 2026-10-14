@@ -5,9 +5,9 @@ import (
 	"fmt"
 )
 
-// Native Results exit sends C0e, receives the final membership publication,
-// then acknowledges that revision with C24 (Cayde frames3900..3903). Keeping
-// this receipt does not preserve admission or permit any gameplay request.
+// Native Results exit sends C0e then C24 (Cayde frames3900..3903). A public
+// world also sends its terminal empty C15 after C0e (Chamber frames9996..9997).
+// This receipt preserves neither admission nor gameplay authority.
 type selectedAccountDeparture struct {
 	core       *selectedAccountCore // Identity of the completed leave, never used as authority.
 	owner      *Session             // Assigned only after leave retirement succeeds.
@@ -17,8 +17,11 @@ type selectedAccountDeparture struct {
 	revision   uint32
 }
 
-func (s *Session) handleDepartedMembershipAcknowledgement(req SelectedAccountRequest) (bool, error) {
-	if s.role != "activity" || req.Kind != SAMembershipAcknowledgement {
+const selectedAccountEntityPurge SelectedAccountKind = 0x1a
+
+func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) (bool, error) {
+	if s.role != "activity" || (req.Kind != SAMembershipAcknowledgement &&
+		req.Kind != SAClientAuthoritativeDataUpdate && req.Kind != selectedAccountEntityPurge) {
 		return false, nil
 	}
 	s.mu.Lock()
@@ -32,8 +35,19 @@ func (s *Session) handleDepartedMembershipAcknowledgement(req SelectedAccountReq
 	if !departed {
 		return false, nil
 	}
-	if len(req.Body) != 4 {
-		return true, fmt.Errorf("invalid departed membership acknowledgement")
+	switch req.Kind {
+	case SAMembershipAcknowledgement:
+		if len(req.Body) != 4 {
+			return true, fmt.Errorf("invalid departed membership acknowledgement")
+		}
+	case SAClientAuthoritativeDataUpdate:
+		if receipt.core == nil || receipt.core.Role != SelectedAccountCurrentWorldStream || !terminalDepartedWorldWithdrawal(req.Body) {
+			return true, fmt.Errorf("departed world withdrawal is not terminal auxiliary feedback")
+		}
+	case selectedAccountEntityPurge:
+		if !terminalDepartedEntityPurge(receipt.core, req.Body) {
+			return true, fmt.Errorf("departed entity purge is not owned Results cleanup")
+		}
 	}
 	main := s.associatedMain()
 	if main == nil || main != owner {
@@ -47,11 +61,68 @@ func (s *Session) handleDepartedMembershipAcknowledgement(req SelectedAccountReq
 	s.mu.Lock()
 	valid := current && !s.closed.Load() && s.selectedCore == nil && s.resourceJoin == nil &&
 		s.selectedDeparture == receipt && s.resourceJoinGeneration == receipt.generation &&
-		req.ServiceToken == receipt.token && s.serviceToken == receipt.token &&
-		binary.BigEndian.Uint32(req.Body) <= receipt.revision
+		req.ServiceToken == receipt.token && s.serviceToken == receipt.token
+	if req.Kind == SAMembershipAcknowledgement {
+		valid = valid && binary.BigEndian.Uint32(req.Body) <= receipt.revision
+	} else {
+		valid = valid && s.resourceServiceOwned
+	}
 	s.mu.Unlock()
 	if !valid {
 		return true, fmt.Errorf("departed acknowledgement does not match its completed leave")
 	}
 	return true, nil
+}
+
+// Gate Lord's completed Results leave sends C0e1995, C241998, then C1a1999.
+// The last body has native kind5 and only entity49 set. Its kind's broader
+// meaning is unresolved. Accept only this captured shape class after committed
+// Results and a successful primary leave, and only previously granted entities.
+// Nothing is allocated, acknowledged or applied to gameplay after retirement.
+func terminalDepartedEntityPurge(core *selectedAccountCore, body []byte) bool {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published || core.Story == nil {
+		return false
+	}
+	definition, found := activityDefinitions[core.Selection]
+	if !found || !definition.Completes {
+		return false
+	}
+	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimeResults {
+		return false
+	}
+	purge, err := parseEntityAuthorityPurge(body)
+	if err != nil || purge.UnknownKind != 5 || purge.Entities == ([entityMaskBytes]byte{}) {
+		return false
+	}
+	for index, mask := range purge.Entities {
+		if mask&^core.Allocated[index] != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// Only the normalized end-of-stream reference is harmless after retirement.
+// Identity field0 is an opaque four-bit discriminator and is never applied.
+// A new Current/Requested, identity binding or reset still requires admission.
+func terminalDepartedWorldWithdrawal(body []byte) bool {
+	authority, ok := decodeWorldAuthority(body)
+	if !ok || !authority.WorldPresent || authority.Current != nil || authority.Requested == nil ||
+		authority.State == nil || *authority.State != 0 || authority.Flags != nil || authority.OtherFlags != nil ||
+		authority.ResetState != nil || authority.SliceTransitionState != nil || len(authority.IdentityArrays) != 0 {
+		return false
+	}
+	for field := range authority.Identity {
+		if field != 0 {
+			return false
+		}
+	}
+	reference := authority.Requested
+	if reference.Ordinal != -1 || reference.Index != -1 || reference.Hash != EmptyDefinitionHash ||
+		reference.Kind != 0 || reference.Mode != 0 || reference.Extra != nil {
+		return false
+	}
+	peer := reference.Peer
+	return peer == nil || peer.Flags == 0 && peer.Role == 0 && peer.Owner == 0 && len(peer.Record) == 0
 }

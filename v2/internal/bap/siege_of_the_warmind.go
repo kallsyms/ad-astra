@@ -123,9 +123,11 @@ func siegeOfTheWarmindDoor(registry uint32, name string, open bool) storySensorC
 }
 
 func siegeOfTheWarmindInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := siegeOfTheWarmindLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{siegeWarmindCommon, siegeWarmindMission, siegeWarmindVendor, siegeWarmindHall, siegeWarmindBoss, 0xef78ad7a},
-		Lifetime:   siegeOfTheWarmindLifetime(0),
+		Lifetime:   life,
 	})
 	if err != nil {
 		return nil, nil, err

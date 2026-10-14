@@ -100,9 +100,11 @@ func swordCrotaRelic(enabled bool) storySensorCommand {
 var swordCrotaGateNames = []string{"o_door_dummy", "o_gate_lock01", "o_gate_lock02", "o_gate_lock03"}
 
 func swordCrotaInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := swordCrotaLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{swordCrotaCommon, swordCrotaMission, swordCrotaHelper, swordCrotaRoom},
-		Lifetime:   swordCrotaLifetime(0), EnableTriggers: true,
+		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err

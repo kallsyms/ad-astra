@@ -12,14 +12,23 @@ import (
 // An explicit finite group of source-fixed actors may repeat one wire identity.
 // This proves only the group terminal; it never assigns an incident to a member.
 type authoredStrikeActorCohort struct {
-	ID, Scene string
-	Actors    []string
+	ID, Scene     string
+	Actors        []string
+	TerminalClass authoredStrikeActorCohortTerminalClass
 }
 
 type resolvedStrikeActorCohort struct {
-	ID, Catalog string
-	Actors      []resolvedStrikeBinding
+	ID, Catalog   string
+	Actors        []resolvedStrikeBinding
+	TerminalClass authoredStrikeActorCohortTerminalClass
 }
+
+type authoredStrikeActorCohortTerminalClass uint8
+
+const (
+	authoredStrikeActorCohortOrdinaryKill authoredStrikeActorCohortTerminalClass = iota
+	authoredStrikeActorCohortGateObject
+)
 
 // The activity lock protects this bounded transient proof. The runtime owns
 // producer receipts across scope invalidation and process replacement.
@@ -51,6 +60,11 @@ func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32
 			return fmt.Errorf("invalid finite actor cohort %q", declaration.ID)
 		}
 		ids[declaration.ID] = true
+		if declaration.TerminalClass != authoredStrikeActorCohortOrdinaryKill &&
+			(declaration.TerminalClass != authoredStrikeActorCohortGateObject ||
+				!authoredStrikeGateObjectDeclarationSupported(spec.Catalog, declaration)) {
+			return fmt.Errorf("actor cohort has an unsupported terminal class: %s", declaration.ID)
+		}
 		found := false
 		for index, scene := range scenes {
 			if scene.ID != declaration.Scene {
@@ -61,7 +75,7 @@ func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32
 			if err != nil || source.Public == nil || *source.Public {
 				return fmt.Errorf("actor cohort requires a declared private source scene: %s", declaration.ID)
 			}
-			cohort := resolvedStrikeActorCohort{ID: declaration.ID, Catalog: spec.Catalog}
+			cohort := resolvedStrikeActorCohort{ID: declaration.ID, Catalog: spec.Catalog, TerminalClass: declaration.TerminalClass}
 			for _, id := range declaration.Actors {
 				var actor resolvedStrikeBinding
 				matches := 0
@@ -78,6 +92,10 @@ func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32
 				if len(cohort.Actors) > 0 && (actor.CombatantHash != cohort.Actors[0].CombatantHash ||
 					actor.MemberNameHash != cohort.Actors[0].MemberNameHash) {
 					return fmt.Errorf("actor cohort does not repeat one exact wire tuple: %s", declaration.ID)
+				}
+				if declaration.TerminalClass == authoredStrikeActorCohortGateObject &&
+					!authoredStrikeGateObjectSourceMatches(spec.Catalog, scene.Index, actor) {
+					return fmt.Errorf("gate-object cohort does not match its source tuple: %s", declaration.ID)
 				}
 				used[actor.key] = true
 				cohort.Actors = append(cohort.Actors, actor)
@@ -99,6 +117,40 @@ func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32
 		}
 	}
 	return nil
+}
+
+// These two installed finite gate groups share one native object class.
+// The class remains opt-in to the exact ordered source declarations; it does
+// not change ordinary combat classification or assign a terminal to an actor.
+func authoredStrikeGateObjectDeclarationSupported(catalog string, declaration authoredStrikeActorCohort) bool {
+	if declaration.ID != "transfer-gates" {
+		return false
+	}
+	switch catalog {
+	case "eye-of-a-gate-lord":
+		return declaration.Scene == "campus" &&
+			slices.Equal(declaration.Actors, []string{"gate-pocket", "gate-01", "gate-02", "gate-03", "gate-05", "gate-06"})
+	case "rising-tide":
+		return declaration.Scene == "subway" &&
+			slices.Equal(declaration.Actors, []string{"gate-1", "gate-2", "gate-3", "gate-4", "gate-5"})
+	default:
+		return false
+	}
+}
+
+func authoredStrikeGateObjectSourceMatches(catalog string, sceneIndex int32, actor resolvedStrikeBinding) bool {
+	if actor.CombatantHash != 0x3dd6a2d6 || actor.MemberNameHash != 0x42df2f68 {
+		return false
+	}
+	switch catalog {
+	case "eye-of-a-gate-lord":
+		return sceneIndex == 168 && actor.Registry == gateLordCampus
+	case "rising-tide":
+		const risingTideSubwayRegistry uint32 = 0xc38f3243
+		return sceneIndex == 176 && actor.Registry == risingTideSubwayRegistry
+	default:
+		return false
+	}
 }
 
 // Caller holds Session.mu. Authentication/source admission is deliberately
@@ -216,10 +268,10 @@ func authoredStrikeCohortBaselines(scene resolvedStrikeScene, cohort resolvedStr
 // Native C12 has no allocation ID. An unseen delayed same-tuple report remains
 // indistinguishable; no per-actor allocation or ordering claim is invented.
 func (a *activityInstance) authoredStrikeActorCohortTerminal(ctx context.Context, session *Session, scene resolvedStrikeScene, scope authoredStrikeActorCohortScope, authority map[StorySensorKey]missionSensorState, in StoryIncident, report CombatIncident) (bool, error) {
-	if !authoredStrikeOrdinaryActorKillReport(in, report) {
-		return false, nil
-	}
 	for _, cohort := range scene.actorCohorts {
+		if !authoredStrikeActorCohortTerminalReport(cohort, scene, in, report) {
+			continue
+		}
 		first := cohort.Actors[0]
 		if report.Victim.Identity.CombatantNameHash == nil || report.Victim.Unknown10 == nil ||
 			*report.Victim.Identity.CombatantNameHash != first.CombatantHash || *report.Victim.Unknown10 != first.MemberNameHash {
@@ -267,6 +319,29 @@ func (a *activityInstance) authoredStrikeActorCohortTerminal(ctx context.Context
 		return true, a.emitAuthoredStrikeActorCohort(ctx, cohort, collected, a.game.Snapshot().State)
 	}
 	return false, nil
+}
+
+// The two independently captured transfer-gate reports contain exactly606/601
+// and the native kind12/13 victim flag. The lethal body-pool publisher is shared
+// with combat reports, but this class is not an ordinary kill or player stat.
+// Its opt-in is closed above to the declared source-owned finite gate groups. Serial admission,
+// preterminal same-generation getters and every newer retired zero remain
+// separate requirements. Numeric601 has no generic destruction meaning here.
+func authoredStrikeActorCohortTerminalReport(cohort resolvedStrikeActorCohort, scene resolvedStrikeScene, in StoryIncident, report CombatIncident) bool {
+	switch cohort.TerminalClass {
+	case authoredStrikeActorCohortOrdinaryKill:
+		return authoredStrikeOrdinaryActorKillReport(in, report)
+	case authoredStrikeActorCohortGateObject:
+		victim := report.Victim
+		return len(in.Arguments) == 0 && len(in.Events) == 2 && incidentHasEvent(in, 606) && incidentHasEvent(in, 601) &&
+			report.Context.Header.Serial != 0 && report.Attacker.ownedBy(report.Context.Header.Subject) &&
+			victim.Identity.Unknown00 && victim.Identity.Unknown01 && !victim.Identity.Unknown02 &&
+			victim.CharacterKey != nil && *victim.CharacterKey == 0 &&
+			report.Context.Unknown18 != nil && *report.Context.Unknown18 == 6 && report.Context.Unknown3C == scene.Index>>3 &&
+			len(report.CompatibleTails) == 1 && report.CompatibleTails[0].Schema == 0x80803021
+	default:
+		return false
+	}
 }
 
 // Called after each accepted actor getter has reached the ordinary policy.

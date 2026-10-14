@@ -105,3 +105,17 @@ attacks. Requalify after a death or transition. When all three Princes are
 destroyed, observe the actual completion banner and Results, then use the
 ordinary Continue control to return to Orbit. A driver `done` response is not
 completion evidence.
+
+The measured Hellmouth section is preserved in
+`sword_crota_hellmouth_to_gatehouse.json`: row944 checker corridor, partition
+opening, descending floor and an ordinary final crossing. Validate it before
+replay; the complete guarded replay has not run. Preserve heading-not-reached
+and skipped movement separately from actual contact. The Princes can descend
+to the central floor, so a long staircase search is unnecessary once they are
+visibly in range.
+
+Results Continue uses Triangle. Keep the measured inactivity extension until
+actual native departure or controlled emulator stop; a requested Continue is
+not an exit proof. The recorded175 run earned Results and rewards, but its
+subsequent contraction caused an idle Orbit return, which is disclosed in the
+completion retrospective.

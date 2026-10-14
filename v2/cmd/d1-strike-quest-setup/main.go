@@ -32,6 +32,11 @@ type questStartingState struct {
 // 20261009-chalice-director-binding/binding.json. Its explicit starting scalar
 // is test preconditioning, not a recovered retail quest transaction.
 var startingStates = map[uint16]questStartingState{
+	38919: {Objective: 0xfebd5a76, PublicHash: 0x6c577b49}, // Enemy of My Enemy campaign step; selector675, not same-name38938.
+	38921: {Objective: 0x22fcffea, PublicHash: 0x84691dda}, // Ordinary Lost to Light; selector677, active zero test setup only.
+	38924: {Objective: 0x1ca5829e, PublicHash: 0xbf113647}, // Normal Promethean Code; selector680, not heroic38952.
+	38926: {Objective: 0x6e615b38, PublicHash: 0x3b110443}, // Normal Regicide; selector682, offline active zero test setup only.
+	38925: {Objective: 0x5fb0e26a, PublicHash: 0x1ffa34cf}, // Normal Last Rites; selector681.
 	38916: {Objective: 0x7e966fb8, PublicHash: 0xa19e91c9}, // The Dreadnaught; exact installed binding, no NPC-chain advance.
 	// Installed story bindings are retained in 20261010-coming-war-source/
 	// quest-binding.json and 20261010-story-rollout-inventory/
@@ -44,6 +49,14 @@ var startingStates = map[uint16]questStartingState{
 	39081: {Objective: 0xfd1c4d4a, PublicHash: 0x934b568b}, // Sword of Crota; Dark Below prerequisite, selector859.
 	39105: {Objective: 0x50e4eb9f, PublicHash: 0x986ee4a3}, // The Dark Beyond.
 	39107: {Objective: 0x8cf3e12f, PublicHash: 0x986ee4a1}, // The World's Grave; owned incomplete step only.
+	39109: {Objective: 0x35d1494f, PublicHash: 0x986ee4a7}, // Chamber of Night; exact installed step, selector888.
+	39116: {Objective: 0x7fd4a542, PublicHash: 0x204db602}, // A Kell Rising; selector897, offline active zero test setup only.
+	39121: {Objective: 0x8d5d6b84, PublicHash: 0x2ba25ac5}, // The Silent Fang; selector902, offline active zero test setup only.
+	39123: {Objective: 0x9ca3888a, PublicHash: 0xa0891c14}, // The Ruling House; selector904, offline active zero test setup only.
+	39126: {Objective: 0x89bee132, PublicHash: 0xca2bd000}, // Wolves' Gambit; selector907, offline active zero test setup only.
+	39128: {Objective: 0x02a6f154, PublicHash: 0xfc66feb3}, // Queen's Ransom; selector909, offline active zero test setup only.
+	39136: {Objective: 0x83af85ac, PublicHash: 0x077b61ac}, // Eye of a Gate Lord; exact installed step, selector917.
+	39142: {Objective: 0xf9ba1f1c, PublicHash: 0x46a22710}, // The Black Garden; selector923, offline active zero test setup only.
 	39320: {Objective: 0xb3d4c628, PublicHash: 0xa3a15a5d,
 		Questline: &questlineStartingState{NativeValueSlot: 119, Stage: 400}},
 }
@@ -68,7 +81,7 @@ func main() {
 	path := flag.String("db", "", "existing offline disposable database; preserve a backup first")
 	account := flag.String("account", "", "exact owned account ID")
 	character := flag.String("character", "", "exact owned character ID")
-	kind := flag.Uint("kind", 0, "incomplete starting quest: 38913, 38915, 38916, 39060, 39066, 39069, 39081, 39105, 39107 or 39320")
+	kind := flag.Uint("kind", 0, "incomplete starting quest: 38913, 38915, 38916, 38919, 38921, 38924, 38925, 38926, 39060, 39066, 39069, 39081, 39105, 39107, 39109, 39116, 39121, 39123, 39126, 39128, 39136, 39142 or 39320")
 	flag.Parse()
 	if *path == "" || *account == "" || *character == "" || *kind > 65535 {
 		fmt.Fprintln(os.Stderr, "-db, -account, -character and a supported -kind are required; stop database writers first")

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "mission": "Enemy of My Enemy \u2014 normal251 assisted travel",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08ad9da0e70e10f4b3a6a406",
+  "evidence": "captures/ps3/analysis/20261013-enemy-my-enemy-native-completion/receipt.json",
+  "limits": [
+    "Known source-resident native-confirmed floors; fresh owner/body/stationary/250m/postguard remain mandatory.",
+    "Guarded travel earns no combat, scan or credit; check actual server state before invoking each stage."
+  ],
+  "preconditions": "ActualMausoleum152, firststatue andtwootherdistinctstatues genuinely scanned, savedphaseapproach. This is disclosed inside-volume assistedtravel, followed by actual movement/callback; no sensor-state write.",
+  "hops": [
+    {
+      "id": "earned-statues-rupture-entry",
+      "position": [
+        186.48734401237041,
+        75.21362445584026,
+        19.929171813820098
+      ],
+      "angles": [
+        5.159096717834473,
+        0.0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "required_loaded_bubble": 152,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "expect_signal": "c4a08a41:29:64",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.3
+        }
+      ],
+      "dwell_seconds": 2
+    }
+  ]
+}

@@ -46,12 +46,141 @@ func TestTheWakeningCompletionAwardsXPOnce(t *testing.T) {
 	testMissionCompletion(t, "the-wakening", false)
 }
 
+func TestExclusionZoneCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "exclusion-zone", false)
+}
+
+func TestBuriedCityCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	policy, ok := completionPolicy("buried-city")
+	if !ok || policy.history != 50 || policy.activity != 195 || policy.statusValue != 17 || len(policy.items) != 0 {
+		t.Fatal("ordinary195 completion policy changed installed history or inferred items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(marsBuriedCityActivity.ActivityHash)
+	if !ok || reward.Kind != "buried-city" || reward.XP != 4000 {
+		t.Fatal("existing historical Buried City XP policy", reward)
+	}
+	testMissionCompletion(t, "buried-city", false)
+}
+
+func TestEyeGateLordCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	policy, ok := completionPolicy("eye-of-a-gate-lord")
+	if !ok || policy.history != 69 || policy.activity != 190 || policy.statusValue != 12 || len(policy.items) != 0 {
+		t.Fatal("ordinary190 completion policy changed installed history or inferred items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(eyeGateLordSelection.ActivityHash)
+	if !ok || reward.Kind != "eye-of-a-gate-lord" || reward.XP != 3000 {
+		t.Fatal("existing historical Gate Lord XP policy", reward)
+	}
+	testMissionCompletion(t, "eye-of-a-gate-lord", false)
+}
+
+func TestChamberNightCompletionAwardsXPOnce(t *testing.T) {
+	testMissionCompletion(t, "chamber-night", false)
+}
+
 func TestTheArchiveCompletionAwardsXPOnce(t *testing.T) {
 	testMissionCompletion(t, "the-archive", false)
 }
 
 func TestTheDreadnaughtCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
 	testMissionCompletion(t, "the-dreadnaught", false)
+}
+
+func TestEnemyOfMyEnemyCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	testMissionCompletion(t, "enemy-of-my-enemy", false)
+}
+
+func TestPrometheanCodeCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	policy, ok := completionPolicy("promethean-code")
+	if !ok || policy.history != 937 || policy.activity != 274 || policy.statusValue != 32 || len(policy.items) != 0 {
+		t.Fatal("ordinary274 changed installed history or inferred items", policy)
+	}
+	if reward, found := investment.MissionRewardByActivity(prometheanCodeSelection.ActivityHash); found {
+		t.Fatal("normal274 has no qualified numeric XP policy", reward)
+	}
+	testMissionCompletion(t, "promethean-code", false)
+}
+
+func TestLostToLightCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	policy, ok := completionPolicy("lost-to-light")
+	if !ok || policy.history != 912 || policy.activity != 235 || policy.statusValue != 31 || len(policy.items) != 0 {
+		t.Fatal("ordinary235 changed installed history or inferred items", policy)
+	}
+	if reward, found := investment.MissionRewardByActivity(lostToLightSelection.ActivityHash); found {
+		t.Fatal("normal235 has no qualified numeric XP policy", reward)
+	}
+	testMissionCompletion(t, "lost-to-light", false)
+}
+
+func TestRisingTideAndAKellRisingCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	for _, trial := range []struct {
+		kind      string
+		history   int
+		node      uint16
+		level     uint32
+		selection DirectorSelection
+	}{
+		{"rising-tide", 53, 199, 17, marsRisingTideActivity},
+		{"a-kell-rising", 147, 211, 16, aKellRisingSelection},
+	} {
+		t.Run(trial.kind, func(t *testing.T) {
+			policy, ok := completionPolicy(trial.kind)
+			if !ok || policy.history != trial.history || policy.activity != trial.node || policy.statusValue != trial.level || len(policy.items) != 0 {
+				t.Fatal("ordinary mission changed installed history or inferred items", policy)
+			}
+			reward, ok := investment.MissionRewardByActivity(trial.selection.ActivityHash)
+			if !ok || reward.Kind != trial.kind || reward.XP != 4000 || reward.Basis != "historical-guide-fallback" {
+				t.Fatal("historical normal XP-only fallback", reward)
+			}
+			testMissionCompletion(t, trial.kind, false)
+		})
+	}
+}
+
+func TestGardensSpireCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	policy, ok := completionPolicy("gardens-spire")
+	if !ok || policy.history != 52 || policy.activity != 197 || policy.statusValue != 16 || len(policy.items) != 0 {
+		t.Fatal("ordinary197 completion policy changed installed history or inferred items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(marsGardensSpireActivity.ActivityHash)
+	if !ok || reward.Kind != "gardens-spire" || reward.XP != 4000 {
+		t.Fatal("existing historical Garden's Spire XP policy", reward)
+	}
+	testMissionCompletion(t, "gardens-spire", false)
+}
+
+func TestRegicideCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	policy, ok := completionPolicy("regicide")
+	if !ok || policy.history != 935 || policy.activity != 270 || policy.statusValue != 34 || len(policy.items) != 0 {
+		t.Fatal("ordinary270 changed installed history or inferred items", policy)
+	}
+	if reward, found := investment.MissionRewardByActivity(regicideSelection.ActivityHash); found {
+		t.Fatal("normal270 has no qualified numeric XP policy", reward)
+	}
+	testMissionCompletion(t, "regicide", false)
+}
+
+func TestLastRitesCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	policy, ok := completionPolicy("last-rites")
+	if !ok || policy.history != 933 || policy.activity != 265 || policy.statusValue != 33 || len(policy.items) != 0 {
+		t.Fatal("ordinary265 changed installed history or inferred items", policy)
+	}
+	if reward, found := investment.MissionRewardByActivity(lastRitesSelection.ActivityHash); found {
+		t.Fatal("normal265 has no qualified numeric XP policy", reward)
+	}
+	testMissionCompletion(t, "last-rites", false)
+}
+
+func TestShrineOryxCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	policy, ok := completionPolicy("shrine-oryx")
+	if !ok || policy.history != 60 || policy.activity != 179 || policy.statusValue != 9 || len(policy.items) != 0 {
+		t.Fatal("ordinary179 changed installed history or inferred items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(shrineOryxSelection.ActivityHash)
+	if !ok || reward.Kind != "shrine-oryx" || reward.XP != 2000 || reward.Basis != "historical-guide-fallback" || reward.QuestObjective != nil {
+		t.Fatal("normal179 historical XP-only fallback", reward)
+	}
+	testMissionCompletion(t, "shrine-oryx", false)
 }
 
 func TestMissionCompletionWithUnresolvedQuestBaseline(t *testing.T) {
@@ -64,19 +193,34 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		seed, script, rewardCount, xp = "guardian-intro", game.GuardianScript, 1, 500
 	}
 
-	historyOnly := kind == "the-dreadnaught"
-	usesRewardFixture := historyOnly || kind == "restoration" || kind == "warmind" || kind == "devils-lair" || kind == "last-array" || kind == "fist-of-crota" || kind == "siege-warmind" || kind == "the-archive" || kind == "sword-crota" || kind == "scourge-of-winter" || kind == "the-wakening"
-	if historyOnly || kind == "last-array" || kind == "fist-of-crota" || kind == "siege-warmind" || kind == "the-archive" || kind == "sword-crota" || kind == "scourge-of-winter" || kind == "the-wakening" {
+	historyOnly := kind == "the-dreadnaught" || kind == "enemy-of-my-enemy" || kind == "promethean-code" || kind == "lost-to-light" || kind == "last-rites" || kind == "regicide" || kind == "ruling-house" || kind == "wolves-gambit"
+	pendingXPFixture := kind == "shrine-oryx" || kind == "scourge-of-winter" || kind == "the-wakening" || kind == "exclusion-zone" || kind == "chamber-night" || kind == "buried-city" || kind == "gardens-spire" || kind == "eye-of-a-gate-lord" || kind == "rising-tide" || kind == "a-kell-rising" || kind == "the-silent-fang" || kind == "black-garden" || kind == "queens-ransom"
+	usesRewardFixture := historyOnly || kind == "restoration" || kind == "warmind" || kind == "devils-lair" || kind == "last-array" || kind == "fist-of-crota" || kind == "siege-warmind" || kind == "the-archive" || kind == "sword-crota" || pendingXPFixture
+	if historyOnly || kind == "last-array" || kind == "fist-of-crota" || kind == "siege-warmind" || kind == "the-archive" || kind == "sword-crota" || pendingXPFixture {
 		rewardCount = 0 // These normal definitions infer no item grant.
 	}
 	if historyOnly {
-		xp = 0 // Normal272 has no qualified XP policy.
+		xp = 0 // These history-only story definitions have no qualified XP policy.
+	} else if kind == "shrine-oryx" {
+		xp = 2000 // Historical normal guide fallback; Tower weapon choice is separate.
 	} else if kind == "sword-crota" {
 		xp = 2000 // Independent historical normal-guide fallback; no item inference.
 	} else if kind == "scourge-of-winter" {
 		xp = 3000 // Independent historical normal-guide fallback; installed XPBonus is 0.
 	} else if kind == "the-wakening" {
 		xp = 4000 // Historical Level26 guide fallback; installed MissionLevel14 is unchanged.
+	} else if kind == "exclusion-zone" {
+		xp = 4000 // Retain the existing historical normal-guide fallback; no item inference.
+	} else if kind == "buried-city" {
+		xp = 4000 // Retain the existing historical normal-guide fallback; no item inference.
+	} else if kind == "rising-tide" || kind == "a-kell-rising" || kind == "the-silent-fang" || kind == "black-garden" || kind == "queens-ransom" {
+		xp = 4000 // Explicit historical normal guide fallback; no item quantity inferred.
+	} else if kind == "gardens-spire" {
+		xp = 4000 // Existing historical normal fallback; no item/quest inference.
+	} else if kind == "eye-of-a-gate-lord" {
+		xp = 3000 // Retain the existing historical normal-guide fallback; no item inference.
+	} else if kind == "chamber-night" {
+		xp = 2000 // Retain the existing historical normal-guide fallback; no item inference.
 	} else if usesRewardFixture {
 		policy, ok := investment.MissionRewardByKind(kind)
 		if kind == "the-archive" {
@@ -130,10 +274,38 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		if kind == "sword-crota" {
 			definition.ActivityHash = swordCrotaSelection.ActivityHash
 		}
-		if kind == "scourge-of-winter" || kind == "the-wakening" {
-			definition.ActivityHash = scourgeOfWinterSelection.ActivityHash
-			if kind == "the-wakening" {
+		if pendingXPFixture {
+			switch kind {
+			case "shrine-oryx":
+				definition.ActivityHash = shrineOryxSelection.ActivityHash
+			case "scourge-of-winter":
+				definition.ActivityHash = scourgeOfWinterSelection.ActivityHash
+			case "the-wakening":
 				definition.ActivityHash = theWakeningSelection.ActivityHash
+			case "exclusion-zone":
+				definition.ActivityHash = marsExclusionZoneActivity.ActivityHash
+			case "buried-city":
+				definition.ActivityHash = marsBuriedCityActivity.ActivityHash
+			case "rising-tide":
+				definition.ActivityHash = marsRisingTideActivity.ActivityHash
+			case "a-kell-rising":
+				definition.ActivityHash = aKellRisingSelection.ActivityHash
+			case "the-silent-fang":
+				definition.ActivityHash = silentFangSelection.ActivityHash
+			case "black-garden":
+				definition.ActivityHash = marsBlackGardenActivity.ActivityHash
+			case "ruling-house":
+				definition.ActivityHash = rulingHouseSelection.ActivityHash
+			case "queens-ransom":
+				definition.ActivityHash = queensRansomSelection.ActivityHash
+			case "wolves-gambit":
+				definition.ActivityHash = wolvesGambitSelection.ActivityHash
+			case "gardens-spire":
+				definition.ActivityHash = marsGardensSpireActivity.ActivityHash
+			case "eye-of-a-gate-lord":
+				definition.ActivityHash = eyeGateLordSelection.ActivityHash
+			case "chamber-night":
+				definition.ActivityHash = chamberNightSelection.ActivityHash
 			}
 			definition.Source = fmt.Sprintf(`(function(ctx) {
 				ctx.on("activity.created", function() {
@@ -275,7 +447,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		if err != nil || !found || receipt.CompletionCommandID != before.Pending[0].ID || receipt.CompletedAtUnixMilli != before.Pending[0].IssuedAtUnixMilli {
 			t.Fatal("retry replaced the original completion command or time", receipt, err)
 		}
-	} else if kind == "scourge-of-winter" || kind == "the-wakening" {
+	} else if pendingXPFixture {
 		// The fixture explicitly declares completed gameplay; only its pending
 		// command may reach the normal award path. Opening it grants nothing.
 		before := g.Snapshot()
@@ -800,4 +972,62 @@ func TestMissionResultsReplacementCannotLoseOrDuplicateCountdown(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSilentFangCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	policy, ok := completionPolicy("the-silent-fang")
+	if !ok || policy.history != 149 || policy.activity != 217 || policy.statusValue != 18 || len(policy.items) != 0 {
+		t.Fatal("ordinary217 changed installed history or inferred items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(silentFangSelection.ActivityHash)
+	if !ok || reward.Kind != "the-silent-fang" || reward.XP != 4000 || reward.Basis != "historical-guide-fallback" {
+		t.Fatal("normal217 historical guide XP-only fallback", reward)
+	}
+	testMissionCompletion(t, "the-silent-fang", false)
+}
+
+func TestBlackGardenCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	policy, ok := completionPolicy("black-garden")
+	if !ok || policy.history != 54 || policy.activity != 201 || policy.statusValue != 18 || len(policy.items) != 0 {
+		t.Fatal("ordinary201 changed installed history or inferred campaign items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(marsBlackGardenActivity.ActivityHash)
+	if !ok || reward.Kind != "black-garden" || reward.XP != 4000 || reward.Basis != "historical-guide-fallback" || reward.QuestObjective != nil {
+		t.Fatal("normal201 historical guide XP fallback changed", reward)
+	}
+	testMissionCompletion(t, "black-garden", false)
+}
+
+func TestRulingHouseCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	policy, ok := completionPolicy("ruling-house")
+	if !ok || policy.history != 146 || policy.activity != 213 || policy.statusValue != 20 || len(policy.items) != 0 {
+		t.Fatal("ordinary213 changed installed history or inferred items", policy)
+	}
+	if reward, found := investment.MissionRewardByActivity(rulingHouseSelection.ActivityHash); found {
+		t.Fatal("normal213 has no qualified numeric XP policy", reward)
+	}
+	testMissionCompletion(t, "ruling-house", false)
+}
+
+func TestQueensRansomCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	policy, ok := completionPolicy("queens-ransom")
+	if !ok || policy.history != 148 || policy.activity != 215 || policy.statusValue != 24 || len(policy.items) != 0 {
+		t.Fatal("ordinary215 changed installed history or inferred campaign items", policy)
+	}
+	reward, ok := investment.MissionRewardByActivity(queensRansomSelection.ActivityHash)
+	if !ok || reward.Kind != "queens-ransom" || reward.XP != 4000 || reward.Basis != "historical-guide-fallback" || reward.QuestObjective != nil {
+		t.Fatal("normal215 historical guide XP fallback changed", reward)
+	}
+	testMissionCompletion(t, "queens-ransom", false)
+}
+
+func TestWolvesGambitCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	policy, ok := completionPolicy("wolves-gambit")
+	if !ok || policy.history != 151 || policy.activity != 220 || policy.statusValue != 22 || len(policy.items) != 0 {
+		t.Fatal("ordinary220 changed installed history or inferred items", policy)
+	}
+	if reward, found := investment.MissionRewardByActivity(wolvesGambitSelection.ActivityHash); found {
+		t.Fatal("normal220 has no qualified numeric XP policy", reward)
+	}
+	testMissionCompletion(t, "wolves-gambit", false)
 }

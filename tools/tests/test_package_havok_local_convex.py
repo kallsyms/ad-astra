@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ from tools.package_havok_local_convex import export, local_convex_shapes
 REPO = Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "captures/ps3/analysis/20261009-local-convex-odd-count/retained-byte-fixture.json"
 PLANAR_FIXTURE = REPO / "captures/ps3/analysis/20261012-local-convex-planar-records/retained-byte-fixture.json"
+BOARDING_FIXTURE = REPO / "captures/ps3/analysis/20261012-scourge-winter-boarding-support"
 
 
 class LocalConvexPaddingTests(unittest.TestCase):
@@ -33,8 +35,9 @@ class LocalConvexPaddingTests(unittest.TestCase):
                 self.assertEqual(len(blob), case["resource_bytes"])
                 shapes, bounds = local_convex_shapes(blob)
                 self.assertEqual(len(shapes), case["primitive_count"])
-                self.assertEqual(bounds["decoded_minimum"], case["serialized_minimum"])
-                self.assertEqual(bounds["decoded_maximum"], case["serialized_maximum"])
+                for actual, expected in zip(bounds["decoded_minimum"] + bounds["decoded_maximum"],
+                                            case["serialized_minimum"] + case["serialized_maximum"]):
+                    self.assertAlmostEqual(actual, expected, delta=1e-6)
                 for shape, record in zip(shapes, case["records"]):
                     self.assertEqual(shape["source_record_hex"], record["record_hex"])
                     self.assertEqual(shape["vertex_count"], record["vertex_count"])
@@ -203,6 +206,123 @@ class LocalConvexPlanarRecordTests(unittest.TestCase):
                 blob = bytes.fromhex(case["resource_hex"])
                 self.assertEqual(hashlib.sha256(blob).hexdigest(), case["resource_sha256"])
                 with self.assertRaisesRegex(ValueError, case["expected_refusal"]):
+                    local_convex_shapes(blob)
+
+
+class LocalConvexSectionTests(unittest.TestCase):
+    def resource(self, tag="81004c2b"):
+        proof = json.loads((BOARDING_FIXTURE / "source-proof.json").read_text())
+        source = next(row for row in proof["source_rows"] if row["tag"] == tag)
+        packed = (BOARDING_FIXTURE / source["path"]).read_bytes()
+        self.assertEqual(hashlib.sha256(packed).hexdigest(), source["gzip_sha256"])
+        blob = gzip.decompress(packed)
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), source["sha256"])
+        self.assertEqual(len(blob), source["bytes"])
+        return bytearray(blob)
+
+    def test_source_two_section_leaf_domains_cover_every_record(self):
+        for tag, hull_count, planar_count, partitions in (
+                ("81004c2b", 139, 2, [(0, 107), (107, 34)]),
+                ("8100a11a", 145, 0, [(0, 45), (45, 100)])):
+            with self.subTest(tag=tag):
+                blob = self.resource(tag)
+                data, fixups, _ = packfile(blob)
+                first = data["start"] + fixups[0x8C]
+                metadata = []
+                for index in range(2):
+                    value, = struct.unpack_from(">I", blob, first + index * 96 + 80)
+                    metadata.append((value >> 8, value & 0xFF))
+                self.assertEqual(metadata, partitions)
+                shapes, proof = local_convex_shapes(blob)
+                self.assertEqual(len(shapes), hull_count)
+                self.assertEqual(len(proof["excluded_planar_records"]), planar_count)
+                records = shapes + proof["excluded_planar_records"]
+                self.assertEqual(sorted(row["index"] for row in records), list(range(sum(n for _, n in partitions))))
+                for row in records:
+                    leaf = row["owning_leaf"]
+                    self.assertEqual(leaf["index"], bytes.fromhex(row["source_proxy_hex"])[1])
+                    for point in row["vertices"]:
+                        self.assertTrue(all(leaf["domain"][0][axis] - 1e-5 <= point[axis]
+                                            <= leaf["domain"][1][axis] + 1e-5 for axis in range(3)))
+                for actual, expected in zip(proof["decoded_minimum"] + proof["decoded_maximum"],
+                                            list(proof["authored_minimum"]) + list(proof["authored_maximum"])):
+                    self.assertAlmostEqual(actual, expected, delta=1e-6)
+
+    def test_sections_cannot_overlap_or_skip_primitives(self):
+        for first in (106, 108):
+            with self.subTest(first=first):
+                blob = self.resource()
+                data, fixups, _ = packfile(blob)
+                second = data["start"] + fixups[0x8C] + 96
+                struct.pack_into(">I", blob, second + 80, (first << 8) | 34)
+                with self.assertRaisesRegex(ValueError, "section or primitive pairing"):
+                    local_convex_shapes(blob)
+
+    def test_sections_must_cover_the_entire_stream(self):
+        blob = self.resource()
+        data, fixups, _ = packfile(blob)
+        second = data["start"] + fixups[0x8C] + 96
+        struct.pack_into(">I", blob, second + 80, (107 << 8) | 33)
+        blob[second + 89] = 66
+        with self.assertRaisesRegex(ValueError, "node tree has incomplete coverage"):
+            local_convex_shapes(blob)
+
+    def test_paired_record_ranges_and_zero_packed_vertices_remain_required(self):
+        for field, value, width in ((76, 213 << 8, 4), (89, 67, 1), (88, 1, 1)):
+            with self.subTest(field=field):
+                blob = self.resource()
+                data, fixups, _ = packfile(blob)
+                offset = data["start"] + fixups[0x8C] + 96 + field
+                if width == 4:
+                    struct.pack_into(">I", blob, offset, value)
+                else:
+                    blob[offset] = value
+                with self.assertRaisesRegex(ValueError, "section or primitive pairing"):
+                    local_convex_shapes(blob)
+
+    def test_record_order_is_not_primitive_order_or_global_domain(self):
+        shapes, _ = local_convex_shapes(self.resource())
+        first = next(row for row in shapes if row["index"] == 0)
+        self.assertEqual(first["owning_leaf"]["primitive_index"], 70)
+        self.assertEqual(first["owning_leaf"]["path"], [0, 1, 2, 3, 4, 5, 6])
+        self.assertEqual(first["source_proxy_hex"], "00060606")
+        self.assertGreater(min(point[0] for point in first["vertices"]), 1.0)
+        self.assertLess(max(point[1] for point in first["vertices"]), 0.0)
+
+    def test_unqualified_vertex_pages_remain_refused(self):
+        blob = self.resource()
+        data, fixups, _ = packfile(blob)
+        blob[data["start"] + fixups[0x8C] + 92] = 1
+        with self.assertRaisesRegex(ValueError, "vertex page"):
+            local_convex_shapes(blob)
+
+    def test_proxy_must_match_its_unique_record_and_primitive_leaf(self):
+        for corruption in ("odd_record", "reused_record", "wrong_leaf"):
+            with self.subTest(corruption=corruption):
+                blob = self.resource()
+                data, fixups, _ = packfile(blob)
+                first = data["start"] + fixups[0x98]
+                if corruption == "odd_record":
+                    blob[first] |= 1
+                elif corruption == "reused_record":
+                    blob[first + 4] = blob[first]
+                else:
+                    blob[first + 1:first + 4] = blob[first + 5:first + 8]
+                with self.assertRaisesRegex(ValueError, "proxy|record reused"):
+                    local_convex_shapes(blob)
+
+    def test_tree_cannot_skip_or_repeat_primitive_leaves(self):
+        for corruption in ("bad_skip", "duplicate_leaf"):
+            with self.subTest(corruption=corruption):
+                blob = self.resource()
+                data, fixups, _ = packfile(blob)
+                nodes = data["start"] + fixups[fixups[0x8C]]
+                if corruption == "bad_skip":
+                    blob[nodes + 3] = 1
+                else:
+                    # Source node144 is primitive0's leaf; primitive1 uses118.
+                    blob[nodes + 118 * 4 + 3] = 0
+                with self.assertRaisesRegex(ValueError, "node tree"):
                     local_convex_shapes(blob)
 
 

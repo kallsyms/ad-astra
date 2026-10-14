@@ -1,0 +1,22 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/a_kell_rising.js
+var aKellRisingSource string
+
+// AKellRisingDefinition reconstructs the Walker, nonlethal Skolas pursuit and
+// finite defense. Vehicle/relic use does not stand in for encounter evidence.
+func AKellRisingDefinition() Definition {
+	return AuthoredStrikeDefinition(Definition{
+		Activity: "a-kell-rising", Source: AuthoredStrikeScript(aKellRisingSource),
+		Commands: []CommandCapability{
+			{Type: "objective.activate", Names: []string{"pikes", "pool", "walker", "skolas", "damage", "summit", "summit-clear", "ledge", "pit", "mesa"}},
+			{Type: "encounter.activate", Names: []string{"coves-approach", "walker", "walker-retired", "deck", "dock-approach", "skolas", "dock-flee", "pursuit", "summit-clear", "den-approach", "den-intro", "den-flee", "den-captains", "defense-1", "defense-2", "defense-3"}},
+			{Type: "activity.stats", Names: []string{"current"}},
+			{Type: "activity.complete", Names: []string{"a-kell-rising"}},
+			{Type: "strike.quest.credit", Names: []string{"a-kell-rising.complete"}},
+			{Type: "activity.results", Names: []string{"a-kell-rising"}},
+		},
+	})
+}

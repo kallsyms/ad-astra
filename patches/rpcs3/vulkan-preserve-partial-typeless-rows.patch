@@ -1,0 +1,377 @@
+--- a/rpcs3/Emu/RSX/Common/surface_utils.h
++++ b/rpcs3/Emu/RSX/Common/surface_utils.h
+@@ -50,6 +50,14 @@
+ 		f32 transfer_scale_x, transfer_scale_y;
+ 		surface_type target;
+ 		surface_type source;
++
++		// Retain the byte interval before normalization drops partial texels.
++		// Only unscaled, single-sample color inheritance uses this interval.
++		u16 src_byte_x = 0;
++		u16 dst_byte_x = 0;
++		u16 byte_width = 0;
++		u16 byte_rows = 0;
++		bool partial_bytes = false;
+ 
+ 		template <typename T>
+ 		deferred_clipped_region<T> cast() const
+@@ -65,6 +73,11 @@
+ 			ret.transfer_scale_y = transfer_scale_y;
+ 			ret.target = static_cast<T>(target);
+ 			ret.source = static_cast<T>(source);
++			ret.src_byte_x = src_byte_x;
++			ret.dst_byte_x = dst_byte_x;
++			ret.byte_width = byte_width;
++			ret.byte_rows = byte_rows;
++			ret.partial_bytes = partial_bytes;
+ 
+ 			return ret;
+ 		}
+@@ -77,6 +90,17 @@
+ 		template <typename T>
+ 		void init_transfer(T target_surface)
+ 		{
++			if (partial_bytes)
++			{
++				// Width zero normally means an unknown whole-surface transfer.
++				// An explicit sub-texel byte interval is a different descriptor.
++				const auto src = static_cast<T>(source);
++				const u32 bpp = src->get_bpp();
++				width = static_cast<u16>((u32(src_byte_x % bpp) + byte_width + bpp - 1) / bpp);
++				height = byte_rows;
++				ensure(width && height);
++				return;
++			}
+ 			if (!width)
+ 			{
+ 				// Perform intersection here
+@@ -495,6 +519,11 @@
+ 			for (usz i = old_contents.size() - 1; i > 0 /* Intentional */; i--)
+ 			{
+ 				old_contents[i].init_transfer(target);
++				if (old_contents[i].partial_bytes)
++				{
++					// The rounded rectangle does not overwrite its edge texels.
++					continue;
++				}
+ 
+ 				const auto dst_area = old_contents[i].dst_rect();
+ 				if (unsigned(dst_area.x2) == target->width() && unsigned(dst_area.y2) == target->height() &&
+@@ -537,6 +566,16 @@
+ 			// Reverse normalization process if needed
+ 			if (normalized)
+ 			{
++				slice.src_byte_x = region.src_x;
++				slice.dst_byte_x = region.dst_x;
++				slice.byte_width = region.width;
++				slice.byte_rows = region.height;
++				const bool unaligned = region.src_x % region.source->get_bpp() ||
++					region.dst_x % get_bpp() || region.width % region.source->get_bpp() ||
++					region.width % get_bpp();
++				slice.partial_bytes = unaligned && !is_depth_surface() && !region.source->is_depth_surface() &&
++					samples_x == 1 && samples_y == 1 && region.source->samples_x == 1 && region.source->samples_y == 1 &&
++					resolution_scaling_config.scale_percent == 100 && region.source->resolution_scaling_config.scale_percent == 100;
+ 				const u16 bytes_to_texels_x = region.source->get_bpp() * region.source->samples_x;
+ 				const u16 rows_to_texels_y = region.source->samples_y;
+ 				slice.src_x /= bytes_to_texels_x;
+--- /dev/null
++++ b/rpcs3/Emu/RSX/Program/GLSLSnippets/CopyByteRows.glsl
+@@ -0,0 +1,39 @@
++R"(
++#version 450
++layout(local_size_x = %ws) in;
++layout(set = 0, binding = 0, std430) buffer CopyData { uint data[]; };
++layout(push_constant) uniform CopyParameters
++{
++	uint src_base;
++	uint dst_base;
++	uint src_pitch;
++	uint dst_pitch;
++	uint src_skip;
++	uint dst_skip;
++	uint width_bytes;
++	uint rows;
++};
++void main()
++{
++	uint index = gl_GlobalInvocationID.x +
++		gl_GlobalInvocationID.y * gl_NumWorkGroups.x * gl_WorkGroupSize.x;
++	uint words_per_row = dst_pitch / 4;
++	uint row = index / words_per_row;
++	if (row >= rows) return;
++	uint column = (index % words_per_row) * 4;
++	if (column + 4 <= dst_skip || column >= dst_skip + width_bytes) return;
++
++	uint dst_word = (dst_base + row * dst_pitch + column) / 4;
++	uint value = data[dst_word];
++	for (uint lane = 0; lane < 4; ++lane)
++	{
++		uint dst_byte = column + lane;
++		if (dst_byte < dst_skip || dst_byte >= dst_skip + width_bytes) continue;
++		uint src_byte = src_base + row * src_pitch + src_skip + dst_byte - dst_skip;
++		uint byte_value = (data[src_byte / 4] >> ((src_byte % 4) * 8)) & 255u;
++		uint shift = lane * 8;
++		value = (value & ~(255u << shift)) | (byte_value << shift);
++	}
++	data[dst_word] = value;
++}
++)"
+--- a/rpcs3/Emu/RSX/VK/VKCompute.cpp
++++ b/rpcs3/Emu/RSX/VK/VKCompute.cpp
+@@ -148,9 +148,8 @@
+ 			// AMD hw reports an annoyingly small maximum number of invocations in the X dimension
+ 			// Split the 1D job into 2 dimensions to accomodate this
+ 			invocations_x = static_cast<u32>(floor(std::sqrt(num_invocations)));
+-			invocations_y = invocations_x;
+-
+-			if (num_invocations % invocations_x) invocations_y++;
++			// Divisibility by X does not mean an X-by-X grid covers the job.
++			invocations_y = static_cast<u32>((u64(num_invocations) + invocations_x - 1) / invocations_x);
+ 		}
+ 		else
+ 		{
+@@ -159,6 +158,49 @@
+ 		}
+ 
+ 		run(cmd, invocations_x, invocations_y, 1);
++	}
++
++	cs_copy_byte_rows::cs_copy_byte_rows()
++	{
++		create();
++		use_push_constants = true;
++		push_constants_size = 32;
++		m_src =
++		#include "../Program/GLSLSnippets/CopyByteRows.glsl"
++		;
++		const std::pair<std::string_view, std::string> replacements[] =
++		{
++			{ "%ws", std::to_string(optimal_group_size) }
++		};
++		m_src = fmt::replace_all(m_src, replacements);
++	}
++
++	void cs_copy_byte_rows::bind_resources(const vk::command_buffer& cmd)
++	{
++		vkCmdPushConstants(cmd, m_program->layout(), VK_SHADER_STAGE_COMPUTE_BIT, 0,
++			static_cast<u32>(sizeof(m_params)), m_params.data());
++		m_program->bind_uniform({ *m_data, 0, m_data->size() }, 0, 0);
++	}
++
++	void cs_copy_byte_rows::run(const vk::command_buffer& cmd, const vk::buffer* data,
++		u32 src_base, u32 dst_base, u32 src_pitch, u32 dst_pitch,
++		u32 src_skip, u32 dst_skip, u32 width_bytes, u32 rows)
++	{
++		ensure(width_bytes && rows && !(src_pitch % 4) && !(dst_pitch % 4));
++		ensure(!(src_base % 4) && !(dst_base % 4));
++		ensure(u64(src_base) + u64(src_pitch) * rows <= dst_base);
++		ensure(u64(dst_base) + u64(dst_pitch) * rows <= data->size());
++		ensure(u64(dst_base) + u64(dst_pitch) * rows <= UINT32_MAX);
++		ensure(u64(src_skip) + width_bytes <= src_pitch && u64(dst_skip) + width_bytes <= dst_pitch);
++		m_data = data;
++		m_params = { src_base, dst_base, src_pitch, dst_pitch, src_skip, dst_skip, width_bytes, rows };
++		const u64 words = u64(dst_pitch / 4) * rows;
++		ensure(words <= UINT32_MAX);
++		const u32 groups = static_cast<u32>((words + optimal_group_size - 1) / optimal_group_size);
++		const u32 groups_x = std::min(groups, max_invocations_x);
++		const u32 groups_y = (groups + groups_x - 1) / groups_x;
++		ensure(groups_y <= g_render_device->gpu().get_limits().maxComputeWorkGroupCount[1]);
++		compute_task::run(cmd, groups_x, groups_y, 1);
+ 	}
+ 
+ 	cs_shuffle_base::cs_shuffle_base()
+--- a/rpcs3/Emu/RSX/VK/VKCompute.h
++++ b/rpcs3/Emu/RSX/VK/VKCompute.h
+@@ -8,6 +8,7 @@
+ #include "Utilities/StrUtil.h"
+ #include "util/asm.hpp"
+ 
++#include <array>
+ #include <unordered_map>
+ 
+ namespace vk
+@@ -41,6 +42,20 @@
+ 
+ 		void run(const vk::command_buffer& cmd, u32 invocations_x, u32 invocations_y, u32 invocations_z);
+ 		void run(const vk::command_buffer& cmd, u32 num_invocations);
++	};
++
++	// Each invocation owns one destination word; byte lanes outside the range
++	// remain unchanged. Source and destination occupy disjoint buffer regions.
++	struct cs_copy_byte_rows : compute_task
++	{
++		const vk::buffer* m_data = nullptr;
++		std::array<u32, 8> m_params{};
++
++		cs_copy_byte_rows();
++		void bind_resources(const vk::command_buffer& cmd) override;
++		void run(const vk::command_buffer& cmd, const vk::buffer* data,
++			u32 src_base, u32 dst_base, u32 src_pitch, u32 dst_pitch,
++			u32 src_skip, u32 dst_skip, u32 width_bytes, u32 rows);
+ 	};
+ 
+ 	struct cs_shuffle_base : compute_task
+--- a/rpcs3/Emu/RSX/VK/VKHelpers.h
++++ b/rpcs3/Emu/RSX/VK/VKHelpers.h
+@@ -98,6 +98,10 @@
+ 	void copy_image_typeless(const command_buffer &cmd, image *src, image *dst, const areai& src_rect, const areai& dst_rect,
+ 		u32 mipmaps, VkImageAspectFlags src_transfer_mask = 0xFF, VkImageAspectFlags dst_transfer_mask = 0xFF);
+ 
++	// Merge a byte interval without overwriting the rest of either edge texel.
++	void copy_image_typeless_bytes(const command_buffer& cmd, image* src, image* dst,
++		u32 src_byte_x, u32 src_y, u32 dst_byte_x, u32 dst_y, u32 width_bytes, u32 rows);
++
+ 	void copy_image(const vk::command_buffer& cmd, vk::image* src, vk::image* dst,
+ 			const areai& src_rect, const areai& dst_rect, u32 mipmaps,
+ 			VkImageAspectFlags src_transfer_mask = 0xFF, VkImageAspectFlags dst_transfer_mask = 0xFF);
+--- a/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
++++ b/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
+@@ -1060,8 +1060,9 @@
+ 				this->transform_pixels_to_samples(dst_area);
+ 			}
+ 
++			const bool partial_texels = section.partial_bytes;
+ 			bool memory_load = true;
+-			if (dst_area.x1 == 0 && dst_area.y1 == 0 &&
++			if (!partial_texels && dst_area.x1 == 0 && dst_area.y1 == 0 &&
+ 				unsigned(dst_area.x2) == target_image->width() && unsigned(dst_area.y2) == target_image->height())
+ 			{
+ 				// Skip a bunch of useless work
+@@ -1096,13 +1097,30 @@
+ 				src_texture->get_resolve_target_safe(cmd);
+ 			}
+ 
+-			hw_blitter.scale_image(
+-				cmd,
+-				src_texture->get_surface(rsx::surface_access::transfer_read),
+-				this->get_surface(rsx::surface_access::transfer_write),
+-				src_area,
+-				dst_area,
+-				/*linear?*/false, typeless_info);
++			const bool byte_copy_supported = partial_texels &&
++				aspect() == VK_IMAGE_ASPECT_COLOR_BIT && src_texture->aspect() == VK_IMAGE_ASPECT_COLOR_BIT &&
++				samples() == 1 && src_texture->samples() == 1 &&
++				resolution_scaling_config.scale_percent == 100 &&
++				src_texture->resolution_scaling_config.scale_percent == 100;
++
++			if (byte_copy_supported)
++			{
++				// Pixel rounding cannot describe a partial destination texel. Keep
++				// the original byte range and preserve its untouched components.
++				copy_image_typeless_bytes(cmd, src_texture, this,
++					section.src_byte_x, section.src_y, section.dst_byte_x, section.dst_y,
++					section.byte_width, section.byte_rows);
++			}
++			else
++			{
++				hw_blitter.scale_image(
++					cmd,
++					src_texture->get_surface(rsx::surface_access::transfer_read),
++					this->get_surface(rsx::surface_access::transfer_write),
++					src_area,
++					dst_area,
++					/*linear?*/false, typeless_info);
++			}
+ 
+ 			optimize_copy = optimize_copy && !memory_load;
+ 			newest_tag = src_texture->last_use_tag;
+--- a/rpcs3/Emu/RSX/VK/VKTexture.cpp
++++ b/rpcs3/Emu/RSX/VK/VKTexture.cpp
+@@ -456,6 +456,97 @@
+ 		if (src != dst) dst->pop_layout(cmd);
+ 	}
+ 
++	void copy_image_typeless_bytes(const command_buffer& cmd, image* src, image* dst,
++		u32 src_byte_x, u32 src_y, u32 dst_byte_x, u32 dst_y, u32 width_bytes, u32 rows)
++	{
++		ensure(src != dst && width_bytes && rows);
++		ensure(src->aspect() == VK_IMAGE_ASPECT_COLOR_BIT && dst->aspect() == VK_IMAGE_ASPECT_COLOR_BIT);
++		ensure(src->samples() == 1 && dst->samples() == 1);
++		ensure(dst->current_layout != VK_IMAGE_LAYOUT_UNDEFINED);
++		const u32 src_bpp = get_format_texel_width(src->format());
++		const u32 dst_bpp = get_format_texel_width(dst->format());
++		ensure(u64(src_byte_x) + width_bytes <= u64(src->width()) * src_bpp);
++		ensure(u64(dst_byte_x) + width_bytes <= u64(dst->width()) * dst_bpp);
++		ensure(u64(src_y) + rows <= src->height() && u64(dst_y) + rows <= dst->height());
++
++		auto make_region = [&](u32 byte_x, u32 y, u32 bpp)
++		{
++			VkBufferImageCopy region{};
++			const u32 first_texel = byte_x / bpp;
++			const u32 last_texel = static_cast<u32>((u64(byte_x) + width_bytes + bpp - 1) / bpp);
++			region.imageExtent = { last_texel - first_texel, rows, 1 };
++			region.imageOffset = { static_cast<s32>(first_texel), static_cast<s32>(y), 0 };
++			region.imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
++			// Four-byte padded rows permit word-based endian conversion even
++			// when the native texel size is one or two bytes.
++			const u64 row_bytes = u64(region.imageExtent.width) * bpp;
++			ensure(row_bytes <= UINT32_MAX - 3);
++			region.bufferRowLength = static_cast<u32>(utils::align(row_bytes, u64{4}) / bpp);
++			return region;
++		};
++		auto src_region = make_region(src_byte_x, src_y, src_bpp);
++		auto dst_region = make_region(dst_byte_x, dst_y, dst_bpp);
++		const u32 src_pitch = src_region.bufferRowLength * src_bpp;
++		const u32 dst_pitch = dst_region.bufferRowLength * dst_bpp;
++		const u64 src_length = u64(src_pitch) * rows;
++		const u64 dst_length = u64(dst_pitch) * rows;
++		ensure(src_length <= UINT32_MAX && dst_length <= UINT32_MAX);
++		const auto src_convert = get_format_convert_flags(src->format());
++		const auto dst_convert = get_format_convert_flags(dst->format());
++
++		auto shuffle_space = [](u64 length, const std::pair<bool, u32>& convert)
++		{
++			if (!convert.first) return length;
++			cs_shuffle_base* task = convert.second == 4 ?
++				static_cast<cs_shuffle_base*>(get_compute_task<cs_shuffle_32>()) :
++				static_cast<cs_shuffle_base*>(get_compute_task<cs_shuffle_16>());
++			return utils::align(length, u64(task->optimal_group_size * task->kernel_size * 4));
++		};
++		const u64 storage_alignment = std::max({
++			u64(g_render_device->gpu().get_limits().minStorageBufferOffsetAlignment), u64(dst_bpp), u64{4} });
++		const u64 dst_base = utils::align(shuffle_space(src_length, src_convert), storage_alignment);
++		const u64 total = dst_base + shuffle_space(dst_length, dst_convert);
++		ensure(total <= UINT32_MAX);
++		dst_region.bufferOffset = dst_base;
++		auto scratch = get_scratch_buffer(cmd, total, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT);
++
++		if (is_renderpass_open(cmd)) end_renderpass(cmd);
++		src->push_layout(cmd, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
++		dst->push_layout(cmd, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
++		copy_image_to_buffer(cmd, src, scratch, src_region);
++		copy_image_to_buffer(cmd, dst, scratch, dst_region);
++		insert_buffer_memory_barrier(cmd, scratch->value, 0, total,
++			VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
++			VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
++
++		// Merge in guest byte order, then restore the destination's native
++		// representation. Both complete edge texels were read before merging.
++		if (src_convert.first) gpu_swap_bytes_impl(cmd, scratch, src_convert.second, 0, static_cast<u32>(src_length));
++		if (dst_convert.first) gpu_swap_bytes_impl(cmd, scratch, dst_convert.second, static_cast<u32>(dst_base), static_cast<u32>(dst_length));
++		insert_buffer_memory_barrier(cmd, scratch->value, 0, total,
++			VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
++			VK_ACCESS_SHADER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
++		get_compute_task<cs_copy_byte_rows>()->run(cmd, scratch, 0, static_cast<u32>(dst_base), src_pitch, dst_pitch,
++			src_byte_x % src_bpp, dst_byte_x % dst_bpp, width_bytes, rows);
++		insert_buffer_memory_barrier(cmd, scratch->value, dst_base, dst_length,
++			VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
++			VK_ACCESS_SHADER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_READ_BIT);
++		if (dst_convert.first)
++		{
++			gpu_swap_bytes_impl(cmd, scratch, dst_convert.second, static_cast<u32>(dst_base), static_cast<u32>(dst_length));
++			insert_buffer_memory_barrier(cmd, scratch->value, dst_base, dst_length,
++				VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
++				VK_ACCESS_SHADER_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT);
++		}
++		// End the read scope before beginning the upload scope. change_layout
++		// requires an empty saved-layout stack and cannot replace a pushed scope.
++		dst->pop_layout(cmd);
++		dst->push_layout(cmd, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
++		copy_buffer_to_image(cmd, scratch, dst, dst_region);
++		dst->pop_layout(cmd);
++		src->pop_layout(cmd);
++	}
++
+ 	void copy_image(const vk::command_buffer& cmd, vk::image* src, vk::image* dst,
+ 			const areai& src_rect, const areai& dst_rect, u32 mipmaps,
+ 			VkImageAspectFlags src_transfer_mask, VkImageAspectFlags dst_transfer_mask)

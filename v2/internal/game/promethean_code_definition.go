@@ -1,0 +1,22 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/promethean_code.js
+var prometheanCodeSource string
+
+// PrometheanCodeDefinition requires the current encounter quotas and the actual
+// code-terminal scan. The separate monitor scan is observational, not a gate.
+func PrometheanCodeDefinition() Definition {
+	return AuthoredStrikeDefinition(Definition{
+		Activity: "promethean-code", Source: AuthoredStrikeScript(prometheanCodeSource),
+		Commands: []CommandCapability{
+			{Type: "objective.activate", Names: []string{"approach", "bunker", "enter-mine", "entry", "hall", "depths", "codes"}},
+			{Type: "encounter.activate", Names: []string{"bunker", "entry", "hall", "depths", "scans", "doors"}},
+			{Type: "activity.stats", Names: []string{"current"}},
+			{Type: "activity.complete", Names: []string{"promethean-code"}},
+			{Type: "strike.quest.credit", Names: []string{"promethean-code.complete"}},
+			{Type: "activity.results", Names: []string{"promethean-code"}},
+		},
+	})
+}

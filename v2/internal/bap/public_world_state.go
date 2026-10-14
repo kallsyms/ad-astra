@@ -49,6 +49,9 @@ type publicSceneState struct {
 }
 
 type publicSquadState struct {
+	// Ambient disappearance may retire only the generation created here.
+	// A mission can restart this same authored controller with its own quota.
+	AmbientGeneration  uint32
 	ObservedPopulation bool
 	Cleared            bool
 }
@@ -334,10 +337,12 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		}
 		key := squadKey(squad)
 		command := SquadSensorState{AIObjective: resourcePointer(SensorReference{objectiveKey.Key, 3, int16(objectiveKey.Index)}), DesiredMemberCounts: &counts, Unknown68: resourcePointer(int32(-1)), ObjectiveAttachment: resourcePointer(policyRow)}
-		if _, _, err := owned.applyMissionSensorCommand(key, command, true, core.MissionClock); err != nil {
+		_, application, err := owned.applyMissionSensorCommand(key, command, true, core.MissionClock)
+		if err != nil {
 			return nil, err
 		}
-		state.Squads[key] = &publicSquadState{}
+		ambient := application.Retained.(SquadSensorState)
+		state.Squads[key] = &publicSquadState{AmbientGeneration: *ambient.Generation}
 		// Local startup resets the chosen authored row and trigger latches.
 		// Native 00198fbc consumes revisions; these values do not enable a
 		// policy row. Squad ObjectiveAttachment selects its routing row.
@@ -409,8 +414,9 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 }
 
 // Population observations never create an encounter. A previously positive
-// member count followed by an explicit zero clears demand without restarting
-// its generation or PRNG seed. Missing sparse count fields are not zero.
+// member count followed by an explicit zero clears the original ambient demand
+// without restarting its generation or PRNG seed. Mission-restarted generations
+// belong to mission policy; missing sparse count fields are not zero.
 func (core *selectedAccountCore) observePublicPopulation(owner *Session, index int32, record StorySenseRecord) bool {
 	if core.PublicWorld == nil || record.Sensor.Variant != 1 {
 		return false
@@ -429,6 +435,10 @@ func (core *selectedAccountCore) observePublicPopulation(owner *Session, index i
 	if squad == nil || squad.Cleared {
 		return false
 	}
+	current, ok := scene.Authority[record.Sensor].(SquadSensorState)
+	if !ok || current.Generation == nil || *current.Generation != squad.AmbientGeneration || current.DesiredMemberCounts == nil {
+		return false
+	}
 	count, present := record.NativeFields[3]
 	if !present {
 		return false
@@ -438,10 +448,6 @@ func (core *selectedAccountCore) observePublicPopulation(owner *Session, index i
 		return false
 	}
 	if !squad.ObservedPopulation {
-		return false
-	}
-	current, ok := scene.Authority[record.Sensor].(SquadSensorState)
-	if !ok || current.DesiredMemberCounts == nil {
 		return false
 	}
 	counts := make([]int16, len(*current.DesiredMemberCounts))

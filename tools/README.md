@@ -3506,6 +3506,16 @@ A failed write call can still have partial effects. Neither case is safe to
 retry automatically. Route replays retry only known guard rejections with no
 write journal.
 
+An outer script must also stop dependent controller actions after a nonzero
+result, failed live-context read, unverified relocation, changed player owner,
+or unreached heading. Use checked subprocess calls or explicit result checks in
+the same sequence; shell newlines and separate tool calls can otherwise send
+inputs after the helper correctly refuses. Preserve the original exclusive
+journal and do not retry a write that may have taken effect. A later read-only
+support observation qualifies only that later observation. The tracked route
+and visual action runners already enforce their dependencies; see the
+[private-wrapper sequencing assessment](../captures/rpcs3/analysis/20261013-guarded-input-sequencing/independent-review.json).
+
 Auto post-write verification can make up to three **read-only** observations
 when a selected physics component moves between discovery and validation, or
 when the actor root demonstrably moves while its full owner generation stays
@@ -5070,6 +5080,14 @@ variation. Standing-band obstructions are flagged instead of raising the point
 to another level. This is render support, not collision proof. Other objects,
 activation and the required loaded Current remain independent checks. See
 `captures/rpcs3/analysis/20261008-strike-trials/undying-terrain-render-candidates.json`.
+The importable `footprint_support(triangles, xy, radius, reference_height)` helper
+checks coverage across adjoining source triangles. Internal triangle seams do
+not reduce the standing area: it clips the complete footprint and checks the
+polygon union between every vertex and edge intersection. Missing ground and
+surfaces at another height refuse. This is source coverage only; callers still
+check headroom, remaining layers and original native ownership/physics guards.
+See `tools/tests/test_triangle_footprint_support.py` for dense-ground and hole
+fixtures.
 Authored offsets may differ from the tile-derived values: verified Trenchway
 root `8129a257` has a Y difference of -18 while every decoded endpoint matches
 its declared bounds. The reader preserves `tile_offsets` and
@@ -5096,9 +5114,14 @@ same XY. Coordinates are in the model-instance frame: join the owning placement
 transform separately. Collision, other objects and loaded Current remain
 unproved. The Sunless pedestal report retains an exact reader reproduction.
 
-`tools/package_havok_local_convex.py` inspects the recovered single-section
-`0x11` local convex stream in Will shape `80ce0a94`. It rejects general or mixed
-compressed meshes, checks every local bound endpoint, applies an explicit
+`tools/package_havok_local_convex.py` inspects the recovered PS3
+`0x11` local convex stream in Will shape `80ce0a94` and Scourge shapes
+`81004c2b`/`8100a11a`. Sections partition all paired records and primitives with
+no packed vertices. The primitive proxy selects its paired vertex record and
+owning BVH leaf; the leaf AABB supplies the native vertex domain. The earlier
+global-domain decoder is invalid even when whole-asset endpoints agree. The
+reader rejects malformed trees, mismatched proxies and mixed compressed meshes,
+checks every local bound endpoint, applies an explicit
 `hkQsTransform`, and recovers supporting hull faces:
 
 ```sh
@@ -5106,8 +5129,19 @@ python3 tools/package_havok_local_convex.py <verified-shape-resource.bin> \
   --translation -647.6142578125 -287.01483154296875 95.40437316894531 \
   --rotation 0 0 .9238795042037964 .3826834261417389 --scale 1 1 1 \
   --output "$RUN_DIR/local-convex-faces.json"
-python3 captures/ps3/analysis/20261009-strike-landings/validate_will_roof_geometry.py
 ```
+
+The [native consumer and leaf-domain fixtures](../captures/ps3/analysis/20261012-local-convex-bvh-leaf-domain/source-contract.json)
+retain the exact section, proxy, node and vertex associations. The earlier Will
+validator checks a superseded global-domain reconstruction; its coordinates are
+not source-qualified by the corrected reader. Actual measured floors remain
+separate evidence.
+
+For a bounded source support query, select declared assets using their authored
+AABBs transformed through each owning placement. Placement-origin distance can
+exclude a large mesh that actually overlaps the query. Decode only the small
+overlapping subset with a qualified reader; AABB overlap itself is neither a
+standing face nor headroom proof.
 
 The output is a collision vertex face, without a runtime convex-margin or
 player-root-origin correction. Will's first native hop failed strict settling;
@@ -5487,6 +5521,13 @@ python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py
 Use a dedicated database, trace directory and network namespace/ports for each
 trial. The server can start from an empty working directory with its binary and
 explicit configuration; capture files are offline analysis/test inputs only.
+
+Include trace preservation in every launcher review, including a return from a
+private continuation to the normal server. `v2/internal/bap/trace.go` opens its
+output with `O_TRUNC`. Before restarting a launcher, require a fresh trace
+directory or a verified immutable copy of the existing complete trace, with its
+size, hash and retention locator recorded. Keep any later trace loss explicit;
+selected packet windows must not be described as the original complete trace.
 
 Warmind and Restoration first-entry state is generated from typed native
 annotations. The validated Warmind object/trigger/squad policy and Restoration
@@ -6942,6 +6983,13 @@ retail sequence for ordinary 175: Archer 8, Hellmouth 16, Gatehouse 96, actual
 Sword attachment and three distinct Princes. It is a visual-driving brief,
 not a measured travel replay or native completion receipt. The supervisor must
 verify actual scene admission and fresh player ownership at each boundary.
+`input_examples/routes/sword_crota_hellmouth_to_gatehouse.json` adds four
+measured Hellmouth floors and the ordinary final Gatehouse crossing. Validate
+it with `rpcs3_mission_route.py validate`; its complete guarded replay has not
+run. Begin only after Banuk with fresh actualCurrent16 and all original player,
+physics and distance guards. The [final native packet](../captures/rpcs3/analysis/20261012-sword-crota-native-completion/receipt.json)
+separates earned combat/XP/owned quest credit from the accurately recorded idle
+Orbit exit. Preserve the inactivity extension until confirmed departure.
 
 `input_examples/routes/worlds_grave_circle_to_grave.json` preserves six measured
 Current 40 floors and the ordinary final crossing into Grave 88. The route goes
@@ -6953,6 +7001,37 @@ Deploy Ghost hold, fresh respawn qualification and automatic completion after
 the final cohort. [The native completion packet](../captures/rpcs3/analysis/20261011-worlds-grave-native-completion/receipt.json)
 separates uncertain source-spawn writes from later stationary support, actual
 combat from assistance, and mission XP from active-owned quest credit.
+
+`input_examples/routes/chamber_night_temple_grave_known.json` uses the measured
+Current24 descending-corridor floor and short ordinary crossing into Grave88.
+The supervisor must first verify the earned cinematic retirement and normal
+gate projection; the route runner enforces its selector, Current and original
+physics guards. The complete guarded replay has not run. The [accepted177
+completion](../captures/rpcs3/analysis/20261012-chamber-night-native-completion/independent-final-review.json)
+separates uncertain source-row writes from later support, once2000 XP from
+owned888 quest credit, and normal heldTriangle4 departure from the subsequent
+inactivity restoration. Keep full screenshots remote and use bounded JPEG
+previews for routine inspection.
+
+`input_examples/routes/shrine_oryx_hellmouth_gatehouse_known.json`,
+`shrine_oryx_circle_wisdom_known.json`, `shrine_oryx_wisdom_shrine_known.json`
+and `shrine_oryx_console_known.json` adapt previously measured same-Current
+floors to ordinary179. Validate each with `rpcs3_mission_route.py validate`.
+Route validation alone does not prove an179 passage. The supervisor must verify the actual
+Frigoris prerequisite, earned door projection, scene admission and fresh
+original owner/physics guards before travel; the runner cannot infer mission
+policy from a floor. Shrine's final core remains a diagnostic boundary:
+bound-entity removal alone cannot earn completion, rewards or quest credit.
+The [source packet](../captures/ps3/analysis/20261012-shrine-oryx-source/receipt.json)
+keeps source-owned player spawns separate from native supported floors.
+
+`input_examples/routes/shrine_oryx_gatehouse_circle_measured.json` compresses
+the actual179 Gatehouse96 exit to one independently measured Current96 floor
+and a short ordinary east crossing into Circle40. The full measured route is
+retained in [the route receipt](../captures/rpcs3/analysis/20261013-shrine-oryx-measured-gatehouse-circle/receipt.json).
+The compressed guarded hop validates offline and has not been replayed. Require
+earned Frigoris/door state and fresh same-Current owner/body/fullphysics guards;
+never reuse a possibly applied write as a retry.
 
 `prepare_earned_will_restoration.py` prepares only the user-authorized exact
 earned Will backup with its separately reviewed restoration binary and source
@@ -7144,3 +7223,28 @@ distinct scan/core lifetimes, beacon token, Goliath terminal, dustoff retirement
 and once-only quest/rewards/exit. Use the retained continuous route landmarks
 before long exploration; source candidates retain the original ownership,
 stationary physics and250m guards.
+
+
+### Exclusion Zone193 qualified travel points
+
+`input_examples/routes/exclusion_zone_qualified_travel.json` preserves seven
+source-supported standing points that passed the original native relocation
+guards in the isolated112 trial. Use only entries whose required actualCurrent
+is already loaded, and keep ordinary boundary/interaction/combat segments
+between them. The catalogue excludes unverified transition hops and is not a
+complete automatic mission replay. Validate its structure with
+`python3 tools/rpcs3_mission_route.py validate tools/input_examples/routes/exclusion_zone_qualified_travel.json`.
+The final monitor entry can be resumed with `--start-hop valley-monitor-platform-approach`
+after genuineCurrent208/Ready/Started and earned Bracus/key. Evidence and
+assistance limits are in
+`captures/rpcs3/analysis/20261012-exclusion-zone-native-completion/receipt.json`.
+
+`input_examples/routes/enemy_of_my_enemy_normal.md` records normal251's
+assisted Hull/Hold/Mausoleum route, actual statue camera-height correction,
+containment floors and normal heldTriangle exit. The one-stage
+`enemy_of_my_enemy_hull_to_hold.json` and `enemy_of_my_enemy_rupture_entry.json`
+reuse native-confirmed resident floors with fresh original actor/physics guards.
+Check their earned-phase preconditions first; neither route grants combat,
+Ghost-scan or reward credit. Validate each with `rpcs3_mission_route.py validate`.
+Final native provenance is
+`captures/ps3/analysis/20261013-enemy-my-enemy-native-completion/receipt.json`.

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission": "Regicide270 assisted Hull travel",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "0897f382940c10f4b3a6a406",
+  "evidence": "captures/ps3/analysis/20261013-enemy-my-enemy-native-completion/receipt.json",
+  "limits": [
+    "The upper stern floor and northward route were measured in Enemy of My Enemy251; Regicide passage and physical gate state remain to be observed.",
+    "Fresh actual Hull8, owned process/player/body, stationary full physics, distance at most250m, original write and postguard are required.",
+    "Teleport-assisted travel earns no combat or progression. Only actual native Current96 establishes the new boundary."
+  ],
+  "preconditions": "Fresh normal Regicide admission in actual Hull8. This route does not borrow251 kill or mission gates.",
+  "hops": [
+    {
+      "id": "known-hull-stern-upper",
+      "position": [-74.50699615478516, -10.328534126281738, 15.095749855041504],
+      "angles": [1.5707963267948966, 0.0],
+      "from_bubble": 8,
+      "to_bubble": 96,
+      "required_loaded_bubble": 8,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "actions": [
+        {"kind": "stick", "control": "left", "x": 0, "y": -1, "seconds": 2.0}
+      ],
+      "dwell_seconds": 2
+    }
+  ]
+}

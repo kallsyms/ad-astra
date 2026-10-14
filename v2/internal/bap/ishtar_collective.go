@@ -133,9 +133,11 @@ func ishtarCollectiveReturnTrigger(enabled bool) storySensorCommand {
 }
 
 func ishtarCollectiveInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := ishtarCollectiveLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{ishtarCommon, ishtarMission, ishtarCampus},
-		Lifetime:   ishtarCollectiveLifetime(0),
+		Lifetime:   life,
 	})
 	if err != nil {
 		return nil, nil, err

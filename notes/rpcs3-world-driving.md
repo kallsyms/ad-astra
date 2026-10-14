@@ -24,6 +24,85 @@ tool dependencies before retiring shared assets; the old tower-pair experiment
 root still supplied a running Moon client when it was deleted. New client
 readiness and mission progress require separate native qualification.
 
+## Story mission travel
+
+The current user direction, clarified on 2026-10-12, is to use guarded teleports
+first for routine story travel. Reuse independently supported floors and
+qualified source/player-spawn routes with the existing identity, residency,
+physics, stationary, distance and write-journal guards. Qualify a reusable
+route/source/tool pattern once; routine uses do not need a new review queue for
+each hop. Marker or enemy coordinates still do not establish a landing floor,
+and an uncertain write must never be retried blindly.
+
+Keep dependent inputs in one control flow that stops after a failed trace or
+ownership check, a nonzero helper result, an unverified relocation, or an
+unreached heading. Shell commands on separate lines and separately awaited tool
+calls do not enforce that dependency. Check each result before sending the next
+input; a cleanup block may clear held controls or preserve evidence, but must not
+advance gameplay. After a respawn, qualify the new owner before a new sequence.
+A later read-only floor check does not upgrade the original failed post-write
+guard to a pass. The tracked route and visual action runners already stop on
+these failures; the two recorded fallthroughs came from private outer wrappers.
+See the [bounded sequencing assessment](../captures/rpcs3/analysis/20261013-guarded-input-sequencing/independent-review.json).
+
+Release owned keyboard keys in a cleanup block when acknowledging a native
+dialog, even if its window closes or the key command fails. The remote pad
+overlay can report neutral while an underlying keyboard key remains held;
+during an overlay press that underlying input may be temporarily hidden. A
+[same-process charselect recovery](../captures/rpcs3/analysis/20261013-lost-light-charselect-keyup-native/independent-review.json)
+verified standard Cross delivery, cleared the leftover native input with joint
+Left/Return key release, then advanced normally without a restart or FIFO change.
+The joint release does not identify which individual key caused the held flag.
+
+Use ordinary movement for trigger crossings, bubble boundaries, interactions,
+combat and short approach checks. After one or two failed visual attempts, or
+about five minutes at an unknown obstruction, switch to a known floor or a
+focused coordinate/source check. Do not spend a session rediscovering the full
+route visually. The mission owner retains sole controller authority and
+verifies actual native state after travel. Keep full originals remotely and use
+small previews for routine inspection.
+
+The corrected pure `0x11` local-convex reader associates each paired vertex
+record with its primitive's owning BVH leaf AABB. Earlier whole-asset or direct
+section AABB scaling could reproduce all outer endpoints while placing individual
+hulls incorrectly. Those old source-only coordinates are withdrawn; independently
+measured native floors remain separate evidence. See the
+[consumer and independent reader review](../captures/ps3/analysis/20261012-local-convex-bvh-leaf-domain/independent-source-review.json).
+The corrected static profile still does not establish active collision layers,
+headroom, convex margins or player support. Reuse its qualified source pattern
+with the ordinary native guards; do not add a review queue for each safe hop.
+
+Serialized hull association does not establish a physical collision role. The
+Ketch path `80800833`/`80800997` names four identity inline convex children, but
+its wrapper world pose and physical role remain unqualified. The
+[bounded structural review](../captures/rpcs3/analysis/20261012-scourge-winter-ketch-inline-child-association/independent-structural-review.json)
+certifies those associations only. A separate authored current-physics
+`808005f8` import path supplied an owner-validated Ketch floor; the unclassified
+volume path needed no further reverse engineering. Prefer an existing typed
+collision binding before extending a decoder or repeating blocked movement.
+
+Long helper deadlines do not establish uninterrupted inactivity protection.
+The inactivity assist ends when its selected user, gameplay stage or duration
+substate changes, and its `finally` block attempts guarded same-instance
+restoration. A load or automatic rejoin can therefore restore the original
+threshold before the planned deadline without a user stop. After each load or
+stage change, check actual configuration, helper liveness and current ownership
+before continuing. ClockReady zero leaves clock ages unavailable.
+
+A session's hard deadline also does not prove player vitality or Super refreshes
+remain active. A renewal chain can stop on a carry camera, respawn, bubble load or
+owner guard while time remains. Check the actual helper process, latest journal
+and independent current readback after those changes. Requalify the playable
+camera and current owner before renewing within the original deadline, with no
+overlapping writer.
+
+For controlled teardown, stop the owned game before ending the inactivity
+helper; a guarded restoration refusal after stop is an acceptable recorded
+limit. Do not contract the threshold while waiting for Results departure or
+write to a retired lifetime. The Exclusion Zone
+[native vent record](../progress_logs/2026-10-12-exclusion-zone.md)
+separates its autonomous restoration during readmission from later owned stop.
+
 ## Visual driver
 
 `tools/rpcs3_visual_drive.py` takes a checked-in route description, live server
@@ -39,6 +118,15 @@ when continuing the same game trial and dwell clock.
 The child receives screenshots and controller history, returns bounded JSON
 actions, and has system-interaction tools disabled. The parent sends controller
 inputs, captures evidence, and separately verifies actual bubble reports.
+On the PS3 mapping, Super is **L2+R2**. L1 aims and R1 fires, so **L1+R1**
+is aim/fire. The driver's `super` and `aim_fire` aliases send those respective
+chords. Square reloads or holds the displayed interaction. Record the actual
+button receipt and observed attack; a full Super bar alone does not establish
+activation.
+At mission Results, hold Triangle for four seconds for Continue, then release
+it and verify actual departure and settled Orbit. A short tap does not exercise
+the established exit workflow. Preserve the hold/release receipt and native
+departure traffic; a controller command returning successfully is not exit proof.
 Read-only actor observations are saved as `*-pose.json` for waypoint recording
 and are not given to Luna. The route is
 `tools/input_examples/routes/tower_hangar_roundtrip.md`.

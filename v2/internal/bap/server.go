@@ -1536,7 +1536,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	if err != nil {
 		return err
 	}
-	if handled, err := s.handleDepartedMembershipAcknowledgement(req); handled {
+	if handled, err := s.handleDepartedSelectedAccountTail(req); handled {
 		return err
 	}
 	s.mu.Lock()

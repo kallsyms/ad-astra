@@ -199,3 +199,27 @@ intersection and whole-surface inheritance paths. It preserves prior contents
 rather than dropping a dependency. The custom Linux build passes; live
 validation is still pending. Diagnostic stack and object
 records: `captures/rpcs3/analysis/20260916-guardian-full/renderer-dependency-cycle.txt`.
+
+## Partial typeless color inheritance
+
+`vulkan-preserve-partial-typeless-rows.patch` targets the retained custom Linux
+source closure reconstructed from upstream `8c36f4a6` and preserved D1 overlays.
+A positive one-pixel BGRA8 row became zero RGBA16F texels after scaling0.5.
+The patch retains the original byte interval and row count, reads complete edge
+texels, merges only that interval in guest byte order, and restores native
+destination representation. It applies only to unscaled single-sample color
+inheritance; normal aligned transfers keep their existing path.
+
+The exact Vulkan byte/endian/coverage regressions pass on llvmpipe, including
+both half-texel offsets and preserved neighboring bytes. Extracted production
+descriptor methods pass original one/two-byte geometry and lazy-transfer checks;
+old controls fail semantically. See
+[`the candidate evidence`](../../captures/rpcs3/analysis/20261012-wakening-typeless-row-fix-final5/receipt.json).
+The exact custom child `8205060c` compiles successfully; its source/compiler/cache
+pins are retained in the [build receipt](../../captures/rpcs3/analysis/20261012-wakening-typeless-custom-build/receipt.json).
+Native replay bound the lower-half byte interval, then exposed the destination's
+saved-layout-stack guard. The [final6 correction](../../captures/rpcs3/analysis/20261012-wakening-typeless-row-fix-final6/receipt.json)
+ends the read scope before opening upload, preserving nested caller layouts.
+Four exact-helper scope cases pass and the old-helper control fails. Its custom
+build/native Wakening clearance remain pending.
+No VMA allocation minimum, GPU reset, settings or shader-cache change is involved.

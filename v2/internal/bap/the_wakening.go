@@ -54,7 +54,9 @@ func theWakeningDefinition() activityDefinition {
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 208, ActivityIdentifier: "act_moon_m7_selection", BubbleCount: 15, DisabledBubbles: []int{0, 4},
-			PrimaryChecksum: 0x895aa862, WorldChecksum: 0x4776b394,
+			// Native 272a78 compares header+8 for the primary/full resource;
+			// scenario+2c is a different word and caused the captured Lime refusal.
+			PrimaryChecksum: 0xf7aa543f, WorldChecksum: 0x4776b394,
 			InitialInsertion: 48, InitialSpawnHash: theWakeningInitialSpawn, InitialVariables: missionObjectiveVariables(),
 		},
 	}
@@ -138,9 +140,11 @@ func theWakeningGate(registry uint32, name string, open bool) storySensorCommand
 }
 
 func theWakeningInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	lifetime := theWakeningLifetime(0)
+	lifetime.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{wakeningCommon, wakeningPhase, wakeningNarrative, wakeningTemple, wakeningGrave, wakeningSelection},
-		Lifetime:   theWakeningLifetime(0),
+		Lifetime:   lifetime,
 	})
 	if err != nil {
 		return nil, nil, err

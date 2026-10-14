@@ -115,9 +115,11 @@ func fistOfCrotaGrounded(enabled bool) storySensorCommand {
 }
 
 func fistOfCrotaInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := fistOfCrotaLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{fistCrotaCommon, fistCrotaMission, fistCrotaBlast, fistCrotaRefinery, fistCrotaGrotto, 0xda7309d3},
-		Lifetime:   fistOfCrotaLifetime(0),
+		Lifetime:   life,
 	})
 	if err != nil {
 		return nil, nil, err

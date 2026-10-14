@@ -53,6 +53,9 @@
         if (!object || object.boundDead !== true || !witness ||
             witness.generation !== object.authorityGeneration ||
             witness.observationEpoch !== ctx.state.observationEpoch) return;
+        creditCore(name);
+    }
+    function creditCore(name) {
         ctx.state.coreDead[name] = true;
         effect("core-state");
         if (allCoresDead()) {
@@ -74,6 +77,7 @@
         ctx.state.coreScanned = {};
         ctx.state.coreDead = {};
         ctx.state.coreLive = {};
+        ctx.state.pendingCoreTerminal = null;
         ctx.state.optionalClears = {};
         ctx.state.scanRevision = 0;
         ctx.state.scanSequences = {};
@@ -93,6 +97,7 @@
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
         common.enterScene(ctx.state, event.id);
         ctx.state.coreLive = {};
+        ctx.state.pendingCoreTerminal = null;
         if (event.id === "cores" && ctx.state.phase === "infiltrate") ctx.state.phase = "cores";
         resume();
     });
@@ -133,8 +138,54 @@
         var object = common.observeObject(ctx.state, event);
         if (!object) return;
         if (object.hasLiveEntity === true)
-            ctx.state.coreLive[event.name] = {generation:object.authorityGeneration, observationEpoch:ctx.state.observationEpoch};
+            ctx.state.coreLive[event.name] = {generation:object.authorityGeneration,
+                observationEpoch:ctx.state.observationEpoch, sequence:object.sequence};
         finishCore(event.name);
+    });
+    // This captured terminal has no placement identity. Correlation is a
+    // mission-local reconstruction: only one scanned live allocation may be
+    // eligible, and its next newer core observation must be removal. Player
+    // updates between terminal and removal do not consume the candidate.
+    ctx.on("the-dreadnaught.core-terminal", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.scene !== "cores" || ctx.state.phase !== "cores" ||
+            typeof event.serial !== "string" || !/^[0-9a-f]{8}$/.test(event.serial) || event.serial === "00000000" ||
+            typeof event.resourceJoin !== "string" || !/^[0-9a-f]{16}$/.test(event.resourceJoin) ||
+            !Number.isFinite(event.atUnixMilli) || !Number.isFinite(event.expiresAtUnixMilli) ||
+            event.expiresAtUnixMilli <= event.atUnixMilli) return;
+        ctx.state.pendingCoreTerminal = null;
+        if (event.qualified !== true || !event.generations) return;
+        var eligible = cores.filter(function(name) {
+            var object = ctx.state.objects[name], witness = ctx.state.coreLive[name];
+            return ctx.state.coreScanned[name] && !ctx.state.coreDead[name] && object && witness &&
+                object.hasLiveEntity === true && object.generation === object.authorityGeneration &&
+                object.authorityGeneration === event.generations[name] &&
+                witness.generation === object.authorityGeneration && witness.sequence === object.sequence &&
+                witness.observationEpoch === ctx.state.observationEpoch;
+        });
+        if (eligible.length !== 1) return;
+        var name = eligible[0], object = ctx.state.objects[name];
+        ctx.state.pendingCoreTerminal = {name:name, generation:object.authorityGeneration,
+            sequence:object.sequence, epoch:ctx.state.sceneEpoch, observationEpoch:ctx.state.observationEpoch,
+            resourceJoin:event.resourceJoin, serial:event.serial, atUnixMilli:event.atUnixMilli,
+            expiresAtUnixMilli:event.expiresAtUnixMilli};
+    });
+    ctx.on("the-dreadnaught.core-observation", function(event) {
+        var pending = ctx.state.pendingCoreTerminal;
+        if (!pending || !common.accept(ctx.state, event) || ctx.state.scene !== "cores" || ctx.state.phase !== "cores" ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0) return;
+        var object = ctx.state.objects[event.name];
+        if (!object || object.sequence !== event.sequence) return;
+        // A duplicate/older sample does not consume or corroborate a terminal.
+        if (event.name === pending.name && event.sequence <= pending.sequence) return;
+        ctx.state.pendingCoreTerminal = null;
+        if (event.name !== pending.name || event.generation !== pending.generation || event.removed !== true ||
+            event.resourceJoin !== pending.resourceJoin || pending.epoch !== ctx.state.sceneEpoch ||
+            pending.observationEpoch !== ctx.state.observationEpoch || object.hasLiveEntity !== false ||
+            !Number.isFinite(event.atUnixMilli) || event.atUnixMilli < pending.atUnixMilli ||
+            event.atUnixMilli > pending.expiresAtUnixMilli ||
+            object.generation !== pending.generation || object.authorityGeneration !== pending.generation ||
+            !ctx.state.coreScanned[event.name] || ctx.state.coreDead[event.name]) return;
+        creditCore(event.name);
     });
     ctx.on("strike.interaction", function(event) {
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "hull" || ctx.state.phase !== "beacon" ||
@@ -172,6 +223,7 @@
         ctx.state.scene = "";
         ctx.state.scanSequences = {};
         ctx.state.coreLive = {};
+        ctx.state.pendingCoreTerminal = null;
         ctx.state.traversalSequences = {};
         ctx.state.traversalReports = {};
     });
@@ -180,6 +232,7 @@
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         common.retry(ctx.state);
         ctx.state.coreLive = {};
+        ctx.state.pendingCoreTerminal = null;
         resume();
     });
     ctx.on("combat.report", function(event) {
@@ -194,6 +247,7 @@
         ctx.state.interrupted = false;
         common.restartObservations(ctx.state);
         ctx.state.coreLive = {};
+        ctx.state.pendingCoreTerminal = null;
         ctx.state.scanSequences = {};
         resume();
     });

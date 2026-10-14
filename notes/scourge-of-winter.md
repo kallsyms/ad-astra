@@ -2,8 +2,13 @@
 
 Ordinary Venus node 188 is `caa57e4f`, Story type `648999f4`, installed level 14,
 selector `08cffc95d50c10f4b3a6a406`. Heroic 189 is a separate selection. The
-mission source, corrected normal build and initial native admission are
-independently accepted; encounters and completion remain pending.
+mission now has actual completion, Results 24 kills / 6 precision / 0 deaths,
+one normal 3000 XP award and history slot68, followed by genuine Continue to
+Orbit. Final native acceptance and the 49-table/reward preservation audit are
+independently closed; earlier source, admission and earned partial reviews remain
+separately linked.
+[Final native owner evidence](../captures/rpcs3/analysis/20261012-scourge-winter-completion-native-final2/receipt.json).
+[Independent final acceptance](../captures/rpcs3/analysis/20261012-scourge-winter-completion-native-final2/independent-final-review.json).
 [Owner source review](../captures/ps3/analysis/20261011-scourge-winter-policy/independent-source-review.json),
 [corrected build review](../captures/rpcs3/analysis/20261012-scourge-winter-source-registration-composition/independent-build-review.json).
 
@@ -57,6 +62,68 @@ getter or stale kill report cannot replace a current allocated actor's death
 witness. Earlier earned guards and local cohort clears survive ordinary retries
 and observation rejoin; the remaining actor must qualify again.
 
+Ordinary native trial 3 reached 24 → 72 → 184 and cleared all three allocated
+generation-1 Guards. Distinct owned kill reports and newer retired/zero BODY
+feedback advanced revision 6588 to `find-draksis`, with five kills and no deaths.
+Player vitality scaling, Super refills, guarded camera aim and resident travel
+diagnostics were disclosed; no enemy vitality or mission sensor writes were
+used for that milestone. Guard access was on the lower arena floor near Z72;
+the upper platform and intervening cover blocked earlier firing lines. Actual
+Current48 and complete Ready6/Started were subsequently observed; later dock
+progress remains separate.
+[Guard review](../captures/rpcs3/analysis/20261012-scourge-winter-three-guards-native/independent-review.json),
+[72 → 184 review](../captures/rpcs3/analysis/20261012-scourge-winter-ember-lair-native/independent-review.json).
+
+An exact earned continuation retained the Guards, entrance and first dock kill,
+then earned the three remaining dock members and the actual dock-entry callback.
+The frozen checkpoint is revision 9912, `storm-ketch`, with all dock cohorts
+cleared and 11 kills/no deaths. Native input and client traffic later stopped
+while server output continued; the cause remains unclassified. The next
+continuation changes only the exact checkpoint guard/test and preserves the
+reviewed startup/readiness machinery. Six boarding members remain unearned.
+[Dock/native-silence evidence](../captures/rpcs3/analysis/20261012-scourge-winter-earned-dock-native/receipt.json),
+[checkpoint release](../captures/rpcs3/analysis/20261012-scourge-winter-earned-boarding-continuation/independent-root-release.json).
+
+Current48 spawn row656 `4f6a4d44` passed the original position write and immediate
+postguard but produced an enclosed ship-hull view. It is not a headroom-qualified
+travel endpoint. The initial bounded six-asset collision query refused the two
+platform meshes because they use two sections of the `0x11` convex stream.
+Their paired ranges partition fully, but global endpoint agreement does not
+establish the vertex-domain association: the provisional decoded section
+subsets exceeded their serialized domains. All four resulting coordinates are
+withdrawn, including the provisional `[-247.8135,875.7813,87.0972]`; no native hop
+was attempted. The corrected reader independently qualifies primitive proxy →
+paired record → owning BVH leaf, whose AABB supplies the vertex domain. This
+acceptance does not restore any earlier coordinates. Neither the initial
+refusal nor the earlier traffic silence establishes a geometry defect. Do not
+retry enclosed row656 or its siblings.
+[Bounded source proof and coordinate withdrawal](../captures/ps3/analysis/20261012-scourge-winter-boarding-support/withdrawal-addendum.json).
+[Corrected decoder review](../captures/ps3/analysis/20261012-local-convex-bvh-leaf-domain/independent-source-review.json).
+
+Select nearby static geometry by its authored bounds transformed through the
+owning placement, rather than placement-origin distance. Large platform meshes
+can overlap the query while their origins lie outside a distance cutoff. The
+finite Current48 screen retained all 184 placed convex assets and 1920 imported
+placements, then selected only three overlapping assets for geometry decoding.
+Bounds select a resource; they do not establish a surface or standing clearance.
+
+The mixed boarding mesh `81004c34` uses literal triangle/quad indices together
+with convex proxy records. Native `000200c8` subtracts `packedCount*2` from the
+side-table pointer at `0002028c..00020298`; the earlier truncated decompilation
+omitted that adjustment. The corrected finite experiment checks all section
+ranges, disjoint triangle/convex storage, owning leaves and authored endpoints.
+It also decodes three already exported bounds that had conservatively vetoed
+the southern platform. Native `DEADDEAD` entries have no child, and repeated
+polygon indices do not establish a supporting face. This mixed experiment is
+separate from the pure `0x11` reusable reader.
+[Mixed mesh source/support evidence](../captures/ps3/analysis/20261012-scourge-winter-mixed-boarding-support/receipt.json).
+
+One original guarded source diagnostic at
+`[-246.8612,859.2994,76.5605]` passed and a separate full-physics read found the
+same owner/body stationary on the southern ship platform. This is a new
+measured native travel endpoint; it does not reuse any withdrawn coordinate.
+Actual boarding combat and the later door/Current88 boundary remain separate.
+
 Both mission doors use entity `80fe17a4`, component ordinal 5/runtime `808028ef`.
 They therefore use Family4 motion channel 2. Cold constructors receive typed
 closed state; earned serving changes merge the motion target into the existing
@@ -79,3 +146,57 @@ owner/body/physics guards, then use ordinary input through the boundary. Facing
 an absolute point requires point-minus-current and a fresh reached-heading
 check. Keep a supported multi-hour inactivity lifetime continuous until
 controlled restoration; never contract it in-world with unknown clock ages.
+
+The later same-session boarding boundary is revision 18209, `assault-throne`,
+with 17 kills and no deaths. Six actual owned combat reports and the five
+current-generation cohort consumed vectors establish the boarding clear.
+A readonly diagnostic had mislabeled F1 indices: bridge01 is 9 and bay Captain
+is 16; production continued to resolve each binding by its source name. The
+bridge actor is a flying Shank, and aiming at its root height rather than 1.5 m
+above it produced the real rifle kill. The Captain took visible rifle damage
+and then died after an actual close-range Super. Player health scaling, guarded
+Super refill, camera aim and measured/source-qualified floor hops were used;
+no enemy vitality or completion state was written. Later Ketch and completion
+evidence is separate from this boarding window.
+[Boarding native evidence](../captures/ps3/analysis/20261012-scourge-winter-boarding-native/receipt.json).
+
+The final earned Ketch continuation preserves the accepted 19-kill event prefix
+and all prior awards, then earns Hall Vandals, Control Servitor, Control Anchor,
+Hall Dregs and Draksis with five new owned native kill reports. Actual throne
+entry precedes the boss phase. Draksis belongs to F1 squad15 and F2 wire16:
+generation1 F2 sequence110/nonretired BODY1 precedes the real rifle kill and
+sequence111/retired BODY0. The following generation2/full-vitality sequence112
+is a post-completion projection reset, not a reversal of that earned terminal.
+The four throne adds are optional under the normal policy and are not claimed
+cleared. Results and the database agree on 24/6/0, one mission award and no
+pending rewards; the absent39114 quest receives an empty credit decision.
+
+The lower Hall floor is supplied by the separate declared physical path:
+Current88 primary `81005f42` field96 → identity table `81005d86` → template
+`80aad89a`/component0 → initializer `808005f8` → descriptor `81005d94` → compound
+`81005e87`. A finite bounds screen selects three meshes; support and imported
+source headroom checks produce three original guarded hops with separate
+same-owner stationary reads. Source placement-list offsets vary by map: follow
+typed declarations, rather than assuming one fixed primary field. The
+`80800997`/`80800833` volume wrapper's four inline associations are independently
+qualified as structure only; neither it nor the `80801aa7` shape-array branch
+establishes physical support. Their hulls were not used for the native hops.
+[Physical source/native floors](../captures/ps3/analysis/20261012-scourge-winter-ketch-hall-physical-support/receipt.json),
+[inline structure limits](../captures/rpcs3/analysis/20261012-scourge-winter-ketch-inline-child-association/independent-structural-review.json).
+
+Resolve squad names to their actual wire index before using member readers:
+Hall Dregs is F1:4, while its routing selector is6. Membership alone does not
+prove life. Low shots blocked by props were preserved as no-feedback controls;
+the last Dreg became visible after a nearby supported hop and died from real
+rifle fire aimed0.7m above its current root. The Servitor helper failed on target
+retirement before its owned kill report arrived0.065024s later, so that report
+is not described as occurring inside the already-ended helper interval.
+
+The original player-limit write was restored to65/65/85/85 during Results with
+the tool's readback. Immediate cached vitals still showed the scaled values;
+Orbit's playable-camera and current-component checks later refused, so no live
+Orbit or cached-vitals restoration is claimed. The inactivity helper ended on
+natural gameplay departure, conditionally restored900000ms and passed a separate
+configuration readback. All helpers are absent; the compiled Orbit session is
+retained. Reusable measured Ketch floors are in
+`tools/input_examples/routes/scourge_ketch_combat_measured_floors.json`.

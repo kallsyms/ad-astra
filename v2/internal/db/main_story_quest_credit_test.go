@@ -14,6 +14,18 @@ func TestMainStoryQuestCreditRequiresOwnedCompletedOrdinaryMission(t *testing.T)
 		Hash              uint32
 		Kind              uint16
 	}{
+		{"regicide", "regicide.complete", 0xc280b997, 38926},
+		{"a-kell-rising", "a-kell-rising.complete", 0xaec1f80e, 39116},
+		{"the-silent-fang", "the-silent-fang.complete", 0x22915411, 39121},
+		{"black-garden", "black-garden.complete", 0x53ad8482, 39142},
+		{"ruling-house", "ruling-house.complete", 0xa64dc3f8, 39123},
+		{"queens-ransom", "queens-ransom.complete", 0x60391bdf, 39128},
+		{"wolves-gambit", "wolves-gambit.complete", 0xd5230014, 39126},
+		{"eye-of-a-gate-lord", "eye-of-a-gate-lord.complete", 0xcaa57e4e, 39136},
+		{"enemy-of-my-enemy", "enemy-of-my-enemy.complete", 0xece80ead, 38919},
+		{"lost-to-light", "lost-to-light.complete", 0x4f2ca5ee, 38921},
+		{"promethean-code", "promethean-code.complete", 0xfcc4b6bb, 38924},
+		{"chamber-night", "chamber-night.complete", 0xdd37b120, 39109},
 		{"scourge-of-winter", "scourge-of-winter.complete", 0xcaa57e4f, 39114},
 		{"sword-crota", "sword-crota.complete", 0xdd37b121, 39081},
 		{"worlds-grave", "worlds-grave.complete", 0xdd37b126, 39107},
@@ -115,5 +127,32 @@ func TestMainStoryEmptyCreditDoesNotApplyToLaterQuestAcquisition(t *testing.T) {
 	states, err := store.ListQuestProgress(t.Context(), character)
 	if err != nil || len(states) != 1 || states[0].Values != [8]int32{} || states[0].ObjectivesComplete {
 		t.Fatal("later quest acquisition received old mission credit", states, err)
+	}
+}
+
+func TestQueensRansomUnownedCreditCannotApplyAfterLaterAcquisition(t *testing.T) {
+	store, account, character, _ := missionQuestStore(t)
+	command := game.Command{ID: "earned215/0", Type: "strike.quest.credit", Objective: "queens-ransom.complete"}
+	snapshot := game.Snapshot{ID: "unowned215", Owner: account + "/" + character, Activity: "queens-ransom", ActivityHash: 0x60391bdf,
+		State: map[string]any{"completed": true}, Pending: []game.Command{command}}
+	raw, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.CommitGameState(t.Context(), snapshot.ID, 0, raw, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	receipt, applied, err := store.ApplyStrikeQuestCredit(t.Context(), account, character, snapshot.ID, command)
+	if err != nil || !applied || len(receipt.RuntimeKeys) != 0 {
+		t.Fatal("unowned215 applicability decision failed", receipt, err)
+	}
+	_, _, key, _ := rewardQuest(t, store, 39128)
+	initializeMissionQuest(t, store, character, key, 39128)
+	if _, applied, err := store.ApplyStrikeQuestCredit(t.Context(), account, character, snapshot.ID, command); err != nil || applied {
+		t.Fatal("retry invented retrospective215 applicability", err)
+	}
+	states, err := store.ListQuestProgress(t.Context(), character)
+	if err != nil || len(states) != 1 || states[0].Values != [8]int32{} || states[0].ObjectivesComplete {
+		t.Fatal("later39128 acquisition received old215 credit", states, err)
 	}
 }

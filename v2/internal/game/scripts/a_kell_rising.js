@@ -1,0 +1,219 @@
+(function(ctx) {
+    var common = AuthoredStrikeCommon;
+    var groups = {
+        deck: ["deck_servitor_major_squads[0]", "deck_shank_shock_turret_squads[0]", "deck_shank_shock_turret_squads[1]"],
+        pursuit: ["cliff_shank_sniper_squads[0]", "cliff_dreg_squads[0]", "cliff_servitor_squads[0]"],
+        "summit-clear": ["summit_vandal_squads[0]", "summit_captain_major_squads[0]"],
+        "den-captains": ["mesa_captain_spear_squad", "mesa_dreg_squads[0]"],
+        "defense-1": ["pit_shank_sniper_squads[0]", "pit_dreg_squads[0]"],
+        "defense-2": ["pit_shank_exploder_squads[0]", "pit_vandal_stealth_squads[0]"],
+        "defense-3": ["pit_captain_spear_squads[0]", "pit_servitor_major_squads[0]", "pit_vandal_major_squads[0]"]
+    };
+    function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+    function objective(id) { ctx.emit("objective.activate", {id:id}); }
+    function activate(id, goal) {
+        ctx.state.phase = id;
+        effect(id);
+        objective(goal);
+    }
+    function allCleared(id) {
+        return groups[id].every(function(name) { return ctx.state.clearedGroups[name] === true; });
+    }
+    function restore() {
+        if (ctx.state.scene === "coves") {
+            if (!ctx.state.poolReached) {
+                ctx.state.phase = "reach-walker";
+                effect("coves-approach");
+                objective(ctx.state.pikesReached ? "pool" : "pikes");
+            } else if (!ctx.state.walkerDestroyed) {
+                activate("walker", "walker");
+            } else if (!ctx.state.deckCleared) {
+                effect("walker-retired");
+                activate("deck", "skolas");
+            } else {
+                ctx.state.phase = "reach-skolas";
+                effect("walker-retired");
+                objective("skolas");
+            }
+            return;
+        }
+        if (!ctx.state.deckCleared) {
+            ctx.state.phase = "return-coves";
+            objective("walker");
+            return;
+        }
+        if (ctx.state.scene === "dock") {
+            if (!ctx.state.skolasApproached) {
+                activate("dock-approach", "skolas");
+            } else if (!ctx.state.skolasDamaged) {
+                ctx.state.phase = "damage-skolas";
+                effect("skolas");
+                objective("damage");
+            } else if (!ctx.state.dockSkolasRemoved) {
+                ctx.state.phase = "awaiting-escape";
+                effect("dock-flee");
+                objective("damage");
+            } else if (!ctx.state.pursuitCleared) {
+                activate("pursuit", "summit");
+            } else if (!ctx.state.summitReached) {
+                ctx.state.phase = "reach-summit";
+                effect("dock-flee");
+                objective("summit");
+            } else if (!ctx.state.summitCleared) {
+                activate("summit-clear", "summit-clear");
+            } else {
+                activate("den-approach", "ledge");
+            }
+            return;
+        }
+        if (!ctx.state.dockSkolasRemoved) {
+            ctx.state.phase = "return-dock";
+            objective("damage");
+        } else if (!ctx.state.summitCleared || ctx.state.scene !== "den") {
+            ctx.state.phase = "pursue-skolas";
+            objective("summit");
+        } else if (!ctx.state.ledgeReached) {
+            activate("den-approach", "ledge");
+        } else if (!ctx.state.denFleeTriggered) {
+            activate("den-intro", "ledge");
+        } else if (!ctx.state.captainsCleared) {
+            activate("den-captains", "pit");
+        } else {
+            activate("defense-" + (ctx.state.defenseCompleted + 1), "mesa");
+        }
+    }
+    ctx.on("activity.created", function() {
+        common.initialize(ctx.state);
+        ctx.state.phase = "loading";
+        ctx.state.pikesReached = false;
+        ctx.state.poolReached = false;
+        ctx.state.walkerDestroyed = false;
+        ctx.state.deckCleared = false;
+        ctx.state.skolasApproached = false;
+        ctx.state.skolasDamaged = false;
+        ctx.state.dockSkolasRemoved = false;
+        ctx.state.pursuitCleared = false;
+        ctx.state.summitReached = false;
+        ctx.state.summitCleared = false;
+        ctx.state.ledgeReached = false;
+        ctx.state.denFleeTriggered = false;
+        ctx.state.captainsCleared = false;
+        ctx.state.defenseCompleted = 0;
+        ctx.state.clearedGroups = {};
+    });
+    ctx.on("activity.ready", function() {
+        if (ctx.state.phase !== "loading") return;
+        ctx.state.phase = "reach-walker";
+        objective("pikes");
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
+            event.observationEpoch !== ctx.state.observationEpoch ||
+            (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
+        if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+        else common.enterScene(ctx.state, event.id);
+        ctx.state.needsRestore = false;
+        ctx.state.sceneToRestore = "";
+        if (ctx.state.scene === "dock" && ctx.state.skolasDamaged && !ctx.state.dockSkolasRemoved)
+            effect("skolas");
+        restore();
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!common.accept(ctx.state, event)) return;
+        if (ctx.state.scene === "coves" && !ctx.state.poolReached) {
+            if (event.name === "pikes") ctx.state.pikesReached = true;
+            else if (event.name === "pool") ctx.state.poolReached = true;
+            else return;
+        } else if (ctx.state.scene === "dock" && ctx.state.deckCleared) {
+            if (event.name === "skolas-approach" && !ctx.state.skolasApproached)
+                ctx.state.skolasApproached = true;
+            else if (event.name === "summit" && ctx.state.dockSkolasRemoved && !ctx.state.summitReached)
+                ctx.state.summitReached = true;
+            else return;
+        } else if (ctx.state.scene === "den" && ctx.state.summitCleared) {
+            if (event.name === "ledge" && !ctx.state.ledgeReached) ctx.state.ledgeReached = true;
+            else if (event.name === "den-flee" && ctx.state.ledgeReached && !ctx.state.denFleeTriggered) {
+                ctx.state.denFleeTriggered = true;
+                effect("den-flee");
+            } else return;
+        } else return;
+        restore();
+    });
+    function actor(event, kind) {
+        if (!common.accept(ctx.state, event)) return;
+        if (ctx.state.scene === "coves" && ctx.state.phase === "walker" && event.name === "walker") {
+            if (kind === "sense") common.observeActor(ctx.state, event);
+            else if (kind === "kill") common.observeKill(ctx.state, event);
+            else common.observeDestruction(ctx.state, event);
+            if (!common.actorDead(ctx.state, "walker")) return;
+            ctx.state.walkerDestroyed = true;
+            restore();
+        } else if (ctx.state.scene === "dock" && ctx.state.skolasApproached && event.name === "skolas" && kind === "sense") {
+            var previous = ctx.state.actors.skolas;
+            var previousSequence = previous && previous.sequence;
+            var vitality = common.observeActor(ctx.state, event);
+            var skolas = ctx.state.actors.skolas;
+            if (ctx.state.skolasDamaged) {
+                // Retirement corroborates a fresh allocated damage witness in
+                // this observation lifetime; unbound defaults and old births
+                // retained before Resume cannot acknowledge the escape. Native
+                // retirement may omit generation; observeActor retains only
+                // this current-authority actor generation across sparse updates.
+                if (!ctx.state.dockSkolasRemoved && skolas && skolas.boundWitness === true &&
+                    skolas.retired === true &&
+                    skolas.generation === event.authorityGeneration && skolas.sequence === event.sequence &&
+                    Number.isInteger(previousSequence) && event.sequence > previousSequence) {
+                    ctx.state.dockSkolasRemoved = true;
+                    restore();
+                }
+                return;
+            }
+            // This nonlethal quantized-damage gate is reconstruction. The
+            // source event's named channels are retained independently; no
+            // unknown getter hash is relabeled as a health fraction here.
+            if (ctx.state.phase !== "damage-skolas" || vitality === null || vitality <= 0 || vitality >= 15) return;
+            ctx.state.skolasDamaged = true;
+            restore();
+        }
+    }
+    ctx.on("strike.actor", function(event) { actor(event, "sense"); });
+    ctx.on("strike.actor.killed", function(event) { actor(event, "kill"); });
+    ctx.on("strike.actor.destroyed", function(event) { actor(event, "destruction"); });
+    ctx.on("strike.squad", function(event) {
+        var phase = ctx.state.phase;
+        if (!common.accept(ctx.state, event) || !groups[phase] || groups[phase].indexOf(event.name) < 0) return;
+        if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
+        if (!allCleared(phase)) return;
+        if (phase === "deck") ctx.state.deckCleared = true;
+        else if (phase === "pursuit") ctx.state.pursuitCleared = true;
+        else if (phase === "summit-clear") ctx.state.summitCleared = true;
+        else if (phase === "den-captains") ctx.state.captainsCleared = true;
+        else {
+            ctx.state.defenseCompleted++;
+            if (ctx.state.defenseCompleted === 3) {
+                ctx.state.completed = true;
+                ctx.state.phase = "complete";
+                ctx.emit("activity.complete", {id:"a-kell-rising"});
+                ctx.emit("strike.quest.credit", {id:"a-kell-rising.complete"});
+                return;
+            }
+        }
+        restore();
+    });
+    ctx.on("strike.observation.restarted", function() {
+        common.restartObservations(ctx.state);
+        if (ctx.state.completed) return;
+        ctx.state.needsRestore = true;
+        ctx.state.sceneToRestore = ctx.state.scene;
+        ctx.state.scene = "";
+    });
+    ctx.on("combat.report", function(event) {
+        if (!ctx.state.completed && MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+            MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"a-kell-rising"});
+    });
+})

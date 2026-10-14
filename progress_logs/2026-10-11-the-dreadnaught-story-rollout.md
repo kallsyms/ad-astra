@@ -369,3 +369,176 @@ the bars under an adjacent gold rib, not passage through the bars. Returning
 East2.5s to380.507385/−343.908203/20.983810 and facingNorth remains a wall
 negative. This new local inspection is distinct from the earlierx344 slab
 loop. Actual72, second highlight, cores, credit and final exit remain pending.
+
+### October12 — corridor floor and earned Hall72 continuation
+
+The bounded exact compressed-mesh8129ae07 screen qualified a floor at
+317.75/−363.98/20.628568. Root independently replayed both raw decodes and the
+footprint sweep in the corridor source packet (a73e2570/review46bd61ae). One
+original guarded diagnostic passed and two independent stationary physics
+samples confirmed contact. Ordinary West2s reached312.783966/−363.835632/20.553085;
+another West2s reached308.708252/−363.554565/20.911470 and actual Hall72 with a
+new current physics component. The compact native receipt is
+`captures/ps3/analysis/20261012-the-dreadnaught-corridor-bypass-source/native-crossing/receipt.json`
+(SHAfae32fa16b8d340b70f40f1abd0ff687a080eb2e0285eadcb3e394b0f93ae12c).
+Its C15 metadata preserves the existing raw21-through-end decoder extent and
+the declared-body-only truncation refusal; it adds no complete canonical C15
+or Ready-only admission claim.
+
+After the CLI interruption, the prior six-hour protection had expired and
+conditionally restored900000ms at08:03UTC. The client was at Still There/title;
+health restoration refused before writing on mismatched player references.
+Only owned111 was parked. The stopped snapshot is revision3231, phase/scenecores,
+0kills/3deaths, no core scans/deaths or awards,3231events/3221receipts. Original,
+starting and live clones are byte-identical e3ce86c3 with all49 tables/schema exact.
+
+The established six-hook private continuation was adapted on accepted normal
+1f336b0d, preserving all current peer code. Sourcec45e30d6/overlay46de617a,
+14 existing leased lifecycle checks, format, pinnedstaticcheck0.8.1 and server
+build pass. Cold Hall72 uses Initial phase2/default Empty and saved counters;
+normal Resume invalidates old coreLive/scan/traversal witnesses and fresh
+Ready-only/Started gates effects. Root directly released the stopped binary
+5bb94d6e/127722214B and exact clone/launcher in
+`captures/ps3/analysis/20261012-the-dreadnaught-earned-cores-continuation/independent-root-review.json`.
+The fresh explicit-ELF LLVM boot reached canonical PINE/title atPID42. Remaining
+core scans/destruction, beacon/Goliath/dustoff, owned38916 credit and exit are
+still unearned. No combat/travel replay, hash migration or synthetic sensor
+credit was used.
+
+
+### October12 — passage explosion, terminal removal and audited earned replay
+
+Fresh trial3 admitted actual Hall72 with saved0kills/3deaths. Guarded resident
+player-spawn diagnostics shortened travel. The original row848/row1424 writes
+refused their post-height guard and remain UNVERIFIED; separate natural
+stationary physics confirmed actual breech/passsage floors. They were not
+blindly retried. Real Ghost interaction completed passage F63:18 at revision2,
+then ordinary rifle fire visibly exploded the core. No enemy vitality or
+mission-sensor write was used. The bounded player health/shield assistance and
+its actual-write receipts remain disclosed; an invalid1200s combined helper
+request stopped before any write, then a fresh supported600s invocation passed.
+
+The native F4 removal had no80800478 getter: generic live=false cannot by itself
+establish death. Complete actual606/1465 and four surrounding C06 inputs ground
+an owned bare-object terminal followed by a newer passage removal. Raw victim
+fields1/1/2 decode to0/0/-1 under the native biases; they are separate identity
+domains. No exact victim placement/GUID was recovered. Normal source FINAL6
+21025/963813 adds conservative unique-scanned-live correlation in the same
+owned lifetime, with a reconstructed5s arrival window, semantic conflict/reset
+fences, arbitrary neutral packetization, and durable source receipts before
+eligibility. The shared named-object helper and all gameplay counters remain
+unchanged. Source reviewebb5917b and normal build review0fb6ca35 are durable in
+`captures/ps3/analysis/20261012-the-dreadnaught-core-terminal-source/final6/` and
+`captures/rpcs3/analysis/20261012-the-dreadnaught-core-terminal-normal-composition/`.
+
+Only own111 was parked after preserving that gameplay. The first read-only
+prototype5748 is retained separately. A new latest stopped backup6208 includes
+all1936 later actual squad observations; there is no dropped non-squad event.
+The old reducer reproduces the entire stored snapshot exactly. Corrected
+normal reduction inserts only the missing typed terminal at its original time
+and a distinct mission-local policy observation after the existing4272
+strike.object, which is applied once. The result has passageDead=true, unchanged
+0/3 and all unrelated earned facts, one pending encounter.activate/core-state,
+and explicit generated ScriptHash882f→625e with unchanged capability hashb1ad.
+Read-only proof0745c884 is under
+`captures/ps3/analysis/20261012-the-dreadnaught-core-terminal-reprocessing/read-only6208/`.
+
+Root released the concrete offline plan7221fe66. Two ordinary CAS transactions
+on a new exclusive incomplete clone append audits/receipts at6209/6210 without
+rewriting old history. The first uses normal Reload-generated source-only
+state; the second stores the full reducer output. The bounded Seen cache is
+not the durable receipt authority; restored EventSeen/Dispatch rejects both
+occurrences without mutation. Exact all49 auditda839a24 verifies46 unrelated
+tables, every old event/receipt, every other instance, two new audit rows and
+only two new receipts. Exclusive publication follows the closed-file audit.
+Originala9ac remains unchanged; clone0f76 has6210events/6196receipts/0awards.
+Root independent clone review38bb5945 is in `persisted6208/` beside owner
+receipt356e443b. No direct coreDead assignment, new reward or native lease was
+used.
+
+The existing six-hook private restart was adapted on accepted normal21025.
+The retained pending command exposed an ordering issue: ordinary Input drains
+before readiness. The first private fence failurec529 is preserved; its
+unchanged actual lifecycle test is the semantic control. Final2 uses only a
+unique private pending-refusal sentinel after ordinary guarded Input, normal
+player-readmission acknowledgements, and exact core/owner/current/publication
+fences. The original command stays due through Ready-only and failed writes;
+an owned frozen plan can retry byte/context-identically. Fifteen cases,
+including actual partial pending publication, six stale/foreign negatives and
+one normal command.delivered, pass. Format/staticcheck0.8.1/build pass on
+b5df/d255, binary81dec/129831384B. The stopped installed setup has cloned0f76,
+launcher60e18cb2 and unchanged profile/RPCN/be149/ELF81d64/bothLLVM. Source and
+runtime direct reviews are closing in
+`captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/`.
+Fresh72/readiness/protection and remaining actual cores/beacon/tank/outro,
+owned38916 credit/Results/exit remain pending; this is not a completion claim.
+
+
+The final private source/build independently closesf437372d in
+`earned-passage-continuation/source/independent-source-build-review.json`.
+A sole child activity.go mode0664→declared0644 correction retained its inode,
+content hash and binary; no rebuild was needed. This trial retains the exact
+marker-free patched ELF recorded by
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`;
+no new game or emulator patch is introduced.
+
+### 2026-10-12 — actual cold Ready publication omission in passage trial4
+
+The exact earned-passage trial4 reached native Hall of Souls Current72/load0 (frame760) and owned F12:5 Ready=true/Started=false (canonical complete C06 frame766). Its player-only readmission acknowledgement at frame767 did not publish F16 Ready. The three retained preceding F16 prefixes remained Initial/phase2/map9; the client stayed in the ship/loading presentation with fresh activity traffic. No Started, helper write, new core credit, death, or award was claimed. The complete stripped-safe inner scope and exact field-prefix limitation are frozen in `captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/draft-receipt.json`.
+
+The private continuation had initialized a cold Initial lifetime while selecting the ordinary player-only reconnect handshake, whose normal purpose is to preserve a lifetime already playing. The private supersession adds only an actual-Ready-gated ordinary frozen F16 Ready/roster publication, with its latch committed after the whole write; the original pending core-state still requires real Started and normal scene reconciliation. The existing lifecycle test now parses the outgoing Ready phase/index/map, and a partial-write case retains exact bytes/context. The old readiness-only helper fails that unchanged observable assertion. No common startup change or game event replay was added.
+
+Trial4 was safely stopped and preserved at revision6211: the sole addition to the accepted6210 history is its real observation.restarted row and durable receipt. New trial5 copies the complete latest stopped SQLite (1053b429) byte-identically across all49 tables, preserving the existing passage scan/dead, zero kills/three deaths, and original pending command. Final private source98394/2d2d,16 focused pass events, meaningful old-helper semantic failure, format/staticcheck0.8.1/server build all pass. Exact private build/setup is frozen in the adjacent `cold-ready-supersession/final4/receipt.json` and `native-starting-setup/receipt.json`; corrected native Started and remaining gameplay stay pending.
+
+### 2026-10-12 — trial5 actual completion and normal Orbit exit
+
+The accepted coldReady final4 restart produced actual Ready→Started and normal
+pending delivery. Passage retained its audited actual-input credit. Real wall
+and breech Square/F63 scans followed by rifle explosions, typed terminals and
+newer removals credited both remaining cores through the normal fallback. One
+fourth death occurred on a stopped northern breech approach. Original diagnostic
+postguard refusals remained unverified; independent later stationary contacts
+qualified the displaced breech and beacon floors without repeat writes. A
+guarded Hall exit floor followed ordinary South4s/West4s/West4s into actualHull8.
+Real beacon Square4 advanced the tank phase.
+
+Ordinary rifle and Striker attacks damaged the exact liveGoliath and broke one
+leg pool to0, lowering BODY to.67145. User-authorized one-shot positive BODY.10
+assistance changed only its two fraction fields under the original source/entity/
+process/owner/pool/pre-post guards. Real Super lowered it further to.0160082;
+the final rifle burst produced the actual terminal and retired actor. Range and
+energy-readiness refusals were preserved without casts. No enemy zero, sensor,
+terminal, game counter or award write was made. Exact dustoff Started11935 at
+19:31:53.129→Retired12112 at19:32:14.594 spans21.464s; image coverage is its black
+transition. A fifth physical death report arrived at19:32:26 after completion;
+the normal completed-state reducer and Results kept0kills/0precision/4deaths.
+That distinction is retained, not corrected by a stats write.
+
+The two normal mission/owned38916 award receipts are distinct and once-only.
+Owned raw38916/publica19e91c9/objective7e966fb8/selector672 changes eightzeros→
+[1,0,0,0,0,0,0,0], revision1→2. Baselinehistory936=3 is unchanged and excluded
+from new credit proof. Consistent all49/schema audits preserve every old event/
+receipt/award row and unchanged items/talents/reward progression/pending stacks.
+Two inert Cross taps at Results preceded the correct ordinary heldTriangle4s,
+then actualC20/C0e/C24/C1a and visibleOrbit. Subsequent Start/Circle changed the UI
+and returned toOrbit. All helpers are closed; the idle helper restored its
+original900000ms value automatically at19:35:57.894, followed by three independent
+configuration readbacks. The healthy custom111 session is retained.
+
+The compact ownerfreeze is `captures/ps3/analysis/20261012-the-dreadnaught-native-completion/receipt.json`
+SHA5ed1838e89307496c1edbad7c456a1a06b0e4e9ccd79d869e8ba4b65c044bef3,64artifacts/
+10accepteddependencies. Canonicalc096 descriptors completely decode4322C06 with
+zero refusals;144wholebodies/all28C12/23lifetime+movie batches are retained. One
+optional C15 prefix refusal remains explicit. Full outer trace/media remain
+ignoredremote with original hashes; only safe inner bodies/smallJPEG derivatives
+are durable. Final independent review is with strike_logic_review. Marker-free
+ELF provenance remains `progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+No emulator rebuild or peer110/GPU/profile change was required for this finish.
+
+Independent final review73e48331801769e7ede8be20bbd39ed1c41064f07d2ac0735e6441ef9f471622
+accepts this assisted completion at `native-completion/independent-final-review.json`.
+The independently counted complete owned C12 total is29, superseding the owner's
+28-count prose. `incident-count-addendum.json` records that arithmetic correction
+without changing the frozen receipt or packet bodies. The guarded five-hop
+Hall/core/Hull route validates; full unaided route and film-image limits remain.
+Normal251 Enemy of My Enemy is the next owned lane.

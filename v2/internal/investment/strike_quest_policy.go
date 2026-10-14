@@ -24,6 +24,98 @@ func (c StrikeQuestCredit) AllowsActivity(activity string, hash uint32) bool {
 func StrikeQuestCreditByName(name string) (StrikeQuestCredit, bool) {
 	var credit StrikeQuestCredit
 	switch name {
+	case "black-garden.complete":
+		// Installed complete_mars7 binds ordinary201 and selector923.
+		// Only an active owned39142 is credited; no rifle or NPC successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "black-garden", RawKind: 39142, Objectives: []uint32{0xf9ba1f1c}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0x53ad8482},
+		}
+	case "wolves-gambit.complete":
+		// Installed complete_safari binds ordinary220 and selector907.
+		// Credit an active owned39126 only; no NPC or successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "wolves-gambit", RawKind: 39126, Objectives: []uint32{0x89bee132}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xd5230014},
+		}
+	case "queens-ransom.complete":
+		// Installed complete_traitor binds ordinary215 and selector909.
+		// Credit an active owned39128 only; no NPC or Prison of Elders grant.
+		credit = StrikeQuestCredit{
+			Activity: "queens-ransom", RawKind: 39128, Objectives: []uint32{0x02a6f154}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0x60391bdf},
+		}
+	case "ruling-house.complete":
+		// Installed mission_pact.complete_pact binds ordinary213 and selector904.
+		// Only an active owned39123 is credited; no NPC or successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "ruling-house", RawKind: 39123, Objectives: []uint32{0x9ca3888a}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xa64dc3f8},
+		}
+
+	case "the-silent-fang.complete":
+		// Installed quest_infidel.complete_infidel binds ordinary217 and selector902.
+		// Only an active owned39121 is credited; no NPC or successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "the-silent-fang", RawKind: 39121, Objectives: []uint32{0x8d5d6b84}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0x22915411},
+		}
+	case "a-kell-rising.complete":
+		// Installed mission_pursuit.complete_pursuit binds ordinary211 and selector897.
+		// Only an active owned39116 is credited; no NPC or successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "a-kell-rising", RawKind: 39116, Objectives: []uint32{0x7fd4a542}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xaec1f80e},
+		}
+	case "eye-of-a-gate-lord.complete":
+		// Installed venus7 completion binds ordinary190 and selector917.
+		// Only an already active owned39136 is credited; no NPC/hand-in grant.
+		credit = StrikeQuestCredit{
+			Activity: "eye-of-a-gate-lord", RawKind: 39136, Objectives: []uint32{0x83af85ac}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xcaa57e4e},
+		}
+	case "lost-to-light.complete":
+		// Installed deja.complete_deja binds ordinary235 and selector677.
+		// Only an active owned38921 is credited; no NPC or successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "lost-to-light", RawKind: 38921, Objectives: []uint32{0x22fcffea}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0x4f2ca5ee},
+		}
+	case "regicide.complete":
+		// Installed topknot.complete_topknot binds ordinary270 and selector682.
+		// Only an active owned38926 is credited; no NPC or successor grant.
+		credit = StrikeQuestCredit{
+			Activity: "regicide", RawKind: 38926, Objectives: []uint32{0x6e615b38}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xc280b997},
+		}
+	case "last-rites.complete":
+		// Installed souvenir.complete_souvenir binds ordinary265 and selector681.
+		// Only an active owned38925 is credited; no NPC or next-step grant.
+		credit = StrikeQuestCredit{
+			Activity: "last-rites", RawKind: 38925, Objectives: []uint32{0x5fb0e26a}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0x953d15fb},
+		}
+	case "promethean-code.complete":
+		// Installed turing.complete_turing names ordinary274. The heroic
+		//38952 step is distinct; only active owned38924 is credited.
+		credit = StrikeQuestCredit{
+			Activity: "promethean-code", RawKind: 38924, Objectives: []uint32{0x1ca5829e}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xfcc4b6bb},
+		}
+	case "enemy-of-my-enemy.complete":
+		// Installed omen.complete_omen names ordinary251. The distinct
+		// same-name kill-ten quest38938 is outside this completion policy.
+		credit = StrikeQuestCredit{
+			Activity: "enemy-of-my-enemy", RawKind: 38919, Objectives: []uint32{4273822326}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xece80ead},
+		}
+	case "chamber-night.complete":
+		// Installed moon5 completion names ordinary177. Eligibility setup
+		// is separate; only an already active owned39109 is credited.
+		credit = StrikeQuestCredit{
+			Activity: "chamber-night", RawKind: 39109, Objectives: []uint32{0x35d1494f}, RequiresCompletion: true,
+			ActivityHashes: []uint32{0xdd37b120},
+		}
 	case "scourge-of-winter.complete":
 		// Installed venus6.complete_venus6 names ordinary188. This credits
 		// only an already owned incomplete39114; no item/NPC provisioning.

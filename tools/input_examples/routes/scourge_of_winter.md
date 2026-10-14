@@ -40,3 +40,15 @@ Completion requires actual current Draksis death feedback, then normal reward,
 Results and Continue to Orbit. A driver's `done`, empty room or successful hop
 does not establish completion. Keep helper deadlines explicit and stop the
 driver before another controller owns the emulator.
+# Controller direction
+
+With the current rpcs3ctl pad mapping, left-stick negative Y moves forward
+along the reached camera heading; positive Y moves backward. Confirm the
+reached heading and the measured player displacement after a short step.
+Do not infer forward movement from a requested heading alone.
+
+
+In this session, negative right-stick Y raised the view; positive Y lowers it.
+Use the supervising guarded view helper for exact headings and pitch when
+available, then ordinary short movement. Verify actual camera forward/pitch
+rather than repeating a visual-driver calibration loop.

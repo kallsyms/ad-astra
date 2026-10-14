@@ -120,7 +120,7 @@ func TestWakeningOrdinaryIdentitySourceAndHistoricalReward(t *testing.T) {
 	if d.Kind != "the-wakening" || d.Global.ActivityIndex != 208 || d.MissionLevel != 14 ||
 		d.Global.ActivityIdentifier != "act_moon_m7_selection" || theWakeningSelection.ActivityHash != 0xdd37b122 ||
 		theWakeningSelection.ActivityType != directorActivityTypeStory ||
-		d.Global.PrimaryChecksum != fixture.word(t, "80d4c0a8", 0x2c) || d.Global.WorldChecksum != fixture.word(t, "80d4c0a8", 0xc) ||
+		d.Global.PrimaryChecksum != fixture.word(t, "80d4c0a8", 0x8) || d.Global.WorldChecksum != fixture.word(t, "80d4c0a8", 0xc) ||
 		d.Global.BubbleCount != int32(fixture.word(t, "80d4c0a8", 0x34)) {
 		t.Fatal("ordinary identity differs from installed source")
 	}
@@ -149,6 +149,37 @@ func TestWakeningOrdinaryIdentitySourceAndHistoricalReward(t *testing.T) {
 	}
 	if _, ok := investment.MissionRewardByActivity(0x1b1fb7e0); ok {
 		t.Fatal("normal policy covers excluded209")
+	}
+}
+func TestWakeningPublishedChecksumsMatchNativeHeaderLanes(t *testing.T) {
+	fixture := wakeningFixture(t)
+	// Native 272a78 reads resourceRoot+8+lane*4. The actual primary false
+	// branch used lane 0 and compared 895aa862 against installed f7aa543f;
+	// see 20261012-wakening-checksum-native-mismatch/receipt.json.
+	for _, test := range []struct {
+		name   string
+		role   SelectedAccountStreamRole
+		offset int
+	}{
+		{"primary-full", SelectedAccountPrimaryStream, 8},
+		{"world-compact", SelectedAccountCurrentWorldStream, 12},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			state, err := theWakeningDefinition().Global.State(ActivityGlobalInputs{
+				Role: test.role, InstanceTime: time.Unix(1791837015, 0),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, err := state.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			published, err := ParseGlobalActivityState(body)
+			if err != nil || published.ResourceChecksum != fixture.word(t, "80d4c0a8", test.offset) {
+				t.Fatalf("published checksum differs from installed header lane: %08x, %v", published.ResourceChecksum, err)
+			}
+		})
 	}
 }
 func TestWakeningSourceParentsCohortAndFinitePopulationWidths(t *testing.T) {
@@ -318,8 +349,20 @@ func TestWakeningAllColdConstructorsAndPhaseScopedApproaches(t *testing.T) {
 				t.Fatal(err)
 			}
 			before := make(map[StorySensorKey]missionSensorState)
+			lifetimeFound := false
 			for key, state := range core.MissionAuthority {
 				before[key] = state
+				if lifetime, ok := state.(ActivityLifetimeState); ok {
+					lifetimeFound = true
+					wire, err := lifetime.record(true)
+					if err != nil {
+						t.Fatal(err)
+					}
+					decoded, err := readActivityLifetimeRecord(wire)
+					if err != nil || decoded.Phase != ActivityLifetimeInitial || decoded.MapBubble != mapBubble {
+						t.Fatalf("cold lifetime must name its declared map %d: %+v, %v", mapBubble, decoded, err)
+					}
+				}
 				if actor, ok := state.(ActorSensorState); ok && actor.Enabled {
 					t.Fatal("cold actor", key)
 				}
@@ -333,6 +376,9 @@ func TestWakeningAllColdConstructorsAndPhaseScopedApproaches(t *testing.T) {
 						}
 					}
 				}
+			}
+			if !lifetimeFound {
+				t.Fatal("cold constructor omitted the declared lifetime")
 			}
 			if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
 				t.Fatal("cold constructor idempotence", err)
@@ -381,6 +427,15 @@ func TestWakeningStartsOnlyThroughAuthenticatedCurrentReadyAndStarted(t *testing
 	primary, join := admitTriggerReporter(t, main, "wakening-primary", 1234)
 	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
 	core := primary.selectedCore
+	globalBody, err := core.Globals.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	publishedGlobal, err := ParseGlobalActivityState(globalBody)
+	if err != nil || !core.Published || publishedGlobal.ResourceChecksum != wakeningFixture(t).word(t, "80d4c0a8", 8) ||
+		publishedGlobal.InsertionPoint != 48 || publishedGlobal.SpawnHash != theWakeningInitialSpawn {
+		t.Fatalf("authenticated admission published the wrong resource checksum/start: %+v, %v", publishedGlobal, err)
+	}
 	assertCold := func() {
 		t.Helper()
 		if core.Story.Started || activity.game.Snapshot().State["ready"] == true {

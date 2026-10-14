@@ -808,6 +808,19 @@ pedestal is still a render-supported candidate in
 
 ### Scoped activity points and visible objective navigation
 
+For a bounded floor query, select declared compound instances by their full
+transformed world AABB before decoding support faces. Asset origins can lie far
+from a large platform. Lost to Light's upper Husk query first screened cached
+assets, then read the remaining105 declared asset headers from the same compound;
+only six additional overlapping assets (82.9KB) needed geometry decoding. This
+found asset80d75d5d, instance375, primitive24, with source floorZ−62.821648.
+Its sole coarse blocker80d75d69 matched the existing strict06000000 triangle
+reader and passed the unchanged standing-box check. The one native hop shifted
+sideways and failed its settle guard; that refusal remains separate from the
+later full stationary held-player observation and real pickup. Source spans,
+transforms and limits are in
+`captures/ps3/analysis/20261013-lost-light-second-upper-husk-source-support/receipt.json`.
+
 `package_encounter_graph.py` now decodes component `808008b0`: its paired
 `808003e0` bindings and `808005da` transforms join family44 key, authored name,
 map ordinal and position. It validates the name hash and unique binding; this

@@ -53,6 +53,10 @@ type selectedAccountCore struct {
 	Published                  bool
 	ClientSceneInitialized     bool
 	Senses                     map[StorySensorKey]StorySenseRecord
+	missionPlayerSequence      *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
+	shrineCoreObservation      *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
+	shrineCoreTerminal         *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
+	aKellRisingWalkerTerminal  *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
 	squadGenerationProofs      map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
 	freshSquadSenseGenerations map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
 	PlayerSenseOwners          map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
@@ -604,6 +608,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		if authority.Current != nil {
 			v := authority.Current.bubbleReference
+			core.observeMissionPlayerSequenceCurrent(s, v.Index)
 			if b.current == nil || b.current.Index != v.Index {
 				// Seamless travel can replace Current without an intervening
 				// withdrawal. Globals published before their destination loads
@@ -636,6 +641,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if authority.Requested != nil {
 			v := authority.Requested.bubbleReference
 			b.requested = &v
+			core.observeMissionPlayerSequenceRequested(s, v.Index)
 		}
 		if authority.Flags != nil {
 			b.memberVersion = *authority.Flags

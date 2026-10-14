@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mission": "Ordinary The Dreadnaught guarded measured core/Hall/Hull floors; real scans and boundaries remain required",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08cdd6a8f10b10f4b3a6a406",
+  "hops": [
+    {
+      "id": "wall-scanner-native-floor",
+      "position": [
+        349.38226318359375,
+        -125.77596282958984,
+        16.293821334838867
+      ],
+      "angles": [
+        1.904488205909729,
+        -1.1431007385253906
+      ],
+      "prealign_view": true,
+      "preserve_view": false,
+      "from_bubble": 72,
+      "to_bubble": 72,
+      "required_loaded_bubble": 72,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [],
+      "dwell_seconds": 2,
+      "source_evidence": "captures/ps3/analysis/20261012-the-dreadnaught-native-completion/wall-post-scan2-fullphysics.json: Actual stationary full-owner/body/physics contact. Real Square/F63 scan and rifle destruction must still occur; relocation earns neither."
+    },
+    {
+      "id": "breech-scanner-native-floor",
+      "position": [
+        209.05499267578125,
+        -270.190673828125,
+        18.010074615478516
+      ],
+      "angles": [
+        0.002802708186209202,
+        0.0007003002101555467
+      ],
+      "prealign_view": true,
+      "preserve_view": false,
+      "from_bubble": 72,
+      "to_bubble": 72,
+      "required_loaded_bubble": 72,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [],
+      "dwell_seconds": 2,
+      "source_evidence": "captures/ps3/analysis/20261012-the-dreadnaught-native-completion/breech-diagnostic-independent-settle1.json: Original authored-height diagnostic was UNVERIFIED, never retried; these two independent stationary samples qualify this displaced floor. Aim upward at the actual core/scan prompt, then real Square scan and rifle attacks."
+    },
+    {
+      "id": "hall-exit-to-hull-real-boundary",
+      "position": [
+        113.51278686523438,
+        -198.88880920410156,
+        14.416300773620605
+      ],
+      "angles": [
+        4.655027866363525,
+        0
+      ],
+      "prealign_view": true,
+      "preserve_view": false,
+      "from_bubble": 72,
+      "to_bubble": 8,
+      "required_loaded_bubble": 72,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        },
+        {
+          "kind": "face",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ],
+      "dwell_seconds": 2,
+      "source_evidence": "captures/ps3/analysis/20261012-the-dreadnaught-native-completion/hall-exit-source-diagnostic1-natural-settle.json: Source call PASS plus independent stationary support; ordinary South4s, faceWest, West4s+4s admitted Hull8. Stop on fresh boundary; do not use source connection vectors as floors."
+    },
+    {
+      "id": "hull-entry-native-floor",
+      "position": [
+        94.673828125,
+        -227.42616271972656,
+        17.909589767456055
+      ],
+      "angles": [
+        3.1378846168518066,
+        0.0
+      ],
+      "prealign_view": true,
+      "preserve_view": false,
+      "from_bubble": 8,
+      "to_bubble": 8,
+      "required_loaded_bubble": 8,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [],
+      "dwell_seconds": 2,
+      "source_evidence": "captures/ps3/analysis/20261012-the-dreadnaught-native-completion/hull-boundary-west2-fullphysics.json: Actual Hull8 after ordinary Hall boundary crossing; no foreign72 landing allowed."
+    },
+    {
+      "id": "beacon-native-floor",
+      "position": [
+        -18.91074562072754,
+        -251.04425048828125,
+        16.45339012145996
+      ],
+      "angles": [
+        3.1378846168518066,
+        0.0
+      ],
+      "prealign_view": true,
+      "preserve_view": false,
+      "from_bubble": 8,
+      "to_bubble": 8,
+      "required_loaded_bubble": 8,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [],
+      "dwell_seconds": 2,
+      "source_evidence": "captures/ps3/analysis/20261012-the-dreadnaught-native-completion/hull-beacon-source-independent-settle1.json: Original authored-height postguard UNVERIFIED with no retry; separate two native stationary contacts qualify the displaced floor. Real Square beacon interaction remains required."
+    }
+  ],
+  "limits": [
+    "Original current owner/body/stationary/fullphysics/250m/write/postguard guards; no uncertain-write retry.",
+    "Goliath near-source call is not a stationary native waypoint and is intentionally absent.",
+    "Use real objective/phase prerequisites; no relocation sensor, death or completion credit."
+  ]
+}

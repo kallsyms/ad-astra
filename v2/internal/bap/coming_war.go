@@ -146,9 +146,11 @@ func comingWarLifetime(phase int32) ActivityLifetimeState {
 }
 
 func comingWarInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := comingWarLifetime(0)
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{comingWarCommon, comingWarMission, comingWarImpactsite, comingWarBase, comingWarAirfield, comingWarDialogue},
-		Lifetime:   comingWarLifetime(0), EnableTriggers: true,
+		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err

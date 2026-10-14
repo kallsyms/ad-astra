@@ -1,0 +1,193 @@
+package bap
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const (
+	prometheanCodeCommon  uint32 = 0x4786c0e0
+	prometheanCodeMission uint32 = 0xd60c346f
+	prometheanCodeBunker  uint32 = 0x8c776dc2
+	prometheanCodeMine    uint32 = 0x5e50029c
+)
+
+var prometheanCodeSelection = DirectorSelection{ActivityHash: 0xfcc4b6bb, ActivityType: directorActivityTypeStory}
+
+func prometheanCodeDefinition() activityDefinition {
+	spec := prometheanCodeSpec()
+	adapter := spec.adapter()
+	adapter.Startup = &destinationStartupDefinition{
+		ObjectiveRegistry: prometheanCodeMission, ObjectiveName: "goto_mind_a_phase.goto_mind_a._player_objective",
+		Playable:         WorldLoadReference{Unknown00: 1, Index: 88, Hash: EmptyDefinitionHash},
+		InitialPhaseHash: authoredNameHash("goto_mind_a_phase"), PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash("goto_mind_a_phase"),
+	}
+	return activityDefinition{
+		Kind: "promethean-code", Catalog: "promethean-code", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+		MissionLevel: 32, Mission: adapter, StoryProtocol: true, Completes: true,
+		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
+		Global: ActivityGlobalDefinition{
+			ActivityIndex: 274, ActivityIdentifier: "mission_turing", BubbleCount: 22,
+			PrimaryChecksum: 0x5a09e677, WorldChecksum: 0xe354f1ea,
+			// Retail starts in Forgotten Shore. Default insertion, phase ordinals,
+			// objective arrays and timers are explicit reconstruction.
+			InitialInsertion: 88, InitialSpawnHash: EmptyDefinitionHash,
+			InitialVariables: append(missionObjectiveVariables(), ActivityVariable{
+				Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4},
+			}),
+		},
+		Checkpoints: spec.checkpointPolicy(prometheanCodeSelection, map[string]checkpointEncounter{
+			"bunker": {Scene: checkpointScenePolicy{Index: 40, Registry: prometheanCodeCommon, EntryPhaseIndex: 0}, Phases: []string{"bunker"}},
+			"mine":   {Scene: checkpointScenePolicy{Index: 128, Registry: prometheanCodeCommon, EntryPhaseIndex: 1}, Phases: []string{"entry", "hall", "depths", "codes"}},
+		}, 4*time.Second, prometheanCodeLifetime),
+	}
+}
+
+func prometheanCodeSpec() authoredStrikeSpec {
+	spec := authoredStrikeSpec{Catalog: "promethean-code", Definition: game.PrometheanCodeDefinition,
+		ResultsPhaseIndex: 5, Initialize: prometheanCodeInitial, Effects: prometheanCodeEffects}
+	for mapID := int32(0); mapID < 22; mapID++ {
+		id := fmt.Sprintf("route-%d", mapID)
+		if mapID == 5 {
+			id = "bunker"
+		} else if mapID == 16 {
+			id = "mine"
+		}
+		scene := authoredStrikeScene{ID: id, Index: mapID * 8, Bindings: []authoredStrikeBinding{
+			{ID: "player", Registry: prometheanCodeCommon, Name: "players[0]", Family: 12},
+		}}
+		for _, encounter := range prometheanCodeEncounters {
+			if encounter.MapBubble != mapID {
+				continue
+			}
+			for _, group := range encounter.Groups {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name,
+					Registry: encounter.Registry, Name: group.Name, Family: 1})
+			}
+		}
+		if mapID == 16 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "monitor", Registry: prometheanCodeMission, Name: "open_door_mind_a_phase.monitor_ghost_link", Family: 63},
+				authoredStrikeBinding{ID: "codes", Registry: prometheanCodeMission, Name: "open_door_mind_a_phase.get_codes_ghost_link", Family: 63})
+		}
+		spec.Scenes = append(spec.Scenes, scene)
+	}
+	return spec
+}
+
+func prometheanCodeLifetime(phase int32) ActivityLifetimeState {
+	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+	life.PhaseIndex = phase
+	names := []string{"goto_mind_a_phase", "chase_echo_mind_a_phase", "chase_echo_checkpoint_mind_a_phase", "clear_taken_mind_a_phase", "open_door_mind_a_phase", "open_door_mind_a_phase"}
+	if phase >= 0 && int(phase) < len(names) {
+		life.PhaseHash = authoredNameHash(names[phase])
+	}
+	life.MapBubble = 16
+	return life
+}
+
+func prometheanCodeInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := prometheanCodeLifetime(0)
+	life.MapBubble = scene.MapBubble
+	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+		Registries: []uint32{prometheanCodeCommon, prometheanCodeMission, prometheanCodeBunker, prometheanCodeMine},
+		Lifetime:   life,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, controller := range scene.Sensors {
+		if controller.Key != fmt.Sprintf("%08x", prometheanCodeMission) && controller.Key != fmt.Sprintf("%08x", prometheanCodeBunker) && controller.Key != fmt.Sprintf("%08x", prometheanCodeMine) {
+			continue
+		}
+		var state missionSensorState
+		switch controller.Variant {
+		case 2:
+			state = ActorSensorState{}
+		case 4:
+			state = ObjectInitialState{}
+		case 22:
+			state = DeviceControllerState{}
+		case 63:
+			state = GhostLinkState{}
+		}
+		if state != nil {
+			key, err := controller.sensorKey()
+			if err != nil {
+				return nil, nil, err
+			}
+			commands = append(commands, storySensorCommand{Role: 1, Registry: key.Key, Name: controller.Name, Family: controller.Variant, State: state})
+		}
+	}
+	return annotations, commands, nil
+}
+
+func prometheanCodeEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	switch command.Type {
+	case "objective.activate":
+		return prometheanCodeObjective(command.Objective, state)
+	case "encounter.activate":
+		return prometheanCodePopulation(command.Objective, state)
+	default:
+		return nil, fmt.Errorf("unsupported Promethean Code projection %s/%s", command.Type, command.Objective)
+	}
+}
+
+func prometheanCodeSceneIndex(state map[string]any) (int32, error) {
+	if state["scene"] == "bunker" {
+		return 40, nil
+	}
+	if state["scene"] == "mine" {
+		return 128, nil
+	}
+	for mapID := int32(0); mapID < 22; mapID++ {
+		if state["scene"] == fmt.Sprintf("route-%d", mapID) && mapID != 5 && mapID != 16 {
+			return mapID * 8, nil
+		}
+	}
+	if state["scene"] == "" {
+		return 88, nil // Initial activity.ready precedes ordinary scene admission.
+	}
+	return 0, fmt.Errorf("promethean objective lacks a declared admitted scene")
+}
+
+func prometheanCodeObjective(id string, state map[string]any) ([]storySensorCommand, error) {
+	phase, name := int32(0), "goto_mind_a_phase.goto_mind_a._player_objective"
+	switch id {
+	case "approach", "bunker", "enter-mine":
+	case "entry":
+		phase, name = 1, "chase_echo_mind_a_phase.goto_checkpoint._player_objective"
+	case "hall":
+		phase, name = 2, "chase_echo_checkpoint_mind_a_phase.goto_door_charge._player_objective"
+	case "depths":
+		phase, name = 3, "clear_taken_mind_a_phase.clear_taken._player_objective"
+	case "codes":
+		phase, name = 4, "open_door_mind_a_phase.goto_door._player_objective"
+	default:
+		return nil, fmt.Errorf("unknown Promethean Code objective %q", id)
+	}
+	index, err := prometheanCodeSceneIndex(state)
+	if err != nil {
+		return nil, err
+	}
+	scene, err := destinationPackageScene("promethean-code", index)
+	if err != nil {
+		return nil, err
+	}
+	life := prometheanCodeLifetime(phase)
+	life.MapBubble = index / 8
+	commands := []storySensorCommand{{Role: 1, Registry: prometheanCodeCommon, Name: "lifetime", Family: 16, State: life}}
+	for _, controller := range scene.Sensors {
+		if controller.Key != fmt.Sprintf("%08x", prometheanCodeMission) || controller.Variant != 32 {
+			continue
+		}
+		objective := initialPlayerObjectiveState()
+		if controller.Name == name {
+			objective.Phase = 3
+		}
+		commands = append(commands, storySensorCommand{Role: 1, Registry: prometheanCodeMission, Name: controller.Name, Family: 32, State: objective})
+	}
+	return commands, nil
+}

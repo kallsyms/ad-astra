@@ -149,11 +149,29 @@ func TestMissionMetricsUseActualDestination(t *testing.T) {
 		{"ishtar-collective", "venus"},
 		{"the-archive", "venus"},
 		{"scourge-of-winter", "venus"},
+		{"eye-of-a-gate-lord", "venus"},
 		{"fist-of-crota", "cosmodrome"},
 		{"siege-warmind", "cosmodrome"},
 		{"the-dreadnaught", "dreadnaught"},
+		{"enemy-of-my-enemy", "dreadnaught"},
+		{"promethean-code", "cosmodrome"},
+		{"last-rites", "moon"},
+		{"regicide", "dreadnaught"},
+		{"lost-to-light", "moon"},
 		{"sword-crota", "moon"},
 		{"the-wakening", "moon"},
+		{"exclusion-zone", "mars"},
+		{"buried-city", "mars"},
+		{"gardens-spire", "mars"},
+		{"rising-tide", "mars"},
+		{"black-garden", "mars"},
+		{"ruling-house", "cosmodrome"},
+		{"queens-ransom", "venus"},
+		{"wolves-gambit", "venus"},
+		{"a-kell-rising", "venus"},
+		{"the-silent-fang", "cosmodrome"},
+		{"chamber-night", "moon"},
+		{"shrine-oryx", "moon"},
 		{"guardian-intro", "cosmodrome"}, {"city-arrival", "tower"}, {"warmind", "cosmodrome"},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
@@ -161,6 +179,8 @@ func TestMissionMetricsUseActualDestination(t *testing.T) {
 				useBuiltinDestinationSurveyForTest(t, moonDarkBeyondActivity)
 			} else if tc.kind == "venus" {
 				useBuiltinDestinationSurveyForTest(t, venusIshtarActivity)
+			} else if tc.kind == "mars" {
+				useBuiltinDestinationSurveyForTest(t, marsExclusionZoneActivity)
 			}
 			registry := NewRegistry()
 			metrics := observability.New("d1", nil)

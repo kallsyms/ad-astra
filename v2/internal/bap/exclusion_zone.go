@@ -1,0 +1,272 @@
+package bap
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const (
+	exclusionZoneCommon     uint32 = 0x4786c0e0
+	exclusionZoneMission    uint32 = 0xc1799e02
+	exclusionZoneBunker     uint32 = 0x420903e4
+	exclusionZoneCheckpoint uint32 = 0x20e6676d
+	exclusionZoneValley     uint32 = 0x866b68df
+	exclusionZoneKeyToken   uint32 = 0x0cd4d5f7
+)
+
+// Exact scenario80d0000b+3c phase order. Population and passage demand are
+// reconstructed separately; the phase table supplies neither readiness nor kills.
+var exclusionZonePhases = [...]string{
+	"phase_plains_cinematic", "phase_plains_intro", "phase_plains_base",
+	"phase_checkpoint", "phase_checkpoint_boss", "phase_valley",
+}
+
+func exclusionZoneLifetime(index int32) ActivityLifetimeState {
+	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+	life.PhaseIndex = index
+	if index >= 0 && int(index) < len(exclusionZonePhases) {
+		life.PhaseHash = authoredNameHash(exclusionZonePhases[index])
+	}
+	life.MapBubble = 18
+	if index == 3 || index == 4 {
+		life.MapBubble = 3
+	} else if index == 5 {
+		life.MapBubble = 26
+	}
+	return life
+}
+
+func exclusionZoneDefinition() activityDefinition {
+	spec := exclusionZoneSpec()
+	adapter := spec.adapter()
+	adapter.Startup = &destinationStartupDefinition{
+		CinematicRegistry:  exclusionZoneMission,
+		CinematicName:      "phase_plains_cinematic.sp_cinematic_bookend._cinematic",
+		ObjectiveRegistry:  exclusionZoneMission,
+		ObjectiveName:      "phase_plains_intro.sp_objective_vent._player_objective",
+		Playable:           WorldLoadReference{Unknown00: 1, Index: 144, Hash: 0x4398aad3},
+		InitialPhaseHash:   authoredNameHash(exclusionZonePhases[0]),
+		PlayablePhaseIndex: 1,
+		PlayablePhaseHash:  authoredNameHash(exclusionZonePhases[1]),
+	}
+	definition := activityDefinition{
+		Kind: "exclusion-zone", Catalog: "exclusion-zone", WorldCatalog: "mars_world", Destination: "mars",
+		MissionLevel: 15, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
+		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		Global: ActivityGlobalDefinition{
+			ActivityIndex: 193, ActivityIdentifier: "act_mars_m01_valley", BubbleCount: 29,
+			InitialLoad: InitialActivityLoadCinematic, InitialInsertion: 145, InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum: 0xfaed265c, WorldChecksum: 0x325c4bed, InitialVariables: missionObjectiveVariables(),
+		},
+	}
+	definition.Checkpoints = spec.checkpointPolicy(marsExclusionZoneActivity, map[string]checkpointEncounter{
+		"bunker":     {Scene: checkpointScenePolicy{Index: 144, Registry: exclusionZoneCommon, EntryPhaseIndex: 2}, Phases: []string{"assault"}},
+		"checkpoint": {Scene: checkpointScenePolicy{Index: 24, Registry: exclusionZoneCommon, EntryPhaseIndex: 4}, Phases: []string{"bracus"}},
+	}, 4*time.Second, exclusionZoneLifetime)
+	return definition
+}
+
+func exclusionZoneSpec() authoredStrikeSpec {
+	spec := authoredStrikeSpec{Catalog: "exclusion-zone", Definition: game.ExclusionZoneDefinition,
+		ResultsPhaseIndex: 5, Initialize: exclusionZoneInitialize, Effects: exclusionZoneEffects}
+	for mapBubble := int32(0); mapBubble < 29; mapBubble++ {
+		id := fmt.Sprintf("route-%d", mapBubble)
+		switch mapBubble {
+		case 18:
+			id = "bunker"
+		case 3:
+			id = "checkpoint"
+		case 26:
+			id = "valley"
+		}
+		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: exclusionZoneCommon, Name: "players[0]", Family: 12}}}
+		for _, interaction := range exclusionZoneInteractions {
+			if interaction.Map != mapBubble {
+				continue
+			}
+			binding := authoredStrikeBinding{ID: interaction.ID, Registry: interaction.Registry, Name: interaction.Name,
+				Family: 4, Role: interaction.Role, InteractionToken: interaction.Token}
+			if interaction.Role == 2 {
+				binding.Catalog = "mars_world"
+			}
+			scene.Bindings = append(scene.Bindings, binding)
+		}
+		seen := map[string]bool{}
+		for _, cohort := range exclusionZoneCohorts {
+			if cohort.MapBubble != mapBubble {
+				continue
+			}
+			for _, group := range cohort.Groups {
+				if seen[group.Name] {
+					continue
+				}
+				seen[group.Name] = true
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name, Registry: cohort.Registry, Name: group.Name, Family: 1})
+			}
+		}
+		if mapBubble == 3 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "bracus", Registry: exclusionZoneCheckpoint, Name: "sq_boss__boss", Family: 2, CombatantHash: 0x4bec41ac, RequireDeathWitness: true},
+				authoredStrikeBinding{ID: "key", Registry: exclusionZoneMission, Name: "phase_checkpoint_boss.sp_objective_loot._loot",
+					Family: 35, ReportRole: 1, PickupToken: exclusionZoneKeyToken})
+		}
+		spec.Scenes = append(spec.Scenes, scene)
+	}
+	// The installed bookend is the second state of map18, with its own roster.
+	// It must remain a cold constructor even though its next demand is playable144.
+	spec.Scenes = append(spec.Scenes, authoredStrikeScene{ID: "intro", Index: 145,
+		Bindings: []authoredStrikeBinding{{ID: "player", Registry: exclusionZoneCommon, Name: "players[0]", Family: 12}}})
+	return spec
+}
+
+type exclusionZoneInteraction struct {
+	ID, Name, Filter  string
+	Registry, Token   uint32
+	Map               int32
+	Role, FilterIndex int
+}
+
+var exclusionZoneInteractions = []exclusionZoneInteraction{
+	{"vent", "sp_placement_vent._object", "sp_placement_vent._object_filter", exclusionZoneBunker, 0x5f62cc37, 18, 1, 26},
+	{"control", "sp_placement_control._object", "sp_placement_control._object_filter", exclusionZoneBunker, 0x8ed9f019, 18, 1, 27},
+	{"console", "sp_placement_console._object", "sp_placement_console._object_filter", exclusionZoneCheckpoint, 0x47dce9b0, 3, 1, 38},
+	{"monitor", "scp_placement_monitor._object", "scp_placement_monitor._object_filter", exclusionZoneValley, 0xbd366786, 26, 2, 47},
+}
+
+func exclusionZoneInteractionCommands(mapBubble int32, enabledID string, ventOpened bool) ([]storySensorCommand, error) {
+	var commands []storySensorCommand
+	for _, interaction := range exclusionZoneInteractions {
+		if interaction.Map != mapBubble {
+			continue
+		}
+		object := initialFilteredInteraction(StorySensorKey{interaction.Registry, 33, interaction.FilterIndex})
+		object.Enabled = interaction.ID == enabledID
+		if interaction.ID == "vent" && ventOpened {
+			// The consumed interaction and physical vent share one object.
+			// Retain its authority for the following motion command, while
+			// disabling interaction channel0 and removing its player token.
+			object.Enabled = true
+			var err error
+			object, err = object.withDeviceChannelTargets([]DeviceChannelTarget{{Channel: 0, Target: 0}})
+			if err != nil {
+				return nil, err
+			}
+		}
+		commands = append(commands,
+			storySensorCommand{Role: int(interaction.Role), Registry: interaction.Registry, Name: interaction.Filter,
+				Family: 33, State: interactionTokenFilter(interaction.Token)},
+			storySensorCommand{Role: int(interaction.Role), Registry: interaction.Registry, Name: interaction.Name, Family: 4, State: object})
+	}
+	return commands, nil
+}
+
+func exclusionZonePlayerTokens(id string) storySensorCommand {
+	tokens := []uint32{}
+	for _, interaction := range exclusionZoneInteractions {
+		if interaction.ID == id {
+			tokens = append(tokens, interaction.Token)
+		}
+	}
+	return storySensorCommand{Role: 1, Registry: exclusionZoneCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+}
+
+func exclusionZoneLoot(enabled bool) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: exclusionZoneMission, Name: "phase_checkpoint_boss.sp_objective_loot._loot",
+		Family: 35, State: LootSensorState{Enabled: enabled, Source: nullSensorReference()}}
+}
+
+func exclusionZoneInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	registries := []uint32{exclusionZoneCommon, exclusionZoneMission}
+	if scene.MapBubble == 18 && scene.StateIndex == 0 {
+		registries = append(registries, exclusionZoneBunker)
+	} else if scene.MapBubble == 3 {
+		registries = append(registries, exclusionZoneCheckpoint)
+	}
+	lifetime := exclusionZoneLifetime(0)
+	lifetime.MapBubble = scene.MapBubble
+	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+		Registries: registries, Lifetime: lifetime,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	// No token-only command is applied to a cold player authority.
+	// Public monitor authority belongs to the separately admitted world stream.
+	if scene.MapBubble == 18 && scene.StateIndex == 0 || scene.MapBubble == 3 {
+		interactions, err := exclusionZoneInteractionCommands(scene.MapBubble, "", false)
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, interactions...)
+	}
+	if scene.MapBubble == 18 && scene.StateIndex == 0 {
+		state, err := (ObjectInitialState{Enabled: true}).withDeviceChannelTargets(
+			[]DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: 0}})
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, storySensorCommand{Role: 1, Registry: exclusionZoneBunker, Name: "o_door", Family: 4, State: state})
+	}
+	if scene.MapBubble == 3 {
+		commands = append(commands, exclusionZoneLoot(true),
+			storySensorCommand{Role: 1, Registry: exclusionZoneCheckpoint, Name: "sq_boss__boss", Family: 2, State: ActorSensorState{}})
+	}
+	return annotations, commands, nil
+}
+
+type exclusionZoneObjective struct {
+	ID, Name string
+	Phase    int32
+	Point    int16
+	Map      int32
+	Position [3]float32
+}
+
+// Exact paired808003e0/808005da points in80d0ba9e. They supply HUD targets;
+// they never authorize a player relocation or establish standing support.
+var exclusionZoneObjectives = []exclusionZoneObjective{
+	{"vent", "phase_plains_intro.sp_objective_vent._player_objective", 1, 57, 18, [3]float32{508.949982, -418.532745, -0.002170}},
+	{"control", "phase_plains_intro.sp_objective_control._player_objective", 1, 36, 18, [3]float32{445.408356, -405.274506, 2.915626}},
+	{"assault", "phase_plains_base.sp_objective_kill._player_objective", 2, 50, 18, [3]float32{477.819092, -426.060211, 1.947798}},
+	{"checkpoint", "phase_checkpoint.sp_objective_goto._player_objective", 3, 32, 3, [3]float32{-275.646240, -563.328918, -20.704117}},
+	{"console", "phase_checkpoint.sp_objective_console._player_objective", 3, 34, 3, [3]float32{-269.700775, -586.953369, -15.122381}},
+	{"key", "phase_checkpoint_boss.sp_objective_loot._player_objective", 4, 45, 3, [3]float32{-247.596497, -558.387329, -24.825720}},
+	{"monitor", "phase_valley.sp_objective_monitor._player_objective", 5, 49, 26, [3]float32{-560.423218, -277.945862, -46.497925}},
+}
+
+func exclusionZoneObjectiveCommands(id string) ([]storySensorCommand, error) {
+	var selected *exclusionZoneObjective
+	for index := range exclusionZoneObjectives {
+		if exclusionZoneObjectives[index].ID == id {
+			selected = &exclusionZoneObjectives[index]
+		}
+	}
+	if selected == nil {
+		return nil, fmt.Errorf("unknown Exclusion Zone objective %q", id)
+	}
+	commands := []storySensorCommand{{Role: 1, Registry: exclusionZoneCommon, Name: "lifetime", Family: 16, State: exclusionZoneLifetime(selected.Phase)}}
+	for _, objective := range exclusionZoneObjectives {
+		state := initialPlayerObjectiveState()
+		if objective.ID == id {
+			state.Phase = 3
+			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1, Source: nullSensorReference(),
+				Target: SensorReference{exclusionZoneMission, 44, objective.Point}, MapBubble: objective.Map, Position: objective.Position})
+		}
+		commands = append(commands, storySensorCommand{Role: 1, Registry: exclusionZoneMission, Name: objective.Name, Family: 32, State: state})
+	}
+	return commands, nil
+}
+
+func exclusionZoneEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	switch command.Type {
+	case "objective.activate":
+		return exclusionZoneObjectiveCommands(command.Objective)
+	case "encounter.activate":
+		return exclusionZonePopulation(command.Objective, snapshot)
+	default:
+		return nil, nil
+	}
+}

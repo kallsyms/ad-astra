@@ -1,0 +1,134 @@
+package bap
+
+type wolvesGambitActorDefinition struct {
+	ID, Squad, Name   string
+	SquadIndex        int
+	Member, Combatant uint32
+}
+
+// The source initializer requests base-AI fallback. The typed interface+4
+// resolves6f91127a for spear and621daea9 for left/right; initializer+14 and
+// the source candidate name are different roles. No individual left/right
+// terminal ordering is assigned from their repeated tuple.
+var wolvesGambitActors = []wolvesGambitActorDefinition{
+	{"captain-left", "sq_cap_left", "sq_cap_left__cell_1", 8, 0x19c57e65, 0x621daea9},
+	{"captain-right", "sq_cap_right", "sq_cap_right__cell_1", 11, 0x19c57e65, 0x621daea9},
+	{"captain-spear", "sq_spear_cap", "sq_spear_cap__cell_1", 14, 0x19c57e65, 0x6f91127a},
+}
+
+type wolvesGambitOracleDefinition struct {
+	ID, Name string
+	Index    int
+}
+
+var wolvesGambitOracles = []wolvesGambitOracleDefinition{
+	{"oracle-ti", "vex_security_ti._destruct", 44}, {"oracle-do", "vex_security_do._destruct", 48},
+	{"oracle-fa", "vex_security_fa._destruct", 52}, {"oracle-re", "vex_security_re._destruct", 56},
+	{"oracle-mi", "vex_security_mi._destruct", 60}, {"oracle-so", "vex_security_so._destruct", 64},
+}
+
+type wolvesGambitEncounter struct {
+	Phase string
+	missionEncounter
+}
+
+// One occurrence per source category is finite ordinary reconstruction. Intro
+// uses its authored dynamic candidate and quota exhaustion; its F2 is never
+// bound alongside that demand. Final captains use only their fixed F2 path.
+var wolvesGambitEncounters = []wolvesGambitEncounter{
+	{"opening", missionEncounter{16, wolvesVault, "main_objective", []missionEncounterGroup{
+		{"sq_intro_cap", 1, 0, []int16{1}}, {"sq_intro_cap_a", 1, 0, []int16{1}},
+	}}},
+	{"opening", missionEncounter{16, wolvesVault, "enc_intro_wave._objective", []missionEncounterGroup{
+		{"enc_intro_wave._squad[0]", 2, 0, []int16{1, 1}}, {"enc_intro_wave._squad[1]", 1, 1, []int16{1}},
+		{"enc_intro_wave._squad[2]", 4, 2, []int16{1}}, {"enc_intro_wave._squad[3]", 3, 3, []int16{1}},
+		{"enc_intro_wave._squad[4]", 6, 4, []int16{1}}, {"enc_intro_wave._squad[5]", 5, 5, []int16{1}},
+	}}},
+	{"opening", missionEncounter{16, wolvesVault, "enc_intro_snipe._objective", []missionEncounterGroup{
+		{"enc_intro_snipe._squad[0]", 1, 0, []int16{1}}, {"enc_intro_snipe._squad[1]", 2, 1, []int16{1}},
+	}}},
+	{"oracles", missionEncounter{16, wolvesVault, "main_objective", []missionEncounterGroup{
+		{"sq_or_1_guard_a", 1, 0, []int16{1}}, {"sq_or_1_guard_b", 1, 0, []int16{1}},
+		{"sq_or_2_guard_a", 1, 0, []int16{1}}, {"sq_or_2_guard_b", 1, 0, []int16{1}},
+		{"sq_or_3_guard_a", 1, 0, []int16{1}}, {"sq_or_3_guard_b", 1, 0, []int16{1}},
+		{"sq_or_4_guard_a", 1, 0, []int16{1, 1}},
+	}}},
+	{"finale", missionEncounter{16, wolvesVault, "objective_finale", []missionEncounterGroup{
+		{"sq_cap_add_1_a", 1, 0, []int16{1, 1}}, {"sq_cap_add_1_b", 1, 0, []int16{1, 1}},
+		{"sq_cap_add_2_a", 1, 0, []int16{1, 1}}, {"sq_cap_add_2_b", 1, 0, []int16{1, 1}},
+		{"sq_cap_add_3_a", 1, 0, []int16{1, 1}}, {"sq_cap_add_3_b", 1, 0, []int16{1, 1}},
+		{"sq_cap_add_1_rush", 1, 0, []int16{1}}, {"sq_cap_add_2_rush", 1, 0, []int16{1}}, {"sq_cap_add_3_rush", 1, 0, []int16{1}},
+	}}},
+}
+
+func wolvesGambitFixedActor(actor wolvesGambitActorDefinition, active bool) ([]storySensorCommand, error) {
+	scene, err := destinationPackageScene("wolves-gambit", 128)
+	if err != nil {
+		return nil, err
+	}
+	members, err := missionSquadMembers("wolves-gambit", scene, wolvesVault, actor.Squad)
+	if err != nil {
+		return nil, err
+	}
+	return missionSquadCommands(scene, missionSquadDefinition{Registry: wolvesVault, Name: actor.Squad,
+		Objective: "objective_finale", Selector: 1, Attachment: 0, Members: members,
+		FixedActors: []missionFixedActorDefinition{{Name: actor.Name, SquadIndex: actor.SquadIndex,
+			MemberNameHash: actor.Member, State: ActorSensorState{Enabled: active}}},
+	}, make([]int16, len(members)), false)
+}
+
+func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorCommand, error) {
+	current := wolvesGambitCurrent(state)
+	phase, _ := state["phase"].(string)
+	completed := state["completed"] == true
+	var commands []storySensorCommand
+	for _, trigger := range wolvesGambitTriggers {
+		if trigger.Current == current {
+			active := phase == trigger.Phase || trigger.ID == "oracle-arrival" && phase == "oracle-approach"
+			commands = append(commands, wolvesGambitTrigger(trigger, !completed && active))
+		}
+	}
+	if current == 16 {
+		for _, name := range wolvesGambitRuinsDoors {
+			// Enabled physical authority remains present while motion changes.
+			// Source channel2 endpoint1 is an explicit native aperture candidate.
+			commands = append(commands, storySensorCommand{Role: 1, Registry: wolvesRuins, Name: name, Family: 4,
+				DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: 1}}})
+		}
+	}
+	if current != 128 {
+		return commands, nil
+	}
+	squads, _ := state["squads"].(map[string]any)
+	for _, encounter := range wolvesGambitEncounters {
+		for _, group := range encounter.Groups {
+			observed, _ := squads[group.Name].(map[string]any)
+			selected := encounter.missionEncounter
+			selected.Groups = []missionEncounterGroup{group}
+			retire := completed || encounter.Phase != phase || observed["cleared"] == true
+			batch, err := missionEncounterCommands("wolves-gambit", selected, retire)
+			if err != nil {
+				return nil, err
+			}
+			for i := range batch {
+				batch[i].Restart = reset && encounter.Phase == "oracles"
+			}
+			commands = append(commands, batch...)
+		}
+	}
+	for _, oracle := range wolvesGambitOracles {
+		commands = append(commands, wolvesGambitOracle(oracle.Name, !completed && phase == "oracles", reset))
+	}
+	for _, actor := range wolvesGambitActors {
+		dead := state["captainsCleared"] == true
+		if actor.ID == "captain-spear" {
+			dead = state["spearCleared"] == true
+		}
+		batch, err := wolvesGambitFixedActor(actor, !completed && phase == "finale" && !dead)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, batch...)
+	}
+	return commands, nil
+}

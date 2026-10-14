@@ -99,6 +99,19 @@ func TestUnlockQuestSetupUsesIndependentNativeObjectiveFixture(t *testing.T) {
 
 func TestStoryQuestSetupUsesIndependentInstalledBindings(t *testing.T) {
 	for _, path := range []string{
+		"../../../captures/ps3/analysis/20261012-eye-gate-lord-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261012-enemy-my-enemy-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-promethean-code-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-last-rites-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-regicide270-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-a-kell-rising-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-silent-fang-quest-declarations/central-test-binding.json",
+		"../../../captures/ps3/analysis/20261013-ruling-house-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-queens-ransom-quest-declarations/central-test-binding.json",
+		"../../../captures/ps3/analysis/20261013-wolves-gambit220-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-black-garden-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261013-lost-light-quest-declarations/binding.json",
+		"../../../captures/ps3/analysis/20261012-chamber-night-quest-declarations/binding.json",
 		"../../../captures/ps3/analysis/20261011-sword-crota-quest-declarations/binding.json",
 		"../../../captures/ps3/analysis/20261011-dreadnaught-quest-initializer-declarations/quest-binding.json",
 		"../../../captures/ps3/analysis/20261010-coming-war-source/quest-binding.json",

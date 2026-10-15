@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 type wolvesSourceFixture struct {
@@ -910,5 +911,429 @@ func TestWolvesGambitFinalActorsActivateInTheirColdGeneration(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func wolvesCheckpointFixture(t *testing.T) map[string][]byte {
+	t.Helper()
+	data, err := os.ReadFile("testdata/wolves-gambit-checkpoint-generation-native.json")
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "2b9b757a8b20929e0c500b2614b4dc8985745935119bf8830ade46aa27e04118" {
+		t.Fatal("captured checkpoint fixture changed", err)
+	}
+	var fixture struct {
+		Rows []struct {
+			Stage       string
+			Kind        uint32
+			InnerHex    string `json:"inner_hex"`
+			InnerSHA256 string `json:"inner_sha256"`
+		}
+		Events []struct {
+			Revision int
+			Event    struct {
+				Type string
+				Data struct {
+					Scene string
+					Epoch int
+					Kind  string
+				}
+			}
+		} `json:"checkpoint_events"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	death, retry := false, false
+	for _, event := range fixture.Events {
+		death = death || event.Revision == 416 && event.Event.Type == "combat.report" && event.Event.Data.Kind == "death"
+		retry = retry || event.Revision == 418 && event.Event.Type == "strike.checkpoint.retry" && event.Event.Data.Scene == "vault" && event.Event.Data.Epoch == 19
+	}
+	if !death || !retry {
+		t.Fatal("actual death416 to checkpoint418/epoch19 discriminator is absent")
+	}
+	rows := map[string][]byte{}
+	for _, row := range fixture.Rows {
+		body, err := hex.DecodeString(row.InnerHex)
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != row.InnerSHA256 {
+			t.Fatal("captured complete inner changed", row.Stage, err)
+		}
+		if _, exists := rows[row.Stage]; exists {
+			t.Fatal("duplicate captured stage", row.Stage)
+		}
+		rows[row.Stage] = body
+	}
+	return rows
+}
+
+func wolvesCheckpointColdWire(t *testing.T, body []byte) uint32 {
+	t.Helper()
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := map[StorySensorKey]initialSensorRecord{}
+	for _, record := range parsed.Records {
+		records[record.Key] = record.initialSensorRecord
+	}
+	var introGeneration uint32
+	for _, key := range wolvesGambitControlledSquadKeys() {
+		record, exists := records[key]
+		if !exists {
+			t.Fatal("cold checkpoint omitted a controlled squad", key)
+		}
+		generation, seed, counts := wolvesGambitSquadWireIdentity(t, record)
+		if generation == nil || *generation == 0 || seed == nil || len(counts) == 0 {
+			t.Fatal("cold checkpoint omitted generation/seed/zero quota", key, generation, seed, counts)
+		}
+		for _, count := range counts {
+			if count != 0 {
+				t.Fatal("cold checkpoint spawned an encounter", key, counts)
+			}
+		}
+		if key.Index == 5 {
+			introGeneration = *generation
+		}
+	}
+	for _, index := range []int{9, 12, 15} {
+		record, exists := records[StorySensorKey{wolvesVault, 2, index}]
+		if !exists {
+			t.Fatal("checkpoint omitted a disabled final actor", index)
+		}
+		r := newBubbleReader(record.Data)
+		reset, present, hasGeneration := r.bit(), r.bit(), r.bit()
+		if !reset || !present || !hasGeneration || r.u(31) == 0 {
+			t.Fatal("checkpoint final actor has no positive cold generation", index)
+		}
+		r.u(5)
+		if r.bit() || r.err != nil {
+			t.Fatal("checkpoint enabled a future final actor", index)
+		}
+	}
+	introRecord, exists := records[StorySensorKey{wolvesVault, 2, 6}]
+	if !exists {
+		t.Fatal("checkpoint omitted the intro fixed actor's unbound baseline")
+	}
+	intro := newBubbleReader(introRecord.Data)
+	intro.bit() // reset
+	if intro.bit() {
+		if intro.bit() {
+			t.Fatal("checkpoint bound the indistinguishable intro fixed actor")
+		}
+		intro.u(5)
+		if intro.bit() || intro.err != nil {
+			t.Fatal("checkpoint enabled the intro fixed actor")
+		}
+	}
+	return introGeneration
+}
+
+// A snapshot builder can invoke ordinary scene initialization itself. Check
+// Reset's retained result first, so that lazy repair cannot hide its bypass.
+func wolvesCheckpointRetainedCold(t *testing.T, core *selectedAccountCore) {
+	t.Helper()
+	for _, key := range wolvesGambitControlledSquadKeys() {
+		squad, exists := core.MissionAuthority[key].(SquadSensorState)
+		if !exists || squad.Generation == nil || *squad.Generation == 0 || squad.SpawnSeed == nil ||
+			squad.DesiredMemberCounts == nil || len(*squad.DesiredMemberCounts) == 0 {
+			t.Fatal("checkpoint reset omitted cold identity before snapshot preparation", key)
+		}
+		for _, count := range *squad.DesiredMemberCounts {
+			if count != 0 {
+				t.Fatal("checkpoint reset prematurely spawned a cohort", key)
+			}
+		}
+	}
+	for _, index := range []int{9, 12, 15} {
+		actor, exists := core.MissionAuthority[StorySensorKey{wolvesVault, 2, index}].(ActorSensorState)
+		if !exists || actor.Enabled || actor.Generation == nil || *actor.Generation == 0 {
+			t.Fatal("checkpoint reset omitted a disabled final actor identity", index)
+		}
+	}
+	intro, exists := core.MissionAuthority[StorySensorKey{wolvesVault, 2, 6}].(ActorSensorState)
+	if !exists || intro.Enabled || intro.Generation != nil {
+		t.Fatal("checkpoint reset bound the intro fixed actor")
+	}
+}
+
+func TestWolvesGambitCheckpointGenerateAndResetPublishColdIdentity(t *testing.T) {
+	fixture := wolvesCheckpointFixture(t)
+	key := StorySensorKey{wolvesVault, 1, 5}
+	for _, sample := range []struct {
+		stage      string
+		cold       bool
+		absentOnly bool
+	}{{"initial-cold", true, false}, {"checkpoint-empty", false, true}, {"checkpoint-positive-sparse", false, false}} {
+		parsed, err := parseSensorInitializationRecords(fixture[sample.stage])
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, record := range parsed.Records {
+			if record.Key != key {
+				continue
+			}
+			found = true
+			generation, seed, counts := wolvesGambitSquadWireIdentity(t, record.initialSensorRecord)
+			if sample.cold {
+				if generation == nil || *generation != 1 || seed == nil || !reflect.DeepEqual(counts, []int16{0}) {
+					t.Fatal("actual initial cold identity changed")
+				}
+			} else if generation != nil || seed != nil || sample.absentOnly && counts != nil ||
+				!sample.absentOnly && !reflect.DeepEqual(counts, []int16{1}) {
+				t.Fatal("actual checkpoint bypass discriminator changed", sample.stage)
+			}
+		}
+		if !found {
+			t.Fatal("captured stage omitted intro", sample.stage)
+		}
+	}
+	d := wolvesGambitDefinition()
+	body, err := d.Checkpoints.Generate("vault")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wolvesCheckpointColdWire(t, body)
+	scene, err := destinationPackageScene(d.Catalog, 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: d.Catalog, Selection: wolvesGambitSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
+	if err := d.Mission.InitializeScene(core, scene); err != nil {
+		t.Fatal(err)
+	}
+	foreign := StorySensorKey{0x12345678, 1, 100}
+	core.MissionAuthority[foreign] = SquadSensorState{Generation: resourcePointer(uint32(9))}
+	boardKey := core.scoreboardSensorKey()
+	board, boardPresent := core.MissionAuthority[boardKey]
+	if err := d.Checkpoints.Reset(core, "vault"); err != nil {
+		t.Fatal(err)
+	}
+	wolvesCheckpointRetainedCold(t, core)
+	body, err = core.buildDestinationSensorSnapshot(128, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wolvesCheckpointColdWire(t, body)
+	if !reflect.DeepEqual(core.MissionAuthority[foreign], SquadSensorState{Generation: resourcePointer(uint32(9))}) ||
+		boardPresent && !reflect.DeepEqual(core.MissionAuthority[boardKey], board) {
+		t.Fatal("checkpoint seeding changed foreign authority or the retained scoreboard")
+	}
+	prior := maps.Clone(core.MissionAuthority)
+	if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(core.MissionAuthority, prior) {
+		t.Fatal("same-attempt refresh reseeded a checkpoint cohort", err)
+	}
+}
+
+func TestAuthoredStrikeCanonicalInitializerPreservesDefaultAndErrors(t *testing.T) {
+	scene, err := destinationPackageScene("wolves-gambit", 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newCore := func() *selectedAccountCore {
+		return &selectedAccountCore{Catalog: "wolves-gambit", Selection: wolvesGambitSelection, Role: SelectedAccountPrimaryStream}
+	}
+	empty := newCore()
+	if err := (authoredStrikeSpec{}).initializeScene(empty, scene); err != nil || empty.MissionAuthority != nil || empty.SensorAuthority != nil {
+		t.Fatal("default nil initializer created authority", err)
+	}
+	spec := wolvesGambitSpec()
+	spec.InitializeCore = nil
+	annotations, commands, err := spec.Initialize(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, got := newCore(), newCore()
+	if err := want.initializeMissionScene(scene, annotations, commands); err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.adapter().InitializeScene(got, scene); err != nil || !reflect.DeepEqual(want.MissionAuthority, got.MissionAuthority) || !reflect.DeepEqual(want.SensorAuthority, got.SensorAuthority) {
+		t.Fatal("nil owned initializer changed ordinary initialization", err)
+	}
+	failure := errors.New("owned initializer refused")
+	calls := 0
+	spec.InitializeCore = func(core *selectedAccountCore, _ packageSceneDefinition) error {
+		calls++
+		actor, exists := core.MissionAuthority[StorySensorKey{wolvesVault, 2, 9}].(ActorSensorState)
+		if !exists || actor.Enabled || actor.Generation != nil {
+			t.Fatal("owned initializer ran before the ordinary disabled actor baseline")
+		}
+		return failure
+	}
+	policy := spec.checkpointPolicy(wolvesGambitSelection, map[string]checkpointEncounter{"vault": {
+		Scene: checkpointScenePolicy{Index: 128, Registry: wolvesCommon}, Phases: []string{"opening"},
+	}}, time.Second, wolvesGambitLifetime)
+	if err := spec.adapter().InitializeScene(newCore(), scene); !errors.Is(err, failure) {
+		t.Fatal("cold initialization discarded owned error", err)
+	}
+	if _, err := policy.Generate("vault"); !errors.Is(err, failure) {
+		t.Fatal("checkpoint generation discarded owned error", err)
+	}
+	if err := policy.Reset(newCore(), "vault"); !errors.Is(err, failure) || calls != 3 {
+		t.Fatal("checkpoint reset skipped the same owned initializer", err, calls)
+	}
+	spec.Initialize = func(packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+		return nil, nil, failure
+	}
+	if err := spec.initializeScene(newCore(), scene); !errors.Is(err, failure) || calls != 3 {
+		t.Fatal("ordinary initialization failure still ran the owned hook", err, calls)
+	}
+}
+
+func TestWolvesGambitCheckpointWholeWriteThenReceivedSeedAndFreshSparseTerminal(t *testing.T) {
+	fixture := wolvesCheckpointFixture(t)
+	a, primary, join, written := wolvesGambitRecordingPrimary(t)
+	advance := func(request SelectedAccountRequest) {
+		t.Helper()
+		runTriggerAdmissionRequest(t, primary, request)
+		if err := primary.flushSelectedAccountPublication(t.Context(), primary.selectedCore); err != nil {
+			t.Fatal(err)
+		}
+	}
+	advance(NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	advance(movieCurrentRequest(join, 24, 0x2ea8fb98))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 3, 1, true, false))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 3, 2, true, true))
+	advance(movieCurrentRequest(join, 16, EmptyDefinitionHash))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 2, 3, true, true))
+	advance(wolvesGambitGenerationTrigger(t, primary, 32, 201))
+	advance(movieCurrentRequest(join, 128, EmptyDefinitionHash))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 16, 4, true, true))
+	advance(wolvesGambitGenerationTrigger(t, primary, 30, 202))
+	advance(wolvesGambitGenerationTrigger(t, primary, 29, 203))
+	if a.game.Snapshot().State["phase"] != "opening" {
+		t.Fatal("normal route failed before the checkpoint boundary")
+	}
+	// Exercise the actual policy reset and whole writer boundary. The captured
+	// death/retry metadata above qualifies this boundary; these offline calls
+	// do not claim another native death or retroactively credit its terminal.
+	d := wolvesGambitDefinition()
+	primary.mu.Lock()
+	err := d.Checkpoints.Reset(core, "vault")
+	primary.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wolvesCheckpointRetainedCold(t, core)
+	body, err := core.buildDestinationSensorSnapshot(128, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	generation := wolvesCheckpointColdWire(t, body)
+	beforeWrite := len(written())
+	if err := primary.sendSelectedAccountResponsesAndWait(t.Context(), []SelectedAccountResponse{NewSelectedAccountResponse(primary.serviceToken, SASensorAuthUpdate, body)}); err != nil {
+		t.Fatal(err)
+	}
+	committed := false
+	for _, row := range written()[beforeWrite:] {
+		committed = committed || bytes.Equal(row.Body, body)
+	}
+	if !committed {
+		t.Fatal("checkpoint cold baseline was not committed as a whole write")
+	}
+	if err := a.game.Dispatch(t.Context(), game.Event{ID: "offline-owned-checkpoint-death", Type: "combat.report", Data: map[string]any{"kind": "death", "solo": true, "xp": 0}}); err != nil {
+		t.Fatal(err)
+	}
+	epoch := a.game.Snapshot().State["sceneEpoch"].(float64) + 1
+	if err := a.game.Dispatch(t.Context(), game.Event{ID: "offline-owned-checkpoint-retry", Type: "strike.checkpoint.retry", Data: map[string]any{"scene": "vault", "epoch": epoch}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.drain(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 16, 1, true, false))
+	advance(startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 16, 2, true, true))
+	key := StorySensorKey{wolvesVault, 1, 5}
+	demand := core.MissionAuthority[key].(SquadSensorState)
+	if demand.Generation == nil || *demand.Generation != generation || !reflect.DeepEqual(*demand.DesiredMemberCounts, []int16{1}) {
+		t.Fatal("post-checkpoint Started demand lost its delivered cold identity", demand)
+	}
+	before := maps.Clone(core.MissionAuthority)
+	terminal := NewSelectedAccountRequest(primary.serviceToken, SAKind06, fixture["current-terminal-sparse"], 0)
+	advance(terminal)
+	if len(core.squadGenerationProofs) != 0 || len(a.game.Snapshot().State["squads"].(map[string]any)) != 0 {
+		t.Fatal("checkpoint terminal borrowed its generation before the received native seed")
+	}
+	advance(wolvesGambitGenerationSense(t, primary, &generation, 1, 0))
+	advance(terminal)
+	squads := a.game.Snapshot().State["squads"].(map[string]any)
+	intro, ok := squads["sq_intro_cap"].(map[string]any)
+	if !ok || intro["cleared"] != true || len(squads) != 1 || a.game.Snapshot().State["openingCleared"] == true {
+		t.Fatal("fresh seeded post-checkpoint terminal did not clear only intro", squads)
+	}
+	for _, other := range wolvesGambitControlledSquadKeys() {
+		prior := before[other].(SquadSensorState)
+		now := core.MissionAuthority[other].(SquadSensorState)
+		if !reflect.DeepEqual(prior.Generation, now.Generation) || !reflect.DeepEqual(prior.SpawnSeed, now.SpawnSeed) || other != key && !reflect.DeepEqual(prior, now) {
+			t.Fatal("post-checkpoint clear changed a remaining cohort", other)
+		}
+	}
+	revision := a.game.Snapshot().Revision
+	advance(terminal)
+	if a.game.Snapshot().Revision != revision {
+		t.Fatal("duplicate post-checkpoint terminal earned a second occurrence")
+	}
+}
+
+// Scenario80fe00cd's retained scene slices assign Ruins to map2 and Vault to
+// map16. Check the complete generated F16 record rather than only retained
+// authority: the phase lifetime factory defaults to the opening Headlands map3.
+func TestWolvesGambitCheckpointGeneratedLifetimeUsesAuthoredMap(t *testing.T) {
+	_, raw := wolvesFixture(t)
+	definition := wolvesGambitDefinition()
+	for _, tc := range []struct {
+		name, entryTag, stateHash string
+		index, mapBubble, phase   int32
+	}{{"ruins", "80fe00d4", "44b80c4f", 16, 2, 1}, {"vault", "80fe00f8", "64f2a0c1", 128, 16, 2}} {
+		t.Run(tc.name, func(t *testing.T) {
+			scene, err := destinationPackageScene(definition.Catalog, tc.index)
+			if err != nil || scene.MapBubble != tc.mapBubble || scene.StateIndex != 0 || scene.EntryTag != tc.entryTag || scene.StateHash != tc.stateHash {
+				t.Fatal("retained authored scene/map join changed", scene, err)
+			}
+			body, err := definition.Checkpoints.Generate(tc.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			records, err := readInitialSensorRecords(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			life, err := readActivityLifetimeRecord(records[StorySensorKey{wolvesCommon, 16, 3}])
+			phaseHash := wolvesWord(t, raw, "80fe00cd", 0xa40+int(tc.phase)*8)
+			if err != nil || life.MapBubble != tc.mapBubble || life.Phase != ActivityLifetimeInitial ||
+				life.PhaseIndex != tc.phase || life.PhaseHash != phaseHash ||
+				life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+				t.Fatal("generated checkpoint lifetime has wrong authored map or phase/spawn", life, err)
+			}
+		})
+	}
+}
+
+func TestAuthoredCheckpointGeneratedLifetimePreservesRulingHouseMap(t *testing.T) {
+	// Independent source roster, unchanged Ruling House scene and entry phase.
+	fixture := rulingHouseSource(t)
+	found := false
+	for _, scene := range fixture.Scenes {
+		if scene.MapBubble == 4 && scene.StateIndex == 0 {
+			found = true
+			if scene.EntryTag != "80cb8092" || scene.StateHash != "b70d5af2" {
+				t.Fatal("retained Kings Watch map changed", scene)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("retained Kings Watch scene is absent")
+	}
+	body, err := rulingHouseDefinition().Checkpoints.Generate("kings-watch")
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err := readInitialSensorRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	life, err := readActivityLifetimeRecord(records[StorySensorKey{rulingHouseCommon, 16, 3}])
+	if err != nil || life.MapBubble != 4 || life.Phase != ActivityLifetimeInitial || life.PhaseIndex != 3 ||
+		life.PhaseHash != 0x43eacce8 || life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+		t.Fatal("generated Ruling House lifetime changed map or phase/spawn", life, err)
 	}
 }

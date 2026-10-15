@@ -59,6 +59,8 @@ type selectedAccountCore struct {
 	aKellRisingWalkerTerminal  *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
 	squadGenerationProofs      map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
 	freshSquadSenseGenerations map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
+	actorGenerationProofs      map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
+	freshActorSenseGenerations map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
 	PlayerSenseOwners          map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
 	passengerSenseRetired      map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
 	InspirationRefresh         *int32

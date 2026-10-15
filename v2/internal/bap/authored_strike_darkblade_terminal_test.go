@@ -185,7 +185,7 @@ func TestAuthoredStrikeOrdinaryCoalescedTerminalNeedsPriorCurrentWitness(t *test
 			}
 			demand := ActorSensorState{Enabled: true, Generation: resourcePointer(trial.generation)}
 			session := &Session{restorationSocket: 1, selectedCore: &selectedAccountCore{
-				Catalog: "sunless-cell", Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true,
+				Catalog: "sunless-cell", Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true, Published: true,
 				Join:             SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x2000000011f35ec8}},
 				MissionAuthority: map[StorySensorKey]missionSensorState{key: demand},
 			}}
@@ -222,7 +222,9 @@ func TestAuthoredStrikeOrdinaryCoalescedTerminalNeedsPriorCurrentWitness(t *test
 					}
 					continue
 				}
-				if err := activity.authoredStrikeInput(t.Context(), session, SelectedAccountRequest{Kind: frame.RequestKind, Body: body}, scenes); err != nil {
+				request := SelectedAccountRequest{Kind: frame.RequestKind, Body: body}
+				commitActorInputForTest(t, session.selectedCore, request)
+				if err := activity.authoredStrikeInput(t.Context(), session, request, scenes); err != nil {
 					t.Fatal(err)
 				}
 			}

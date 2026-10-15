@@ -127,6 +127,7 @@ func queensRansomInitial(scene packageSceneDefinition) ([]namedSensorInitialStat
 	if err != nil {
 		return nil, nil, err
 	}
+	annotations = append(annotations, queensRansomTimedBlockInitial(scene)...)
 	for _, sensor := range scene.Sensors {
 		key, err := sensor.sensorKey()
 		if err != nil {
@@ -249,16 +250,25 @@ func queensRansomEffects(command game.Command, snapshot map[string]any) ([]story
 	case "ascend":
 		commands := queensRansomTriggerCommands("ascend")
 		if snapshot["scene"] == "juncture" {
+			shieldTarget := float32(0)
+			if snapshot["phase"] == "ascend" && snapshot["lowerCleared"] == true &&
+				snapshot["liftActivated"] == true && snapshot["ascended"] != true && snapshot["completed"] != true {
+				// Native A0 blocks the beam entrance; the same motion1 update
+				// used by the B1 trial permits ordinary passage and ascent.
+				shieldTarget = 1
+			}
 			// Keep the already activated console enabled for its motion
 			// consumer. A new scene must not update an old local device.
 			commands = append(commands,
-				queensRansomDevice(queensRansomLower, "o_gravlift_shield_controller", 0),
+				queensRansomDevice(queensRansomLower, "o_gravlift_shield_controller", shieldTarget),
 				queensRansomLiftBeam(),
 				queensRansomDevice(queensRansomLower, "pf_tower_elevator._object", 1))
 		}
 		return commands, nil
 	case "chasm":
-		return queensRansomTriggerCommands("chasm"), nil
+		commands := queensRansomTriggerCommands("chasm")
+		commands = append(commands, queensRansomTimedBlockCommands(snapshot)...)
+		return commands, nil
 	case "boss-approach":
 		return queensRansomTriggerCommands("boss"), nil
 	case "skolas":

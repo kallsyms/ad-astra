@@ -28,6 +28,9 @@ func (core *selectedAccountCore) admitSenseSequence(record StorySenseRecord) boo
 	if record.Sensor == core.primaryPlayerSensorKey() && core.missionPlayerSequence != nil {
 		return core.admitMissionPlayerSequence(record)
 	}
+	if demand, owned := core.MissionAuthority[record.Sensor].(ActorSensorState); record.Sensor.Variant == 2 && owned && demand.Generation != nil {
+		return core.admitActorSenseSequence(record, demand)
+	}
 	if demand, owned := core.MissionAuthority[record.Sensor].(SquadSensorState); record.Sensor.Variant == 1 && owned && demand.Generation != nil {
 		observed, valid := record.SquadState()
 		if !valid || record.Sequence == 0 {

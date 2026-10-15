@@ -393,6 +393,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		core.Senses = map[StorySensorKey]StorySenseRecord{}
 	}
 	core.freshSquadSenseGenerations = nil
+	core.freshActorSenseGenerations = nil
 	changedAuthority := map[StorySensorKey]int32{}
 	for recordIndex, record := range update.Records {
 		if !core.admitSenseSequence(record) {
@@ -400,6 +401,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		}
 		core.Senses[record.Sensor] = record
 		core.noteCommittedSquadSense(record, recordIndex)
+		core.noteCommittedActorSense(record, recordIndex)
 		if record.Sensor.Variant == 37 {
 			if core.passengerSenseRetired == nil {
 				core.passengerSenseRetired = map[StorySensorKey]bool{}

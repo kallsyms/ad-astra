@@ -90,6 +90,7 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		}
 	}
 	squadSenses := core.committedStrikeSquadSenses(senseUpdate, authority)
+	actorSenses := core.committedStrikeActorSenses(senseUpdate, authority)
 	join := session.resourceJoinGeneration
 	var cohortScope authoredStrikeActorCohortScope
 	if role == 1 && len(scene.actorCohorts) != 0 {
@@ -129,6 +130,13 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			if record.Sensor.Variant == 1 {
 				var fresh bool
 				record, fresh = squadSenses[committedSquadSenseKey{record.Sensor, record.Sequence, recordIndex}]
+				if !fresh {
+					continue
+				}
+			}
+			if record.Sensor.Variant == 2 {
+				var fresh bool
+				record, fresh = actorSenses[committedActorSenseKey{record.Sensor, record.Sequence, recordIndex}]
 				if !fresh {
 					continue
 				}

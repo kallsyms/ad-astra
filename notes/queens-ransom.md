@@ -7,6 +7,8 @@ scenario80fe006c has primary checksumf51a71bc/worlde24950ec. All27 scenes and
 descriptors are different counts. Registration coverage is independent of the
 mission's selected bindings and finite encounter policy.
 
+The [assisted current level40 mission pass](../captures/rpcs3/analysis/20261014-queens-ransom-native-completion/independent-final-review.json) is accepted: actual nonlethal Skolas capture, once4000 XP/history148/owned39128 credit, Results9 kills/2 precision/3 deaths, held Continue to actual Venus Orbit and a subsequent responsive character menu. Original player limits were restored after capture and owned109 client/server/helpers stopped. Earned restarts, guarded source-floor travel, player/Super/ammo/aim and positive enemy BODY assists are explicit. Ordinary timed-platform traversal, unaided play and retail parity remain unproved.
+
 The source names Waking Ruins224/map28, Citadel32/map4, Juncture96/map12 and
 Terminus192/map24. Opening at Waking Ruins with empty/default spawn selection
 is reconstructed. The later normal trial accepted actual224/content28
@@ -29,10 +31,13 @@ include-player filter and a matching inactive revision1 activation acknowledgeme
 Object tokencce30769 is distinct from an interaction incident token; none is
 invented. Device component80aad787 binds `dg_m09_bridgelock`; mission F4:18
 binds the same component to `grav_lift_tower`. Shield80bb61bc binds
-`venus_lower_tower_gravlift_shield`. Existing native motion channel2 applies;
-target polarity, visible movement and passage still need actual215 validation.
-Lift motion updates remain scoped to actual Juncture and retain the activated
-console's enabled authority.
+`venus_lower_tower_gravlift_shield`. The accepted
+[normal373d correction](../captures/rpcs3/analysis/20261014-wolves-queens-canonical-shield-platform-normal-composition/independent-normal-review.json)
+opens that shield's motion channel1 only after earned Juncture ascend, retaining
+the activated console's enabled authority. [Actual lift ascent](../captures/rpcs3/analysis/20261014-queens-ransom-shield-dispatch-native-ascent/independent-native6-ascent-review.json)
+is accepted. Earned Terminus/chasm initializes ten authored timed-platform
+controllers with the native timer graph unchanged; their publication does not
+by itself prove ordinary traversal.
 
 Capture F40:91 config80fe77b3 binds directly to8a595800:F2:21. That actor's
 member is2deffd64, combat identity48aaa134, own template80fe78dc. Its own AI
@@ -41,7 +46,7 @@ afb11a12. Selecting that task as capture and positive quantizedBODY<=3 are
 explicit reconstructions. The policy requires a newer positive decline from
 above3 in the current authority lifetime, publishes the typed command, and
 waits for newer bound retirement. Sparse generation is accepted only through
-the cached current-authority generation; a replacement cannot inherit the
+the independently received cached native generation matching current authority; a replacement cannot inherit the
 baseline. Ordinary kill, first low/default getter, stale observer and retirement
 alone cannot complete capture. No sensed F40 completion callback is invented.
 
@@ -49,13 +54,18 @@ The [exact quest declaration](../captures/ps3/analysis/20261013-queens-ransom-qu
 joins owned kind39128/publicfc66feb3, item80a62fc0, selector909/objective02a6f154
 and history148/public323302c3/runtime0128. The accepted217 baseline has no
 matching owned quest. Only an active, incomplete, exact owned quest can receive
-future mission credit. The [offset clarification](../captures/ps3/analysis/20261013-queens-ransom-quest-declarations/offset-label-addendum.json)
+mission credit. The [offset clarification](../captures/ps3/analysis/20261013-queens-ransom-quest-declarations/offset-label-addendum.json)
 keeps payload/count target200 separate from the class word196. One typed zero
-setup ran on the stopped disposable baseline; earned215 credit remains pending.
+setup ran on the stopped disposable baseline. Final215 completion credits this exact owned objective once, values0→1/revision1→2; no expanded quest/NPC chain is claimed.
 
 The historical [walkthrough](https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/queens-ransom)
 provides the route/capture behavior and ordinary4000XP fallback. It is not an
 installed reward quantity or a grant of items, reputation or Prison of Elders
 access. Source has no F6 descriptor; that alone does not prove the absence of
-an automatic follow-up. Actual capture, Results, once rewards and native ending
-remain unvalidated.
+an automatic follow-up. Assisted lower clears, lift/ascent and chasm progression
+are preserved through exact earned continuations. The [upper933 milestone](../captures/rpcs3/analysis/20261014-queens-ransom-direct9-upper-cleared/independent-upper-milestone-review.json)
+adds the three upper enemies and boss approach: native front quotas[1,1] and
+Captain quota[1], matching once persisted receipts, stats7 kills/2 precision/
+2 deaths/5 primary, and no awards. Two positive BODY preconditions, player,
+aim, Super and guarded travel assistance are explicit. Five C12 bodies remain
+opaque, limiting individual combat attribution. Both Servitors subsequently reach consumed[1] under nativeG1 with matched actual rifle input and once receipts. Skolas receives nativeG1 explicitly at seq2, real damage14/seq53, strictly-positive BODY0.30/native5/seq85, actual4/seq86→3/seq240, typed F40:91 taskd5b8056c/state9a5f60c9, then newer bound retirement242. Wire task generation2 is separate from policy epoch4; sparse field34 is not generation. No Skolas kill is counted. Final1243/be540 contains completed postgame,9 kills/2 precision/3 deaths/7 primary, two unique mission/quest awards and empty pending queues. One4000 XP award is projected into progression slots3/5, with no item/NPC reward claim. The final49-table audit preserves all old gameplay instances/events/receipts/awards and all102 items; only six expired login sessions/keys are deleted by normal newlogin cleanup. All were expired by login2654, while the last expires after server launch. The third death follows premature player-health restoration; fresh ownership is requalified and baseline65/65/85/85 is restored after capture. Actual Orbit images precede later rendered menu response; the last menu-close command has no verified after-close view.

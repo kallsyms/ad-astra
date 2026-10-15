@@ -160,7 +160,13 @@
         project();
         finish();
     }
-    ctx.on("strike.actor", function(event) { spear(event, false, false); });
+    ctx.on("strike.actor", function(event) {
+        if (ctx.state.phase === "finale" &&
+            (event.name === "captain-left" || event.name === "captain-right") && common.accept(ctx.state, event)) {
+            common.observeActor(ctx.state, event);
+        }
+        spear(event, false, false);
+    });
     ctx.on("strike.actor.killed", function(event) { spear(event, true, false); });
     ctx.on("strike.actor.destroyed", function(event) { spear(event, false, true); });
     ctx.on("strike.observation.restarted", function() {

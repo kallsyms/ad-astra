@@ -11,7 +11,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestQueensRansomActualLiftAcknowledgementEnablesOnlyOwnBeam(t *testing.T) {
+func TestQueensRansomActualLiftAcknowledgementOpensOwnShieldAndBeam(t *testing.T) {
 	queensRansomRegisterForTest(t)
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
@@ -23,9 +23,9 @@ func TestQueensRansomActualLiftAcknowledgementEnablesOnlyOwnBeam(t *testing.T) {
 		t.Fatal(err)
 	}
 	activity := main.missionInstance()
-	primary, join := admitTriggerReporter(t, main, "ransom-lift-primary", 215)
+	primary, join := admitQueensShieldPrimary(t, main, "ransom-lift-primary", 215)
 	core := primary.selectedCore
-	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
 	for index, tuple := range []struct {
 		current, content int32
 	}{{224, 28}, {96, 12}} {
@@ -38,9 +38,9 @@ func TestQueensRansomActualLiftAcknowledgementEnablesOnlyOwnBeam(t *testing.T) {
 			Requested: &worldReference{bubbleReference: bubbleReference{Index: -1, Ordinal: -1, Hash: EmptyDefinitionHash}},
 			State:     resourcePointer(int8(0)),
 		})
-		runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
-		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), tuple.content, uint32(index*2+1), true, false))
-		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), tuple.content, uint32(index*2+2), true, true))
+		runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+		runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), tuple.content, uint32(index*2+1), true, false))
+		runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), tuple.content, uint32(index*2+2), true, true))
 	}
 	if !core.Story.Started || activity.game.Snapshot().State["scene"] != "juncture" {
 		t.Fatal("ordinary current96/content12 admission failed")
@@ -69,9 +69,7 @@ func TestQueensRansomActualLiftAcknowledgementEnablesOnlyOwnBeam(t *testing.T) {
 			"quota": group.counts, "consumedByTemplate": group.counts,
 		})
 	}
-	if err := activity.drain(t.Context()); err != nil {
-		t.Fatal(err)
-	}
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
 	beamKey := StorySensorKey{queensRansomMission, 4, 18}
 	shieldKey := StorySensorKey{queensRansomLower, 4, 0}
 	deviceFields := func(key StorySensorKey) ObjectArgumentFields {
@@ -104,12 +102,16 @@ func TestQueensRansomActualLiftAcknowledgementEnablesOnlyOwnBeam(t *testing.T) {
 		fixture.Records[0].Frame != 1470 || fixture.Records[1].Frame != 2593 {
 		t.Fatal("independent captured lift fixture", err)
 	}
+	var acknowledgedRows []SelectedAccountResponse
 	for index, record := range fixture.Records {
 		body, err := hex.DecodeString(record.Body)
 		if err != nil {
 			t.Fatal(err)
 		}
-		runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SAKind06, body, 0))
+		rows := runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SAKind06, body, 0))
+		if index == 1 {
+			acknowledgedRows = rows
+		}
 		if index == 0 && activity.game.Snapshot().State["liftActivated"] == true {
 			t.Fatal("native inactive baseline enabled the lift")
 		}
@@ -124,16 +126,44 @@ func TestQueensRansomActualLiftAcknowledgementEnablesOnlyOwnBeam(t *testing.T) {
 		beam.Channel2Target != 1 || beam.Channel2Revision <= before.Channel2Revision {
 		t.Fatal("earned lift acknowledgement did not enable both beam channels", beam)
 	}
-	if shield.Channel2Target != 0 || shield.Channel0Target != 0 || shield.Channel0Revision != 0 {
-		t.Fatal("beam enable update changed independent shield intent", shield)
+	if shield.Channel2Target != 1 || shield.Channel0Target != 0 || shield.Channel0Revision != 0 {
+		t.Fatal("earned ascent did not open only the own shield motion channel", shield)
+	}
+	wholeShield := 0
+	retained := core.MissionAuthority[shieldKey].(ObjectInitialState)
+	for _, row := range acknowledgedRows {
+		if row.RowKind != SASensorAuthUpdate {
+			continue
+		}
+		parsed, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal("whole acknowledged effect did not parse", err)
+		}
+		for _, record := range parsed.Records {
+			if record.Key != shieldKey {
+				continue
+			}
+			reader := newBubbleReader(record.Data)
+			wanted, err := retained.record(reader.bit())
+			if err != nil || reader.err != nil || !reflect.DeepEqual(wanted, record.initialSensorRecord) {
+				t.Fatal("whole-written shield differs from retained typed authority", err)
+			}
+			wholeShield++
+		}
+	}
+	if wholeShield != 1 {
+		t.Fatal("actual lift acknowledgement did not whole-write one shield update", wholeShield)
 	}
 	body, err := hex.DecodeString(fixture.Records[1].Body)
 	if err != nil {
 		t.Fatal(err)
 	}
-	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SAKind06, body, 0))
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SAKind06, body, 0))
 	if got := deviceFields(beamKey); got != beam {
 		t.Fatal("duplicate acknowledged report restarted beam interpolation", got, beam)
+	}
+	if got := deviceFields(shieldKey); got != shield {
+		t.Fatal("duplicate acknowledgement restarted shield motion", got, shield)
 	}
 }
 

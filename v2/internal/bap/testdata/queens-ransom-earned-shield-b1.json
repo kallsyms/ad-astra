@@ -1,0 +1,103 @@
+{
+  "evidence_kind": "Independent source-bound expected complete effect intent, reproduced from frozen private B1 and retained A0/B1 source/native evidence. This is not a byte replay or claimed identical motion revision.",
+  "scope": {
+    "phase": "ascend",
+    "scene": "juncture",
+    "lowerCleared": true,
+    "liftActivated": true,
+    "ascended": false,
+    "completed": false
+  },
+  "commands": [
+    {
+      "role": 1,
+      "registry": 1395546675,
+      "name": "phase_lower_tower_main.pf_enter_lower_tower._player_trigger",
+      "family": 29,
+      "trigger_enabled": false
+    },
+    {
+      "role": 1,
+      "registry": 1395546675,
+      "name": "phase_tower_cross.pf_ascend_tower._player_trigger",
+      "family": 29,
+      "trigger_enabled": true
+    },
+    {
+      "role": 1,
+      "registry": 1395546675,
+      "name": "phase_tower_cross.pf_cross_chasm._player_trigger",
+      "family": 29,
+      "trigger_enabled": false
+    },
+    {
+      "role": 1,
+      "registry": 1395546675,
+      "name": "phase_tower_find.pf_find_boss._player_trigger",
+      "family": 29,
+      "trigger_enabled": false
+    },
+    {
+      "role": 1,
+      "registry": 624770150,
+      "name": "o_gravlift_shield_controller",
+      "family": 4,
+      "targets": [
+        {
+          "Channel": 2,
+          "Target": 1,
+          "Immediate": false
+        }
+      ]
+    },
+    {
+      "role": 1,
+      "registry": 1395546675,
+      "name": "phase_lower_tower_elevator.invisible_device_networked",
+      "family": 4,
+      "targets": [
+        {
+          "Channel": 0,
+          "Target": 1,
+          "Immediate": false
+        },
+        {
+          "Channel": 2,
+          "Target": 1,
+          "Immediate": false
+        }
+      ]
+    },
+    {
+      "role": 1,
+      "registry": 624770150,
+      "name": "pf_tower_elevator._object",
+      "family": 4,
+      "targets": [
+        {
+          "Channel": 2,
+          "Target": 1,
+          "Immediate": false
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-probe/owner/receipt.json",
+      "sha256": "93fae00752dc874769711d020794d162ea3b0b793832b45492ca67ca6a35beca"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-probe/native-passage-transition/independent-b1-native-review.json",
+      "sha256": "32a97b61c2e4b2aa52f75eec6cf4d145213b54dcb5607971b2bcd66c0cf57659"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-shield-dispatch-native-ascent/independent-native6-ascent-review.json",
+      "sha256": "0c828fec1a9d88da9b29b133504a17127084ef5f0972c184d15407e6630cb944"
+    }
+  ],
+  "native_limits": [
+    "Exact lower shield motion current/target 1 allowed ordinary passage; beam power/motion stayed 1 and all other effects were held fixed.",
+    "Owned F29:40 ascent serial827409724 and settled upper physics independently qualified; no upper load0 or general device polarity inferred."
+  ]
+}

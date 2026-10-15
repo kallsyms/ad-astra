@@ -267,7 +267,7 @@ func newCerberusGoliathRecordedTrial(t *testing.T) *cerberusGoliathRecordedTrial
 		t.Fatal("installed fixed-member binding differs from native fixture", binding)
 	}
 	trial.session = &Session{restorationSocket: 1, selectedCore: &selectedAccountCore{
-		Catalog: spec.Catalog, Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true,
+		Catalog: spec.Catalog, Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true, Published: true,
 		Join:             SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x2000000011f35ec8}},
 		MissionAuthority: map[StorySensorKey]missionSensorState{key: ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(1))}},
 	}}
@@ -345,6 +345,7 @@ func TestCerberusGoliathRecordedTerminalProgression(t *testing.T) {
 				if scenario.name == "malformed terminal" && index == 7 {
 					request.Body = request.Body[:len(request.Body)-1]
 				}
+				commitActorInputForTest(t, trial.session.selectedCore, request)
 				if err := trial.adapter.Input(t.Context(), trial.activity, trial.session, request); err != nil {
 					t.Fatal(err)
 				}

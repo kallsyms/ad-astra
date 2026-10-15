@@ -180,7 +180,7 @@ func TestAuthoredStrikeVehicleDestructionNeedsPriorLifetimeAndLaterRetirement(t 
 				character++
 			}
 			session := &Session{restorationSocket: 1, selectedCore: &selectedAccountCore{
-				Catalog: "shield-brothers", Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true,
+				Catalog: "shield-brothers", Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true, Published: true,
 				Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: character}},
 				MissionAuthority: map[StorySensorKey]missionSensorState{key: ActorSensorState{
 					Enabled: true, Generation: resourcePointer(trial.generation)}},
@@ -204,6 +204,7 @@ func TestAuthoredStrikeVehicleDestructionNeedsPriorLifetimeAndLaterRetirement(t 
 					continue
 				}
 				request := tankFixtureRequest(t, fixture, index)
+				commitActorInputForTest(t, session.selectedCore, request)
 				if err := activity.authoredStrikeInput(t.Context(), session, request, scenes); err != nil {
 					t.Fatal(err)
 				}

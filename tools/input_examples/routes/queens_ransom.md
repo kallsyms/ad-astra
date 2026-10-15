@@ -130,7 +130,8 @@ posture as a relocation origin or retry its uncertain physics.
 After the interaction, the lift's motion channel2 reached1 while its power
 channel0 remained0. The accepted normal correction emits channel0target1 only
 for `grav_lift_tower` during ascend and keeps the independent shield intent
-unchanged. Physical lift ascent is still pending. The source proof and actual
+unchanged. This initially powered beam did not establish physical ascent; the
+later shield passage and actual upper floor are recorded below. The source proof and actual
 interaction are retained in
 [the lift discriminator](../../../captures/ps3/analysis/20261014-queens-ransom-lift-enable-discriminator/receipt.json)
 and
@@ -162,3 +163,43 @@ See the
 [B1 passage and transition](../../../captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-probe/native-passage-transition/receipt.json)
 and
 [private dispatch correction](../../../captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-dispatch-correction/owner/receipt.json).
+
+October14 corrected private6 completed the real lift ascent. Ordinary forward
+movement from the measured console floor entered Current192/Ordinal192 with
+content24 Started, then settled at the independently qualified upper floor
+[449.318359,-40.002953,375.976044]. The own F29:40 ascent trigger advanced the
+saved state to revision528, Terminus/chasm. This does not add an upper load0
+observation or transfer the previous failed561 lifetime. See the
+[actual ascent and upper physics](../../../captures/rpcs3/analysis/20261014-queens-ransom-shield-dispatch-native-ascent/receipt.json).
+
+A short visual survey advanced to[452.958466,-40.002953,376.008911] and stopped
+at the chasm without jumping. Ten source-authored timed-block controllers
+4c527387:F4:0..9 had neither positive authority nor native entity handles.
+The accepted normal correction constructs them only during earned
+Terminus/chasm, retaining their native templates, omitted arguments and local
+timer graph. It sets no motion or timer value. Fresh entity appearance, actual
+platform cycles and ordinary chasm-trigger crossing remain to be validated;
+their source origins are not qualified landing points. See the
+[timed-block source and authority gap](../../../captures/ps3/analysis/20261014-queens-ransom-timed-blocks-authority-gap/receipt.json)
+and [accepted normal composition](../../../captures/rpcs3/analysis/20261014-wolves-queens-canonical-shield-platform-normal-composition/independent-normal-review.json).
+
+October14 new7 admission now has actual Current192/Ordinal192/load0 and content24 Ready-only657→Started686. All ten timed-block controllers become native generation1/enabled, with distinct entity handles; owner/Luna saw visible cycles. Two real ordinary Lift attempts fell and are retained as negatives, adding two deaths. The previously measured449.318/-40.003/375.976 floor independently passed fresh respawn physics and an original guarded hop. No more visual jump attempts are planned. The nearest finite source-qualified upper far-side face is726.4418026/-22.0825177/382.8522206; it lies286.55m from the fresh supported spawn and inside the exact source chasm trigger. A bounded300m diagnostic allowance is separate from the normal250m helper policy. This point is a source candidate until original native landing/physics qualify, and any hop-triggered crossing must be labeled assisted rather than an ordinary jumping-sequence pass. See the native presence packet and preserved jump negatives under `captures/rpcs3/analysis/20261014-queens-ransom-chasm-readmission-platform-presence/` and `20261014-queens-ransom-timed-blocks-jump-negative/`.
+
+
+October14 known far-side floor: source compound634/asset8100f8da/primitive47
+qualified[726.4418026358112,-22.08251770356344,382.8522206301404]. The single
+root-authorized300m diagnostic applied once; separate stationary native physics
+confirmed[726.441772,-22.082518,382.852234], eye1.65/zero velocity. An ordinary0.3s
+east step then earned actual chasmF29:41. This is assisted traversal, not an
+ordinary timed-platform pass. Fresh source/world/owner/fullphysics and a newly
+lifetime-bound one-call shim are required for a later distance>250m recovery.
+Never reuse the old PID-bound wrapper or retry an uncertain write. Strict654
+preserves this chasm fact and both actual falls; no chasm callback must be
+replayed. The remaining upper demands are frontF1:3[1,1] and CaptainF1:8[1],
+followed by the two High Servitors and the independent nonlethal capture gate.
+
+October14 continuation9 completed the upper encounter and boss ending. From the known far floor, ordinary forward movement along the current combat heading descended to the upper floor around[718.91,-37.09,373.35]. Genuine attacks cleared the front quota[1,1] and Captain[1]. The earned933 snapshot preserves these clears and named stats7kills/2precision/2deaths/5primary; no upper replay is required on a later earned recovery.
+
+The source boss triggerF29:43 references F58:61, approximatelyx824.42..853.38/y-60.68..-20.68/z378.98..396.98. Sourcefloor499 at[815.651,-38.798,384.171] passed native landing but its east walk hit a wall before the trigger. Do not reuse that point as a proven approach path. The finite source inside-floor70 at[830.20573859,-38.47263519,384.22929627] passed original guards and independent stationary native physics, then earned the actual boss callback by assisted travel. Reuse [the bounded boss route](queens_ransom_terminus_boss_approach.json) with fresh loadedCurrent192/owner/physics/distance checks; an uncertain write is never retried. A later respawn return applied once but failed its orientation postcheck; separate original full physics qualified its exact position/zero velocity, without retry.
+
+Both High Servitors then cleared through positive BODY preconditioning and real gunfire. Skolas first took actual damage before assistance, producing a bound nativeBODY14. A0.30 remaining-fraction BODY write published boundBODY5, safely above3; real bounded gun bursts declined through4 to positive3, followed the own capture command and newer bound retirement. Native9 used health/Super/ammo assists and assisted floor travel. One early player-health restoration caused a third death; fresh respawn ownership was qualified and health assistance resumed through combat. Health limits restored successfully after completion. Visible Results were9kills/2precision/3deaths; heldTriangle4s/release departed to visibleVenusOrbit; a later Start opened the rendered Titan character menu and proved native UI response. The last menu-close command has no verified after-close screenshot. Rewards credited4000XP once to each established slot3/5, history148 and owned39128 objective1. Keep the nonlethal above3→positive≤3 gate and disclose assistance; this is not an ordinary timed-platform traversal pass.

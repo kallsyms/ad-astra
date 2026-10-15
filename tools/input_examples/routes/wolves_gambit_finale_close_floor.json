@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "mission": "Wolves220 source-qualified close floor for the final encounter",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "0894808ca90d10f4b3a6a406",
+  "hops": [
+    {
+      "id": "finale-close-source-floor",
+      "position": [
+        105.49059610001314,
+        51.75219695467242,
+        -148.42428505981604
+      ],
+      "from_bubble": 128,
+      "to_bubble": 128,
+      "required_loaded_bubble": 128,
+      "preserve_view": true,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "actions": [],
+      "dwell_seconds": 1,
+      "source_evidence": "captures/ps3/analysis/20261014-wolves-gambit-finale-close-floor/receipt.json",
+      "note": "One original guarded position write only; require fresh owned full physics and stop on any uncertain result. Actual combat is separate."
+    }
+  ],
+  "evidence": "captures/rpcs3/analysis/20261014-wolves-gambit-earned25651-finale/owner-native-combat/receipt.json",
+  "source": {
+    "compound": "8100ad82",
+    "asset": "8100f93c",
+    "instance": 793,
+    "primitive": 63,
+    "floor_z": -148.52428505981604,
+    "edge_clearance": 0.965736,
+    "screened_headers": 160,
+    "screened_poses": 3649,
+    "standing_half_width": 0.35,
+    "standing_top_above_root": 2.5
+  },
+  "limits": [
+    "81 unjoined inline boxes, runtime layers, dynamic actors and sight lines remain explicit source limits.",
+    "Current128/content16, fresh PID/start/player owner/body/component and original relocation guards are mandatory.",
+    "The nearby Scorch Cannon can be picked up by an ordinary Square reload hold. Camera0 suspends incompatible player assists; do not relax their mode guards.",
+    "Original camera aim helper explicitly supports aim-only seconds0 in mode0; its root origin used height0 for successful actual Scorch Cannon R1 attacks.",
+    "No position, empty-room or route result is mission completion proof."
+  ]
+}

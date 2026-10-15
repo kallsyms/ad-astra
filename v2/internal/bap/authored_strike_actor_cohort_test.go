@@ -124,6 +124,7 @@ func newActorCohortTrial(t *testing.T, stores ...*db.Store) *actorCohortTrial {
 
 func (trial *actorCohortTrial) input(t *testing.T, request SelectedAccountRequest) {
 	t.Helper()
+	commitActorInputForTest(t, trial.primary.selectedCore, request)
 	if err := trial.activity.authoredStrikeInput(t.Context(), trial.primary, request, trial.scenes); err != nil {
 		t.Fatal(err)
 	}

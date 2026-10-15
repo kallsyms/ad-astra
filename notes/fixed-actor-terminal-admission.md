@@ -36,19 +36,41 @@ update. Ordinary AI and unit-kind12/13 victim identities select contextual class
 hashes downstream of this shared prerequisite. The raw direct-BL scan finds one
 caller in00010000..00da0000; it does not exclude indirect callers.
 
-The ordinary adapter therefore records contextual retired-death eligibility at
-terminal admission only when it has an already admitted, nonretired, bound
-intermediate body or shield witness, a positive sequence and matching native and
-authority generation. The typed owned kill classifier and exact AI/member join
-remain required. Scene/retry replacement discards the actor; observation restart
-clears its generation, vitality and bound witness. A later sample cannot upgrade
-an earlier unqualified terminal. Generic JS kills, foreign members, stale
-generations, cleanup defaults and retirement alone remain insufficient. This
-policy requires the latest retained actor to be nonretired when the terminal
-arrives. An ordinary terminal delivered after retiredzero remains unqualified,
-even if an earlier bound witness existed. That ordering gap is distinct from
-ordinary one-shot deaths without a prior admitted bound vitality witness, which
-also remain open.
+The ordinary terminal path records the exact sequence of an already admitted,
+matching-generation, nonretired getter when the owned typed report arrives.
+The latest BODY may be positive, full15, or omitted; a zero BODY needs the
+separate bound witness. Script policy then requires a strictly newer,
+matching-generation retiredzero getter. This permits a legitimate one-shot
+without an intermediate1..14 sample. Full15 or retirement alone still proves
+no death. The older coalesced retired-death path separately retains its typed
+publication and intermediate bound-vitality requirements.
+
+The typed owned kill classifier, enabled published authority, exact AI/member
+join and current scene/observation context remain required. Scene/retry
+replacement discards actor proof; observation restart clears script generation,
+vitality and bound witness. A later sample cannot upgrade an earlier unqualified
+terminal. Generic JS kills, foreign members, stale generations and cleanup
+defaults remain insufficient. An ordinary terminal arriving after the latest
+getter has already retired remains unqualified, even if an earlier bound
+witness existed.
+
+Native generation can first arrive while authority is disabled. The native
+authority consumer copies generation before checking Enabled. The shared F2
+adapter now retains only that received scalar identity under matching published
+authority and projects it onto an exact newly admitted sparse C06 record. It
+does not retain or synthesize BODY, shield, retirement or a bound witness.
+Native field11 is set unconditionally and supplies no bound-validity bit;
+the getter's allocation handle is not published in this sensed schema.
+Pre-seed, wrong-generation, duplicate and replacement records cannot create a
+fresh projection. The Wolves finale now routes both fixed Captain observations
+through the existing common actor observer. The
+[source contract](../captures/ps3/analysis/20261014-fixed-actor-cold-generation-source/source-contract.json),
+[actual Spear fixture](../captures/rpcs3/analysis/20261014-wolves-gambit-one-shot-spear/independent/spear-cold-generation-actual-fixture.json),
+[actual Captain fixture](../captures/rpcs3/analysis/20261014-wolves-gambit-one-shot-spear/independent/captains-cold-generation-actual-fixture.json)
+and [independent implementation review](../captures/rpcs3/analysis/20261014-fixed-actor-cold-generation-implementation/independent-source-build-review.json)
+pin this correction. The Spear trial used positive BODY assistance before real
+attacks; it is not an unaided one-shot example. The Captain fixture exercises
+the ordinary path with no intermediate BODY baseline.
 
 Retirement preserves the historical live witness, but removes the latest
 evidence of a bound allocation. Native retired/unbound vitality getters can
@@ -98,8 +120,8 @@ retain these producers and their raw-byte provenance.
 
 This closes those particular candidate fields without proving that every
 remaining unknown field or other packet lacks useful lifetime information.
-No supported replacement discriminator was found, so the current zero-first
-and ordinary one-shot limits remain. A new serial alone cannot attach an unseen
+No supported allocation discriminator was found, so the current zero-first
+limit remains. A new serial alone cannot attach an unseen
 queued static-member terminal to the current allocation; its initialization,
 wrap and cross-provider uniqueness are also unresolved. Recovery needs a
 separately grounded allocation join or a death marker naming that allocation,
@@ -128,9 +150,11 @@ observed case, not a universal vehicle-death enum.
 
 The separate `strike.actor.destroyed` adapter event requires the selected
 reporting character, unique exact fixed AI/member, current enabled authority,
-an already admitted matching native generation, an earlier intermediate bound
-vitality witness and the latest nonretired getter in the current scene and
-observation epochs. Its latest body may be quantized 0. The first report's
+an already admitted matching native generation and the latest nonretired getter
+in the current scene and observation epochs. Ordinary destruction uses the same
+current-terminal sequence boundary; other captured destruction classes retain
+the intermediate bound-vitality path. A latest BODY quantized0 requires that
+bound witness. The first report's
 eligibility is retained through event deduplication, including an ineligible
 report; a duplicate cannot acquire a later witness. Script policy records that
 getter sequence once and requires a strictly newer, matching-generation getter
@@ -140,7 +164,7 @@ Hold tank phase, opening the exit without finishing the strike or changing
 combat statistics, quest credit or rewards.
 
 This policy still rejects a report arriving after the latest getter has already
-retired, and a full-health-only allocation without intermediate vitality. C12
+retired, or a zero default without a bound witness. C12
 still lacks the victim allocation handle and generation; current authority is
 admission context, not a recovered wire incarnation identity. In particular, a
 queued static-member report cannot independently name a replacement allocation.

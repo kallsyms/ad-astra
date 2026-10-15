@@ -133,7 +133,7 @@ func newChaliceRefreshTrial(t *testing.T, previouslyObserved bool) chaliceRefres
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: spec.Catalog, Role: SelectedAccountPrimaryStream,
-		ClientSceneInitialized: true, Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x2000000011f35ec8}},
+		ClientSceneInitialized: true, Published: true, Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x2000000011f35ec8}},
 		Senses: map[StorySensorKey]StorySenseRecord{}}
 	if err := core.initializeMissionScene(scene, annotations, commands); err != nil {
 		t.Fatal(err)
@@ -169,11 +169,7 @@ func newChaliceRefreshTrial(t *testing.T, previouslyObserved bool) chaliceRefres
 	input := func(body []byte, failBatch int) ([]orderedInitialSensorRecord, error) {
 		t.Helper()
 		if decoded, err := DecodeStorySense(body); err == nil {
-			for _, record := range decoded.Records {
-				if previous, exists := core.Senses[record.Sensor]; !exists || record.Sequence > previous.Sequence {
-					core.Senses[record.Sensor] = record
-				}
-			}
+			commitActorRecordsForTest(core, decoded.Records...)
 		}
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 		defer cancel()

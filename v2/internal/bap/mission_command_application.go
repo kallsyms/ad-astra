@@ -24,6 +24,8 @@ func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPrepara
 	prepared.core.Senses = maps.Clone(core.Senses)
 	prepared.core.squadGenerationProofs = maps.Clone(core.squadGenerationProofs)
 	prepared.core.freshSquadSenseGenerations = maps.Clone(core.freshSquadSenseGenerations)
+	prepared.core.actorGenerationProofs = maps.Clone(core.actorGenerationProofs)
+	prepared.core.freshActorSenseGenerations = maps.Clone(core.freshActorSenseGenerations)
 	prepared.core.passengerSenseRetired = maps.Clone(core.passengerSenseRetired)
 	if prepared.core.MissionAuthority == nil {
 		prepared.core.MissionAuthority = map[StorySensorKey]missionSensorState{}
@@ -81,6 +83,7 @@ func (core *selectedAccountCore) retainMissionSensorStatesWithDeferredWorld(stat
 		state = core.preservePassengerSenseLifetime(key, state)
 		state = core.preserveGameplayClock(key, state)
 		core.invalidateSquadSenseGeneration(key, state)
+		core.invalidateActorSenseGeneration(key, state)
 		core.MissionAuthority[key] = state
 		if world != nil && !deferred[key] {
 			for _, scene := range world.Scenes {

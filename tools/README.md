@@ -3205,6 +3205,14 @@ The supervisor verifies quotas and the Oracle transition; the driver cannot
 infer a kill from a disappearing target or an empty room. Start a new driver
 thread after a native client restart.
 
+`tools/input_examples/routes/wolves_gambit_finale_close_floor.json` reaches the
+source-qualified final encounter floor after fresh Current128/content16 and
+owned full physics. Its original guarded write and subsequent real Scorch
+Cannon kills are retained in the linked evidence. Square near the dropped
+cannon picks it up; camera0 suspends incompatible player assists. Use the
+existing aim helper's supported aim-only mode and ordinary R1 attacks there.
+The route does not certify captain gates, rewards or mission completion.
+
 `tools/input_examples/director_select_nexus_headless.d1script` selects the
 ordinary level 14 Nexus card from the centered Solar System map at 1280x720;
 inspect the card before launching. `routes/nexus_commons_ngen_spawn.json`

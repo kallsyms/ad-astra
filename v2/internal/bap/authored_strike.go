@@ -23,6 +23,7 @@ type authoredStrikeSpec struct {
 	ResultsPhaseIndex int32
 	Effects           func(game.Command, map[string]any) ([]storySensorCommand, error)
 	Initialize        func(packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error)
+	InitializeCore    func(*selectedAccountCore, packageSceneDefinition) error
 	SceneGlobals      func(packageSceneDefinition) (packageSceneDefinition, error)
 	Schedule          func(context.Context, *activityInstance)
 	CompletionRewards func(instanceID, characterID, className string, level int) ([]uint16, error)
@@ -360,16 +361,7 @@ func (spec authoredStrikeSpec) adapter() *missionAdapter {
 			}
 			return activity.projectStoryCommands(ctx, command.Type+"/"+command.Objective+"/"+command.ID, commands)
 		},
-		InitializeScene: func(core *selectedAccountCore, scene packageSceneDefinition) error {
-			if spec.Initialize == nil {
-				return nil
-			}
-			annotations, commands, err := spec.Initialize(scene)
-			if err != nil {
-				return err
-			}
-			return core.initializeMissionScene(scene, annotations, commands)
-		},
+		InitializeScene: spec.initializeScene,
 		Resume: func(ctx context.Context, activity *activityInstance, transportID string) error {
 			return activity.game.Dispatch(ctx, game.Event{ID: "strike/observation/restart/" + transportID,
 				Type: "strike.observation.restarted"})
@@ -415,4 +407,22 @@ func (spec authoredStrikeSpec) resultCommands(present bool) ([]storySensorComman
 	}
 	lifetime.Unknown01, lifetime.Unknown02, lifetime.PhaseIndex = 0, false, spec.ResultsPhaseIndex
 	return []storySensorCommand{{Role: 1, Registry: layout.Registry, Name: "lifetime", Family: 16, State: lifetime}}, nil
+}
+
+// Cold admission and checkpoint reconstruction share the same entry policy.
+// The optional owned initializer runs after the ordinary annotations/commands.
+func (spec authoredStrikeSpec) initializeScene(core *selectedAccountCore, scene packageSceneDefinition) error {
+	if spec.Initialize != nil {
+		annotations, commands, err := spec.Initialize(scene)
+		if err != nil {
+			return err
+		}
+		if err := core.initializeMissionScene(scene, annotations, commands); err != nil {
+			return err
+		}
+	}
+	if spec.InitializeCore != nil {
+		return spec.InitializeCore(core, scene)
+	}
+	return nil
 }

@@ -36,13 +36,6 @@ func wolvesGambitDefinition() activityDefinition {
 	spec := wolvesGambitSpec()
 	adapter := spec.adapter()
 	adapter.Input = wolvesGambitPreloadInput(adapter.Input)
-	baseInitialize := adapter.InitializeScene
-	adapter.InitializeScene = func(core *selectedAccountCore, scene packageSceneDefinition) error {
-		if err := baseInitialize(core, scene); err != nil {
-			return err
-		}
-		return initializeWolvesGambitColdCohorts(core, scene)
-	}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: wolvesMission, ObjectiveName: "phase_baby_ruins.trough_trigger_volume_objective._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 24, Hash: 0x2ea8fb98},
@@ -70,7 +63,8 @@ func wolvesGambitDefinition() activityDefinition {
 func wolvesGambitSpec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: "wolves-gambit", Definition: game.WolvesGambitDefinition,
 		ResultsPhaseIndex: 4, Initialize: wolvesGambitInitialize, Effects: wolvesGambitEffects,
-		Schedule: func(ctx context.Context, activity *activityInstance) { activity.scheduleWolvesGambitWindow(ctx) }}
+		InitializeCore: initializeWolvesGambitColdCohorts,
+		Schedule:       func(ctx context.Context, activity *activityInstance) { activity.scheduleWolvesGambitWindow(ctx) }}
 	// One canonical table supplies admission, population and lifetime maps.
 	for _, mapBubble := range []int32{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28} {
 		id := fmt.Sprintf("route-%d", mapBubble)

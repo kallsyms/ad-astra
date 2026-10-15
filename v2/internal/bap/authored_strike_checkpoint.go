@@ -24,16 +24,7 @@ func (spec authoredStrikeSpec) checkpointPolicy(selection DirectorSelection, enc
 		layout, err := destinationAdmissionLayout(scene)
 		return scene, layout, encounter.Scene, err
 	}
-	initialize := func(core *selectedAccountCore, scene packageSceneDefinition) error {
-		if spec.Initialize == nil {
-			return nil
-		}
-		annotations, commands, err := spec.Initialize(scene)
-		if err != nil {
-			return err
-		}
-		return core.initializeMissionScene(scene, annotations, commands)
-	}
+	initialize := spec.initializeScene
 	return &missionCheckpointPolicy{
 		Lifetime: lifetime, Roster: checkpointAdmittedRoster, RetryType: "strike.checkpoint.retry", Countdown: countdown, Scenes: encounters,
 		Generate: func(name string) ([]byte, error) {
@@ -48,6 +39,7 @@ func (spec authoredStrikeSpec) checkpointPolicy(selection DirectorSelection, enc
 			}
 			life := lifetime(policy.EntryPhaseIndex)
 			life.Phase = ActivityLifetimeInitial
+			life.MapBubble = scene.MapBubble
 			policy.applySpawnOverride(&life)
 			core.MissionAuthority[StorySensorKey{layout.Registry, 16, layout.Lifetime}] = life
 			wipe, err := scene.sensorNamed(fmt.Sprintf("%08x", layout.Registry), "hard_wipe_globals", 34)

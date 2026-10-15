@@ -160,7 +160,9 @@ func newActorLifecycleTrial(t *testing.T, captured actorLifecycleCase) actorLife
 
 func (trial actorLifecycleTrial) send(t *testing.T, frame actorLifecycleFrame) {
 	t.Helper()
-	if err := trial.activity.authoredStrikeInput(t.Context(), trial.session, actorLifecycleRequest(t, frame), trial.scenes); err != nil {
+	request := actorLifecycleRequest(t, frame)
+	commitActorInputForTest(t, trial.session.selectedCore, request)
+	if err := trial.activity.authoredStrikeInput(t.Context(), trial.session, request, trial.scenes); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -234,7 +234,7 @@ func TestShadowWalkerNativeDestructionLifetimeGuards(t *testing.T) {
 				character++
 			}
 			session := &Session{restorationSocket: 1, selectedCore: &selectedAccountCore{
-				Catalog: "shadow-thief", Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true,
+				Catalog: "shadow-thief", Role: SelectedAccountPrimaryStream, ClientSceneInitialized: true, Published: true,
 				Join:             SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: character}},
 				MissionAuthority: map[StorySensorKey]missionSensorState{key: ActorSensorState{Enabled: true, Generation: resourcePointer(trial.generation)}},
 			}}
@@ -257,7 +257,9 @@ func TestShadowWalkerNativeDestructionLifetimeGuards(t *testing.T) {
 					}
 					continue
 				}
-				if err := activity.authoredStrikeInput(t.Context(), session, shadowWalkerFixtureRequest(t, fixture, index), scenes); err != nil {
+				request := shadowWalkerFixtureRequest(t, fixture, index)
+				commitActorInputForTest(t, session.selectedCore, request)
+				if err := activity.authoredStrikeInput(t.Context(), session, request, scenes); err != nil {
 					t.Fatal(err)
 				}
 				if index != 9 && runtime.Snapshot().State["destructions"] != float64(0) && step < len(trial.frames)-2 {

@@ -1,5 +1,12 @@
 # Executable researched rewards
 
+This page describes the retained original reward policies. The October14
+catalog now supplies generic progression and native NPC actions for the wider
+campaign and side scope; see [quest progression](quest-progression-integration.md)
+for current acquisition, eligibility, transaction and native publication limits.
+The nine bindings below are a preserved reward subset, not the complete current
+NPC action inventory.
+
 The 31 reports in `generated/quest-reward-web-evidence.json` now have executable
 policies in `v2/internal/investment/reward_policies.json`:
 
@@ -81,16 +88,17 @@ native sale indices. The generated policies retain vendor tag and SHA256.
 
 ## Boundaries
 
-This adds reward execution, not mission scripting for every activity. The 15
-mission policies execute when their server-authorized completion event reaches
-`ApplyActivityAward`; Dark Within currently has the established complete live
-mission path. Likewise, the seven counter-driven policies depend on gameplay
-sending their objective updates through the persisted quest API. This work
-does not implement every mission/strike objective sensor feeding that API.
+The 15 mission policies execute when a server-authorized completion reaches
+`ApplyActivityAward`; their XP policy is independent of the quest transition
+catalog. The later combat rollout has separate acceptance evidence. Generic
+quest event bindings still require an actual owned source event and do not
+invent missing gameplay producers.
 
-The general vendor eligibility predicate VM is not implemented. These nine
-handlers require the exact owned quest step and validated choice, rather than
-allowing arbitrary vendor sales. Other vendor events remain rejected.
+Native vendor predicates are compiled into typed current-state requirements,
+not interpreted as an unrestricted bytecode VM. The common mutation validates
+the exact declared tuple, current ownership, choice, price and prerequisites.
+Unknown producer leaves remain unknown, including under NOT; a known true OR
+branch may still authorize its declared native offer.
 
 The broad `story_rewards.json` catalog still contains unresolved display-only
 rewards. Stranger's Rifle, generic armor upgrades, unknown reputation amounts

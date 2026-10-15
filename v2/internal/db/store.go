@@ -857,6 +857,9 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 		"created_by": "bap-0x01f5", "default_subclass": defaultSubclass(input.Class),
 		"guardian_intro": true, "starter_inventory_version": 1, "first_run_cinematics_played": false,
 		"native_history": investment.NewCharacterHistory(),
+		// Pristine c5a064 clears the selected character's 1024 scalar entries.
+		// Existing and imported characters are deliberately not backfilled.
+		investment.NativeValuesProgressionKey: make([]int32, investment.NativeValueEntryCount),
 	})
 	if err != nil {
 		return "", err
@@ -911,6 +914,15 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		}
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return "", err
+		}
+		if item.Bucket == "quest" {
+			definition, known := investment.QuestByRawKind(uint16(item.RawBAPKind))
+			if !known {
+				return "", fmt.Errorf("new starter quest objective definition unavailable")
+			}
+			if err := initializeNewQuestStepTx(ctx, tx, characterID, item.RuntimeKeyHex, definition, now); err != nil {
+				return "", err
+			}
 		}
 		if item.Container == "equipped" {
 			if _, err := tx.ExecContext(ctx, `

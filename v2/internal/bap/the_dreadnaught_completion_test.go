@@ -110,8 +110,8 @@ func TestTheDreadnaughtNormalSelectionCommitsOnlyOwnedQuestAndHistoryOnce(t *tes
 	if _, applied, err := store.ApplyStrikeQuestCredit(ctx, account.ID, character.ID, activity.id, credit); err != nil || applied {
 		t.Fatal("quest delivery retry was not idempotent", err)
 	}
-	states, err := store.ListQuestProgress(ctx, character.ID)
-	if err != nil || len(states) != 1 || states[0].Values != [8]int32{1} || states[0].Revision != 2 || !states[0].ObjectivesComplete {
-		t.Fatalf("owned objective did not advance exactly once: %+v %v", states, err)
+	assertMissionQuestAutomaticSuccessor(t, store, character.ID, item.RuntimeKeyHex, 38917)
+	if _, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex); err == nil {
+		t.Fatal("completed mission quest item remains active beside its successor")
 	}
 }

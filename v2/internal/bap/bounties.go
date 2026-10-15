@@ -17,8 +17,10 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 		return fmt.Errorf("malformed reward-package request")
 	}
 	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.PackageKey == 0 || r.Count != 1 {
-		return s.sendBountyStatus(ctx, plain.Context, 1)
+		return s.sendBountyRejection(ctx, plain.Context)
 	}
+	s.questSyncMu.Lock()
+	defer s.questSyncMu.Unlock()
 	cid, err := s.selectedCharacterID(ctx)
 	if err != nil {
 		return err
@@ -30,25 +32,53 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 	claim, applied, err := s.server.Store.ClaimBounty(ctx, a.ID, cid, fmt.Sprintf("%016x", r.PackageKey), r.RawKind)
 	if err != nil {
 		slog.Info("bounty claim rejected", "key", fmt.Sprintf("%016x", r.PackageKey), "reason", err)
-		return s.sendBountyStatus(ctx, plain.Context, 1)
+		return s.sendBountyRejection(ctx, plain.Context)
 	}
 	slog.Info("bounty redeemed", "receipt", claim, "applied", applied)
+	current, _, err := s.reconcileCurrentQuestState(ctx, a.ID, cid)
+	if err != nil {
+		return err
+	}
+	mutations := current
+	if claim.QuestChanges != nil {
+		mutations, err = mergeQuestMutationResults(*claim.QuestChanges, current)
+		if err != nil {
+			return err
+		}
+	}
 	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	body, err := BuildCharacterInvestmentResources(ctx, s.server.Store, cid, resourceSequence, false)
+	retiredKeys := append([]string{claim.RuntimeKeyHex}, mutations.RetiredKeys...)
+	body, err := BuildQuestInventoryUpdate(ctx, s.server.Store, cid, resourceSequence, retiredKeys, mutations.NativeValuesUpdated)
 	if err != nil {
 		return err
 	}
-	award := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), body)
-	if applied {
-		award.bountyClaimKey = r.PackageKey
+	for _, reward := range claim.Definition.Rewards {
+		if reward.Hash != investment.RewardExperience || reward.Amount <= 0 {
+			continue
+		}
+		// XP also changes the native gameplay/card rank cache. Reuse the
+		// guarded current-state publisher on retained claim retries as well.
+		list, err := ParseResourceListPayload(body)
+		if err != nil {
+			return err
+		}
+		if err := s.appendMissionProgressionWorld(ctx, cid, &list); err != nil {
+			return err
+		}
+		body, err = list.MarshalPayload()
+		if err != nil {
+			return err
+		}
+		break
 	}
-	return s.enqueueBatch(ctx, []outboundMessage{award, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal())})
+	award := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), body)
+	return s.enqueueBatchAndWait(ctx, []outboundMessage{award, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal())})
 }
-func (s *Session) sendBountyStatus(ctx context.Context, contextID uint32, status uint32) error {
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, contextID, NewGeneratedStatus(GeneratedTokenUseRewardPackage, status).Marshal()))
+func (s *Session) sendBountyRejection(ctx context.Context, contextID uint32) error {
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, contextID, buildGeneratedFailure(GeneratedTokenUseRewardPackage)))
 }
 
 // 80801714.root.8: seven-bit length followed by 127 sparse 8080176b

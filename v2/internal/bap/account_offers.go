@@ -22,3 +22,17 @@ func writeStoredAccountOffers(w *SchemaBitWriter, offers []uint8) error {
 	}
 	return nil
 }
+
+func buildAccountOffersDelta(offers []uint8) ([]byte, error) {
+	var w SchemaBitWriter
+	for field := 0; field < 26; field++ {
+		if field == 14 {
+			if err := writeStoredAccountOffers(&w, offers); err != nil {
+				return nil, err
+			}
+		} else {
+			w.WriteBit(false)
+		}
+	}
+	return w.Bytes(), nil
+}

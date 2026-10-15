@@ -36,6 +36,7 @@ func keyAwaitsDefinition() activityDefinition {
 		SensorName:   "phase_cine.pf_117_que._cinematic",
 		Scene:        WorldLoadReference{Unknown00: 1, Index: keyAwaitsSlice, Hash: EmptyDefinitionHash},
 		RetiredEvent: "key-awaits.movie.retired", PhaseIndex: 0, PhaseHash: keyAwaitsPhase,
+		Result: missionCinematicResultAfterRetirement,
 	}}
 	return activityDefinition{
 		Kind: keyAwaitsCatalog, Catalog: keyAwaitsCatalog, Destination: "cinematic_queen",

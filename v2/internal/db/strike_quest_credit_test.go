@@ -42,17 +42,18 @@ func TestStrikeQuestCreditsRequireExactVariantAndPersistedCommand(t *testing.T) 
 	if err != nil || !applied || !reflect.DeepEqual(receipt.RuntimeKeys, []string{key}) {
 		t.Fatalf("credit: %+v %v %v", receipt, applied, err)
 	}
-	states, err := store.ListQuestProgress(context.Background(), character)
-	if err != nil || len(states) != 1 || states[0].Values != [8]int32{1, 1} || !states[0].ObjectivesComplete {
-		t.Fatalf("progress: %+v %v", states, err)
+	beforeClaim := assertQuestStepAdvanced(t, store, character, key, 38716, [8]int32{1, 1}, 38717, 2055602672)
+	before, err := store.ListQuestProgress(t.Context(), character)
+	if err != nil || len(before) != 1 {
+		t.Fatal("unexpected successor state", before, err)
 	}
-	before := states[0]
 	if _, applied, err = store.ApplyStrikeQuestCredit(context.Background(), account, character, "quest", command); err != nil || applied {
 		t.Fatalf("retry: %v %v", applied, err)
 	}
-	states, err = store.ListQuestProgress(context.Background(), character)
-	if err != nil || !reflect.DeepEqual(states[0], before) {
-		t.Fatalf("retry changed state: %+v %v", states, err)
+	states, err := store.ListQuestProgress(t.Context(), character)
+	afterClaim := assertQuestStepAdvanced(t, store, character, key, 38716, [8]int32{1, 1}, 38717, 2055602672)
+	if err != nil || !reflect.DeepEqual(states, before) || !reflect.DeepEqual(beforeClaim, afterClaim) {
+		t.Fatalf("retry changed successor or completed receipt: %+v %v", states, err)
 	}
 	if !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {
 		t.Fatal("quest kill credit inferred XP reward")
@@ -94,14 +95,33 @@ func TestShieldQuestCreditsEachBrotherAndPreservesOtherObjectives(t *testing.T) 
 		if err != nil || applied != (i != 1) {
 			t.Fatalf("credit%d: %v %v", i, applied, err)
 		}
-		states, err := store.ListQuestProgress(context.Background(), character)
-		expected := [8]int32{1, 0}
 		if i == 2 {
-			expected[1] = 1
+			assertQuestStepAdvanced(t, store, character, key, 38986, [8]int32{1, 1}, 38987, 1075814377)
+			continue
 		}
-		if err != nil || len(states) != 1 || states[0].Values != expected {
+		states, err := store.ListQuestProgress(t.Context(), character)
+		if err != nil || len(states) != 1 || states[0].RuntimeKeyHex != key || states[0].Values != [8]int32{1, 0} || states[0].ObjectivesComplete {
 			t.Fatalf("progress%d: %+v %v", i, states, err)
 		}
+		claims, err := store.ListQuestRewardClaims(t.Context(), character)
+		if err != nil || len(claims) != 0 {
+			t.Fatal("first brother retired the quest before both objectives completed", claims, err)
+		}
+	}
+	before, err := store.ListQuestProgress(t.Context(), character)
+	if err != nil || len(before) != 1 {
+		t.Fatal("unexpected successor state", before, err)
+	}
+	beforeClaim := assertQuestStepAdvanced(t, store, character, key, 38986, [8]int32{1, 1}, 38987, 1075814377)
+	for _, command := range []game.Command{melee, mortar} {
+		if _, applied, err := store.ApplyStrikeQuestCredit(t.Context(), account, character, "brothers", command); err != nil || applied {
+			t.Fatal("brother retry repeated a retired-step award", applied, err)
+		}
+	}
+	after, err := store.ListQuestProgress(t.Context(), character)
+	afterClaim := assertQuestStepAdvanced(t, store, character, key, 38986, [8]int32{1, 1}, 38987, 1075814377)
+	if err != nil || !reflect.DeepEqual(before, after) || !reflect.DeepEqual(beforeClaim, afterClaim) {
+		t.Fatal("brother retry changed the successor or completed receipt", err)
 	}
 }
 
@@ -119,21 +139,19 @@ func TestStrikeQuestCommandIdentityIsScopedToActivityInstance(t *testing.T) {
 			t.Fatalf("%s credit: applied=%v error=%v", trial.instance, applied, err)
 		}
 	}
-	states, err := store.ListQuestProgress(t.Context(), character)
-	if err != nil || len(states) != 1 || states[0].Values != [8]int32{1, 1} {
-		t.Fatalf("independent runs: %+v %v", states, err)
-	}
+	assertQuestStepAdvanced(t, store, character, key, 38986, [8]int32{1, 1}, 38987, 1075814377)
 }
 
 func TestOrdinaryStrikeQuestRequiresEarnedCompletion(t *testing.T) {
 	for _, trial := range []struct {
-		activity, credit string
-		hash             uint32
-		kind             uint16
+		activity, credit    string
+		hash                uint32
+		kind, successorKind uint16
+		successorHash       uint32
 	}{
-		{"sunless-cell", "sunless.complete", 0x920d685b, 39066},
-		{"shield-brothers", "shield.complete", 0xbdbb8a41, 39060},
-		{"fallen-saber", "saber.complete", 0x020bca3c, 39069},
+		{"sunless-cell", "sunless.complete", 0x920d685b, 39066, 39067, 49392834},
+		{"shield-brothers", "shield.complete", 0xbdbb8a41, 39060, 39061, 1722579380},
+		{"fallen-saber", "saber.complete", 0x020bca3c, 39069, 39070, 3132582128},
 	} {
 		t.Run(trial.activity, func(t *testing.T) {
 			store, account, character, _ := missionQuestStore(t)
@@ -161,9 +179,17 @@ func TestOrdinaryStrikeQuestRequiresEarnedCompletion(t *testing.T) {
 				if completed && (err != nil || !applied) || !completed && (err == nil || applied) {
 					t.Fatalf("completed=%v applied=%v error=%v", completed, applied, err)
 				}
+				if completed {
+					assertQuestStepAdvanced(t, store, character, key, trial.kind, [8]int32{1}, trial.successorKind, trial.successorHash)
+					if _, applied, err := store.ApplyStrikeQuestCredit(t.Context(), account, character, instance, command); err != nil || applied {
+						t.Fatal("completed strike retry repeated credit", applied, err)
+					}
+					assertQuestStepAdvanced(t, store, character, key, trial.kind, [8]int32{1}, trial.successorKind, trial.successorHash)
+					continue
+				}
 				states, err := store.ListQuestProgress(t.Context(), character)
-				if err != nil || len(states) != 1 || states[0].ObjectivesComplete != completed {
-					t.Fatalf("completed=%v progress=%+v error=%v", completed, states, err)
+				if err != nil || len(states) != 1 || states[0].RuntimeKeyHex != key || states[0].Values != [8]int32{} || states[0].ObjectivesComplete {
+					t.Fatalf("unfinished strike changed quest progress: %+v error=%v", states, err)
 				}
 			}
 			if !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {

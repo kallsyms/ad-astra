@@ -250,8 +250,8 @@ func TestAllStoryMissionPoliciesAtCompletionBoundary(t *testing.T) {
 		xp   int32
 	}{
 		{"restoration", 1800}, {"dark-within", 3500}, {"warmind", 3700}, {"last-array", 1800},
-		{"dark-beyond", 2000}, {"worlds-grave", 2000}, {"chamber-of-night", 2000},
-		{"a-strangers-call", 3000}, {"ishtar-collective", 3000}, {"archive", 3000}, {"eye-of-a-gate-lord", 3000},
+		{"dark-beyond", 2000}, {"worlds-grave", 2000}, {"chamber-night", 2000},
+		{"a-strangers-call", 3000}, {"ishtar-collective", 3000}, {"the-archive", 3000}, {"eye-of-a-gate-lord", 3000},
 		{"exclusion-zone", 4000}, {"gardens-spire", 4000}, {"buried-city", 4000}, {"black-garden", 4000},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {

@@ -8,7 +8,7 @@ type questChainEntry struct {
 	Story  *StoryQuestStep
 }
 
-// The two evidence documents cover disjoint chains. Merge at the boundary so
+// The evidence documents may repeat an already established chain. Merge at the boundary so
 // every successor lookup uses one catalog, without discarding story declarations
 // or their package provenance. Duplicate identities are a content error.
 var questChainsByKind = func() map[uint16]questChainEntry {
@@ -26,6 +26,17 @@ var questChainsByKind = func() map[uint16]questChainEntry {
 	}
 	for _, chain := range rewardPolicies.Chains {
 		for _, step := range chain.Steps {
+			add(questChainEntry{Step: step, Parent: chain.PublicHash})
+		}
+	}
+	for _, chain := range questProgressionPolicies.Chains {
+		for _, step := range chain.Steps {
+			if previous, exists := entries[step.RawKind]; exists {
+				if previous.Parent != chain.PublicHash || previous.Step.PublicHash != step.PublicHash || previous.Step.SuccessorHash != step.SuccessorHash {
+					panic(fmt.Sprintf("conflicting quest chain kind %04x", step.RawKind))
+				}
+				continue
+			}
 			add(questChainEntry{Step: step, Parent: chain.PublicHash})
 		}
 	}

@@ -4,37 +4,29 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func TestMissionQuestPublishesRetirementAgainAfterTransportFailure(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "quests.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	account, character, err := store.SelectedAccount(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
+	store, account, character := newQuestMutationTestStore(t, ctx)
 	key := "60000019f90098b5"
 	definition, _ := investment.APIItemByRawKind(0x98b5)
-	if _, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: int(definition.RawKind), PublicHash: int64(definition.Hash), Bucket: "quest", Container: "inventory"}); err != nil {
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: int(definition.RawKind), PublicHash: int64(definition.Hash), Bucket: "quest", Container: "inventory"}); err != nil {
 		t.Fatal(err)
 	}
 	a := &activityInstance{id: "mission-quest-publication", kind: "restoration", owner: account.ID + "/" + character.ID}
-	state, _ := json.Marshal(map[string]string{"owner": a.owner, "activity": a.kind})
-	if err = store.CommitGameState(ctx, a.id, 0, state, []byte(`{}`)); err != nil {
+	state, _ := json.Marshal(game.Snapshot{Owner: a.owner, Activity: a.kind, ActivityHash: restorationActivity.ActivityHash, State: map[string]any{"completed": true}})
+	if err := store.CommitGameState(ctx, a.id, 0, state, []byte(`{}`)); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err = store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: account.ID, CharacterID: character.ID}); err != nil {
+	if _, _, err := store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: account.ID, CharacterID: character.ID, ActivityHash: restorationActivity.ActivityHash, CompletionCommandID: "owned-completion-command"}); err != nil {
 		t.Fatal(err)
 	}
 	main := &Session{id: "owned-main", role: "main", server: &Server{Store: store}, activity: a, outbound: make(chan outboundBatch, 1)}
@@ -50,16 +42,23 @@ func TestMissionQuestPublishesRetirementAgainAfterTransportFailure(t *testing.T)
 		case <-ctx.Done():
 			t.Fatal(ctx.Err())
 		}
-		if len(batch.messages) != 1 || batch.messages[0].msgID != MsgResourceList || batch.messages[0].bountyClaimKey != 0x60000019f90098b5 {
+		if len(batch.messages) != 1 || batch.messages[0].msgID != MsgResourceList {
 			t.Fatal("missing retirement on delivery/retry")
 		}
 		list, err := ParseResourceListPayload(batch.messages[0].payload)
 		if err != nil || len(list.Parents) == 0 {
 			t.Fatal("invalid current inventory projection", err)
 		}
-		progressionUpdate := false
+		claims, err := store.ListQuestRewardClaims(ctx, character.ID)
+		if err != nil || len(claims) != 1 {
+			t.Fatal("missing committed quest claim", claims, err)
+		}
+		progressionUpdate, retired, native := false, false, false
 		for _, parent := range list.Parents {
 			for _, child := range parent.Children {
+				if child.Token == runtimeItemChildToken && child.Key == 0x60000019f90098b5 && len(child.Body) == 0 {
+					retired = true
+				}
 				if child.Token != selectedCharacterSummaryChildToken {
 					continue
 				}
@@ -70,14 +69,18 @@ func TestMissionQuestPublishesRetirementAgainAfterTransportFailure(t *testing.T)
 				if spans[6].Present || spans[7].Present {
 					t.Fatal("quest advancement reinitialized the running activity")
 				}
-				if spans[12].Present {
-					t.Fatal("quest advancement unnecessarily republished all scalar unlocks")
-				}
+				native = native || spans[12].Present
 				progressionUpdate = progressionUpdate || spans[8].Present
 			}
 		}
 		if !progressionUpdate {
 			t.Fatal("quest XP was not published")
+		}
+		if !retired {
+			t.Fatal("missing retirement on delivery/retry")
+		}
+		if native != claims[0].NativeValuesUpdated {
+			t.Fatal("native scalar publication differs from committed qualified change", native, claims[0].NativeValuesUpdated)
 		}
 		batch.done <- deliveryError
 		if err := <-result; !errors.Is(err, deliveryError) {

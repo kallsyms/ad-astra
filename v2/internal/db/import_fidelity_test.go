@@ -117,10 +117,22 @@ func TestImportedQuestAndRollSurviveRestartAndFurtherProgress(t *testing.T) {
 	if err != nil || character.Gender != "feminine" {
 		t.Fatal(character, err)
 	}
-	p, _, err := store.ApplyQuestProgress(ctx, change(result.CharacterID, progress[0].RuntimeKeyHex, "pickup", "increment", QuestObjectiveChange{Hash: q.Objectives[0].Hash, Value: 1}))
-	if err != nil || !p.ObjectivesComplete {
-		t.Fatal(p, err)
+	values, err := investment.CharacterNativeValues(character.ProgressionJSON)
+	if err != nil || values != nil {
+		t.Fatal("import fabricated a native scalar baseline", values, err)
 	}
+	xp := missionQuestXP(t, store, result.CharacterID)
+	questKey := progress[0].RuntimeKeyHex
+	pickup := change(result.CharacterID, questKey, "pickup", "increment", QuestObjectiveChange{Hash: q.Objectives[0].Hash, Value: 1})
+	p, applied, err := store.ApplyQuestProgress(ctx, pickup)
+	if err != nil || !applied || p.Values != [8]int32{10, 500} || !p.ObjectivesComplete {
+		t.Fatal(p, applied, err)
+	}
+	beforeClaim := assertQuestStepAdvanced(t, store, result.CharacterID, questKey, 0x9738, [8]int32{10, 500}, 0x9739, 2055602674)
+	if beforeClaim.NativeValuesUpdated {
+		t.Fatal("imported completion claimed to publish an unknown scalar baseline", beforeClaim)
+	}
+	assertQuestCreditPreservesCharacter(t, store, character)
 	again, err := store.ImportBungieCharacter(ctx, snapshot)
 	if err != nil || !again.AlreadyImported {
 		t.Fatal(again, err)
@@ -138,9 +150,29 @@ func TestImportedQuestAndRollSurviveRestartAndFurtherProgress(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(states, talents) {
 		t.Fatal(states, err)
 	}
+	afterClaim := assertQuestStepAdvanced(t, reopened, result.CharacterID, questKey, 0x9738, [8]int32{10, 500}, 0x9739, 2055602674)
+	if !reflect.DeepEqual(beforeClaim, afterClaim) {
+		t.Fatal("restart changed imported completion receipt", beforeClaim, afterClaim)
+	}
 	progress, err = reopened.ListQuestProgress(ctx, result.CharacterID)
-	if err != nil || len(progress) != 1 || progress[0].Values != [8]int32{10, 500} {
-		t.Fatal(progress, err)
+	if err != nil || len(progress) != 1 {
+		t.Fatal("unexpected imported successor state", progress, err)
+	}
+	if p, applied, err := reopened.ApplyQuestProgress(ctx, pickup); err != nil || applied || !reflect.DeepEqual(p, beforeClaim.CompletedProgress) {
+		t.Fatal("imported completion retry was not durable", p, applied, err)
+	}
+	after, err := reopened.ListQuestProgress(ctx, result.CharacterID)
+	retriedClaim := assertQuestStepAdvanced(t, reopened, result.CharacterID, questKey, 0x9738, [8]int32{10, 500}, 0x9739, 2055602674)
+	if err != nil || !reflect.DeepEqual(progress, after) || !reflect.DeepEqual(beforeClaim, retriedClaim) || !reflect.DeepEqual(xp, missionQuestXP(t, reopened, result.CharacterID)) {
+		t.Fatal("imported completion retry changed successor, receipt or XP", err)
+	}
+	character, err = reopened.Character(ctx, result.CharacterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values, err = investment.CharacterNativeValues(character.ProgressionJSON)
+	if err != nil || values != nil {
+		t.Fatal("restart or completion fabricated imported native values", values, err)
 	}
 }
 

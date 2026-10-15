@@ -74,10 +74,16 @@ type Store interface {
 // the destination has no mission script. It uses the same durable identity and
 // creation receipt as scripted activities, without creating a JavaScript VM.
 func CreateUnscriptedActivity(ctx context.Context, id, owner, activity string, store Store) error {
+	return CreateUnscriptedActivityWithHash(ctx, id, owner, activity, 0, store)
+}
+
+// CreateUnscriptedActivityWithHash preserves the selected installed activity
+// identity for factual quest decisions made by an unscripted destination.
+func CreateUnscriptedActivityWithHash(ctx context.Context, id, owner, activity string, activityHash uint32, store Store) error {
 	if store == nil {
 		return nil
 	}
-	snapshot := Snapshot{ID: id, Owner: owner, Activity: activity, Revision: 1,
+	snapshot := Snapshot{ID: id, Owner: owner, Activity: activity, ActivityHash: activityHash, Revision: 1,
 		State: map[string]any{"phase": "active"}, Seen: map[string]bool{"created": true}}
 	state, err := json.Marshal(snapshot)
 	if err != nil {

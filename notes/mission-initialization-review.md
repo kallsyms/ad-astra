@@ -9,6 +9,29 @@ private dependencies, not evidence of a prior visit; see
 [authored initialization](../progress_logs/2026-10-02-authored-initialization.md).
 Revisits and general fireteam completion remain unproven.
 
+## Dread Patrol private resource scope, October14
+
+Dread Patrol234 preserves every declared network controller of its loaded
+private scene, including resourcegroup1. Actual Hull8 has340 controllers
+(46group0+294group2); actual Hold96 has149 (43group0+106group1). Omitting either
+scene's resident group leaves native initial_pending controllers and prevents
+the initialization boundary from committing. The complete19-scene source
+roster contains1974 controllers. See the [full source audit](../captures/ps3/analysis/20261014-dread-patrol-source/complete-private-initialization-audit.json)
+and [actual Hold boundary](../captures/rpcs3/analysis/20261014-dread-patrol-native5-hold-initialization-boundary/receipt.json).
+
+The extractor's global_placement means placement.map_bubble=-1 inside the
+owning object table. It does not establish that every scene loads that table.
+The generic private-global union would add19 other-scene controllers to Hull
+and10 to Hold, absent from their complete native registries. Dread therefore
+uses PrimaryHostsPrivateAreas with its full scene roster and does not enable
+PrimaryHostsPrivateGlobals. Its regression requires exact complete-source
+scene coverage and the two independent native registries. This qualification
+does not change the earlier captured Restoration/Warmind resident globals.
+
+Constructor initialization and actual mission activation remain separate.
+Normal native first-beacon interaction and sustained Scout monitoring have
+passed; the remaining Dread mechanics and completion are still pending.
+
 ## Historical September17–18 initializer comparison
 
 The comparison below records the former opt-in migration experiment. Its

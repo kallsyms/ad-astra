@@ -22,9 +22,9 @@ func TestQuestNextStepChainBoundary(t *testing.T) {
 	}{
 		{"terminal", 0x98be, 3931214580, false, http.StatusAccepted},
 		{"terminal preview", 0x98be, 3931214580, true, http.StatusOK},
-		// Bounty Hunter is in the broader research catalog, but is not yet in
-		// either embedded successor catalog. Never infer its successor numerically.
-		{"uncatalogued", 0x972c, 0x62c1fca6, false, http.StatusBadRequest},
+		// Bounty Hunter's parent is catalogued, but is not an owned chain step.
+		// Never infer its first step from the next numerical item kind.
+		{"parent is not a step", 0x972b, 0xc1ce8735, false, http.StatusBadRequest},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()

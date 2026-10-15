@@ -77,16 +77,13 @@ func TestChaliceQuestCreditRequiresCompletionAndPreservesQuestRewards(t *testing
 					t.Fatal("delivery retry changed quest state", err)
 				}
 			}
+			claim := assertQuestStepAdvanced(t, store, character, chaliceKey, 39320, [8]int32{1}, 39321, 3424836619)
 			states, err := store.ListQuestProgress(t.Context(), character)
 			if err != nil || len(states) != 2 {
 				t.Fatal("unexpected quest states", states, err)
 			}
 			for _, state := range states {
-				if state.RuntimeKeyHex == chaliceKey {
-					if state.Values != [8]int32{1} || !state.ObjectivesComplete {
-						t.Fatal("Malok objective was not completed", state)
-					}
-				} else if state.RuntimeKeyHex != otherKey || state.Values != [8]int32{} || state.ObjectivesComplete {
+				if state.RuntimeKeyHex != claim.SuccessorKey && (state.RuntimeKeyHex != otherKey || state.Values != [8]int32{} || state.ObjectivesComplete) {
 					t.Fatal("unrelated quest changed", state)
 				}
 			}
@@ -94,17 +91,10 @@ func TestChaliceQuestCreditRequiresCompletionAndPreservesQuestRewards(t *testing
 			if err := store.db.QueryRowContext(t.Context(), `SELECT count(*) FROM items WHERE character_id=?`, character).Scan(&afterCount); err != nil || itemCount != afterCount {
 				t.Fatal("objective credit changed inventory", err)
 			}
-			if _, err := store.ItemByRuntimeKey(t.Context(), chaliceKey); err != nil {
-				t.Fatal("objective credit retired the quest step", err)
+			if !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {
+				t.Fatal("Chalice transition changed XP")
 			}
-			claims, err := store.ListQuestRewardClaims(t.Context(), character)
-			if err != nil || len(claims) != 0 || !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {
-				t.Fatal("objective credit inferred a quest reward", err)
-			}
-			afterCharacter, err := store.Character(t.Context(), character)
-			if err != nil || !reflect.DeepEqual(beforeCharacter, afterCharacter) {
-				t.Fatal("objective credit advanced questline stage or character progression", err)
-			}
+			assertQuestCreditPreservesCharacter(t, store, beforeCharacter)
 		})
 	}
 }

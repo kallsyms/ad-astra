@@ -36,6 +36,7 @@ func heroReturnDefinition() activityDefinition {
 		SensorName:   "cine_123a_end_phase.cine_123a_end._cinematic",
 		Scene:        WorldLoadReference{Unknown00: 1, Index: heroReturnSlice, Hash: EmptyDefinitionHash},
 		RetiredEvent: "heroes-return.movie.retired", PhaseIndex: 0, PhaseHash: heroReturnPhase,
+		Result: missionCinematicResultAfterRetirement,
 	}}
 	return activityDefinition{
 		Kind: heroReturnCatalog, Catalog: heroReturnCatalog, Destination: "cinematic_trv",

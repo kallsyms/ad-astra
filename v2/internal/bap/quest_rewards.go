@@ -3,7 +3,10 @@ package bap
 import (
 	"context"
 	"encoding/binary"
+	"fmt"
 	"log/slog"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 // 00473088 builds 0388 from signed i8/i16/i16/i32 arguments. The
@@ -20,36 +23,60 @@ func ParseQuestVendorRequest(p []byte) (QuestVendorRequest, bool) {
 }
 func (s *Session) handleQuestVendorReward(ctx context.Context, plain Plaintext) error {
 	reject := func() error {
-		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenQuestProgression, 1).Marshal())
+		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, buildGeneratedFailure(GeneratedTokenQuestProgression))
 	}
 	r, ok := ParseQuestVendorRequest(plain.Payload)
 	if !ok || s.role != "main" || s.server == nil || s.server.Store == nil {
 		return reject()
 	}
-	account, character, e := s.server.selectedAccount(ctx)
+	s.questSyncMu.Lock()
+	defer s.questSyncMu.Unlock()
+	account, character, e := s.accountProjectionState(ctx)
 	if e != nil {
 		return e
 	}
-	claim, applied, e := s.server.Store.CompleteVendorQuestReward(ctx, account.ID, character.ID, r.Vendor, r.Event, r.Action, r.Sale)
+	reconciled, repaired, e := s.reconcileCurrentQuestState(ctx, account.ID, character.ID)
 	if e != nil {
-		slog.Info("quest vendor reward rejected", "vendor", r.Vendor, "event", r.Event, "sale", r.Sale, "error", e)
-		return reject()
+		return e
+	}
+	result, applied, e := s.server.Store.ApplyQuestVendorActionRequest(ctx, db.QuestVendorActionRequest{
+		AccountID: account.ID, CharacterID: character.ID,
+		Vendor: r.Vendor, Event: r.Event, Action: r.Action, Sale: r.Sale,
+		RequestID: fmt.Sprintf("%s/%d", s.id, plain.Context),
+	})
+	completion := NewGeneratedStatus(GeneratedTokenQuestProgression, 0).Marshal()
+	if e != nil {
+		slog.Info("quest vendor action rejected", "vendor", r.Vendor, "event", r.Event, "action", r.Action, "sale", r.Sale, "error", e)
+		if !repaired {
+			return reject()
+		}
+		// A rejected NPC action does not roll back a separately earned automatic
+		// transition. Publish that current state while retaining the rejection.
+		result = reconciled
+		completion = buildGeneratedFailure(GeneratedTokenQuestProgression)
+	} else {
+		current, _, err := s.reconcileCurrentQuestState(ctx, account.ID, character.ID)
+		if err != nil {
+			return err
+		}
+		result, e = mergeQuestMutationResults(result, reconciled)
+		if e != nil {
+			return e
+		}
+		result, e = mergeQuestMutationResults(result, current)
+		if e != nil {
+			return e
+		}
 	}
 	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, e := ProjectCharacterInventory(ctx, s.server.Store, character.ID, resourceSequence)
+	payload, e := BuildQuestInventoryUpdate(ctx, s.server.Store, character.ID, resourceSequence, result.RetiredKeys, result.NativeValuesUpdated)
 	if e != nil {
 		return e
 	}
 	message := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)
-	if applied {
-		message.bountyClaimKey, e = parseHexUint64(claim.RuntimeKeyHex)
-		if e != nil {
-			return e
-		}
-	}
-	slog.Info("quest vendor reward", "character", character.ID, "step", claim.StepHash, "applied", applied, "items", len(claim.GrantedItems))
-	return s.enqueueBatch(ctx, []outboundMessage{message, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenQuestProgression, 0).Marshal())})
+	slog.Info("quest vendor action", "character", character.ID, "outcome", result.Outcome, "applied", applied, "repaired", repaired, "items", len(result.GrantedKeys))
+	return s.enqueueBatchAndWait(ctx, []outboundMessage{message, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion)})
 }

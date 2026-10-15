@@ -78,6 +78,43 @@ func (s *Store) migrate(ctx context.Context) error {
 			_, err := tx.ExecContext(ctx, accountWeeklyAwardsSchema)
 			return err
 		}),
+		step("quest-progression-receipts", func(ctx context.Context, tx *transaction) error {
+			if err := persistence.EnsureColumn(ctx, tx.Tx, "quest_progress", "policy_version", "TEXT NOT NULL DEFAULT ''"); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, questAcquisitionsSchema); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, questVendorRequestsSchema); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, questFactsSchema); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, nativeActivityResultsSchema); err != nil {
+				return err
+			}
+			return nil
+		}),
+		// An earlier local progression fixture already recorded the preceding
+		// migration before native purchase support was added. Upgrade that exact
+		// state without editing its receipt or recreating earned inventory.
+		step("quest-vendor-purchase-decisions", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, questPurchasesSchema)
+			return err
+		}),
+		step("item-talent-upgrade-decisions", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, talentUpgradesSchema)
+			return err
+		}),
+		step("quest-world-loot-decisions", func(ctx context.Context, tx *transaction) error {
+			for _, schema := range []string{questLootCountersSchema, questLootAllocationsSchema, questLootPickupsSchema} {
+				if _, err := tx.ExecContext(ctx, schema); err != nil {
+					return err
+				}
+			}
+			return nil
+		}),
 	})
 }
 
@@ -93,6 +130,9 @@ func adoptGameSchemaTx(ctx context.Context, tx *transaction) error {
 		return err
 	}
 	if err := persistence.EnsureColumn(ctx, tx.Tx, "debug_events", "owner_account_id", "TEXT REFERENCES accounts(id)"); err != nil {
+		return err
+	}
+	if err := persistence.EnsureColumn(ctx, tx.Tx, "quest_progress", "policy_version", "TEXT NOT NULL DEFAULT ''"); err != nil {
 		return err
 	}
 	triggers := sqliteTriggers
@@ -261,7 +301,8 @@ func gameSchema(postgres bool) []string {
 		definition_json TEXT NOT NULL,
 		values_json TEXT NOT NULL,
 		revision BIGINT NOT NULL CHECK(revision > 0),
-		updated_at TEXT NOT NULL
+		updated_at TEXT NOT NULL,
+		policy_version TEXT NOT NULL DEFAULT ''
 	)`,
 		`CREATE TABLE IF NOT EXISTS quest_progress_events (
 		runtime_key_hex TEXT NOT NULL REFERENCES quest_progress(runtime_key_hex) ON DELETE CASCADE,
@@ -361,6 +402,15 @@ func gameSchema(postgres bool) []string {
 			(resource_type=2 AND last_key BETWEEN 2305843009213693952 AND 3458764513820540927) OR
 			(resource_type=6 AND last_key BETWEEN 6917529027641081856 AND 8070450532247928831))
 	)`,
+		questAcquisitionsSchema,
+		questVendorRequestsSchema,
+		questFactsSchema,
+		nativeActivityResultsSchema,
+		questPurchasesSchema,
+		talentUpgradesSchema,
+		questLootCountersSchema,
+		questLootAllocationsSchema,
+		questLootPickupsSchema,
 	}
 }
 

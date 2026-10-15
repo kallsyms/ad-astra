@@ -56,6 +56,7 @@ type QuestProgress struct {
 	Values             [8]int32                   `json:"values"`
 	Revision           int64                      `json:"revision"`
 	UpdatedAt          string                     `json:"updated_at"`
+	DefinitionVersion  string                     `json:"definition_version,omitempty"`
 	ObjectivesComplete bool                       `json:"objectives_complete"`
 }
 
@@ -71,7 +72,7 @@ type rowScanner interface{ Scan(...any) error }
 func scanQuestProgress(row rowScanner) (QuestProgress, error) {
 	var p QuestProgress
 	var definition, values string
-	if err := row.Scan(&p.CharacterID, &p.RuntimeKeyHex, &definition, &values, &p.Revision, &p.UpdatedAt); err != nil {
+	if err := row.Scan(&p.CharacterID, &p.RuntimeKeyHex, &definition, &values, &p.Revision, &p.UpdatedAt, &p.DefinitionVersion); err != nil {
 		return p, err
 	}
 	if err := json.Unmarshal([]byte(definition), &p.Definition); err != nil {
@@ -87,12 +88,12 @@ func scanQuestProgress(row rowScanner) (QuestProgress, error) {
 	return p, nil
 }
 
-const questProgressColumns = `character_id, runtime_key_hex, definition_json, values_json, revision, updated_at`
+const questProgressColumns = `character_id, runtime_key_hex, definition_json, values_json, revision, updated_at, policy_version`
 
 // ListQuestProgress returns active quest instances only. Replaced/abandoned
 // items cannot regain membership merely because their old progress still exists.
 func (s *Store) ListQuestProgress(ctx context.Context, characterID string) ([]QuestProgress, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT p.character_id, p.runtime_key_hex, p.definition_json, p.values_json, p.revision, p.updated_at
+	rows, err := s.db.QueryContext(ctx, `SELECT p.character_id, p.runtime_key_hex, p.definition_json, p.values_json, p.revision, p.updated_at, p.policy_version
       FROM quest_progress p JOIN selected_item_references r ON r.character_id=p.character_id AND r.runtime_key_hex=p.runtime_key_hex
       WHERE p.character_id=? AND (?='' OR p.character_id IN (SELECT id FROM characters WHERE account_id=?)) ORDER BY r.slot`, characterID, s.accountID, s.accountID)
 	if err != nil {
@@ -163,9 +164,12 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 	request, _ := json.Marshal(input)
 	// Check the scoped owner before either the active item or a redeemed-event
 	// retry can expose another character's receipt or update its progress.
-	var owned int
-	if err := tx.QueryRowContext(ctx, `SELECT 1 FROM characters WHERE id=? AND (?='' OR account_id=?)`, input.CharacterID, s.accountID, s.accountID).Scan(&owned); err != nil {
+	var account string
+	if err := tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=? AND (?='' OR account_id=?)`, input.CharacterID, s.accountID, s.accountID).Scan(&account); err != nil {
 		return fail(fmt.Errorf("quest character is not owned: %w", err))
+	}
+	if _, err := lockQuestCharacterTx(ctx, tx, account, input.CharacterID); err != nil {
+		return fail(err)
 	}
 	// An automatic step award retires its old runtime row. Preserve exact
 	// final-event retry semantics using the durable claim instead of resurrecting it.
@@ -176,7 +180,7 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 		if err = json.Unmarshal([]byte(claimJSON), &claim); err != nil {
 			return fail(err)
 		}
-		if claim.CompletionRequest != string(request) {
+		if claim.CompletionRequest != string(request) && claim.ProgressRequests[input.EventID] != string(request) {
 			return fail(fmt.Errorf("quest instance already redeemed"))
 		}
 		return claim.CompletedProgress, false, nil
@@ -208,6 +212,13 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 	if !reflect.DeepEqual(state.Definition, def) {
 		return fail(fmt.Errorf("stored quest definition changed; explicit migration required"))
 	}
+	transition, supported := investment.QuestStepTransitionByKind(def.RawKind)
+	if state.Revision == 0 && supported {
+		state.DefinitionVersion = transition.DefinitionVersion
+	}
+	if err := validateQuestProgressPolicyTx(ctx, tx, input.CharacterID, input.RuntimeKeyHex, state, transition, supported); err != nil {
+		return fail(err)
+	}
 	var prior string
 	err = tx.QueryRowContext(ctx, `SELECT request_json FROM quest_progress_events WHERE runtime_key_hex=? AND event_id=?`, input.RuntimeKeyHex, input.EventID).Scan(&prior)
 	if err == nil {
@@ -217,6 +228,10 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 		return state, false, nil
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
+		return fail(err)
+	}
+	itemDefinition, _ := investment.APIItemByRawKind(def.RawKind)
+	if err := requireUnambiguousQuestParentTx(ctx, tx, account, input.CharacterID, itemDefinition.QuestlineHash); err != nil {
 		return fail(err)
 	}
 	if input.ExpectedRevision != nil && *input.ExpectedRevision != state.Revision {
@@ -252,27 +267,23 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 	state.evaluate()
 	definitions, _ := json.Marshal(def)
 	values, _ := json.Marshal(state.Values)
-	_, err = tx.ExecContext(ctx, `INSERT INTO quest_progress (runtime_key_hex, character_id, definition_json, values_json, revision, updated_at)
-      VALUES (?,?,?,?,?,?) ON CONFLICT(runtime_key_hex) DO UPDATE SET values_json=excluded.values_json, revision=excluded.revision, updated_at=excluded.updated_at`,
-		state.RuntimeKeyHex, state.CharacterID, string(definitions), string(values), state.Revision, state.UpdatedAt)
+	_, err = tx.ExecContext(ctx, `INSERT INTO quest_progress (runtime_key_hex, character_id, definition_json, values_json, revision, updated_at, policy_version)
+      VALUES (?,?,?,?,?,?,?) ON CONFLICT(runtime_key_hex) DO UPDATE SET values_json=excluded.values_json, revision=excluded.revision, updated_at=excluded.updated_at, policy_version=excluded.policy_version`,
+		state.RuntimeKeyHex, state.CharacterID, string(definitions), string(values), state.Revision, state.UpdatedAt, state.DefinitionVersion)
 	if err != nil {
 		return fail(err)
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress_events(runtime_key_hex,event_id,request_json) VALUES(?,?,?)`, state.RuntimeKeyHex, input.EventID, string(request)); err != nil {
 		return fail(err)
 	}
-	if policy, ok := investment.QuestRewardByKind(def.RawKind); ok && !policy.VendorTurnIn && state.ObjectivesComplete {
-		var account string
-		if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=?`, input.CharacterID).Scan(&account); err != nil {
-			return fail(err)
-		}
+	if supported && transition.Trigger == investment.QuestTransitionAutomatic && !investment.QuestStepRequiresMissionCompletion(def.RawKind) && state.ObjectivesComplete {
 		claim, _, e := claimQuestRewardTx(ctx, tx, account, input.CharacterID, input.RuntimeKeyHex, def.RawKind, 0, false)
 		if e != nil {
 			return fail(e)
 		}
 		claim.CompletionRequest = string(request)
 		encoded, _ := json.Marshal(claim)
-		if _, err = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), input.CharacterID, policy.StepHash); err != nil {
+		if _, err = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), input.CharacterID, transition.StepHash); err != nil {
 			return fail(err)
 		}
 	}

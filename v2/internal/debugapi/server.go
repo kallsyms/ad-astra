@@ -248,6 +248,8 @@ func (s *Server) ServeOperation(w http.ResponseWriter, r *http.Request, operatio
 		s.handleQuestProgress(w, r, operation == "bounties/progress")
 	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && operation == "quests":
 		s.handleQuests(w, r)
+	case r.Method == http.MethodGet && operation == "quests/vendor_actions":
+		s.handleQuestVendorActions(w, r)
 	case r.Method == http.MethodGet && operation == "unlock_flags":
 		s.handleUnlockFlags(w, r)
 	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && operation == "character_unlock_flags":

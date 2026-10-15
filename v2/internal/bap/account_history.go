@@ -23,3 +23,17 @@ func writeStoredAccountHistory(w *SchemaBitWriter, history []uint8) error {
 	}
 	return nil
 }
+
+func buildAccountHistoryDelta(history []uint8) ([]byte, error) {
+	var w SchemaBitWriter
+	for field := 0; field < 26; field++ {
+		if field == 10 {
+			if err := writeStoredAccountHistory(&w, history); err != nil {
+				return nil, err
+			}
+		} else {
+			w.WriteBit(false)
+		}
+	}
+	return w.Bytes(), nil
+}

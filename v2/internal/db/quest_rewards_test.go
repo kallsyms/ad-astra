@@ -224,26 +224,19 @@ func TestImportedCompletedQuestCannotMintReward(t *testing.T) {
 	}
 }
 
-func TestQuestSuccessorCollisionRollsBackCompletion(t *testing.T) {
+func TestQuestSuccessorAllocationFailureRollsBackCompletion(t *testing.T) {
 	ctx := context.Background()
 	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "collision.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	account, cid, original, mutation := rewardQuest(t, s, 38889)
-	policy, _ := investment.QuestRewardByKind(38889)
-	key := questRewardKey(cid, policy.StepHash, "successor")
-	material, err := s.GrantItem(ctx, GrantItemInput{OwnerAccountID: account, CharacterID: cid, RuntimeKeyHex: key, PublicHash: 1738186005, RawBAPKind: 33640, Bucket: "material", Container: "backpack", StackCount: 1})
-	if err != nil {
+	_, cid, original, mutation := rewardQuest(t, s, 38889)
+	if _, err := s.db.ExecContext(ctx, `UPDATE runtime_key_high_water SET last_key=? WHERE resource_type=6`, itemRuntimeKeys.last); err != nil {
 		t.Fatal(err)
 	}
 	if _, applied, err := s.ApplyQuestProgress(ctx, mutation); err == nil || applied {
-		t.Fatalf("collision accepted: applied=%v err=%v", applied, err)
-	}
-	after, err := s.ItemByRuntimeKey(ctx, key)
-	if err != nil || after.RawBAPKind != material.RawBAPKind || after.Bucket != material.Bucket {
-		t.Fatalf("occupied item changed: %+v %v", after, err)
+		t.Fatalf("exhausted allocation accepted: applied=%v err=%v", applied, err)
 	}
 	if _, err := s.ItemByRuntimeKey(ctx, original); err != nil {
 		t.Fatalf("original quest lost: %v", err)

@@ -23,15 +23,16 @@ var ErrMissionQuestBaseline = errors.New("mission quest requires a persisted obj
 // decisions are stored too: retrying an old completion cannot credit a quest
 // acquired after that completion was processed.
 type MissionQuestResult struct {
-	InstanceID  string            `json:"instance_id"`
-	EventID     string            `json:"event_id"`
-	AccountID   string            `json:"account_id"`
-	CharacterID string            `json:"character_id"`
-	Activity    string            `json:"activity"`
-	Outcome     string            `json:"outcome"`
-	Progress    *QuestProgress    `json:"quest_progress,omitempty"`
-	Claim       *QuestRewardClaim `json:"quest_claim,omitempty"`
-	XP          int32             `json:"quest_xp,omitempty"`
+	InstanceID   string                   `json:"instance_id"`
+	EventID      string                   `json:"event_id"`
+	AccountID    string                   `json:"account_id"`
+	CharacterID  string                   `json:"character_id"`
+	Activity     string                   `json:"activity"`
+	Outcome      string                   `json:"outcome"`
+	Progress     *QuestProgress           `json:"quest_progress,omitempty"`
+	Claim        *QuestRewardClaim        `json:"quest_claim,omitempty"`
+	XP           int32                    `json:"quest_xp,omitempty"`
+	QuestChanges *QuestVendorActionResult `json:"quest_changes,omitempty"`
 }
 
 // ApplyMissionQuestProgress requires an owned, persisted mission-complete award.
@@ -55,13 +56,8 @@ func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID,
 		return fail(err)
 	}
 	defer tx.Rollback()
-	query := `SELECT account_id FROM characters WHERE id=?`
-	if tx.postgres {
-		query += ` FOR UPDATE`
-	}
-	var owner string
-	if err = tx.QueryRowContext(ctx, query, cid).Scan(&owner); err != nil || owner != accountID {
-		return fail(fmt.Errorf("mission quest character ownership mismatch"))
+	if _, err = lockQuestCharacterTx(ctx, tx, accountID, cid); err != nil {
+		return fail(err)
 	}
 	var raw string
 	if err = tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, instanceID).Scan(&raw); err != nil {
@@ -200,31 +196,37 @@ func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID,
 	if !progress.ObjectivesComplete {
 		return finish("objective-updated")
 	}
-	next, nextOK := investment.APIItemByHash(step.SuccessorHash)
-	nextDefinition, nextDefined := investment.QuestByRawKind(next.RawKind)
-	if !nextOK || !nextDefined || nextDefinition.PublicHash != next.Hash || next.QuestlineHash != itemDefinition.QuestlineHash {
-		return fail(fmt.Errorf("mission quest successor unavailable"))
+	transition, supported := investment.QuestStepTransitionByKind(binding.RawKind)
+	if !supported {
+		// These existing source-owned mission bindings predate the general
+		// transition catalog. Their contextual500XP stays on this authorized
+		// completion path; no generic counter update can pre-claim it.
+		transition = investment.QuestStepTransition{RawKind: binding.RawKind, StepHash: step.Item.Hash,
+			QuestHash: itemDefinition.QuestlineHash, SuccessorHash: step.SuccessorHash,
+			Trigger: investment.QuestTransitionAutomatic, DefinitionVersion: "mission-quest-v1"}
 	}
-	claim := QuestRewardClaim{CharacterID: cid, RuntimeKeyHex: key, StepHash: step.Item.Hash, SuccessorKey: questRewardKey(cid, step.Item.Hash, "successor"), ClaimedAt: progress.UpdatedAt, CompletedProgress: progress, CompletionRequest: string(request)}
-	if _, err = tx.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex=? AND character_id=?`, key, cid); err != nil {
+	claim, _, err := claimQuestStepTx(ctx, tx, accountID, cid, key, transition, 0, false)
+	if err != nil {
 		return fail(err)
 	}
-	if err = insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: claim.SuccessorKey, RawBAPKind: int(next.RawKind), PublicHash: int64(next.Hash), Name: next.Name, Bucket: "quest", Container: "inventory", StackCount: 1}, progress.UpdatedAt); err != nil {
-		return fail(err)
-	}
-	definitions, _ = json.Marshal(nextDefinition)
-	values, _ = json.Marshal([8]int32{})
-	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress(character_id,runtime_key_hex,definition_json,values_json,revision,updated_at) VALUES(?,?,?,?,1,?)`, cid, claim.SuccessorKey, string(definitions), string(values), progress.UpdatedAt); err != nil {
-		return fail(err)
-	}
+	claim.CompletionRequest = string(request)
 	if err = awardMissionQuestXPTx(ctx, tx, cid); err != nil {
 		return fail(err)
 	}
+	claim.SubclassXP, err = awardEquippedSubclassXPTx(ctx, tx, accountID, cid, 500)
+	if err != nil {
+		return fail(err)
+	}
 	encoded, _ := json.Marshal(claim)
-	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_reward_claims(character_id,step_hash,runtime_key_hex,receipt_json) VALUES(?,?,?,?)`, cid, step.Item.Hash, key, string(encoded)); err != nil {
+	if _, err = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), cid, step.Item.Hash); err != nil {
 		return fail(err)
 	}
 	result.Claim, result.XP = &claim, 500
+	changes, _, err := s.reconcileQuestConditionsTx(ctx, tx, accountID, cid)
+	if err != nil {
+		return fail(err)
+	}
+	result.QuestChanges = &changes
 	return finish("step-advanced")
 }
 

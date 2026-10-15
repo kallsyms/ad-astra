@@ -22,11 +22,31 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	if cid != owner[1] {
 		return fmt.Errorf("mission quest selected character mismatch")
 	}
+	main.questSyncMu.Lock()
+	defer main.questSyncMu.Unlock()
 	result, applied, err := main.server.Store.ApplyMissionQuestProgress(ctx, owner[0], owner[1], a.id)
 	if err != nil {
 		return err
 	}
-	if result.Progress == nil {
+	award, found, err := main.server.Store.ActivityAwardReceipt(ctx, a.id, "mission-complete", cid)
+	if err != nil {
+		return err
+	}
+	if !found {
+		return fmt.Errorf("mission quest requires the committed completion award")
+	}
+	current, changed, err := main.reconcileCurrentQuestState(ctx, owner[0], cid)
+	if err != nil {
+		return err
+	}
+	mutations := current
+	if award.QuestChanges != nil {
+		mutations, err = mergeQuestMutationResults(*award.QuestChanges, current)
+		if err != nil {
+			return err
+		}
+	}
+	if result.Progress == nil && !changed && len(mutations.Claims) == 0 {
 		return nil
 	}
 	// A quest can advance while its activity is still active. Send inventory
@@ -35,7 +55,13 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, err := BuildAPIInventoryUpdate(ctx, main.server.Store, cid, resourceSequence)
+	retiredKeys := mutations.RetiredKeys
+	nativeValuesUpdated := mutations.NativeValuesUpdated
+	if result.Claim != nil {
+		retiredKeys = append(retiredKeys, questClaimRetiredKeys(*result.Claim)...)
+		nativeValuesUpdated = nativeValuesUpdated || result.Claim.NativeValuesUpdated
+	}
+	payload, err := BuildQuestInventoryUpdate(ctx, main.server.Store, cid, resourceSequence, retiredKeys, nativeValuesUpdated)
 	if err != nil {
 		return err
 	}
@@ -43,21 +69,6 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	if err != nil {
 		return err
 	}
-	progressions, err := main.server.Store.ListRewardProgressions(ctx, cid)
-	if err != nil {
-		return err
-	}
-	if len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentInvestment {
-		return fmt.Errorf("invalid mission quest inventory parent")
-	}
-	_, characterKey, err := ownedInvestmentKeys(ctx, main.server.Store, cid)
-	if err != nil {
-		return err
-	}
-	list.Parents[0].Children = append(list.Parents[0].Children, ResourceChild{
-		Token: selectedCharacterSummaryChildToken, Key: characterKey,
-		Body: buildBountyProgressionDelta(progressions, nil),
-	})
 	if err = main.appendMissionProgressionWorld(ctx, cid, &list); err != nil {
 		return err
 	}
@@ -66,14 +77,6 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 		return err
 	}
 	message := outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), payload)
-	if result.Claim != nil {
-		// Tombstones must be retried too: the transaction may have committed
-		// before a failed transport delivery. The key is durably retired.
-		message.bountyClaimKey, err = parseHexUint64(result.Claim.RuntimeKeyHex)
-		if err != nil {
-			return err
-		}
-	}
 	slog.Info("mission quest progress", "instance_id", a.id, "outcome", result.Outcome, "applied", applied, "quest_xp", result.XP)
 	return main.enqueueBatchAndWait(ctx, []outboundMessage{message})
 }

@@ -243,6 +243,11 @@ func TestHeroReturnColdStatesAndTerminalShape(t *testing.T) {
 // core or a Moon trial whose Kind/Catalog would identify another movie.
 func heroReturnTrial(t *testing.T) (*Session, SelectedAccountRequest) {
 	t.Helper()
+	return standaloneCinematicTrial(t, heroReturnSelection, heroReturnCatalog)
+}
+
+func standaloneCinematicTrial(t *testing.T, selection DirectorSelection, catalog string) (*Session, SelectedAccountRequest) {
+	t.Helper()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	ctx, cancel := context.WithCancel(t.Context())
 	main.lifetime, main.outbound = ctx, make(chan outboundBatch, 8)
@@ -263,10 +268,10 @@ func heroReturnTrial(t *testing.T) (*Session, SelectedAccountRequest) {
 		}
 	}()
 	t.Cleanup(func() { cancel(); <-writerDone })
-	if _, err := main.resourceActivity.selectActivity(heroReturnSelection); err != nil {
+	if _, err := main.resourceActivity.selectActivity(selection); err != nil {
 		t.Fatal(err)
 	}
-	if err := main.selectMissionInstance(ctx, true, 4321, heroReturnSelection); err != nil {
+	if err := main.selectMissionInstance(ctx, true, 4321, selection); err != nil {
 		t.Fatal(err)
 	}
 	account, character, err := main.accountProjectionState(ctx)
@@ -313,7 +318,7 @@ func heroReturnTrial(t *testing.T) (*Session, SelectedAccountRequest) {
 	if _, err := runCinematicStoryRequest(t, s, request, false); err != nil {
 		t.Fatal("normal end leased C03", err)
 	}
-	if s.activity != main.missionInstance() || s.activity.kind != heroReturnCatalog || s.selectedCore.Catalog != heroReturnCatalog {
+	if s.activity != main.missionInstance() || s.activity.kind != catalog || s.selectedCore.Catalog != catalog {
 		t.Fatalf("automatic cinematic attachment mismatch: activity=%p main=%p catalog=%s role=%v story=%+v", s.activity, main.missionInstance(), s.selectedCore.Catalog, s.selectedCore.Role, s.selectedCore.Story)
 	}
 	return s, request

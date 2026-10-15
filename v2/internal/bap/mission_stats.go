@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
@@ -109,6 +110,13 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return nil
 	}
 	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
+	var questFact *db.QuestCombatEvidence
+	if kind == "kill" {
+		questFact = a.questCombatEvidence(s, req, in)
+		if questFact != nil {
+			event.Data["quest_combat_fact"] = *questFact
+		}
+	}
 	if a.isCrotasEnd() && kind == "death" {
 		event.Data["personal"] = s.restorationSocket == 1
 		event.Data["epoch"] = a.game.Snapshot().State["sceneEpoch"]
@@ -141,6 +149,11 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	}
 	if err := a.drain(ctx); err != nil {
 		return err
+	}
+	if questFact != nil {
+		if err := a.publishCombatQuestDecision(ctx, s, owner[0], owner[1], event.ID, *questFact); err != nil {
+			return err
+		}
 	}
 	if kind == "death" {
 		return a.armMissionCheckpoint(ctx, s, event.ID)

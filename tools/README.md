@@ -5160,6 +5160,27 @@ Leaf containment and stream guards remain unchanged. Inline `hkpBoxShape`
 children remain unsupported; this precision correction does not qualify them
 or establish a landing or headroom.
 
+`tools/package_havok_mixed.py` separately decodes the recovered `06010100`
+mixed triangle/quad/`0x11` convex profile. Supply an independently verified
+resource hash; the reader never computes a replacement expected hash:
+
+```sh
+python3 tools/package_havok_mixed.py <verified-shape-resource.bin> \
+  --sha256 <verified-resource-sha256> --output "$RUN_DIR/mixed-primitives.json"
+```
+
+It retains indexed polygon order, owning BVH leaf domains, complete section
+coverage, disjoint triangle/convex storage ownership and the existing `1e-4`
+endpoint guard.
+A zero-count array without a fixup requires a zero raw pointer and zero masked
+capacity. Nonfinite packed-codec fields are allowed only in sections declaring
+zero packed vertices; section domains and every decoded vertex remain finite.
+The [verified small resources and provenance](../captures/ps3/analysis/20261014-havok-mixed-empty-unused-codec/fixture.json)
+and `tools/tests/test_package_havok_mixed.py` cover both cases, malformed inputs,
+ownership guards and unchanged boarding output. Pure triangle profile
+`06000000`, collision filters, transforms, margins and walkability remain
+outside this reader. Decoded geometry alone does not approve a landing.
+
 For a bounded source support query, select declared assets using their authored
 AABBs transformed through each owning placement. Placement-origin distance can
 exclude a large mesh that actually overlaps the query. Decode only the small
@@ -6398,6 +6419,15 @@ Rahool inspection approach for `rpcs3_mission_route.py replay`. From that
 checkpoint, the October4 native trial advanced twice with left stick
 `(.3,-1)` for2 seconds, then held Square4 seconds to open the cryptarch.
 
+`tools/input_examples/routes/reef_petra_measured_approach.json` records the
+stable Reef0 interaction stance measured during the October14 House of Wolves
+offer trial. Replay it through `rpcs3_mission_route.py` with the current owned
+trace and normal player identity/physics guards. Its bubble-only verification
+establishes travel; separately open Petra's **Queen's Wrath** vendor and inspect
+the actual offer. `reef_petra_quest_offer.md` records the ordinary approach and
+exact Welcome to the Reef text, whose references to Variks and the other NPCs
+are quest objectives rather than a different vendor identity.
+
 ### Patrol terminal catalog
 
 `package_patrol_terminals.py` exports primary-scenario Patrol interaction
@@ -7271,3 +7301,71 @@ Check their earned-phase preconditions first; neither route grants combat,
 Ghost-scan or reward credit. Validate each with `rpcs3_mission_route.py validate`.
 Final native provenance is
 `captures/ps3/analysis/20261013-enemy-my-enemy-native-completion/receipt.json`.
+
+### Native progression unlock flags
+
+`package_progression_flags.py` exports rank-derived runtime flags from the
+active `80a60da5 / 80801779` table in `ps3_investment_globals_0130_4`.
+Use the verified patch generation; later same-tag item rows have different
+identities. The exporter retains progression hashes, native definition indices,
+minimum ranks and record offsets. Multiple producers for one runtime flag
+combine with OR. Ownership and earned XP remain separate inputs.
+
+```sh
+python3 tools/package_progression_flags.py \
+  --table <verified-80a60da5-row> \
+  --output <progression-flags.json>
+```
+
+The checked export and exact pristine-client source8 consumer proof are in
+`captures/ps3/analysis/20261014-quest-native-scalars/`. Character level flags
+derive from the owned character-level progression; they do not require
+persisted history updates or a global availability override.
+
+### Quest vendor rules and progression policies
+
+`package_vendor_quest_rules.py` exports installed native vendor predicates,
+action flags, sales, inline prerequisites and prices from verified rows. Pass
+the manifest-declared `0131_4` vendor table/rows, active `80a5f249` source map,
+`80a5f242` objective table and API item catalog. Package block verification must
+close before parsing. Native event/sale indices are not public manifest array
+positions. The tool preserves unknown producers without executing them.
+
+```sh
+python3 tools/package_vendor_quest_rules.py \
+  --vendor-table <verified-80a5f24c-row> --rows <verified-vendor-rows> \
+  --unlock-sources <verified-80a5f249-row> \
+  --objectives <verified-80a5f242-row> \
+  --items v2/internal/investment/api_items.json --output <vendor-rules.json>
+```
+
+`generate_quest_progression_policies.py` compiles the reviewed base/expansion
+proposals into typed runtime policies and objective event bindings. The durable
+compressed vendor export is sufficient to reproduce the catalog without a local
+console dump. Additional reviewed inputs under `tools/data/` keep exact activity
+producers, class/time predicates, purchase bindings and tutorial sale recipes
+separate from the extraction. The coverage output records every input digest,
+all 96 classifications and unresolved source boundaries.
+
+```sh
+python3 tools/generate_quest_progression_policies.py \
+  --base captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/rule-proposal-with-vendors.json \
+  --taken captures/ps3/analysis/20261014-taken-king-quest-progression-research/policy-proposal.json \
+  --vendors captures/ps3/analysis/20261014-quest-progression-integration/vendor-quest-rules.json.gz \
+  --output v2/internal/investment/quest_progression_policies.json \
+  --coverage captures/ps3/analysis/20261014-quest-progression-integration/coverage.json
+```
+
+The default objective output is `v2/internal/investment/quest_objective_events.json`.
+A policy entry does not establish that its native gameplay producer exists; read
+`notes/quest-progression-integration.md` and the source coverage before claiming
+an entire quest chain is playable.
+
+`package_talent_upgrade_policies.py` extracts the bounded free deterministic
+prerequisite closure of the six legacy Super nodes from pinned native grid and
+progression byte fixtures. It distinguishes the property header from the actual
+activation at node+relative+0x28, preserves ANY acquired member of a required
+node set, and refuses unsupported costs, conditions or restrictions. Reproduce
+the catalog with `--fixture v2/internal/investment/testdata/talent_activation_sources.json`,
+`--output <policy.json>` and `--evidence <decoded-rows.json>`; the source contract
+is `captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json`.

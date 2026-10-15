@@ -59,34 +59,22 @@ func TestSleeperStrikeCreditRequiresOwnedQuestExactActivityAndCompletion(t *test
 			t.Fatalf("retry: applied=%v error=%v", applied, err)
 		}
 	}
+	claim := assertQuestStepAdvanced(t, store, character, sleeperKey, 39031, [8]int32{1}, 39032, 3989739295)
 	states, err := store.ListQuestProgress(t.Context(), character)
 	if err != nil || len(states) != 2 {
 		t.Fatalf("quest states: %+v %v", states, err)
 	}
 	for _, state := range states {
-		switch state.RuntimeKeyHex {
-		case sleeperKey:
-			if state.Values != [8]int32{1} || !state.ObjectivesComplete {
-				t.Fatalf("Sleeper objective not complete: %+v", state)
-			}
-		case discoveryKey:
-			if state.Values != [8]int32{} || state.ObjectivesComplete {
-				t.Fatalf("Sleeper credit changed discovery quest: %+v", state)
-			}
-		default:
-			t.Fatalf("unexpected quest state: %+v", state)
+		if state.RuntimeKeyHex != claim.SuccessorKey && (state.RuntimeKeyHex != discoveryKey || state.Values != [8]int32{} || state.ObjectivesComplete) {
+			t.Fatalf("Sleeper transition changed discovery quest: %+v", state)
 		}
 	}
 	var afterCount int
 	if err := store.db.QueryRowContext(t.Context(), `SELECT count(*) FROM items WHERE character_id=?`, character).Scan(&afterCount); err != nil || afterCount != itemCount {
 		t.Fatalf("objective credit changed inventory: before=%d after=%d error=%v", itemCount, afterCount, err)
 	}
-	if _, err := store.ItemByRuntimeKey(t.Context(), sleeperKey); err != nil {
-		t.Fatal("objective credit retired the Sleeper step", err)
-	}
-	claims, err := store.ListQuestRewardClaims(t.Context(), character)
-	if err != nil || len(claims) != 0 || !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {
-		t.Fatalf("objective credit inferred a reward: claims=%+v error=%v", claims, err)
+	if !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {
+		t.Fatal("Sleeper transition changed XP")
 	}
 }
 
@@ -109,13 +97,18 @@ func TestSleeperStrikeEmptyReceiptDoesNotCreditLaterOwnedQuest(t *testing.T) {
 	if err != nil || !applied || len(receipt.RuntimeKeys) != 0 {
 		t.Fatalf("unowned decision: %+v %v %v", receipt, applied, err)
 	}
+	// Replace the wrong current step in this disposable fixture. Keeping two
+	// children of one parent would test quarantine rather than late ownership.
+	if _, err := store.ReplaceDebugItem(t.Context(), character, wrongKey, nil); err != nil {
+		t.Fatal(err)
+	}
 	_, _, key, _ := rewardQuest(t, store, 39031)
 	initializeMissionQuest(t, store, character, key, 39031)
 	if _, applied, err := store.ApplyStrikeQuestCredit(t.Context(), account, character, snapshot.ID, command); err != nil || applied {
 		t.Fatalf("retry credited later acquisition: %v %v", applied, err)
 	}
 	states, err := store.ListQuestProgress(t.Context(), character)
-	if err != nil || len(states) != 2 {
+	if err != nil || len(states) != 1 || states[0].RuntimeKeyHex != key {
 		t.Fatalf("quest states: %+v %v", states, err)
 	}
 	for _, state := range states {

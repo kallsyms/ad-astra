@@ -104,10 +104,13 @@ not establish all retail missions, encounters or fireteam behavior. Source
 manifests and accepted proof bindings are preserved in the
 [provenance index](../captures/rpcs3/analysis/source-manifests/README.md).
 
-The 31 researched reward reports now have executable policies: 15 normal story
-XP bonuses, seven once-only Marks steps, and nine package-bound vendor turn-ins.
-See [quest-reward-execution.md](quest-reward-execution.md) for coverage and limits;
-reward policy coverage does not imply all corresponding mission scripts exist.
+The original 31 researched reward reports remain executable. The October14
+quest catalog adds ordered automatic transitions, exact NPC actions, first
+acquisition predicates and shared transactional projection across 76 campaign
+and side parents. Source coverage and runtime boundaries are separate; see
+[quest progression](quest-progression-integration.md) and the retained
+[reward policies](quest-reward-execution.md). New native NPC/cinematic acceptance
+is tracked separately from the completed combat rollout.
 
 ## Mission adapters and generated initialization
 

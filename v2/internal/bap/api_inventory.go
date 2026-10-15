@@ -100,6 +100,8 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if s.role != "main" {
 		return nil
 	}
+	s.questSyncMu.Lock()
+	defer s.questSyncMu.Unlock()
 	cid, e := s.selectedCharacterID(ctx)
 	if e != nil {
 		return e
@@ -118,11 +120,28 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if err := s.server.Store.DeliverPendingStackAwards(ctx, cid); err != nil {
 		return err
 	}
+	account, _, e := s.accountProjectionState(ctx)
+	if e != nil {
+		return e
+	}
+	questChanges, questsChanged, e := s.reconcileCurrentQuestState(ctx, account.ID, cid)
+	if e != nil {
+		return e
+	}
+	questChanges, retainedClaims, e := s.currentQuestPublication(ctx, cid, questChanges)
+	if e != nil {
+		return e
+	}
 	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, e := BuildAPIInventoryUpdate(ctx, s.server.Store, cid, resourceSequence)
+	var payload []byte
+	if questsChanged || retainedClaims {
+		payload, e = BuildQuestInventoryUpdate(ctx, s.server.Store, cid, resourceSequence, questChanges.RetiredKeys, questChanges.NativeValuesUpdated)
+	} else {
+		payload, e = BuildAPIInventoryUpdate(ctx, s.server.Store, cid, resourceSequence)
+	}
 	if e != nil {
 		return e
 	}

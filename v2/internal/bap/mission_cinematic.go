@@ -14,15 +14,25 @@ import (
 // mission's source evidence must identify that limit separately. Metadata never
 // grants native readiness or completion.
 type missionCinematicDefinition struct {
-	Name         string
-	Registry     uint32
-	SensorName   string
-	Scene        WorldLoadReference
-	Return       *WorldLoadReference
-	RetiredEvent string
-	PhaseIndex   int32
-	PhaseHash    uint32
+	Name              string
+	Registry          uint32
+	SensorName        string
+	Scene             WorldLoadReference
+	Return            *WorldLoadReference
+	RetiredEvent      string
+	PhaseIndex        int32
+	PhaseHash         uint32
+	Result            missionCinematicResultBoundary
+	LifetimeUnknown02 *bool
 }
+
+type missionCinematicResultBoundary uint8
+
+const (
+	missionCinematicNoResult missionCinematicResultBoundary = iota
+	missionCinematicResultBeforePlayback
+	missionCinematicResultAfterRetirement
+)
 
 // The activity mutex owns policy/observations. Session.mu owns the actual
 // native admission and whole-write load receipt. A movie never grants a scene's
@@ -59,7 +69,7 @@ func resolveMissionCinematic(core *selectedAccountCore, name string) (missionCin
 	}
 	if found == nil || found.Registry == 0 || found.SensorName == "" || found.RetiredEvent == "" ||
 		found.PhaseIndex < 0 || found.PhaseHash == 0 || found.PhaseHash == EmptyDefinitionHash ||
-		found.Scene.Unknown00 != 1 || found.Scene.Index < 0 {
+		found.Scene.Unknown00 != 1 || found.Scene.Index < 0 || found.Result > missionCinematicResultAfterRetirement {
 		return missionCinematicDefinition{}, StorySensorKey{}, fmt.Errorf("invalid mission cinematic %q", name)
 	}
 	scene, err := destinationPackageScene(core.Catalog, found.Scene.Index)
@@ -157,12 +167,20 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 	if !a.missionCinematicSceneReady(s, state, definition.Scene) {
 		return errStoryStreamPending
 	}
+	if definition.Result == missionCinematicResultBeforePlayback {
+		if err := a.publishMissionCinematicResult(ctx, s, state); err != nil {
+			return err
+		}
+	}
 	movie := state.movie
 	if err := startCinematic(&movie, nil); err != nil {
 		return err
 	}
 	life := initialActivityLifetimeState(ActivityLifetimeCinematic)
 	life.PhaseIndex, life.PhaseHash, life.MapBubble = definition.PhaseIndex, definition.PhaseHash, definition.Scene.Index>>3
+	if definition.LifetimeUnknown02 != nil {
+		life.Unknown02 = *definition.LifetimeUnknown02
+	}
 	if err := a.projectStoryCommands(ctx, "cinematic-playing/"+command.ID, []storySensorCommand{
 		{Role: 1, Registry: 0x4786c0e0, Name: "lifetime", Family: 16, State: life},
 		{Role: 1, Registry: definition.Registry, Name: definition.SensorName, Family: 6, State: movie},
@@ -286,6 +304,11 @@ func (a *activityInstance) advanceMissionCinematic(ctx context.Context, s *Sessi
 	}
 	if state.movie.Phase != CinematicRetired || state.delivered == nil {
 		return nil
+	}
+	if state.definition.Result == missionCinematicResultAfterRetirement {
+		if err := a.publishMissionCinematicResult(ctx, s, state); err != nil {
+			return err
+		}
 	}
 	if state.definition.Return != nil {
 		if !state.returned {

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "lootDrops": [
+    {
+      "id": "scattered-pack-shiplinks-vandal",
+      "combatBindings": [
+        {
+          "destination": "venus",
+          "activityBindings": [
+            {
+              "kind": "venus-patrol",
+              "activityHash": 2045385030
+            }
+          ],
+          "combatantHashes": [
+            4038597108
+          ]
+        }
+      ],
+      "rawKind": 39118,
+      "objectiveHash": 2309900462,
+      "item": {
+        "rawKind": 35893,
+        "hash": 2982560407,
+        "quantity": 4,
+        "itemLevel": 0
+      },
+      "dropRule": "every-qualified-kill",
+      "basis": "Deterministic qualifying Vandal drop preservation policy. Retail RNG and selection among three native Shiplink variants are not recovered.",
+      "sources": [
+        "captures/ps3/analysis/20261014-scattered-pack-loot-producer/source-contract.json"
+      ],
+      "pickupRule": "quest-progress-only"
+    }
+  ]
+}

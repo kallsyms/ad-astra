@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -25,6 +26,8 @@ type BountyClaim struct {
 	NextItemOrder int                         `json:"selected_count"`
 	Definition    investment.BountyDefinition `json:"definition"`
 	ClaimedAt     string                      `json:"claimed_at"`
+	QuestChanges  *QuestVendorActionResult    `json:"quest_changes,omitempty"`
+	SubclassXP    *SubclassXPAward            `json:"subclass_xp,omitempty"`
 }
 
 func (s *Store) ListBountyClaims(ctx context.Context, characterID string) ([]BountyClaim, error) {
@@ -126,9 +129,8 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 		return fail(err)
 	}
 	defer tx.Rollback()
-	var owner string
-	if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=?`, characterID).Scan(&owner); err != nil || owner != accountID {
-		return fail(fmt.Errorf("character ownership mismatch"))
+	if _, err := lockQuestCharacterTx(ctx, tx, accountID, characterID); err != nil {
+		return fail(err)
 	}
 	var data string
 	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM bounty_claims WHERE character_id=? AND runtime_key_hex=?`, characterID, key).Scan(&data)
@@ -169,10 +171,28 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 			return fail(fmt.Errorf("bounty objective definition mismatch"))
 		}
 	}
+	var subclassBaseXP int64
 	for _, r := range def.Rewards {
-		if err = addRewardProgressionTx(ctx, tx, characterID, r.ProgressionSlot, r.Amount); err != nil {
+		// Bounty declarations identify Experience semantically and publish it
+		// through display XP. Native claims also credit the level counter; the
+		// same base award reaches the equipped subclass once, not once per slot.
+		if r.Hash == investment.RewardExperience {
+			for _, progression := range investment.CharacterXPProgressions() {
+				if err = addRewardProgressionTx(ctx, tx, characterID, progression.Slot, r.Amount); err != nil {
+					return fail(err)
+				}
+			}
+			subclassBaseXP += int64(r.Amount)
+		} else if err = addRewardProgressionTx(ctx, tx, characterID, r.ProgressionSlot, r.Amount); err != nil {
 			return fail(err)
 		}
+	}
+	if subclassBaseXP > math.MaxInt32 {
+		return fail(fmt.Errorf("subclass base XP award exceeds signed native counter"))
+	}
+	c.SubclassXP, err = awardEquippedSubclassXPTx(ctx, tx, accountID, characterID, int32(subclassBaseXP))
+	if err != nil {
+		return fail(err)
 	}
 	if err = syncCharacterLevelTx(ctx, tx, characterID); err != nil {
 		return fail(err)
@@ -183,6 +203,23 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 	c.CharacterID, c.RuntimeKeyHex, c.Definition, c.ClaimedAt = characterID, key, def, time.Now().UTC().Format(time.RFC3339Nano)
 	encoded, _ := json.Marshal(c)
 	if _, err = tx.ExecContext(ctx, `INSERT INTO bounty_claims(character_id,runtime_key_hex,receipt_json) VALUES(?,?,?)`, characterID, key, string(encoded)); err != nil {
+		return fail(err)
+	}
+	changes, _, err := s.applyQuestFactTx(ctx, tx, QuestFactRequest{AccountID: accountID, CharacterID: characterID, Kind: "bounty-claimed", EventID: "bounty/" + key, BountyKey: key}, true)
+	if err != nil {
+		return fail(err)
+	}
+	current, _, err := s.reconcileQuestConditionsTx(ctx, tx, accountID, characterID)
+	if err != nil {
+		return fail(err)
+	}
+	mergeQuestChanges(&changes, current)
+	c.QuestChanges = &changes
+	encoded, err = json.Marshal(c)
+	if err != nil {
+		return fail(err)
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE bounty_claims SET receipt_json=? WHERE character_id=? AND runtime_key_hex=?`, string(encoded), characterID, key); err != nil {
 		return fail(err)
 	}
 	if _, err = tx.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex=?`, key); err != nil {

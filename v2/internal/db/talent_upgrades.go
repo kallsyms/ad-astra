@@ -1,0 +1,160 @@
+package db
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const talentUpgradesSchema = `CREATE TABLE IF NOT EXISTS item_talent_upgrades (
+ account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ request_id TEXT NOT NULL,
+ character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+ request_json TEXT NOT NULL,
+ receipt_json TEXT NOT NULL,
+ PRIMARY KEY(account_id,request_id))`
+
+type TalentNodeUpgradeRequest struct {
+	AccountID   string `json:"account_id"`
+	CharacterID string `json:"character_id"`
+	RequestID   string `json:"request_id"`
+	ItemKey     string `json:"item_key"`
+	NodeIndex   int    `json:"node_index"`
+}
+
+type talentUpgradeDecision struct {
+	DefinitionVersion string                  `json:"definition_version"`
+	Result            QuestVendorActionResult `json:"result"`
+	Rejection         string                  `json:"rejection,omitempty"`
+}
+
+// UpgradeItemTalent implements only source-qualified deterministic native node
+// operations. Item XP, acquired steps and ability selections belong to the
+// owned item's materialized grid; character level cannot substitute for them.
+func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgradeRequest) (QuestVendorActionResult, bool, error) {
+	return retryReceipt(ctx, func(ctx context.Context) (QuestVendorActionResult, bool, error) {
+		fail := func(err error) (QuestVendorActionResult, bool, error) { return QuestVendorActionResult{}, false, err }
+		if request.AccountID == "" || request.CharacterID == "" || strings.TrimSpace(request.RequestID) == "" || len(request.RequestID) > 256 || request.NodeIndex < 0 || request.NodeIndex >= 36 || s.accountID != "" && s.accountID != request.AccountID {
+			return fail(fmt.Errorf("invalid talent node request identity"))
+		}
+		tx, err := s.db.BeginTx(ctx, nil)
+		if err != nil {
+			return fail(err)
+		}
+		defer tx.Rollback()
+		character, err := lockQuestCharacterTx(ctx, tx, request.AccountID, request.CharacterID)
+		if err != nil {
+			return fail(err)
+		}
+		encodedRequest, _ := json.Marshal(request)
+		var previous, raw string
+		err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM item_talent_upgrades WHERE account_id=? AND request_id=?`, request.AccountID, request.RequestID).Scan(&previous, &raw)
+		if err == nil {
+			if previous != string(encodedRequest) {
+				return fail(fmt.Errorf("talent request identity reused with different operation"))
+			}
+			var decision talentUpgradeDecision
+			if err := json.Unmarshal([]byte(raw), &decision); err != nil {
+				return fail(err)
+			}
+			if decision.Rejection != "" {
+				return fail(fmt.Errorf("%s", decision.Rejection))
+			}
+			return decision.Result, false, nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return fail(err)
+		}
+		var itemID string
+		var kind uint16
+		var hash uint32
+		if err := tx.QueryRowContext(ctx, `SELECT i.id,i.raw_bap_kind,i.public_hash,t.state_json FROM items i JOIN item_talent_state t ON t.item_id=i.id WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.bucket IN ('subclass','class_ability') AND i.container IN ('inventory','backpack','equipped')`, request.ItemKey, request.AccountID, request.CharacterID).Scan(&itemID, &kind, &hash, &raw); err != nil {
+			return fail(fmt.Errorf("current owned subclass talent state required: %w", err))
+		}
+		definition, known := investment.APIItemByRawKind(kind)
+		if !known || definition.Hash != hash || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
+			return fail(fmt.Errorf("owned talent item source identity mismatch"))
+		}
+		policy, supported := investment.TalentNodeUpgradePolicyByGridNode(definition.TalentGridHash, request.NodeIndex)
+		grid, gridKnown := investment.TalentGridByHash(definition.TalentGridHash)
+		if !supported || !gridKnown || policy.GridHash != grid.Hash || policy.NodeIndex != request.NodeIndex || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 || request.NodeIndex >= len(grid.Nodes) {
+			return fail(fmt.Errorf("unsupported talent node operation"))
+		}
+		node := grid.Nodes[request.NodeIndex]
+		if node.StepCount != 1 || policy.NativeStep != 0 || len(node.Steps) != 1 || policy.DefinitionVersion == "" {
+			return fail(fmt.Errorf("talent operation is not a declared deterministic free step"))
+		}
+		step := node.Steps[0]
+		if step.Step != policy.NativeStep || step.Property != 0 || step.PropertyCount != 1 {
+			return fail(fmt.Errorf("talent step source identity mismatch"))
+		}
+		var state investment.TalentState
+		if err := json.Unmarshal([]byte(raw), &state); err != nil {
+			return fail(err)
+		}
+		if state.Grid != grid.Index || state.Progression != grid.Progression || int(state.Nodes[request.NodeIndex]) > node.StepCount {
+			return fail(fmt.Errorf("materialized talent grid or acquired step mismatch"))
+		}
+		decision := talentUpgradeDecision{DefinitionVersion: policy.DefinitionVersion, Result: QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "talent-upgraded"}}
+		changed := false
+		if int64(state.XP[policy.XPIndex]) < int64(policy.MinimumXP) {
+			decision.Rejection = "insufficient owned item talent XP"
+		} else if state.Nodes[request.NodeIndex] == 0 && !talentPrerequisitesAcquired(state, policy) {
+			decision.Rejection = "required owned item talent nodes are not acquired"
+		} else if state.Nodes[request.NodeIndex] == 0 {
+			state.Nodes[request.NodeIndex] = byte(policy.NativeStep + 1)
+			for _, ability := range step.Abilities {
+				if ability[0] < 0 || ability[0] >= len(state.Abilities) || ability[1] < -1 || ability[1] > 127 {
+					return fail(fmt.Errorf("talent ability source lies outside native state"))
+				}
+				state.Abilities[ability[0]] = [3]int8{int8(request.NodeIndex), int8(policy.NativeStep), int8(ability[1])}
+			}
+			encoded, _ := json.Marshal(state)
+			if _, err := tx.ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(encoded), itemID); err != nil {
+				return fail(err)
+			}
+			changes, _, err := s.reconcileQuestConditionsTx(ctx, tx, request.AccountID, request.CharacterID)
+			if err != nil {
+				return fail(err)
+			}
+			mergeQuestChanges(&decision.Result, changes)
+			changed = true
+		}
+		encoded, _ := json.Marshal(decision)
+		if _, err := tx.ExecContext(ctx, `INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
+			return fail(err)
+		}
+		if err := tx.Commit(); err != nil {
+			return fail(err)
+		}
+		if decision.Rejection != "" {
+			return fail(fmt.Errorf("%s", decision.Rejection))
+		}
+		return decision.Result, changed, nil
+	})
+}
+
+// Native explicit prerequisites require every node, while a required node set
+// accepts any acquired member. XP availability does not acquire either kind of
+// prerequisite, and an ability selection is not an acquired node witness.
+func talentPrerequisitesAcquired(state investment.TalentState, policy investment.TalentNodeUpgradePolicy) bool {
+	for _, index := range policy.RequiredNodes {
+		if index < 0 || index >= len(state.Nodes) || state.Nodes[index] == 0 {
+			return false
+		}
+	}
+	if len(policy.RequiredAnyNodes) == 0 {
+		return true
+	}
+	for _, index := range policy.RequiredAnyNodes {
+		if index >= 0 && index < len(state.Nodes) && state.Nodes[index] != 0 {
+			return true
+		}
+	}
+	return false
+}

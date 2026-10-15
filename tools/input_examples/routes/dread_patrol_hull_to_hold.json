@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "mission": "Historical Cabal Hold route: mission door state required; not the normal Dread Patrol Hive connector",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "089b82f0e10710e58cf4da06",
+  "evidence": "captures/ps3/analysis/20261013-enemy-my-enemy-native-completion/receipt.json",
+  "limits": [
+    "Native Dread trial6 found the Cabal stern/wall doors closed. This route is not qualified for normal Dread Patrol; use the open Hull Hive connector to Mausoleum. Prior Regicide/Enemy251 success depends on their earned door state.",
+    "Known measured Hull endpoint reused only within actualCurrent8; Dread actualCurrent96 must follow ordinary movement.",
+    "Fresh actual Hull8, owned process/player/body, stationary full physics, distance at most250m, original write and postguard are required.",
+    "Teleport-assisted travel earns no combat or progression. Only actual native Current96 establishes the new boundary."
+  ],
+  "preconditions": "DO NOT replay for normal Dread Patrol. A source-qualified mission must first earn the Cabal door state; original current/identity/physics guards still apply. ActualDreadScoutComplete and currentHull8; exactsame installed Hull geometry as source-qualified measured251/270 endpoint. Boundary itself must be observed normally.",
+  "hops": [
+    {
+      "id": "known-hull-stern-upper",
+      "position": [
+        -74.50699615478516,
+        -10.328534126281738,
+        15.095749855041504
+      ],
+      "angles": [
+        1.5707963267948966,
+        0.0
+      ],
+      "from_bubble": 8,
+      "to_bubble": 96,
+      "required_loaded_bubble": 8,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2.0
+        }
+      ],
+      "dwell_seconds": 2
+    }
+  ]
+}

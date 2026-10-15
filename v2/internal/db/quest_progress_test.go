@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"sync"
 	"testing"
 )
@@ -39,6 +40,7 @@ func TestQuestProgressPersistenceAndIdempotentPartialUpdates(t *testing.T) {
 	s, path, c := questStore(t)
 	ctx := context.Background()
 	key := "60000019f0000000"
+	xp := missionQuestXP(t, s, c)
 	initial := change(c, key, "initialize", "set", QuestObjectiveChange{2634200877, 9}, QuestObjectiveChange{2392690548, 500})
 	p, applied, err := s.ApplyQuestProgress(ctx, initial)
 	if err != nil || !applied || p.Values != [8]int32{9, 500} || p.ObjectivesComplete {
@@ -49,7 +51,11 @@ func TestQuestProgressPersistenceAndIdempotentPartialUpdates(t *testing.T) {
 	if err != nil || !applied || p.Values != [8]int32{10, 500} || !p.ObjectivesComplete {
 		t.Fatalf("increment %+v %v", p, err)
 	}
-	// A stale event returns the latest snapshot, not the historical 9/500.
+	beforeClaim := assertQuestStepAdvanced(t, s, c, key, 0x9738, [8]int32{10, 500}, 0x9739, 2055602674)
+	if beforeClaim.ProgressRequests["initialize"] == "" || beforeClaim.ProgressRequests["pickup-1"] == "" {
+		t.Fatal("retirement lost an older or completing request", beforeClaim)
+	}
+	// Retirement retains the latest completed snapshot for older event retries.
 	p, applied, err = s.ApplyQuestProgress(ctx, initial)
 	if err != nil || applied || p.Values[0] != 10 || p.Revision != 2 {
 		t.Fatalf("retry %+v %v", p, err)
@@ -58,6 +64,7 @@ func TestQuestProgressPersistenceAndIdempotentPartialUpdates(t *testing.T) {
 	if _, _, err = s.ApplyQuestProgress(ctx, initial); err == nil {
 		t.Fatal("accepted conflicting event ID")
 	}
+	initial.Objectives[0].Value = 9
 	if err = s.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -66,12 +73,24 @@ func TestQuestProgressPersistenceAndIdempotentPartialUpdates(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer reopened.Close()
-	all, err := reopened.ListQuestProgress(ctx, c)
-	if err != nil || len(all) != 1 || all[0].Values != [8]int32{10, 500} || !all[0].ObjectivesComplete {
-		t.Fatalf("reopen %+v %v", all, err)
+	afterClaim := assertQuestStepAdvanced(t, reopened, c, key, 0x9738, [8]int32{10, 500}, 0x9739, 2055602674)
+	if !reflect.DeepEqual(beforeClaim, afterClaim) {
+		t.Fatal("restart changed the completed-step receipt", beforeClaim, afterClaim)
 	}
-	if _, applied, err = reopened.ApplyQuestProgress(ctx, inc); err != nil || applied {
-		t.Fatalf("retry after restart %v %v", applied, err)
+	before, err := reopened.ListQuestProgress(ctx, c)
+	if err != nil || len(before) != 1 {
+		t.Fatalf("reopen successor %+v %v", before, err)
+	}
+	for _, retry := range []QuestProgressMutation{initial, inc} {
+		p, applied, err = reopened.ApplyQuestProgress(ctx, retry)
+		if err != nil || applied || !reflect.DeepEqual(p, beforeClaim.CompletedProgress) {
+			t.Fatalf("retry after restart %+v %v %v", p, applied, err)
+		}
+	}
+	after, err := reopened.ListQuestProgress(ctx, c)
+	retriedClaim := assertQuestStepAdvanced(t, reopened, c, key, 0x9738, [8]int32{10, 500}, 0x9739, 2055602674)
+	if err != nil || !reflect.DeepEqual(before, after) || !reflect.DeepEqual(beforeClaim, retriedClaim) || !reflect.DeepEqual(xp, missionQuestXP(t, reopened, c)) {
+		t.Fatal("restart retries changed successor, receipt or XP", err)
 	}
 }
 

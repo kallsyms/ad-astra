@@ -128,6 +128,7 @@ type Session struct {
 	outboundMu              sync.RWMutex
 	projectionMu            sync.Mutex
 	questSyncMu             sync.Mutex
+	questConflictWarnings   sync.Map // character/parent identities already reported by this session
 	connIndex               int
 	closed                  atomic.Bool
 
@@ -1243,6 +1244,10 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		return s.handleQuestVendorReward(ctx, plain)
 	case GeneratedTokenVendorPurchase:
 		return s.handleVendorPurchase(ctx, plain)
+	case GeneratedTokenTalentNodeUpgrade:
+		return s.handleTalentNodeUpgrade(ctx, plain)
+	case GeneratedTokenLootPickup:
+		return s.handleQuestLootPickup(ctx, plain)
 	}
 	return s.sendGeneratedCompletion(ctx, token, plain.Context)
 }
@@ -2119,7 +2124,18 @@ func (s *Session) selectCharacterByRuntimeKey(ctx context.Context, runtimeKey ui
 	want := fmt.Sprintf("%016x", runtimeKey)
 	for _, character := range characters {
 		if strings.EqualFold(character.RuntimeKeyHex, want) {
-			return s.server.Store.SelectCharacter(ctx, character.ID)
+			if err := s.server.Store.SelectCharacter(ctx, character.ID); err != nil {
+				return err
+			}
+			if s.role == "main" {
+				// Reconnect evaluates persisted conditions and repairs complete steps.
+				// The following login snapshot remains a read-only projection.
+				s.questSyncMu.Lock()
+				_, _, err := s.reconcileCurrentQuestState(ctx, character.AccountID, character.ID)
+				s.questSyncMu.Unlock()
+				return err
+			}
+			return nil
 		}
 	}
 	return fmt.Errorf("character runtime key %s not found", want)

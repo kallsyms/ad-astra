@@ -25,7 +25,7 @@ const (
 func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, token uint16) error {
 	failure := func(reason string) error {
 		slog.Info("inventory action rejected", "token", fmt.Sprintf("%04x", token), "reason", reason)
-		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(token, 1).Marshal())
+		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, buildGeneratedFailure(token))
 	}
 	if s.role != "main" || s.server == nil || s.server.Store == nil {
 		return failure("main inventory unavailable")

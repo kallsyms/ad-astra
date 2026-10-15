@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
@@ -98,13 +100,49 @@ func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 }
 
 func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "bounties.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
 	a, c, _ := store.SelectedAccount(ctx)
+	equippedItems, err := store.ItemsForCharacter(ctx, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var subclassKey uint64
+	var expectedXP [3]int32
+	var superBefore byte
+	for _, item := range equippedItems {
+		if item.Bucket == "subclass" && item.Container == "equipped" {
+			subclassKey, err = parseHexUint64(item.RuntimeKeyHex)
+			if err != nil {
+				t.Fatal(err)
+			}
+			talents, err := store.ItemTalents(ctx, item.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			expectedXP, superBefore = talents.XP, talents.Nodes[20]
+			for index := range expectedXP {
+				expectedXP[index] += 2500
+			}
+		}
+	}
+	if subclassKey == 0 {
+		t.Fatal("claim fixture lacks the actual equipped subclass")
+	}
+	// The old capture-derived seed has display equipment but no authoritative
+	// equipment row. Model a real equip before awarding current-item XP.
+	owned, err := store.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := owned.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: fmt.Sprintf("%016x", subclassKey)}); err != nil {
+		t.Fatal(err)
+	}
 	key := "60000019f0001234"
 	_, err = store.UpsertActivitySession(ctx, db.ActivitySessionInput{ID: "claim-test", AccountID: a.ID, CharacterID: c.ID, Kind: "main"})
 	if err != nil {
@@ -118,19 +156,17 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, slot := range []int{3, 17} {
+	for _, slot := range []int{3, 5, 17} {
 		if err = store.InitializeRewardProgression(ctx, c.ID, db.RewardProgression{EntryCount: 37, Slot: slot}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	s := &Session{id: "claim-test", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1), generatedTokenCounts: map[uint16]int{}}
+	publishInitialMissionLevelForTest(t, s, a, c)
 	raw, _ := hex.DecodeString("0192b000000cebebdd84cb7f4000000080")
 	writeMSBUintBits(raw, 17, 64, 0x60000019f0001234)
 	for retry := 0; retry < 2; retry++ {
-		if err = s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 198, Payload: raw}); err != nil {
-			t.Fatal(err)
-		}
-		batch := <-s.outbound
+		batch := runGeneratedMutationRequest(t, ctx, s, 198, raw, nil)
 		if len(batch.messages) != 2 {
 			t.Fatalf("messages %d", len(batch.messages))
 		}
@@ -141,20 +177,27 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		removed := false
+		removed, subclassPublished := false, false
 		for _, p := range list.Parents {
 			for _, ch := range p.Children {
 				if ch.Token == runtimeItemChildToken && ch.Key == 0x60000019f0001234 && len(ch.Body) == 0 {
 					removed = true
 				}
+				if ch.Token == runtimeItemChildToken && ch.Key == subclassKey {
+					current, err := DecodeRuntimeItemState(ch.Body)
+					if err != nil || current.Talents.XP != expectedXP || current.Talents.Nodes[20] != superBefore {
+						t.Fatal("bounty reply/retry omitted current earned subclass XP or changed its Super", current, err)
+					}
+					subclassPublished = true
+				}
 			}
 		}
-		if removed != (retry == 0) {
-			t.Fatal("claim must delete once; a retry must not delete an absent row")
+		if !removed || !subclassPublished {
+			t.Fatal("current bounty removal/subclass XP missing on claim/retry", removed, subclassPublished)
 		}
 	}
 	ps, _ := store.ListRewardProgressions(ctx, c.ID)
-	if ps[0].Values[0] != 2500 || ps[1].Values[0] != 50 {
+	if len(ps) != 3 || ps[0].Slot != 3 || ps[0].Values[0] != 2500 || ps[1].Slot != 5 || ps[1].Values[0] != 2500 || ps[2].Slot != 17 || ps[2].Values[0] != 50 {
 		t.Fatalf("reward duplication %+v", ps)
 	}
 	items, _ := store.ItemsForCharacter(ctx, c.ID)
@@ -166,9 +209,10 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	batch := <-s.outbound
-	if len(batch.messages) != 1 || !bytes.Equal(batch.messages[0].payload, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 1).Marshal()) {
+	if len(batch.messages) != 1 {
 		t.Fatal("mismatched claim accepted")
 	}
+	assertGeneratedFailure(t, batch.messages[0].payload, GeneratedTokenUseRewardPackage)
 }
 
 func TestBountyLiveKillAndSparseProgressionPrefixes(t *testing.T) {

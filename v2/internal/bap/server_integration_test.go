@@ -948,8 +948,11 @@ func TestMarsDirectorSelectionUsesMarsFixtureWithoutVenusTopology(t *testing.T) 
 	if got.msgID != MsgDirectorActivityResp || got.context != 44 || !bytes.Equal(got.payload, expected) {
 		t.Fatalf("Mars Director response = id %#x ctx %d len %d", got.msgID, got.context, len(got.payload))
 	}
-	if !session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
-		t.Fatalf("Mars selection flags = mars:%v moon:%v world:%v", session.marsMissionSelected, session.moonMissionSelected, session.worldMissionSelected)
+	activity := session.missionInstance()
+	if activity == nil || activity.kind != "exclusion-zone" || activity.selection != marsExclusionZoneActivity ||
+		activity.policy == nil || !activity.policy.StoryProtocol || activity.policy.Catalog != "exclusion-zone" ||
+		session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
+		t.Fatal("ordinary193 did not bind its scripted Mars policy without legacy destination handlers")
 	}
 }
 
@@ -1040,34 +1043,21 @@ func TestCapturedInventoryActionsDoNotGrantReplayItems(t *testing.T) {
 		"0385918071800000003518f33e80",
 	} {
 		t.Run(hexPayload[:4], func(t *testing.T) {
-			ctx := context.Background()
-			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer store.Close()
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			store, _, character := newQuestMutationTestStore(t, ctx)
 			before, err := store.ListItems(ctx)
-			if err != nil {
-				t.Fatal(err)
-			}
-			_, character, err := store.SelectedAccount(ctx)
 			if err != nil {
 				t.Fatal(err)
 			}
 			session := &Session{id: "reject-test", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
 			payload, _ := hex.DecodeString(hexPayload)
-			if err = session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 42, Payload: payload}); err != nil {
-				t.Fatal(err)
+			batch := runGeneratedMutationRequest(t, ctx, session, 42, payload, nil)
+			token, _ := GeneratedRequestToken(payload)
+			if len(batch.messages) != 1 || batch.messages[0].msgID != MsgGeneratedResponse {
+				t.Fatal("expected explicit rejection without replay records")
 			}
-			select {
-			case batch := <-session.outbound:
-				token, _ := GeneratedRequestToken(payload)
-				if len(batch.messages) != 1 || batch.messages[0].msgID != MsgGeneratedResponse || !bytes.Equal(batch.messages[0].payload, NewGeneratedStatus(token, 1).Marshal()) {
-					t.Fatal("expected explicit rejection without replay records")
-				}
-			default:
-				t.Fatal("missing rejection")
-			}
+			assertGeneratedFailure(t, batch.messages[0].payload, token)
 			after, err := store.ListItems(ctx)
 			if err != nil {
 				t.Fatal(err)

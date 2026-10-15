@@ -35,11 +35,11 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 		return e
 	}
 	defer tx.Rollback()
-	var owner, class string
-	var level int
-	if e = tx.QueryRowContext(ctx, `SELECT account_id,class,level FROM characters WHERE id=?`, in.CharacterID).Scan(&owner, &class, &level); e != nil || owner != s.accountID {
+	character, e := lockQuestCharacterTx(ctx, tx, s.accountID, in.CharacterID)
+	if e != nil {
 		return errors.New("character not owned")
 	}
+	owner, class, level := s.accountID, character.Class, character.Level
 	keys := in.ItemKeys
 	if len(keys) == 0 {
 		keys = []string{in.ItemKey}
@@ -73,15 +73,27 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 			if err = eligibility.Err(); err != nil {
 				return err
 			}
+			// The alternate starter's internal inventory alias is the same
+			// native subclass equipment slot, not a second active ability build.
+			if item.Bucket == "class_ability" && known && def.BucketHash == investment.BucketHash("subclass") {
+				item.Bucket = "subclass"
+			}
 
 			if buckets[item.Bucket] {
 				return errors.New("multiple items for one equipment slot")
 			}
 			buckets[item.Bucket] = true
-			if _, e = tx.ExecContext(ctx, `UPDATE items SET container='backpack',updated_at=? WHERE character_id=? AND bucket=? AND container='equipped'`, now, in.CharacterID, item.Bucket); e != nil {
+			if item.Bucket == "subclass" {
+				if _, e = tx.ExecContext(ctx, `UPDATE items SET container='backpack',updated_at=? WHERE character_id=? AND bucket IN ('subclass','class_ability') AND container='equipped'`, now, in.CharacterID); e != nil {
+					return e
+				}
+				if _, e = tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE character_id=? AND bucket='class_ability'`, in.CharacterID); e != nil {
+					return e
+				}
+			} else if _, e = tx.ExecContext(ctx, `UPDATE items SET container='backpack',updated_at=? WHERE character_id=? AND bucket=? AND container='equipped'`, now, in.CharacterID, item.Bucket); e != nil {
 				return e
 			}
-			if _, e = tx.ExecContext(ctx, `UPDATE items SET container='equipped',updated_at=? WHERE id=?`, now, item.ID); e != nil {
+			if _, e = tx.ExecContext(ctx, `UPDATE items SET bucket=?,container='equipped',updated_at=? WHERE id=?`, item.Bucket, now, item.ID); e != nil {
 				return e
 			}
 			if _, e = tx.ExecContext(ctx, `INSERT INTO character_equipment(character_id,bucket,item_id,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(character_id,bucket) DO UPDATE SET item_id=excluded.item_id,updated_at=excluded.updated_at`, in.CharacterID, item.Bucket, item.ID, now, now); e != nil {
@@ -216,6 +228,11 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 		}
 	}
 
+	if in.Action == "EquipItem" || in.Action == "EquipItems" {
+		if _, _, err := s.reconcileQuestConditionsTx(ctx, tx, owner, in.CharacterID); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {

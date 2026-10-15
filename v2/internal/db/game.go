@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -28,6 +29,35 @@ func (s *Store) commitGameStateAttempt(ctx context.Context, id string, revision 
 		return err
 	}
 	defer tx.Rollback()
+	combat, err := questCombatRequestFromEvent(id, state, event)
+	if err != nil {
+		return err
+	}
+	if combat != nil {
+		if s.accountID != "" && s.accountID != combat.AccountID {
+			return fmt.Errorf("quest combat source account ownership mismatch")
+		}
+		if _, err := lockQuestCharacterTx(ctx, tx, combat.AccountID, combat.CharacterID); err != nil {
+			return err
+		}
+		if revision == 0 {
+			return fmt.Errorf("quest combat requires an already admitted activity")
+		}
+		previous, err := questCombatInstanceTx(ctx, tx, *combat)
+		if err != nil {
+			return err
+		}
+		var next struct {
+			Activity string `json:"activity"`
+			Hash     uint32 `json:"activity_hash"`
+		}
+		if err := json.Unmarshal(state, &next); err != nil {
+			return err
+		}
+		if previous.Activity != next.Activity || previous.ActivityHash != next.Hash {
+			return fmt.Errorf("quest combat cannot replace its admitted activity definition")
+		}
+	}
 	var result sql.Result
 	if revision == 0 {
 		result, err = tx.ExecContext(ctx, "INSERT INTO game_instances(id,revision,state_json) VALUES(?,1,?) ON CONFLICT(id) DO NOTHING", id, string(state))
@@ -49,6 +79,11 @@ func (s *Store) commitGameStateAttempt(ctx context.Context, id string, revision 
 	}
 	for _, eventID := range processedIDs {
 		if _, err = tx.ExecContext(ctx, `INSERT INTO game_event_receipts(instance_id,event_id,revision) VALUES(?,?,?) ON CONFLICT(instance_id,event_id) DO NOTHING`, id, eventID, revision+1); err != nil {
+			return err
+		}
+	}
+	if combat != nil {
+		if _, _, err := applyQuestCombatFactTx(ctx, tx, *combat, true); err != nil {
 			return err
 		}
 	}

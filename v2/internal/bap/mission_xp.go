@@ -56,6 +56,23 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 
 // Publish current durable progression values without replaying login state.
 func (main *Session) pushRewardProgressions(ctx context.Context, characterID string) error {
+	main.questSyncMu.Lock()
+	defer main.questSyncMu.Unlock()
+	account, selected, err := main.accountProjectionState(ctx)
+	if err != nil {
+		return err
+	}
+	if main.role != "main" || selected.ID != characterID {
+		return fmt.Errorf("reward progression requires owned selected character")
+	}
+	questChanges, questsChanged, err := main.reconcileCurrentQuestState(ctx, account.ID, characterID)
+	if err != nil {
+		return err
+	}
+	questChanges, retainedClaims, err := main.currentQuestPublication(ctx, characterID, questChanges)
+	if err != nil {
+		return err
+	}
 	progress, err := main.server.Store.ListRewardProgressions(ctx, characterID)
 	if err != nil {
 		return err
@@ -69,6 +86,19 @@ func (main *Session) pushRewardProgressions(ctx context.Context, characterID str
 		return sequenceErr
 	}
 	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
+	if questsChanged || retainedClaims {
+		payload, err := BuildQuestInventoryUpdate(ctx, main.server.Store, characterID, resourceSequence, questChanges.RetiredKeys, questChanges.NativeValuesUpdated)
+		if err != nil {
+			return err
+		}
+		list, err = ParseResourceListPayload(payload)
+		if err != nil {
+			return err
+		}
+	}
+	if err := main.appendCurrentSubclassTalent(ctx, characterID, &list); err != nil {
+		return err
+	}
 	if err = main.appendMissionProgressionWorld(ctx, characterID, &list); err != nil {
 		return err
 	}
@@ -77,4 +107,66 @@ func (main *Session) pushRewardProgressions(ctx context.Context, characterID str
 		return err
 	}
 	return main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), payload)})
+}
+
+// Positive base XP also changes the equipped subclass item's persisted talent
+// XP. Publish its current item state before any Path threshold or quest claim,
+// and on retries after later progression. Node acquisition remains0321-only.
+func (main *Session) appendCurrentSubclassTalent(ctx context.Context, characterID string, list *ResourceList) error {
+	items, err := main.server.Store.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		return err
+	}
+	wanted := map[uint64]bool{}
+	for _, item := range items {
+		if item.Container != "equipped" || item.Bucket != "subclass" {
+			continue
+		}
+		key, err := parseHexUint64(item.RuntimeKeyHex)
+		if err != nil {
+			return err
+		}
+		wanted[key] = true
+	}
+	if len(wanted) == 0 {
+		return nil
+	}
+	for index := range list.Parents {
+		parent := &list.Parents[index]
+		if parent.Type != ResourceParentInvestment {
+			continue
+		}
+		for _, child := range parent.Children {
+			if child.Token == runtimeItemChildToken && len(child.Body) != 0 {
+				delete(wanted, child.Key)
+			}
+		}
+		if len(wanted) == 0 {
+			return nil
+		}
+		payload, err := ProjectCharacterInventory(ctx, main.server.Store, characterID, parent.Sequence)
+		if err != nil {
+			return err
+		}
+		current, err := ParseResourceListPayload(payload)
+		if err != nil {
+			return err
+		}
+		for _, source := range current.Parents {
+			if source.Type != parent.Type || source.Key != parent.Key {
+				continue
+			}
+			for _, child := range source.Children {
+				if child.Token == runtimeItemChildToken && wanted[child.Key] {
+					parent.Children = append(parent.Children, child)
+					delete(wanted, child.Key)
+				}
+			}
+		}
+		if len(wanted) != 0 {
+			return fmt.Errorf("current equipped subclass talent projection missing")
+		}
+		return nil
+	}
+	return fmt.Errorf("subclass XP requires its investment parent")
 }

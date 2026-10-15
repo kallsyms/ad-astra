@@ -413,6 +413,11 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 		batch.rows, batch.receipt, batch.pending, batch.prepared = clonePublicationRows(rows), receipt, nil, false
 		return nil
 	}
+	if len(batch.receipt.events) != 0 && len(batch.stages) == 0 {
+		err := a.rebaseNativeActivityResult(owner, batch)
+		s.mu.Unlock()
+		return err
+	}
 	wire := *s.restorationWire()
 	clock, worldID := owner.core.publicationGameplayClock()
 	worldState := maps.Clone(owner.baseline)

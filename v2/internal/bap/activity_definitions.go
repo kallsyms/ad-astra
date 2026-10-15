@@ -113,6 +113,9 @@ func init() {
 
 func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 	return map[DirectorSelection]activityDefinition{
+		dreadPatrolSelection:  dreadPatrolDefinition(),
+		awokenSelection:       awokenDefinition(),
+		speakerSelection:      speakerDefinition(),
 		keyAwaitsSelection:    keyAwaitsDefinition(),
 		heroReturnSelection:   heroReturnDefinition(),
 		hangarStakesSelection: hangarStakesDefinition(),

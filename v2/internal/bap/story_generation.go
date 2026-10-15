@@ -141,7 +141,18 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	}
 	a := s.missionInstance()
 	if a == nil {
-		return nil
+		// Ambient public managers intentionally have no authored story socket.
+		// A personal-kill observer can join their authenticated current service
+		// to the main's owned world without making that manager a mission owner.
+		a = main.missionInstance()
+		if a == nil {
+			return nil
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		main.resourcePublishMu.Unlock()
+		mainLocked = false
+		return a.ambientQuestKillInput(ctx, main, s, req)
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -221,6 +232,11 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 		started := ready && sensed.PlayerState.Core.Started() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
 		acknowledged, opened := core.Story.Ready, core.Story.Started
 		s.mu.Unlock()
+		if started && !opened && !core.Story.PlayerReadmission {
+			if err := a.acquireActivityStartQuests(ctx, s); err != nil {
+				return err
+			}
+		}
 		if core.Story.PlayerReadmission || core.Selection.ActivityType == directorActivityTypePatrol || core.Selection.ActivityType == directorActivityTypeSocial {
 			return a.advancePlayerAdmission(ctx, s, core, ready, started, acknowledged, opened)
 		}

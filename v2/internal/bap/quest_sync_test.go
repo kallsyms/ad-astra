@@ -3,14 +3,17 @@ package bap
 import (
 	"context"
 	"encoding/json"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"path/filepath"
 	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func TestQuestProgressAfterRewardPreservesActivityParticipation(t *testing.T) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 	store, e := db.Open(ctx, filepath.Join(t.TempDir(), "q.sqlite"), "tower-solo-gold")
 	if e != nil {
 		t.Fatal(e)
@@ -44,10 +47,17 @@ func TestQuestProgressAfterRewardPreservesActivityParticipation(t *testing.T) {
 	}
 	s := &Session{id: "quest-sync", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
 	payload, _ := json.Marshal(map[string]string{"character_id": c.ID})
-	if e = s.pushPersistedQuestProgress(ctx, payload); e != nil {
-		t.Fatal(e)
+	result := make(chan error, 1)
+	go func() { result <- s.pushPersistedQuestProgress(ctx, payload) }()
+	var batch outboundBatch
+	select {
+	case batch = <-s.outbound:
+	case err := <-result:
+		t.Fatal("failed before publication", err)
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
 	}
-	list, e := ParseResourceListPayload((<-s.outbound).messages[0].payload)
+	list, e := ParseResourceListPayload(batch.messages[0].payload)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -69,5 +79,9 @@ func TestQuestProgressAfterRewardPreservesActivityParticipation(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("missing selected character update")
+	}
+	batch.done <- nil
+	if err := <-result; err != nil {
+		t.Fatal(err)
 	}
 }

@@ -15,11 +15,15 @@ import (
 // StrikeQuestReceipt persists even an empty decision. A delivery retry cannot
 // credit a quest acquired later or resurrect a retired quest instance.
 type StrikeQuestReceipt struct {
-	InstanceID  string   `json:"instance_id"`
-	CommandID   string   `json:"command_id"`
-	Credit      string   `json:"credit"`
-	CharacterID string   `json:"character_id"`
-	RuntimeKeys []string `json:"runtime_keys"`
+	InstanceID          string             `json:"instance_id"`
+	CommandID           string             `json:"command_id"`
+	Credit              string             `json:"credit"`
+	CharacterID         string             `json:"character_id"`
+	RuntimeKeys         []string           `json:"runtime_keys"`
+	RetiredKeys         []string           `json:"retired_keys,omitempty"`
+	GrantedKeys         []string           `json:"granted_keys,omitempty"`
+	Claims              []QuestRewardClaim `json:"claims,omitempty"`
+	NativeValuesUpdated bool               `json:"native_values_updated,omitempty"`
 }
 
 func (s *Store) ApplyStrikeQuestCredit(ctx context.Context, account, character, instanceID string, command game.Command) (StrikeQuestReceipt, bool, error) {
@@ -39,13 +43,9 @@ func (s *Store) applyStrikeQuestCredit(ctx context.Context, account, character, 
 		return fail(err)
 	}
 	defer tx.Rollback()
-	query := `SELECT account_id FROM characters WHERE id=?`
-	if tx.postgres {
-		query += ` FOR UPDATE`
-	}
-	var owner, raw string
-	if err = tx.QueryRowContext(ctx, query, character).Scan(&owner); err != nil || owner != account {
-		return fail(fmt.Errorf("strike quest character ownership mismatch"))
+	var raw string
+	if _, err = lockQuestCharacterTx(ctx, tx, account, character); err != nil {
+		return fail(err)
 	}
 	if err = tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, instanceID).Scan(&raw); err != nil {
 		return fail(err)
@@ -123,6 +123,26 @@ func (s *Store) applyStrikeQuestCredit(ctx context.Context, account, character, 
 	}
 	for _, key := range receipt.RuntimeKeys {
 		if _, _, err = s.applyQuestProgressTx(ctx, tx, QuestProgressMutation{CharacterID: character, RuntimeKeyHex: key, EventID: eventID, Mode: "set", Objectives: changes}); err != nil {
+			return fail(err)
+		}
+		var claimed string
+		err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND runtime_key_hex=?`, character, key).Scan(&claimed)
+		if err == nil {
+			var claim QuestRewardClaim
+			if err = json.Unmarshal([]byte(claimed), &claim); err != nil {
+				return fail(err)
+			}
+			receipt.Claims = append(receipt.Claims, claim)
+			receipt.NativeValuesUpdated = receipt.NativeValuesUpdated || claim.NativeValuesUpdated
+			for _, acquisition := range claim.Acquisitions {
+				receipt.GrantedKeys = append(receipt.GrantedKeys, acquisition.RuntimeKeyHex)
+			}
+			receipt.RetiredKeys = append(receipt.RetiredKeys, claim.RetiredKeys...)
+			receipt.GrantedKeys = append(receipt.GrantedKeys, claim.GrantedItems...)
+			if claim.SuccessorKey != "" {
+				receipt.GrantedKeys = append(receipt.GrantedKeys, claim.SuccessorKey)
+			}
+		} else if !errors.Is(err, sql.ErrNoRows) {
 			return fail(err)
 		}
 	}

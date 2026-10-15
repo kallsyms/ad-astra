@@ -51,10 +51,18 @@ func (s *Store) purchaseEngramAttempt(ctx context.Context, requestID string, req
 		return fail(err)
 	}
 	defer tx.Rollback()
-	var owner, class string
-	var level int
-	if err = tx.QueryRowContext(ctx, `SELECT account_id,class,level FROM characters WHERE id=?`, request.CharacterID).Scan(&owner, &class, &level); err != nil || owner != s.accountID {
+	character, err := lockQuestCharacterTx(ctx, tx, s.accountID, request.CharacterID)
+	if err != nil {
 		return fail(errors.New("purchase character not owned"))
+	}
+	owner, class, level := s.accountID, character.Class, character.Level
+	var reserved int
+	err = tx.QueryRowContext(ctx, `SELECT 1 FROM quest_purchase_requests WHERE account_id=? AND request_id=?`, owner, requestID).Scan(&reserved)
+	if err == nil {
+		return fail(errors.New("purchase request identity already belongs to another sale"))
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return fail(err)
 	}
 	var encoded string
 	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM vendor_purchases WHERE account_id=? AND request_id=?`, owner, requestID).Scan(&encoded)

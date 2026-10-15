@@ -97,7 +97,7 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 			}
 		} else if definition.Catalog == "" {
 			return fmt.Errorf("unknown activity kind %q", kind)
-		} else if err := game.CreateUnscriptedActivity(ctx, id, owner, kind, store); err != nil {
+		} else if err := game.CreateUnscriptedActivityWithHash(ctx, id, owner, kind, selection.ActivityHash, store); err != nil {
 			return err
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, selection: selection, policy: &definition, game: runtime, startedAt: time.Now()}
@@ -211,6 +211,9 @@ func (a *activityInstance) drain(ctx context.Context) error {
 func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	if a.retired {
 		return nil
+	}
+	if a.game == nil {
+		return a.unscriptedQuestKillInput(ctx, s, req)
 	}
 	if adapter := a.missionAdapter(); adapter != nil && adapter.Input != nil {
 		if a.game == nil {

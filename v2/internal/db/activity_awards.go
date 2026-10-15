@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -15,6 +16,8 @@ import (
 // EventID identifies either an incremental award or the final completion grant.
 // Persisting the decision keeps retries from rerolling loot or duplicating XP.
 type ActivityAward struct {
+	QuestChanges                *QuestVendorActionResult   `json:"quest_changes,omitempty"`
+	SubclassXP                  *SubclassXPAward           `json:"subclass_xp,omitempty"`
 	Checkpoint                  *CheckpointMutation        `json:"checkpoint,omitempty"`
 	CompleteGuardianIntro       bool                       `json:"complete_guardian_intro,omitempty"`
 	ActivityHash                uint32                     `json:"activity_hash,omitempty"`
@@ -92,22 +95,17 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		return fail(err)
 	}
 	defer tx.Rollback()
-	locked, err := tx.ExecContext(ctx, `UPDATE characters SET updated_at=updated_at WHERE id=? AND account_id=?`, award.CharacterID, award.AccountID)
-	if err != nil {
+	if _, err := lockQuestCharacterTx(ctx, tx, award.AccountID, award.CharacterID); err != nil {
+		return fail(fmt.Errorf("activity award character ownership mismatch: %w", err))
+	}
+	var state string
+	if err := tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, award.InstanceID).Scan(&state); err != nil {
 		return fail(err)
 	}
-	if n, err := locked.RowsAffected(); err != nil || n != 1 {
-		return fail(fmt.Errorf("activity award character ownership mismatch"))
-	}
-	var owner, state string
-	if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=?`, award.CharacterID).Scan(&owner); err != nil || owner != award.AccountID {
-		return fail(fmt.Errorf("activity award character ownership mismatch"))
-	}
-	if err = tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, award.InstanceID).Scan(&state); err != nil {
-		return fail(err)
-	}
+
 	var instance struct {
 		Owner        string                   `json:"owner"`
+		State        map[string]any           `json:"state"`
 		Activity     string                   `json:"activity"`
 		ActivityHash uint32                   `json:"activity_hash"`
 		Pending      []completionAwardCommand `json:"pending"`
@@ -130,6 +128,7 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
 	}
+	award.SubclassXP = nil // Derived only from this transaction's earned base XP.
 	if err = applyCheckpointMutationTx(ctx, tx, &award, instance.Activity); err != nil {
 		return fail(err)
 	}
@@ -218,6 +217,7 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 			return fail(err)
 		}
 	}
+	var subclassBaseXP int64
 	for _, p := range award.Progressions {
 		if p.Slot < 0 || p.Slot >= 127 || p.Amount <= 0 {
 			return fail(fmt.Errorf("invalid activity progression award"))
@@ -225,6 +225,16 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 		if err = addRewardProgressionTx(ctx, tx, award.CharacterID, p.Slot, p.Amount); err != nil {
 			return fail(err)
 		}
+		if p.Slot == investment.CharacterXPProgressions()[1].Slot {
+			subclassBaseXP += int64(p.Amount)
+		}
+	}
+	if subclassBaseXP > math.MaxInt32 {
+		return fail(fmt.Errorf("subclass base XP award exceeds signed native counter"))
+	}
+	award.SubclassXP, err = awardEquippedSubclassXPTx(ctx, tx, award.AccountID, award.CharacterID, int32(subclassBaseXP))
+	if err != nil {
+		return fail(err)
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	pendingStacks := false
@@ -334,6 +344,39 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 			if _, err = tx.ExecContext(ctx, `INSERT INTO activity_pending_rewards(runtime_key_hex,instance_id,event_id,character_id) VALUES(?,?,?,?)`, item.RuntimeKeyHex, award.InstanceID, award.EventID, award.CharacterID); err != nil {
 				return fail(err)
 			}
+		}
+	}
+	if award.CompletionCommandID != "" && instance.State["completed"] == true {
+		changes, _, err := s.applyQuestFactTx(ctx, tx, QuestFactRequest{AccountID: award.AccountID, CharacterID: award.CharacterID, Kind: "activity-completed", EventID: "activity/" + award.InstanceID + "/" + award.EventID, InstanceID: award.InstanceID, AwardEventID: award.EventID}, true)
+		if err != nil {
+			return fail(err)
+		}
+		current, _, err := s.reconcileQuestConditionsTx(ctx, tx, award.AccountID, award.CharacterID)
+		if err != nil {
+			return fail(err)
+		}
+		mergeQuestChanges(&changes, current)
+		award.QuestChanges = &changes
+		encoded, err = json.Marshal(award)
+		if err != nil {
+			return fail(err)
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE activity_awards SET receipt_json=? WHERE instance_id=? AND event_id=? AND character_id=?`, string(encoded), award.InstanceID, award.EventID, award.CharacterID); err != nil {
+			return fail(err)
+		}
+	}
+	if award.QuestChanges == nil && len(award.Progressions) != 0 {
+		changes, _, err := s.reconcileQuestConditionsTx(ctx, tx, award.AccountID, award.CharacterID)
+		if err != nil {
+			return fail(err)
+		}
+		award.QuestChanges = &changes
+		encoded, err = json.Marshal(award)
+		if err != nil {
+			return fail(err)
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE activity_awards SET receipt_json=? WHERE instance_id=? AND event_id=? AND character_id=?`, string(encoded), award.InstanceID, award.EventID, award.CharacterID); err != nil {
+			return fail(err)
 		}
 	}
 	if err = tx.Commit(); err != nil {

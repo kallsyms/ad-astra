@@ -426,10 +426,17 @@ generic one-bit marker or reproduced as an isolated live toggle.
   155-byte `0x0eb6ac38` row with the new compact kind, and update
   selected-character `0xeb4b8439.root.0.3.1[slot]` to point at the new
   `(kind, runtime key, metadata)`. The optional `0x60000019d42416a9`
-  child is an objective/counter row; `0x0321` updates this row without changing
-  quest-step runtime rows, so it is objective progress rather than the step
-  replacement packet. See
+  child was historically labeled an objective/counter row. The current
+  source-qualified identity is the owned Striker subclass item: `0x0321`
+  purchases a talent node, not a quest objective. Request54811 / response54813
+  proves node20 acquired0→1 and ability-slot1 assignment, without a quest-step
+  replacement. See
+  `captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/talent-node-upgrade-contract.json`
+  for the corrected identity and native request layout, and
   `progress_logs/2026-06-25-quest-step-update-packet.md`.
+  Its original free-Super prerequisite interpretation used the property header
+  eight bytes before activation; the corrected required grenade/jump sets are
+  in `captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json`.
 - Tracker seeded and first capture pass complete.
 - Added deterministic Quest-page verification flow:
   `tools/input_examples/select_titan_quests_page.yml`.
@@ -1035,7 +1042,7 @@ generic one-bit marker or reproduced as an isolated live toggle.
   `root.3` compact kinds, embedded-key matches, and the empirical
   `0x6b..0x6c` tail selector without dumping the full schema tree.
 - Added `tools/analyze_quest_state_refs.py` to combine full selected-load
-  quest-like refs, generated `0x0388`/`0x0321` quest-update exchanges, runtime
+  quest-like refs, generated `0x0388` vendor and `0x0321` talent exchanges, runtime
   kind/tail summaries, and the current short objective-counter tuple decode in
   one reproducible command.
 - Added `tools/analyze_selected_account_offers.py` to group selected-account

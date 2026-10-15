@@ -3,6 +3,8 @@ package bap
 import (
 	"bytes"
 	"context"
+	"errors"
+	"io"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -213,6 +215,37 @@ func TestSelectedAccountPublicationTimerAndRetirement(t *testing.T) {
 		case <-s.outbound:
 			t.Fatal("retired admission emitted pending rows")
 		default:
+		}
+	})
+}
+
+func TestSelectedAccountPublicationFailedTimerWriteClosesTransport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		core := &selectedAccountCore{}
+		conn := &storyPartialWriteConn{fail: true}
+		s := &Session{selectedCore: core, conn: conn, outbound: make(chan outboundBatch, 1)}
+		s.crypto, s.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+		defer s.retireSelectedAccountCore()
+		s.mu.Lock()
+		core.Publication.stage(towerMembership{Revision: 2, Groups: 1}, nil)
+		s.scheduleSelectedAccountPublication(t.Context(), core)
+		s.mu.Unlock()
+		time.Sleep(selectedAccountPublicationInterval)
+		synctest.Wait()
+		select {
+		case batch := <-s.outbound:
+			if err := finishStoryBatch(s, batch); !errors.Is(err, io.ErrClosedPipe) {
+				t.Fatal("expected partial transport failure", err)
+			}
+		default:
+			t.Fatal("publication deadline did not enqueue")
+		}
+		synctest.Wait()
+		if !conn.closed.Load() {
+			t.Fatal("failed asynchronous publication left transport open")
+		}
+		if core.Publication.prepared == nil {
+			t.Fatal("failed write committed its publication")
 		}
 	})
 }

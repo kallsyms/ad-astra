@@ -375,11 +375,19 @@ func TestCheckpointAuxiliaryExpiryRetainsExactReferenceAfterBinding(t *testing.T
 			if !fresh.selectedCore.PeerWithdrawn || a.checkpoint.expiredAuxiliaries[2] != expiry {
 				t.Fatal("rejected Current consumed expiry")
 			}
+			fresh.mu.Lock()
 			fresh.selectedCore.ClientSceneInitialized = true
 			fresh.towerBubble.current = &authority.Current.bubbleReference
 			fresh.towerBubble.sensorOwners[9] = bubbleSensorOwner{enabled: true, owner: 23}
-			if _, err := fresh.finishCheckpointAuxiliaryReload(t.Context()); err == nil {
-				t.Fatal("commit gate accepted changed reference")
+			fresh.mu.Unlock()
+			// An asynchronous publication can still be pending. Both that
+			// state and an explicit reference rejection must block gameplay;
+			// a nil error alone does not mean the replacement was admitted.
+			if withdrawn, err := fresh.finishCheckpointAuxiliaryReload(t.Context()); !withdrawn {
+				t.Fatal("commit gate admitted changed reference", err)
+			}
+			if !fresh.selectedCore.PeerWithdrawn || a.checkpoint.expiredAuxiliaries[2] != expiry {
+				t.Fatal("commit gate consumed expiry for changed reference")
 			}
 		})
 	}

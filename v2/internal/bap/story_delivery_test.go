@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"reflect"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -16,14 +17,23 @@ type storyPartialWriteConn struct {
 	net.Conn
 	fail   bool
 	writes int
+	closed atomic.Bool
 }
 
 func (c *storyPartialWriteConn) Write(p []byte) (int, error) {
 	c.writes++
+	if c.closed.Load() {
+		return 0, net.ErrClosed
+	}
 	if c.fail {
 		return len(p) / 2, io.ErrClosedPipe
 	}
 	return len(p), nil
+}
+
+func (c *storyPartialWriteConn) Close() error {
+	c.closed.Store(true)
+	return nil
 }
 
 func nextStoryBatch(t *testing.T, ctx context.Context, s *Session) outboundBatch {

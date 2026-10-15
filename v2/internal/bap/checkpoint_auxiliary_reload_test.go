@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"reflect"
 	"testing"
@@ -210,6 +211,41 @@ func runCheckpointAuxiliaryRequest(t *testing.T, session *Session, request Selec
 			return rows
 		case <-ctx.Done():
 			t.Fatal(ctx.Err())
+		}
+	}
+}
+
+// A replication timer can enqueue before Current's coupled scene response.
+// Service every write until the handler returns, as the real writer does; the
+// first queued batch is not necessarily the one the handler is waiting for.
+func failCheckpointCurrentRequest(t *testing.T, session *Session, request SelectedAccountRequest) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	session.conn = &storyPartialWriteConn{fail: true}
+	done := make(chan error, 1)
+	go func() { done <- session.handleGeneratedStory(ctx, request) }()
+	writes := 0
+	for {
+		select {
+		case batch := <-session.outbound:
+			session.mu.Lock()
+			withdrawn := session.selectedCore.PeerWithdrawn
+			session.mu.Unlock()
+			if !withdrawn {
+				t.Fatal("prepared Current admitted gameplay before its write")
+			}
+			writes++
+			if err := finishStoryBatch(session, batch); !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, net.ErrClosed) {
+				t.Fatal("expected Current transport failure", err)
+			}
+		case err := <-done:
+			if writes == 0 || !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, net.ErrClosed) {
+				t.Fatal("expected failed Current publication", err)
+			}
+			return
+		case <-ctx.Done():
+			t.Fatal("failed Current handler did not finish", ctx.Err())
 		}
 	}
 }
@@ -751,16 +787,7 @@ func TestCheckpointAuxiliaryFailedCurrentDoesNotAdmitGameplay(t *testing.T) {
 	body.WriteBit(true)
 	writeWorldDelta(&body, worldAuthority{Current: authority.Requested, State: resourcePointer(int8(5))})
 	request := NewSelectedAccountRequest(auxiliary.serviceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0)
-	auxiliary.conn = &storyPartialWriteConn{fail: true}
-	done := make(chan error, 1)
-	go func() { done <- auxiliary.handleGeneratedStory(t.Context(), request) }()
-	batch := nextStoryBatch(t, t.Context(), auxiliary)
-	if err := finishStoryBatch(auxiliary, batch); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal(err)
-	}
-	if err := awaitLeaveResult(t, t.Context(), done); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal(err)
-	}
+	failCheckpointCurrentRequest(t, auxiliary, request)
 	if !auxiliary.selectedCore.PeerWithdrawn || auxiliary.sensorIdle != nil {
 		t.Fatal("failed Current publication admitted gameplay")
 	}

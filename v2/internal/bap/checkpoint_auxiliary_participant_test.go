@@ -255,19 +255,10 @@ func TestScopedPublicCurrentRequiresItsOwnSuccessfulWrite(t *testing.T) {
 	committed.Peer.Owner = fresh.selectedCore.Join.ServiceToken
 	request := postResetPreloadRequest(fresh, worldAuthority{Current: committed,
 		Requested: &worldReference{bubbleReference: bubbleReference{Index: -1, Ordinal: -1, Hash: EmptyDefinitionHash}}, State: resourcePointer(int8(5))})
-	fresh.conn = &storyPartialWriteConn{fail: true}
-	done := make(chan error, 1)
-	go func() { done <- fresh.handleGeneratedStory(t.Context(), request) }()
-	batch := nextStoryBatch(t, t.Context(), fresh)
 	if !fresh.selectedCore.PeerWithdrawn || len(a.checkpoint.auxiliaryReloads) != 1 {
-		t.Fatal("prepared public Current admitted gameplay before its write")
+		t.Fatal("public reload admitted gameplay before Current")
 	}
-	if err := finishStoryBatch(fresh, batch); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal("expected public Current write failure", err)
-	}
-	if err := <-done; !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal("expected failed public Current handler", err)
-	}
+	failCheckpointCurrentRequest(t, fresh, request)
 	if !fresh.selectedCore.PeerWithdrawn || fresh.ownsSensorIdle(fresh.sensorIdle) || len(a.checkpoint.auxiliaryReloads) != 1 {
 		t.Fatal("failed public Current consumed the reload proof or enabled idle publication")
 	}

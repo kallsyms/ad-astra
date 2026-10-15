@@ -313,16 +313,7 @@ func TestCheckpointAuxiliaryExpiryFailedCurrentDoesNotResumeGameplay(t *testing.
 	fresh := newCheckpointReplacementForTest(t, main, a)
 	_, _, reload := checkpointAuxiliaryPackets(t)
 	runCheckpointExpiryRequest(t, fresh, NewSelectedAccountRequest(fresh.serviceToken, reload.Kind, reload.Body, 0))
-	fresh.conn = &storyPartialWriteConn{fail: true}
-	done := make(chan error, 1)
-	go func() { done <- fresh.handleGeneratedStory(t.Context(), checkpointReplacementCurrent(t, fresh)) }()
-	batch := nextStoryBatch(t, t.Context(), fresh)
-	if err := finishStoryBatch(fresh, batch); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal(err)
-	}
-	if err := awaitLeaveResult(t, t.Context(), done); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal(err)
-	}
+	failCheckpointCurrentRequest(t, fresh, checkpointReplacementCurrent(t, fresh))
 	if !fresh.selectedCore.PeerWithdrawn || a.checkpoint.expiredAuxiliaries[2] != expiry || fresh.sensorIdle != nil {
 		t.Fatal("failed Current consumed receipt or admitted peer gameplay")
 	}

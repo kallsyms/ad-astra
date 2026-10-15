@@ -96,7 +96,7 @@ func skywatchUniqueSceneKeys(t *testing.T, index int32) map[StorySensorKey]bool 
 	return keys
 }
 
-func assertSkywatchEncodedPreload(t *testing.T, rows []SelectedAccountResponse, token uint64) {
+func skywatchEncodedPreloadReady(t *testing.T, rows []SelectedAccountResponse, token uint64) bool {
 	t.Helper()
 	public, private := skywatchUniqueSceneKeys(t, 0), skywatchUniqueSceneKeys(t, 72)
 	publicFound, targetMembership := false, false
@@ -131,9 +131,7 @@ func assertSkywatchEncodedPreload(t *testing.T, rows []SelectedAccountResponse, 
 			}
 		}
 	}
-	if !publicFound || !targetMembership {
-		t.Fatal("encoded publication lacks actual public controllers or target membership")
-	}
+	return publicFound && targetMembership
 }
 
 func TestSkywatchNativePublicationLacksRequestedPublicControllers(t *testing.T) {
@@ -196,7 +194,18 @@ func TestSkywatchNativePrivateContextPreloadsUnboundPublicTarget(t *testing.T) {
 			if core.AuxiliaryTarget == nil || core.AuxiliaryTarget.Index != 0 || core.AuxiliaryScene == nil || core.AuxiliaryScene.Index != 0 {
 				t.Fatal("unbound public admission lost Skywatch target and published private context")
 			}
-			assertSkywatchEncodedPreload(t, rows, core.Join.ServiceToken)
+			// The initial controller snapshot and ordinary target membership
+			// can belong to separate scheduled publications. Keep the writer
+			// active until both have actually reached the wire.
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			for !skywatchEncodedPreloadReady(t, rows, core.Join.ServiceToken) {
+				batch := nextStoryBatch(t, ctx, fresh)
+				rows = append(rows, feedbackBatchRows(t, batch)...)
+				if err := finishStoryBatch(fresh, batch); err != nil {
+					t.Fatal(err)
+				}
+			}
 			for _, packet := range packets[1:] {
 				if packet.Kind != SAClientAuthoritativeDataUpdate {
 					continue

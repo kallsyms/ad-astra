@@ -1244,7 +1244,7 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		return s.handleQuestVendorReward(ctx, plain)
 	case GeneratedTokenVendorPurchase:
 		return s.handleVendorPurchase(ctx, plain)
-	case GeneratedTokenTalentNodeUpgrade:
+	case GeneratedTokenTalentNodeUpgrade, GeneratedTokenTalentNodeSwitch:
 		return s.handleTalentNodeUpgrade(ctx, plain)
 	case GeneratedTokenLootPickup:
 		return s.handleQuestLootPickup(ctx, plain)

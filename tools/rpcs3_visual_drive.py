@@ -253,9 +253,11 @@ class Remote:
         self.preview_width = preview_width
 
     def command(self, argv, **kwargs):
+        forward_stdin = kwargs.get("input") is not None or kwargs.get("stdin") is not None
         args = [
             "docker",
             "exec",
+            *(["-i"] if forward_stdin else []),
             "-e",
             f"DISPLAY={self.display}",
             self.container,

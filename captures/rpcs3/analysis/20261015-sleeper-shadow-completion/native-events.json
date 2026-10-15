@@ -1,0 +1,675 @@
+{
+  "instance": "shadow-call-9e2c1b01da6bb6c0887e1958463f5120",
+  "final_state": {
+    "actors": {},
+    "carryRecoveryRequests": {},
+    "carryRevisions": {},
+    "checkpointRequired": false,
+    "completed": true,
+    "deadline": 0,
+    "interrupted": false,
+    "objects": {},
+    "observationEpoch": 0,
+    "phase": "postgame",
+    "scene": "spire",
+    "sceneEpoch": 2,
+    "squads": {
+      "sq_hive_wizard01": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "generation": 2,
+        "sequence": 13
+      },
+      "sq_taken00": {
+        "authorityGeneration": 1,
+        "cleared": true,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          3
+        ],
+        "generation": 1,
+        "sequence": 20
+      },
+      "sq_taken01": {
+        "authorityGeneration": 1,
+        "cleared": true,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          3
+        ],
+        "generation": 1,
+        "sequence": 18
+      },
+      "sq_taken_thrall00": {
+        "authorityGeneration": 1,
+        "cleared": true,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          3
+        ],
+        "generation": 1,
+        "sequence": 13
+      },
+      "sq_taken_wizard00": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "generation": 2,
+        "sequence": 31
+      },
+      "sq_taken_wizard01": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "generation": 2,
+        "sequence": 21
+      },
+      "sq_taken_wizard02": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "generation": 2,
+        "sequence": 55
+      },
+      "wizards": {
+        "authorityGeneration": 2,
+        "cleared": true,
+        "completedGeneration": 2,
+        "consumedByTemplate": [
+          3
+        ],
+        "generation": 2,
+        "sequence": 18
+      }
+    },
+    "stats": {
+      "deaths": 1,
+      "kills": 3,
+      "precision": 0,
+      "primary": 0
+    },
+    "wizardKillGeneration": 2,
+    "wizardKillSerials": {
+      "02458e1f": true,
+      "02458e21": true,
+      "02458e22": true
+    },
+    "wizardKills": 3
+  },
+  "events": [
+    {
+      "revision": 4,
+      "event": {
+        "event_id": "strike/0/0/1/8/scene.ready/spire",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792095119722,
+          "epoch": 0,
+          "id": "spire",
+          "index": 8,
+          "observationEpoch": 0,
+          "scene": "spire"
+        }
+      },
+      "source_json_sha256": "7ae39861308c8fd2a301341dd22a2a8b6a71eddb1dd3a5ec1f16f3ee7b99598d"
+    },
+    {
+      "revision": 122,
+      "event": {
+        "event_id": "shadow-deadline/1792095359722",
+        "type": "strike.shadow.elapsed",
+        "data": {
+          "atUnixMilli": 1792095359722,
+          "deadline": 1792095359722
+        }
+      },
+      "source_json_sha256": "1d67c249fe84efe7fdd8dd74891c08b2d4218156d47847cf7fba54fa5dc81fc7"
+    },
+    {
+      "revision": 125,
+      "event": {
+        "event_id": "combat/1/0000000000000001/0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/death/02458e1b",
+        "type": "combat.report",
+        "data": {
+          "kind": "death",
+          "precision": false,
+          "primary": false,
+          "solo": true,
+          "xp": 0
+        }
+      },
+      "source_json_sha256": "cfd644383d5dcef66e05fdc59b0b351a6b02e83f7d77f18a22f15825471a2f78"
+    },
+    {
+      "revision": 128,
+      "event": {
+        "event_id": "checkpoint/shadow-timeout/1.792095359722e+12/2",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 2,
+          "scene": "spire"
+        }
+      },
+      "source_json_sha256": "b8e588549bfde9a9bde7d0d6d90a1c1212f9eeadd2da383a17d58d567dd49813"
+    },
+    {
+      "revision": 130,
+      "event": {
+        "event_id": "shadow-start/2/0",
+        "type": "strike.shadow.start",
+        "data": {
+          "atUnixMilli": 1792095369249
+        }
+      },
+      "source_json_sha256": "a2f2fe4cbf954876fd027de37c9ee66ad6349a077715122a2e0b683f691eb6ee"
+    },
+    {
+      "revision": 243,
+      "event": {
+        "event_id": "strike/2/0/1/8/collectible/chest/1/02458e1e",
+        "type": "strike.collectible",
+        "data": {
+          "atUnixMilli": 1792095431921,
+          "authorityGeneration": 1,
+          "epoch": 2,
+          "name": "chest",
+          "observationEpoch": 0,
+          "scene": "spire",
+          "serial": 38112798,
+          "token": 2986553427
+        }
+      },
+      "source_json_sha256": "c37af47e513f637b3c5a986e1605989bc34cbc7f1533905ba05b9a55ba99df05"
+    },
+    {
+      "revision": 250,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/4",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095432489,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 4
+        }
+      },
+      "source_json_sha256": "b09a1bb994f945366496de6eb5cd691a82f9e0b48bf1108ab24cf525e39c58b6"
+    },
+    {
+      "revision": 255,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/5",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095433834,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 5
+        }
+      },
+      "source_json_sha256": "96752f8863360d174719a999bcd969ff1bde7af81661d1177df280017f237616"
+    },
+    {
+      "revision": 258,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/6",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095434248,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 6
+        }
+      },
+      "source_json_sha256": "d4b6442e6b54663b503e1e392104ea0a7444c34b93735872bc73aa235699c054"
+    },
+    {
+      "revision": 262,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/7",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095436615,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 7
+        }
+      },
+      "source_json_sha256": "854117f12d902278057ec5db161c17c7b73563915a000c82bda7a6b4e09db610"
+    },
+    {
+      "revision": 264,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/8",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095436622,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 8
+        }
+      },
+      "source_json_sha256": "acac2819dd7ef6e7f742eeb977ebe34db1c495c5cbce0fe761a5d97e5ec6ab60"
+    },
+    {
+      "revision": 268,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/9",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095438347,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "referenceMatchedMemberCount": 1,
+          "scene": "spire",
+          "sequence": 9
+        }
+      },
+      "source_json_sha256": "eaebb865ebc785aceaa66507d4d35a1b5c0f0fd8831b0c94860a70c579a1b14a"
+    },
+    {
+      "revision": 271,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/10",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095439783,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "referenceMatchedMemberCount": 2,
+          "scene": "spire",
+          "sequence": 10
+        }
+      },
+      "source_json_sha256": "938bbf293f813c1d82c758573f7d90fce853db9f16977389d7f273528d6b3db4"
+    },
+    {
+      "revision": 272,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/11",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095440235,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 11
+        }
+      },
+      "source_json_sha256": "988912ab6ce7e49ac73d7e860a71ab27a3936713da0342c13c27b51a9d3b01af"
+    },
+    {
+      "revision": 273,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/12",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095441351,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 12
+        }
+      },
+      "source_json_sha256": "eb1fc877061c42d8c7f4258a6e4e7835df7938fdb8ca9f5c6fd4cb2504eb9a60"
+    },
+    {
+      "revision": 275,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/13",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095447852,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 13
+        }
+      },
+      "source_json_sha256": "16c7afa91a850980ed575653135d29bc5f0988553a19016c8c6d459a7700c428"
+    },
+    {
+      "revision": 279,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/14",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095449830,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "referenceMatchedMemberCount": 3,
+          "scene": "spire",
+          "sequence": 14
+        }
+      },
+      "source_json_sha256": "183e3fca072bd221b5fa999d7716602c1d551914a0dec47bf4f8e33d87101bca"
+    },
+    {
+      "revision": 291,
+      "event": {
+        "event_id": "combat/1/0000000000000001/0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/kill/02458e1f",
+        "type": "combat.report",
+        "data": {
+          "kind": "kill",
+          "precision": false,
+          "primary": false,
+          "quest_combat_fact": {
+            "destination": "cosmodrome",
+            "combatant_hash": 4059375946,
+            "payload_sha256": "680735e717b3461a8e957b878755d3faadaead7297f23cf4178e681adb4df74d",
+            "source_serial": 38112799,
+            "source_character": 2305843009783291592,
+            "lifetime_id": "0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/1f5b8edc85134f0c/1"
+          },
+          "xp": 0
+        }
+      },
+      "source_json_sha256": "b08190be611758120831e71783c3aec28f406b573d18d4b0c044147a0dacbd61"
+    },
+    {
+      "revision": 293,
+      "event": {
+        "event_id": "strike/2/0/1/8/quest.kill/wizards/2/02458e1f",
+        "type": "strike.quest.kill",
+        "data": {
+          "atUnixMilli": 1792095456656,
+          "authorityGeneration": 2,
+          "combatantHash": 4059375946,
+          "epoch": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "requiresDeathWitness": false,
+          "scene": "spire",
+          "serial": "02458e1f",
+          "shotgun": false
+        }
+      },
+      "source_json_sha256": "980d0e6d96eb62ecd917c132ef20a05d4d6da2a87c8c53f976461234b7ccef5f"
+    },
+    {
+      "revision": 294,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/15",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095457367,
+          "authorityGeneration": 2,
+          "consumedByTemplate": [
+            1
+          ],
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "referenceMatchedMemberCount": 2,
+          "scene": "spire",
+          "sequence": 15
+        }
+      },
+      "source_json_sha256": "42c7cd3d5cd0617b9ac145c78afe7337336c158160d2f03b65554c00d8579d43"
+    },
+    {
+      "revision": 304,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/16",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095493917,
+          "authorityGeneration": 2,
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "scene": "spire",
+          "sequence": 16
+        }
+      },
+      "source_json_sha256": "9f3f53982199209488c4e5038c66b53e2fb30ed846609cd4db6f2b03065514b9"
+    },
+    {
+      "revision": 306,
+      "event": {
+        "event_id": "combat/1/0000000000000001/0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/kill/02458e21",
+        "type": "combat.report",
+        "data": {
+          "kind": "kill",
+          "precision": false,
+          "primary": false,
+          "quest_combat_fact": {
+            "destination": "cosmodrome",
+            "combatant_hash": 4059375946,
+            "payload_sha256": "02496a7c2f3feeb188073f4a4c94a5accdb3dd813fe7f7815a862529187389b6",
+            "source_serial": 38112801,
+            "source_character": 2305843009783291592,
+            "lifetime_id": "0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/1f5b8edc85134f0c/1"
+          },
+          "xp": 0
+        }
+      },
+      "source_json_sha256": "2be59cd105fba9783606a608edc20ae3cbcf353d3839c3467c77f1934628113b"
+    },
+    {
+      "revision": 308,
+      "event": {
+        "event_id": "strike/2/0/1/8/quest.kill/wizards/2/02458e21",
+        "type": "strike.quest.kill",
+        "data": {
+          "atUnixMilli": 1792095496975,
+          "authorityGeneration": 2,
+          "combatantHash": 4059375946,
+          "epoch": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "requiresDeathWitness": false,
+          "scene": "spire",
+          "serial": "02458e21",
+          "shotgun": false
+        }
+      },
+      "source_json_sha256": "fdf138ceba997e8a95fb1789317ee9251b6399c53f277f952eae31c92771c414"
+    },
+    {
+      "revision": 309,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/17",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095497117,
+          "authorityGeneration": 2,
+          "consumedByTemplate": [
+            2
+          ],
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "referenceMatchedMemberCount": 1,
+          "scene": "spire",
+          "sequence": 17
+        }
+      },
+      "source_json_sha256": "42fa7033fc2109ecb35cdad8f3f948927d76958e05848bee3e992299c4e5c2f9"
+    },
+    {
+      "revision": 320,
+      "event": {
+        "event_id": "combat/1/0000000000000001/0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/kill/02458e22",
+        "type": "combat.report",
+        "data": {
+          "kind": "kill",
+          "precision": false,
+          "primary": false,
+          "quest_combat_fact": {
+            "destination": "cosmodrome",
+            "combatant_hash": 4059375946,
+            "payload_sha256": "c75b3d7bbfc43c2679e299017a2dbbe8fd149b972399434ecacad3a732d50397",
+            "source_serial": 38112802,
+            "source_character": 2305843009783291592,
+            "lifetime_id": "0d3fc725401d3c715621189757c7f1ca1f176019e4ddb60415259103453b886f/1f5b8edc85134f0c/1"
+          },
+          "xp": 0
+        }
+      },
+      "source_json_sha256": "f534642382c41b193ffe544d88e8b385b0c1f3194caba334b47a2269594fb95f"
+    },
+    {
+      "revision": 322,
+      "event": {
+        "event_id": "strike/2/0/1/8/quest.kill/wizards/2/02458e22",
+        "type": "strike.quest.kill",
+        "data": {
+          "atUnixMilli": 1792095522806,
+          "authorityGeneration": 2,
+          "combatantHash": 4059375946,
+          "epoch": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "requiresDeathWitness": false,
+          "scene": "spire",
+          "serial": "02458e22",
+          "shotgun": false
+        }
+      },
+      "source_json_sha256": "e5ed8db3ce34e7e3c154d15b0ffed1bd95a5923a1126f0e2ef5a819a71f13b4c"
+    },
+    {
+      "revision": 323,
+      "event": {
+        "event_id": "strike/2/0/1/8/squad/wizards/2/18",
+        "type": "strike.squad",
+        "data": {
+          "atUnixMilli": 1792095522870,
+          "authorityGeneration": 2,
+          "consumedByTemplate": [
+            3
+          ],
+          "epoch": 2,
+          "generation": 2,
+          "name": "wizards",
+          "observationEpoch": 0,
+          "quota": [
+            3
+          ],
+          "referenceMatchedMemberCount": 0,
+          "scene": "spire",
+          "sequence": 18
+        }
+      },
+      "source_json_sha256": "7b0c906c315026a69891a003b9abc0b90b75f391c49a9c677f2aeb1d5ee059d0"
+    }
+  ],
+  "awards": [
+    {
+      "receipt": {
+        "quest_changes": {
+          "character_id": "pair-leader:generated-destination:titan-light8",
+          "outcome": "credited",
+          "retired_keys": [
+            "60000021f00091f5"
+          ],
+          "granted_keys": [
+            "60000021f00091f6"
+          ]
+        },
+        "activity_hash": 3715085142,
+        "completed_history": [
+          915
+        ],
+        "instance_id": "shadow-call-9e2c1b01da6bb6c0887e1958463f5120",
+        "event_id": "mission-complete",
+        "account_id": "pair-leader",
+        "character_id": "pair-leader:generated-destination:titan-light8",
+        "completed_at_unix_milli": 1792095522871,
+        "completion_command_id": "strike/2/0/1/8/squad/wizards/2/18/2"
+      },
+      "source_json_sha256": "f272dad08fc776e8b0a77bdb3636fd6d24500a0df704cda388c0ecd19fd036e1"
+    }
+  ],
+  "relics": [
+    [
+      "60000021f00091f6",
+      37366,
+      "IKELOS Fusion Core",
+      "mission",
+      "backpack"
+    ]
+  ],
+  "pending_rewards": 0
+}

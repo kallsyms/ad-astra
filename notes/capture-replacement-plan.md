@@ -1482,13 +1482,24 @@ and reconstructed Sepiks/reward policy are unchanged.
   records match literally. Whole selected-account command windows remain0/2.
   See `progress_logs/2026-09-29-passenger-state-lifetime.md`.
 - Full `PlayerObjectiveState` (`80802a1b`, root `011b88bc`) adds optional signed
-  +0c, timer core +10, bool +2c, signed +2c0/+2c4, float +2c8, uint64 +2cc,
+  +0c, timer core +10, `ShowTimer` bool +2c, `PlayerMask` +2c0, signed +2c4,
+  float +2c8, uint64 +2cc,
   reference +2d4, float +2dc and hash +2e0. The large offsets follow the native
   ten-waypoint array at +40. Shared `ActivityTimerState.writeCore` serializes
   `80800ab3`; the family 17 extensions are not part of this child. Descriptor
-  and reference searches did not establish semantic names for the added unknown
-  fields. Sparse commands retain omitted fields; checkpoint constructors
-  explicitly clear all of them.
+  and reference searches did not establish semantic names for the remaining
+  unknown fields. `PlayerMask` keeps the signed32-bit representation and legacy
+  JSON key `Unknown2C0`; its bits name reserved membership GROUPs resolved by
+  HardwareID, independently of family12 ordinals. Categories1/5 additionally
+  require the derived current-player eligibility gate. See
+  [objective countdown presentation](mission-objective-markers.md#objective-countdown-presentation).
+  Native consumers `003a6e38`/`003a72a4` establish that `ShowTimer`
+  requests timer presentation independently of core `Running`; false suppresses
+  the HUD value with -1, while an expired visible timer remains 0. See the
+  [countdown consumer evidence](../captures/ps3/analysis/20261015-hud-countdown/native-evidence.json)
+  and [visible Shadow check](../captures/rpcs3/analysis/20261015-hud-countdown-shadow/receipt.json).
+  Sparse commands retain omitted fields; checkpoint constructors explicitly
+  clear all of them. The serialized JSON key remains `Unknown2C` for compatibility.
 - Ghidra `001df644` reads the stream-start bit first. False with manager +614
   unset returns before the records; true sets that gate. Shared
   `marshalSensorRecords` now opens it for admission/new-scene/reset snapshots

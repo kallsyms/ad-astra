@@ -174,6 +174,15 @@ func questEligibilityTx(ctx context.Context, tx *transaction, account, cid strin
 		if err != nil {
 			return questPredicate{}, err
 		}
+		if known && value != 3 && flag.RuntimeID == 5080 {
+			ready, err := relicCoreReadyTx(ctx, tx, cid, time.Now().UTC())
+			if err != nil {
+				return questPredicate{}, err
+			}
+			if ready {
+				value = 3
+			}
+		}
 		and(questPredicate{matches: known && value == flag.Value, known: known})
 	}
 	for _, child := range condition.AllOf {

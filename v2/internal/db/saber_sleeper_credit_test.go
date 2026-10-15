@@ -59,7 +59,7 @@ func TestSleeperStrikeCreditRequiresOwnedQuestExactActivityAndCompletion(t *test
 			t.Fatalf("retry: applied=%v error=%v", applied, err)
 		}
 	}
-	claim := assertQuestStepAdvanced(t, store, character, sleeperKey, 39031, [8]int32{1}, 39032, 3989739295)
+	claim := assertQuestStepAdvanced(t, store, character, sleeperKey, 39031, [8]int32{1}, 39032, 3989739295, 37374)
 	states, err := store.ListQuestProgress(t.Context(), character)
 	if err != nil || len(states) != 2 {
 		t.Fatalf("quest states: %+v %v", states, err)
@@ -70,11 +70,35 @@ func TestSleeperStrikeCreditRequiresOwnedQuestExactActivityAndCompletion(t *test
 		}
 	}
 	var afterCount int
-	if err := store.db.QueryRowContext(t.Context(), `SELECT count(*) FROM items WHERE character_id=?`, character).Scan(&afterCount); err != nil || afterCount != itemCount {
-		t.Fatalf("objective credit changed inventory: before=%d after=%d error=%v", itemCount, afterCount, err)
+	if err := store.db.QueryRowContext(t.Context(), `SELECT count(*) FROM items WHERE character_id=?`, character).Scan(&afterCount); err != nil || afterCount != itemCount+1 {
+		t.Fatalf("completion must add exactly one frame: before=%d after=%d error=%v", itemCount, afterCount, err)
 	}
 	if !reflect.DeepEqual(xp, missionQuestXP(t, store, character)) {
 		t.Fatal("Sleeper transition changed XP")
+	}
+	if len(claim.GrantedItems) != 1 {
+		t.Fatal("completion did not grant one weapon frame", claim)
+	}
+	frameKey := claim.GrantedItems[0]
+	frame, err := store.ItemByRuntimeKey(t.Context(), frameKey)
+	if err != nil || frame.RawBAPKind != 37374 || frame.StackCount != 1 {
+		t.Fatal("wrong quest material", frame, err)
+	}
+	request := QuestVendorActionRequest{AccountID: account, CharacterID: character,
+		RequestID: "banshee/sleeper-turn-in", Vendor: 25, Event: 9, Action: 0, Sale: 244}
+	turnedIn, applied, err := store.ApplyQuestVendorActionRequest(t.Context(), request)
+	if err != nil || !applied || len(turnedIn.GrantedKeys) != 1 {
+		t.Fatal("earned frame could not be redeemed", turnedIn, applied, err)
+	}
+	weapon, err := store.ItemByRuntimeKey(t.Context(), turnedIn.GrantedKeys[0])
+	if err != nil || weapon.RawBAPKind != 37842 || weapon.PowerLevel != 49 {
+		t.Fatal("wrong Sleeper reward or source creation level", weapon, err)
+	}
+	if _, err := store.ItemByRuntimeKey(t.Context(), frameKey); err == nil {
+		t.Fatal("weapon frame survived its turn-in")
+	}
+	if retry, applied, err := store.ApplyQuestVendorActionRequest(t.Context(), request); err != nil || applied || !reflect.DeepEqual(retry, turnedIn) {
+		t.Fatal("turn-in retry changed the reward", retry, applied, err)
 	}
 }
 
@@ -115,5 +139,51 @@ func TestSleeperStrikeEmptyReceiptDoesNotCreditLaterOwnedQuest(t *testing.T) {
 		if state.Values != [8]int32{} || state.ObjectivesComplete {
 			t.Fatalf("wrong step or later quest changed: %+v", state)
 		}
+	}
+}
+
+func TestSleeperFinalTurnInRequiresFrameAndRetainsOneRewardAfterReconnect(t *testing.T) {
+	store, account, character, path := missionQuestStore(t)
+	_, _, questKey, _ := rewardQuest(t, store, 39032)
+	initializeMissionQuest(t, store, character, questKey, 39032)
+	request := QuestVendorActionRequest{AccountID: account, CharacterID: character, RequestID: "missing-frame", Vendor: 25, Event: 9, Action: 0, Sale: 244}
+	if _, _, err := store.ApplyQuestVendorActionRequest(t.Context(), request); err == nil {
+		t.Fatal("final vendor turn-in accepted a missing frame")
+	}
+	frame := grantRelicFixture(t, store, account, character, 37374)
+	if _, _, err := store.ApplyQuestVendorActionRequest(t.Context(), request); err == nil {
+		t.Fatal("rejected original request gained later frame ownership")
+	}
+	wrongVendor := request
+	wrongVendor.RequestID, wrongVendor.Vendor = "wrong-npc", 24
+	if _, _, err := store.ApplyQuestVendorActionRequest(t.Context(), wrongVendor); err == nil {
+		t.Fatal("another vendor redeemed the Sleeper frame")
+	}
+	request.RequestID = "owned-frame"
+	receipt, applied, err := store.ApplyQuestVendorActionRequest(t.Context(), request)
+	if err != nil || !applied || len(receipt.GrantedKeys) != 1 {
+		t.Fatal("owned frame did not redeem", receipt, applied, err)
+	}
+	if _, err := store.ItemByRuntimeKey(t.Context(), frame); err == nil {
+		t.Fatal("redeemed frame remains owned")
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := openBackendStore(t, t.Context(), path, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reopened.Close()
+	for _, requestID := range []string{"owned-frame", "new-session/new-context"} {
+		request.RequestID = requestID
+		replay, applied, err := reopened.ApplyQuestVendorActionRequest(t.Context(), request)
+		if err != nil || applied || !reflect.DeepEqual(receipt, replay) {
+			t.Fatal("reconnect repeated final reward", replay, applied, err)
+		}
+	}
+	var count int
+	if err := reopened.db.QueryRowContext(t.Context(), `SELECT count(*) FROM items WHERE character_id=? AND raw_bap_kind=37842`, character).Scan(&count); err != nil || count != 1 {
+		t.Fatal("final turn-in did not retain exactly one Sleeper", count, err)
 	}
 }

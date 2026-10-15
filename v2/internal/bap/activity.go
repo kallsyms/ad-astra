@@ -22,6 +22,7 @@ type activityInstance struct {
 	checkpointAdmission       *int8
 	lastPatrolSerial          *uint32
 	patrolMission             *patrolMissionState
+	publicEvents              *patrolPublicEvents
 	storyApplied              map[string]bool
 	storyPending              map[string]*storyDeliveryPlan
 	mu                        sync.Mutex

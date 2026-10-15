@@ -10,14 +10,15 @@ import (
 // starts a new stage so its intermediate authority is applied, not overwritten
 // during the same decode pass. Distinct dependent controllers stay together.
 type missionPublicationStages struct {
-	stages       []missionPublicationStage
-	current      []orderedInitialSensorRecord
-	keys         map[StorySensorKey]bool
-	bits         int
-	commands     uint32
-	sequences    []missionSequencePublication
-	cinematics   []missionCinematicPublication
-	objectTimers []missionObjectTimerPublication
+	stages          []missionPublicationStage
+	current         []orderedInitialSensorRecord
+	keys            map[StorySensorKey]bool
+	bits            int
+	commands        uint32
+	sequences       []missionSequencePublication
+	cinematics      []missionCinematicPublication
+	objectTimers    []missionObjectTimerPublication
+	objectiveTimers []missionObjectiveTimerPublication
 }
 
 // Keep a stage within the existing BAP frame budget, including selected-account
@@ -63,13 +64,14 @@ func (s *missionPublicationStages) addRecord(key StorySensorKey, record initialS
 // across a command that belongs to another service stream.
 func (s *missionPublicationStages) barrier() {
 	if len(s.current) != 0 {
-		s.stages = append(s.stages, missionPublicationStage{records: s.current, commands: s.commands, sequences: s.sequences, cinematics: s.cinematics, objectTimers: s.objectTimers})
+		s.stages = append(s.stages, missionPublicationStage{records: s.current, commands: s.commands, sequences: s.sequences, cinematics: s.cinematics, objectTimers: s.objectTimers, objectiveTimers: s.objectiveTimers})
 	}
 	s.current, s.keys, s.bits = nil, nil, 0
 	s.commands = 0
 	s.sequences = nil
 	s.cinematics = nil
 	s.objectTimers = nil
+	s.objectiveTimers = nil
 }
 
 // A typed startup handshake is an application boundary of its own. Its roster
@@ -94,10 +96,11 @@ type missionPublicationStage struct {
 	records        []orderedInitialSensorRecord
 	// Typed sequence intent is resolved against the preceding authority only
 	// after this stage reserves its owning world's publication clock.
-	sequences    []missionSequencePublication
-	cinematics   []missionCinematicPublication
-	objectTimers []missionObjectTimerPublication
-	worldTick    bool
+	sequences       []missionSequencePublication
+	cinematics      []missionCinematicPublication
+	objectTimers    []missionObjectTimerPublication
+	objectiveTimers []missionObjectiveTimerPublication
+	worldTick       bool
 }
 
 func (s *missionPublicationStages) build() ([]missionPublicationStage, error) {
@@ -194,6 +197,18 @@ func (s missionPublicationStage) responseWithWorldState(wire *towerBubbleState, 
 			for key, state := range bound {
 				changed[key] = state
 			}
+		}
+	}
+	if len(s.objectiveTimers) != 0 {
+		bound, err := s.bindObjectiveTimerPublications(records, wire.sensorSequence, time.Now())
+		if err != nil {
+			return SelectedAccountResponse{}, clock, nil, err
+		}
+		if changed == nil {
+			changed = make(map[StorySensorKey]missionSensorState)
+		}
+		for key, state := range bound {
+			changed[key] = state
 		}
 	}
 	if s.countdown != nil {

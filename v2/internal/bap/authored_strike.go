@@ -43,12 +43,18 @@ type authoredStrikeBinding struct {
 	Registry                uint32
 	Name                    string
 	Family                  int
-	InteractionToken        uint32 // Family4: authored interaction token, not object hash.
-	PickupToken             uint32 // Family35: source definition+50, copied to the drop-consume report target.
-	ObjectDestructionReport bool   // Family4: opt into the captured named-object terminal report.
-	QuestCombatantHash      uint32 // Family1: unique authored quest combatant, independent of quota completion.
-	CombatantHash           uint32 // Family2: specialized combat identity from its entity.
-	RequireDeathWitness     bool   // Resolved fixed actors require current-generation vitality corroboration.
+	InteractionToken        uint32                     // Family4: authored interaction token, not object hash.
+	Collectible             *authoredStrikeCollectible // Family4: placed collectible, reported by incident1504.
+	PickupToken             uint32                     // Family35: source definition+50, copied to the drop-consume report target.
+	ObjectDestructionReport bool                       // Family4: opt into the captured named-object terminal report.
+	QuestCombatantHash      uint32                     // Family1: unique authored quest combatant, independent of quota completion.
+	CombatantHash           uint32                     // Family2: specialized combat identity from its entity.
+	RequireDeathWitness     bool                       // Resolved fixed actors require current-generation vitality corroboration.
+}
+
+type authoredStrikeCollectible struct {
+	Target   uint32
+	Position [3]float32
 }
 
 func (binding authoredStrikeBinding) sourceRole() int {
@@ -93,6 +99,9 @@ func (spec authoredStrikeSpec) resolve() (map[int32]resolvedStrikeScene, error) 
 		names, tokens, pickups := map[string]bool{}, map[uint32]bool{}, map[uint32]bool{}
 		for _, binding := range definition.Bindings {
 			role := binding.sourceRole()
+			if binding.Collectible != nil && !validAuthoredStrikeCollectible(binding) {
+				return nil, fmt.Errorf("invalid placed collectible binding %s/%s", definition.ID, binding.ID)
+			}
 			validReportRole := binding.ReportRole == 0
 			if role == 1 {
 				switch binding.ReportRole {

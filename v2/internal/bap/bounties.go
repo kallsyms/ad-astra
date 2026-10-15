@@ -19,6 +19,11 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.PackageKey == 0 || r.Count != 1 {
 		return s.sendBountyRejection(ctx, plain.Context)
 	}
+	// Native Square dismantling uses this same0192 schema. The exact typed
+	// item definition distinguishes it from bounty/package consumption.
+	if definition, known := investment.APIItemByRawKind(r.RawKind); known && definition.ItemType == 3 {
+		return s.handleWeaponDismantle(ctx, plain, r)
+	}
 	s.questSyncMu.Lock()
 	defer s.questSyncMu.Unlock()
 	cid, err := s.selectedCharacterID(ctx)

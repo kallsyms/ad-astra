@@ -15,7 +15,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-func missionWorldLevels(t *testing.T, body []byte, integer bool) (float32, float32) {
+func missionWorldLevels(t *testing.T, body []byte, integer bool) (float32, float32, float32) {
 	t.Helper()
 	r := newBubbleReader(body)
 	roots, err := scanSelectedSchema(r, SchemaWorldCharacter, -1, 0)
@@ -38,16 +38,14 @@ func missionWorldLevels(t *testing.T, body []byte, integer bool) (float32, float
 		}
 	}
 	fractional := math.Float32frombits(uint32(readMSBUintBits(body, build[1].Start+1, 32)))
-	if readMSBUintBits(body, build[1].Start+1, 32) != readMSBUintBits(body, build[2].Start+1, 32) {
-		t.Fatal("fractional levels disagree")
-	}
+	effective := math.Float32frombits(uint32(readMSBUintBits(body, build[2].Start+1, 32)))
 	r.Position = roots[4].Start + 1
 	display, err := scanSelectedSchema(r, 0x80801923, -1, 0)
 	if err != nil || !display[0].Present || display[1].Present || display[2].Present {
 		t.Fatal("unexpected display fields", err)
 	}
 	fraction := math.Float32frombits(uint32(readMSBUintBits(body, display[0].Start+1, 32)))
-	return fractional, fraction
+	return fractional, effective, fraction
 }
 
 func TestMissionProgressionWorldMatchesNativeSparseFields(t *testing.T) {
@@ -62,9 +60,9 @@ func TestMissionProgressionWorldMatchesNativeSparseFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fractional, fraction := missionWorldLevels(t, body, false)
-	if fractional != float32(3.046) || fraction != float32(.046) {
-		t.Fatal(fractional, fraction)
+	fractional, effective, fraction := missionWorldLevels(t, body, false)
+	if fractional != float32(3.046) || effective != fractional || fraction != float32(.046) {
+		t.Fatal(fractional, effective, fraction)
 	}
 	if !bytes.Equal(body, native) {
 		t.Fatalf("native sparse body mismatch: %x != %x", body, native)

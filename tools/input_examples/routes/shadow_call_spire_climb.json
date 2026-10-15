@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mission": "Shadow Call \u2014 source gantry to chest floor",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08d6e6beeb0d10d5e4fedd0a",
+  "preconditions": "Actual resident Current8 in Shadow Call with live four-minute objective. These are measured shared Spire floors from Cayde's Stash; every ownership/physics/collision guard remains required. No campaign checkpoint signal, chest interaction, Wizard kill or mission completion is supplied. The upper hop preserves the already settled climb view; chest targeting follows from fresh object and player identities.",
+  "evidence": "captures/rpcs3/analysis/20261015-sleeper-shadow-completion/receipt.json",
+  "hops": [
+    {
+      "id": "spire-lower-climb-floor",
+      "position": [
+        -125.67523193359375,
+        -521.7811279296875,
+        358.25
+      ],
+      "angles": [
+        3.1935534477233887,
+        0.0
+      ],
+      "from_bubble": 8,
+      "to_bubble": 8,
+      "required_loaded_bubble": 8,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2.5
+        }
+      ],
+      "dwell_seconds": 1
+    },
+    {
+      "id": "spire-upper-chest-floor",
+      "position": [
+        -139.07528686523438,
+        -525.8928833007812,
+        512.3521118164062
+      ],
+      "angles": [
+        3.141592653589793,
+        0.0
+      ],
+      "from_bubble": 8,
+      "to_bubble": 8,
+      "required_loaded_bubble": 8,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.0
+        }
+      ],
+      "dwell_seconds": 1,
+      "preserve_view": true
+    }
+  ]
+}

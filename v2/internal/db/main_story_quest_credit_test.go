@@ -164,7 +164,7 @@ func TestQueensRansomUnownedCreditCannotApplyAfterLaterAcquisition(t *testing.T)
 // Successor kinds and hashes in these tests are fixed from the installed parent
 // step arrays in captures/ps3/analysis/20260912-quest-rules/catalog.json. They
 // intentionally do not derive expectations from the runtime transition policy.
-func assertQuestStepAdvanced(t *testing.T, store *Store, character, oldKey string, oldKind uint16, completedValues [8]int32, successorKind uint16, successorHash uint32) QuestRewardClaim {
+func assertQuestStepAdvanced(t *testing.T, store *Store, character, oldKey string, oldKind uint16, completedValues [8]int32, successorKind uint16, successorHash uint32, rewardKinds ...uint16) QuestRewardClaim {
 	t.Helper()
 	claims, err := store.ListQuestRewardClaims(t.Context(), character)
 	if err != nil || len(claims) != 1 {
@@ -181,8 +181,14 @@ func assertQuestStepAdvanced(t *testing.T, store *Store, character, oldKey strin
 	if claim.SuccessorKey == "" || claim.SuccessorKey == oldKey || !reflect.DeepEqual(claim.RetiredKeys, []string{oldKey}) {
 		t.Fatalf("transition retired an unexpected item or omitted its successor: %+v", claim)
 	}
-	if claim.Marks != 0 || len(claim.GrantedItems) != 0 || len(claim.Acquisitions) != 0 {
+	if claim.Marks != 0 || len(claim.GrantedItems) != len(rewardKinds) || len(claim.Acquisitions) != 0 {
 		t.Fatalf("transition granted an unexpected reward: %+v", claim)
+	}
+	for index, kind := range rewardKinds {
+		item, err := store.ItemByRuntimeKey(t.Context(), claim.GrantedItems[index])
+		if err != nil || item.RawBAPKind != int(kind) || item.CharacterID != character {
+			t.Fatal("transition granted the wrong reward", item, err)
+		}
 	}
 	if len(claim.ProgressRequests) == 0 || claim.DefinitionVersion == "" {
 		t.Fatalf("transition omitted durable request or definition provenance: %+v", claim)

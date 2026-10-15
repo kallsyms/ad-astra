@@ -2,6 +2,7 @@ package bap
 
 import (
 	"context"
+	"math"
 	"path/filepath"
 	"reflect"
 	"strconv"
@@ -120,11 +121,13 @@ func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
 		if int(r.u(32)-0x80000000) != chars[i].Level {
 			t.Fatal("level not from DB")
 		}
-		for j := 0; j < 3; j++ {
+		for j, want := range []float32{float32(chars[i].Level), []float32{1, 17, 50}[i], float32(chars[i].Light)} {
 			if !r.bit() {
 				t.Fatal("missing progression real")
 			}
-			r.u(32)
+			if got := math.Float32frombits(uint32(r.u(32))); got != want {
+				t.Fatalf("character%d build field%d=%g, want%g", i, j+1, got, want)
+			}
 		}
 		for j := 4; j < 12; j++ {
 			if j == 6 {

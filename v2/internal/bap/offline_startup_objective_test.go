@@ -103,7 +103,7 @@ func startupAuditObjective(record initialSensorRecord, state PlayerObjectiveStat
 		state.Timer = &timer
 	}
 	if r.bit() {
-		state.Unknown2C = resourcePointer(r.bit())
+		state.ShowTimer = resourcePointer(r.bit())
 	}
 	if r.bit() {
 		state.Completed = integer()
@@ -129,7 +129,7 @@ func startupAuditObjective(record initialSensorRecord, state PlayerObjectiveStat
 		state.Waypoints = &points
 	}
 	if r.bit() {
-		state.Unknown2C0 = integer()
+		state.PlayerMask = resourcePointer(ObjectivePlayerMask(*integer()))
 	}
 	if r.bit() {
 		state.Unknown2C4 = integer()

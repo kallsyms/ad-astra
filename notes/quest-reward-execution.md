@@ -86,6 +86,30 @@ Sales (`808016df`, stride 84) carry item level +0x14, compact kind +0x28,
 quantity +0x2c, category byte +0x34. Event category plus reward identities binds
 native sale indices. The generated policies retain vendor tag and SHA256.
 
+## Sleeper relic and final vendor actions
+
+The installed Banshee vendor25 bindings execute against exact owned items:
+DVALIN37353/37355/37357/37359 use event16/1/2/3 and sale240/241/242/243;
+reassembled core37372 uses event4/sale245. All use action0. Each relic returns
+200 Gunsmith reputation. Four earned hand-in histories enable4803. Core hand-in
+sets338 and retains the next09:00UTC reset deadline;5080 becomes earned only
+after that committed deadline. Prepared character seeds do not earn these flags.
+
+Native relic/core hand-ins, pre-reset offer absence and post-reset quest
+acceptance25/35/0/-1 have been observed. The reset clock was explicitly prepared
+for the latter check. Native final turn-in25/9/0/244 consumed prepared39032 and
+frame37374, granting one37842 with installed creation level49 and visible290
+Attack. The installed completion effect is1991/source450=3 and scalar793/source72
+becomes-1. Flag5978/source1577 appears as a condition; its setter remains
+unrecovered. Claims, active membership and scalar stage also prevent repeats.
+
+Sanitized evidence and fixture limits are in
+`v2/testdata/research/ps3/analysis/20261015-sleeper/native-relic-turn-ins.json`
+and `native-reset-and-final-reward.json`. These isolated UI checks do not establish
+natural DVALIN drops, all component gameplay, an actual overnight rollover or
+an uninterrupted full quest chain. The quest-specific S.A.B.E.R. frame grant and
+vendor missing/wrong-item, retry and reopened-store behavior have static coverage.
+
 ## Boundaries
 
 The 15 mission policies execute when a server-authorized completion reaches

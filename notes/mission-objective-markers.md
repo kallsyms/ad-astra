@@ -5,6 +5,78 @@ landing positions. A typed target reference accompanies every entry and may
 resolve independently; neither a waypoint nor its vector proves safe terrain,
 an interaction volume, or an enemy location.
 
+## Objective countdown presentation
+
+F32/schema80802a1b contains two independent timer controls: the80800ab3 core at
+native+10 and the Boolean at+2c, now identified as the `ShowTimer` presentation
+request. A running core alone does not request HUD digits. Native sensor
+authority begins at runtime+110, so these fields are+120/+13c there.
+
+Read-only1.24 native analysis establishes:
+
+- 003a6e38 updates qualified waypoint timer outputs only with nonzero Phase,
+  ShowTimer and an owning scene.
+- 003a72a4/003a7bf0 emits objective HUD remaining=-1 when ShowTimer is false or
+  no scene is available. Otherwise it samples the core through00c15654/
+  00c15198, converts scene ticks to milliseconds and clamps negative values to0.
+- Running=false preserves sampled remaining and can still present a paused
+  timer. Expiry does not itself hide the request; the server must retire or
+  change the objective when policy requires it.
+- 003a7dac excludes Phase0. Source config+4c values1/3/5 share the third HUD
+  slot; other values share the first two. Values1/5 also have a separate runtime
+  eligibility gate at+404. Their broader source-category meanings remain unnamed.
+- 007659c8 copies HUD+110 into objective-provider+e0;00814edc copies that value
+  into objective-widget+180. 00815bf4 sets a timer-present bit4000 exactly when
+  the value is not-1. The exact digit formatter/rounding remains unqualified.
+
+Authority+04 supplies a reference copied into every waypoint Source by
+003a6c28; +0c selects a20-byte authored objective text record through003a67ac.
+Neither is a countdown gate. Their complete semantics remain unnamed.
+
+Authority+2c0 (`PlayerMask`, legacy JSON `Unknown2C0`) is a signed32-bit wire
+mask whose bits select reserved membership GROUPs. Native player construction
+and identity refresh set player+04 from001dac78: it matches the first8 identity
+bytes (`HardwareID`) against reserved membership slots, using counter1 at+502c.
+The native search scans GROUP0..18 despite the schema's20-slot capacity. F12
+sensor ordinals, native player-pool indices and GROUP indices are distinct.
+
+On each category1/5 authority application,003a68c0 clears runtime+400/+404,
+projects selected GROUPs through native player+04 into the16-slot player-pool
+mask, then tests the current player's+4c through a PPC shift to establish+404.
+Only the low6 shift bits are consumed; the raw+4c field is not a qualified F12
+ordinal. A false result suppresses the sampled timer to-1 for HUD phases1/3;
+other phases clear the HUD record. ShowTimer and the clock can therefore be
+valid while these source categories still hide the digits. The Moon Archer's
+Line Warsat source80d5e2b8/80802993 has category1.
+
+The server's local selection helper requires the current admitted identity and
+both connected/reserved membership bits. Duplicate reserved HardwareIDs, absent
+or replaced ownership and GROUP19 select zero. This is stricter than native's
+first-match search and does not claim recovered retail participation policy.
+Patrol Warsat deploy/defend publishes the current publication owner's mask,
+including before Ghost interaction; scheduled/terminal states clear it. Changes
+to selection publish independently of progress, and failed writes retain their
+original selection until the frozen output succeeds. These updates require a
+currently owned, committed scene; loss of that authority refuses publication.
+Clock deadlines and event reward eligibility are independent of this decision.
+
+These findings are separate from F17 lifetime/activity clocks, the object timer
+argument808027e9's separate+20 accessor, native actor-effect timers such as
+Liturgy, and the world-controller `countdown-timer` member. A visible countdown
+in one family does not establish presentation requirements in another.
+
+Exact bytes, source ELF hash, TLS-only patch provenance, normalized Ghidra
+decompilation and its decode limits are in
+`captures/ps3/analysis/20261015-hud-countdown/`, including the reserved-GROUP
+join in `category-eligibility-evidence.json`; the research chronology is
+`progress_logs/2026-10-15-hud-countdown-research.md`. The targeted Shadow native
+receipt at `captures/rpcs3/analysis/20261015-hud-countdown-shadow/receipt.json`
+shows3:46 then3:28 over17.871 seconds with an unchanged deadline and ordinary
+connected Orbit exit. Shadow's source category0 bypasses the GROUP eligibility
+gate. Its earlier timeout, retry and completion pass remains separately accepted.
+
+## Hardware marker evidence
+
 Source: June16 hardware capture
 `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`.
 Exact float values, marker kind/mode/value, source/target references, objective
@@ -125,3 +197,13 @@ entry. The guards_spawn01/02 triggers52/53 point to geometry references
 placement80cb94ec was unavailable in the inspected extracts, so no trigger
 volume bounds are claimed. Source hashes and structural offsets:
 [`warmind-private-landmarks.json`](../progress_logs/mission-markers-20260917-evidence/warmind-private-landmarks.json).
+
+
+F32 objective countdown presentation requires ShowTimer separately from the
+running scene-clock core. Category 1 Warsat additionally requires the owned
+player's actual reserved membership GROUP in PlayerMask. Native comparison
+with zero versus selected mask qualifies deployment 0:31→0:21 and actual Ghost
+defense 3:58→3:47 while preserving original deadlines and earned rewards. See
+`captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-observations.json`
+and its negative sibling. The adjacent Guardians Linked:0 display is a separate
+unqualified counter; no full HUD parity or direct live runtime+404 read is claimed.

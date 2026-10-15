@@ -48,13 +48,13 @@ func TestLairRefreshRetainsEncounterAndCheckpointClearsIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 2 {
-		core.MissionAuthority[objective] = PlayerObjectiveState{Phase: 3, Completed: resourcePointer(int32(9)), Unknown2CC: resourcePointer(uint64(75)), Timer: resourcePointer(ActivityTimerState{Running: true})}
+		core.MissionAuthority[objective] = PlayerObjectiveState{Phase: 3, ShowTimer: resourcePointer(true), PlayerMask: resourcePointer(ObjectivePlayerMask(16)), Completed: resourcePointer(int32(9)), Unknown2CC: resourcePointer(uint64(75)), Timer: resourcePointer(ActivityTimerState{Running: true})}
 		core.Senses = map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 400}}
 		if err := core.resetDevilsLairScene("refinery"); err != nil {
 			t.Fatal(err)
 		}
 		reset := core.MissionAuthority[objective].(PlayerObjectiveState)
-		if reset.Completed == nil || *reset.Completed != 0 || reset.Timer == nil || reset.Timer.Running || reset.Unknown2CC == nil || *reset.Unknown2CC != 0 || core.Senses[key].Sequence != 0 {
+		if reset.Completed == nil || *reset.Completed != 0 || reset.Timer == nil || reset.Timer.Running || reset.ShowTimer == nil || *reset.ShowTimer || reset.PlayerMask == nil || *reset.PlayerMask != 0 || reset.Unknown2CC == nil || *reset.Unknown2CC != 0 || core.Senses[key].Sequence != 0 {
 			t.Fatal("checkpoint retained prior objective or observation")
 		}
 	}
@@ -66,8 +66,8 @@ func TestObjectiveSparseUpdatePreservesOptionalState(t *testing.T) {
 	original.Phase = 3
 	original.Completed = resourcePointer(int32(2))
 	original.Unknown0C = resourcePointer(int32(17))
-	original.Unknown2C = resourcePointer(true)
-	original.Unknown2C0 = resourcePointer(int32(21))
+	original.ShowTimer = resourcePointer(true)
+	original.PlayerMask = resourcePointer(ObjectivePlayerMask(21))
 	original.Unknown2C4 = resourcePointer(int32(23))
 	original.Unknown2C8 = resourcePointer(float32(2.5))
 	original.Unknown2CC = resourcePointer(uint64(100))

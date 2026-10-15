@@ -81,7 +81,19 @@ var apiItems = func() map[uint32]APIItemDefinition {
 
 func APIItemByHash(hash uint32) (APIItemDefinition, bool) { d, ok := apiItems[hash]; return d, ok }
 
-var BucketHashes = map[string]uint32{"primary": 1498876634, "special": 2465295065, "heavy": 953998645, "helmet": 3448274439, "gauntlets": 3551918588, "chest": 14239492, "legs": 20886954, "class_item": 1585787867, "subclass": 3284755031, "ghost": 4023194814, "artifact": 434908299, "shader": 2973005342, "emblem": 4274335291, "ship": 284967655, "vehicle": 2025709351, "horn": 3796357825, "emote": 3054419239, "material": 3865314626, "consumable": 1469714392, "quest": 1801258597, "bounty": 2197472680, "mission": 375726501}
+var BucketHashes = map[string]uint32{
+	"primary": 1498876634, "special": 2465295065, "heavy": 953998645,
+	"helmet": 3448274439, "gauntlets": 3551918588, "chest": 14239492,
+	"legs": 20886954, "class_item": 1585787867, "subclass": 3284755031,
+	"ghost": 4023194814, "artifact": 434908299, "shader": 2973005342,
+	"emblem": 4274335291, "ship": 284967655, "vehicle": 2025709351,
+	"horn": 3796357825, "emote": 3054419239, "material": 3865314626,
+	"consumable": 1469714392, "quest": 1801258597, "bounty": 2197472680,
+	"mission": 375726501,
+	// Installed index19/start209/capacity1. The public definition marks this
+	// disabled UI bucket as FIFO; auxiliary component notices use its slot.
+	"temporary": 2422292810,
+}
 
 // Legacy sandbox tools used plural bucket names; resolve them without adding
 // duplicate map values that would make BucketName nondeterministic.

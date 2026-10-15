@@ -38,18 +38,10 @@ func (s missionPublicationStage) bindObjectTimerPublications(records []orderedIn
 			}
 			found = true
 			timer := *argument.Timer
-			timer.Timer.SampleTick = int32(publication)
-			if command.deadlineUnixMilli != 0 {
-				if command.deadlineUnixMilli < 0 || command.deadlineUnixMilli > 9007199254740991 || timer.Timer.MaxElapsedTicks < 0 {
-					return nil, fmt.Errorf("object timer has invalid deadline or duration")
-				}
-				// Compute in milliseconds first: safe JS timestamps can exceed
-				// time.Duration's range, and a late command must never restart.
-				remainingMillis := max(int64(0), command.deadlineUnixMilli-now.UnixMilli())
-				tickMillis := int64(sensorClockTick / time.Millisecond)
-				remaining := min(int64(timer.Timer.MaxElapsedTicks), (remainingMillis+tickMillis-1)/tickMillis)
-				timer.Timer.ElapsedTicks = timer.Timer.MaxElapsedTicks - int32(remaining)
-				timer.Timer.RemainingTicks = int32(remaining)
+			var err error
+			timer.Timer, err = sampleMissionDeadline(timer.Timer, publication, command.deadlineUnixMilli, now)
+			if err != nil {
+				return nil, err
 			}
 			next.Arguments[index].Timer = &timer
 		}

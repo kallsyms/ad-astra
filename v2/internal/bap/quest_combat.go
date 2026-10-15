@@ -23,6 +23,10 @@ func (a *activityInstance) questCombatServiceEvidence(s *Session, request Select
 	if s == nil || a.retired || a.policy == nil || a.policy.Destination == "" || a.policy.Kind != a.kind {
 		return nil
 	}
+	definition, known := activityDefinitions[a.selection]
+	if !known || definition.Kind != a.kind || definition.Destination != a.policy.Destination {
+		return nil
+	}
 	if ambient {
 		if s.restorationSocket != 0 || s.activity != nil || !s.resourceServiceOwned {
 			return nil
@@ -37,7 +41,7 @@ func (a *activityInstance) questCombatServiceEvidence(s *Session, request Select
 		return nil
 	}
 	combatant := *report.Victim.Identity.CombatantNameHash
-	matched := false
+	matched := investment.DvalinDropDestination(a.policy.Destination)
 	for _, policy := range investment.QuestAcquisitions() {
 		for _, binding := range policy.CombatBindings {
 			matched = matched || a.questCombatBindingMatches(binding, combatant)

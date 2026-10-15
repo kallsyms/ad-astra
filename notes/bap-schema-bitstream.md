@@ -332,6 +332,26 @@ The visible light/power values at `row+0x734` and `row+0x73c` do not appear as
 direct fixed fields in this root. They likely come through generated/repeated
 substructure handling or a cached decoded child path.
 
+The first four `80801855` fields distinguish integer character level,
+fractional character level, a separate effective rank, and floating-point Light.
+The same build appears at `808017fd.root3` in world child `30d274d2`.
+Fifty distinct hardware tuples fit effective rank = max(fractional character
+level, integerLight/5 through200; 20+integerLight/10 above200). For example,
+level40/Light260.56 carries rank46; level18.645/Light98.587 carries rank19.6.
+Truncating the captured nonnegative Light fits these samples. Exact native
+rounding and the200/201 crossover consumer remain unqualified; the crossover
+tests are reconstruction, not captured boundary records. Compact independent
+raw bits and capture provenance are in
+`v2/testdata/research/ps3/analysis/20261015-sleeper/character-effective-rank.json`.
+
+Initial world metadata, roster and sparse XP publications must preserve this
+distinction. Sending ordinary level40 twice for a Light300 character blocks
+First Firewall natively. Sending40/40/50/300 with the same character, gear and
+mission metadata permits its green Launch and actual Current88 admission; see
+`captures/rpcs3/analysis/20261015-sleeper-effective-rank/receipt.json`.
+Equipment refreshes use the same metadata projector, and later XP updates must
+not regress the Light-derived rank.
+
 ## Known Decoder/Validation Behavior
 
 - A raw row-shaped body is not accepted as a child body; the decoder expects

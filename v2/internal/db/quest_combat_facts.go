@@ -131,6 +131,9 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 	}
 	result := QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "acquired"}
 	if evaluate {
+		if err := applyDvalinDropTx(ctx, tx, request, character, &result); err != nil {
+			return fail(err)
+		}
 		owned, err := activeQuestItemsTx(ctx, tx, request.AccountID, request.CharacterID)
 		if err != nil {
 			return fail(err)
@@ -200,15 +203,21 @@ func (s *Store) ApplyQuestCombatFact(ctx context.Context, request QuestCombatFac
 		// Bind the replay to an actually persisted combat event, rather than
 		// accepting an arbitrary request alias as historical evidence.
 		var raw []byte
-		var event game.Event
+		// Decode the persisted evidence directly from raw JSON. Event.Data is
+		// otherwise map[string]any, whose float64 values round native uint64
+		// character keys before the replay identity comparison.
+		var event struct {
+			ID   string                     `json:"event_id"`
+			Type string                     `json:"type"`
+			Data map[string]json.RawMessage `json:"data"`
+		}
 		err = tx.QueryRowContext(ctx, `SELECT e.event_json FROM game_event_receipts r JOIN game_events e ON e.instance_id=r.instance_id AND e.revision=r.revision WHERE r.instance_id=? AND r.event_id=?`, request.InstanceID, request.EventID).Scan(&raw)
-		if err != nil || json.Unmarshal(raw, &event) != nil || event.ID != request.EventID || event.Type != "combat.report" || event.Data["kind"] != "kill" {
+		if err != nil || json.Unmarshal(raw, &event) != nil || event.ID != request.EventID || event.Type != "combat.report" || string(event.Data["kind"]) != `"kill"` {
 			return fail(fmt.Errorf("persisted native combat source required"))
 		}
 		if original, present := event.Data["quest_combat_fact"]; present {
-			encoded, _ := json.Marshal(original)
 			var evidence QuestCombatEvidence
-			if json.Unmarshal(encoded, &evidence) != nil || evidence.Destination != request.Destination || evidence.CombatantHash != request.CombatantHash || evidence.PayloadSHA256 != request.PayloadSHA256 || evidence.SourceSerial != request.SourceSerial || evidence.SourceCharacter != request.SourceCharacter || evidence.LifetimeID != request.LifetimeID {
+			if json.Unmarshal(original, &evidence) != nil || evidence.Destination != request.Destination || evidence.CombatantHash != request.CombatantHash || evidence.PayloadSHA256 != request.PayloadSHA256 || evidence.SourceSerial != request.SourceSerial || evidence.SourceCharacter != request.SourceCharacter || evidence.LifetimeID != request.LifetimeID {
 				return fail(fmt.Errorf("quest combat delivery contradicts its original source"))
 			}
 		}

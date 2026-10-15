@@ -61,7 +61,7 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 	w.WriteBit(true)
 	w.WriteUint(uint64(uint32(c.Level)^0x80000000), 32)
 	fractional := float32(c.Level) + storedLevelFraction(progress)
-	for _, value := range []float32{fractional, fractional, float32(c.Light)} {
+	for _, value := range []float32{fractional, characterEffectiveRank(fractional, c.Light), float32(c.Light)} {
 		w.WriteBit(true)
 		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}

@@ -1,0 +1,238 @@
+{
+  "source": "RPCS3 native UI, 2026-10-15, disposable explicitly granted stage-one relic",
+  "game": "PS3 1.24",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "requests": [
+    {
+      "action": "select third bottom input",
+      "context": 88,
+      "frame_order": 185,
+      "payload_hex": "032160000021f00091f18000"
+    },
+    {
+      "action": "swap third input to top",
+      "context": 292,
+      "frame_order": 599,
+      "payload_hex": "032260000021f00091f18800"
+    }
+  ],
+  "qualification": "All four native codes accepted. Stage one selection, Swap correction and submission were observed in the original trial; only its two initial selection/Swap frames are retained here, not an exact first-submit frame. Stage two includes a native wrong-choice Swap correction and exact submission requests. Stages three/four resumed the preserved earned code-two DB branch; exact requests and per-input DB checks are retained. Trial began from an explicitly prepared first transceiver, not earned mission prerequisites. Runtime IDs in this restored branch can overlap distinct later prepared-fixture branches; their DB histories were not merged.",
+  "accepted_submissions": [
+    {
+      "stage_kind": 37362,
+      "source_key": "60000021f00091f2",
+      "successor_kind": 37363,
+      "successor_key": "60000021f00091f3",
+      "selected_nodes": [
+        2,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        16
+      ],
+      "native_requests": [
+        {
+          "context": 318,
+          "frame_order": 894,
+          "payload_hex": "032160000021f00091f28b00"
+        },
+        {
+          "context": 334,
+          "frame_order": 928,
+          "payload_hex": "032160000021f00091f28700"
+        },
+        {
+          "context": 340,
+          "frame_order": 942,
+          "payload_hex": "032160000021f00091f28800"
+        },
+        {
+          "context": 341,
+          "frame_order": 946,
+          "payload_hex": "032160000021f00091f28e00"
+        },
+        {
+          "context": 379,
+          "frame_order": 1024,
+          "payload_hex": "032160000021f00091f28d00"
+        },
+        {
+          "context": 389,
+          "frame_order": 1046,
+          "payload_hex": "032160000021f00091f28200"
+        },
+        {
+          "context": 391,
+          "frame_order": 1052,
+          "payload_hex": "032260000021f00091f28600"
+        },
+        {
+          "context": 398,
+          "frame_order": 1068,
+          "payload_hex": "032160000021f00091f28900"
+        },
+        {
+          "context": 401,
+          "frame_order": 1076,
+          "payload_hex": "032160000021f00091f29000"
+        },
+        {
+          "context": 410,
+          "frame_order": 1096,
+          "payload_hex": "032160000021f00091f28400"
+        }
+      ]
+    },
+    {
+      "stage_kind": 37363,
+      "source_key": "60000021f00091f3",
+      "successor_kind": 37364,
+      "successor_key": "60000021f00091f4",
+      "selected_nodes": [
+        0,
+        1,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        18,
+        19
+      ],
+      "selection_qualification": "Every actual native selection was independently compared against the exact accumulated DB node set before continuing; submission followed only the complete expected set.",
+      "native_requests": [
+        {
+          "context": 40,
+          "frame_order": 89,
+          "payload_hex": "032160000021f00091f38b00"
+        },
+        {
+          "context": 49,
+          "frame_order": 109,
+          "payload_hex": "032160000021f00091f38700"
+        },
+        {
+          "context": 51,
+          "frame_order": 115,
+          "payload_hex": "032160000021f00091f38000"
+        },
+        {
+          "context": 55,
+          "frame_order": 125,
+          "payload_hex": "032160000021f00091f38500"
+        },
+        {
+          "context": 61,
+          "frame_order": 139,
+          "payload_hex": "032160000021f00091f38a00"
+        },
+        {
+          "context": 66,
+          "frame_order": 151,
+          "payload_hex": "032160000021f00091f38600"
+        },
+        {
+          "context": 68,
+          "frame_order": 157,
+          "payload_hex": "032160000021f00091f38100"
+        },
+        {
+          "context": 70,
+          "frame_order": 163,
+          "payload_hex": "032160000021f00091f38c00"
+        },
+        {
+          "context": 75,
+          "frame_order": 175,
+          "payload_hex": "032160000021f00091f39300"
+        },
+        {
+          "context": 77,
+          "frame_order": 181,
+          "payload_hex": "032160000021f00091f39200"
+        },
+        {
+          "context": 85,
+          "frame_order": 199,
+          "payload_hex": "032160000021f00091f38400"
+        }
+      ],
+      "server_binary_sha256": "49eb5593ffc29319e9b51eb4da61bdf388526f5b9991c359d231991e87ef784a"
+    },
+    {
+      "stage_kind": 37364,
+      "source_key": "60000021f00091f4",
+      "successor_kind": 37365,
+      "successor_key": "60000021f00091f5",
+      "selected_nodes": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16
+      ],
+      "selection_qualification": "Every actual native selection was independently compared against the exact accumulated DB node set before continuing; submission followed only the complete expected set.",
+      "native_requests": [
+        {
+          "context": 118,
+          "frame_order": 266,
+          "payload_hex": "032160000021f00091f48b00"
+        },
+        {
+          "context": 122,
+          "frame_order": 276,
+          "payload_hex": "032160000021f00091f48700"
+        },
+        {
+          "context": 126,
+          "frame_order": 286,
+          "payload_hex": "032160000021f00091f48800"
+        },
+        {
+          "context": 130,
+          "frame_order": 296,
+          "payload_hex": "032160000021f00091f48500"
+        },
+        {
+          "context": 134,
+          "frame_order": 306,
+          "payload_hex": "032160000021f00091f48a00"
+        },
+        {
+          "context": 138,
+          "frame_order": 316,
+          "payload_hex": "032160000021f00091f48600"
+        },
+        {
+          "context": 143,
+          "frame_order": 328,
+          "payload_hex": "032160000021f00091f48900"
+        },
+        {
+          "context": 146,
+          "frame_order": 336,
+          "payload_hex": "032160000021f00091f49000"
+        },
+        {
+          "context": 155,
+          "frame_order": 356,
+          "payload_hex": "032160000021f00091f48400"
+        }
+      ],
+      "server_binary_sha256": "49eb5593ffc29319e9b51eb4da61bdf388526f5b9991c359d231991e87ef784a"
+    }
+  ],
+  "accepted_stage_kinds": [
+    37361,
+    37362,
+    37363,
+    37364
+  ]
+}

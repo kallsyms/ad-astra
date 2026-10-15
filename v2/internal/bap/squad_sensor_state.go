@@ -12,12 +12,18 @@ type SquadSensorState struct {
 	DesiredMemberCounts              *[]int16
 	MemberSelection                  *SquadMemberSelection
 	Generation, SpawnSeed, Unknown4C *uint32
-	Unknown50, Unknown58             *SensorReference
-	Unknown60, Unknown64             *uint32
-	Unknown68, ObjectiveAttachment   *int32
-	Unknown70                        *uint32
-	Unknown74, Unknown75             int8
-	Unknown78                        *uint32
+	// PlacementSource names another authored squad whose direct points/regions
+	// supply candidates. Native 0020e7b8 reads authority+0x50; 00247530 resolves
+	// it through 002106c0 before selection. The historical JSON key is retained.
+	// Evidence: captures/ps3/analysis/20261009-winter-reinforcement-review/
+	// lower01-authored-placement-native.txt.
+	PlacementSource                *SensorReference `json:"Unknown50"`
+	Unknown58                      *SensorReference
+	Unknown60, Unknown64           *uint32
+	Unknown68, ObjectiveAttachment *int32
+	Unknown70                      *uint32
+	Unknown74, Unknown75           int8
+	Unknown78                      *uint32
 }
 
 // SquadMemberSelection is native808015e1 at squad authority+40. Native
@@ -113,7 +119,7 @@ func (s SquadSensorState) write(w *SchemaBitWriter) error {
 			return err
 		}
 	}
-	for _, v := range []*SensorReference{s.Unknown50, s.Unknown58} {
+	for _, v := range []*SensorReference{s.PlacementSource, s.Unknown58} {
 		if err := ref(v); err != nil {
 			return err
 		}

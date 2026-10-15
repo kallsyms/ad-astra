@@ -1,0 +1,921 @@
+{
+  "format_version": 1,
+  "game": "Destiny PS3 1.24",
+  "scope": "First Firewall core placement-provider squads; authored geometry only, no recovered minion-to-provider assignment or native allocation pass.",
+  "scenario": "80cb8281",
+  "object": "80cc1897",
+  "registry": "c2348fd9",
+  "map_bubble": 17,
+  "current_bubble": 136,
+  "provider_layout": {
+    "config_definition_root_offset": 996,
+    "sensor_reference_offset": 1032,
+    "squad_definition_reference_offset": 1064,
+    "direct_array_count_offset": 36,
+    "direct_array_relative_offset": 40,
+    "region_array_count_offset": 44,
+    "region_array_relative_offset": 48
+  },
+  "explicit_source_binding_found": false,
+  "mapping_policy": "Matching numeric suffixes between sq_minions_* and spawner names is reconstructed server policy, not a recovered authored reference. The exact original assignment, including Kandorak, is unresolved.",
+  "allocation_dependency": {
+    "native_source": "captures/ps3/analysis/20261009-winter-reinforcement-review/lower01-authored-placement-native.txt",
+    "native_source_functions": [
+      "0020e7b8",
+      "00246540",
+      "00247530"
+    ],
+    "existing_fixed_binding_fixture": "v2/testdata/research/ps3/analysis/20261015-sleeper/first-firewall-fixed-actors.json",
+    "empty_minion_and_boss_squad_count": 36,
+    "empty_own_placement_arrays": "All36 sq_minions_* definitions have zero counts/pointers at+24/+28/+2c/+30. Candidate entity transforms are local zero.",
+    "conditional_requirement": "With empty own placement arrays and the current allocation mode, allocation needs a valid external placement source resolved from squad authority+50. Its resolver feeds the other squad placement definition/runtime to the native allocator. AI combat routing selector/attachment alone does not supply these placements.",
+    "limit": "Provider presence does not establish which provider belongs to a minion, exact resulting allocation points, safe player floors, native enemy appearance, or completion."
+  },
+  "source_reference_search": {
+    "scope": "Existing manifest-selected mission-tags scenario/dependency export only",
+    "files_scanned": 7498,
+    "alignment": 4,
+    "pattern": "big-endian c2348fd9 followed by packed family1/index96..109",
+    "matches": [
+      {
+        "tag": "80cc19ae",
+        "offset": 1032,
+        "index": 96
+      },
+      {
+        "tag": "80cc19af",
+        "offset": 1032,
+        "index": 97
+      },
+      {
+        "tag": "80cc19b0",
+        "offset": 1032,
+        "index": 98
+      },
+      {
+        "tag": "80cc19b1",
+        "offset": 1032,
+        "index": 99
+      },
+      {
+        "tag": "80cc19b2",
+        "offset": 1032,
+        "index": 100
+      },
+      {
+        "tag": "80cc19b3",
+        "offset": 1032,
+        "index": 101
+      },
+      {
+        "tag": "80cc19b4",
+        "offset": 1032,
+        "index": 102
+      },
+      {
+        "tag": "80cc19b5",
+        "offset": 1032,
+        "index": 103
+      },
+      {
+        "tag": "80cc19b6",
+        "offset": 1032,
+        "index": 104
+      },
+      {
+        "tag": "80cc19b7",
+        "offset": 1032,
+        "index": 105
+      },
+      {
+        "tag": "80cc19b8",
+        "offset": 1032,
+        "index": 106
+      },
+      {
+        "tag": "80cc19b9",
+        "offset": 1032,
+        "index": 107
+      },
+      {
+        "tag": "80cc19ba",
+        "offset": 1032,
+        "index": 108
+      },
+      {
+        "tag": "80cc19bb",
+        "offset": 1032,
+        "index": 109
+      }
+    ],
+    "result": "Only the14 provider controllers own sensor declarations matched; no minion-to-provider source binding was found in this bounded export."
+  },
+  "package_verification": {
+    "tags": 29,
+    "blocks": 3,
+    "issues": []
+  },
+  "providers": [
+    {
+      "name": "spawner00",
+      "index": 96,
+      "config_tag": "80cc19ae",
+      "definition_tag": "80cc1965",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c282819bc242eef9c1eefa744000000000000000000000003f80000040000000c282819bc242eef9c1eefa744000000000000000000000003f8000004000000080000000000000003ec3ef163f6c835ec282819bc242eef9c1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -65.25313568115234,
+          -48.73337173461914,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner01",
+      "index": 97,
+      "config_tag": "80cc19af",
+      "definition_tag": "80cc1966",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c287fc82c237f92ec1eefa744000000000000000000000003f80000040000000c287fc82c237f92ec1eefa744000000000000000000000003f800000400000000000000000000000bec3ef16bf6c835ec287fc82c237f92ec1eefa7442c800003f8000003f800000400000003f8000000000000000000000bec3ef16bf6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -67.99317932128906,
+          -45.99333953857422,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner02",
+      "index": 98,
+      "config_tag": "80cc19b0",
+      "definition_tag": "80cc1967",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c28d776ac22d0364c1eefa744000000000000000000000003f80000040000000c28d776ac22d0364c1eefa744000000000000000000000003f800000400000000000000000000000bec3ef16bf6c835ec28d776ac22d0364c1eefa7442c800003f8000003f800000400000003f8000000000000000000000bec3ef16bf6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -70.73323059082031,
+          -43.25331115722656,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner03",
+      "index": 99,
+      "config_tag": "80cc19b1",
+      "definition_tag": "80cc1968",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c292f252c2220d9cc1eefa744000000000000000000000003f80000040000000c292f252c2220d9cc1eefa744000000000000000000000003f8000004000000000000000000000003ec3ef163f6c835ec292f252c2220d9cc1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -73.47328186035156,
+          -40.51329040527344,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner04",
+      "index": 100,
+      "config_tag": "80cc19b2",
+      "definition_tag": "80cc1969",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c2989a7bc216bd4ec1eefa744000000000000000000000003f80000040000000c2989a7bc216bd4ec1eefa744000000000000000000000003f8000004000000000000000000000003ec3ef163f6c835ec2989a7bc216bd4ec1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -76.30171966552734,
+          -37.68486785888672,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner05",
+      "index": 101,
+      "config_tag": "80cc19b3",
+      "definition_tag": "80cc196a",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c29e42a2c20b6d00c1eefa744000000000000000000000003f80000040000000c29e42a2c20b6d00c1eefa744000000000000000000000003f8000004000000080000000000000003ec3ef163f6c835ec29e42a2c20b6d00c1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -79.13014221191406,
+          -34.8564453125,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner06",
+      "index": 102,
+      "config_tag": "80cc19b4",
+      "definition_tag": "80cc196b",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c2a3eaccc2001cb5c1eefa744000000000000000000000003f80000040000000c2a3eaccc2001cb5c1eefa744000000000000000000000003f8000004000000000000000000000003ec3ef163f6c835ec2a3eaccc2001cb5c1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -81.95858764648438,
+          -32.02803421020508,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner07a",
+      "index": 103,
+      "config_tag": "80cc19b5",
+      "definition_tag": "80cc196c",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c2a992f4c1e998cac1eefa744000000000000000000000003f80000040000000c2a992f4c1e998cac1eefa744000000000000000000000003f800000400000000000000000000000bec3ef16bf6c835ec2a992f4c1e998cac1eefa7442c800003f8000003f800000400000003f8000000000000000000000bec3ef16bf6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -84.78701782226562,
+          -29.199604034423828,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner08",
+      "index": 104,
+      "config_tag": "80cc19b6",
+      "definition_tag": "80cc196d",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c2af3b1cc1d2f82bc1eefa744000000000000000000000003f80000040000000c2af3b1cc1d2f82bc1eefa744000000000000000000000003f800000400000000000000000000000bec3ef16bf6c835ec2af3b1cc1d2f82bc1eefa7442c800003f8000003f800000400000003f8000000000000000000000bec3ef16bf6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -87.61544799804688,
+          -26.37117576599121,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner10",
+      "index": 105,
+      "config_tag": "80cc19b7",
+      "definition_tag": "80cc196e",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c287477cc21fee80c1eefa744000000000000000000000003f80000040000000c287477cc21fee80c1eefa744000000000000000000000003f800000400000000000000000000000bec3ef16bf6c835ec287477cc21fee80c1eefa7442c800003f8000003f800000400000003f8000000000000000000000bec3ef16bf6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -67.63961791992188,
+          -39.98291015625,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner11",
+      "index": 106,
+      "config_tag": "80cc19b8",
+      "definition_tag": "80cc196f",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c28cc264c214f8b5c1eefa744000000000000000000000003f80000040000000c28cc264c214f8b5c1eefa744000000000000000000000003f8000004000000000000000000000003ec3ef163f6c835ec28cc264c214f8b5c1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -70.37966918945312,
+          -37.24287796020508,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner12",
+      "index": 107,
+      "config_tag": "80cc19b9",
+      "definition_tag": "80cc1970",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c2923d4cc20a02e9c1eefa744000000000000000000000003f80000040000000c2923d4cc20a02e9c1eefa744000000000000000000000003f8000004000000080000000000000003ec3ef163f6c835ec2923d4cc20a02e9c1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -73.11972045898438,
+          -34.50284194946289,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner13",
+      "index": 108,
+      "config_tag": "80cc19ba",
+      "definition_tag": "80cc1971",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c297e573c1fd653cc1eefa744000000000000000000000003f80000040000000c297e573c1fd653cc1eefa744000000000000000000000003f8000004000000000000000000000003ec3ef163f6c835ec297e573c1fd653cc1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -75.9481430053711,
+          -31.67443084716797,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    },
+    {
+      "name": "spawner14",
+      "index": 109,
+      "config_tag": "80cc19bb",
+      "definition_tag": "80cc1972",
+      "member_count": 0,
+      "direct_placement_count": 0,
+      "region_count": 1,
+      "placement_arrays_span": {
+        "offset": 36,
+        "size": 20,
+        "hex": "0000000000000000000000010000001000000000"
+      },
+      "region": {
+        "schema": "80801465",
+        "offset": 80,
+        "size": 144,
+        "hex": "c29d8d9cc1e6c49fc1eefa744000000000000000000000003f80000040000000c29d8d9cc1e6c49fc1eefa744000000000000000000000003f8000004000000080000000000000003ec3ef163f6c835ec29d8d9cc1e6c49fc1eefa7442c800003f8000003f800000400000003f80000000000000000000003ec3ef163f6c835e00000000811c9dc5811c9dc500010000",
+        "position": [
+          -78.77658081054688,
+          -28.846006393432617,
+          -29.872291564941406
+        ],
+        "radius": 2.0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "extent": 2.0
+      }
+    }
+  ],
+  "sources": {
+    "80cc1897": {
+      "class_id": "8080076e",
+      "size": 5124,
+      "sha256": "79ce474968ac03f9eb03843d5b2795c196f7ef5f20254ac05c7d885bcc7b40ef",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 104816,
+      "entry_hex": "8080076e00100a000000014044d8022c",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:556"
+      ]
+    },
+    "80cc1965": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "cee12f72623038a05ef7653fd82186955fce281217dfd2662951a4d2f65b5b44",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108112,
+      "entry_hex": "808012d9001014000000000e0f3480b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1966": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "2fcea578343ba76555510d45f09d6d9f302518a23aadbd154e30fb7948c15cb3",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108128,
+      "entry_hex": "808012d9001014000000000e0f3800b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1967": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "10b41ac7eec861dd7d286a14646d185d23fd550909e319446e993a4202501fd3",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108144,
+      "entry_hex": "808012d9001014000000000e0f3b80b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1968": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "e02d25eeb6976c806a01ef41daeaaea42155fdcd5a5808ead950a07811a79133",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108160,
+      "entry_hex": "808012d9001014000000000e0f3f00b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1969": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "3a2c6e397801ca81ad515a8b23d98e9514022c5cb97d901affb05dfd9950dbcb",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108176,
+      "entry_hex": "808012d9001014000000000e0f4280b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc196a": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "34a0b641269b1a6ca1482c10131e1bf6582269e8f2d1838a7b1378b6e05dedfb",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108192,
+      "entry_hex": "808012d9001014000000000e0f4600b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc196b": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "1e45ddb14c3aefe0c6e496e3f6a86e51c0262e283d1f74534c15e3d0b28aa08f",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108208,
+      "entry_hex": "808012d9001014000000000e0f4980b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc196c": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "13827759f24e4c020f2b0f3431ae1c689018391609dcdb9a67edffd0ebab7b82",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108224,
+      "entry_hex": "808012d9001014000000000e0f4d00b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc196d": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "7ccbb6a06a172a7a5b990ced624469fdbae206461640ac2f10b9b825966462a4",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108240,
+      "entry_hex": "808012d9001014000000000e0f5080b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc196e": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "ace3a054e97b058efd5d50eb9e6ada5f89f6724e29c12c10459140600053bf36",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108256,
+      "entry_hex": "808012d9001014000000000e0f5400b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc196f": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "98584b760d11bf0fcfa5bbcf52a48c3ebc35c3fdce2f78e028aa4999fb45a65a",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108272,
+      "entry_hex": "808012d9001014000000000e0f5780b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1970": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "55591469ad2dde551a4a9e0abda1e2092ffdef806e1024a6cb806e9be1da5b0e",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108288,
+      "entry_hex": "808012d9001014000000000e0f5b00b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1971": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "35c613105dba746b2cdf00b6729d7b63dce5c612111a5f6b1f351b83de3691c1",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108304,
+      "entry_hex": "808012d9001014000000000e0f5e80b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc1972": {
+      "class_id": "808012d9",
+      "size": 224,
+      "sha256": "38373ac88a736daed59ff8e454f456230cdd24afeda757bd6aba90f519a12977",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 108320,
+      "entry_hex": "808012d9001014000000000e0f6200b0",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:176"
+      ]
+    },
+    "80cc19ae": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "ceaf0fe75d12a99a596fc83e403d36d9c33fad946bc53fb849b1f14185f288b5",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109280,
+      "entry_hex": "80800861001014000000004aa3c0c0b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19af": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "52a3c426dfb5a0f2f27e4f48c892b5d3f55fef3915276f4b35f0ddcb04eabab4",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109296,
+      "entry_hex": "80800861001014000000004aa3d380b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b0": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "e451381e5988bb587a5bf0cfb717e23a7df917ff24af28a5572c743e30294f40",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109312,
+      "entry_hex": "80800861001014000000004aa3e640b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b1": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "f532d0c2bb5f42c1374162f0f09abf2ed3a1565e025e86d33e65bfb5005cd5e4",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109328,
+      "entry_hex": "80800861001014000000004aa3f900b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b2": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "fa4149b33f8d86520d9bae0cddec38594f58a7c116e4b44f63b0e368955d4745",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109344,
+      "entry_hex": "80800861001014000000004aa40bc0b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b3": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "d5a0d290a118369ef3aa5c20c8310956d2ad735bf69599720792b323f753a8d7",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109360,
+      "entry_hex": "80800861001014000000004aa41e80b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b4": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "415e7fe733ae4f3b040499d2525216ff4a491076f63169b441bd519d7ea6654b",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109376,
+      "entry_hex": "80800861001014000000004aa43140b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b5": {
+      "class_id": "80800861",
+      "size": 1195,
+      "sha256": "0ed36777b429bfa5717243a4d0cb83d35773ff26d9492f7abdfb56371c49974e",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109392,
+      "entry_hex": "80800861001014000000004ab44400b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b6": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "80dd29752429e28bdbb8aee54bfb457fce4f5b114d24a2bcdda326c1876bcdc8",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109408,
+      "entry_hex": "80800861001014000000004aa456c0b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b7": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "29f1c9c86cc2b96eb78c12bc7c627e62b0c8a9014988aba9d761aca21de1ab65",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109424,
+      "entry_hex": "80800861001014000000004aa46980b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b8": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "1ed3feb113553692b2de64a006e36f3db32c848b38d1cd5b637cbec378dac1bf",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109440,
+      "entry_hex": "80800861001014000000004aa47c40b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19b9": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "42174558ca8510dfc82367c1f671966b772fb832e7e68b831008b4b920ca548d",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109456,
+      "entry_hex": "80800861001014000000004aa48f00b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19ba": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "6eeeb9b40c57ad2ef1084dd646577183eaf15ed3f498cffac71eb1984e0242b2",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109472,
+      "entry_hex": "80800861001014000000004aa4a1c0b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    },
+    "80cc19bb": {
+      "class_id": "80800861",
+      "size": 1194,
+      "sha256": "7b925a745443104fc2a15d391de3bb469421eb1affdafe509a5ac1e081ea82dd",
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "entry_offset": 109488,
+      "entry_hex": "80800861001014000000004aa4b480b1",
+      "blocks": [
+        "ps3_cosmo_activities_activity_0260_2.pkg:177"
+      ]
+    }
+  },
+  "compressed_blocks": [
+    {
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "block": 556,
+      "source_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "offset": 653312,
+      "size": 61359,
+      "flags": 256,
+      "compressed_sha1": "04f3d7b9f8dab131298c0bc5fdf2c8fbf5fbfde1",
+      "verified": true
+    },
+    {
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "block": 176,
+      "source_package": "ps3_cosmo_activities_activity_0260_1.pkg",
+      "offset": 7229440,
+      "size": 28241,
+      "flags": 256,
+      "compressed_sha1": "6d0737e2445c94438caddfa5aaefe9a8c9e1fde3",
+      "verified": true
+    },
+    {
+      "registered_package": "ps3_cosmo_activities_activity_0260_2.pkg",
+      "block": 177,
+      "source_package": "ps3_cosmo_activities_activity_0260_1.pkg",
+      "offset": 7258112,
+      "size": 49532,
+      "flags": 256,
+      "compressed_sha1": "c4c13f7ac581c29d2660da7e52b41c8c587d7ae2",
+      "verified": true
+    }
+  ]
+}

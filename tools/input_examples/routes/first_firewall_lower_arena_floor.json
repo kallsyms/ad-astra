@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "mission": "The First Firewall \u2014 measured lower north-ring floor",
+  "selector_hex": "08c0b5c7df0310e58cf4da06",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Reuse actual player floor from Siege in the same resident Current136; original identity/load/physics/readback guards remain, no objective or combat credit.",
+  "hops": [
+    {
+      "id": "known-yellow-ring-north-floor",
+      "position": [
+        -86.34952545166016,
+        -41.14142608642578,
+        -29.9526424407959
+      ],
+      "angles": [
+        2.667706251144409,
+        0.34906551241874695
+      ],
+      "from_bubble": 136,
+      "to_bubble": 136,
+      "required_loaded_bubble": 136,
+      "verify_bubble_only": true,
+      "preserve_view": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [],
+      "source": "captures/rpcs3/analysis/20261011-siege-warmind-native-completion/north-ring-floor-original.json"
+    }
+  ],
+  "evidence": "captures/rpcs3/analysis/20261015-sleeper-firewall-completion/receipt.json",
+  "preconditions": "Resident First Firewall Current136 after actual mandatory console trigger. Shared Warmind floor measured previously in Siege of the Warmind and now natively validated during First Firewall boss combat. Every original player, physics and collision guard is required; this route supplies no combat or objective credit."
+}

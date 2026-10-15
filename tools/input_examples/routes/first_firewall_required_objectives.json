@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "mission": "The First Firewall \u2014 required approach and console objectives",
+  "selector_hex": "08c0b5c7df0310e58cf4da06",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Known measured floors reused from tracked Siege evidence. Actual native owned869be095:29:9 and:10 trigger reports are mandatory; bubble arrival alone does not earn an objective. No completion is inferred from a hop. Combined native replay passed twice in85.07s and87.15s; see captures/rpcs3/analysis/20261015-sleeper-firewall-allocation/negative-receipt.json. Encounter allocation and completion require separate proof.",
+  "hops": [
+    {
+      "id": "shore-lower-corridor",
+      "position": [
+        -241.52186584472656,
+        10.091919898986816,
+        -9.155328750610352
+      ],
+      "angles": [
+        1.5540587902069092,
+        0.3620663285255432
+      ],
+      "from_bubble": 88,
+      "to_bubble": 144,
+      "required_loaded_bubble": 88,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l1",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.12
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2.3
+        }
+      ],
+      "recorded_at": 1791758925.1067488,
+      "source": "captures/rpcs3/analysis/20261011-siege-shore-bunker-measured-route/source88-pose.json"
+    },
+    {
+      "id": "bunker-objective-aperture",
+      "position": [
+        -251.9650115966797,
+        0.25598791241645813,
+        -12.99583625793457
+      ],
+      "angles": [
+        4.794295787811279,
+        0.16996100544929504
+      ],
+      "from_bubble": 144,
+      "to_bubble": 144,
+      "required_loaded_bubble": 144,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "expect_signal": "869be095:29:9",
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l1",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.12
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.5
+        }
+      ],
+      "dwell_seconds": 2,
+      "source": "captures/rpcs3/analysis/20261011-siege-bunker-gate-native/aperture-pose.json"
+    },
+    {
+      "id": "bunker-lower-stair-landing",
+      "position": [
+        -225.24,
+        -59.42,
+        -25.1
+      ],
+      "angles": [
+        0,
+        0
+      ],
+      "from_bubble": 144,
+      "to_bubble": 136,
+      "required_loaded_bubble": 144,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 2,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l1",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.12
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": -1,
+          "y": 0,
+          "seconds": 3.5
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ],
+      "source": "progress_logs/2026-10-11-siege-of-the-warmind.md"
+    },
+    {
+      "id": "resident136-console-row80",
+      "position": [
+        -60.276206970214844,
+        -19.46397590637207,
+        -26.50643539428711
+      ],
+      "angles": [
+        3.990226984024048,
+        0.023592572659254074
+      ],
+      "from_bubble": 136,
+      "to_bubble": 136,
+      "required_loaded_bubble": 136,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l1",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.12
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.3
+        }
+      ],
+      "source": "captures/rpcs3/analysis/20261011-siege-vault-console-resident-spawn-native/receipt.json",
+      "expect_signal": "869be095:29:10"
+    }
+  ]
+}

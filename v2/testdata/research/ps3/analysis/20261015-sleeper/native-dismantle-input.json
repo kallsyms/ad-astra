@@ -1,0 +1,59 @@
+{
+  "source": "Native RPCS3 PS3 1.24 menu, isolated a7950x inventory trial, 2026-10-15",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "fixture": "Prepared level40 character. Weapon predates this test; no quest gameplay is claimed.",
+  "ui_action": "Character > Heavy Weapons > unequipped Gjallarhorn, tooltip Square Dismantle; held Square 9 seconds. Subsequent bounded stick and Circle returned to orbit, proving UI remained responsive.",
+  "owned_item": {
+    "runtime_key_hex": "60000019e757b332",
+    "raw_kind": 34853,
+    "public_hash": 1274330687,
+    "name": "Gjallarhorn",
+    "bucket": "heavy",
+    "container": "backpack"
+  },
+  "request": {
+    "token": "0192",
+    "context": 98,
+    "frame_order": 454,
+    "payload_hex": "0192b000000cf3abd9994412c000000080",
+    "has_key": true,
+    "runtime_key_hex": "60000019e757b332",
+    "raw_kind": 34853,
+    "count": 1,
+    "trailing_padding_bits": 0
+  },
+  "qualification": "Native weapon retirement, ordinary minimum salvage and core component award passed on the implemented0192 handler. The frame uses the same exact owned item request recorded above. Token0194 remains unobserved and has no assigned dismantle semantic. This isolated core fixture is not earned Sleeper quest-chain completion.",
+  "accepted_result": {
+    "server_binary_sha256": "f98d516512a022d649c6e649fc4fd0f055348ec3e39c6abf6832e93175cff5a4",
+    "fixture": "Prepared original core37366. Weapon and its earned-XP state predate this branch; baseline item creation levels are malformed (Gjallarhorn UI Attack700), so this check does not establish gear-value fidelity.",
+    "weapon_talents_before": {
+      "grid": 303,
+      "progression": 216,
+      "xp": [
+        13000,
+        0,
+        0
+      ]
+    },
+    "retired_key": "60000019e757b332",
+    "materials": [
+      {
+        "raw_kind": 34372,
+        "quantity": 1,
+        "runtime_key_hex": "60000021f00091f5"
+      },
+      {
+        "raw_kind": 33647,
+        "quantity": 2,
+        "runtime_key_hex": "60000021f00091f6"
+      }
+    ],
+    "component": {
+      "raw_kind": 37368,
+      "quantity": 1,
+      "runtime_key_hex": "60000021f00091f7",
+      "bucket": "temporary"
+    },
+    "ui": "Weapon disappeared; native notifications displayed Heavy Power Coupling, Weapon Parts and 2 Exotic Shards. Source/request receipt and actual inventory were independently checked."
+  }
+}

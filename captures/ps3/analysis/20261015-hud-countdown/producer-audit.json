@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "hardware_capture_inventory": {
+    "captures": [
+      {
+        "path": "captures/ps3/traffic/20260527-000843/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260527-001836/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260527-002932/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 26,
+          "timer_present": 24
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260528-235641/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 16,
+          "timer_present": 16
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 8,
+          "timer_present": 8
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260601-192730/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260608-231100/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260608-231354/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 231,
+          "timer_present": 180
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 45,
+          "timer_present": 44
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      },
+      {
+        "path": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 98,
+          "timer_present": 70
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+        "counts": {
+          "objective_records": 773,
+          "timer_present": 655
+        }
+      },
+      {
+        "path": "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl",
+        "counts": {}
+      }
+    ],
+    "objective_records": 1197,
+    "timer_present_records": 997,
+    "timer_present_unique": 184,
+    "running_unique": 0,
+    "limit": "Inactive constructors are independent negative controls, not a positive numeric HUD example."
+  },
+  "producers": [
+    {
+      "name": "Shadow Call race",
+      "source": "v2/internal/bap/shadow_call.go",
+      "schema": "80802a1b",
+      "sensor": "683d842a:32:3",
+      "clock": "80800ab3 objective core",
+      "presentation": "Explicit ShowTimer request; immutable wall deadline sampled at final publication.",
+      "change": "Enable request while race objective is active; constructor/reset/failed/finished remain hidden."
+    },
+    {
+      "name": "Patrol Warsat deploy/defend",
+      "source": "v2/internal/bap/public_events.go",
+      "schema": "80802a1b",
+      "sites": 13,
+      "clock": "80800ab3 objective core",
+      "presentation": "Source po_event_countdown objectives carry deadline/progress/waypoints.",
+      "change": "Enable request only during deploy/defend; scheduled/success/failure remain hidden."
+    },
+    {
+      "name": "Dreadnaught deadflower race",
+      "source": "v2/internal/bap/content/dread-patrol_sensor_catalog.json",
+      "schema": "80802a1b",
+      "sensor": "2fe3797f:32:17",
+      "authored_name": "race_wall_phase.quest_deadflower_race._player_objective",
+      "coverage": "Installed source uses the same presentation consumer. No current server countdown producer was found; this change does not implement the race."
+    },
+    {
+      "name": "Crota Liturgy",
+      "source": "v2/internal/bap/crotas_end_council.go",
+      "clock": "Authored native actor temper/countdown effects",
+      "presentation": "Accepted visible Liturgy countdown via native actor effect; not a direct F32 authority positive.",
+      "evidence": "captures/rpcs3/analysis/20261007-crota-review/council-liturgy-acceptance.json",
+      "change": "None."
+    },
+    {
+      "name": "Crota Oversoul",
+      "source": "v2/internal/bap/crotas_end_oversoul.go",
+      "schema": "808027e9 dynamic object timer argument",
+      "clock": "Shared80800ab3 core in8080292d/8080215b object component",
+      "presentation": "Outputs timer_seconds/timer_value through authored expressions/events; separate Unknown20 presentation accessor remains unqualified.",
+      "change": "None; do not auto-enable from the shared core."
+    },
+    {
+      "name": "Mission end/results and checkpoint wipe",
+      "sources": [
+        "v2/internal/bap/mission_completion.go",
+        "v2/internal/bap/checkpoint.go"
+      ],
+      "clock": "F17 timer plus F16 lifetime phase; F34 hard-wipe embedded core",
+      "presentation": "Native lifecycle/hard-wipe presentation has independent gates and accepted visible countdowns.",
+      "change": "None."
+    },
+    {
+      "name": "Dreadnaught encounter, teleporter and respawn timers",
+      "source": "v2/internal/bap/content/dreadnaught_world_sensor_catalog.json",
+      "schema": "80800725",
+      "clock": "F17 replicated clocks",
+      "presentation": "A name or active core does not establish a HUD request.",
+      "change": "None."
+    }
+  ]
+}

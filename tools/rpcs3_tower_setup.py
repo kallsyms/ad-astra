@@ -157,11 +157,12 @@ def main():
                 remote.shot(out / "launch.png")
                 probe = remote.command([
                     "python3", "-c",
-                    "from PIL import Image; "
-                    "im=Image.open('/run/shots/driver.png').convert('RGB'); "
+                    "import sys; from PIL import Image; "
+                    "im=Image.open(sys.stdin.buffer).convert('RGB'); "
                     "print(max(sum(min(im.getpixel((x,y)))>150 "
                     "for x in range(905,1145)) for y in range(505,565)))",
-                ], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                ], input=(out / "launch.png").read_bytes(),
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 if int(probe.stdout) > 180:
                     # The outline lights while the cursor still overlaps the
                     # upper edge; move its center inside the clickable area.

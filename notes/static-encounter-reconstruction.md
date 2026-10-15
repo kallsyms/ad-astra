@@ -1020,3 +1020,54 @@ do not identify an individual F22 collision body or endpoint polarity. In
 particular, pre-Nav zero body metadata cannot establish post-reveal collision.
 Full chasm traversal and core progress remain pending, with the remaining travel
 explicitly assisted by the previously qualified resident spawn.
+
+## Sleeper special missions: native completion and checkpoint ownership
+
+[First Firewall native proof](../captures/rpcs3/analysis/20261015-sleeper-firewall-completion/receipt.json)
+validates the source 9/8/10/8 Knight formations, 35 distinct cohort kill serials,
+current-life Kandorak terminal, original transceiver reward and ordinary orbit
+exit. Native squad authority +0x50 supplies an external placement source;
+`PlacementSource` retains the historical JSON key `Unknown50` and wire position.
+Numeric-suffix donor assignments and boss provider00 remain explicit preservation
+choices rather than recovered retail assignments. An allocation with retired
+zero actors is not a live population proof. Opted-in shared actor cohorts require
+exactly one eligible authoritative group; every peer must be explicitly disabled
+in a positive current generation. Missing or unknown peer state is insufficient.
+
+[Shadow Call native proof](../captures/rpcs3/analysis/20261015-sleeper-shadow-completion/receipt.json)
+validates an actual four-minute timeout, automatic same-instance checkpoint
+recovery to a fresh four-minute clock, the source chest interaction, three
+current-generation Wizard kill serials plus exhausted native demand, and exactly
+one Broadcasting Transceiver-to-Fusion Core transaction. The recovered attempt
+completed with 86.378 seconds left. Both mission proofs disclose prepared
+progression/gear and bounded player assistance; they do not prove natural DVALIN
+acquisition, retail combat balance or an uninterrupted entire quest chain.
+
+A timeout wipe can itself produce another owned death event. The shared
+checkpoint adapter must retain one genuinely armed, still-live reset across
+these different trigger identities, including source withdrawal and fresh player
+readiness. Replacement would discard readiness and publish a second scene epoch.
+Retention is pinned to the original primary selected core, admission generation,
+solo proof and scene context. Default step0, completed step7 and invalidated or
+replaced ownership must still permit a new reset. The captured replay in
+`v2/testdata/research/rpcs3/analysis/20261015-sleeper-shadow-checkpoint/`
+reproduces the competing-death failure and passes with that ownership guard.
+
+The authoritative Shadow deadline and visible race countdown are now proven.
+The named objective is `683d842a:F32:3`, schema `80802a1b`, with shared timer
+core `80800ab3` at authority +0x10. Its separate `ShowTimer` Boolean at +0x2c requests
+HUD presentation; it does not start or stop the core. Native consumers suppress
+the output with -1 when this request is false or the owning scene is absent,
+and clamp an expired visible timer to 0. Phase and authored objective gates also
+apply. Constructors and checkpoint resets keep the request false; Shadow and
+active Patrol Warsat countdown producers explicitly set it true.
+[Native consumer evidence](../captures/ps3/analysis/20261015-hud-countdown/native-evidence.json)
+and the
+[targeted Shadow HUD proof](../captures/rpcs3/analysis/20261015-hud-countdown-shadow/receipt.json)
+establish teal 3:46→3:28 below the radar over 17.871 seconds against one unchanged
+deadline, matching independent retail frames. The earlier completion run's
+hidden countdown had this request false. The new check used no assists or combat,
+awarded nothing and exited to settled Orbit. Exact digit-formatter boundary
+rounding remains unqualified; the displayed samples are consistent with ceiling
+remaining seconds. Object clocks and family17 mission-end timers have separate
+presentation paths and are not automatically opted into this family 32 request.

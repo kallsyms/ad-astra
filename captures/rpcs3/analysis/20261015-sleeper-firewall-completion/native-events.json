@@ -1,0 +1,4142 @@
+{
+  "format_version": 1,
+  "qualification": "Read-only consistent SQLite transaction; server-normalized native events, not original wire packets or independent visual validation.",
+  "extracted_at_utc": "2026-10-15T19:09:09.320034+00:00",
+  "source": {
+    "database": "/home/nickgregory/d1-sleeper-missions-20261015/server/firewall-native-complete.sqlite",
+    "instance": "first-firewall-1ed4f252c5acc3da3970f35c01d5281d",
+    "snapshot_revision": 7601,
+    "snapshot_updated_at": "2026-10-15T19:03:17.341994486Z",
+    "snapshot_json_sha256": "ce85b1ec4bc7785b6c145bf1620499ce162c9cd47651c774406d6fc0b692235d",
+    "event_count": 7601,
+    "event_history_sha256": "ee54165653c6e2134a82fccae869cbdaa03a1d55c9119eb088aa9099d7118eda",
+    "history_hash_encoding": "Each ordered revision as decimal UTF-8, NUL, exact event_json UTF-8, newline.",
+    "script_hash": "6286f6133d2bb391a2c28abee3bbbca0fa6fd53282b2aef225caaa9c39a24ef7",
+    "definition_hash": "451e9b4dee395dadb070e237db2b8eb1f0682271aa26dea2775859c617fc45d7"
+  },
+  "current_state": {
+    "scene": "vault",
+    "phase": "postgame",
+    "wave": 4,
+    "completed": true,
+    "sceneEpoch": 3,
+    "observationEpoch": 0,
+    "stats": {
+      "deaths": 0,
+      "kills": 37,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "cohort_checks": {
+    "observed_cohorts": 8,
+    "terminal_serials": 35,
+    "globally_unique_serials": 35,
+    "failures": []
+  },
+  "cohorts": [
+    {
+      "id": "wave-0-hive",
+      "completion": {
+        "revision": 2289,
+        "source_json_sha256": "42317d72e505c817108fb91ec499e41beccb59a035d31f117f93ee204bb46284",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-0-hive/3/0/1/2",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_a0": {
+                "generation": 2,
+                "liveSequence": 150,
+                "retiredZeroSequence": 268
+              },
+              "sq_minions_a2": {
+                "generation": 2,
+                "liveSequence": 115,
+                "retiredZeroSequence": 184
+              },
+              "sq_minions_a3": {
+                "generation": 2,
+                "liveSequence": 63,
+                "retiredZeroSequence": 171
+              },
+              "sq_minions_a7": {
+                "generation": 2,
+                "liveSequence": 96,
+                "retiredZeroSequence": 97
+              }
+            },
+            "authorityGeneration": 2,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-0-hive",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804384,
+              1736804386,
+              1736804390,
+              1736804393
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804384,
+          "receipts": [
+            {
+              "revision": 1464,
+              "source_json_sha256": "eb65663bdc5200fd0418924ac8b6af5bfc7e00b1faa4b2ad0631e0e6b707b382",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858820",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804384
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 1462,
+              "source_json_sha256": "c4d8216160bc6bac0149f9022452ae810895eacb38fc58f9d504afdbbb9e3190",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858820",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "6e515cb0bfca6344f83254ab8a68207a2fc98d44f73bbd02acf23403e6eb659a",
+                    "source_serial": 1736804384,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804386,
+          "receipts": [
+            {
+              "revision": 2022,
+              "source_json_sha256": "39ad4354e5be45f6a2ac0ede2195ffd4f4610f8f664867da0df5856480b03b99",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858822",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804386
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2020,
+              "source_json_sha256": "0886a77f11a0ab5b04ea32c7a18b6e3eaaa2197f410dae6ca9b0b8eba0b25066",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858822",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "024cda7df5703c6b47f4b9ff4f0f25989a9864c5f1e7ee058dc8e400a849b150",
+                    "source_serial": 1736804386,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804390,
+          "receipts": [
+            {
+              "revision": 2227,
+              "source_json_sha256": "3983f878950aa745172683641a430a2cc86d49ddb480d8d0ff93f84caa508845",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858826",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804390
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2225,
+              "source_json_sha256": "e1cbfb2a77446707e623c46fe92df128fed33eb561791ac12e475f86f2072d51",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858826",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "af614241f6415a4069368d27e60b4ea279751d1880c62bde34fba6cfc76b0017",
+                    "source_serial": 1736804390,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804393,
+          "receipts": [
+            {
+              "revision": 2286,
+              "source_json_sha256": "abc70889c5e3a6c9221c03f20f2286cfa9b4db9fea785ad2baee014a51c8acb8",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858829",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804393
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2284,
+              "source_json_sha256": "480f3034e2a3ce72dabc6d1dfc9ceca271f7c6067d03a0fde573413cac8a09a8",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858829",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "10f5d312b7ccf8e9db4fd1923de72a9b32aa4dd5c0abbc0e014d78b19f393220",
+                    "source_serial": 1736804393,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_a0",
+          "live_records": [
+            {
+              "revision": 1109,
+              "source_json_sha256": "647b0919b8b3d8b54a6cd830ba318d14c1aa8c14c5095e25e77c37ce28bc630a",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a0/2/150",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088463680,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a0",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 150
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2027,
+              "source_json_sha256": "902c44cf3f6faedba37b75acd1738098251d71883a89b140d6cc2a453ea696f6",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a0/2/268",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088718978,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a0",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 268
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a2",
+          "live_records": [
+            {
+              "revision": 1460,
+              "source_json_sha256": "575082a0eff3d5f1416a6e4f9f5c9da64ec7cf57df23d1b5ea99b5b9c0d97d52",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a2/2/115",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088599428,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a2",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 115
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2232,
+              "source_json_sha256": "474783c100b9c0cb9f959eb7e3dbdf6efebeab0b6881c5955266d0b5f2f77d1d",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a2/2/184",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088862281,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a2",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 184
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a3",
+          "live_records": [
+            {
+              "revision": 1142,
+              "source_json_sha256": "ebe1a4efa55d1b4cc9566e7f69d3f73b42ed667318c5808201ce98148a24ce19",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a3/2/63",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088469660,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a3",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 63
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2288,
+              "source_json_sha256": "f6d95a73f7e55154f8876ec474bab9c86e72d04e5b05970fe87c92b7ae1c600e",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a3/2/171",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088915789,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a3",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 171
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a7",
+          "live_records": [
+            {
+              "revision": 1436,
+              "source_json_sha256": "c43722715398edb827a5d0c92c86efd5f3f92c2edc406f9ca1ef9b254de2bf04",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a7/2/96",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088594410,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 6,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a7",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 96
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 1466,
+              "source_json_sha256": "8648d46ab15d9beefe9e920bd503e5a5bc326624fe25ff02b5221f3e2d4f60c6",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a7/2/97",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088599926,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a7",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 97
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804384": true,
+        "owned eligible current-scope receipt for serial 1736804384": true,
+        "one receipt and combat report for serial 1736804386": true,
+        "owned eligible current-scope receipt for serial 1736804386": true,
+        "one receipt and combat report for serial 1736804390": true,
+        "owned eligible current-scope receipt for serial 1736804390": true,
+        "one receipt and combat report for serial 1736804393": true,
+        "owned eligible current-scope receipt for serial 1736804393": true,
+        "current-generation ordered native getter witnesses for sq_minions_a0": true,
+        "current-generation ordered native getter witnesses for sq_minions_a2": true,
+        "current-generation ordered native getter witnesses for sq_minions_a3": true,
+        "current-generation ordered native getter witnesses for sq_minions_a7": true
+      }
+    },
+    {
+      "id": "wave-0-taken",
+      "completion": {
+        "revision": 2308,
+        "source_json_sha256": "ca375e380fb0d916c5e92efbf55c3e513c514dcd64daec7d7bdde326dc8cb205",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-0-taken/3/0/1/2",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_a1": {
+                "generation": 2,
+                "liveSequence": 211,
+                "retiredZeroSequence": 609
+              },
+              "sq_minions_a4": {
+                "generation": 2,
+                "liveSequence": 152,
+                "retiredZeroSequence": 479
+              },
+              "sq_minions_a5": {
+                "generation": 2,
+                "liveSequence": 143,
+                "retiredZeroSequence": 144
+              },
+              "sq_minions_a6": {
+                "generation": 2,
+                "liveSequence": 123,
+                "retiredZeroSequence": 210
+              },
+              "sq_minions_a8": {
+                "generation": 2,
+                "liveSequence": 115,
+                "retiredZeroSequence": 116
+              }
+            },
+            "authorityGeneration": 2,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-0-taken",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804380,
+              1736804381,
+              1736804387,
+              1736804391,
+              1736804394
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804380,
+          "receipts": [
+            {
+              "revision": 1078,
+              "source_json_sha256": "992070de2b9d06bc7a1587e68a1ec5d75da737f5c6956d2fc7aac94d5d8a16b4",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785881c",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804380
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 1076,
+              "source_json_sha256": "83c9da78ec841077f6bb2d8645d0f7b4a5d8c5031fa2910a0e8747efedfccc77",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785881c",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "c47b47ed95c8e3ca039cb270be0b8b12347da6b04f045a74608f70370d85fc8b",
+                    "source_serial": 1736804380,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804381,
+          "receipts": [
+            {
+              "revision": 1081,
+              "source_json_sha256": "67080ab6bbb4ad1bbfb7bb73e35c726351e8a1c81df65671fdec8275cf31f9a8",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785881d",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804381
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 1079,
+              "source_json_sha256": "783b21ba596cba0de0a145bf5522812c3661ed2e5bc28eb35cb0570834b079e2",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785881d",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "681dc85fb4720d035c4d3bfae598af380a25b9f4f2b593b8daeebf7e519509c1",
+                    "source_serial": 1736804381,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804387,
+          "receipts": [
+            {
+              "revision": 2025,
+              "source_json_sha256": "a6bca80a0790d6fead8aafe5767176ccb55d2b2c43c880a4f6a97c8e48afaf1d",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858823",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804387
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2023,
+              "source_json_sha256": "5ef172d9016fe8557db867fde288d9a7ebc3fd447c0c2716c6a410c1b2745495",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858823",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "2542de740bb385f8452c4f21da4bb68e4db61f12ccf6799c7316c88b91b8ed67",
+                    "source_serial": 1736804387,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804391,
+          "receipts": [
+            {
+              "revision": 2230,
+              "source_json_sha256": "57c4d9a5b8762e8240ccf49228e772ca147fa07cd48e55bb0a5d6261871c1680",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858827",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804391
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2228,
+              "source_json_sha256": "b03616d5228d8b9478d46f5b2b5ea664e62e3632323f4e8d9a699308d5729523",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858827",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "2140af483815118c6c17e381ca47f01a29bcdb846b37062975cc173acd14c7fc",
+                    "source_serial": 1736804391,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804394,
+          "receipts": [
+            {
+              "revision": 2306,
+              "source_json_sha256": "1dddb8591da406ae658943515ce279bd0179de23b8c660fdedce8f5599aa0da1",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785882a",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-0-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804394
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2304,
+              "source_json_sha256": "e06468fe28fc513cb8c9032c6beb673c01d2ade673b2c60e48e2f33bb579191e",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785882a",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "4b7766613bd2b0591f9cddc4cc82a98fff175ab48dabdfa4e7522736df7c886c",
+                    "source_serial": 1736804394,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_a1",
+          "live_records": [
+            {
+              "revision": 1070,
+              "source_json_sha256": "59aab3bf020df218debd709f073b8f86e781a345f455ca75542c8eb2aef9937e",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a1/2/211",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088457747,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a1",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 211
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2231,
+              "source_json_sha256": "796b6c9fb9ae36c1878deae85858c124b18c2bc91e0d2a5b34a28608cb91141f",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a1/2/609",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088862279,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a1",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 609
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a4",
+          "live_records": [
+            {
+              "revision": 1069,
+              "source_json_sha256": "c1209d4903b3457f68c1a30f9eac44308564919eeff53ad538eeff92d71ec8e0",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a4/2/152",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088457443,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a4",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 152
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2307,
+              "source_json_sha256": "5b8a56eabbb02a9d99223e2128019b2cfec5f1be65704d4c1cd0728f8d452eff",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a4/2/479",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089123481,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a4",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 479
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a5",
+          "live_records": [
+            {
+              "revision": 1054,
+              "source_json_sha256": "b662337fb0bab026bc0fa5e5d852f0705bd8ed56b39cc14f623c370b6d57eb6e",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a5/2/143",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088450929,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a5",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 143
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 1086,
+              "source_json_sha256": "0a311aca64c945efbd82105056d603b42b350b8dc808c1584bae62d28af37d5f",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a5/2/144",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088460664,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a5",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 144
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a6",
+          "live_records": [
+            {
+              "revision": 1055,
+              "source_json_sha256": "6dfa217b3037b879db72a9eb136b29628d55d027b1d1ae1521f782aea84ba8bd",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a6/2/123",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088450930,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a6",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 123
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2028,
+              "source_json_sha256": "c32fbe37ae5fbfdea79231d8beb8253d48fcbc524a85b5f100a17191ae98a189",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a6/2/210",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088718979,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a6",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 210
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_a8",
+          "live_records": [
+            {
+              "revision": 883,
+              "source_json_sha256": "4adee6bb7f5f31296dfca1cc5c9ce2ecbdfaa14bff636c257fb3b4b1fadb2868",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a8/2/115",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088408221,
+                  "authorityGeneration": 2,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a8",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 115
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 1089,
+              "source_json_sha256": "2c1f7443c1a75993034eb25d8fca3bd98d15c361dee9785e24492f43dc400b46",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_a8/2/116",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792088460668,
+                  "authorityGeneration": 2,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 2,
+                  "name": "sq_minions_a8",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 116
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804380": true,
+        "owned eligible current-scope receipt for serial 1736804380": true,
+        "one receipt and combat report for serial 1736804381": true,
+        "owned eligible current-scope receipt for serial 1736804381": true,
+        "one receipt and combat report for serial 1736804387": true,
+        "owned eligible current-scope receipt for serial 1736804387": true,
+        "one receipt and combat report for serial 1736804391": true,
+        "owned eligible current-scope receipt for serial 1736804391": true,
+        "one receipt and combat report for serial 1736804394": true,
+        "owned eligible current-scope receipt for serial 1736804394": true,
+        "current-generation ordered native getter witnesses for sq_minions_a1": true,
+        "current-generation ordered native getter witnesses for sq_minions_a4": true,
+        "current-generation ordered native getter witnesses for sq_minions_a5": true,
+        "current-generation ordered native getter witnesses for sq_minions_a6": true,
+        "current-generation ordered native getter witnesses for sq_minions_a8": true
+      }
+    },
+    {
+      "id": "wave-1-hive",
+      "completion": {
+        "revision": 3008,
+        "source_json_sha256": "daf8344d1a96afd30cb6d37650065ea75180dddcbf7510d5532539862636a680",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-1-hive/3/0/1/3",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_b0": {
+                "generation": 3,
+                "liveSequence": 67,
+                "retiredZeroSequence": 94
+              },
+              "sq_minions_b2": {
+                "generation": 3,
+                "liveSequence": 26,
+                "retiredZeroSequence": 49
+              },
+              "sq_minions_b3": {
+                "generation": 3,
+                "liveSequence": 32,
+                "retiredZeroSequence": 58
+              },
+              "sq_minions_b6": {
+                "generation": 3,
+                "liveSequence": 58,
+                "retiredZeroSequence": 59
+              },
+              "sq_minions_b7": {
+                "generation": 3,
+                "liveSequence": 61,
+                "retiredZeroSequence": 75
+              }
+            },
+            "authorityGeneration": 3,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-1-hive",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804396,
+              1736804398,
+              1736804400,
+              1736804402,
+              1736804408
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804396,
+          "receipts": [
+            {
+              "revision": 2778,
+              "source_json_sha256": "a9248640ace0cacd63955a512b1d26ee97f26b8b63719c4e36023db3837c355f",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/6785882c",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804396
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2776,
+              "source_json_sha256": "89304f1c1fa61b573e0070605e2a1713d0fa9e491409444fc6afc3c02a75c4dc",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785882c",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "39ed4f05c47c12b646a42e70d85a61639bc5fd2a20b4910b6a4264633bfe864a",
+                    "source_serial": 1736804396,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804398,
+          "receipts": [
+            {
+              "revision": 2806,
+              "source_json_sha256": "9035744e4c60d2ecc2534e9ae8894fa763822f8b469eb250ee8e0f45e1385c99",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/6785882e",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804398
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2804,
+              "source_json_sha256": "1b4bddee670472fd4266b4ec9f6068b8094d5a0fff11712ed4b7078641e305f4",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785882e",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "9f92c6eb5f96001853dbd5ed477e3b73bb4f5b3738a7487f918a0a4b812cf062",
+                    "source_serial": 1736804398,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804400,
+          "receipts": [
+            {
+              "revision": 2898,
+              "source_json_sha256": "abc5233b8e81e6bad34476102c38055203b783262ea141af55b05128247b7795",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858830",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804400
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2896,
+              "source_json_sha256": "93726326814bf5e89a3c2c0de997972c046e490f406cd20f875fa9a9a236dd36",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858830",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "5444e110d85a0377b9bcfb49653c234405df1a40f9f113341a9a9ed8998b0f93",
+                    "source_serial": 1736804400,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804402,
+          "receipts": [
+            {
+              "revision": 2967,
+              "source_json_sha256": "6024cb551a6b594089af9300efbbafa37f6cd9490f693c01507de2db983ad079",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858832",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804402
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2965,
+              "source_json_sha256": "27a1c34432e0ae4fc43ad513cb0c92a428158f7cbf3126b1e11c71f32d21aba9",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858832",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "54058add6d2d91a7b467028156df126308e03771eaa81d11973fd56bc8c8d892",
+                    "source_serial": 1736804402,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804408,
+          "receipts": [
+            {
+              "revision": 3006,
+              "source_json_sha256": "5050ca3a5f9992d18542b34fc34ffd2155f79a40b842011aa9c47e168c94ec01",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858838",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804408
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 3004,
+              "source_json_sha256": "21486ffd3da76b67ad069fdc9e3eba4435cebd96c6811036facceb8d2a0ff7f4",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858838",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "37ec4c9c7d8cba21139eddf9222bfe20dbadcc4f0f2637543e3f7a160a5151ed",
+                    "source_serial": 1736804408,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_b0",
+          "live_records": [
+            {
+              "revision": 2661,
+              "source_json_sha256": "2db745c673f6d5cea39007fad5fff2eb503d5c863ed1d26b223958b9f02685da",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b0/3/67",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089154907,
+                  "authorityGeneration": 3,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b0",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 67
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2975,
+              "source_json_sha256": "2cf16140a50e5d5821fb22ad232af58782097531cc247a919f22a8ad7a545699",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b0/3/94",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089387189,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b0",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 94
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_b2",
+          "live_records": [
+            {
+              "revision": 2636,
+              "source_json_sha256": "d26ece11581d842aaf8c5e134982c249d4c1dda2c28eeb6481002edf33291230",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b2/3/26",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089151007,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 14,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b2",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 26
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2899,
+              "source_json_sha256": "c45fa7140b58fbf274580ae4128e4daec571b27b561aa73b7edfcc787555e86d",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b2/3/49",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089356679,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b2",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 49
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_b3",
+          "live_records": [
+            {
+              "revision": 2696,
+              "source_json_sha256": "dac624f4c24c40df5aeee55ba1ac5f02e9695310149031e937ae558067ef2271",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b3/3/32",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089162542,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 14,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b3",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 32
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 3007,
+              "source_json_sha256": "4b4e3b6b1c7c35201784ee2a99694cf7e628c9e139db601362abf3729249e16a",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b3/3/58",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089407670,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b3",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 58
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_b6",
+          "live_records": [
+            {
+              "revision": 2687,
+              "source_json_sha256": "f8a18f999686dcf80d996b72dfe4556d2574b1302c17656028f250794d69f5fe",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b6/3/58",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089160957,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 14,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b6",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 58
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2779,
+              "source_json_sha256": "f973868063201cfd31842091b3a2b64de18f89d743262119a0f0376d31304a79",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b6/3/59",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089190234,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b6",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 59
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_b7",
+          "live_records": [
+            {
+              "revision": 2650,
+              "source_json_sha256": "8c8a825c0060e9d5ce87a2c6ec7b82d59f2f39ce4bc216e3507733d817f0ba03",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b7/3/61",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089152685,
+                  "authorityGeneration": 3,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b7",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 61
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2809,
+              "source_json_sha256": "0b5dbaa3e1819c89cee4be0f0797c61b5b90e32a1de028dedc64ddb2a9f5c719",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b7/3/75",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089208340,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b7",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 75
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804396": true,
+        "owned eligible current-scope receipt for serial 1736804396": true,
+        "one receipt and combat report for serial 1736804398": true,
+        "owned eligible current-scope receipt for serial 1736804398": true,
+        "one receipt and combat report for serial 1736804400": true,
+        "owned eligible current-scope receipt for serial 1736804400": true,
+        "one receipt and combat report for serial 1736804402": true,
+        "owned eligible current-scope receipt for serial 1736804402": true,
+        "one receipt and combat report for serial 1736804408": true,
+        "owned eligible current-scope receipt for serial 1736804408": true,
+        "current-generation ordered native getter witnesses for sq_minions_b0": true,
+        "current-generation ordered native getter witnesses for sq_minions_b2": true,
+        "current-generation ordered native getter witnesses for sq_minions_b3": true,
+        "current-generation ordered native getter witnesses for sq_minions_b6": true,
+        "current-generation ordered native getter witnesses for sq_minions_b7": true
+      }
+    },
+    {
+      "id": "wave-1-taken",
+      "completion": {
+        "revision": 3074,
+        "source_json_sha256": "558f4b537cf58cde532e78a9c7b19612fbed1de3419d123ec29becace0d61cd7",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-1-taken/3/0/1/3",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_b1": {
+                "generation": 3,
+                "liveSequence": 92,
+                "retiredZeroSequence": 93
+              },
+              "sq_minions_b4": {
+                "generation": 3,
+                "liveSequence": 93,
+                "retiredZeroSequence": 94
+              },
+              "sq_minions_b5": {
+                "generation": 3,
+                "liveSequence": 166,
+                "retiredZeroSequence": 240
+              }
+            },
+            "authorityGeneration": 3,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-1-taken",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804403,
+              1736804404,
+              1736804411
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804403,
+          "receipts": [
+            {
+              "revision": 2970,
+              "source_json_sha256": "d17da806dae3a4bbe8a54ac286943fa55fb81a35f8e3a6c5aa83bc0d466dbbe0",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858833",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804403
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2968,
+              "source_json_sha256": "cdf4059bdf18739b453d13ac98107b4c0161be10cbd5974e3a656386302a906e",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858833",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "baa7043acb04bcf5cc43cba1267caa303a54361cb1870a633707e7fbee89cd39",
+                    "source_serial": 1736804403,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804404,
+          "receipts": [
+            {
+              "revision": 2973,
+              "source_json_sha256": "56cf32b652e0ad398a29521bf3418d8052703bcd5649d5177f6a4d09edaf0189",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858834",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804404
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 2971,
+              "source_json_sha256": "131e247a801a2442bfd199b05392b377e46f8e131d9775d177568cbc0a8a224b",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858834",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "ef98ae0f210c75808416c53c2e59137a6280d5de76499ab3689d9ede0d1283da",
+                    "source_serial": 1736804404,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804411,
+          "receipts": [
+            {
+              "revision": 3072,
+              "source_json_sha256": "1bb196b3d8e32adad5391316553d4944f0a8b41e331199e955f87847dcade8f2",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785883b",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-1-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804411
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 3070,
+              "source_json_sha256": "142678f6a37e278f0b5a23d7072d67daf7a3bf362b1c3ae18bc50cd59e330121",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785883b",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "3c84e62b42fa768c0470b01bf35044c0a12e5ac45f43d74759cb7d59eb12adcf",
+                    "source_serial": 1736804411,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_b1",
+          "live_records": [
+            {
+              "revision": 2958,
+              "source_json_sha256": "a7a7b23af0b5cf36e0014a5a498e94eb7e702bf8a8e0c09e26e3e5543e11fadf",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b1/3/92",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089385944,
+                  "authorityGeneration": 3,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b1",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 92
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2976,
+              "source_json_sha256": "2189f8746a1e121d8a05db8f6963d1bab8c33d559d9e148ba9c95517263959d1",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b1/3/93",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089387190,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b1",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 93
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_b4",
+          "live_records": [
+            {
+              "revision": 2944,
+              "source_json_sha256": "fa1647f7f375ed499d61aa8df011271cff9815cd42f255900420b260358470ca",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b4/3/93",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089383704,
+                  "authorityGeneration": 3,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b4",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 93
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 2977,
+              "source_json_sha256": "bc71a7bca97b383feb8e05cc1923723cd8c9cccab9e08442748e86e24796320f",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b4/3/94",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089387192,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b4",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 94
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_b5",
+          "live_records": [
+            {
+              "revision": 2933,
+              "source_json_sha256": "705cd6e748e3b92b42c06a7e0cd74eaf85678f6194c9dde68e28091de0346e61",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b5/3/166",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089375506,
+                  "authorityGeneration": 3,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b5",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 166
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 3073,
+              "source_json_sha256": "b9b49c8fd40cfd62e0cd287fd3c085521374f23be4db1e25a397596f43a1eace",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_b5/3/240",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089654750,
+                  "authorityGeneration": 3,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 3,
+                  "name": "sq_minions_b5",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 240
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804403": true,
+        "owned eligible current-scope receipt for serial 1736804403": true,
+        "one receipt and combat report for serial 1736804404": true,
+        "owned eligible current-scope receipt for serial 1736804404": true,
+        "one receipt and combat report for serial 1736804411": true,
+        "owned eligible current-scope receipt for serial 1736804411": true,
+        "current-generation ordered native getter witnesses for sq_minions_b1": true,
+        "current-generation ordered native getter witnesses for sq_minions_b4": true,
+        "current-generation ordered native getter witnesses for sq_minions_b5": true
+      }
+    },
+    {
+      "id": "wave-2-hive",
+      "completion": {
+        "revision": 4722,
+        "source_json_sha256": "afcd99e6618574a0e1d831cf3fd2b9776c606024bd396cf2d26913819453aef2",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-2-hive/3/0/1/4",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_c0": {
+                "generation": 4,
+                "liveSequence": 107,
+                "retiredZeroSequence": 176
+              },
+              "sq_minions_c13": {
+                "generation": 4,
+                "liveSequence": 95,
+                "retiredZeroSequence": 122
+              },
+              "sq_minions_c14": {
+                "generation": 4,
+                "liveSequence": 189,
+                "retiredZeroSequence": 190
+              },
+              "sq_minions_c4": {
+                "generation": 4,
+                "liveSequence": 104,
+                "retiredZeroSequence": 157
+              }
+            },
+            "authorityGeneration": 4,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-2-hive",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804414,
+              1736804419,
+              1736804420,
+              1736804422
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804414,
+          "receipts": [
+            {
+              "revision": 4394,
+              "source_json_sha256": "ce9ccdc23a6438add133182166a814a9880db66de401f6d5c11cd23dbaf7e922",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/6785883e",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804414
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4392,
+              "source_json_sha256": "c8ea55a7e5062c5372bb3f2fd87838d458491f061475294eb020cc2a5f22566d",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785883e",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "eeb963af53bdba8594dc2a5b08d3260d5837eaf5fb35decd37c3487a98171ae0",
+                    "source_serial": 1736804414,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804419,
+          "receipts": [
+            {
+              "revision": 4710,
+              "source_json_sha256": "6fec90d8df412cc30f28756b2a2891415375bfb2728cad44625539d828d7096c",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858843",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804419
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4708,
+              "source_json_sha256": "9fede28abb3b71c6852fc16543c8634d7348525007f09b55af9f3a5ddeb72c66",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858843",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "d26005a04d55a98512906455c7dcf812cb67386d9b47f8679aaae3ee41d0aa1f",
+                    "source_serial": 1736804419,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804420,
+          "receipts": [
+            {
+              "revision": 4713,
+              "source_json_sha256": "df510ffa8218dcd81cf7e021daccc0ed23c4e4c3e96338f974fe1f916de15017",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858844",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804420
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4711,
+              "source_json_sha256": "b0a5cf360e0b7f0c050714bae8eed5ebc26b798406996cce26e2689559083bd8",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858844",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "6f669d3b6819d32ba066d2faa06c4d6240b0005d52494306457c7dae26eabd94",
+                    "source_serial": 1736804420,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804422,
+          "receipts": [
+            {
+              "revision": 4716,
+              "source_json_sha256": "9090906aa3179de0c69903c40cbfb9dec39b572ee2dad98aaa1924cd0143478d",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858846",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804422
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4714,
+              "source_json_sha256": "6611de92784f1e2117fdfc195fe3991c4c99955a8671f650814b89a7594f2b76",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858846",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "7e5ab54190cc047827a57f69fb42954b893308d3ca71c19ccda11edaa57a7693",
+                    "source_serial": 1736804422,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_c0",
+          "live_records": [
+            {
+              "revision": 4389,
+              "source_json_sha256": "5f722071ab1f34f952032e0875b266c7473fd75a7d418f73688f4604a55db32b",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c0/4/107",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089855423,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c0",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 107
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4720,
+              "source_json_sha256": "2cf06df6c9ee725a182342b5f0fa87ad46e9d10760cb3382e20d59df597b4400",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c0/4/176",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089891923,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c0",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 176
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c13",
+          "live_records": [
+            {
+              "revision": 4390,
+              "source_json_sha256": "fe52de4a625708de08fdd6ef2a3c6870f3c154c49bfc5d09d81d5e558a2062d8",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c13/4/95",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089855858,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c13",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 95
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4719,
+              "source_json_sha256": "17088466a3804cb0445510735f422e029213bde1ab2d1100ef84c87e508b85b6",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c13/4/122",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089891506,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c13",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 122
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c14",
+          "live_records": [
+            {
+              "revision": 4386,
+              "source_json_sha256": "5bf53d6fcff4412b3fd885e25eaf9f23126764688a6938a19c24433133bfba05",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c14/4/189",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089854413,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c14",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 189
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4396,
+              "source_json_sha256": "ef5ae1dc62ca38db88c781092a765853751d794f945a05420a1e996279ae4b20",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c14/4/190",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089856283,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c14",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 190
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c4",
+          "live_records": [
+            {
+              "revision": 4365,
+              "source_json_sha256": "c571f0dafbf118ff7356b5536d6eda31296d14884806c82eb60c90f7b64bbafa",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c4/4/104",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089848083,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 12,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c4",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 104
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4721,
+              "source_json_sha256": "9e60478a4a70091e04f93ea69f2ac2b9c03de969c3c2503549e9f5ec36e5e828",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c4/4/157",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089891925,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c4",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 157
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804414": true,
+        "owned eligible current-scope receipt for serial 1736804414": true,
+        "one receipt and combat report for serial 1736804419": true,
+        "owned eligible current-scope receipt for serial 1736804419": true,
+        "one receipt and combat report for serial 1736804420": true,
+        "owned eligible current-scope receipt for serial 1736804420": true,
+        "one receipt and combat report for serial 1736804422": true,
+        "owned eligible current-scope receipt for serial 1736804422": true,
+        "current-generation ordered native getter witnesses for sq_minions_c0": true,
+        "current-generation ordered native getter witnesses for sq_minions_c13": true,
+        "current-generation ordered native getter witnesses for sq_minions_c14": true,
+        "current-generation ordered native getter witnesses for sq_minions_c4": true
+      }
+    },
+    {
+      "id": "wave-2-taken",
+      "completion": {
+        "revision": 4932,
+        "source_json_sha256": "11f8a343d7fb10d78015b14b6f50134094b864d4164a1efb9312de11de9f9265",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-2-taken/3/0/1/4",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_c1": {
+                "generation": 4,
+                "liveSequence": 82,
+                "retiredZeroSequence": 203
+              },
+              "sq_minions_c10": {
+                "generation": 4,
+                "liveSequence": 63,
+                "retiredZeroSequence": 180
+              },
+              "sq_minions_c11": {
+                "generation": 4,
+                "liveSequence": 130,
+                "retiredZeroSequence": 203
+              },
+              "sq_minions_c12": {
+                "generation": 4,
+                "liveSequence": 148,
+                "retiredZeroSequence": 149
+              },
+              "sq_minions_c2": {
+                "generation": 4,
+                "liveSequence": 159,
+                "retiredZeroSequence": 227
+              },
+              "sq_minions_c3": {
+                "generation": 4,
+                "liveSequence": 219,
+                "retiredZeroSequence": 255
+              }
+            },
+            "authorityGeneration": 4,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-2-taken",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804413,
+              1736804416,
+              1736804427,
+              1736804429,
+              1736804430,
+              1736804432
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804413,
+          "receipts": [
+            {
+              "revision": 4305,
+              "source_json_sha256": "87ac22d39b79113532c9a48ee6467aa302066d03e11d611adc6a86c0dd73040b",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785883d",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804413
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4303,
+              "source_json_sha256": "9ab62a4623333e97a8029ae8f85d5345b4863ba4ce0ad81c1915f68a2d3ed2d8",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785883d",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "2f64fd8a3da18e4d8c1b8b65f9c7c16df72706f1d955fc1a2e958c74e603fca2",
+                    "source_serial": 1736804413,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804416,
+          "receipts": [
+            {
+              "revision": 4555,
+              "source_json_sha256": "47ac8753006e085fc41f129ffcc2452c9f44a4d5810e22bf2131211e37be8c80",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858840",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804416
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4553,
+              "source_json_sha256": "dba35a0ee675c5c546064293c3a8c0864b09e1aac399be181b27d305eedb2df2",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858840",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "bc774de7721c503eba03e94adea324649e5d76ce94ab6a0b1e8f6e14df23b5d6",
+                    "source_serial": 1736804416,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804427,
+          "receipts": [
+            {
+              "revision": 4843,
+              "source_json_sha256": "1d6a5be02d4b73cf5083de95af4440fb46111e16ee3e40851a86ce36e9e53418",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785884b",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804427
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4841,
+              "source_json_sha256": "f36ad818a08615b73e45023765c6c2571594fab6d1cfe850a41097a26dbdbde5",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785884b",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "29c65bc265b02b1a9612c2545de79996d64929b1737999b65f2168d73de38f1b",
+                    "source_serial": 1736804427,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804429,
+          "receipts": [
+            {
+              "revision": 4897,
+              "source_json_sha256": "564da3a528a5bd0670d598d2b6a1bdc27e9ad056737049a297cb617d2e68dcbb",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785884d",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804429
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4895,
+              "source_json_sha256": "678d84e09a8d21b59efd331f5e586c7d2a9498460f73d257dfeb29b869d002ed",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785884d",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "0ee3b210e493a46551db30210b92cadd7b6cd4054d0284d41c15201335404c63",
+                    "source_serial": 1736804429,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804430,
+          "receipts": [
+            {
+              "revision": 4900,
+              "source_json_sha256": "e99a92c584ef5026bbd4b9d876fff07927a3183b19b6a7a04c829a1d136ce13f",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785884e",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804430
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4898,
+              "source_json_sha256": "2db60392ae74171e0d668b78c27eb0dc18b24d5adee7cdcd9999c55a1a208ae1",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785884e",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "d2cc5bf9cce5341469730b7f098220b217af45bc76a2e451b2c66a896abf2973",
+                    "source_serial": 1736804430,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804432,
+          "receipts": [
+            {
+              "revision": 4929,
+              "source_json_sha256": "0e784c3826a7a8c702b7f84b196ddb5f457c18468c6f6d7923e1fd4fcce48eef",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858850",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-2-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804432
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 4927,
+              "source_json_sha256": "82d16d11fd0f295d2d89e26cfec34987423f82cd3ddfc1752ade45c67fb55706",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858850",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "31d7ae789745c085969d765bc33949ef1ae79cd1cadda187e94c3ffc602542c2",
+                    "source_serial": 1736804432,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_c1",
+          "live_records": [
+            {
+              "revision": 4263,
+              "source_json_sha256": "c253f2abab597012749ca0908f5aea9965ea6fb519b8f8c4082779eab37332bd",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c1/4/82",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089830023,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c1",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 82
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4901,
+              "source_json_sha256": "8b3ddf6dd2491018c7508873c9cda93d6ba252b232d100787e978e0d69689eed",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c1/4/203",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089937506,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c1",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 203
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c10",
+          "live_records": [
+            {
+              "revision": 4298,
+              "source_json_sha256": "40a8b777eb359da5035be6854eeecccf294d4f7f586597310b81176ea812c9f9",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c10/4/63",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089834676,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c10",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 63
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4902,
+              "source_json_sha256": "e5e3943fca0755ef0f5818c98351f41401d37ed79d30c358e6621e6da7693a81",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c10/4/180",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089937508,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c10",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 180
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c11",
+          "live_records": [
+            {
+              "revision": 4302,
+              "source_json_sha256": "5df73a5eb3295c1a940b6864e298f82bbf079304165dd22d82a27a24027ecff7",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c11/4/130",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089835557,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c11",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 130
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4559,
+              "source_json_sha256": "769f431d922fb2dbb7a7e107455f676a69dfa73ad99eca09e085347ffbd31bbb",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c11/4/203",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089873456,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c11",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 203
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c12",
+          "live_records": [
+            {
+              "revision": 4234,
+              "source_json_sha256": "b37b804bf66c22719a6cd77c6fd94be26b5361d92b97473ae08169ddc313495a",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c12/4/148",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089823654,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c12",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 148
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4308,
+              "source_json_sha256": "8914da0446cdfbf95a5254f065b46e0a1e4dfeb094c68c09ba73c1437aa95f61",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c12/4/149",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089835624,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c12",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 149
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c2",
+          "live_records": [
+            {
+              "revision": 4300,
+              "source_json_sha256": "45b2e7d42b127151f50e79f7705ac8a7011330c59c88e16ae7cae26b071c6140",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c2/4/159",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089834989,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c2",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 159
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4931,
+              "source_json_sha256": "5d40d3e44abd8e22047695d3a9a1c717a91eddf3593f59d13ac644d7779b01cd",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c2/4/227",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089956904,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c2",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 227
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_c3",
+          "live_records": [
+            {
+              "revision": 4201,
+              "source_json_sha256": "dc61b716b4086e28047d6488d2f712e93708aa70f209c6e966b97360b4b5cc7e",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c3/4/219",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089819191,
+                  "authorityGeneration": 4,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c3",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 219
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 4846,
+              "source_json_sha256": "4e5f6e3ea86d297f4c124e147dbefb274d34eefbff51ee89ee115202e641c71f",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_c3/4/255",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089919868,
+                  "authorityGeneration": 4,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 4,
+                  "name": "sq_minions_c3",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 255
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804413": true,
+        "owned eligible current-scope receipt for serial 1736804413": true,
+        "one receipt and combat report for serial 1736804416": true,
+        "owned eligible current-scope receipt for serial 1736804416": true,
+        "one receipt and combat report for serial 1736804427": true,
+        "owned eligible current-scope receipt for serial 1736804427": true,
+        "one receipt and combat report for serial 1736804429": true,
+        "owned eligible current-scope receipt for serial 1736804429": true,
+        "one receipt and combat report for serial 1736804430": true,
+        "owned eligible current-scope receipt for serial 1736804430": true,
+        "one receipt and combat report for serial 1736804432": true,
+        "owned eligible current-scope receipt for serial 1736804432": true,
+        "current-generation ordered native getter witnesses for sq_minions_c1": true,
+        "current-generation ordered native getter witnesses for sq_minions_c10": true,
+        "current-generation ordered native getter witnesses for sq_minions_c11": true,
+        "current-generation ordered native getter witnesses for sq_minions_c12": true,
+        "current-generation ordered native getter witnesses for sq_minions_c2": true,
+        "current-generation ordered native getter witnesses for sq_minions_c3": true
+      }
+    },
+    {
+      "id": "wave-3-hive",
+      "completion": {
+        "revision": 5927,
+        "source_json_sha256": "4d13a5bd037acd18b91d06c81f3805b4dbbc9ebc8b9926624cfa2a730728a0f0",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-3-hive/3/0/1/5",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_d0": {
+                "generation": 5,
+                "liveSequence": 78,
+                "retiredZeroSequence": 120
+              },
+              "sq_minions_d2": {
+                "generation": 5,
+                "liveSequence": 40,
+                "retiredZeroSequence": 81
+              },
+              "sq_minions_d4": {
+                "generation": 5,
+                "liveSequence": 86,
+                "retiredZeroSequence": 111
+              },
+              "sq_minions_d6": {
+                "generation": 5,
+                "liveSequence": 97,
+                "retiredZeroSequence": 99
+              },
+              "sq_minions_d7": {
+                "generation": 5,
+                "liveSequence": 95,
+                "retiredZeroSequence": 195
+              }
+            },
+            "authorityGeneration": 5,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-3-hive",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804434,
+              1736804436,
+              1736804442,
+              1736804447,
+              1736804448
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804434,
+          "receipts": [
+            {
+              "revision": 5595,
+              "source_json_sha256": "5dcb56575617fe6515788893b3df5d9bcf831a02d78d0c29bfff2c3969f0e5d7",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858852",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804434
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5593,
+              "source_json_sha256": "4be7bf1cbfbbbbdac679d4dfef76a71714bd0422b5e628f9c2a9dc082a3a4048",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858852",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "d27af343e4bc1cd4d519416350b53f6f7806174b0ea9aba80a8ffea67a620f9f",
+                    "source_serial": 1736804434,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804436,
+          "receipts": [
+            {
+              "revision": 5746,
+              "source_json_sha256": "d23ff292f29f9c592b6aa50c8e26fe8e5b4bda01b8bb99fab7a74bd1fca188e8",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858854",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804436
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5744,
+              "source_json_sha256": "32201ea9691de3cd1459c83f64bc67cfc8179b1448d0b0bed5f16c5d36c2c8f8",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858854",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "e3de7112be621e2b25a49f8147befa23504276bcaf1673fb9fb8ba55b3be453c",
+                    "source_serial": 1736804436,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804442,
+          "receipts": [
+            {
+              "revision": 5830,
+              "source_json_sha256": "f65d98dc2dc58065569e399164a0c5980edc8892beaf97124a1229b6dd20402b",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/6785885a",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804442
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5828,
+              "source_json_sha256": "da6e2e016076caa741daf7bbe3a0628b1d7dde2853a8549fd3ae3de1a6dec052",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785885a",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "b6cfc6b5f8db0d1e6192250ed4fb099a427fe017f06755918a4737e3a200d5f3",
+                    "source_serial": 1736804442,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804447,
+          "receipts": [
+            {
+              "revision": 5921,
+              "source_json_sha256": "d08a4d3031f0e61bb7a773370790d01990e779eefce760584603d25038da4810",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/6785885f",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804447
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5919,
+              "source_json_sha256": "3bbb4f80896d758914e15e565e32d2ab67fd5e6a975ca197c06d6752f1c1e5f7",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785885f",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "7ec07f63db72b500370e4a960e64ce3cf545b30a988aa6ba465641856cb80b9e",
+                    "source_serial": 1736804447,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804448,
+          "receipts": [
+            {
+              "revision": 5924,
+              "source_json_sha256": "bd99ed61a31308348f732ec4d83b2fc0d578f07293b87da4cb6c9e37da664c73",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/cfff7271/70772d33/67858860",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-hive",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804448
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5922,
+              "source_json_sha256": "ebba75dc4daec816b5b123fb17474feae778edbe1d4cb73bb496a1c2c9f9ff30",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858860",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 3489624689,
+                    "payload_sha256": "da54ed04d9106537c7e83b386f97ebd1ae7178eabb41951f5237f9972050f1ae",
+                    "source_serial": 1736804448,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_d0",
+          "live_records": [
+            {
+              "revision": 5523,
+              "source_json_sha256": "789ea89ab555069bfd9c56b6194873e5c9104bfcc54bf2ee9d5cc69326043b98",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d0/5/78",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090018280,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d0",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 78
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5831,
+              "source_json_sha256": "8eccb8eb6aa6211a65e7ed0d9eb11784f595bb9a3138f2bc2dc2028fc79556f7",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d0/5/120",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090064187,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d0",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 120
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_d2",
+          "live_records": [
+            {
+              "revision": 5207,
+              "source_json_sha256": "2e70a8a7c37b233aca7d5cb537cbd29cc86eb862ed6e4a890474c1225f054c1b",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d2/5/40",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792089976787,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d2",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 40
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5925,
+              "source_json_sha256": "276c10b3c57955b4bfd448895bb0307f60968a3e7c8d52754e798e40cf60a8a5",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d2/5/81",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090100094,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d2",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 81
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_d4",
+          "live_records": [
+            {
+              "revision": 5590,
+              "source_json_sha256": "16d41a0579f8e93cfc2f30131c1ce02d17c98eb62d1629ed683718d259f17507",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d4/5/86",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090028512,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d4",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 86
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5752,
+              "source_json_sha256": "2125c6e0d51fa0440326ffa5f2c157681c6978e00ad75fc07076a7195e4b8551",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d4/5/111",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090047132,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d4",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 111
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_d6",
+          "live_records": [
+            {
+              "revision": 5591,
+              "source_json_sha256": "0696f8b26efbf79ad329284482915d416fdba2f0ec564e9e2f8f70330c2e1e47",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d6/5/97",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090028514,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d6",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 97
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5601,
+              "source_json_sha256": "3d8f00db4b678c6d9d9d4c420537a4e2b6ca93276123e82f59520596beca467e",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d6/5/99",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090029341,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d6",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 99
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_d7",
+          "live_records": [
+            {
+              "revision": 5576,
+              "source_json_sha256": "06dbcbe75134ddfe3246571a7002f29467cfaa6d92c5569fd0d7730d400c6bb3",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d7/5/95",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090026398,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d7",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 95
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5926,
+              "source_json_sha256": "fe69d63106562242abacd358abe5142eaf18f9b7c9bd4f57aa9705742b0b7812",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d7/5/195",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090100097,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d7",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 195
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804434": true,
+        "owned eligible current-scope receipt for serial 1736804434": true,
+        "one receipt and combat report for serial 1736804436": true,
+        "owned eligible current-scope receipt for serial 1736804436": true,
+        "one receipt and combat report for serial 1736804442": true,
+        "owned eligible current-scope receipt for serial 1736804442": true,
+        "one receipt and combat report for serial 1736804447": true,
+        "owned eligible current-scope receipt for serial 1736804447": true,
+        "one receipt and combat report for serial 1736804448": true,
+        "owned eligible current-scope receipt for serial 1736804448": true,
+        "current-generation ordered native getter witnesses for sq_minions_d0": true,
+        "current-generation ordered native getter witnesses for sq_minions_d2": true,
+        "current-generation ordered native getter witnesses for sq_minions_d4": true,
+        "current-generation ordered native getter witnesses for sq_minions_d6": true,
+        "current-generation ordered native getter witnesses for sq_minions_d7": true
+      }
+    },
+    {
+      "id": "wave-3-taken",
+      "completion": {
+        "revision": 6141,
+        "source_json_sha256": "9bbc304644e603db413ba4bfeefb5d43279ae243422fe5b13773fd787f60e705",
+        "event": {
+          "event_id": "strike/cohort-dead/wave-3-taken/3/0/1/5",
+          "type": "strike.actor.cohort.dead",
+          "data": {
+            "actors": {
+              "sq_minions_d1": {
+                "generation": 5,
+                "liveSequence": 165,
+                "retiredZeroSequence": 166
+              },
+              "sq_minions_d3": {
+                "generation": 5,
+                "liveSequence": 79,
+                "retiredZeroSequence": 89
+              },
+              "sq_minions_d5": {
+                "generation": 5,
+                "liveSequence": 130,
+                "retiredZeroSequence": 352
+              }
+            },
+            "authorityGeneration": 5,
+            "character": "2000000021f35ec8",
+            "epoch": 3,
+            "id": "wave-3-taken",
+            "observationEpoch": 0,
+            "scene": "vault",
+            "terminalSerials": [
+              1736804438,
+              1736804445,
+              1736804450
+            ],
+            "trusted": true
+          }
+        }
+      },
+      "terminals": [
+        {
+          "serial": 1736804438,
+          "receipts": [
+            {
+              "revision": 5749,
+              "source_json_sha256": "aa061d265cbcbdbd5cf3f6c500776adfb128e2372ba6c31f938c7f323232be08",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858856",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804438
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5747,
+              "source_json_sha256": "24a57ef12a938c3fb8f46be72f12e39d358f05d86a59b7a31e4b9417bd0126c6",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858856",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "29e0618182e7cb47fd4a0ee1a80e5da0a75a9e5829ff0b221c84be4aabcf4091",
+                    "source_serial": 1736804438,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804445,
+          "receipts": [
+            {
+              "revision": 5865,
+              "source_json_sha256": "4a72a3047a0cab520fd3fb153181b3840cd6d07a5e7e826cf50dbc4d683ddd8a",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/6785885d",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804445
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 5863,
+              "source_json_sha256": "2ce9abbdea830ac5e0359a2a4afc2c8185fc5ea0a22ef70a3bb82d1640afe9ce",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/6785885d",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "7e8162ae451e7a6214e519d6512d787a0e77e4ee298de6a7f56005302a9c437a",
+                    "source_serial": 1736804445,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serial": 1736804450,
+          "receipts": [
+            {
+              "revision": 6138,
+              "source_json_sha256": "8fb48249c2135590a9aacf5c3038cd7c07b96cca297244ce6ed43197c8a9c831",
+              "event": {
+                "event_id": "strike/cohort-terminal/400000001abad13f/2000000021f35ec8/932e9cf2/70772d33/67858862",
+                "type": "strike.actor.cohort.terminal-receipt",
+                "data": {
+                  "eligible": true,
+                  "epoch": 3,
+                  "id": "wave-3-taken",
+                  "observationEpoch": 0,
+                  "scene": "vault",
+                  "serial": 1736804450
+                }
+              }
+            }
+          ],
+          "combat_reports": [
+            {
+              "revision": 6136,
+              "source_json_sha256": "da879b5216a4df595c201559d2aa93d3e55de9e9f7099a0709f2b91d3a698d70",
+              "event": {
+                "event_id": "combat/1/0000000000000001/ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/kill/67858862",
+                "type": "combat.report",
+                "data": {
+                  "kind": "kill",
+                  "precision": false,
+                  "primary": false,
+                  "quest_combat_fact": {
+                    "destination": "cosmodrome",
+                    "combatant_hash": 2469305586,
+                    "payload_sha256": "c77a821c0e7e36165e8216fa5c9574a7613f688e924724775ccaba9b150e5a64",
+                    "source_serial": 1736804450,
+                    "source_character": 2305843009783291592,
+                    "lifetime_id": "ea3ba3635e0bab757b8dfdb44c2c12570b14c46056072c1c214584ecfad899b2/08fdd2d12e69abb2/17"
+                  },
+                  "xp": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "name": "sq_minions_d1",
+          "live_records": [
+            {
+              "revision": 5741,
+              "source_json_sha256": "0c3d2224e9aa6521ac79679c5dc2d63a2a77baca1dd908c0d0a9fcbfb69340d4",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d1/5/165",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090046988,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d1",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 165
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5750,
+              "source_json_sha256": "86ef940457e3b5693235daac9c6bc8dc8a9f459f34a1e872402009f06823019b",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d1/5/166",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090047129,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d1",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 166
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_d3",
+          "live_records": [
+            {
+              "revision": 5736,
+              "source_json_sha256": "051253bc00d6dfc2841ea5e760664ac423ab372d073a0cb7c545fc9c858d9822",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d3/5/79",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090046230,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d3",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 79
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 5866,
+              "source_json_sha256": "56d114ad4b133763cfbfd4b107187866fc84ba343cc8ade199f46e8228b71cc3",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d3/5/89",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090080401,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d3",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 89
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "sq_minions_d5",
+          "live_records": [
+            {
+              "revision": 5719,
+              "source_json_sha256": "4f266e75617bf5e6bac55a4e5e0ce19d57ae2eba00199dfe521ef4b26bd07eda",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d5/5/130",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090043993,
+                  "authorityGeneration": 5,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d5",
+                  "observationEpoch": 0,
+                  "retired": false,
+                  "scene": "vault",
+                  "sequence": 130
+                }
+              }
+            }
+          ],
+          "retired_zero_records": [
+            {
+              "revision": 6140,
+              "source_json_sha256": "e15736c6c21983029309fe36baeea3208bceadd2a640cf698c9c35ebccdbadf4",
+              "event": {
+                "event_id": "strike/3/0/1/136/actor/sq_minions_d5/5/352",
+                "type": "strike.actor",
+                "data": {
+                  "atUnixMilli": 1792090248069,
+                  "authorityGeneration": 5,
+                  "bodyVitality": 0,
+                  "epoch": 3,
+                  "generation": 5,
+                  "name": "sq_minions_d5",
+                  "observationEpoch": 0,
+                  "retired": true,
+                  "scene": "vault",
+                  "sequence": 352
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "distinct serial count matches actor count": true,
+        "one receipt and combat report for serial 1736804438": true,
+        "owned eligible current-scope receipt for serial 1736804438": true,
+        "one receipt and combat report for serial 1736804445": true,
+        "owned eligible current-scope receipt for serial 1736804445": true,
+        "one receipt and combat report for serial 1736804450": true,
+        "owned eligible current-scope receipt for serial 1736804450": true,
+        "current-generation ordered native getter witnesses for sq_minions_d1": true,
+        "current-generation ordered native getter witnesses for sq_minions_d3": true,
+        "current-generation ordered native getter witnesses for sq_minions_d5": true
+      }
+    }
+  ],
+  "kandorak": {
+    "distinct_body_records": [
+      {
+        "revision": 6351,
+        "source_json_sha256": "39981ad49bdeb218d990a6fa241a761484b695e867e25ce617df56163fc41036",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/39",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090271670,
+            "authorityGeneration": 6,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 39
+          }
+        }
+      },
+      {
+        "revision": 6810,
+        "source_json_sha256": "bf838f802c968b05d9b921a197dc8b0a7c5de0fa0c73bc73a7d04862022643c8",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/40",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090526526,
+            "authorityGeneration": 6,
+            "bodyVitality": 12,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 40
+          }
+        }
+      },
+      {
+        "revision": 6922,
+        "source_json_sha256": "828a1387ecbb5b96de9382e9ef0105d2c062c3b0f1fab061f34ee2cdb4683511",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/41",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090570024,
+            "authorityGeneration": 6,
+            "bodyVitality": 11,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 41
+          }
+        }
+      },
+      {
+        "revision": 6965,
+        "source_json_sha256": "4953450692fd16e20a9a6c6e7d3a75b047f42bab7a587886aed6c449911cb9e5",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/42",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090596357,
+            "authorityGeneration": 6,
+            "bodyVitality": 9,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 42
+          }
+        }
+      },
+      {
+        "revision": 7552,
+        "source_json_sha256": "e6e84c55f3d8eea92bc788733d4eca8398824c8d1ef86c5219016147416120a8",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/55",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090924638,
+            "authorityGeneration": 6,
+            "bodyVitality": 8,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 55
+          }
+        }
+      },
+      {
+        "revision": 7554,
+        "source_json_sha256": "1e0ad09f5b8eb529c885b4b3e887a46e466f67b8260ef831082f6a352d9d8fb8",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/56",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090926683,
+            "authorityGeneration": 6,
+            "bodyVitality": 7,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 56
+          }
+        }
+      },
+      {
+        "revision": 7559,
+        "source_json_sha256": "711808283c17aafabe58cb987c2f59bf5a8088b196942b28fef7e4c247d35e8e",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/57",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090928752,
+            "authorityGeneration": 6,
+            "bodyVitality": 6,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 57
+          }
+        }
+      },
+      {
+        "revision": 7562,
+        "source_json_sha256": "6781f34a21cb52ad82963cd861ebf6528c048b16ca23e97ac00e9957015fcb6f",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/58",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090930597,
+            "authorityGeneration": 6,
+            "bodyVitality": 5,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 58
+          }
+        }
+      },
+      {
+        "revision": 7565,
+        "source_json_sha256": "1227939f80e2356b72d3216ab7695056014b4bac1d7ed013a18cb5f6c5f5a22e",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/59",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090932260,
+            "authorityGeneration": 6,
+            "bodyVitality": 4,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 59
+          }
+        }
+      },
+      {
+        "revision": 7586,
+        "source_json_sha256": "c66ca20d59fbf4c53447b4525a1e9dddcda53b2817cd5f48a054d29d00502123",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/60",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090961903,
+            "authorityGeneration": 6,
+            "bodyVitality": 3,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 60
+          }
+        }
+      },
+      {
+        "revision": 7591,
+        "source_json_sha256": "bb3c6087f744b39d370f14f5cbd1abd33f8bb6e05f9f4a5fee5f480e1e9d8ca1",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/61",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090963553,
+            "authorityGeneration": 6,
+            "bodyVitality": 2,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 61
+          }
+        }
+      },
+      {
+        "revision": 7592,
+        "source_json_sha256": "0a30bad6af157a7f2f9a9b7579c123dfb177f0bc7c645b0d9b66f2b64ffe7300",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/62",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090965621,
+            "authorityGeneration": 6,
+            "bodyVitality": 1,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "vault",
+            "sequence": 62
+          }
+        }
+      },
+      {
+        "revision": 7597,
+        "source_json_sha256": "854e29b612e17a2004dbce1e7baba7aa936c5aa36ceb98edcdc0b9566a9b50fe",
+        "event": {
+          "event_id": "strike/3/0/1/136/actor/kandorak/6/63",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1792090967336,
+            "authorityGeneration": 6,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 6,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "retired": true,
+            "scene": "vault",
+            "sequence": 63
+          }
+        }
+      }
+    ],
+    "terminal_records": [
+      {
+        "revision": 7596,
+        "source_json_sha256": "e58d14859848d691408c3383d9be109ce389fd30da3f979a387da7f649e664d7",
+        "event": {
+          "event_id": "strike/ordinary-terminal/2000000021f35ec8/c2348fd9/2/95/actor.killed/67858866",
+          "type": "strike.actor.killed",
+          "data": {
+            "allowsRetiredDeathWitness": true,
+            "atUnixMilli": 1792090967332,
+            "authorityGeneration": 6,
+            "currentLifetimeSequence": 62,
+            "epoch": 3,
+            "family": 2,
+            "index": 95,
+            "killed": true,
+            "name": "kandorak",
+            "observationEpoch": 0,
+            "ordinaryTerminal": true,
+            "registry": 3258224601,
+            "requiresDeathWitness": true,
+            "scene": "vault",
+            "terminalSerial": 1736804454
+          }
+        }
+      }
+    ],
+    "current_actor_state": {
+      "allowsRetiredDeathWitness": true,
+      "authorityGeneration": 6,
+      "bodyVitality": 0,
+      "boundWitness": true,
+      "generation": 6,
+      "killReported": true,
+      "killTerminalSequence": 62,
+      "requiresDeathWitness": true,
+      "retired": true,
+      "sequence": 63,
+      "shieldVitality": 0
+    }
+  },
+  "completion_or_reward_events": [],
+  "activity_awards": [
+    {
+      "event_id": "mission-complete",
+      "character_id": "pair-leader:generated-destination:titan-light8",
+      "source_json_sha256": "14d392558f832c727810fe50bd9929ae12a5480208d7db58d65a504432b38a8f",
+      "receipt": {
+        "quest_changes": {
+          "character_id": "pair-leader:generated-destination:titan-light8",
+          "outcome": "credited",
+          "granted_keys": [
+            "60000021f00091f3"
+          ]
+        },
+        "activity_hash": 1005705920,
+        "completed_history": [
+          929
+        ],
+        "instance_id": "first-firewall-1ed4f252c5acc3da3970f35c01d5281d",
+        "event_id": "mission-complete",
+        "account_id": "pair-leader",
+        "character_id": "pair-leader:generated-destination:titan-light8",
+        "completed_at_unix_milli": 1792090967338,
+        "completion_command_id": "strike/3/0/1/136/actor/kandorak/6/63/1"
+      }
+    }
+  ],
+  "curious_transceiver_items": [
+    {
+      "id": "60000021f00091f3",
+      "owner_account_id": "pair-leader",
+      "character_id": "pair-leader:generated-destination:titan-light8",
+      "runtime_key_hex": "60000021f00091f3",
+      "public_hash": 1126665152,
+      "raw_bap_kind": 37361,
+      "container": "backpack",
+      "stack_count": 1,
+      "created_at": "2026-10-15T19:02:47.349116191Z",
+      "updated_at": "2026-10-15T19:02:47.349116191Z",
+      "award_events_naming_runtime_key": [
+        "mission-complete"
+      ]
+    }
+  ],
+  "pending_reward_rows": [],
+  "limits": "Cohort evidence proves the finite group, not which terminal belongs to which actor. Absent completion, terminal or reward rows remain absent; item existence alone does not prove an earned grant or client acknowledgement."
+}

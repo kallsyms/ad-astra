@@ -130,7 +130,7 @@ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, erro
 	w.WriteBit(true)  // .4 -> 80801855: visible progression/loadout.
 	w.WriteBit(true)
 	w.WriteUint(0x80000000+uint64(c.Level), 32)
-	for _, value := range []float32{float32(c.Level), float32(c.Level), float32(c.Light)} {
+	for _, value := range []float32{float32(c.Level), characterEffectiveRank(float32(c.Level), c.Light), float32(c.Light)} {
 		w.WriteBit(true)
 		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}

@@ -22,20 +22,22 @@ const (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type checkpointSession struct {
-	definition         checkpointDefinition
-	state              *sceneCheckpoint
-	sourceOwner        uint64 // Validated current slot owner, retained across withdrawal.
-	timer              *time.Timer
-	serial             uint64
-	release            checkpointRelease
-	generate           checkpointSceneBuilder
-	verifySolo         func() bool // Called under a.mu, including countdown expiry.
-	pending            *checkpointDelivery
-	player             checkpointPlayerAdmission
-	countdownPublished bool
-	respawnEvent       *game.Event
-	auxiliaryReloads   map[*Session]checkpointAuxiliaryReload
-	expiredAuxiliaries map[int]*checkpointAuxiliaryExpiry
+	definition          checkpointDefinition
+	state               *sceneCheckpoint
+	sourceOwner         uint64 // Validated current slot owner, retained across withdrawal.
+	admissionCore       *selectedAccountCore
+	admissionGeneration uint64
+	timer               *time.Timer
+	serial              uint64
+	release             checkpointRelease
+	generate            checkpointSceneBuilder
+	verifySolo          func() bool // Called under a.mu, including countdown expiry.
+	pending             *checkpointDelivery
+	player              checkpointPlayerAdmission
+	countdownPublished  bool
+	respawnEvent        *game.Event
+	auxiliaryReloads    map[*Session]checkpointAuxiliaryReload
+	expiredAuxiliaries  map[int]*checkpointAuxiliaryExpiry
 }
 type checkpointDelivery struct {
 	wipe         checkpointWipePublication
@@ -66,6 +68,8 @@ func (c *checkpointSession) cancel() {
 	c.countdownPublished = false
 	c.respawnEvent = nil
 	c.sourceOwner = 0
+	c.admissionCore = nil
+	c.admissionGeneration = 0
 	c.auxiliaryReloads = nil
 	c.expiredAuxiliaries = nil
 	if c.pending != nil && c.pending.owner != nil {
@@ -112,10 +116,11 @@ func (c *checkpointSession) arm(ctx context.Context, a *activityInstance, s *Ses
 	if err != nil || !interrupted || epoch <= 0 || epoch >= 1<<53 || generate == nil {
 		return fmt.Errorf("unsupported checkpoint encounter")
 	}
-	if c.state != nil && c.state.deathID == deathID {
+	if c.retainsArmedCheckpoint(ctx, a, s) {
 		return nil
 	}
 	s.mu.Lock()
+	admissionCore, admissionGeneration := s.selectedCore, s.resourceJoinGeneration
 	b := s.restorationWire()
 	if b.current == nil {
 		sensorEpoch := b.sensorEpoch
@@ -151,9 +156,27 @@ func (c *checkpointSession) arm(ctx context.Context, a *activityInstance, s *Ses
 	c.definition = definition
 	c.state = &next
 	c.sourceOwner = owner
+	c.admissionCore, c.admissionGeneration = admissionCore, admissionGeneration
 	c.generate = generate
 	c.verifySolo = verifySolo
 	return c.publishWipe(ctx, a, s, checkpointWipeCountdown)
+}
+
+// A hard wipe can itself produce a new owned death incident. That incident and
+// the encounter's timeout describe one reset, even though their event IDs differ.
+// Replacing the armed operation would discard its player readiness and publish
+// another scene epoch. A bare state, completed reset or replacement admission
+// cannot retain that operation.
+func (c *checkpointSession) retainsArmedCheckpoint(ctx context.Context, a *activityInstance, s *Session) bool {
+	if c.state == nil || c.state.step >= 7 || c.state.deathID == "" || c.sourceOwner == 0 ||
+		c.admissionCore == nil || c.generate == nil || c.definition.RetryType == "" ||
+		!c.countdownPublished && (c.pending == nil || c.pending.wipe != checkpointWipeCountdown) ||
+		!c.alive(ctx, a, s) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.selectedCore == c.admissionCore && s.resourceJoinGeneration == c.admissionGeneration
 }
 
 // Countdown and clear use the checkpoint's existing frozen batch and exact

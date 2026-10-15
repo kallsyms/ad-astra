@@ -25,6 +25,7 @@ type TalentNodeUpgradeRequest struct {
 	RequestID   string `json:"request_id"`
 	ItemKey     string `json:"item_key"`
 	NodeIndex   int    `json:"node_index"`
+	SwitchOnly  bool   `json:"switch_only,omitempty"`
 }
 
 type talentUpgradeDecision struct {
@@ -70,15 +71,35 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		if !errors.Is(err, sql.ErrNoRows) {
 			return fail(err)
 		}
-		var itemID string
+		var itemID, bucket string
 		var kind uint16
 		var hash uint32
-		if err := tx.QueryRowContext(ctx, `SELECT i.id,i.raw_bap_kind,i.public_hash,t.state_json FROM items i JOIN item_talent_state t ON t.item_id=i.id WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.bucket IN ('subclass','class_ability') AND i.container IN ('inventory','backpack','equipped')`, request.ItemKey, request.AccountID, request.CharacterID).Scan(&itemID, &kind, &hash, &raw); err != nil {
-			return fail(fmt.Errorf("current owned subclass talent state required: %w", err))
+		if err := tx.QueryRowContext(ctx, `SELECT i.id,i.raw_bap_kind,i.public_hash,i.bucket,t.state_json FROM items i JOIN item_talent_state t ON t.item_id=i.id WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.container IN ('inventory','backpack','equipped')`, request.ItemKey, request.AccountID, request.CharacterID).Scan(&itemID, &kind, &hash, &bucket, &raw); err != nil {
+			return fail(fmt.Errorf("current owned item talent state required: %w", err))
 		}
 		definition, known := investment.APIItemByRawKind(kind)
-		if !known || definition.Hash != hash || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
+		if !known || definition.Hash != hash {
 			return fail(fmt.Errorf("owned talent item source identity mismatch"))
+		}
+		var state investment.TalentState
+		if err := json.Unmarshal([]byte(raw), &state); err != nil {
+			return fail(err)
+		}
+		if relic, supported := investment.RelicTalentPolicyByKind(kind); supported {
+			if bucket != investment.BucketName(definition.BucketHash) {
+				return fail(fmt.Errorf("owned relic bucket does not match its definition"))
+			}
+			decision, changed, err := upgradeRelicTalentTx(ctx, tx, request, character, itemID, state, relic)
+			if err != nil {
+				return fail(err)
+			}
+			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
+		}
+		if request.SwitchOnly {
+			return fail(fmt.Errorf("talent switching is not qualified for this item"))
+		}
+		if bucket != "subclass" && bucket != "class_ability" || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
+			return fail(fmt.Errorf("owned subclass talent source identity mismatch"))
 		}
 		policy, supported := investment.TalentNodeUpgradePolicyByGridNode(definition.TalentGridHash, request.NodeIndex)
 		grid, gridKnown := investment.TalentGridByHash(definition.TalentGridHash)
@@ -92,10 +113,6 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		step := node.Steps[0]
 		if step.Step != policy.NativeStep || step.Property != 0 || step.PropertyCount != 1 {
 			return fail(fmt.Errorf("talent step source identity mismatch"))
-		}
-		var state investment.TalentState
-		if err := json.Unmarshal([]byte(raw), &state); err != nil {
-			return fail(err)
 		}
 		if state.Grid != grid.Index || state.Progression != grid.Progression || int(state.Nodes[request.NodeIndex]) > node.StepCount {
 			return fail(fmt.Errorf("materialized talent grid or acquired step mismatch"))
@@ -125,18 +142,25 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 			mergeQuestChanges(&decision.Result, changes)
 			changed = true
 		}
-		encoded, _ := json.Marshal(decision)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
-			return fail(err)
-		}
-		if err := tx.Commit(); err != nil {
-			return fail(err)
-		}
-		if decision.Rejection != "" {
-			return fail(fmt.Errorf("%s", decision.Rejection))
-		}
-		return decision.Result, changed, nil
+		return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
 	})
+}
+
+func finishTalentUpgradeTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, encodedRequest []byte, decision talentUpgradeDecision, changed bool) (QuestVendorActionResult, bool, error) {
+	encoded, err := json.Marshal(decision)
+	if err != nil {
+		return QuestVendorActionResult{}, false, err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
+		return QuestVendorActionResult{}, false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return QuestVendorActionResult{}, false, err
+	}
+	if decision.Rejection != "" {
+		return QuestVendorActionResult{}, false, fmt.Errorf("%s", decision.Rejection)
+	}
+	return decision.Result, changed, nil
 }
 
 // Native explicit prerequisites require every node, while a required node set

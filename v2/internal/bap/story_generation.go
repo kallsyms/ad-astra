@@ -152,6 +152,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		defer a.mu.Unlock()
 		main.resourcePublishMu.Unlock()
 		mainLocked = false
+		if err := a.publicEventInput(ctx, main, s, req); err != nil {
+			return err
+		}
 		return a.ambientQuestKillInput(ctx, main, s, req)
 	}
 	a.mu.Lock()
@@ -160,6 +163,14 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	mainLocked = false
 	if a.retired || s.restorationSocket < 1 || a.sockets[s.restorationSocket-1] != s {
 		return nil
+	}
+	// Cosmodrome public areas retain authored auxiliary sockets. Only their
+	// current-world producer enters event persistence; primary startup still
+	// follows its existing admission path without a public world.
+	if core.Role == SelectedAccountCurrentWorldStream {
+		if err := a.publicEventInput(ctx, main, s, req); err != nil {
+			return err
+		}
 	}
 	if err := a.observeMissionCinematic(ctx, s, req); err != nil {
 		return err

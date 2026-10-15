@@ -38,7 +38,44 @@ destination. Both pages share Inventory, Account and Sign out navigation.
   specialized SQL move operation were removed. The website has no privileged
   inventory behavior unavailable to ordinary public-API consumers.
 - Postmaster items are visible but cannot be pulled with this interface yet;
-  UI stack moves move the whole stack. There is no dismantle operation.
+  UI stack moves move the whole stack. The website has no dismantle operation.
+  Native in-game weapon dismantling is described below.
+
+## Native weapon dismantling
+
+Square on an unequipped weapon emits generated0192 with a presence-tagged
+runtime key, raw item kind and count1. This shares the bounty-use wire shape;
+the exact installed weapon definition distinguishes the operation. The request
+fixture is `v2/testdata/research/ps3/analysis/20261015-sleeper/native-dismantle-input.json`.
+Token0194 remains unobserved and has no assigned dismantle behavior.
+
+The DB rechecks account/character ownership, kind/hash/bucket, carried location,
+lock state and individual stack before retiring the identity. Salvage, any
+Sleeper Heavy Power Coupling37368/history5095, and request/source receipts commit
+together. Equipped, locked, vault, foreign and unsupported items reject. The
+original decision survives both native retries and new request aliases, so a
+later-acquired core cannot earn credit from an old dismantle.
+
+`d1-weapon-minimum-salvage-v1` is an explicit preservation minimum, not the
+complete retail salvage economy: supported uncommon-or-better weapons return
+one Weapon Part; exotics also return one Exotic Shard, or two where the installed
+matching talent grid/progression proves full earned XP. Glimmer, Legendary Marks,
+Motes and legacy/raid material yields remain unrecovered. Common/unknown tiers
+reject because no nonzero return has been qualified. Source and generation
+details are in `notes/investment-policy.md` and
+`tools/generate_weapon_dismantle_catalog.py`.
+
+Sleeper component notifications use the installed disabled FIFO temporary
+bucket2422292810, native slot209/capacity1. The common component transaction
+retires the previous notice before adding its successor; durable histories
+5094..5098 preserve repair eligibility. Native heavy dismantle, node repair,
+reconnect persistence and core reactivation have been observed. The remaining
+four component histories in that UI check were prepared fixtures, as recorded
+in `v2/testdata/research/ps3/analysis/20261015-sleeper/native-core-reactivation.json`.
+Temporary notice acknowledgement/expiry remains unrecovered; token0196 has no
+qualified lifecycle semantic. No0196 request was emitted in these trials; the retained notice can
+reappear on later inventory publications or reconnect. Exact retail notification
+lifecycle parity remains open.
 
 ## Presentation and metadata
 

@@ -1,0 +1,462 @@
+{
+  "format_version": 1,
+  "game": "Destiny PS3 1.24",
+  "scope": "Bounded typed follow-up to first-firewall-placement-sources.json. Existing exported graph/catalog only; no new dependency extraction, recursive asset export, client control, native writes or native analysis.",
+  "placement_source_fixture": "v2/testdata/research/ps3/analysis/20261015-sleeper/first-firewall-placement-sources.json",
+  "explicit_source_binding_found": false,
+  "graph_sha256": "cb74609955627add1d31ee1416f965a6c1b11ebcfc5a57fb5dbaf6c75ff75819",
+  "catalog_sha256": "6506ab4155350b2db387b4d4cf79fa5b7cb4c7ab62fc1ab7b9d54249feff9457",
+  "roots": {
+    "core_controller_object": "80cc1897",
+    "controller_rows": 151,
+    "distinct_controller_configs": 115,
+    "root_count": 168,
+    "root_kinds": [
+      "controller configs",
+      "their squad definitions",
+      "their object-spawner candidate entity templates"
+    ]
+  },
+  "existing_edge_traversal": {
+    "maximum_hops": 4,
+    "new_tags_per_hop": [
+      14,
+      110,
+      16,
+      0
+    ],
+    "reached_tags": 308,
+    "reached_exported_definitions": 292,
+    "scope_limit": "Only already exported typed dependency edges; traversal reached a fixed point at hop4."
+  },
+  "typed_components": {
+    "events": [
+      "809dd27d",
+      "80cc306c",
+      "80cd1867",
+      "80cd1868",
+      "80cd1884",
+      "80cd193e",
+      "816e2ee9"
+    ],
+    "expressions": [
+      "809dc3c8",
+      "80aad770",
+      "80cc0400",
+      "80cc19c2",
+      "816e2bf4",
+      "816e2fde"
+    ],
+    "actions": [],
+    "component_bindings": [
+      "80cc03d4",
+      "80cc0528",
+      "80cc19bd",
+      "80cc19be",
+      "80cc2c61",
+      "80ccb628",
+      "80cd045c"
+    ],
+    "pattern_binding": [],
+    "status_patterns": [],
+    "timer": []
+  },
+  "typed_counts": {
+    "event_components": 7,
+    "events": {
+      "triggers": 29,
+      "sustained": 13,
+      "one_shots": 28,
+      "inputs": 13
+    },
+    "expression_components": 6,
+    "expressions": {
+      "channels": 166,
+      "writable_names": 77,
+      "native_input_names": 83
+    },
+    "entity_bindings": 710
+  },
+  "target_search": {
+    "provider_resource_handles": [
+      "80cc1900",
+      "80cc1901",
+      "80cc1902",
+      "80cc1903",
+      "80cc1904",
+      "80cc1905",
+      "80cc1906",
+      "80cc1907",
+      "80cc1908",
+      "80cc1909",
+      "80cc190a",
+      "80cc190b",
+      "80cc190c",
+      "80cc190d",
+      "80cc1965",
+      "80cc1966",
+      "80cc1967",
+      "80cc1968",
+      "80cc1969",
+      "80cc196a",
+      "80cc196b",
+      "80cc196c",
+      "80cc196d",
+      "80cc196e",
+      "80cc196f",
+      "80cc1970",
+      "80cc1971",
+      "80cc1972",
+      "80cc19ae",
+      "80cc19af",
+      "80cc19b0",
+      "80cc19b1",
+      "80cc19b2",
+      "80cc19b3",
+      "80cc19b4",
+      "80cc19b5",
+      "80cc19b6",
+      "80cc19b7",
+      "80cc19b8",
+      "80cc19b9",
+      "80cc19ba",
+      "80cc19bb"
+    ],
+    "provider_name_hashes": [
+      "743db240",
+      "743db244",
+      "743db245",
+      "743db246",
+      "743db247",
+      "753db431",
+      "753db432",
+      "753db433",
+      "753db434",
+      "753db435",
+      "753db436",
+      "753db437",
+      "753db43f",
+      "c022a7f1"
+    ],
+    "provider_sensor_indices": [
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "typed_provider_hits": [],
+    "candidate_squad_schema_output_matches": [],
+    "searched_output_schemas": [
+      "8080071e",
+      "808007bc",
+      "808005a7"
+    ],
+    "global_existing_export_crosscheck": {
+      "definitions": 3804,
+      "event_components": 96,
+      "expression_components": 73,
+      "pattern_resources": 1,
+      "provider_hits": []
+    }
+  },
+  "indirect_controller_joins": [
+    {
+      "provider_name": "spawner00",
+      "placed_tag": "80cc1900",
+      "config_tag": "80cc19ae",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19ae80cc19ae00000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner01",
+      "placed_tag": "80cc1901",
+      "config_tag": "80cc19af",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19af80cc19af00000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner02",
+      "placed_tag": "80cc1902",
+      "config_tag": "80cc19b0",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b080cc19b000000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner03",
+      "placed_tag": "80cc1903",
+      "config_tag": "80cc19b1",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b180cc19b100000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner04",
+      "placed_tag": "80cc1904",
+      "config_tag": "80cc19b2",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b280cc19b200000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner05",
+      "placed_tag": "80cc1905",
+      "config_tag": "80cc19b3",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b380cc19b300000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner06",
+      "placed_tag": "80cc1906",
+      "config_tag": "80cc19b4",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b480cc19b400000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner07a",
+      "placed_tag": "80cc1907",
+      "config_tag": "80cc19b5",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b580cc19b500000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner08",
+      "placed_tag": "80cc1908",
+      "config_tag": "80cc19b6",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b680cc19b600000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner10",
+      "placed_tag": "80cc1909",
+      "config_tag": "80cc19b7",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b780cc19b700000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner11",
+      "placed_tag": "80cc190a",
+      "config_tag": "80cc19b8",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b880cc19b800000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner12",
+      "placed_tag": "80cc190b",
+      "config_tag": "80cc19b9",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19b980cc19b900000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner13",
+      "placed_tag": "80cc190c",
+      "config_tag": "80cc19ba",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19ba80cc19ba00000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider_name": "spawner14",
+      "placed_tag": "80cc190d",
+      "config_tag": "80cc19bb",
+      "resource_offset": 8,
+      "runtime_view_resource_offset": 12,
+      "runtime_view_offset": 16,
+      "runtime_schema": "808007bc",
+      "span": {
+        "offset": 0,
+        "size": 48,
+        "hex": "00000030811c9dc580cc19bb80cc19bb00000040808007bc000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "aligned_handle_followup": {
+    "files_scanned": 7498,
+    "matched_words": 182,
+    "known_reference_classes": {
+      "core object placed-controller list": 14,
+      "indirect controller resource/runtime-view join": 28,
+      "provider self resource/view reference": 126,
+      "provider squad-definition join": 14
+    },
+    "unexplained_matches": [],
+    "result": "Provider handles only occurred in their own object declarations, indirect controller joins, provider self references and provider squad-definition joins."
+  },
+  "source_sha256": {
+    "809dc3c8": "1bb1f8a810ad07c1eb511a3feac34f1558eafe68271b41c203a40a3bf6db82cd",
+    "809dd27d": "425ca6a24b4a0e3afee32e2fe31b055fef0c9e9278d045d7ce49821d82e5bd9f",
+    "80aad770": "0ffe48fd1fe0fcb80996f4faa4511416c50e5c2d9a7bc4ead7b5f3b13380c0a4",
+    "80cc03d4": "5a99c6cef38165124ed8d4f3608485788f299648a06f922258f6acd02f9d6d05",
+    "80cc0400": "29dc1d02a1bddb4fd3185374ab2c7220f5533106dbfa3fe89fda5dcb3c8e2375",
+    "80cc0528": "f1f05edde5006625ccf09a7c6143890da0d873c97f768ed41b3a873462c88f91",
+    "80cc1900": "3c96fb57907a8bba262d54ddd6f6c94854ca47d7648b7e1b181b54fd4468cd0f",
+    "80cc1901": "afdcd8b3d5fa6bb66155681d9b380a7cf2bbb5ca7517818ba5ad5a38627db13a",
+    "80cc1902": "964c1dc0a790943302d16202ca7d1bb08ae49972cc0ee34db3c523b77a98afd2",
+    "80cc1903": "7c7c39258a84ae8b2b0e1ec9c8120172400b3ef07f8c1f7836c0ca8fe83ab8d2",
+    "80cc1904": "7498e6f05cfb27e940886592947cdc0eed9f1723fb26eaf54e7beb7665547d30",
+    "80cc1905": "19283f9db9e8ac2e4b5ed46484af064f57607bd4ace98de8bb01804e7d00cd12",
+    "80cc1906": "a9f26817e59bc7926a9cb20893b237b74ec1523429250d989c05d55c5ac31e2e",
+    "80cc1907": "954dffe5ae434d5f79251e5d126d1a501d6314c0f61cba0751614d3dd7c080db",
+    "80cc1908": "bc3a9fc31e2993f9683e4d30ce325f8edd1de234363c1c0e04755b603b7b78d0",
+    "80cc1909": "c349ceaa750bbe8bfd1ccf98c89174376d74616723a3bc17819717b02ac9e570",
+    "80cc190a": "a74ba82f2fcf489a9ff617870a39ff821afabc27b05040433dee71111d3372f9",
+    "80cc190b": "f57579b9c009ad23e129cfd3e182c57adcfa95df45c6b2a4ced8cdef4f28a600",
+    "80cc190c": "d84615a5fb051c949930136359d06cd3bd52335d4ee9073d39395e43e4bf2d8c",
+    "80cc190d": "83fec00fd2a66e7695e8ef30dbec696372e8cb49f35977abd674b93a252cb32f",
+    "80cc19bd": "561138aeed61036cdd64f5aafe9f6c6cc13c805fc7f386adfc81e37cf9812c5d",
+    "80cc19be": "0ca7e2e36d168034b5075e085bf858ce445b15474a3e248bafb06e5ba815ac5b",
+    "80cc19c2": "321204f98e3a5cc61eeb0f40f37e815022f2167d6c8f2011426803da4ab0a481",
+    "80cc2c61": "0483bf1a48ab0a23e2589e85e40f70e2c335ad91350863a6b078fbf4660ee6f8",
+    "80cc306c": "721789bc9751fe0edcbadcf7fd8fa2d7158622eaecc395e556a3e65004fb8dc6",
+    "80ccb628": "ce8b21d7aa93aa3c949e741358eb41619e34354ac3c84d6443fb407f49329a5f",
+    "80cd045c": "e8b95348d4494edbb71246ebd51cd064206f3da5f03d0a80ffef3284d115274d",
+    "80cd1867": "7077ef2b16fd3c375a3291137e6d4995b1abc54e62baebca427bb2ed9270b2ce",
+    "80cd1868": "32fede36ed7c165ad4aecee5a01793b759077f70f9cf6b38c5be077419b83d2a",
+    "80cd1884": "db2e926139b866c802b79b93841eb93b2197a18e9eca7dc91a96108c2f95bd28",
+    "80cd193e": "6f64b5521e2fcbb330d8ce81cb2d132b96c481fdde6537710a9c916d9f0e5400",
+    "816e2bf4": "41d5b21a3a51538bcbce754a2320306e1f898b9aaaddc070873f2d930807d2f3",
+    "816e2ee9": "2165bd842368fcd9b8a5973e10fdb0db42159cc3b49b56441fbc4a6c490553ab",
+    "816e2fde": "07755e50a21cb1417dd8a363af7dc669f2b6958c98cd5c5fab78fbf7ba1eb0b6"
+  },
+  "package_verification": {
+    "tags": 34,
+    "blocks": 18,
+    "issues": []
+  },
+  "archive_resolution": {
+    "legacy_source_symlinks_missing": [
+      "ps3_race_set_all_00ee_1.pkg",
+      "ps3_race_set_all_00ee_4.pkg"
+    ],
+    "fallback": "Read the same named archive from current shared runtime game packages without changing the registered entry/block selection; compressed SHA1 still matches the registered table."
+  },
+  "unresolved": {
+    "event_payload_schemas": {
+      "80801f00": 7,
+      "8080037a": 14,
+      "80801a6d": 3,
+      "80801aa2": 2,
+      "808006ce": 1,
+      "80800507": 12,
+      "80801b64": 1,
+      "808003bb": 1
+    },
+    "graph_depth_limits": [
+      {
+        "tag": "80cc19da",
+        "reason": "depth_limit"
+      },
+      {
+        "tag": "80cc2633",
+        "reason": "depth_limit"
+      },
+      {
+        "tag": "80cc2c66",
+        "reason": "depth_limit"
+      },
+      {
+        "tag": "80cd0d89",
+        "reason": "depth_limit"
+      }
+    ],
+    "unknown_setter_semantics": "No native setter for squad authority+50 is recovered from these supported typed payloads. Undecoded event payloads, dynamic name/index dispatch, omitted graph edges and unexported resources are not excluded."
+  },
+  "result": "No supported typed event, pattern, expression, component-binding or indirect-handle chain recovered a minion-to-provider assignment in this bounded export. Numeric-suffix mapping remains reconstructed policy, and explicit_source_binding_found remains false."
+}

@@ -3026,6 +3026,9 @@ ELFs in an existing Ghidra project:
   and installers.
 - `GhidraFindOffsetClusters.java` groups requested structure offsets accessed
   through the same non-stack base register.
+- `GhidraDecompileRanges.java` decompiles explicit start/end function ranges.
+  It temporarily normalizes the known PS3 GCC register-save prologue calls;
+  always use `-readOnly -noanalysis` so those analysis changes are discarded.
 
 Example against the root Destiny project:
 
@@ -3047,6 +3050,21 @@ uv run --with capstone tools/disasm_ppc_elf.py \
 
 The start and stop arguments are virtual addresses; the range must stay inside
 one executable ELF section.
+
+For a bounded decompilation, pass start/end-exclusive pairs to
+`GhidraDecompileRanges.java`. If Ghidra reports an OSGi script-bundle compilation
+error for the full tools directory, copy the selected Java helper into a small
+ignored script directory and use that directory as `-scriptPath`. For example:
+
+```sh
+mkdir -p .d1/ghidra-countdown-query
+cp tools/GhidraDecompileRanges.java .d1/ghidra-countdown-query/
+/opt/homebrew/opt/ghidra/libexec/support/analyzeHeadless . destiny \
+  -readOnly -noanalysis -process EBOOT.1.24.elf \
+  -scriptPath .d1/ghidra-countdown-query \
+  -postScript GhidraDecompileRanges.java 0x003a6e38 0x003a72a4 \
+  -log /dev/null -scriptlog /dev/null
+```
 
 `package_encounter_graph.py` exports AI-component `value_inputs` alongside
 its interface and compiled-AI resource. Join an input's `offset` to the owning
@@ -3716,6 +3734,10 @@ python3 tools/rpcs3_visual_drive.py \
 JSON file. Run through `uv` for its Pillow dependency. It checks the executable
 UUID, selected activity, fresh client traffic and bubble before resolving the
 actor/physics component; writes are guarded against the observed current pose.
+Replay uses automatic physics-component resolution because native pool
+compaction can move that component during the released verification frame.
+The existing readback pins the original player lifetime and revalidates its
+unique live body; it never retries a write or adopts a respawn.
 Each hop has source/destination bubbles, XYZ, yaw/pitch, bounded controller
 `actions`, a dwell and expected text. A normalized `text_region` enables cropped
 OCR; use `verify_bubble_only: true` explicitly for transit points without text.
@@ -4795,6 +4817,13 @@ and restart RPCS3. Different RPCN usernames alone are insufficient. The harness
 rejects duplicate platform/MAC identities observed in fresh C03 joins. The
 1280x720 Tower menu flow checks the Launch button highlight before pressing
 Cross to tolerate slower controller-cursor movement.
+The client containers need Pillow for that image check. It reads the exact
+captured observation through stdin; screenshots no longer share a fixed remote
+`driver.png` filename. First-login destination unlock cards can interrupt the
+calibrated menu sequence: inspect its saved screenshots and resume from the
+actual screen rather than repeating the entire login. Shared Tower arrival
+does not prove fireteam membership or generated-mission co-op; see
+`notes/friends-and-fireteams.md` for the current validation limit.
 
 ```sh
 python3 tools/rpcs3_shared_tower_setup.py \
@@ -6419,6 +6448,15 @@ Rahool inspection approach for `rpcs3_mission_route.py replay`. From that
 checkpoint, the October4 native trial advanced twice with left stick
 `(.3,-1)` for2 seconds, then held Square4 seconds to open the cryptarch.
 
+`tools/input_examples/routes/tower_gunsmith.json` records the measured safe
+Tower Plaza floor beside Banshee-44. Replay it with `rpcs3_mission_route.py`,
+the owned container and current live trace after Tower admission; the normal
+identity/physics guards and cropped Banshee OCR remain required. The October15
+trial qualified the original approach with `tower_gunsmith_survey.md` and then
+replayed the hop after a fresh admission. Square for one second opens the vendor.
+Relic turn-ins required Cross held for three seconds on the selected item;
+dialog acceptance used a short Cross. Route arrival does not prove a turn-in.
+
 `tools/input_examples/routes/reef_petra_measured_approach.json` records the
 stable Reef0 interaction stance measured during the October14 House of Wolves
 offer trial. Replay it through `rpcs3_mission_route.py` with the current owned
@@ -7369,3 +7407,51 @@ node set, and refuses unsupported costs, conditions or restrictions. Reproduce
 the catalog with `--fixture v2/internal/investment/testdata/talent_activation_sources.json`,
 `--output <policy.json>` and `--evidence <decoded-rows.json>`; the source contract
 is `captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json`.
+
+`package_relic_talent_policies.py` inspects inventory puzzle grids against the
+exact table/grid hashes in `v2/internal/investment/talent_grids.json`. Pass
+`--table <80a5e1ec row> --grids <verified current grid directory>
+--manifest <public manifest> --grid-hash <hash>` (repeat for each grid), plus
+`--output <evidence.json>`. It retains native predicates, source offsets, and UI
+coordinates, checking the public exclusions against native exclusive sets.
+Old tables that happen to retain the same grid index are rejected.
+
+For the five qualified Sleeper relics, add `--sleeper-policy-output <path>` to
+generate the bounded inventory-node policy. The grid hashes are 3073939669,
+3073939668, 3073939671, 3073939670, and 3073939665. This mode refuses other
+relic families and unqualified predicate operations; it does not implement a
+general talent-expression interpreter. The compact source record is
+`v2/testdata/research/ps3/analysis/20261015-sleeper/relic-grids.json`.
+
+### Installed patrol public-event contract
+
+`package_public_events.py` exports all13 Earth/Moon/Mars Warsat placements from
+verified `package_encounter_graph.py` exports. Run compressed-block verification
+before extraction; supply the three scenario graphs with no unresolved typed
+references:
+
+```sh
+python3 tools/package_public_events.py \
+  --earth "$RUN_DIR/patrol_world-encounter.json" \
+  --moon "$RUN_DIR/moon_world-encounter.json" \
+  --mars "$RUN_DIR/mars_world-encounter.json" \
+  --output "$RUN_DIR/public_events.json"
+```
+
+The exporter joins the occupancy monitor's source to its Warsat spawner and
+retains scoped controller identities, placements, native squad member
+categories, source AI rows, sequences and source hashes. Runtime timing and
+bounded population choices are explicit preservation policy, not recovered
+retail scheduler data. See `progress_logs/2026-10-15-sleeper-warsats.md` for the
+source contract, policy limits and native validation status.
+
+The checked-in `moon_patrol_warsat_approach.json`,
+`cosmodrome_patrol_warsat_approach.json` and
+`mars_patrol_warsat_approach.json` routes use independently measured loaded
+floors. Wait for the actual owned deployment and landing before approaching;
+ordinary movement and heldSquare must start Ghost. The separate
+`mars_patrol_warsat_defense_floor.json` records the measured settled postlanding
+floor and preserves the native view during a guarded return. Every relocation
+retains the normal identity, Current, loaded-floor and physics checks. Native
+ring occupancy, actual combat and terminal/reward evidence are separate from a
+successful route replay.

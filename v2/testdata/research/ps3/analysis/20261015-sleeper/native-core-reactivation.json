@@ -1,0 +1,59 @@
+{
+  "source": "Native RPCS3 PS3 1.24 inventory controls, 2026-10-15",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "server_binary_sha256": "f98d516512a022d649c6e649fc4fd0f055348ec3e39c6abf6832e93175cff5a4",
+  "qualification": "Original core37366 was a prepared item. Heavy Power Coupling history5095 was earned by an actual native weapon dismantle; node4 was selected natively and persisted after reconnect. Archive/Earth/Moon/Mars histories5094/5096/5097/5098 were explicitly prepared for this isolated UI branch; no Archive or Warsat completion is claimed.",
+  "source_item": {
+    "raw_kind": 37366,
+    "runtime_key_hex": "60000021f00091f4",
+    "persisted_selected_nodes_before": [
+      4
+    ]
+  },
+  "prepared_histories": [
+    5094,
+    5096,
+    5097,
+    5098
+  ],
+  "native_selected_nodes_in_order": [
+    1,
+    0,
+    5,
+    3,
+    2
+  ],
+  "native_requests": [
+    {
+      "context": 66,
+      "frame_order": 141,
+      "payload_hex": "032160000021f00091f48100"
+    },
+    {
+      "context": 76,
+      "frame_order": 163,
+      "payload_hex": "032160000021f00091f48000"
+    },
+    {
+      "context": 82,
+      "frame_order": 177,
+      "payload_hex": "032160000021f00091f48500"
+    },
+    {
+      "context": 90,
+      "frame_order": 195,
+      "payload_hex": "032160000021f00091f48300"
+    },
+    {
+      "context": 93,
+      "frame_order": 203,
+      "payload_hex": "032160000021f00091f48200"
+    }
+  ],
+  "result": {
+    "retired_key": "60000021f00091f4",
+    "successor_kind": 37372,
+    "successor_key": "60000021f00091fc",
+    "visible": "All five repair nodes turned blue, Reactivate Core became selectable, and submission returned to orbit with Reassembled IKELOS Fusion Core notification."
+  }
+}

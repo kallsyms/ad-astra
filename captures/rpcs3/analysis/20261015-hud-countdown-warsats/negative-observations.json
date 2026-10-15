@@ -1,0 +1,647 @@
+{
+  "result": "qualified-hidden-countdown-negative",
+  "build_sha256": "9ea7f3f1163a4566c2e2bc9907ae12311acc3186d3c55d41cbf93fe93c03e5b2",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "trial": "epyc2/d1-sleeper-warsats-20261015",
+  "fixture": "prepared level40 Light300 Titan; original core and three earned receipts preserved",
+  "source_category": {
+    "config": "80d5e2b8",
+    "sha256": "3574022d26ffbf11ee579ce50668729ef8d438bcb21c9d4ee95983bdaee9a598",
+    "definition": {
+      "offset": 1124,
+      "schema": "80802993"
+    },
+    "category_field_relative_offset": "0x4c",
+    "absolute_offset": 1200,
+    "field_hex": "01000000",
+    "runtime": {
+      "offset": 64,
+      "schema": "80802590"
+    },
+    "raw_be32": 16777216,
+    "category_byte": 1
+  },
+  "samples": [
+    {
+      "label": "deploy-a",
+      "screenshot": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/negative-deploy-a.jpg",
+      "capture_start": 1792104008.480836,
+      "capture_end": 1792104009.5684,
+      "phase": "deploy",
+      "deadline": 1792104040574,
+      "expected_remaining_seconds": [
+        31.005599975585938,
+        32.09316396713257
+      ],
+      "before": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792103978566,
+          "deadline": 1792104040574,
+          "progress_millis": 0,
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "after": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792103978566,
+          "deadline": 1792104040574,
+          "progress_millis": 0,
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "screenshot_sha256": "48246e9d61e08b3635f8ab177ba783c497699925af100c9565740c281f18a6eb"
+    },
+    {
+      "label": "deploy-b",
+      "screenshot": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/negative-deploy-b.jpg",
+      "capture_start": 1792104018.4691513,
+      "capture_end": 1792104019.5606349,
+      "phase": "deploy",
+      "deadline": 1792104040574,
+      "expected_remaining_seconds": [
+        21.013365030288696,
+        22.104848623275757
+      ],
+      "before": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792103978566,
+          "deadline": 1792104040574,
+          "progress_millis": 0,
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "after": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792103978566,
+          "deadline": 1792104040574,
+          "progress_millis": 0,
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "screenshot_sha256": "48754d60f1e9a443108d02152ce7cbce79a1e96615252addcf6bda06c1c79ec3"
+    },
+    {
+      "label": "defend-a",
+      "screenshot": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/negative-defend-a.jpg",
+      "capture_start": 1792104027.9381788,
+      "capture_end": 1792104029.2421393,
+      "phase": "defend",
+      "deadline": 1792104266523,
+      "expected_remaining_seconds": [
+        237.28086066246033,
+        238.58482122421265
+      ],
+      "before": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792103978566,
+          "deadline": 1792104266523,
+          "progress_millis": 0,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": 0
+        }
+      },
+      "after": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792103978566,
+          "deadline": 1792104266523,
+          "progress_millis": 2333,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 1,
+          "wave": 0
+        }
+      },
+      "screenshot_sha256": "803f6802e37851a254fd74d792bb98920ada912f282c07a0b3692ce96f9dd6d8"
+    },
+    {
+      "label": "defend-b",
+      "screenshot": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/negative-defend-b.jpg",
+      "capture_start": 1792104039.1980383,
+      "capture_end": 1792104040.5569887,
+      "phase": "defend",
+      "deadline": 1792104266523,
+      "expected_remaining_seconds": [
+        225.96601128578186,
+        227.32496166229248
+      ],
+      "before": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792103978566,
+          "deadline": 1792104266523,
+          "progress_millis": 11401,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "after": {
+        "instance": "moon-patrol-5b69b69ed5b7f52803021bd76b0e2b3c",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792103978566,
+          "deadline": 1792104266523,
+          "progress_millis": 13849,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 7,
+          "wave": 0
+        }
+      },
+      "screenshot_sha256": "7103994bd23948296d62fae7c7bd72957ceca4375b3727940dc60f10d7b1a8f7"
+    }
+  ],
+  "native_player": {
+    "time": 1792104030.2180154,
+    "mode": "read-only",
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "pid": 23,
+    "process_starttime": 976701871,
+    "owned_entity": "1cfb8000",
+    "roots": {
+      "mapping": "60005d40",
+      "players": "60163880",
+      "stride": 432
+    },
+    "row": {
+      "pool_index": 0,
+      "address": "60163880",
+      "membership_index": 0,
+      "network_identity": "ee8d494098e50000",
+      "field18": "2000000021f35ec8",
+      "field20": "400000001abad13f",
+      "field44": "00000000",
+      "field48": "73ff2000",
+      "field4c": "ec700000",
+      "mapped_entity": "1cfb8000",
+      "owned_entity_match": true
+    }
+  },
+  "membership_identity": [
+    {
+      "frame": 3151,
+      "time": 1792103947.7014556,
+      "connection": 6,
+      "revision": 1,
+      "group_count": 1,
+      "group_slot": 0,
+      "identity_hex": "ee8d494098e500005d2b55bb23ac8c13400000001abad13f2000000021f35ec80000000000000000",
+      "hardware_id": "ee8d494098e50000",
+      "account_key": "400000001abad13f",
+      "character_key": "2000000021f35ec8",
+      "connection_identity": "0000000000000000",
+      "frame_sha256": "ab010495f069340145ecc07e2b28d7945958567e7384d1984876e2bda8cc73f3"
+    }
+  ],
+  "publications": [
+    {
+      "frame": 3301,
+      "utc_timestamp": 1792103980.576931,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 329,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 600,
+        "elapsed": 0,
+        "remaining": 600,
+        "sample_tick": 328,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000012c400000004000012c400000a41fc00000780000000c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "c1452875351ccda70e4ffe95053f55aa90c4fd431f10856b18baa87e0dc4ab07",
+      "player_mask": 0
+    },
+    {
+      "frame": 3406,
+      "utc_timestamp": 1792104026.5245304,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 789,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2400,
+        "elapsed": 0,
+        "remaining": 2400,
+        "sample_tick": 788,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004b040000000400004b04000018a1fc00000780000000c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "a340c34b529402af732a11daebe144a0d31604713b183d56aed012626353262e",
+      "player_mask": 0
+    },
+    {
+      "frame": 3414,
+      "utc_timestamp": 1792104028.8574045,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 812,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2376,
+        "elapsed": 0,
+        "remaining": 2376,
+        "sample_tick": 811,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004a440000000400004a4400001959fc00000780000001c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "fed016f7b016cdc8f958457dc4a3c13915a10347242f55db8da93f29f09d1441",
+      "player_mask": 0
+    },
+    {
+      "frame": 3418,
+      "utc_timestamp": 1792104030.258918,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 826,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2362,
+        "elapsed": 0,
+        "remaining": 2362,
+        "sample_tick": 825,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000049d400000004000049d4000019c9fc00000780000002c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "fd1d18012e86868fca4c749ca03137dbb8190547654509d933fab1e8ba419974",
+      "player_mask": 0
+    },
+    {
+      "frame": 3424,
+      "utc_timestamp": 1792104033.0244586,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 854,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2335,
+        "elapsed": 0,
+        "remaining": 2335,
+        "sample_tick": 853,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000048fc00000004000048fc00001aa9fc00000780000003c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "3bbeeb42b635e1527232dbfa3473687a8c49a3708884d580bb895b8a3033e2e3",
+      "player_mask": 0
+    },
+    {
+      "frame": 3430,
+      "utc_timestamp": 1792104035.0754366,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 874,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2314,
+        "elapsed": 0,
+        "remaining": 2314,
+        "sample_tick": 873,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004854000000040000485400001b49fc00000780000004c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "49d64a93eadd964a132525ccb1aa5aef52aff39ad5fb16e44b30cdd033b87640",
+      "player_mask": 0
+    },
+    {
+      "frame": 3432,
+      "utc_timestamp": 1792104036.1461399,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 885,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2303,
+        "elapsed": 0,
+        "remaining": 2303,
+        "sample_tick": 884,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000047fc00000004000047fc00001ba1fc00000780000005c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "8edd52cc29d07371b19e803a8a56b31959c23a09aa84c0062438550ce3b6c744",
+      "player_mask": 0
+    },
+    {
+      "frame": 3438,
+      "utc_timestamp": 1792104037.9249344,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 903,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2285,
+        "elapsed": 0,
+        "remaining": 2285,
+        "sample_tick": 902,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c000000040000476c000000040000476c00001c31fc00000780000006c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "ff4443bd8284ee3aaaaef3ffc215a366239197384196880538589bc8e1ce4a0c",
+      "player_mask": 0
+    },
+    {
+      "frame": 3444,
+      "utc_timestamp": 1792104040.3742254,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 927,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2261,
+        "elapsed": 0,
+        "remaining": 2261,
+        "sample_tick": 926,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000046ac00000004000046ac00001cf1fc00000780000007c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "a6b1fcacfd047f4bb50eb8116652e4d33fbd2192ec11fef781d2be5c614302cc",
+      "player_mask": 0
+    },
+    {
+      "frame": 3451,
+      "utc_timestamp": 1792104042.774818,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 951,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2237,
+        "elapsed": 0,
+        "remaining": 2237,
+        "sample_tick": 950,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000045ec00000004000045ec00001db1fc00000780000009c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "971b0389b30bcb7112d36c8b1627a98a7b615b37573f4cfa6480c96d1d5a008b",
+      "player_mask": 0
+    },
+    {
+      "frame": 3455,
+      "utc_timestamp": 1792104044.5594676,
+      "connection": 6,
+      "sensor_epoch": 0,
+      "publication_tick": 969,
+      "key": "25211add",
+      "family": 32,
+      "index": 0,
+      "reset": false,
+      "phase": 3,
+      "show_timer": true,
+      "timer": {
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 2219,
+        "elapsed": 0,
+        "remaining": 2219,
+        "sample_tick": 968,
+        "rate": 1.0
+      },
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c000000040000455c000000040000455c00001e41fc0000078000000ac000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "f96cc60efd1b64fb3c57e45ce3f926e53e0e698655153a330ac4da4e7d1f53d6",
+      "player_mask": 0
+    }
+  ],
+  "earned_state_unchanged": true,
+  "assists": [
+    "guarded known-floor travel",
+    "bounded combined player vitality refresh120s"
+  ],
+  "invalid_sample_excluded": "Original ignored native-defend.json objective subsection used sensor metadata base rather than runtime resource base and is not evidence.",
+  "visible_countdown": false,
+  "full_reward_defense_repeated": false,
+  "native_ghost_interaction": {
+    "failures": [],
+    "changes": [
+      {
+        "line": 3207,
+        "connection": 6,
+        "frame_order": 3199,
+        "frame_ts": 1792103948.700353,
+        "record_index": 36,
+        "prefix": 512,
+        "key": "25211add",
+        "record": {
+          "sensor": {
+            "key": 622926557,
+            "variant": 4,
+            "index": 41
+          },
+          "state": 4,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 1
+        }
+      },
+      {
+        "line": 3311,
+        "connection": 6,
+        "frame_order": 3303,
+        "frame_ts": 1792103980.9716675,
+        "record_index": 3,
+        "prefix": 0,
+        "key": "25211add",
+        "record": {
+          "sensor": {
+            "key": 622926557,
+            "variant": 4,
+            "index": 41
+          },
+          "state": 5,
+          "enabled": true,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": [
+            {
+              "schema": 2155880481,
+              "integers": [
+                1
+              ]
+            }
+          ],
+          "sequence": 2
+        }
+      },
+      {
+        "line": 3413,
+        "connection": 6,
+        "frame_order": 3405,
+        "frame_ts": 1792104026.5232015,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "25211add",
+        "record": {
+          "sensor": {
+            "key": 622926557,
+            "variant": 4,
+            "index": 41
+          },
+          "state": 5,
+          "enabled": true,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": [
+            {
+              "schema": 2155880481,
+              "bool": true,
+              "integers": [
+                1
+              ]
+            }
+          ],
+          "sequence": 3
+        }
+      }
+    ]
+  }
+}

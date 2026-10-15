@@ -83,13 +83,13 @@ func TestNativeBountyClaimPublishesCurrentWorldRankAfterFailedWrite(t *testing.T
 					continue
 				}
 				level, present := missionWorldIntegerLevel(child.Body)
-				fractional, fraction := missionWorldLevels(t, child.Body, true)
+				fractional, effective, fraction := missionWorldLevels(t, child.Body, true)
 				wantedLevel, wantedFractional, wantedFraction := 4, float32(4.25), float32(0.25)
 				if index == 1 {
 					wantedLevel, wantedFractional, wantedFraction = 5, 5, 0
 				}
-				if !present || level != wantedLevel || fractional != wantedFractional || fraction != wantedFraction {
-					t.Fatal("bounty delivery/retry restored stale native card rank", level, fractional, fraction)
+				if !present || level != wantedLevel || fractional != wantedFractional || effective != wantedFractional || fraction != wantedFraction {
+					t.Fatal("bounty delivery/retry restored stale native card rank", level, fractional, effective, fraction)
 				}
 				found = true
 			}

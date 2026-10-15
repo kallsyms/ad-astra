@@ -193,6 +193,21 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		}
 		return a.authoredStrikeWorldPickupInput(ctx, session, scene, pickup, state)
 	}
+	if collectible, err := DecodeCollectibleIncident(incident); err == nil {
+		if role != 1 || !terminalReady {
+			return nil
+		}
+		binding, generation, matched := authoredStrikeCollectedObject(scene, authority, collectible, character)
+		if !matched {
+			return nil
+		}
+		if err := event("collectible", fmt.Sprintf("%s/%d/%08x", binding.ID, generation, collectible.Header.Serial), map[string]any{
+			"name": binding.ID, "serial": collectible.Header.Serial, "token": collectible.Target, "authorityGeneration": generation,
+		}); err != nil {
+			return err
+		}
+		return a.drain(ctx)
+	}
 	if trigger, err := DecodeTriggerIncident(incident); err == nil && trigger.ownedBy(character) {
 		key := StorySensorKey{trigger.Sensor.Registry, int(trigger.Sensor.Family), int(trigger.Sensor.Index)}
 		binding, bound := scene.bindings[key]
@@ -236,7 +251,7 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		if kind, serial, _ := classifyMissionCombat(incident); kind == "kill" {
 			if binding, generation, found := authoredStrikeQuestCombatant(scene, authority, combatant); found {
 				if err := event("quest.kill", fmt.Sprintf("%s/%d/%s", binding.ID, generation, serial), map[string]any{
-					"name": binding.ID, "authorityGeneration": generation, "combatantHash": combatant,
+					"name": binding.ID, "authorityGeneration": generation, "combatantHash": combatant, "serial": serial,
 					"requiresDeathWitness": binding.RequireDeathWitness,
 					"shotgun":              missionShotgunWeaponKill(incident),
 				}); err != nil {

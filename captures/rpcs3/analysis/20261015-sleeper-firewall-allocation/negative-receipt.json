@@ -1,0 +1,126 @@
+{
+  "format_version": 1,
+  "status": "native allocation negatives; no kills, completion or reward",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "character_fixture": {
+    "account": "pair-leader",
+    "character": "pair-leader:generated-destination:titan-light8",
+    "level": 40,
+    "light": 300,
+    "dvalin_prerequisites": "prepared native_history1077=3/runtime4803",
+    "starting_relics": [],
+    "equipment_limit": "prepared item native creation levels300; displayed Gjallarhorn Attack700; no combat occurred"
+  },
+  "f1_only": {
+    "binary_sha256": "49eb5593ffc29319e9b51eb4da61bdf388526f5b9991c359d231991e87ef784a",
+    "instance": "first-firewall-d86a026ce801b398471459cb55791384",
+    "phase": "waves",
+    "wave": 0,
+    "f1_desired_per_category": 1,
+    "f2_enabled": false,
+    "observations": [
+      {
+        "key": "c2348fd9",
+        "variant": 1,
+        "index": 24,
+        "member_count": 0,
+        "targets": [],
+        "unresolved": []
+      },
+      {
+        "key": "c2348fd9",
+        "variant": 1,
+        "index": 26,
+        "member_count": 0,
+        "targets": [],
+        "unresolved": []
+      },
+      {
+        "key": "c2348fd9",
+        "variant": 1,
+        "index": 28,
+        "member_count": 0,
+        "targets": [],
+        "unresolved": []
+      }
+    ],
+    "all_unit_scan": []
+  },
+  "f2_zero_dynamic": {
+    "binary_sha256": "299726ca6bbbdc943b26c3857c859ed92b35b6a55c05ba6f24c3e1cf71e47697",
+    "instance": "first-firewall-758de37a0bd419e11e5bb0d32e3753dc",
+    "phase": "waves",
+    "wave": 0,
+    "authority_generation": 2,
+    "native_getters": {
+      "actors": 9,
+      "latest_sequence": 2,
+      "bodyVitality": 0,
+      "shieldVitality": 0,
+      "retired": true
+    },
+    "all_unit_scan": [],
+    "cleared_cohorts": {},
+    "earned_trigger_snapshot_sha256": "a1c47be188795ae7bc1355069c6aa33d59ebb1f5680f19fa5575f91614811c6f",
+    "ordinary_retreat": "bounded ADS and backward1.2s retained empty all-unit scan"
+  },
+  "qualified_route": {
+    "path": "tools/input_examples/routes/first_firewall_required_objectives.json",
+    "elapsed_seconds": 87.15064287185669,
+    "status": "route_passed",
+    "steps": [
+      {
+        "id": "shore-lower-corridor",
+        "ended_at": 1792086281.75367,
+        "observed_signals": []
+      },
+      {
+        "id": "bunker-objective-aperture",
+        "ended_at": 1792086297.306468,
+        "observed_signals": [
+          "869be095:29:9"
+        ]
+      },
+      {
+        "id": "bunker-lower-stair-landing",
+        "ended_at": 1792086327.499615,
+        "observed_signals": []
+      },
+      {
+        "id": "resident136-console-row80",
+        "ended_at": 1792086346.36807,
+        "observed_signals": [
+          "869be095:29:10",
+          "869be095:29:9"
+        ]
+      }
+    ]
+  },
+  "assists": {
+    "guarded_player_travel": true,
+    "inactivity_duration_seconds": 1800,
+    "native_duration_ms": [
+      900000,
+      43200000
+    ],
+    "restored_before_stop_at": 1792087395.411072,
+    "health_super_ammo": "none for this allocation-only trial",
+    "enemy_or_mission_writes": false
+  },
+  "source_dependency": {
+    "fixed_actor_source": "v2/testdata/research/ps3/analysis/20261015-sleeper/first-firewall-fixed-actors.json",
+    "placement_sources": "v2/testdata/research/ps3/analysis/20261015-sleeper/first-firewall-placement-sources.json",
+    "reference_search": "v2/testdata/research/ps3/analysis/20261015-sleeper/first-firewall-placement-reference-search.json",
+    "native": "captures/ps3/analysis/20261009-winter-reinforcement-review/lower01-authored-placement-native.txt",
+    "meaning": "empty placement arrays require a source; suffix assignment is reconstruction and remains native-unvalidated"
+  },
+  "retail_spatial_sanity": {
+    "video": "https://www.youtube.com/watch?v=8UfpghccoRE",
+    "uploader": "Qbeezy",
+    "published": "2015-10-08",
+    "frame_seconds": 400,
+    "observation": "oversized Hive Knight fights on lower circular arena beside apparatus; this does not recover its initial spawn point or a provider coordinate",
+    "selected_frame_sha256": "39465f0c7fcbbd9336b142ab67e6800cf5d80de73cf736f8f94603634efa4991"
+  }
+}

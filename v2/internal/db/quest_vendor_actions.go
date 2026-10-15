@@ -316,6 +316,14 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 			return fail(err)
 		}
 	}
+	if policy, known := investment.RelicTurnInFor(request.Vendor, request.Event, request.Action, request.Sale); known {
+		decision, applied, err := applyRelicTurnInTx(ctx, tx, request, character, policy, time.Now().UTC())
+		if err != nil {
+			return fail(err)
+		}
+		return finishQuestVendorDecisionTx(ctx, tx, request, encodedRequest, decision, applied)
+	}
+
 	type candidate struct {
 		transition  *investment.QuestStepTransition
 		acquisition *investment.QuestAcquisitionPolicy
@@ -470,6 +478,12 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 		}
 		decision.Result = result
 	}
+	return finishQuestVendorDecisionTx(ctx, tx, request, encodedRequest, decision, applied)
+}
+
+func finishQuestVendorDecisionTx(ctx context.Context, tx *transaction, request QuestVendorActionRequest, encodedRequest []byte, decision questVendorDecision, applied bool) (QuestVendorActionResult, bool, error) {
+	fail := func(err error) (QuestVendorActionResult, bool, error) { return QuestVendorActionResult{}, false, err }
+
 	if request.RequestID != "" {
 		raw, _ := json.Marshal(decision)
 		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_vendor_requests(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(raw)); err != nil {
@@ -482,7 +496,7 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 	if decision.Rejection != "" {
 		return fail(fmt.Errorf("%s", decision.Rejection))
 	}
-	return result, applied, nil
+	return decision.Result, applied, nil
 }
 
 func (s *Store) ListQuestVendorActions(ctx context.Context, account, cid string, vendor int) ([]QuestVendorActionEligibility, error) {
@@ -499,6 +513,17 @@ func (s *Store) ListQuestVendorActions(ctx context.Context, account, cid string,
 		return nil, err
 	}
 	var result []QuestVendorActionEligibility
+	if vendor == 25 {
+		for _, policy := range investment.RelicTurnInPolicies() {
+			_, eligible, reason, err := relicTurnInEligibilityTx(ctx, tx, account, cid, character, policy)
+			if err != nil {
+				return nil, err
+			}
+			result = append(result, QuestVendorActionEligibility{PolicyID: fmt.Sprintf("relic-turn-in/%d", policy.RawKind), Kind: "redeem", RawKind: policy.RawKind,
+				Vendor: vendor, Event: policy.Event, Action: 0, Sale: policy.Sale, Eligible: eligible, Reason: reason})
+		}
+	}
+
 	for _, transition := range investment.QuestStepTransitions() {
 		if transition.Trigger != investment.QuestTransitionVendor {
 			continue

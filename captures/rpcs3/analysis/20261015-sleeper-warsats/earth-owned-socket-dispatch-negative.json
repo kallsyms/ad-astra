@@ -1,0 +1,21 @@
+{
+  "build_sha256": "9e7c5f3d4f3a25cf69bbec9c0b8f45a63ac24f2ce9d02e68386087785f22ff66",
+  "activity": "cosmodrome-patrol",
+  "native_currents": [
+    56,
+    48
+  ],
+  "catalog": "patrol_world",
+  "current_world_service_role": 1,
+  "published": true,
+  "client_scene_initialized": true,
+  "peer_withdrawn": false,
+  "activity_socket": 3,
+  "activity_game_backed": false,
+  "checkpoint_before_fix": null,
+  "method": "Bounded read-only live Go debugger in the owned server PID namespace, during native in-world activity traffic; observed actual C03 bindStoryWorld ownership. All debugger state detached afterward. The earlier synthetic test omitted C03 binding and therefore took the unbound branch.",
+  "cause": "Owned Cosmodrome auxiliary sockets entered the a!=nil branch of handleGeneratedStory, which omitted publicEventInput. Moon/Mars use the unbound ambient branch.",
+  "fix_scope": "Invoke existing publicEventInput after the same owned-socket guard; retain exact patrol kind, unscripted activity, owned initialized Current and original reward checks. No DB/VM change.",
+  "regression": "TestPublicEventPatrolAdmittedDispatchPersistsAndReloads now publishes baseline through whole-write receipts and enters native C03 Current through real adapters, checking Earth socket3, durable reload and foreign-socket rejection.",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

@@ -223,7 +223,7 @@ func TestOfflineStoryResultsFromEarlierLifetime(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				delay := time.Duration(max(int64(0), int64(terminal.Unknown14)-int64(priorSequence))) * 100 * time.Millisecond
+				delay := time.Duration(max(int64(0), int64(terminal.SampleTick)-int64(priorSequence))) * 100 * time.Millisecond
 				mission.scheduleMissionResults(ctx, s, delay, func(delay time.Duration, callback func()) { time.AfterFunc(delay, callback) }, mission.drain)
 				time.Sleep(delay + time.Nanosecond)
 				synctest.Wait()
@@ -231,7 +231,7 @@ func TestOfflineStoryResultsFromEarlierLifetime(t *testing.T) {
 				if state.State["phase"] != "postgame" || len(state.Pending) != 0 {
 					t.Fatalf("elapsed event did not deliver results: %+v", state)
 				}
-				t.Logf("declared timer dispatch after %v from earlier sequence%d, retained deadline%d", delay, priorSequence, terminal.Unknown14)
+				t.Logf("declared timer dispatch after %v from earlier sequence%d, retained deadline%d", delay, priorSequence, terminal.SampleTick)
 				cancel()
 				<-done
 				if len(generated) != len(expected) {

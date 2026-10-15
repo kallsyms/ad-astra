@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -182,6 +183,9 @@ func (s *Store) applyQuestFactTx(ctx context.Context, tx *transaction, request Q
 	}
 	result := QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "credited"}
 	if evaluate {
+		if err := applyRelicActivityRewardTx(ctx, tx, request, evidence, &result); err != nil {
+			return fail(err)
+		}
 		for _, item := range items {
 			completed, err := completedOwnedQuestItemTx(ctx, tx, request.CharacterID, item)
 			if err != nil {
@@ -392,7 +396,11 @@ func (s *Store) reconcileQuestConditionsTx(ctx context.Context, tx *transaction,
 		return fail(err)
 	}
 	result := QuestVendorActionResult{CharacterID: cid, Outcome: "credited"}
-	applied := false
+	applied, err := reconcileRelicUnlocksTx(ctx, tx, account, cid, time.Now().UTC())
+	if err != nil {
+		return fail(err)
+	}
+	result.NativeValuesUpdated = applied
 	for pass := 0; pass < 256; pass++ {
 		acquisitions, acquired, err := reconcileQuestAcquisitionsTx(ctx, tx, account, cid)
 		if err != nil {

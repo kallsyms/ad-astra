@@ -8,7 +8,7 @@ import struct
 from pathlib import Path
 
 
-def generate(manifest, kinds):
+def generate(manifest, kinds, include_item_kinds=()):
     con = sqlite3.connect(f'file:{manifest.resolve()}?mode=ro', uri=True)
     objectives = {d['objectiveHash']: d['completionValue'] for (raw,) in
                   con.execute('SELECT json FROM DestinyObjectiveDefinition') for d in [json.loads(raw)]}
@@ -22,7 +22,8 @@ def generate(manifest, kinds):
     for index, offset in enumerate(range(32, len(data), 12)):
         public_hash, _, _tag = struct.unpack_from('>III', data, offset)
         item = items.get(public_hash)
-        if not item or item.get('itemType') not in (4, 12):
+        if not item or (item.get('itemType') not in (4, 12)
+                        and (0x8000 | index) not in include_item_kinds):
             continue
         hashes = item.get('objectiveHashes', [])
         if not hashes:
@@ -44,8 +45,11 @@ def main():
     p.add_argument('--manifest', required=True, type=Path)
     p.add_argument('--kind-table', required=True, type=Path)
     p.add_argument('--output', required=True, type=Path)
+    p.add_argument('--include-item-kind', type=lambda value: int(value, 0),
+                   action='append', default=[],
+                   help='also export numeric objectives for an explicitly qualified non-journal item')
     a = p.parse_args()
-    a.output.write_text(json.dumps(generate(a.manifest, a.kind_table), indent=2) + '\n')
+    a.output.write_text(json.dumps(generate(a.manifest, a.kind_table, a.include_item_kind), indent=2) + '\n')
 
 
 if __name__ == '__main__':

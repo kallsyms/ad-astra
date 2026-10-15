@@ -1,0 +1,90 @@
+{
+  "source": "Native RPCS3 PS3 1.24 Gunsmith UI, 2026-10-15",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "server_binary_sha256": "49eb5593ffc29319e9b51eb4da61bdf388526f5b9991c359d231991e87ef784a",
+  "reset_fixture": {
+    "qualification": "Explicit prepared reset-clock fixture after actual native core hand-in; not an observed real daily rollover.",
+    "event": "relic-turn-in/37372",
+    "original": {
+      "claimed_at_unix_milli": 1792082636723,
+      "available_at_unix_milli": 1792141200000
+    },
+    "prepared": {
+      "claimed_at_unix_milli": 1792054799000,
+      "available_at_unix_milli": 1792054800000
+    }
+  },
+  "quest_acquisition": {
+    "native_requests": [
+      {
+        "context": 69,
+        "frame_order": 344,
+        "payload_hex": "038899802380007fffffff00"
+      }
+    ],
+    "tuple": [
+      25,
+      35,
+      0,
+      -1
+    ],
+    "granted_kind": 39031,
+    "granted_key": "60000021f00091fd",
+    "native_scalar_runtime793_source72_after": 100,
+    "history_runtime5080_source1221_after": 3,
+    "visible": "The Sleeper Stirs New Quest dialog; actual Accept Quest then New Step notification."
+  },
+  "final_fixture": {
+    "qualification": "Explicit prepared final vendor-stage39032 and frame37374, replacing accepted39031 only in this isolated fixture. No strike terminal, kill, objective counter or gameplay receipt is forged.",
+    "removed_active_stage_keys": [
+      "60000021f00091fd"
+    ],
+    "prepared_kinds": [
+      39032,
+      37374
+    ]
+  },
+  "final_turn_in": {
+    "native_requests": [
+      {
+        "context": 69,
+        "frame_order": 358,
+        "payload_hex": "03889980098000800000f400"
+      }
+    ],
+    "tuple": [
+      25,
+      9,
+      0,
+      244
+    ],
+    "prepared_quest_key": "60000021f00091fe",
+    "prepared_frame_key": "60000021f00091ff",
+    "retired_keys": [
+      "60000021f00091fe",
+      "60000021f00091ff"
+    ],
+    "granted_kind": 37842,
+    "granted_key": "60000021f0009200",
+    "stored_creation_level": 49,
+    "visible_attack": 290,
+    "visible_frame_cost_before": "1/1",
+    "native_scalar_runtime793_source72_after": -1,
+    "history_runtime1991_source450_after": 3,
+    "condition_only_history_runtime5978_source1577_after": 1,
+    "condition_only_history_qualification": "The installed binding sets1991. A setter for condition-only5978 has not been recovered and no effect was invented.",
+    "visible": "Quest Complete reward dialog, Sleeper tooltip290Attack and1/1frame, native held Cross acquisition, then Sleeper notification. Reopening Banshee showed ordinary inventory with no repeat reward."
+  },
+  "once_only": {
+    "same_session_vendor_reopen_no_offer": true,
+    "weapon_count_after_vendor_reopen": 1,
+    "fresh_reconnect": {
+      "client_restarted": true,
+      "native_tooltip": "Sleeper Simulant290Attack in Heavy inventory",
+      "weapon_count": 1,
+      "runtime_key_hex": "60000021f0009200",
+      "quest39032_and_frame37374_absent": true
+    }
+  },
+  "qualification": "Reset clock and final39032/frame37374 were explicitly prepared after separately preserved native prior hand-ins/acquisition. Actual native final vendor acceptance is proven; no S.A.B.E.R. kill, terminal, objective counter or gameplay source receipt was fabricated. Static DB tests independently cover source-qualified quest-specific S.A.B.E.R. frame grant, wrong/missing material, request aliases and reopened-store once-only reward."
+}

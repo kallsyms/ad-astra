@@ -184,3 +184,46 @@ func assertNativeTalentUpgradePublication(t *testing.T, batch outboundBatch, key
 	}
 	t.Fatal("talent resource update omitted the current owned subclass")
 }
+
+func TestNativeRelicSwapCorrectsTheSelectedCodePosition(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	store, account, character := newQuestMutationTestStore(t, ctx)
+	definition, _ := investment.APIItemByRawKind(37361)
+	const key = "60000021f00091f1"
+	item, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
+		PublicHash: int64(definition.Hash), RawBAPKind: int(definition.RawKind), Name: definition.Name,
+		Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := &Session{id: "native-relic-switch", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
+	// Actual native UI requests from the October15 trial: initially select the
+	// third bottom input, then use Swap to replace it with the third top input.
+	for index, encoded := range []string{"032160000021f00091f18000", "032260000021f00091f18800", "032260000021f00091f18800"} {
+		payload, _ := hex.DecodeString(encoded)
+		batch := runGeneratedMutationRequest(t, ctx, main, uint32(100+index), payload, nil)
+		state, err := store.ItemTalents(ctx, item.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bottom, top := byte(1), byte(0)
+		if index > 0 {
+			bottom, top = 0, 1
+		}
+		if state.Nodes[0] != bottom || state.Nodes[8] != top {
+			t.Fatal("native Swap did not exclusively select the replacement", state.Nodes)
+		}
+		assertNativeTalentUpgradePublication(t, batch, 0x60000021f00091f1, state)
+		select {
+		case completion := <-main.outbound:
+			if len(completion.messages) != 1 || len(completion.messages[0].payload) != 9 || binary.BigEndian.Uint16(completion.messages[0].payload[2:4]) != binary.BigEndian.Uint16(payload[:2]) {
+				t.Fatal("switch response did not acknowledge its request token")
+			}
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+}

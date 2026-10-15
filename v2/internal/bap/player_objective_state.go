@@ -10,22 +10,26 @@ import (
 // 1 and 2 are observed activation modes; 3 presents the supplied waypoint list.
 // Their broader gameplay distinction is not established, so retain numbers.
 type PlayerObjectiveState struct {
-	Phase                  int8
-	OmitPhase              bool
-	Completed              *int32 // native +30, current objective progress
-	Required               *int32 // native +34, authored objective target
-	Unknown38              *SensorReference
-	Unknown04              *SensorReference
-	Waypoints              *[10]ObjectiveWaypoint
-	Unknown0C              *int32
-	Timer                  *ActivityTimerState // native +10, core 80800ab3 only
-	Unknown2C              *bool
-	Unknown2C0, Unknown2C4 *int32
-	Unknown2C8             *float32
-	Unknown2CC             *uint64
-	Unknown2D4             *SensorReference
-	Unknown2DC             *float32
-	Unknown2E0             *uint32
+	Phase     int8
+	OmitPhase bool
+	Completed *int32 // native +30, current objective progress
+	Required  *int32 // native +34, authored objective target
+	Unknown38 *SensorReference
+	Unknown04 *SensorReference
+	Waypoints *[10]ObjectiveWaypoint
+	Unknown0C *int32
+	Timer     *ActivityTimerState // native +10, core 80800ab3 only
+	// Native003a6e38/003a72a4 consume +2c as a timer presentation request,
+	// independently of Timer.Running. Phase and owning-scene gates still apply.
+	// Retain the legacy JSON key for previously serialized objective states.
+	ShowTimer  *bool                `json:"Unknown2C"`
+	PlayerMask *ObjectivePlayerMask `json:"Unknown2C0"` // native +2c0
+	Unknown2C4 *int32
+	Unknown2C8 *float32
+	Unknown2CC *uint64
+	Unknown2D4 *SensorReference
+	Unknown2DC *float32
+	Unknown2E0 *uint32
 }
 
 // ObjectiveWaypoint is 8080293c, the fixed ten-entry 80804fa3 child. Kind 3 is
@@ -77,9 +81,9 @@ func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 	if s.Timer != nil {
 		s.Timer.writeCore(&w)
 	}
-	w.WriteBit(s.Unknown2C != nil)
-	if s.Unknown2C != nil {
-		w.WriteBit(*s.Unknown2C)
+	w.WriteBit(s.ShowTimer != nil)
+	if s.ShowTimer != nil {
+		w.WriteBit(*s.ShowTimer)
 	}
 	for _, value := range []*int32{s.Completed, s.Required} {
 		w.WriteBit(value != nil)
@@ -116,11 +120,13 @@ func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 			}
 		}
 	}
-	for _, value := range []*int32{s.Unknown2C0, s.Unknown2C4} {
-		w.WriteBit(value != nil)
-		if value != nil {
-			w.WriteUint(uint64(uint32(*value)^0x80000000), 32)
-		}
+	w.WriteBit(s.PlayerMask != nil)
+	if s.PlayerMask != nil {
+		w.WriteUint(uint64(uint32(*s.PlayerMask)^0x80000000), 32)
+	}
+	w.WriteBit(s.Unknown2C4 != nil)
+	if s.Unknown2C4 != nil {
+		w.WriteUint(uint64(uint32(*s.Unknown2C4)^0x80000000), 32)
 	}
 	w.WriteBit(s.Unknown2C8 != nil)
 	if s.Unknown2C8 != nil {
@@ -156,11 +162,11 @@ func initialPlayerObjectiveState() PlayerObjectiveState {
 		Unknown04:  resourcePointer(nullSensorReference()),
 		Unknown0C:  resourcePointer(int32(0)),
 		Timer:      resourcePointer(inactiveActivityTimer()),
-		Unknown2C:  resourcePointer(false),
+		ShowTimer:  resourcePointer(false),
 		Completed:  resourcePointer(int32(0)),
 		Required:   resourcePointer(int32(0)),
 		Unknown38:  resourcePointer(nullSensorReference()),
-		Unknown2C0: resourcePointer(int32(0)),
+		PlayerMask: resourcePointer(ObjectivePlayerMask(0)),
 		Unknown2C4: resourcePointer(int32(0)),
 		Unknown2C8: resourcePointer(float32(0)),
 		Unknown2CC: resourcePointer(uint64(0)),

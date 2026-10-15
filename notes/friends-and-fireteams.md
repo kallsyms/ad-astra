@@ -1,5 +1,18 @@
 # Friends and fireteams
 
+October 15, 2026: a fresh signed-RPCN two-client trial confirmed native Tower
+fireteam formation, replicated follower movement, and leader-driven departure
+to a shared orbit. **Generated mission co-op is not currently working.** Launching
+The Dark Within with that fireteam rejected the leader's
+`SARequestPeerReservation` (`0x0c`) in `handleSelectedAccountCore`; both clients
+displayed **honeydew** before entering the mission. `selectMissionInstance`
+created a separate instance for each account. The existing shared-Tower
+reservation handler does not cover generated destinations, and the mission
+runtime/completion path still assumes one account owner. No mission bubble
+crossings, cooperative combat, or shared completion/rewards were validated.
+See `progress_logs/2026-10-15-fireteam-bubble-validation.md` for the trial and
+the implementation boundary this exposes.
+
 September 16, 2026: RPCN friendship, Destiny friend presence, invitation delivery
 and invitation acceptance callbacks are verified with two headless RPCS3 clients.
 **Orbit formation, normal UI departure, and joining a leader already in Tower

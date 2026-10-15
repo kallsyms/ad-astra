@@ -14,6 +14,8 @@ func registerMainStoryActivities(definitions map[DirectorSelection]activityDefin
 		{comingWarSelection, comingWarDefinition()},
 		{lastArraySelection, lastArrayDefinition()},
 		{caydeStashSelection, caydeStashDefinition()},
+		{firstFirewallSelection, firstFirewallDefinition()},
+		{shadowCallSelection, shadowCallDefinition()},
 		{ishtarCollectiveSelection, ishtarCollectiveDefinition()},
 		{worldsGraveSelection, worldsGraveDefinition()},
 		{swordCrotaSelection, swordCrotaDefinition()},

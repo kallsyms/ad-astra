@@ -1,0 +1,95 @@
+{
+  "instance": "shadow-call-5f450ca36c58d2b9832b8ad0ddd89fd5",
+  "events": [
+    {
+      "event_id": "strike/1/0/1/8/collectible/chest/1/7d80d4e3",
+      "type": "strike.collectible",
+      "data": {
+        "atUnixMilli": 1792092125864,
+        "authorityGeneration": 1,
+        "epoch": 1,
+        "name": "chest",
+        "observationEpoch": 0,
+        "scene": "spire",
+        "serial": 2105595107,
+        "token": 2986553427
+      }
+    },
+    {
+      "event_id": "combat/1/0000000000000001/08aae4bdeb8f3e49518937aac30ea3b6610272e1286c956e53f11277b63e282b/kill/7d80d4e4",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": false,
+        "quest_combat_fact": {
+          "destination": "cosmodrome",
+          "combatant_hash": 4059375946,
+          "payload_sha256": "fce53614296c7d37845951a4d9d1f30cc1b35521d6f869486b29b5fa2aa5ad88",
+          "source_serial": 2105595108,
+          "source_character": 2305843009783291592,
+          "lifetime_id": "08aae4bdeb8f3e49518937aac30ea3b6610272e1286c956e53f11277b63e282b/15d8f82023d9b5f6/1"
+        },
+        "xp": 0
+      }
+    },
+    {
+      "event_id": "strike/1/0/1/8/quest.kill/wizards/3/7d80d4e4",
+      "type": "strike.quest.kill",
+      "data": {
+        "atUnixMilli": 1792092168189,
+        "authorityGeneration": 3,
+        "combatantHash": 4059375946,
+        "epoch": 1,
+        "name": "wizards",
+        "observationEpoch": 0,
+        "requiresDeathWitness": false,
+        "scene": "spire",
+        "serial": "7d80d4e4",
+        "shotgun": false
+      }
+    },
+    {
+      "event_id": "shadow-deadline/1792092257964",
+      "type": "strike.shadow.elapsed",
+      "data": {
+        "atUnixMilli": 1792092257964,
+        "deadline": 1792092257964
+      }
+    },
+    {
+      "event_id": "combat/1/0000000000000001/08aae4bdeb8f3e49518937aac30ea3b6610272e1286c956e53f11277b63e282b/death/7d80d4e5",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "solo": true,
+        "xp": 0
+      }
+    }
+  ],
+  "final": {
+    "phase": "failed",
+    "completed": false,
+    "interrupted": true,
+    "checkpointRequired": true,
+    "deadline": 1792092257964,
+    "sceneEpoch": 1,
+    "observationEpoch": 4,
+    "stats": {
+      "deaths": 1,
+      "kills": 1,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "awards": 0,
+  "relics": [
+    [
+      "60000021f00091f5",
+      37365,
+      "Curious Transceiver (Broadcasting)"
+    ]
+  ]
+}

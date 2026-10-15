@@ -15,12 +15,17 @@ type authoredStrikeActorCohort struct {
 	ID, Scene     string
 	Actors        []string
 	TerminalClass authoredStrikeActorCohortTerminalClass
+	// Opt-in for successive finite groups sharing a wire tuple. Every other
+	// same-tuple source binding must have an explicit published disabled actor
+	// state with a positive generation before this group can collect terminals.
+	RequireDisabledPeers bool
 }
 
 type resolvedStrikeActorCohort struct {
 	ID, Catalog   string
 	Actors        []resolvedStrikeBinding
 	TerminalClass authoredStrikeActorCohortTerminalClass
+	DisabledPeers []resolvedStrikeBinding
 }
 
 type authoredStrikeActorCohortTerminalClass uint8
@@ -106,7 +111,10 @@ func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32
 				if actor.Family == 2 && actor.CombatantHash == cohort.Actors[0].CombatantHash &&
 					actor.MemberNameHash == cohort.Actors[0].MemberNameHash &&
 					!slices.ContainsFunc(cohort.Actors, func(member resolvedStrikeBinding) bool { return member.key == actor.key }) {
-					return fmt.Errorf("actor cohort omits an indistinguishable source binding: %s", declaration.ID)
+					if !declaration.RequireDisabledPeers {
+						return fmt.Errorf("actor cohort omits an indistinguishable source binding: %s", declaration.ID)
+					}
+					cohort.DisabledPeers = append(cohort.DisabledPeers, actor)
 				}
 			}
 			scene.actorCohorts = append(scene.actorCohorts, cohort)
@@ -205,7 +213,48 @@ func (scope authoredStrikeActorCohortScope) forCohort(cohort resolvedStrikeActor
 			scope.eligible = false
 		}
 	}
+	for _, binding := range cohort.DisabledPeers {
+		actor, ok := authority[binding.key].(ActorSensorState)
+		if !ok || actor.Enabled || actor.Generation == nil || *actor.Generation == 0 || *actor.Generation > 0x7fffffff {
+			scope.eligible = false
+		}
+	}
 	return scope
+}
+
+// Select exactly one eligible finite group for an otherwise indistinguishable
+// terminal. A rejected source occurrence still uses the ordinary durable
+// receipt, preventing a duplicate from acquiring eligibility after activation.
+func authoredStrikeTerminalCohort(scene resolvedStrikeScene, scope authoredStrikeActorCohortScope, authority map[StorySensorKey]missionSensorState, in StoryIncident, report CombatIncident) (resolvedStrikeActorCohort, authoredStrikeActorCohortScope, bool) {
+	var first, selected resolvedStrikeActorCohort
+	var selectedScope authoredStrikeActorCohortScope
+	matches, eligible := 0, 0
+	for _, cohort := range scene.actorCohorts {
+		if !authoredStrikeActorCohortTerminalReport(cohort, scene, in, report) ||
+			report.Victim.Identity.CombatantNameHash == nil || report.Victim.Unknown10 == nil ||
+			*report.Victim.Identity.CombatantNameHash != cohort.Actors[0].CombatantHash ||
+			*report.Victim.Unknown10 != cohort.Actors[0].MemberNameHash {
+			continue
+		}
+		if matches == 0 {
+			first = cohort
+		}
+		matches++
+		current := scope.forCohort(cohort, authority)
+		if current.eligible {
+			selected, selectedScope = cohort, current
+			eligible++
+		}
+	}
+	if matches == 0 {
+		return resolvedStrikeActorCohort{}, scope, false
+	}
+	if eligible == 1 {
+		return selected, selectedScope, true
+	}
+	current := scope.forCohort(first, authority)
+	current.eligible = false
+	return first, current, true
 }
 
 func (a *activityInstance) actorCohortState(cohort resolvedStrikeActorCohort, scope authoredStrikeActorCohortScope) *authoredStrikeActorCohortState {
@@ -268,57 +317,50 @@ func authoredStrikeCohortBaselines(scene resolvedStrikeScene, cohort resolvedStr
 // Native C12 has no allocation ID. An unseen delayed same-tuple report remains
 // indistinguishable; no per-actor allocation or ordering claim is invented.
 func (a *activityInstance) authoredStrikeActorCohortTerminal(ctx context.Context, session *Session, scene resolvedStrikeScene, scope authoredStrikeActorCohortScope, authority map[StorySensorKey]missionSensorState, in StoryIncident, report CombatIncident) (bool, error) {
-	for _, cohort := range scene.actorCohorts {
-		if !authoredStrikeActorCohortTerminalReport(cohort, scene, in, report) {
-			continue
-		}
-		first := cohort.Actors[0]
-		if report.Victim.Identity.CombatantNameHash == nil || report.Victim.Unknown10 == nil ||
-			*report.Victim.Identity.CombatantNameHash != first.CombatantHash || *report.Victim.Unknown10 != first.MemberNameHash {
-			continue
-		}
-		current := scope.forCohort(cohort, authority)
-		collected := a.actorCohortState(cohort, current)
-		if !current.admitted || !report.Attacker.ownedBy(report.Context.Header.Subject) || report.Context.Header.Subject.Key != current.character {
-			return true, nil
-		}
-		serial := report.Context.Header.Serial
-		id := fmt.Sprintf("strike/cohort-terminal/%016x/%016x/%08x/%08x/%08x", current.account, current.character, first.CombatantHash, first.MemberNameHash, serial)
-		seen, err := a.game.EventSeen(ctx, id)
-		if err != nil || seen {
-			return true, err
-		}
-		state := a.game.Snapshot().State
-		baselines := collected.baselines
-		eligible := current.eligible && !collected.emitted && len(collected.serials) < len(cohort.Actors)
-		if eligible && len(collected.serials) == 0 {
-			baselines, eligible = authoredStrikeCohortBaselines(scene, cohort, current, state)
-		}
-		if eligible && len(collected.serials) > 0 {
-			for _, binding := range cohort.Actors {
-				if _, sequence, valid := authoredStrikeCohortActor(state, binding, current.generation); !valid || sequence < baselines[binding.ID] {
-					eligible = false
-					*collected = authoredStrikeActorCohortState{scope: current}
-					break
-				}
-			}
-		}
-		if err := a.game.Dispatch(ctx, game.Event{ID: id, Type: "strike.actor.cohort.terminal-receipt", Data: map[string]any{
-			"id": cohort.ID, "serial": serial, "eligible": eligible, "scene": scene.ID,
-			"epoch": current.epoch, "observationEpoch": current.observation,
-		}}); err != nil {
-			return true, err
-		}
-		if eligible {
-			collected.baselines = baselines
-			if collected.retired == nil {
-				collected.retired = map[string]uint32{}
-			}
-			collected.serials = append(collected.serials, serial)
-		}
-		return true, a.emitAuthoredStrikeActorCohort(ctx, cohort, collected, a.game.Snapshot().State)
+	cohort, current, matched := authoredStrikeTerminalCohort(scene, scope, authority, in, report)
+	if !matched {
+		return false, nil
 	}
-	return false, nil
+	first := cohort.Actors[0]
+	collected := a.actorCohortState(cohort, current)
+	if !current.admitted || !report.Attacker.ownedBy(report.Context.Header.Subject) || report.Context.Header.Subject.Key != current.character {
+		return true, nil
+	}
+	serial := report.Context.Header.Serial
+	id := fmt.Sprintf("strike/cohort-terminal/%016x/%016x/%08x/%08x/%08x", current.account, current.character, first.CombatantHash, first.MemberNameHash, serial)
+	seen, err := a.game.EventSeen(ctx, id)
+	if err != nil || seen {
+		return true, err
+	}
+	state := a.game.Snapshot().State
+	baselines := collected.baselines
+	eligible := current.eligible && !collected.emitted && len(collected.serials) < len(cohort.Actors)
+	if eligible && len(collected.serials) == 0 {
+		baselines, eligible = authoredStrikeCohortBaselines(scene, cohort, current, state)
+	}
+	if eligible && len(collected.serials) > 0 {
+		for _, binding := range cohort.Actors {
+			if _, sequence, valid := authoredStrikeCohortActor(state, binding, current.generation); !valid || sequence < baselines[binding.ID] {
+				eligible = false
+				*collected = authoredStrikeActorCohortState{scope: current}
+				break
+			}
+		}
+	}
+	if err := a.game.Dispatch(ctx, game.Event{ID: id, Type: "strike.actor.cohort.terminal-receipt", Data: map[string]any{
+		"id": cohort.ID, "serial": serial, "eligible": eligible, "scene": scene.ID,
+		"epoch": current.epoch, "observationEpoch": current.observation,
+	}}); err != nil {
+		return true, err
+	}
+	if eligible {
+		collected.baselines = baselines
+		if collected.retired == nil {
+			collected.retired = map[string]uint32{}
+		}
+		collected.serials = append(collected.serials, serial)
+	}
+	return true, a.emitAuthoredStrikeActorCohort(ctx, cohort, collected, a.game.Snapshot().State)
 }
 
 // The two independently captured transfer-gate reports contain exactly606/601

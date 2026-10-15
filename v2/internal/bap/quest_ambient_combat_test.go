@@ -140,6 +140,7 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 			defer func() { cancel(); writers.Wait() }()
 			sessions := map[int]*Session{}
 			var kills []Plaintext
+			var earlierFacts int
 			for _, input := range inputs {
 				payload, err := hex.DecodeString(input.Payload)
 				if err != nil {
@@ -171,6 +172,12 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 					t.Fatal("native request preceded C03", input.Order)
 				}
 				if input.Order == 2501 {
+					// Earlier personal kills can also freeze unrelated relic-drop
+					// decisions. Measure only these two source reports, not the
+					// entire character's history of quest and relic transactions.
+					if err := store.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM quest_fact_receipts WHERE character_id=? AND event_id LIKE 'native-combat/%'`, character.ID).Scan(&earlierFacts); err != nil {
+						t.Fatal(err)
+					}
 					publishedMu.Lock()
 					published = nil
 					publishedMu.Unlock()
@@ -208,9 +215,10 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 				}
 			}
 			var facts, allocations int
-			if err := store.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM quest_fact_receipts WHERE character_id=?`, character.ID).Scan(&facts); err != nil {
+			if err := store.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM quest_fact_receipts WHERE character_id=? AND event_id LIKE 'native-combat/%'`, character.ID).Scan(&facts); err != nil {
 				t.Fatal(err)
 			}
+			facts -= earlierFacts
 			if err := store.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM quest_loot_allocations WHERE character_id=?`, character.ID).Scan(&allocations); err != nil {
 				t.Fatal(err)
 			}

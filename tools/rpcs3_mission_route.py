@@ -317,7 +317,11 @@ def main():
                     try:
                         view_args = [] if hop.get('preserve_view') else [
                             '--expect-angles', *actor['angles'], '--angles', *hop['angles']]
-                        remote.ctl('memory', 'actor', '--physics-component', actor['physics']['component'],
+                        # The native component pool can compact during the
+                        # released verification frame. Auto resolution pins the
+                        # same player lifetime and rechecks its unique live body;
+                        # an explicit stale component would reject that readback.
+                        remote.ctl('memory', 'actor', '--physics-component', 'auto',
                                    '--expect', *actor['position'], '--position', *hop['position'],
                                    *view_args, '--output', evidence)
                     except Exception as exc:

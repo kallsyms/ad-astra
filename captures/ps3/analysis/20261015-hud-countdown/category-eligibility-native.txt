@@ -1,0 +1,676 @@
+Destiny 1 PS3 1.24 objective category1/5 eligibility
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Patch manifest: progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json
+Ghidra12.0.4 existing destiny/EBOOT.1.24.elf; -readOnly -noanalysis; changes discarded.
+Ghidra decompilation is supplemental. Original instructions below are authoritative.
+Known decompiler artifacts:00136b68 falsely prints unconditional -1 despite raw stack copy;
+001dac78 fails to model one loop induction correctly. Use the raw PPC search bounds.
+
+=== ghidra-category-player-gate-confirmed.log ===
+INFO  GhidraDecompileRanges.java> program=EBOOT.1.24.elf sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes.
+INFO  GhidraDecompileRanges.java> normalize 00136a40 old=48c61fd5 target=00d98a14
+INFO  GhidraDecompileRanges.java> FUNCTION 00136a3c END 00136b20
+INFO  GhidraDecompileRanges.java>
+void inspect_00136a3c(uint *param_1,uint param_2)
+
+{
+  uint uVar1;
+  int iVar2;
+  uint uVar3;
+
+  uVar3 = 0xffffffff;
+  if (param_2 != 0xffffffff) {
+    uVar1 = param_2 & 0xffff;
+    iVar2 = FUN_001094f8(&DAT_01a1d720,uVar1);
+    if ((iVar2 != 0) && (uVar1 != 0xffff)) {
+      uVar3 = *(uint *)(DAT_01a1d728 + DAT_01a1d738 + DAT_01a1d73c * uVar1) & DAT_01a1d740;
+      if ((DAT_01a1d750 & 0x40000000) == 0x40000000) {
+        uVar3 = (DAT_01a1d750 & 0x3fff) << 0xd | (uVar3 & 7) << 0x1b | 0x80000000;
+      }
+      else {
+        uVar3 = (DAT_01a1d750 & 0x3ff) << 0xd | (uVar3 & 0xff) << 0x17;
+      }
+      uVar3 = uVar3 | param_2 & 0x1fff;
+    }
+  }
+  *param_1 = uVar3;
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> FUNCTION 0012e764 END 0012e79c
+INFO  GhidraDecompileRanges.java>
+void inspect_0012e764(void)
+
+{
+  (*(code *)**(undefined4 **)(*g_activity_client_manager_interface + 0x98))();
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> normalize 00136b6c old=48c61eb9 target=00d98a24
+INFO  GhidraDecompileRanges.java> FUNCTION 00136b68 END 00136bac
+INFO  GhidraDecompileRanges.java>
+void inspect_00136b68(undefined4 *param_1)
+
+{
+  undefined8 uVar1;
+  undefined1 auStack_10 [16];
+
+  uVar1 = inspect_0012e764();
+  if ((int)uVar1 != -1) {
+    inspect_00136a3c(auStack_10,uVar1);
+  }
+  *param_1 = 0xffffffff;
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> normalize 003a68c4 old=489f2149 target=00d98a0c
+INFO  GhidraDecompileRanges.java> FUNCTION 003a68c0 END 003a6cec
+INFO  GhidraDecompileRanges.java>
+void inspect_003a68c0(uint *param_1)
+
+{
+  char cVar1;
+  char cVar2;
+  uint uVar3;
+  undefined8 uVar4;
+  int iVar5;
+  int iVar6;
+  uint uVar7;
+  char cVar10;
+  char *pcVar8;
+  int iVar9;
+  int iVar11;
+  uint uVar12;
+  uint *puVar13;
+  uint uVar14;
+  uint uStack_70;
+  uint uStack_6c;
+  undefined1 auStack_68 [4];
+  undefined1 auStack_64 [4];
+  undefined1 auStack_60 [4];
+  undefined1 auStack_5c [4];
+  undefined1 auStack_58 [4];
+  uint uStack_54;
+  undefined1 auStack_50 [8];
+  undefined1 auStack_48 [72];
+
+  uVar14 = (int)*param_1 >> 0xd;
+  iVar11 = *DAT_01896d50 + ((uVar14 >> 0x12 | 0x3ff) & uVar14) * 0x40;
+  iVar5 = *(int *)(iVar11 + 0x10) + (*param_1 & 0x1fff) * *(int *)(iVar11 + 0x30);
+  iVar11 = (iVar5 - (*(uint *)(iVar5 + 8) & *(uint *)(iVar11 + 0x34))) + param_1[1];
+  uVar4 = _opd_FUN_0001290c(auStack_50,*(undefined4 *)PTR_DAT_018f1e88);
+  _opd_FUN_0099e380(param_1 + 0x44,uVar4,0x2f0);
+  cVar10 = '\0';
+  cVar1 = *(char *)(param_1 + 0x101);
+  *(undefined1 *)(param_1 + 0x101) = 0;
+  param_1[0x100] = 0;
+  if (*(char *)(param_1 + 0x44) != '\x03') {
+    *(undefined1 *)((int)param_1 + 0x406) = 0;
+  }
+  uVar14 = (int)*param_1 >> 0xd;
+  iVar5 = *DAT_01896d50 + ((uVar14 >> 0x12 | 0x3ff) & uVar14) * 0x40;
+  iVar6 = *(int *)(iVar5 + 0x10) + (*param_1 & 0x1fff) * *(int *)(iVar5 + 0x30);
+  cVar2 = *(char *)((iVar6 - (*(uint *)(iVar6 + 8) & *(uint *)(iVar5 + 0x34))) + param_1[1] + 0x4c);
+  if ((cVar2 == '\x01') || (cVar2 == '\x05')) {
+    iVar5 = func_0x0020f048(param_1);
+    cVar10 = *(char *)(param_1 + 0x101);
+    if (iVar5 != 0) {
+      inspect_00136b68(&uStack_70);
+      if (uStack_70 == 0xffffffff) {
+        cVar10 = '\0';
+        *(undefined1 *)(param_1 + 0x101) = 0;
+      }
+      else {
+        uVar14 = 0;
+        do {
+          inspect_00136a3c(&uStack_6c,uVar14);
+          uVar12 = param_1[0x100];
+          if ((uStack_6c != 0xffffffff) &&
+             (uVar7 = (uint)*(char *)(DAT_01a1d728 + (uStack_6c & 0x1fff) * DAT_01a1d72c + 4),
+             uVar7 != 0xffffffff)) {
+            uVar3 = 1 << (uVar14 & 0x3f);
+            if ((param_1[0xf4] & 1 << (uVar7 & 0x3f)) == 0) {
+              uVar12 = uVar12 & ~uVar3;
+              param_1[0x100] = uVar12;
+            }
+            else {
+              uVar12 = uVar12 | uVar3;
+              param_1[0x100] = uVar12;
+            }
+          }
+          uVar14 = uVar14 + 1;
+        } while ((int)uVar14 < 0x10);
+        cVar10 = (uVar12 & 1 << (*(uint *)(DAT_01a1d728 + (uStack_70 & 0x1fff) * DAT_01a1d72c + 0x4c
+                                          ) & 0x3f)) != 0;
+        *(char *)(param_1 + 0x101) = cVar10;
+      }
+    }
+  }
+  if ((cVar10 == '\0') || (cVar1 != '\0')) {
+    if ((cVar10 == '\0') && (cVar1 != '\0')) {
+      FUN_005f4b14(auStack_60,auStack_5c);
+    }
+  }
+  else {
+    if (*(int *)(iVar11 + 0x60) != -0x7ee3623b) {
+      FUN_005f4b14(auStack_68,auStack_64);
+    }
+    if (*(int *)(iVar11 + 0x5c) == -1) {
+      pcVar8 = (char *)0x0;
+      if (*(int *)(iVar11 + 0x58) != 0) {
+        pcVar8 = (char *)(iVar11 + *(int *)(iVar11 + 0x58) + 0x58);
+      }
+      if ((pcVar8 == (char *)0x0) || (*pcVar8 == '\0')) goto LAB_003a6bd8;
+    }
+    FUN_005f342c(*(int *)(iVar11 + 0x5c),0);
+  }
+LAB_003a6bd8:
+  if ((param_1[0xfc] != 0x811c9dc5) && (iVar5 = FUN_002a2a84(), iVar5 != 0)) {
+    uVar4 = FUN_002a2930();
+    FUN_002a4a88(auStack_48,uVar4,auStack_58);
+    *(undefined1 *)((int)param_1 + 0x405) = auStack_48[0];
+  }
+  iVar5 = 0;
+  puVar13 = param_1;
+  do {
+    FUN_0020f468(&uStack_54,param_1);
+    iVar6 = *DAT_01896d50 +
+            (((uint)((int)uStack_54 >> 0xd) >> 0x12 | 0x3ff) & (int)uStack_54 >> 0xd) * 0x40;
+    uVar14 = *(uint *)(iVar6 + 0x34);
+    iVar9 = *(int *)(iVar6 + 0x10) + (uStack_54 & 0x1fff) * *(int *)(iVar6 + 0x30);
+    uVar12 = *(uint *)(iVar9 + 8);
+    iVar6 = FUN_003a67ac(param_1);
+    *(undefined1 *)((int)puVar13 + 0x151) = *(undefined1 *)(iVar6 + 0x11);
+    *(undefined1 *)((int)puVar13 + 0x185) = *(undefined1 *)((int)param_1 + 0x405);
+    puVar13[0x55] = param_1[0x45];
+    *(undefined1 *)(puVar13 + 0x56) = *(undefined1 *)(param_1 + 0x46);
+    *(undefined2 *)((int)puVar13 + 0x15a) = *(undefined2 *)((int)param_1 + 0x11a);
+    puVar13[0x62] = *(uint *)(iVar11 + 0x54);
+    FUN_0057a7d8(CONCAT44(uStack_54,(int)puVar13 + (0x150 - (iVar9 - (uVar12 & uVar14)))));
+    iVar5 = iVar5 + 1;
+    puVar13 = puVar13 + 0x10;
+  } while (iVar5 < 10);
+  return;
+}
+
+
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)
+
+
+=== ghidra-player-index-join.log ===
+INFO  GhidraDecompileRanges.java> program=EBOOT.1.24.elf sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes.
+INFO  GhidraDecompileRanges.java> normalize 00134db4 old=48c63c6d target=00d98a20
+INFO  GhidraDecompileRanges.java> FUNCTION 00134db0 END 00134ed8
+INFO  GhidraDecompileRanges.java>
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void inspect_00134db0(int param_1,undefined8 *param_2,char param_3,undefined4 param_4,
+                     undefined4 param_5,undefined4 param_6)
+
+{
+  undefined4 *puVar1;
+  int iVar3;
+  longlong lVar2;
+  undefined1 uVar4;
+  undefined8 uVar5;
+  undefined8 uVar6;
+  undefined8 uVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
+  int aiStack_20 [8];
+
+  *(undefined4 *)(param_1 + 0x44) = param_4;
+  *(undefined4 *)(param_1 + 0x48) = param_5;
+  *(undefined4 *)(param_1 + 0x4c) = param_6;
+  uVar5 = param_2[1];
+  uVar6 = param_2[2];
+  uVar7 = param_2[3];
+  *(undefined8 *)(param_1 + 8) = *param_2;
+  *(undefined8 *)(param_1 + 0x10) = uVar5;
+  *(undefined8 *)(param_1 + 0x18) = uVar6;
+  *(undefined8 *)(param_1 + 0x20) = uVar7;
+  uVar6 = param_2[5];
+  uVar5 = param_2[6];
+  *(undefined8 *)(param_1 + 0x28) = param_2[4];
+  *(undefined8 *)(param_1 + 0x30) = uVar6;
+  *(undefined8 *)(param_1 + 0x38) = uVar5;
+  *(byte *)(param_1 + 0x40) = param_3 != '\0' | 2;
+  *(undefined4 *)(param_1 + 0x54) = 0xffffffff;
+  *(undefined4 *)(param_1 + 0x140) = 0xffffffff;
+  *(undefined4 *)(param_1 + 0x144) = 0xffffffff;
+  FUN_0019aa94(param_1 + 0x58);
+  auVar8 = ZEXT416(1);
+  auVar8 = auVar8 | auVar8 << 0x20 | auVar8 << 0x40 | auVar8 << 0x60;
+  auVar9 = vectorConvertFromSignedFixedPointWord(auVar8,0);
+  *(undefined1 *)(param_1 + 0x1a0) = 0;
+  puVar1 = (undefined4 *)(param_1 + 0x180U & 0xfffffff0);
+  *puVar1 = 0;
+  puVar1[1] = 0;
+  puVar1[2] = 0;
+  puVar1[3] = 0;
+  *(undefined1 *)(param_1 + 0x1a1) = 0;
+  auVar8 = vectorConvertFromSignedFixedPointWord(auVar8,0);
+  auVar9 = vectorLogicalAndWithComplement(auVar9,_DAT_010a7700);
+  *(undefined1 (*) [16])(param_1 + 400U & 0xfffffff0) = auVar9;
+  *(undefined4 *)(param_1 + 0x50) = 0xffffffff;
+  auVar8 = vectorLogicalAndWithComplement(auVar8,_DAT_010a7700);
+  *(undefined1 (*) [16])(param_1 + 0xf0U & 0xfffffff0) = auVar8;
+  *(undefined1 *)(param_1 + 0x100) = 0;
+  FUN_0012f134(aiStack_20);
+  *(undefined1 *)(param_1 + 4) = 0xff;
+  if ((aiStack_20[0] != -1) && (iVar3 = FUN_001d56d0(), iVar3 != 0)) {
+    lVar2 = _opd_FUN_001da88c();
+    uVar4 = FUN_001dac78(lVar2 + 8,param_1 + 8);
+    *(undefined1 *)(param_1 + 4) = uVar4;
+  }
+  FUN_001347a8(param_1);
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> normalize 00134edc old=48c63b49 target=00d98a24
+INFO  GhidraDecompileRanges.java> FUNCTION 00134ed8 END 00134f4c
+INFO  GhidraDecompileRanges.java>
+void inspect_00134ed8(int param_1,uint param_2)
+
+{
+  int iVar2;
+  longlong lVar1;
+  undefined1 uVar3;
+  int aiStack_10 [4];
+
+  iVar2 = DAT_01a1d748;
+  *(uint *)(param_1 + 0x48) = param_2;
+  *(uint *)(param_1 + 0x44) = iVar2 << 0xd | param_2 & 0x1fff;
+  FUN_0012f134(aiStack_10);
+  *(undefined1 *)(param_1 + 4) = 0xff;
+  if ((aiStack_10[0] != -1) && (iVar2 = FUN_001d56d0(), iVar2 != 0)) {
+    lVar1 = _opd_FUN_001da88c();
+    uVar3 = FUN_001dac78(lVar1 + 8,param_1 + 8);
+    *(undefined1 *)(param_1 + 4) = uVar3;
+  }
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> normalize 00134f98 old=48c63a8d target=00d98a24
+INFO  GhidraDecompileRanges.java> FUNCTION 00134f94 END 00135038
+INFO  GhidraDecompileRanges.java>
+void inspect_00134f94(int param_1,undefined8 *param_2)
+
+{
+  int iVar2;
+  longlong lVar1;
+  undefined1 uVar3;
+  undefined8 uVar4;
+  undefined8 uVar5;
+  undefined8 uVar6;
+  int aiStack_10 [4];
+
+  *(byte *)(param_1 + 0x40) = *(byte *)(param_1 + 0x40) | 2;
+  uVar4 = param_2[1];
+  uVar5 = param_2[2];
+  uVar6 = param_2[3];
+  *(undefined8 *)(param_1 + 8) = *param_2;
+  *(undefined8 *)(param_1 + 0x10) = uVar4;
+  *(undefined8 *)(param_1 + 0x18) = uVar5;
+  *(undefined8 *)(param_1 + 0x20) = uVar6;
+  uVar5 = param_2[5];
+  uVar4 = param_2[6];
+  *(undefined8 *)(param_1 + 0x28) = param_2[4];
+  *(undefined8 *)(param_1 + 0x30) = uVar5;
+  *(undefined8 *)(param_1 + 0x38) = uVar4;
+  FUN_0012f134(aiStack_10);
+  *(undefined1 *)(param_1 + 4) = 0xff;
+  if ((aiStack_10[0] != -1) && (iVar2 = FUN_001d56d0(), iVar2 != 0)) {
+    lVar1 = _opd_FUN_001da88c();
+    uVar3 = FUN_001dac78(lVar1 + 8,param_1 + 8);
+    *(undefined1 *)(param_1 + 4) = uVar3;
+  }
+  FUN_001347a8(param_1);
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> normalize 001dac7c old=48bbdd99 target=00d98a14
+INFO  GhidraDecompileRanges.java> FUNCTION 001dac78 END 001dad50
+INFO  GhidraDecompileRanges.java>
+uint inspect_001dac78(int param_1,undefined8 param_2)
+
+{
+  int iVar1;
+  uint uVar2;
+  uint uVar3;
+
+  uVar2 = 0;
+  do {
+    uVar3 = uVar2;
+    if ((*(uint *)(param_1 + 0x502c) >> (uVar3 & 0x3f) & 1) != 0) break;
+    uVar2 = uVar3 + 1;
+    uVar3 = 0xffffffff;
+  } while ((int)uVar2 < 0x13);
+  do {
+    uVar2 = 0xffffffff;
+    if ((uVar3 == 0xffffffff) ||
+       (iVar1 = FUN_009a7540(param_1 + uVar3 * 0x250 + 8,param_2,8), uVar2 = uVar3, iVar1 == 0)) {
+      return uVar2;
+    }
+    do {
+      uVar2 = uVar2 + 1;
+      uVar3 = 0xffffffff;
+      if (0x12 < (int)uVar2) break;
+      uVar3 = uVar2;
+    } while ((*(uint *)(param_1 + 0x502c) >> (uVar2 & 0x3f) & 1) == 0);
+  } while( true );
+}
+
+
+INFO  REPORT: Execute script: GhidraFindRefsOnly.java '0x001dac78' '0x0013532c' '0x001353dc'  (HeadlessAnalyzer)
+INFO  SCRIPT: /Users/nickgregory/dev/d1/.d1/hud-countdown-research-20261015/GhidraFindRefsOnly.java (HeadlessAnalyzer)
+INFO  GhidraFindRefsOnly.java> refs_to 001dac78
+INFO  GhidraFindRefsOnly.java>   0033bc44 type=UNCONDITIONAL_CALL op=0 func=FUN_0033b844 @ 0033b844
+INFO  GhidraFindRefsOnly.java>   00337c3c type=UNCONDITIONAL_CALL op=0 func=<none>
+INFO  GhidraFindRefsOnly.java>   0027660c type=UNCONDITIONAL_CALL op=0 func=FUN_002765f8 @ 002765f8
+INFO  GhidraFindRefsOnly.java>   00134ec0 type=UNCONDITIONAL_CALL op=0 func=inspect_00134db0 @ 00134db0
+INFO  GhidraFindRefsOnly.java>   00134f3c type=UNCONDITIONAL_CALL op=0 func=inspect_00134ed8 @ 00134ed8
+INFO  GhidraFindRefsOnly.java>   00135020 type=UNCONDITIONAL_CALL op=0 func=inspect_00134f94 @ 00134f94
+INFO  GhidraFindRefsOnly.java> refs_to_count_shown 6
+INFO  GhidraFindRefsOnly.java> refs_to 0013532c
+INFO  GhidraFindRefsOnly.java>   01868c18 type=DATA op=0 func=<none>
+INFO  GhidraFindRefsOnly.java>   0186d5c8 type=DATA op=0 func=<none>
+INFO  GhidraFindRefsOnly.java>   00efd5cc type=COMPUTED_CALL op=-1 func=FUN_00efd524 @ 00efd524
+INFO  GhidraFindRefsOnly.java>   00f828dc type=COMPUTED_CALL op=-1 func=FUN_00f827fc @ 00f827fc
+INFO  GhidraFindRefsOnly.java> refs_to_count_shown 4
+INFO  GhidraFindRefsOnly.java> refs_to 001353dc
+INFO  GhidraFindRefsOnly.java> refs_to_count_shown 0
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)
+
+
+=== Independent Capstone decoding of original ELF bytes ===
+authority copy then clear local eligibility and local pool mask: 003a6958..003a6988 exclusive
+003a6958 60640000 ori r4, r3, 0
+003a695c 307d0110 addic r3, r29, 0x110
+003a6960 38a002f0 li r5, 0x2f0
+003a6964 485f7a1d bl 0x99e380
+003a6968 887d0110 lbz r3, 0x110(r29)
+003a696c 38800000 li r4, 0
+003a6970 8b7d0404 lbz r27, 0x404(r29)
+003a6974 7c630774 extsb r3, r3
+003a6978 80bd0004 lwz r5, 4(r29)
+003a697c 3063fffd addic r3, r3, -3
+003a6980 989d0404 stb r4, 0x404(r29)
+003a6984 909d0400 stw r4, 0x400(r29)
+
+category1/5 selects eligibility reconstruction: 003a69f0..003a6a48 exclusive
+003a69f0 88a3004c lbz r5, 0x4c(r3)
+003a69f4 7ca50774 extsb r5, r5
+003a69f8 3065ffff addic r3, r5, -1
+003a69fc 2c030000 cmpwi r3, 0
+003a6a00 41820010 beq 0x3a6a10
+003a6a04 3065fffb addic r3, r5, -5
+003a6a08 2c030000 cmpwi r3, 0
+003a6a0c 40820108 bne 0x3a6b14
+003a6a10 63a30000 ori r3, r29, 0
+003a6a14 4be68635 bl 0x20f048
+003a6a18 889d0404 lbz r4, 0x404(r29)
+003a6a1c 2c030000 cmpwi r3, 0
+003a6a20 418200f4 beq 0x3a6b14
+003a6a24 30610070 addic r3, r1, 0x70
+003a6a28 4bd90141 bl 0x136b68
+003a6a2c 80610070 lwz r3, 0x70(r1)
+003a6a30 2c03ffff cmpwi r3, -1
+003a6a34 418200d8 beq 0x3a6b0c
+003a6a38 3f4001a2 lis r26, 0x1a2
+003a6a3c 3bc00000 li r30, 0
+003a6a40 335ad720 addic r26, r26, -0x28e0
+003a6a44 3b200001 li r25, 1
+
+project membership group bits to native pool slots and select current player: 003a6a48..003a6b14 exclusive
+003a6a48 63c40000 ori r4, r30, 0
+003a6a4c 30610074 addic r3, r1, 0x74
+003a6a50 4bd8ffed bl 0x136a3c
+003a6a54 80810074 lwz r4, 0x74(r1)
+003a6a58 80bd0400 lwz r5, 0x400(r29)
+003a6a5c 2c04ffff cmpwi r4, -1
+003a6a60 4182005c beq 0x3a6abc
+003a6a64 548304fe clrlwi r3, r4, 0x13
+003a6a68 809a000c lwz r4, 0xc(r26)
+003a6a6c 7c6321d6 mullw r3, r3, r4
+003a6a70 809a0008 lwz r4, 8(r26)
+003a6a74 7c641814 addc r3, r4, r3
+003a6a78 78630020 clrldi r3, r3, 0x20
+003a6a7c 88830004 lbz r4, 4(r3)
+003a6a80 7c840774 extsb r4, r4
+003a6a84 2c04ffff cmpwi r4, -1
+003a6a88 41820034 beq 0x3a6abc
+003a6a8c 7f232030 slw r3, r25, r4
+003a6a90 80dd03d0 lwz r6, 0x3d0(r29)
+003a6a94 7f24f030 slw r4, r25, r30
+003a6a98 7cc31838 and r3, r6, r3
+003a6a9c 2c030000 cmpwi r3, 0
+003a6aa0 41820010 beq 0x3a6ab0
+003a6aa4 7ca52378 or r5, r5, r4
+003a6aa8 90bd0400 stw r5, 0x400(r29)
+003a6aac 48000010 b 0x3a6abc
+003a6ab0 7c8320f8 nor r3, r4, r4
+003a6ab4 7ca51838 and r5, r5, r3
+003a6ab8 90bd0400 stw r5, 0x400(r29)
+003a6abc 33de0001 addic r30, r30, 1
+003a6ac0 7fde07b4 extsw r30, r30
+003a6ac4 2c1e0010 cmpwi r30, 0x10
+003a6ac8 4180ff80 blt 0x3a6a48
+003a6acc 80610070 lwz r3, 0x70(r1)
+003a6ad0 809a000c lwz r4, 0xc(r26)
+003a6ad4 546304fe clrlwi r3, r3, 0x13
+003a6ad8 7c6321d6 mullw r3, r3, r4
+003a6adc 809a0008 lwz r4, 8(r26)
+003a6ae0 7c641814 addc r3, r4, r3
+003a6ae4 38800000 li r4, 0
+003a6ae8 78630020 clrldi r3, r3, 0x20
+003a6aec 8063004c lwz r3, 0x4c(r3)
+003a6af0 7f231830 slw r3, r25, r3
+003a6af4 7ca31838 and r3, r5, r3
+003a6af8 2c030000 cmpwi r3, 0
+003a6afc 41820008 beq 0x3a6b04
+003a6b00 63240000 ori r4, r25, 0
+003a6b04 989d0404 stb r4, 0x404(r29)
+003a6b08 4800000c b 0x3a6b14
+003a6b0c 38800000 li r4, 0
+003a6b10 989d0404 stb r4, 0x404(r29)
+
+category1/5 false eligibility suppresses HUD timer for output phase1/3: 003a7cac..003a7d10 exclusive
+003a7cac 8863004c lbz r3, 0x4c(r3)
+003a7cb0 7c630774 extsb r3, r3
+003a7cb4 3083ffff addic r4, r3, -1
+003a7cb8 2c040000 cmpwi r4, 0
+003a7cbc 41820010 beq 0x3a7ccc
+003a7cc0 3063fffb addic r3, r3, -5
+003a7cc4 2c030000 cmpwi r3, 0
+003a7cc8 408200dc bne 0x3a7da4
+003a7ccc 88780404 lbz r3, 0x404(r24)
+003a7cd0 2c030000 cmpwi r3, 0
+003a7cd4 408200d0 bne 0x3a7da4
+003a7cd8 88b70025 lbz r5, 0x25(r23)
+003a7cdc 7ca50774 extsb r5, r5
+003a7ce0 3065ffff addic r3, r5, -1
+003a7ce4 2c030000 cmpwi r3, 0
+003a7ce8 41820010 beq 0x3a7cf8
+003a7cec 3065fffd addic r3, r5, -3
+003a7cf0 2c030000 cmpwi r3, 0
+003a7cf4 4082001c bne 0x3a7d10
+003a7cf8 3860ffff li r3, -1
+003a7cfc 38800001 li r4, 1
+003a7d00 90770110 stw r3, 0x110(r23)
+003a7d04 9bf70026 stb r31, 0x26(r23)
+003a7d08 98970025 stb r4, 0x25(r23)
+003a7d0c 48000098 b 0x3a7da4
+
+native player constructor stores separately supplied pool/controller field: 00134dc0..00134ddc exclusive
+00134dc0 607f0000 ori r31, r3, 0
+00134dc4 54a5063e clrlwi r5, r5, 0x18
+00134dc8 38600000 li r3, 0
+00134dcc 2c050000 cmpwi r5, 0
+00134dd0 90df0044 stw r6, 0x44(r31)
+00134dd4 90ff0048 stw r7, 0x48(r31)
+00134dd8 911f004c stw r8, 0x4c(r31)
+
+native player constructor copies first network identity bytes: 00134ddc..00134dfc exclusive
+00134ddc e8c40000 ld r6, 0(r4)
+00134de0 e8e40008 ld r7, 8(r4)
+00134de4 e9040010 ld r8, 0x10(r4)
+00134de8 e9240018 ld r9, 0x18(r4)
+00134dec f8df0008 std r6, 8(r31)
+00134df0 f8ff0010 std r7, 0x10(r31)
+00134df4 f91f0018 std r8, 0x18(r31)
+00134df8 f93f0020 std r9, 0x20(r31)
+
+native player constructor resolves membership group index into+04: 00134e90..00134ecc exclusive
+00134e90 989f0100 stb r4, 0x100(r31)
+00134e94 4bffa2a1 bl 0x12f134
+00134e98 80610070 lwz r3, 0x70(r1)
+00134e9c 9bdf0004 stb r30, 4(r31)
+00134ea0 2c03ffff cmpwi r3, -1
+00134ea4 41820024 beq 0x134ec8
+00134ea8 480a0829 bl 0x1d56d0
+00134eac 2c030000 cmpwi r3, 0
+00134eb0 41820018 beq 0x134ec8
+00134eb4 480a59d9 bl 0x1da88c
+00134eb8 30630008 addic r3, r3, 8
+00134ebc 309f0008 addic r4, r31, 8
+00134ec0 480a5db9 bl 0x1dac78
+00134ec4 987f0004 stb r3, 4(r31)
+00134ec8 63e30000 ori r3, r31, 0
+
+native player handle replacement resolves membership group index into+04: 00134f0c..00134f44 exclusive
+00134f0c 4bffa229 bl 0x12f134
+00134f10 3860ffff li r3, -1
+00134f14 987f0004 stb r3, 4(r31)
+00134f18 80610070 lwz r3, 0x70(r1)
+00134f1c 2c03ffff cmpwi r3, -1
+00134f20 41820024 beq 0x134f44
+00134f24 480a07ad bl 0x1d56d0
+00134f28 2c030000 cmpwi r3, 0
+00134f2c 41820018 beq 0x134f44
+00134f30 480a595d bl 0x1da88c
+00134f34 30630008 addic r3, r3, 8
+00134f38 309f0008 addic r4, r31, 8
+00134f3c 480a5d3d bl 0x1dac78
+00134f40 987f0004 stb r3, 4(r31)
+
+native player identity replacement resolves membership group index into+04: 00134ff0..00135028 exclusive
+00134ff0 4bffa145 bl 0x12f134
+00134ff4 3860ffff li r3, -1
+00134ff8 987f0004 stb r3, 4(r31)
+00134ffc 80610070 lwz r3, 0x70(r1)
+00135000 2c03ffff cmpwi r3, -1
+00135004 41820024 beq 0x135028
+00135008 480a06c9 bl 0x1d56d0
+0013500c 2c030000 cmpwi r3, 0
+00135010 41820018 beq 0x135028
+00135014 480a5879 bl 0x1da88c
+00135018 30630008 addic r3, r3, 8
+0013501c 309f0008 addic r4, r31, 8
+00135020 480a5c59 bl 0x1dac78
+00135024 987f0004 stb r3, 4(r31)
+
+native player+4c independent setter: 0013532c..00135334 exclusive
+0013532c 9083004c stw r4, 0x4c(r3)
+00135330 4e800020 blr
+
+active membership wrapper accessor: 001da88c..001da894 exclusive
+001da88c 30630068 addic r3, r3, 0x68
+001da890 4e800020 blr
+
+reserved group search by eight network identity bytes, indices0..18: 001dac78..001dad58 exclusive
+001dac78 7c0802a6 mflr r0
+001dac7c 48bbdd99 bl 0xd98a14
+001dac80 f821ff61 stdu r1, -0xa0(r1)
+001dac84 f80100b0 std r0, 0xb0(r1)
+001dac88 607d0000 ori r29, r3, 0
+001dac8c 3b80ffff li r28, -1
+001dac90 609e0000 ori r30, r4, 0
+001dac94 38c00000 li r6, 0
+001dac98 639f0000 ori r31, r28, 0
+001dac9c 80bd502c lwz r5, 0x502c(r29)
+001daca0 7ca33430 srw r3, r5, r6
+001daca4 546307fe clrlwi r3, r3, 0x1f
+001daca8 2c030000 cmpwi r3, 0
+001dacac 4182000c beq 0x1dacb8
+001dacb0 60dc0000 ori r28, r6, 0
+001dacb4 48000014 b 0x1dacc8
+001dacb8 30c60001 addic r6, r6, 1
+001dacbc 7cc607b4 extsw r6, r6
+001dacc0 2c060013 cmpwi r6, 0x13
+001dacc4 4180ffdc blt 0x1daca0
+001dacc8 63fb0000 ori r27, r31, 0
+001daccc 2c1cffff cmpwi r28, -1
+001dacd0 4182007c beq 0x1dad4c
+001dacd4 1c7c0250 mulli r3, r28, 0x250
+001dacd8 63c40000 ori r4, r30, 0
+001dacdc 7c7d1814 addc r3, r29, r3
+001dace0 38a00008 li r5, 8
+001dace4 30630008 addic r3, r3, 8
+001dace8 78630020 clrldi r3, r3, 0x20
+001dacec 487cc855 bl 0x9a7540
+001dacf0 2c030000 cmpwi r3, 0
+001dacf4 4082000c bne 0x1dad00
+001dacf8 639b0000 ori r27, r28, 0
+001dacfc 48000050 b 0x1dad4c
+001dad00 30dc0001 addic r6, r28, 1
+001dad04 63e50000 ori r5, r31, 0
+001dad08 839d502c lwz r28, 0x502c(r29)
+001dad0c 7cc607b4 extsw r6, r6
+001dad10 2c060013 cmpwi r6, 0x13
+001dad14 4080002c bge 0x1dad40
+001dad18 7f833430 srw r3, r28, r6
+001dad1c 546307fe clrlwi r3, r3, 0x1f
+001dad20 2c030000 cmpwi r3, 0
+001dad24 4182000c beq 0x1dad30
+001dad28 60c50000 ori r5, r6, 0
+001dad2c 48000014 b 0x1dad40
+001dad30 30c60001 addic r6, r6, 1
+001dad34 7cc607b4 extsw r6, r6
+001dad38 2c060013 cmpwi r6, 0x13
+001dad3c 4180ffdc blt 0x1dad18
+001dad40 60bc0000 ori r28, r5, 0
+001dad44 2c1cffff cmpwi r28, -1
+001dad48 4082ff8c bne 0x1dacd4
+001dad4c 63630000 ori r3, r27, 0
+001dad50 382100a0 addi r1, r1, 0xa0
+001dad54 48bbdd10 b 0xd98a64
+
+connected group mask accessor: 001dab84..001dab94 exclusive
+001dab84 80635028 lwz r3, 0x5028(r3)
+001dab88 7c632430 srw r3, r3, r4
+001dab8c 546307fe clrlwi r3, r3, 0x1f
+001dab90 4e800020 blr
+
+entity-recipient mask accessor: 001dabd0..001dabe0 exclusive
+001dabd0 80635030 lwz r3, 0x5030(r3)
+001dabd4 7c632430 srw r3, r3, r4
+001dabd8 546307fe clrlwi r3, r3, 0x1f
+001dabdc 4e800020 blr
+
+current local player lookup retains resolved handle; corrects decompiler artifact: 00136b68..00136bac exclusive
+00136b68 7c0802a6 mflr r0
+00136b6c 48c61eb9 bl 0xd98a24
+00136b70 f821ff81 stdu r1, -0x80(r1)
+00136b74 f8010090 std r0, 0x90(r1)
+00136b78 3880ffff li r4, -1
+00136b7c 607f0000 ori r31, r3, 0
+00136b80 90810070 stw r4, 0x70(r1)
+00136b84 4bff7be1 bl 0x12e764
+00136b88 2c03ffff cmpwi r3, -1
+00136b8c 41820010 beq 0x136b9c
+00136b90 60640000 ori r4, r3, 0
+00136b94 30610070 addic r3, r1, 0x70
+00136b98 4bfffea5 bl 0x136a3c
+00136b9c 80610070 lwz r3, 0x70(r1)
+00136ba0 907f0000 stw r3, 0(r31)
+00136ba4 38210080 addi r1, r1, 0x80
+00136ba8 48c61ee0 b 0xd98a88

@@ -26,9 +26,10 @@ func buildMissionProgressionWorldBody(c db.Character, values [][3]int32, publish
 	if publishInteger {
 		w.WriteUint(uint64(uint32(c.Level)^0x80000000), 32)
 	}
-	for range 2 {
+	fractionalLevel := float32(c.Level) + fraction
+	for _, value := range []float32{fractionalLevel, characterEffectiveRank(fractionalLevel, c.Light)} {
 		w.WriteBit(true)
-		w.WriteUint(uint64(math.Float32bits(float32(c.Level)+fraction)), 32)
+		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}
 	for range 13 {
 		w.WriteBit(false)

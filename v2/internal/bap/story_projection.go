@@ -236,6 +236,15 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				index: len(publication.builder.current) - 1, state: object, deadlineUnixMilli: command.ObjectTimerDeadlineUnixMilli,
 			})
 		}
+		if command.ObjectiveTimerDeadlineUnixMilli != 0 {
+			objective, ok := state.(PlayerObjectiveState)
+			if !ok || objective.Timer == nil {
+				return fmt.Errorf("objective deadline requires objective timer authority")
+			}
+			publication.builder.objectiveTimers = append(publication.builder.objectiveTimers, missionObjectiveTimerPublication{
+				index: len(publication.builder.current) - 1, state: objective, deadlineUnixMilli: command.ObjectiveTimerDeadlineUnixMilli,
+			})
+		}
 		if cinematic, ok := state.(CinematicSensorState); ok {
 			publication.builder.cinematics = append(publication.builder.cinematics, missionCinematicPublication{index: len(publication.builder.current) - 1, state: cinematic})
 		}

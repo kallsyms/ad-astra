@@ -12,19 +12,20 @@ type storyPublicationGuard interface {
 // storySensorCommand names an authored controller. Role identifies its current
 // mission service binding; it is not a connection arrival ordinal.
 type storySensorCommand struct {
-	Role                         int
-	Registry                     uint32
-	Name                         string
-	Family                       int
-	State                        missionSensorState
-	Restart                      bool
-	RetainWorld                  bool // Retain explicitly mission-owned world authority after its whole write succeeds.
-	PlayerTokens                 *[]uint32
-	ActorArguments               []ActorRouteArgument  // Merge named expression/scalar inputs into an existing actor.
-	DeviceTargets                []DeviceChannelTarget // Merge targets into family4 or family22 device channels.
-	ObjectTimerDeadlineUnixMilli int64
-	SampleObjectTimer            bool // Bind the explicit object timer to its final publication tick.
-	PublicationGuard             storyPublicationGuard
+	Role                            int
+	Registry                        uint32
+	Name                            string
+	Family                          int
+	State                           missionSensorState
+	Restart                         bool
+	RetainWorld                     bool // Retain explicitly mission-owned world authority after its whole write succeeds.
+	PlayerTokens                    *[]uint32
+	ActorArguments                  []ActorRouteArgument  // Merge named expression/scalar inputs into an existing actor.
+	DeviceTargets                   []DeviceChannelTarget // Merge targets into family4 or family22 device channels.
+	ObjectTimerDeadlineUnixMilli    int64
+	ObjectiveTimerDeadlineUnixMilli int64 // Bind a family32 timer to the final publication clock.
+	SampleObjectTimer               bool  // Bind the explicit object timer to its final publication tick.
+	PublicationGuard                storyPublicationGuard
 }
 
 func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {

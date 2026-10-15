@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "mission": "Mars Patrol: measured Barrens Warsat post-landing floor",
+  "selector_hex": "0892aed6f70810d7e5ee830d",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Actual October4 Current144 floor8.46m southwest of first source Warsat; provenance is captures/rpcs3/analysis/20261015-sleeper-warsats/mars-postlanding-provenance.json. Require actual live source event and wait at least26s after deployment BEFORE this hop: the initial18.6m prelanding approach was displaced out of interaction range. Then use ordinary short approach and heldSquare at the landed edge. Assisted travel, not event completion.",
+  "hops": [
+    {
+      "id": "barrens-warsat-postlanding-floor",
+      "position": [581.5466918945312, -516.4374389648438, -3.6677207946777344],
+      "angles": [0.734, 0.0],
+      "from_bubble": 144,
+      "required_loaded_bubble": 144,
+      "to_bubble": 144,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 2,
+      "actions": [{"kind": "stick", "control": "left", "x": 0, "y": -1, "seconds": 0.05}],
+      "note": "Source Warsat is(587.815,-510.780,-3.152); that landmark never supplies floor qualification. Use actual native deployment and controller Ghost interaction."
+    }
+  ]
+}

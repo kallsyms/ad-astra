@@ -128,11 +128,11 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		if next.Timer == nil {
 			next.Timer = old.Timer
 		}
-		if next.Unknown2C == nil {
-			next.Unknown2C = old.Unknown2C
+		if next.ShowTimer == nil {
+			next.ShowTimer = old.ShowTimer
 		}
-		if next.Unknown2C0 == nil {
-			next.Unknown2C0 = old.Unknown2C0
+		if next.PlayerMask == nil {
+			next.PlayerMask = old.PlayerMask
 		}
 		if next.Unknown2C4 == nil {
 			next.Unknown2C4 = old.Unknown2C4
@@ -347,8 +347,8 @@ func mergeSquadSensorState(old, next SquadSensorState) SquadSensorState {
 	if next.Unknown4C == nil {
 		next.Unknown4C = old.Unknown4C
 	}
-	if next.Unknown50 == nil {
-		next.Unknown50 = old.Unknown50
+	if next.PlacementSource == nil {
+		next.PlacementSource = old.PlacementSource
 	}
 	if next.Unknown58 == nil {
 		next.Unknown58 = old.Unknown58

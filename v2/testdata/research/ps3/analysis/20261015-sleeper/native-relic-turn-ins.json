@@ -1,0 +1,127 @@
+{
+  "source": "Native RPCS3 PS3 1.24 Gunsmith UI, 2026-10-15",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "server_binary_sha256": "f98d516512a022d649c6e649fc4fd0f055348ec3e39c6abf6832e93175cff5a4",
+  "qualification": "All four DVALIN items were explicitly prepared. The reassembled core was produced by actual native repair selections; its original core and four component histories were prepared as detailed in native-core-reactivation.json. This records actual vendor interactions, not natural drops or complete quest-chain gameplay.",
+  "native_requests": [
+    {
+      "context": 225,
+      "frame_order": 1049,
+      "payload_hex": "03889980018000800000f100",
+      "vendor": 25,
+      "event": 1,
+      "action": 0,
+      "sale": 241
+    },
+    {
+      "context": 229,
+      "frame_order": 1073,
+      "payload_hex": "03889980028000800000f200",
+      "vendor": 25,
+      "event": 2,
+      "action": 0,
+      "sale": 242
+    },
+    {
+      "context": 231,
+      "frame_order": 1082,
+      "payload_hex": "03889980038000800000f300",
+      "vendor": 25,
+      "event": 3,
+      "action": 0,
+      "sale": 243
+    },
+    {
+      "context": 233,
+      "frame_order": 1092,
+      "payload_hex": "03889980048000800000f500",
+      "vendor": 25,
+      "event": 4,
+      "action": 0,
+      "sale": 245
+    },
+    {
+      "context": 241,
+      "frame_order": 1136,
+      "payload_hex": "03889980108000800000f000",
+      "vendor": 25,
+      "event": 16,
+      "action": 0,
+      "sale": 240
+    }
+  ],
+  "receipts": [
+    {
+      "event_id": "relic-turn-in/37355",
+      "raw_kind": 37355,
+      "claimed_at_unix_milli": 1792082608639,
+      "available_at_unix_milli": null,
+      "retired_keys": [
+        "60000021f00091f9"
+      ]
+    },
+    {
+      "event_id": "relic-turn-in/37357",
+      "raw_kind": 37357,
+      "claimed_at_unix_milli": 1792082625768,
+      "available_at_unix_milli": null,
+      "retired_keys": [
+        "60000021f00091fa"
+      ]
+    },
+    {
+      "event_id": "relic-turn-in/37359",
+      "raw_kind": 37359,
+      "claimed_at_unix_milli": 1792082631253,
+      "available_at_unix_milli": null,
+      "retired_keys": [
+        "60000021f00091fb"
+      ]
+    },
+    {
+      "event_id": "relic-turn-in/37372",
+      "raw_kind": 37372,
+      "claimed_at_unix_milli": 1792082636723,
+      "available_at_unix_milli": 1792141200000,
+      "retired_keys": [
+        "60000021f00091fc"
+      ]
+    },
+    {
+      "event_id": "relic-turn-in/37353",
+      "raw_kind": 37353,
+      "claimed_at_unix_milli": 1792082669537,
+      "available_at_unix_milli": null,
+      "retired_keys": [
+        "60000021f00091f8"
+      ]
+    }
+  ],
+  "result": {
+    "all_five_inputs_retired": true,
+    "gunsmith_reputation_per_dvalin": 200,
+    "visible": "Each relic turn-in displayed +200 Gunsmith reputation. After the final dialog, the ordinary Gunsmith inventory appeared with no Sleeper quest offer.",
+    "before_reset": {
+      "native_scalar_runtime793_source72": 0,
+      "history_runtime5080_source1221": 1,
+      "final_quest39031_owned": false,
+      "qualification": "Core availability deadline remained in the future; the original receipt is preserved independently before synthetic clock preparation."
+    },
+    "gunsmith_reputation_slot27_after": [
+      800,
+      800,
+      800
+    ],
+    "gunsmith_reputation_slot27_before": "No stored row; the first earned grant initializes it."
+  },
+  "arrival": {
+    "route": "tools/input_examples/routes/tower_gunsmith.json",
+    "position": [
+      36.209251403808594,
+      10.808700561523438,
+      2.503854751586914
+    ],
+    "current": 24,
+    "visible": "Banshee-44 Gunsmith and Square Approach prompt"
+  }
+}

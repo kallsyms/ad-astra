@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_spans": [
+    {
+      "address": "008b373c",
+      "meaning": "selected-user age getter",
+      "hex": "7c0802a6484e52e1f821ff81f8010090607f00003c6001b73bc000003063af7863e400004be8d5fd2c030000418200443c6001b77be445e47be636643063b0607c8430143ca001a27c63201430c5d670787f00208885d670e86600082c040000"
+    },
+    {
+      "address": "008b3858",
+      "meaning": "binary normalization and digital timestamp update",
+      "hex": "634400007cd420ae2c8600012f0600004099000c62e5000040840010634500004099000860c500007c64081430840001786300207c8407b42804000298a300f04180ffc463440000602500006286000060270000891400042c8800012f0800004099000c62e3000040840010634300004099000861030000986500f4a106001a62e300002c8800012f080000409900084084001063430000409900086103000030840001b067010a3294000130a5000130c600022804001530e700024180ff98329d0040308100f06283000038a000c0480f3c192c0300004182003462830000308100f038a000bc480eaa413c6001a23083d6708863d6702c030000e8640008408200084b852cbdf8760200"
+    },
+    {
+      "address": "008b3990",
+      "meaning": "stick-category hysteresis, analog timestamp and monotonic combined minimum",
+      "hex": "a0c604a07ce707347e0700d07e1007348172010860cc0000a13302a22c8b0002a15302a42f0b00002f8b0001409a00087d8638147d2907347d8c07347e8900d02c09000041800008613400007e8307347c0360004181002c7d4307342c0300007c8300d041800008606400007c8307347c0360004181000c63430000480000906343000060640000418500104099004c409d001c480000242c0b0003408100282c0b00044081002c4800003060e30000606400004800002460e40000620300004800001860e30000620400004800000c62040000608300007c0918004181001c7d450734386000037c0520004181000862e30000480000187d450734386000047c052000418100083860000231080001907104cc325200043273000428080002323100044180feec33bd0108308104cc63a3000038a00008480f3a792c0300004182003463a30000308104cc38a00008480ea8a13c6001a23083d6708863d6702c030000e8640008408200084b852b1df87602104baa22192c0300244082001cebb60210e87602007c3d184040810008607d000048000018ebb60200e87602107c23e84040810008607d0000e87602187c23e84040810008607d000063830000fbb6021863c40000"
+    },
+    {
+      "address": "0035eb34",
+      "meaning": "gameplay and other-stage inactivity predicate",
+      "hex": "3880001238600003909900004bfd3ad52c030000418201084bff71d1607b00004bff7a6d607e00004bdd1aa93ba000002c03ffff63b700004182000c48554bcd607d00004bffb3cd607c00004bffb38562fa00002c1b00244182002c2c1b001b4182000c2c1b0017408200b44bdc82c538800013834300a07f5a07b490990000480000844bdc82ad8363007c2c1c00007f7b07b4418100182c1cfffe408100582c1cffff4081004c480000182c1c0001408100202c1c000240810028480000384bdc8271834300947f5a07b4480000284bdc8261834300987f5a07b4480000184bdc82518343009c7f5a07b44800000862fa00002c3b00004182000c7c3ed8404081001c2c3a0000418200147c3dd0404081000c3be000024800000c"
+    },
+    {
+      "address": "00130604",
+      "meaning": "selected-user source",
+      "hex": "3c60018980637c488063033c7c6307b44e800020"
+    },
+    {
+      "address": "00126e64",
+      "meaning": "configuration source",
+      "hex": "3c6001a28063d2e4306330e04e800020"
+    },
+    {
+      "address": "00740d5c",
+      "meaning": "active-user entry",
+      "hex": "78842ea47c6320147863002088630008546307fe4e800020"
+    },
+    {
+      "address": "00340194",
+      "meaning": "world-controller source",
+      "hex": "3c8001ac386000003084c898808400042c04000041820008608300004e800020"
+    },
+    {
+      "address": "00355d3c",
+      "meaning": "stage field",
+      "hex": "806401187c6307b4e80100807c0803a6382100704e800020"
+    },
+    {
+      "address": "00359f44",
+      "meaning": "effective threshold substate",
+      "hex": "7c0802a648a3eaddf821ff81f8010090386000033be0ffff4bfd86b92c030000418200283c6001ac63e4000033e3d4b8807f1f2c2c0300024082000c809f1f347c8407b4609f000063e300003821008048a3eaf4"
+    },
+    {
+      "address": "003565c0",
+      "meaning": "stage start and clock subtraction",
+      "hex": "7c0802a648a42461f821ff81f80100904bfe9bc5607f0000386000002c1f0000418200283c6001a2ebff01203083d6708863d6702c030000e8640008408200084bdb00197c7f181038210080"
+    },
+    {
+      "address": "00106618",
+      "meaning": "fallback thread-local extended millisecond clock",
+      "hex": "f821ff917c0802a6f80100804bfb6dbd3ca0019f60660000e86d9114388000005467003e80a5bf2c60c300007ca51810e86d911478a500207c2538404080000838800001788407c67c632014786307c47c632b78f86d9114e80100807c0803a6382100704e800020"
+    },
+    {
+      "address": "000bd3e0",
+      "meaning": "system microseconds conversion to milliseconds",
+      "hex": "f821ff917c0802a6f801008048fe6b893c80012de884bed87c6418927c633e7478640fe07c63201478630020e80100807c0803a6"
+    }
+  ],
+  "opcode_guards": {
+    "00130604": "3c600189",
+    "0013060c": "8063033c",
+    "00126e68": "8063d2e4",
+    "00126e6c": "306330e0",
+    "00355d3c": "80640118",
+    "008b3b08": "2c030024",
+    "008b3b18": "7c3d1840",
+    "008b3b20": "607d0000",
+    "008b3b50": "fbb60218",
+    "008b395c": "4b852cbd",
+    "008b3afc": "4b852b1d",
+    "0035ec40": "7c3dd040"
+  },
+  "input_monitor": {
+    "user_stride": 320,
+    "digital_timestamp": "01b6b160",
+    "analog_timestamp": "01b6b170",
+    "combined_timestamp": "01b6b178",
+    "digital_normalized_fields": "two prefix bytes;21bytes at source+4;21unsigned shorts at source+1a;each clamped to0/1;remaining comparison buffer zero",
+    "analog_categories": "two signed-short XY pairs, dead-zone/hysteresis categories0..4",
+    "combined_rule": "Gameplay stage36 chooses minimum(digital,analog);stored combined=max(previousCombined,selectedTimestamp). Other stages choose maximum.",
+    "units": "milliseconds"
+  },
+  "fallback": {
+    "ready_flag": "01a1d670",
+    "cached_clock": "01a1d678",
+    "helper": "00106618",
+    "caller_tls_offset": -28396,
+    "base_word": "019ebf2c",
+    "read_only_limit": "PINE-only observation cannot call the helper or identify its caller TLS/current fallback age. Explicit input-clocks-only mode reports category/combined advances and null age/deadline fields."
+  },
+  "thresholds": {
+    "config_source": "*(01a1d2e4)+30e0",
+    "stage_minimum_offset": 124,
+    "raw_state": "01abf3e4",
+    "raw_state_required": 2,
+    "effective_state": "01abf3ec",
+    "effective_state_offsets": {
+      "0": 148,
+      "1": 152,
+      "2": 156
+    },
+    "comparison": "strict unsigned age>nonzero threshold;stage threshold zero means no minimum",
+    "retail_numeric_defaults": null
+  },
+  "dynamic": {
+    "qualified": false,
+    "prevention_guarantee": false,
+    "first_dread_probe": "rejected cached-clock readiness before any comparison",
+    "memory_writes": 0,
+    "controls_sent": 0
+  }
+}

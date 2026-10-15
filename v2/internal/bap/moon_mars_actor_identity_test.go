@@ -32,7 +32,7 @@ type moonMarsIdentityActor struct {
 
 func loadMoonMarsIdentityFixture(t *testing.T, name string, value any) {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/" + name)
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +169,7 @@ func assertMoonMarsResolvedIdentity(t *testing.T, spec authoredStrikeSpec, scene
 // Exercise the actual factory's resolved controller with a captured C12 actor
 // identity. This deliberately does not classify tag2279 or accept retired zero.
 func TestUndyingMindCyclopsCapturedIdentityRoutesToOwnedActor(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261008-strike-trials/undying-cyclops-terminal-getters.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261008-strike-trials/undying-cyclops-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)
 	}

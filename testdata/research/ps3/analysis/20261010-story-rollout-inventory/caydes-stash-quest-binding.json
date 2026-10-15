@@ -1,0 +1,86 @@
+{
+  "format_version": 1,
+  "reviewed_at_utc": "2026-10-11T08:50:32.106347+00:00",
+  "reviewer": "cyclops_identity_re",
+  "scope": "Existing installed investment export and public manifest semantics for ordinary Cayde's Stash 238; no scenario extraction, provisioning, runtime credit or native acceptance.",
+  "decision": "Exact declaration supports a mission-owned opt-in credit for the already active matching 38915 sole objective after trusted normal 238 completion. This is reconstructed completion policy, not a newly recovered numeric activity-event consumer.",
+  "sources": {
+    "quest_catalog": {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "sha256": "d724034dc85479a504f02495706445a05454775800e48ad6d03e5b901349ebc2"
+    },
+    "kind_table": {
+      "tag": "80a5f241",
+      "reference": "80801933",
+      "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+      "row_offset": 73796,
+      "row_hex": "a0596c1e0000000080a62eeb",
+      "raw_row_independently_read": true
+    },
+    "quest_item_selector_export": {
+      "tag": "80a62eeb",
+      "filename": "80a62eeb_ref-80801806_type-10_subtype-00.bin",
+      "sha256": "d707490f79082a0736f6a51e05facb01ff82e91e99c236268ee632d7570d689a",
+      "scope": "Existing reviewed generator output; original item bytes were not reread in this bounded lookup. Selector derives from the typed quest objective array, not the inventory item reference tail."
+    },
+    "public_manifest": {
+      "locator": "a3950x:/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+      "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+      "exact_selected_rows_independently_read": true
+    },
+    "normal_inventory": {
+      "path": "captures/ps3/analysis/20261010-story-rollout-inventory/inventory.json",
+      "sha256": "3d4dd38b5700a0986b182f9eda28281f96525dc702e7300dafc909597bd56f0f"
+    },
+    "completion_flags": {
+      "path": "v2/internal/investment/activity_completion_flags.json",
+      "sha256": "16685fce87b955aaec5cf42ad01188b880acee2f0077499fb722ac0f2394df4d",
+      "installed_source_sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95"
+    }
+  },
+  "quest_step": {
+    "raw_kind": 38915,
+    "public_hash": 2690214942,
+    "name": "Cayde's Stash",
+    "objectives": [
+      {
+        "hash": 4272908578,
+        "target": 1,
+        "selector": 671
+      }
+    ]
+  },
+  "quest_step_hex": {
+    "raw_kind": "9803",
+    "public_hash": "a0596c1e",
+    "objective_hash": "feaf6922",
+    "native_objective_selector": "029f"
+  },
+  "manifest_semantic_binding": {
+    "quest_description": "Ascend a colony ship in the Cosmodrome in search of Cayde's lost cache. Complete mission \"Cayde's Stash.\"",
+    "objective_content_identifier": "r1_s4_quests.taken_king1.elevator.complete_elevator",
+    "objective_completion_value": 1,
+    "questline_item_hash": 4195482834,
+    "mission_description": "Ascend a colony ship in the Cosmodrome in search of Cayde's lost cache."
+  },
+  "ordinary_activity": {
+    "node": 238,
+    "activity_hash_decimal": 4087776066,
+    "activity_hash": "f3a68342",
+    "activity_type_decimal": 1686739444,
+    "activity_type_hash": "648999f4",
+    "selector_hex": "08c2869a9d0f10f4b3a6a406",
+    "activity_level": 26,
+    "authored_identifier": "mission_elevator",
+    "completion_flag_decimal": 2306572581,
+    "completion_flag_hex": "897b8125",
+    "excluded_difficulty_node": 239
+  },
+  "limits": [
+    "Raw 38914 is the separate Talk to Cayde-6 step, not this mission objective. No NPC quest-chain advance is inferred.",
+    "Credit requires the current owned matching active quest and trusted normal 238 completion; an absent quest receives no automatic provisioning or credit.",
+    "History source slot 914 is separately known to the mission owner; it is not objective selector 671. This lookup independently joins the completion flag hash, not a new raw history-row decode.",
+    "No XP/gear quantity, active quest eligibility, native completion, difficulty alias opt-in or broad same-title credit is inferred.",
+    "The explicit item description and elevator.complete_elevator identifier establish semantic applicability; numeric event-filter consumption remains unrecovered."
+  ]
+}

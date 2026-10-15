@@ -1,0 +1,108 @@
+{
+  "format_version": 1,
+  "client": "PS3 1.24",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "objective_catalog": {
+    "tag": "80a5f242",
+    "class_id": "808019fa",
+    "sha256": "6d1e842515f388075d977fa51d5523e9fb175c0154a4aa1b194098a89d061292",
+    "array_class": "80801e83",
+    "record_stride": 40,
+    "record_count": 976,
+    "incomplete_flags_class": "8080479f",
+    "incomplete_flags_stride": 2
+  },
+  "active_kind_table_sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+  "package_block_verifications": [
+    {
+      "tags": 8,
+      "blocks": 2,
+      "issues": []
+    },
+    {
+      "tags": 3,
+      "blocks": 2,
+      "issues": []
+    },
+    {
+      "tags": 2,
+      "blocks": 1,
+      "issues": []
+    }
+  ],
+  "native_contract": [
+    {
+      "address": "00c5a7bc",
+      "meaning": "ApplyUnlockSourceToMergedState case10 enumerates selected character inventory and passes each applicable item definition/state to00c5a448; absent equipment components do not require equipped status."
+    },
+    {
+      "address": "00c5a448",
+      "meaning": "Resolve item root+10 objective component, iterate its80804f8d u16 objective-definition indices through manager virtual+20c; when00c40420 returns false, write merged unlock2 to every objective+18/+1c8080479f u16 runtime flag."
+    },
+    {
+      "address": "00c40420",
+      "meaning": "Resolve objective+4 value selector; obtain instance-local value through00c5c1bc where sourcekind3, otherwise merged scalar through00c5c014; test00c44018."
+    },
+    {
+      "address": "00c44018",
+      "meaning": "For mode byte+8=0: complete iff current>=objective+14 threshold. For nonzero mode: complete iff current!=0 and current<=threshold. The three joined strike objectives use mode0,target1."
+    }
+  ],
+  "entries": [
+    {
+      "raw_kind": 39060,
+      "public_hash": "4e17f27d",
+      "item_tag": "80a62f7c",
+      "item_sha256": "dc2d3d4887bea46be5d04c8ca76cbb163a074ec3c931050afdb581b19aed3cf0",
+      "objective_component_offset": 140,
+      "objective_definition_index": 716,
+      "objective_record_offset": 28672,
+      "objective_public_hash": "511bba1c",
+      "objective_value_selector": 836,
+      "comparison_mode": 0,
+      "target": 1,
+      "incomplete_runtime_flags": [
+        3596
+      ]
+    },
+    {
+      "raw_kind": 39066,
+      "public_hash": "d978e9ee",
+      "item_tag": "80a62f82",
+      "item_sha256": "4a93c3a1ff3d1562eb8ee705cded3a2e8a4e46908eb9471a245f7bedfd94f59d",
+      "objective_component_offset": 140,
+      "objective_definition_index": 721,
+      "objective_record_offset": 28872,
+      "objective_public_hash": "c78202db",
+      "objective_value_selector": 842,
+      "comparison_mode": 0,
+      "target": 1,
+      "incomplete_runtime_flags": [
+        3599
+      ]
+    },
+    {
+      "raw_kind": 39069,
+      "public_hash": "a9b59fd6",
+      "item_tag": "80a62f85",
+      "item_sha256": "b3b5333f111679cdc736582a800c09426979456cf09c9e7c9fd1ccb0e7dfcc45",
+      "objective_component_offset": 140,
+      "objective_definition_index": 723,
+      "objective_record_offset": 28952,
+      "objective_public_hash": "c1527dc3",
+      "objective_value_selector": 845,
+      "comparison_mode": 0,
+      "target": 1,
+      "incomplete_runtime_flags": [
+        3603
+      ]
+    }
+  ],
+  "limits": [
+    "These flags are computed from an owned incomplete objective, not persistent history slots or global service availability.",
+    "This proves the native unlock condition; no native Sunless/Shield/SABER launch is claimed by this artifact.",
+    "Completion quest credit binds the guide/public-manifest Complete strike objective to earned server encounter completion. It is reconstruction policy, not recovery of the entire retail event predicate VM.",
+    "No quest reward, XP or successor execution is inferred. The generic existing quest reward catalog remains authoritative."
+  ]
+}

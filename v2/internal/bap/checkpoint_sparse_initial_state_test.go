@@ -22,7 +22,7 @@ type sparseCheckpointPacket struct {
 
 func sparseCheckpointPackets(t *testing.T) []sparseCheckpointPacket {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261010-saber-mine-sparse-reset/native-reset.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-saber-mine-sparse-reset/native-reset.json")
 	if err != nil {
 		t.Fatal(err)
 	}

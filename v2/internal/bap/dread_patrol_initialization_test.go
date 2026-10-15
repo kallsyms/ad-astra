@@ -17,7 +17,7 @@ type dreadPatrolSourceScene struct {
 
 func dreadPatrolInitializationSource(t *testing.T) []dreadPatrolSourceScene {
 	t.Helper()
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261014-dread-patrol-source/complete-private-initialization-roster.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261014-dread-patrol-source/complete-private-initialization-roster.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,13 +93,13 @@ func TestDreadPatrolInitializesEveryDeclaredPrimarySceneController(t *testing.T)
 
 func TestDreadPatrolHullInitializationCoversActualNativeWaitSet(t *testing.T) {
 	testDreadPatrolNativeInitialization(t,
-		"../../../captures/rpcs3/analysis/20261014-dread-patrol-native3-initialization-boundary/native-roster.json",
+		"../../../testdata/research/rpcs3/analysis/20261014-dread-patrol-native3-initialization-boundary/native-roster.json",
 		8, 340, 294, 46)
 }
 
 func TestDreadPatrolHoldInitializationCoversActualNativeWaitSet(t *testing.T) {
 	testDreadPatrolNativeInitialization(t,
-		"../../../captures/rpcs3/analysis/20261014-dread-patrol-native5-hold-initialization-boundary/native-roster.json",
+		"../../../testdata/research/rpcs3/analysis/20261014-dread-patrol-native5-hold-initialization-boundary/native-roster.json",
 		96, 149, 106, 43)
 }
 

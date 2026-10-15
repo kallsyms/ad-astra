@@ -16,7 +16,7 @@ import (
 )
 
 func TestFallenSaberShoreScanCorrectsExactNativeDisabledRightLink(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +157,7 @@ func TestFallenSaberShoreScanCorrectsExactNativeDisabledRightLink(t *testing.T) 
 
 func recordedSaberShoreScanBodies(t *testing.T) [][]byte {
 	t.Helper()
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261010-installed-ghost-pattern-build/native-shore-scan-c06-corrected.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-installed-ghost-pattern-build/native-shore-scan-c06-corrected.json")
 	if err != nil {
 		t.Fatal(err)
 	}

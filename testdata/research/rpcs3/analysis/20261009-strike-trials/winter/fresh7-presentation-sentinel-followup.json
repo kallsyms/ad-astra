@@ -1,0 +1,93 @@
+{
+  "format_version": 1,
+  "base_comparison": "captures/rpcs3/analysis/20261009-strike-trials/winter/fresh7-arena-reinforcement-scheduler-stall.json",
+  "native_contract": "captures/ps3/analysis/20261009-winter-scheduler-review/presentation-inline-fence-contract.json",
+  "sentinel_samples": [
+    {
+      "time": 1791555592.6184454,
+      "pid": 697656,
+      "writes": false,
+      "query": "presentation sentinel pointer01add068",
+      "roots": {
+        "timing_config": "60000030",
+        "timing_context": "30523460",
+        "completion_table": "30851500",
+        "graph_a": "00814000",
+        "graph_b": "00814001",
+        "graph_c": "00814002"
+      },
+      "pointer_address": "01add068",
+      "pointer": "33e58000",
+      "raw16": "eeeeeeee000000000000000000000000",
+      "stable_lifecycle_roots_pointer": true
+    },
+    {
+      "time": 1791555785.4417803,
+      "pid": 697656,
+      "writes": false,
+      "query": "presentation sentinel pointer01add068",
+      "roots": {
+        "timing_config": "60000030",
+        "timing_context": "30523460",
+        "completion_table": "30851500",
+        "graph_a": "00814000",
+        "graph_b": "00814001",
+        "graph_c": "00814002"
+      },
+      "pointer_address": "01add068",
+      "pointer": "33e58000",
+      "raw16": "eeeeeeee000000000000000000000000",
+      "stable_lifecycle_roots_pointer": true
+    }
+  ],
+  "same_sentinel_wall_seconds": 192.82333493232727,
+  "final_producer_sample": {
+    "time": 1791556069.6540778,
+    "pid": 697656,
+    "writes": false,
+    "query": "bounded presentation producer fixed fields",
+    "roots": {
+      "timing_config": "60000030",
+      "timing_context": "30523460",
+      "completion_table": "30851500",
+      "graph_a": "00814000",
+      "graph_b": "00814001",
+      "graph_c": "00814002"
+    },
+    "fixed_words": {
+      "01add064": "00000000",
+      "01add068": "33e58000",
+      "01adddac": "33e58000",
+      "01adddb0": "00000001",
+      "01adbec4": "30000000",
+      "01be7c48": "01be7c38"
+    },
+    "command_context_rejection": "unsupported bounded heap pointer 01be7c38, size 16",
+    "stable_lifecycle_roots_fixed_words": true
+  },
+  "limits": [
+    "The command-context pointer01be7c38 was rejected by the existing heap bound; no following read or range widening.",
+    "Retained pending marker and job observations do not prove aGPU, emulator, server orAI cause.",
+    "No marker, command, completion, sensor, counter ordevice was written."
+  ],
+  "teardown": {
+    "emulator_stop_receipt": {
+      "started_at": 1791556109.131652,
+      "ended_at": 1791556109.463947,
+      "command": [
+        "stop"
+      ],
+      "receipt": "stopped RPCS3 pids=[697656]"
+    },
+    "server_container": "d1-strikes-server-winter7-20261009",
+    "server_stopped": true,
+    "all_controllers_and_assists_stopped": true,
+    "pad_cleared": true,
+    "runtime_references_now_stale": true,
+    "next_trial": "ordinary Nexus306 on reviewed24cf binary"
+  },
+  "reader_sources": {
+    "read-presentation-sentinel7.py": "f40b858db727fa0219613d5fd446eba8dbbfb22f864c5330abd144d583132b98",
+    "read-presentation-producer7.py": "cb420244c1382de381ef956bcd336928cb6b073d04795bd60462cdbeb3ea4339"
+  }
+}

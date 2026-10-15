@@ -1,0 +1,176 @@
+{
+  "scope": "Allocated floor resolver positive and historical empty walls negative; wall-specific allocation remains unqualified",
+  "reads": [
+    {
+      "source": "pit-floor-physical2.json",
+      "sha256": "4b049c6b14c727fd0a17f9de5ea3b670ded40a69042d7614755915cb762fe817",
+      "snapshot": {
+        "time": 1791577613.6697848,
+        "pid": 913587,
+        "starttime": 940314915,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "current": 200,
+        "guardian": 1291551349,
+        "mode": "read-only",
+        "stable": true,
+        "entry": {
+          "key": "9a907e17",
+          "variant": 22,
+          "index": 49,
+          "sensor_address": 1621765576,
+          "resource_address": 1618826352,
+          "resource_handle": 586817539,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "activity": 25,
+          "initial_pending": false,
+          "update_pending": false
+        },
+        "bound_resolution": {
+          "reference": [
+            "1952405f",
+            "2ffac6df"
+          ],
+          "allocation_root": 808514448,
+          "allocation_base": 808251648,
+          "allocation_stride": 64,
+          "allocation_table": 808314496,
+          "metadata": 27401392,
+          "metadata_fields": [
+            1614194832,
+            1613997184,
+            4,
+            24
+          ],
+          "capacity": 8192,
+          "slot_index": 1759,
+          "marker_address": 1614039404,
+          "marker": 424820831,
+          "resource_root": 808514448,
+          "resource_tables": 808251648,
+          "resource_table": 808314496,
+          "pool_data": 1613997184,
+          "pool_stride": 24,
+          "mask": 4294967295,
+          "slot": 1614039400,
+          "offset_word": 4294643176,
+          "component": 1614363520,
+          "header": [
+            "80feafee",
+            "000004b4",
+            "808025e3"
+          ]
+        },
+        "physical_offsets": [
+          "78",
+          "80",
+          "190",
+          "198",
+          "3e0",
+          "3f0",
+          "14",
+          "1c"
+        ],
+        "physical_words": [
+          "3f800000",
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000001",
+          "00000001",
+          "2ffac6df",
+          "67fb82a8"
+        ],
+        "power_current": 1.0,
+        "power_target": 1.0,
+        "motion_current": 0.0,
+        "motion_target": 0.0,
+        "counter_3e0": 1,
+        "counter_3f0": 1,
+        "raw_14": "2ffac6df",
+        "raw_1c": "67fb82a8",
+        "entity_or_transform_followed": false,
+        "motion_polarity_known": false,
+        "writes": 0,
+        "inputs_sent": 0
+      }
+    },
+    {
+      "source": "boss-wall-bindings-after-23.json",
+      "sha256": "78dd5e6cb8adf73288a93c191e213ab1905158c6424e97a92c786b312f35581e",
+      "snapshot": {
+        "time": 1791597441.90067,
+        "pid": 1112953,
+        "starttime": 942421337,
+        "guardian": 1811644428,
+        "current": 200,
+        "mode": "read-only",
+        "stable": true,
+        "results": [
+          {
+            "index": 45,
+            "entry": {
+              "key": "9a907e17",
+              "variant": 22,
+              "index": 45,
+              "sensor_address": 1621775224,
+              "resource_address": 1618824752,
+              "resource_handle": 1895440647,
+              "sense_schema": "80803167",
+              "auth_schema": "80803217",
+              "activity": 25,
+              "initial_pending": false,
+              "update_pending": false
+            },
+            "logical_words": [
+              "00000000",
+              "00000000",
+              "00000000",
+              "00000000",
+              "00000000",
+              "00000000",
+              "ffffffff",
+              "ffffffff"
+            ],
+            "binding": null,
+            "bound_empty": true,
+            "physical_fields_read": false
+          },
+          {
+            "index": 46,
+            "entry": {
+              "key": "9a907e17",
+              "variant": 22,
+              "index": 46,
+              "sensor_address": 1621775152,
+              "resource_address": 1618825152,
+              "resource_handle": 284827910,
+              "sense_schema": "80803167",
+              "auth_schema": "80803217",
+              "activity": 25,
+              "initial_pending": false,
+              "update_pending": false
+            },
+            "logical_words": [
+              "00000000",
+              "00000000",
+              "00000000",
+              "00000000",
+              "00000000",
+              "00000000",
+              "ffffffff",
+              "ffffffff"
+            ],
+            "binding": null,
+            "bound_empty": true,
+            "physical_fields_read": false
+          }
+        ],
+        "writes": 0,
+        "inputs_sent": 0,
+        "entity_or_body_followed": false,
+        "polarity_known": false
+      }
+    }
+  ]
+}

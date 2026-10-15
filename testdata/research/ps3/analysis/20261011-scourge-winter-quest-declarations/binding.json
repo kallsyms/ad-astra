@@ -1,0 +1,109 @@
+{
+  "format_version": 1,
+  "reviewer": "cyclops_identity_re",
+  "scope": "Installed ordinary188 quest declaration and immutable accepted186 owned baseline only. No provisioning, production opt-in or native188 claim.",
+  "quest_step": {
+    "raw_kind": 39114,
+    "public_hash": 2521733486,
+    "name": "Scourge of Winter",
+    "objectives": [
+      {
+        "hash": 2348628703,
+        "target": 1,
+        "selector": 895
+      }
+    ]
+  },
+  "quest_step_hex": {
+    "raw_kind": "98ca",
+    "public_hash": "964e996e",
+    "objective_hash": "8bfd3adf",
+    "selector": "037f"
+  },
+  "ordinary_activity": {
+    "normal_node": 188,
+    "activity_hash": "caa57e4f",
+    "activity_type": "648999f4",
+    "selector_hex": "08cffc95d50c10f4b3a6a406",
+    "authored_identifier": "act_venus_m06_ketch",
+    "installed_level": 14,
+    "scenario_tag": "80fe0079",
+    "base_initializer_tag": "80a585c5",
+    "completion_history_slot": 68,
+    "completion_flag_hash": "354e44bc",
+    "history_runtime_id": "00b5"
+  },
+  "declaration_join": {
+    "manifest_item_description": "Hunt Draksis, the House of Winter's Kell, hiding deep in the caves of the Ishtar Sink. Complete Mission \"Scourge of Winter.\"",
+    "objective_content_identifier": "r1_s4_quests_d14.reef_line.venus6.complete_venus6",
+    "questline_hash": 625511881,
+    "objective_target": 1,
+    "raw_kind_row_offset": 76184,
+    "raw_kind_row_hex": "964e996e0000000080a62fb2",
+    "raw_item_tag": "80a62fb2",
+    "selector_catalog_source_sha256": "043aac64ee2c3376989340ee55c7f4f5fabc794a3c6563d61ce34ef73387ec8b",
+    "selector_raw_blob_reparsed": false,
+    "ordinary_node_index_offset": 1616,
+    "ordinary_node_index_hex": "caa57e4f0000b544",
+    "ordinary_descriptor_offset": 48024,
+    "category_offset": 48116,
+    "history_row_offset": 21488,
+    "history_row_hex": "354e44bc00b50000"
+  },
+  "owned_eligibility": {
+    "baseline": {
+      "path": "/home/nickgregory/d1-strikes-20261008/server-archive6-story/earned-final-archive.sqlite",
+      "bytes": 96354304,
+      "sha256": "9026a07f1150cc3d179ab30c09f6bdc0460f30279fa7bc7b5cb64cc58f634a48"
+    },
+    "matching_item_count": 0,
+    "owned_quest_count": 0,
+    "current_eligible": false,
+    "rule": "Only exact already-owned active incomplete raw39114/public964e996e/objective8bfd3adf/selector895 ordinary188 completion may receive one credit. Absent or completed rows cannot receive credit; no item grant or quest assumption is implied."
+  },
+  "sources": {
+    "quest_catalog": {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "bytes": 272954,
+      "sha256": "d724034dc85479a504f02495706445a05454775800e48ad6d03e5b901349ebc2"
+    },
+    "kind_table": {
+      "tag": "80a5f241",
+      "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415"
+    },
+    "activity_table": {
+      "tag": "80a60d9f",
+      "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48"
+    },
+    "history_flags": {
+      "tag": "80a5f249",
+      "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95"
+    },
+    "manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262"
+  },
+  "artifacts": [
+    {
+      "path": "captures/ps3/analysis/20261011-scourge-winter-quest-declarations/public-selected-rows.json",
+      "bytes": 3737,
+      "sha256": "ca389e02661e314910579122a724aef32ec9f3a5d6a70a45c4a5f8a821c00bba"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-scourge-winter-quest-declarations/owned-baseline.json",
+      "bytes": 354,
+      "sha256": "350f9a63f435550f5bae92e3b229cdbead02dab1d33de4023339c754464d5cb1"
+    }
+  ],
+  "references": [
+    {
+      "path": "captures/rpcs3/analysis/20261011-archive-completion-native/independent-review.json",
+      "bytes": 7316,
+      "sha256": "add97c2ed4e74191b28ded51350ee111dd2389b323d86c9a54326e9bc6380ffa"
+    }
+  ],
+  "limits": [
+    "Selector895 reuses the qualified installed quest catalog/source hash; absent local item80a62fb2 bytes were not inferred or described as freshly reparsed.",
+    "Raw node declares base80a585c5; this review does not add an initializer/overlay assumption.",
+    "Historyslot68 already present in baseline would be prior evidence only; newly earned188 requires ordinary native completion and once-only audit.",
+    "No actual188 startup, population, door polarity, boss terminal, reward or quest credit accepted."
+  ]
+}

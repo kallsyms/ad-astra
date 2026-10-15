@@ -63,7 +63,7 @@ func TestDustPalaceTakenUsesOwnProjectionAndCheckpointSelection(t *testing.T) {
 }
 
 func TestDustPalaceTakenBindingsMatchIndependentInstalledContract(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-dust-palace/taken-encounter-contracts.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-dust-palace/taken-encounter-contracts.json")
 	if err != nil {
 		t.Fatal(err)
 	}

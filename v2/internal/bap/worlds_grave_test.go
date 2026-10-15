@@ -33,7 +33,7 @@ type worldsGraveSourceContract struct {
 
 func worldsGraveSource(t *testing.T) worldsGraveSourceContract {
 	t.Helper()
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261011-worlds-grave-source/source-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

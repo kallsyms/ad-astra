@@ -15,7 +15,7 @@ import (
 )
 
 func TestChaliceStartingStateMatchesIndependentInstalledBinding(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20261009-chalice-director-binding/binding.json")
+	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-chalice-director-binding/binding.json")
 	if err != nil {
 		t.Fatal(err)
 	}

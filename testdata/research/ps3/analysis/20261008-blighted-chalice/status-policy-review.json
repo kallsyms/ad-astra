@@ -1,0 +1,886 @@
+{
+  "format_version": 1,
+  "game": "Destiny PS3 1.24",
+  "scenario": "80d54fdb",
+  "registry": "41a5545b",
+  "scope": "Static source joins and native sequence ordering with explicit implemented server passage/recipient policy; no native Chalice acceptance.",
+  "package_provenance": {
+    "immutable_source": "a3950x:/home/nickgregory/d1-destination-core-20260926/manifest-packages",
+    "new_placement_extraction": {
+      "tags": 12,
+      "verified_blocks_per_batch": [
+        1,
+        1
+      ],
+      "issues": []
+    },
+    "verification": "verify_package_tag_blocks.verify before tag_meta; bounded nice15/ionice3 extraction",
+    "prior_status_provenance": "regeneration-status-contract.json and shadow-touched-pattern-contract.json",
+    "controller_boundary_extraction": {
+      "tags": [
+        "80d576ce",
+        "80d57644",
+        "80d576c5",
+        "80d54fdb"
+      ],
+      "verified_blocks": 2,
+      "issues": []
+    }
+  },
+  "sources": {
+    "80d57749": {
+      "filename": "80d57749_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1227,
+      "sha256": "ae7dd9b17eb59110e5ce74c25085260eab50f909482280c9313f56cecc9b6521",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5774900000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d55bf20000000c808009060000000000000000800000003d78d5a03f7f86f4c36095c443296840c25472683f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000c06b4d9f23eb89de0000000000000000"
+        }
+      ]
+    },
+    "80d5774a": {
+      "filename": "80d5774a_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1226,
+      "sha256": "ea00c0d18e9f5c3a9ff387e0d8c8e2e070e7999f0ab1f2d4fbc4688f4db8ac79",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5774a00000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d5538b0000000c80800906000000000000000000000000bf3fae99bf29b01ec36095c443296840c25472683f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000d1ebc7dcfafc3a8a0000000000000000"
+        }
+      ]
+    },
+    "80d57755": {
+      "filename": "80d57755_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1233,
+      "sha256": "cb58baf832b2617dd21e6438339063aa4e02520a119c856f7596980335a77342",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5775500000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d577560000000c80800906000000000000000000000000bf3504f33f3504f3c374800043288000c253999a3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc5800300000000000095963e4c746e71060000000000000000"
+        }
+      ]
+    },
+    "80d57765": {
+      "filename": "80d57765_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1230,
+      "sha256": "adcc6b33c5170951c1f17e8a76e9ce44595afa80a46c3b3e522192f7413eab53",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5776500000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d577660000000c80800906000000000000000000000000bf341eb33f35ea10c373eac143288c4dc251f34e3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc580030000000000003b38c21716e9ac4d0000000000000000"
+        }
+      ]
+    },
+    "80d57769": {
+      "filename": "80d57769_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1238,
+      "sha256": "a9ee86930e7e4bee84cba6ac87f4ad6ab60f364b4ccaf218b88f465dfd4f92ca",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5776900000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d5776a0000000c80800906000000000000000000000000bf2b4c253f3e3ebdc34794994366bd88c24c40f93f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc5800300000000000034f38f1986400aec0000000000000000"
+        }
+      ]
+    },
+    "80d57770": {
+      "filename": "80d57770_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1231,
+      "sha256": "085f0cacf84df40857a29b9340e5302552b471bb06faff798acc5188800ddada",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5777000000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d577710000000c80800906000000000000000000000000000000003f800000c348a4f543674518c24bfbd53f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000fe15cb8ffd54d40e0000000000000000"
+        }
+      ]
+    },
+    "80d5778e": {
+      "filename": "80d5778e_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1240,
+      "sha256": "2fd9e720d8757ddfc1e0fc254c697b9aa23b20904093579a62334297af6a72fd",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5778e00000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d55bf20000000c808009060000000000000000000000003f3504f3bf3504f3c3747b0f43288ad1c25818fa3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000f7d26a64aed938ce0000000000000000"
+        }
+      ]
+    },
+    "80d5778f": {
+      "filename": "80d5778f_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1239,
+      "sha256": "9aa08b512966f1fc49e161c251897234bb36dfceee8dd009efe13a42728791d2",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5778f00000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d577710000000c80800906000000000000000000000000000000003f800000c3747b0f43288ad1c25818fa3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000e652e02777ce8b9a0000000000000000"
+        }
+      ]
+    },
+    "80d57791": {
+      "filename": "80d57791_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1240,
+      "sha256": "0d75a818c7b0429f46cad813b31918ee30921921a656c94ac97f043a80d0b366",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5779100000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d55bf20000000c808009060000000000000000000000003f3504f3bf3504f3c389000243288ad1c249d8433f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc5800300000000000046cd6d493b415b340000000000000000"
+        }
+      ]
+    },
+    "80d57792": {
+      "filename": "80d57792_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1239,
+      "sha256": "c652caf26fb15fc66bb53fdaa48521d4c3465ca5373637a263f170ccd8ea6db4",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5779200000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d577710000000c80800906000000000000000000000000000000003f800000c389000243288ad1c249d8433f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000574de70ae256e8600000000000000000"
+        }
+      ]
+    },
+    "80d57794": {
+      "filename": "80d57794_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1238,
+      "sha256": "50a751b4d80b74e12aa34bd777de650a213e8c5d9afd339a1194259616d8a00c",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5779400000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d55bf20000000c808009060000000000000000000000003f3504f3bf3504f3c362cd17435e1a20c25d0f7b3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc580030000000000001bf891b7866591600000000000000000"
+        }
+      ]
+    },
+    "80d57795": {
+      "filename": "80d57795_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1237,
+      "sha256": "c0e07d659b86dd0ee911f8ca1901847a2e4d749d2cf9677447e881c57fa749c0",
+      "raw_spans": [
+        {
+          "offset": 816,
+          "hex": "808007dd80d5779500000040"
+        },
+        {
+          "offset": 888,
+          "hex": "0000000100000034"
+        },
+        {
+          "offset": 960,
+          "hex": "80d577710000000c80800906000000000000000000000000000000003f800000c362cd17435e1a20c25d0f7b3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc580030000000000000a781bf45f7222340000000000000000"
+        }
+      ]
+    },
+    "80d57784": {
+      "filename": "80d57784_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1708,
+      "sha256": "0d63debc12f51fc06c04da08af0302516827bfecee6dd5c6c03cf535dc6c87d5",
+      "raw_spans": [
+        {
+          "offset": 1140,
+          "hex": "808007b0811c9dc5ff00ffff000000000000000000000000000000000000000000000000000000020000001400000000000000000000000080800184000000028080052c00000000000000000100000002000000"
+        },
+        {
+          "offset": 1252,
+          "hex": "808006ce811c9dc500000000040000000000000000000000406ccccd406ccccd00000000"
+        },
+        {
+          "offset": 1316,
+          "hex": "80802402811c9dc5000000000000000000000000000000000000000000000000180000000000000080d554ce"
+        }
+      ]
+    },
+    "80d554ce": {
+      "filename": "80d554ce_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 324,
+      "sha256": "b2c9dd40a6462ef3864e982f8e27cf82a4abd187641868192bab96f3f21f6d8a",
+      "raw_spans": [
+        {
+          "offset": 308,
+          "hex": "80802976000101003f8000003f800000"
+        }
+      ]
+    },
+    "816e3cc0": {
+      "filename": "816e3cc0_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1192,
+      "sha256": "81023d8560168ac29398da846af648e0c76ba688211cede000f611335f8904e8",
+      "raw_spans": [
+        {
+          "offset": 336,
+          "hex": "80802698816e3cc000000050"
+        },
+        {
+          "offset": 744,
+          "hex": "0a000000b8e3a61d000000010000006301000000"
+        }
+      ]
+    },
+    "816e3ccd": {
+      "filename": "816e3ccd_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 1304,
+      "sha256": "ead3e2a60cbbdd5c2d676759dc45ff96a91ad5082d44f99213c1a6b56d680aba",
+      "raw_spans": [
+        {
+          "offset": 412,
+          "hex": "80802698816e3ccd00000050"
+        },
+        {
+          "offset": 820,
+          "hex": "0800000020d02ecc000000010000006300000000"
+        }
+      ]
+    },
+    "80d576ce": {
+      "filename": "80d576ce_ref-80800861_type-10_subtype-00.bin",
+      "class_id": "80800861",
+      "size": 924,
+      "sha256": "4860f3707d4c71752aff90b7482568dff16a71ff7c5ff51eec9775c6c6d0d162",
+      "raw_spans": [
+        {
+          "offset": 736,
+          "hex": "8080069e80d576ce000000408080071c811c9dc5ffffffffffffffffffffffff00000000ffffffff41a5545b2100006affffffff00000000811c9dc5ffffffff808007500000005c0000000080800184000000038080423f0000000000000000fffffd30fffffd68fffffddc8080018400000002808009300000000000000000fffffce08080040400010002fffffcd48080071c00000001808000650000001c70665f6d6961736d612e6f66695f6f75745f6f665f6d6961736d6100"
+        }
+      ]
+    }
+  },
+  "placements": [
+    {
+      "controller": "41a5545b:4:26",
+      "name": "pf_initial_blight.o_blight",
+      "config_tag": "80d57749",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d55bf2",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          -0.0,
+          0.060750603675842285,
+          0.9981529712677002
+        ],
+        "position": [
+          -224.58502197265625,
+          169.4072265625,
+          -53.111724853515625
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:27",
+      "name": "pf_initial_blight.o_polyp",
+      "config_tag": "80d5774a",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d5538b",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          -0.7487578988075256,
+          -0.6628435850143433
+        ],
+        "position": [
+          -224.58502197265625,
+          169.4072265625,
+          -53.111724853515625
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:38",
+      "name": "pf_miasma.o_blight_floor_reactor",
+      "config_tag": "80d57755",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d57756",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          -0.7071067690849304,
+          0.7071067690849304
+        ],
+        "position": [
+          -244.5,
+          168.5,
+          -52.900001525878906
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:46",
+      "name": "pf_miasma.o_blight_floor_door",
+      "config_tag": "80d57765",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d57766",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          -0.7035934329032898,
+          0.7106027603149414
+        ],
+        "position": [
+          -243.91700744628906,
+          168.5480499267578,
+          -52.48760223388672
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:48",
+      "name": "pf_miasma.o_blight_floor_outer_tunnel",
+      "config_tag": "80d57769",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d5776a",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          -0.6691306233406067,
+          0.7431448101997375
+        ],
+        "position": [
+          -199.58045959472656,
+          230.7403564453125,
+          -51.06344985961914
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:53",
+      "name": "pf_miasma.o_polyp_outer_tunnel",
+      "config_tag": "80d57770",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d57771",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          -200.6443634033203,
+          231.2698974609375,
+          -50.99592971801758
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:88",
+      "name": "pf_miasma.pf_blight_reactor[1].o_blight",
+      "config_tag": "80d5778e",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d55bf2",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.7071067690849304,
+          -0.7071067690849304
+        ],
+        "position": [
+          -244.48069763183594,
+          168.54225158691406,
+          -54.024391174316406
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:89",
+      "name": "pf_miasma.pf_blight_reactor[1].o_polyp",
+      "config_tag": "80d5778f",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d57771",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          -244.48069763183594,
+          168.54225158691406,
+          -54.024391174316406
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:91",
+      "name": "pf_miasma.pf_blight_reactor[0].o_blight",
+      "config_tag": "80d57791",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d55bf2",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.7071067690849304,
+          -0.7071067690849304
+        ],
+        "position": [
+          -274.00006103515625,
+          168.54225158691406,
+          -50.4611930847168
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:92",
+      "name": "pf_miasma.pf_blight_reactor[0].o_polyp",
+      "config_tag": "80d57792",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d57771",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          -274.00006103515625,
+          168.54225158691406,
+          -50.4611930847168
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:94",
+      "name": "pf_miasma.pf_blight_entrance.o_blight",
+      "config_tag": "80d57794",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d55bf2",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.7071067690849304,
+          -0.7071067690849304
+        ],
+        "position": [
+          -226.80113220214844,
+          222.10205078125,
+          -55.26511764526367
+        ],
+        "arguments": []
+      }
+    },
+    {
+      "controller": "41a5545b:4:95",
+      "name": "pf_miasma.pf_blight_entrance.o_polyp",
+      "config_tag": "80d57795",
+      "definition": {
+        "offset": 820,
+        "schema": "808007dd"
+      },
+      "placement": {
+        "offset": 960,
+        "template": "80d57771",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          -226.80113220214844,
+          222.10205078125,
+          -55.26511764526367
+        ],
+        "arguments": []
+      }
+    }
+  ],
+  "regeneration_order": {
+    "event": "80d57784",
+    "trigger_offset": 1144,
+    "trigger_dispatch_kind": 0,
+    "child_reference_offset": 1216,
+    "packed_children": [
+      "01000000",
+      "02000000"
+    ],
+    "sustained_offset": 1256,
+    "sustained_dispatch_kind": 0,
+    "initial_delay_seconds": [
+      0.0,
+      0.0
+    ],
+    "active_duration_seconds": [
+      3.700000047683716,
+      3.700000047683716
+    ],
+    "one_shot_offset": 1320,
+    "one_shot_dispatch_kind": 24,
+    "one_shot_initial_delay_seconds": [
+      0.0,
+      0.0
+    ],
+    "one_shot_resource": "80d554ce",
+    "impulse_behavior_offset": 312,
+    "restoration": {
+      "mode": 0,
+      "body_amount": 1.0,
+      "shield_amount": 1.0
+    },
+    "native_chain": [
+      {
+        "function": "001ef5e8",
+        "meaning": "Trigger kind0 starts ordered children until one reports an active child."
+      },
+      {
+        "function": "00e28d28",
+        "meaning": "Packed child highbyte1 dispatches sustained start001ef398; highbyte2 dispatches one-shot start001eebb8."
+      },
+      {
+        "function": "001ef398",
+        "meaning": "Zero initial delay starts sustained immediately through001eeea0; flags08 bit0 clear returns active."
+      },
+      {
+        "function": "001eeea0",
+        "meaning": "Sustained kind0 chooses definition+14/+18 duration and converts it to remaining simulation ticks."
+      },
+      {
+        "function": "001f1c68",
+        "meaning": "Active sustained loop decrements remaining ticks; atzero stops001f0394 then reports001efd58."
+      },
+      {
+        "function": "001efd58",
+        "meaning": "Non-suppressed childcompletion increments parent runtime+0e and invokes001efa50."
+      },
+      {
+        "function": "001efa50",
+        "meaning": "Parent trigger kind0 consumes completion and starts its next child through00e28d28."
+      }
+    ],
+    "conclusion": "Once trigger0 is started and remains active, the restoration child follows the authored3.7s sustained wait; its own zero initial delay does not make it simultaneous.",
+    "limits": [
+      "No measured restoration time, trigger activation time, recipient predicate or repeat cadence is established.",
+      "Pause, cancellation, pre-existing runtime state and native tick quantization remain separate from authored elapsed duration."
+    ]
+  },
+  "identifier_receivers": {
+    "fields": [
+      {
+        "tag": "816e3cc0",
+        "most_derived_definition": 340,
+        "embedded_definition": 664,
+        "embedded_schema": "8080255d",
+        "identifier": "b8e3a61d",
+        "flags_50": 10,
+        "end_state_enabled_60": 1
+      },
+      {
+        "tag": "816e3ccd",
+        "most_derived_definition": 416,
+        "embedded_definition": 740,
+        "embedded_schema": "8080255d",
+        "identifier": "20d02ecc",
+        "flags_50": 8,
+        "end_state_enabled_60": 0
+      }
+    ],
+    "native_dispatch": "004a0e74 matches payload+8 against embedded8080255d+54; +60 enables004a299c; +50 bit1 suppresses00141538 direct removal.",
+    "end_state_path": "004a299c calls004a269c(runtime,1); on changed state plus001e5fac group predicate it copies runtime+28\u2192+2c and+30\u2192+31, then invokes001e732c.",
+    "limits": [
+      "This end-state path does not prove immediate slowed detachment or its eventual removal time.",
+      "Filter effect presence tests attachment, so turning a runtime state off alone must not be treated as absence."
+    ]
+  },
+  "passage_clear_proposal": [
+    {
+      "region": "door",
+      "volume_index": 176,
+      "holder_index": 70,
+      "filter_index": 98,
+      "candidate_source": [
+        94,
+        95
+      ],
+      "basis": "Entrance-source pose lies inside authored door-volume bounds.",
+      "proposed_destruction_controller_indices": [
+        95
+      ]
+    },
+    {
+      "region": "outer_tunnel",
+      "volume_index": 177,
+      "holder_index": 77,
+      "filter_index": 105,
+      "candidate_source": [
+        53
+      ],
+      "basis": "Outer-polyp pose lies inside authored outer-tunnel-volume bounds.",
+      "proposed_destruction_controller_indices": [
+        53
+      ]
+    },
+    {
+      "region": "reactor",
+      "volume_index": 174,
+      "holder_index": 71,
+      "filter_index": 102,
+      "candidate_source": [
+        88,
+        89
+      ],
+      "basis": "Reactor[1] source shares reactor X/Y; source Z lies slightly below volume minimum. This is spatial association, not inclusion.",
+      "proposed_destruction_controller_indices": [
+        89
+      ]
+    },
+    {
+      "region": "reactor_tunnel",
+      "volume_index": 170,
+      "holder_index": 73,
+      "filter_index": 104,
+      "candidate_source": [
+        91,
+        92
+      ],
+      "basis": "Reactor[0] source shares tunnel X/Y; source Z lies below volume minimum. This is spatial association, not inclusion.",
+      "proposed_destruction_controller_indices": [
+        92
+      ]
+    },
+    {
+      "region": "reactor_hall",
+      "volume_index": 175,
+      "holder_index": 72,
+      "filter_index": 103,
+      "candidate_source": [
+        88,
+        89,
+        91,
+        92
+      ],
+      "basis": "Hall lies between the two reactor sources; requiring both cleared is a conservative proposed server policy, not an authored condition.",
+      "proposed_destruction_controller_indices": [
+        89,
+        92
+      ]
+    }
+  ],
+  "proposal_constraints": [
+    "Keep current pf_initial_blight objects26/27 separate from corridor entrance objects94/95 and outer-tunnel polyp53.",
+    "Implemented clears consume current-generation bound destruction and clear matching holder demand; reactor shared floor/fence and hall require both sources.",
+    "Original activation/reset conditions, Malok passage reactivation timing and source-event VM edges remain unproved. The implemented shrine/retry/refresh policy is explicit reconstruction.",
+    "Filter106 includes players then excludes attached ShadowTouched by proven embedded identifier; this recipient choice is reconstruction, not recovered authority predicates or a measured cadence.",
+    "Tomb Husk recovery tests do not establish native deposit acceptance. Activities335/336 remain unregistered; no native Chalice pass is claimed.",
+    "Completion requests no holder targets; native cleanup, eventual slowed detachment and full modifier attribute effects remain acceptance gaps."
+  ],
+  "native_evidence": "status-policy-native.txt",
+  "controller_policy_boundary": {
+    "config_tag": "80d576ce",
+    "definition_offset": 740,
+    "definition_schema": "8080069e",
+    "runtime_offset": 64,
+    "runtime_schema": "8080071c",
+    "authority_schema": "80800750",
+    "registry": "41a5545b",
+    "family": 33,
+    "index": 106,
+    "name": "pf_miasma.ofi_out_of_miasma",
+    "finding": "The retained controller descriptor supplies identity, authority metadata and name rather than a predicate payload. No original authority recipient program has been recovered; the server predicate list is reconstruction policy."
+  },
+  "implementation_policy": {
+    "passage_source_ids": {
+      "door": "blight-door",
+      "outer_tunnel": "blight-outer-tunnel",
+      "reactor": "blight-reactor",
+      "reactor_tunnel": "blight-reactor-tunnel"
+    },
+    "hall_required_sources": [
+      "blight-reactor",
+      "blight-reactor-tunnel"
+    ],
+    "shared_reactor_floor_objects": [
+      38,
+      39
+    ],
+    "activation": "shrine approach",
+    "rearm": [
+      "checkpoint retry",
+      "shrine re-entry",
+      "reconstructed Malok vitality refresh"
+    ],
+    "recipient_filter106": {
+      "include": "players",
+      "exclude_attached_modifier_identifier": "d1cbdbbd"
+    },
+    "native_acceptance": false,
+    "retail_intent_sources": [
+      "https://destinygamewiki.com/wiki/Blighted_Chalice",
+      "https://www.destinypedia.com/Blighted_Chalice"
+    ],
+    "retail_timing_limit": "The guide describes three central sectors. Applying refresh to the four passage sources is server reconstruction."
+  }
+}

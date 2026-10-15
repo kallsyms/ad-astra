@@ -1,0 +1,103 @@
+{
+  "scope": "Independent existing-export ordinary181 and active98dc quest-objective declaration binding. No quest provisioning, native eligibility, credit or reward quantities inferred.",
+  "reviewer": "/root/cyclops_identity_re",
+  "reviewed_at_utc": "2026-10-11T04:27:24.639717+00:00",
+  "decision": "Exact declarations support a mission-owned opt-in for current ordinary181 completion to the already active matching98dc sole objective. It is reconstructed completion policy, not a newly recovered native event-rule consumer.",
+  "sources": {
+    "quest_catalog": {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "sha256": "d724034dc85479a504f02495706445a05454775800e48ad6d03e5b901349ebc2"
+    },
+    "kind_table": {
+      "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+      "tag": "80a5f241",
+      "reference": "80801933",
+      "row_offset": 76400,
+      "row_hex": "077b61aa0000000080a62fc4"
+    },
+    "quest_item": {
+      "tag": "80a62fc4",
+      "reference": "80801806",
+      "bytes": 304,
+      "sha256": "16b1a8791b33adceefaf8e32c0f8bbe46dfe796ff0d2b02759d84333f0fa0c57",
+      "public_hash_offset": 48,
+      "public_hash_hex": "077b61aa",
+      "objective_component_class": "80801a06",
+      "component_offset": 200,
+      "objective_array_class": "808019c3",
+      "array_offset": 224,
+      "array_header_and_record_hex": "00000001808019c300000000000000000391000000000000"
+    },
+    "manifest": {
+      "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+      "locator": "a3950x:/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content"
+    },
+    "activity_table": {
+      "tag": "80a60d9f",
+      "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48",
+      "node": 181,
+      "table_row_hex": "caa57e480000aefc",
+      "descriptor_offset": 46360,
+      "category_offset": 46452,
+      "category_hex": "648999f4"
+    },
+    "history_flag_table": {
+      "tag": "80a5f249",
+      "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+      "source_slot": 62,
+      "offset": 21440,
+      "row_hex": "8e61ff4900aa0000"
+    }
+  },
+  "quest_step": {
+    "raw_kind": 39132,
+    "public_hash": 125526442,
+    "name": "A Stranger's Call",
+    "objectives": [
+      {
+        "hash": 3123999972,
+        "target": 1,
+        "selector": 913
+      }
+    ]
+  },
+  "quest_step_hex": {
+    "raw_kind": "98dc",
+    "public_hash": "077b61aa",
+    "objective_hash": "ba3474e4",
+    "native_objective_selector": "0391"
+  },
+  "manifest_semantic_binding": {
+    "quest_description": "Follow the Stranger's coordinates to a legendary colony lost in the jungles of Venus. Complete mission \"A Stranger's Call.\"",
+    "objective_hashes": [
+      3123999972
+    ],
+    "objective_content_identifier": "r1_s4_quests_d14.vex_line.venus1.complete_venus1",
+    "objective_completion_value": 1,
+    "questline_hash": 1072035740,
+    "questline_hash_hex": "3fe5f79c",
+    "mission_description": "Follow the Stranger's coordinates to a legendary colony lost in the jungles of Venus."
+  },
+  "ordinary_activity": {
+    "node": 181,
+    "activity_hash_decimal": 3399843400,
+    "activity_hash": "caa57e48",
+    "activity_type_decimal": 1686739444,
+    "activity_type_hash": "648999f4",
+    "selector_hex": "08c8fc95d50c10f4b3a6a406",
+    "activity_level": 10,
+    "authored_identifier": "act_venus_m01_engineering",
+    "completion_flag_decimal": 2388787017,
+    "completion_flag_hex": "8e61ff49",
+    "history_source_slot": 62,
+    "history_runtime_id": "00aa"
+  },
+  "limits": [
+    "The item description explicitly names mission completion; its sole objective has the venus1.complete_venus1 identifier. No numeric native activity-event filter was decoded here.",
+    "Source slot62 history and native quest objective selector913 are separate values; selected inventory tail1d8b is not this objective selector.",
+    "Difficulty aliases are excluded from this new opt-in. No broad same-title match or all-mission opt-in is granted.",
+    "An absent active98dc quest must receive no quest credit or implicit provisioning; mission completion/history may still be recorded normally.",
+    "No reward amount, loot identity, active quest eligibility or native quest completion is inferred.",
+    "No native acceptance ledger change."
+  ]
+}

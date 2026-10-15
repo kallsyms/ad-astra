@@ -71,7 +71,7 @@ class PrimaryDependencyTests(unittest.TestCase):
 
     def test_retained_native_dependencies_and_all29_slices_match_package_fixture(self):
         root = Path(__file__).resolve().parents[2]
-        path = root / 'captures/ps3/analysis/20261010-cerberus-dependencies/declared-primary-dependencies.json'
+        path = root / 'testdata/research/ps3/analysis/20261010-cerberus-dependencies/declared-primary-dependencies.json'
         raw = path.read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
                          '513d41ca00588eb35247c73fbd39688ad1919911e0dd9d10420fb81a2d1323e0')

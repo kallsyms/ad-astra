@@ -15,7 +15,7 @@ import (
 )
 
 func TestSwordCrotaInstalledPhasesAndDistinctFixedIdentities(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20261011-sword-crota-source/source-contract.json")
+	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261011-sword-crota-source/source-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

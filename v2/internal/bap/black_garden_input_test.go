@@ -16,7 +16,7 @@ import (
 // regression, not a claim of a historical201 native scan.
 func blackGardenEncodedInteractionInput(t *testing.T, token uint32) (SelectedAccountRequest, StoryIncident, InteractionIncident) {
 	t.Helper()
-	blob, err := os.ReadFile("../../../captures/rpcs3/analysis/20261012-exclusion-zone-native-vent-error/first-vent-input.json")
+	blob, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261012-exclusion-zone-native-vent-error/first-vent-input.json")
 	if err != nil {
 		t.Fatal(err)
 	}

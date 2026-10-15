@@ -16,7 +16,7 @@ import (
 
 func chaliceSourceCapturedRequests(t *testing.T, session *Session) map[int]SelectedAccountRequest {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261010-chalice-source-scene-handoff/native-source-handoff.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-chalice-source-scene-handoff/native-source-handoff.json")
 	if err != nil {
 		t.Fatal(err)
 	}

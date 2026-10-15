@@ -1,0 +1,352 @@
+{
+  "format_version": 1,
+  "scope": "Installed PS3 1.24 Chalice Director and declared quest-stage binding; no controls, account mutation, visibility/launch or earned quest progression claimed.",
+  "package_verification": {
+    "tags": 6,
+    "blocks": 4,
+    "issues": []
+  },
+  "extraction": {
+    "host": "a3950x",
+    "directory": "/home/nickgregory/d1-chalice-director-binding-20261009-cyclops/selected",
+    "manifest_directory": "/home/nickgregory/d1-destination-core-20260926/manifest-packages",
+    "variant": "d1_ttk",
+    "platform": "ps3"
+  },
+  "resources": [
+    {
+      "tag": "80a5f249",
+      "file": "80a5f249_ref-8080189f_type-10_subtype-00.bin",
+      "bytes": 33968,
+      "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95"
+    },
+    {
+      "tag": "80a5f24a",
+      "file": "80a5f24a_ref-8080179c_type-10_subtype-00.bin",
+      "bytes": 48264,
+      "sha256": "aac8fe57148966c9da08ab220b6ea0530ed5d0a0c2388b1e8e265e22a907ff63"
+    },
+    {
+      "tag": "80a5f24b",
+      "file": "80a5f24b_ref-808019f0_type-10_subtype-00.bin",
+      "bytes": 1288,
+      "sha256": "44be30485054a1dc13979df903bf774014444dc4d5b3830e0100e3834e050332"
+    },
+    {
+      "tag": "80a631db",
+      "file": "80a631db_ref-80801806_type-10_subtype-00.bin",
+      "bytes": 168,
+      "sha256": "906420145349f7c4bb3438e3634a3754abfe2b3629f1e98509f9d9447f8fceeb"
+    },
+    {
+      "tag": "80a631dc",
+      "file": "80a631dc_ref-80801806_type-10_subtype-00.bin",
+      "bytes": 274,
+      "sha256": "a3944962c5037f5d8c709fb3d3546e014a90831d0c557bc8dfd892a110d315d0"
+    },
+    {
+      "tag": "80a631df",
+      "file": "80a631df_ref-80801806_type-10_subtype-00.bin",
+      "bytes": 332,
+      "sha256": "72b00c9611abac6bdd54cc31523d0415a7e0103ac0465b8443086e90f0b7807f"
+    }
+  ],
+  "ordinary_launch": {
+    "node": 335,
+    "activity_hash": "78882a7c",
+    "level": 36,
+    "scenario": "80d54fdb",
+    "group_resource": "80a5e246",
+    "group_resource_sha256": "bdc957824c1f4b806abdacc1b6e34d490a75ceb82d6f12e2c8aef6b081b23fa3",
+    "group": {
+      "hash": "b7311968",
+      "offset": 692,
+      "activities": [
+        {
+          "node_index": 335,
+          "offset": 4976,
+          "expression": []
+        }
+      ],
+      "states": [
+        {
+          "state": 3,
+          "offset": 5024,
+          "expression": []
+        },
+        {
+          "state": 4,
+          "offset": 5036,
+          "expression": [
+            {
+              "opcode": 1,
+              "operand": "00000f0b",
+              "runtime_flag": 3851,
+              "source": {
+                "scope": "character_history",
+                "slot": 939,
+                "public_hash": "c4a7c083"
+              }
+            }
+          ]
+        },
+        {
+          "state": 0,
+          "offset": 5048,
+          "expression": [
+            {
+              "opcode": 1,
+              "operand": "00000a03",
+              "runtime_flag": 2563,
+              "source": null
+            },
+            {
+              "opcode": 2,
+              "operand": "00000000"
+            },
+            {
+              "opcode": 1,
+              "operand": "00001590",
+              "runtime_flag": 5520,
+              "source": null
+            },
+            {
+              "opcode": 2,
+              "operand": "00000000"
+            },
+            {
+              "opcode": 3,
+              "operand": "ffffffff"
+            }
+          ]
+        },
+        {
+          "state": 0,
+          "offset": 5060,
+          "expression": [
+            {
+              "opcode": 10,
+              "operand": "00000469"
+            },
+            {
+              "opcode": 11,
+              "operand": "00000190"
+            },
+            {
+              "opcode": 14,
+              "operand": "ffffffff"
+            },
+            {
+              "opcode": 10,
+              "operand": "00000469"
+            },
+            {
+              "opcode": 11,
+              "operand": "00000000"
+            },
+            {
+              "opcode": 13,
+              "operand": "ffffffff"
+            },
+            {
+              "opcode": 4,
+              "operand": "ffffffff"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "presentation_interpretation": {
+    "state0": "Unavailable/excluded map-node state; retain installed numeric enum.",
+    "state3": "Default group state when later exclusions/completion do not apply.",
+    "unavailable_boolean": "(!flag0a03 || !flag1590) || (scalar0469 < 400 && scalar0469 >= 0)",
+    "scalar_examples": [
+      {
+        "value": 0,
+        "stage_exclusion": true
+      },
+      {
+        "value": 100,
+        "stage_exclusion": true
+      },
+      {
+        "value": 300,
+        "stage_exclusion": true
+      },
+      {
+        "value": 399,
+        "stage_exclusion": true
+      },
+      {
+        "value": 400,
+        "stage_exclusion": false
+      },
+      {
+        "value": 500,
+        "stage_exclusion": false
+      }
+    ],
+    "limits": "Stage400 removes the scalar exclusion only. Level36 and unnamed flag1590 still matter. No negative scalar bypass is proposed."
+  },
+  "flag_bindings": [
+    {
+      "runtime_flag": 2563,
+      "public_hash": "623d7031",
+      "record_offset": 20536,
+      "source_word": "0000ffff",
+      "mapped_offer_or_history_source": null,
+      "official_manifest_display_name": "Level 36",
+      "official_manifest_is_offer": false
+    },
+    {
+      "runtime_flag": 5520,
+      "public_hash": "4802f362",
+      "record_offset": 44192,
+      "source_word": "0000ffff",
+      "mapped_offer_or_history_source": null,
+      "official_manifest_display_name": null,
+      "official_manifest_is_offer": false
+    }
+  ],
+  "questline": {
+    "raw_kind": 39316,
+    "public_hash": "bbe6286a",
+    "item_tag": "80a631db",
+    "name": "At the Gates",
+    "component_schema": "808019e0",
+    "component_offset": 80,
+    "scalar_selector": 1129,
+    "scalar_hex": "0469",
+    "ordered_array_schema": "80801a1b",
+    "steps": [
+      {
+        "order": 100,
+        "raw_kind": 39317,
+        "public_hash": "2165bb0a",
+        "item_tag": "80a631dc"
+      },
+      {
+        "order": 200,
+        "raw_kind": 39318,
+        "public_hash": "9d093790",
+        "item_tag": "80a631dd"
+      },
+      {
+        "order": 300,
+        "raw_kind": 39319,
+        "public_hash": "ea34cb68",
+        "item_tag": "80a631de"
+      },
+      {
+        "order": 400,
+        "raw_kind": 39320,
+        "public_hash": "a3a15a5d",
+        "item_tag": "80a631df"
+      },
+      {
+        "order": 500,
+        "raw_kind": 39321,
+        "public_hash": "cc22dc0b",
+        "item_tag": "80a631e0"
+      }
+    ],
+    "native_value_source": {
+      "resource": "80a5f24b",
+      "array_schema": "80801a25",
+      "source_slot": 119,
+      "record_offset": 1272,
+      "public_hash": "bbe6286a",
+      "runtime_scalar": 1129,
+      "reserved": 0
+    }
+  },
+  "blighted_chalice_step": {
+    "raw_kind": 39320,
+    "public_hash": "a3a15a5d",
+    "item_tag": "80a631df",
+    "quest_order": 400,
+    "objective_definition_index": 972,
+    "objective_public_hash": "b3d4c628",
+    "objective_value_selector": 1133,
+    "comparison_mode": 0,
+    "target": 1,
+    "incomplete_objective_flags": [],
+    "owned_item_direct_flags": [
+      3607
+    ],
+    "owned_item_scalar_selectors": [
+      1133
+    ],
+    "distinction": "Owned directflag0e17 is separate from incomplete-objective flags and does not occur in ordinary335 group predicates; this differs from the proven SABER39069 incomplete-objective unlock."
+  },
+  "native_evidence": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "span": {
+      "start": "00c5a7bc",
+      "end_exclusive": "00c5ab70",
+      "bytes": 948,
+      "sha256": "0373c34b4e6c91825871b9f743387cbf0c7330fc625e4511e107def54a4f6dac",
+      "pt_load_match": true
+    },
+    "ppc_file": "native.txt",
+    "ppc_file_sha256": "3b2b666f68c9c29ee2d7ce5c5927fcbc93c7580f01db803bb7fd805fe3f0a70f",
+    "findings": [
+      "00c5aa80 calls existing item directflag helper00c5a568;00c5aa8c calls incomplete-objective helper00c5a448.",
+      "00c5aac8..ab34 walks itemroot+28 scalar selectors and calls00c5a0f4 with instance values at+88.",
+      "The bounded export does not join parentroot+1c ordered array to scalar0469; it does not prove absence of every other native questline producer."
+    ],
+    "decompiler_limit": "Indirect iterator caused unreachable-block removal. Interpretation uses retained PPC, not the truncated decompile."
+  },
+  "current_owner_read": {
+    "values": {
+      "native_values_present": true,
+      "native_values_length": 1024,
+      "slot119": 0,
+      "game_instances": 0,
+      "integrity": "ok",
+      "fk_errors": 0
+    },
+    "sha256": "9dd7cd7c0dcd07338d344deb7608489bde920de88854962cce3cb2e8577665d2",
+    "source": "Owned prelaunch read; no raw authentication material."
+  },
+  "authorized_disposable_starting_state": {
+    "root_authorized": true,
+    "raw_kind": 39320,
+    "objective_progress": 0,
+    "native_values_slot": 119,
+    "native_values_value": 400,
+    "preserve": "All other native_values, account offers, history, unnamed flag1590, inventory/progression and runtime state.",
+    "checks_required": [
+      "Stopped disposable clone; exact before/after DB scope and idempotence.",
+      "Use normal supported item grant/objective initialization, with explicit profile scalar stage.",
+      "Real Director335 visibility/card36/launch; no fabricated selection or gameplay instance."
+    ],
+    "disclosure": "Explicit fully unlocked test starting progression, not a retail-earned quest transaction. No setup applied by this audit."
+  },
+  "existing_evidence": [
+    {
+      "path": "captures/ps3/analysis/20261008-strike-inventory/director-discovery-gates.json",
+      "sha256": "f9623b57b88e1d460019aaea9dffecdf35a12a3e80aeb1d53e66393500f43f27"
+    },
+    {
+      "path": "captures/ps3/analysis/20260912-quest-rules/catalog.json",
+      "sha256": "cf9f03dc8cd219814c68664f89881d81175c8eb538ad2717a213d3a0701430bd"
+    },
+    {
+      "path": "notes/character-native-values.md",
+      "sha256": "f445c28d6e79a97a32afe47f740bb43615101730307d5823e5d61d25886b5ba4"
+    }
+  ],
+  "labels": {
+    "official_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "scope": "Final official manifest labels only; installed package rows establish active1.24 predicates/order."
+  },
+  "limits": [
+    "Unnamed flag1590 activation producer/current Boolean remains unresolved; it is not an account_offer source.",
+    "No incomplete39320-only or existingoffer-only335 visibility claim.",
+    "Node336/otherdifficulty visibility is not established by this ordinary335 group join.",
+    "No native visibility, launch, mission pass or reward claim."
+  ]
+}

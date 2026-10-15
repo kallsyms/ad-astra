@@ -8,7 +8,7 @@ import (
 )
 
 func TestChaliceCreditMatchesIndependentInstalledObjectiveAndAliases(t *testing.T) {
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261009-chalice-quest-credit/binding.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-chalice-quest-credit/binding.json")
 	if err != nil {
 		t.Fatal(err)
 	}

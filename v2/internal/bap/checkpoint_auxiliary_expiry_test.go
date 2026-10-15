@@ -16,7 +16,7 @@ import (
 
 func checkpointExpiryCapturedRequest(t *testing.T, frame int, token [8]byte) SelectedAccountRequest {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-checkpoint-release/will-auxiliary-retained-recipient.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-retained-recipient.json")
 	if err != nil {
 		t.Fatal(err)
 	}

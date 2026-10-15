@@ -16,7 +16,7 @@ spec.loader.exec_module(setup)
 
 class ExpansionOfferSetupTest(unittest.TestCase):
     def test_exact_mapping_and_isolated_clone(self):
-        fixture_path = ROOT / "captures/ps3/analysis/20261008-strike-inventory/account-expansion-offer-join.json"
+        fixture_path = ROOT / "testdata/research/ps3/analysis/20261008-strike-inventory/account-expansion-offer-join.json"
         fixture = json.loads(fixture_path.read_text())
         self.assertEqual(
             set(setup.EXPANSION_OFFERS), {entry["slot"] for entry in fixture["entries"]}

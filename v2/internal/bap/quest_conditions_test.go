@@ -47,7 +47,8 @@ func TestNormalXPUpdateAdvancesOwnedLevelQuestAndRetriesPublication(t *testing.T
 	for _, definition := range investment.CharacterXPProgressions() {
 		award.Progressions = append(award.Progressions, db.ActivityProgressionAward{Slot: definition.Slot, Amount: xp})
 	}
-	if _, _, err := store.ApplyActivityAward(ctx, award); err != nil {
+	receipt, _, err := store.ApplyActivityAward(ctx, award)
+	if err != nil {
 		t.Fatal(err)
 	}
 	main := &Session{id: "normal-level-publication", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
@@ -55,7 +56,7 @@ func TestNormalXPUpdateAdvancesOwnedLevelQuestAndRetriesPublication(t *testing.T
 	writeFailure := errors.New("level quest publication failed")
 	for _, writeError := range []error{writeFailure, nil} {
 		result := make(chan error, 1)
-		go func() { result <- main.pushRewardProgressions(ctx, character.ID) }()
+		go func() { result <- main.pushRewardProgressions(ctx, receipt) }()
 		var batch outboundBatch
 		select {
 		case batch = <-main.outbound:

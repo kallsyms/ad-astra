@@ -17,7 +17,7 @@ type checkpointAxisPacket struct {
 
 func checkpointAxisSamples(t *testing.T) [][]checkpointAxisPacket {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -11,8 +11,8 @@ from tools.package_havok_mixed import decode
 
 
 REPO = Path(__file__).resolve().parents[2]
-FIXTURE_ROOT = REPO / "captures/ps3/analysis/20261014-havok-mixed-empty-unused-codec"
-BOARDING_ROOT = REPO / "captures/ps3/analysis/20261012-scourge-winter-mixed-boarding-support"
+FIXTURE_ROOT = REPO / "testdata/research/ps3/analysis/20261014-havok-mixed-empty-unused-codec"
+BOARDING_ROOT = REPO / "testdata/research/ps3/analysis/20261012-scourge-winter-mixed-boarding-support"
 
 
 class MixedHavokTests(unittest.TestCase):

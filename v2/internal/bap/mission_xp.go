@@ -47,27 +47,36 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	for _, progression := range investment.CharacterXPProgressions() {
 		progressions = append(progressions, db.ActivityProgressionAward{Slot: progression.Slot, Amount: c.Amount})
 	}
-	_, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: owner[0], CharacterID: owner[1], Progressions: progressions})
+	receipt, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: owner[0], CharacterID: owner[1], Progressions: progressions})
 	if err != nil {
 		return err
 	}
-	return main.pushRewardProgressions(ctx, owner[1])
+	return main.pushRewardProgressions(ctx, receipt)
 }
 
-// Publish current durable progression values without replaying login state.
-func (main *Session) pushRewardProgressions(ctx context.Context, characterID string) error {
+// Publish current durable progression values and this award's quest changes.
+// The award receipt retains automatic step removals across retries; looking up
+// all historical quest claims would delete resources this client never owned.
+func (main *Session) pushRewardProgressions(ctx context.Context, award db.ActivityAward) error {
 	main.questSyncMu.Lock()
 	defer main.questSyncMu.Unlock()
+	characterID := award.CharacterID
 	account, selected, err := main.accountProjectionState(ctx)
 	if err != nil {
 		return err
 	}
-	if main.role != "main" || selected.ID != characterID {
+	if main.role != "main" || selected.ID != characterID || account.ID != award.AccountID {
 		return fmt.Errorf("reward progression requires owned selected character")
 	}
 	questChanges, questsChanged, err := main.reconcileCurrentQuestState(ctx, account.ID, characterID)
 	if err != nil {
 		return err
+	}
+	if award.QuestChanges != nil {
+		questChanges, err = mergeQuestMutationResults(*award.QuestChanges, questChanges)
+		if err != nil {
+			return err
+		}
 	}
 	questChanges, retainedClaims, err := main.currentQuestPublication(ctx, characterID, questChanges)
 	if err != nil {

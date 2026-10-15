@@ -18,7 +18,7 @@ func insertUnrelatedNativeQuestClaim(t *testing.T, store *db.Store, character db
 	t.Helper()
 	// The real native Shiplink failure replayed this historical deletion even
 	// though the resource was absent from that client's initial inventory.
-	body, err := os.ReadFile("../../../captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native3-historical-claim.json")
+	body, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native3-historical-claim.json")
 	if err != nil {
 		t.Fatal(err)
 	}

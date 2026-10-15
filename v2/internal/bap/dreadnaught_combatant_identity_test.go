@@ -11,7 +11,7 @@ import (
 )
 
 func TestDreadnaughtFixedTerminalIdentityMatchesNativeInitializers(t *testing.T) {
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/fixed-actor-identity-initializers.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/fixed-actor-identity-initializers.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,7 +132,7 @@ func TestDreadnaughtFixedTerminalIdentityMatchesNativeInitializers(t *testing.T)
 }
 
 func TestSunlessWardenQuestIdentitiesMatchRawNativeInitializers(t *testing.T) {
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/quest-combatant-identity-initializers.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/quest-combatant-identity-initializers.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,281 @@
+{
+  "format_version": 1,
+  "scope": "Independent PS3 package/manifest join for bounded owned-quest completion credit; no quest reward, replacement or Banshee turn-in inferred.",
+  "sources": {
+    "public_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "kind_table_sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "activity_matrix": "captures/ps3/analysis/20261008-strike-inventory/activity-matrix.json"
+  },
+  "installed_quest_activity": {
+    "node": 286,
+    "hash": "31a01db8",
+    "scenario": "80cb8512",
+    "level": 42,
+    "description": "Enter Bunker WAR-4 and find another piece of the puzzle.",
+    "completion_flag_hash": "c77ab397"
+  },
+  "manifest_quest_rows": [
+    {
+      "raw_kind": 39031,
+      "public_hash": "d8612956",
+      "name": "The First Firewall",
+      "description": "Investigate Vault RAS-2 and the source of the strange signal in the Cosmodrome.",
+      "questline_hash": "2d640e92",
+      "objectives": [
+        {
+          "objectiveHash": 2094613315,
+          "completionValue": 1,
+          "locationHash": 4003353564,
+          "contentIdentifier": "r1_s4_quests.epl5.reliquary.activity_complete"
+        }
+      ]
+    },
+    {
+      "raw_kind": 39032,
+      "public_hash": "edce971f",
+      "name": "The Sleeper Simulant",
+      "description": "Return to the Tower",
+      "questline_hash": "2d640e92",
+      "objectives": [
+        {
+          "objectiveHash": 1921936865,
+          "completionValue": 1,
+          "locationHash": 407059678,
+          "contentIdentifier": "r1_s4_quests.epl5.visit_banshee_reliquary_complete.banshee"
+        }
+      ]
+    },
+    {
+      "raw_kind": 39069,
+      "public_hash": "a9b59fd6",
+      "name": "Fallen S.A.B.E.R.",
+      "description": "Prevent the Fallen from gaining control of Rasputin's Warsat network in the Cosmodrome. Complete strike \"Fallen S.A.B.E.R.\"",
+      "questline_hash": "a0933112",
+      "objectives": [
+        {
+          "objectiveHash": 3243408835,
+          "completionValue": 1,
+          "locationHash": 2900616643,
+          "contentIdentifier": "r1_s4_quests.reliquary.reliquary.activity_complete"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "Raw39032/objective1921936865 is explicitly the return-to-Banshee step, not proof of strike-completion credit.",
+    "Raw39031/objective2094613315 is independently joined to Director286 through its unique incomplete-objective flag0e14. Its final-manifest First Firewall/VaultRAS-2 display text conflicts with the internal reliquary.activity_complete identifier; retain that discrepancy rather than deriving policy from the display name.",
+    "Discovery raw39069 is a separate questline and remains independently bound by director-quest-unlocks.json.",
+    "The provisional39032 completion mapping and its self-derived tests were removed before registration, deployment or native use.",
+    "Parent80a62f5e explicitly orders raw39031 at100 then39032 at200. Declared successor order alone is not authorization to replace the step automatically."
+  ],
+  "pending": [
+    "Weapon Frame grant identity, quantity and eligibility.",
+    "Quest successor timing and Banshee turn-in semantics.",
+    "Ordinary285 native end-to-end validation."
+  ],
+  "package_rows": [
+    {
+      "tag": "80a62f5f",
+      "sha256": "e1d9b6a25b345e72fbab6531f4545c4106ce816402974e2eb2e43f56ce78fe89",
+      "decoded": {
+        "public_hash": 3630246230,
+        "rewards": [
+          {
+            "raw_kind": 33567,
+            "amount": 0
+          },
+          {
+            "raw_kind": 37175,
+            "amount": 0
+          },
+          {
+            "raw_kind": 33560,
+            "amount": 0
+          }
+        ],
+        "steps": null
+      },
+      "objectives": [
+        {
+          "index": 680,
+          "hash": 2094613315,
+          "selector": 794,
+          "target": 1
+        }
+      ],
+      "raw_kind": 39031
+    },
+    {
+      "tag": "80a62f5e",
+      "sha256": "10e299924e35a290a091ff8536b4fc152e04ffb819b85a22e0baa26e99497f4b",
+      "decoded": {
+        "public_hash": 761532050,
+        "rewards": [],
+        "steps": [
+          {
+            "order": 100,
+            "raw_kind": 39031
+          },
+          {
+            "order": 200,
+            "raw_kind": 39032
+          }
+        ]
+      },
+      "raw_kind": 39030
+    },
+    {
+      "tag": "80a62f60",
+      "sha256": "81551b70883d007ca10c75f366b74011cf90be3ca05947179ce9019da1e45f8d",
+      "decoded": {
+        "public_hash": 3989739295,
+        "rewards": [
+          {
+            "raw_kind": 37842,
+            "amount": 0
+          },
+          {
+            "raw_kind": 37175,
+            "amount": 0
+          },
+          {
+            "raw_kind": 33560,
+            "amount": 0
+          }
+        ],
+        "steps": null
+      },
+      "objectives": [
+        {
+          "index": 681,
+          "hash": 1921936865,
+          "selector": 795,
+          "target": 1
+        }
+      ],
+      "raw_kind": 39032
+    }
+  ],
+  "package_block_verification": {
+    "tags": 3,
+    "blocks": 2,
+    "issues": []
+  },
+  "director_group": {
+    "tag": "80a5e244",
+    "sha256": "8c510e3ca61beda47f2d076024cfeb5dd1c7a7cf1a1c1235309d415fc6a5ec43",
+    "group": {
+      "hash": "723d4afd",
+      "offset": 772,
+      "activities": [
+        {
+          "node_index": 286,
+          "offset": 6880,
+          "expression": []
+        }
+      ],
+      "states": [
+        {
+          "state": 0,
+          "offset": 6928,
+          "expression": []
+        },
+        {
+          "state": 3,
+          "offset": 6940,
+          "expression": [
+            {
+              "opcode": 1,
+              "operand": "00000e14",
+              "runtime_flag": 3604,
+              "source": null,
+              "incomplete_objectives": [
+                {
+                  "definition_index": 680,
+                  "offset": 27232,
+                  "public_hash": "7cd94343",
+                  "value_selector": 794,
+                  "comparison_mode": 0,
+                  "threshold": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "state": 3,
+          "offset": 6952,
+          "expression": [
+            {
+              "opcode": 1,
+              "operand": "0000128f",
+              "runtime_flag": 4751,
+              "source": null,
+              "incomplete_objectives": [
+                {
+                  "definition_index": 680,
+                  "offset": 27232,
+                  "public_hash": "7cd94343",
+                  "value_selector": 794,
+                  "comparison_mode": 0,
+                  "threshold": 1
+                },
+                {
+                  "definition_index": 681,
+                  "offset": 27272,
+                  "public_hash": "728e6de1",
+                  "value_selector": 795,
+                  "comparison_mode": 0,
+                  "threshold": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "state": 0,
+          "offset": 6964,
+          "expression": [
+            {
+              "opcode": 1,
+              "operand": "000001b3",
+              "runtime_flag": 435,
+              "source": null
+            },
+            {
+              "opcode": 2,
+              "operand": "00000000"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "objective_catalog": {
+    "tag": "80a5f242",
+    "sha256": "6d1e842515f388075d977fa51d5523e9fb175c0154a4aa1b194098a89d061292"
+  },
+  "reconstructed_credit": {
+    "name": "saber.sleeper",
+    "activity": "fallen-saber",
+    "activity_hash": "31a01db8",
+    "raw_kind": 39031,
+    "objective_hash": 2094613315,
+    "requires_completion": true,
+    "basis": "Node286 group state3 runtimeflag0e14 uniquely references incomplete objective680; exact active item raw39031 owns680 and the objective public identifier names reliquary.activity_complete. Contemporary TTK player guide corroborates the special42/280 SABER step. This is a bounded server reconstruction, not recovery of the general retail event predicate VM."
+  },
+  "guide_sources": [
+    {
+      "url": "https://www.bungie.net/en/Forums/Post/160476819",
+      "date": "2015-10-08",
+      "kind": "Contemporary player report on Bungie forum",
+      "supports": "The Sleeper Stirs begins with a special SABER strike at recommended Light280."
+    },
+    {
+      "url": "https://www.bungie.net/ne/Forums/Post/159209688",
+      "date": "2015-10-09 (last edited)",
+      "kind": "Contemporary player walkthrough on Bungie forum",
+      "supports": "The quest says to investigate Vault RAS-2, then requires the level42/Light280 SABER strike and a frame returned to the Gunsmith. Exact grant semantics remain unresolved."
+    }
+  ]
+}

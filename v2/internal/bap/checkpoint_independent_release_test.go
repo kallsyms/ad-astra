@@ -10,7 +10,7 @@ import (
 
 func checkpointWillOwnedRelease(t *testing.T) []byte {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-trials/epyc2-will-wipe-release.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-trials/epyc2-will-wipe-release.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func checkpointWillOwnedRelease(t *testing.T) []byte {
 
 func testCheckpointIndependentSourceRelease(t *testing.T, checkpoint *checkpointSession, session *Session, request func(SelectedAccountKind, []byte)) {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-trials/epyc2-will-wipe-release.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-trials/epyc2-will-wipe-release.json")
 	if err != nil {
 		t.Fatal(err)
 	}

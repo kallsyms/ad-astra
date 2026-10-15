@@ -106,7 +106,7 @@ type echoNativeWallFrame struct {
 
 func echoNativeWallFrames(t *testing.T) []echoNativeWallFrame {
 	t.Helper()
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20261010-echo-wall-sensed-endpoint-review/native-f22-fixture.json")
+	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261010-echo-wall-sensed-endpoint-review/native-f22-fixture.json")
 	if err != nil {
 		t.Fatal(err)
 	}

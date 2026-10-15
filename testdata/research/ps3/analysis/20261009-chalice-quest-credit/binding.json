@@ -1,0 +1,93 @@
+{
+  "format_version": 1,
+  "scope": "Independent installed item/objective and activity aliases plus official public manifest intent. No native Malok death, credit, quest reward or successor observation.",
+  "installed_package": {
+    "binding_path": "captures/ps3/analysis/20261009-chalice-director-binding/binding.json",
+    "binding_sha256": "e16c1da4ddd151722af6368cfb86426387bdaa934e1253c064af484035cc2800",
+    "step": {
+      "raw_kind": 39320,
+      "public_hash": "a3a15a5d",
+      "item_tag": "80a631df",
+      "quest_order": 400,
+      "objective_definition_index": 972,
+      "objective_public_hash": "b3d4c628",
+      "objective_value_selector": 1133,
+      "comparison_mode": 0,
+      "target": 1,
+      "incomplete_objective_flags": [],
+      "owned_item_direct_flags": [
+        3607
+      ],
+      "owned_item_scalar_selectors": [
+        1133
+      ],
+      "distinction": "Owned directflag0e17 is separate from incomplete-objective flags and does not occur in ordinary335 group predicates; this differs from the proven SABER39069 incomplete-objective unlock."
+    },
+    "activity_matrix_path": "captures/ps3/analysis/20261008-strike-inventory/activity-matrix.json",
+    "activity_matrix_sha256": "b2b54d7469772c1ac3ffbeb45d8dee3a2e1ff27b556e6fbdfa47dd68a67ee737",
+    "aliases": [
+      {
+        "node_index": 87,
+        "activity_hash": "75aaf5c8",
+        "authored_identifier": "strike_kingpin",
+        "scenario_tag": "80d54fdb",
+        "manifest_level": 42
+      },
+      {
+        "node_index": 327,
+        "activity_hash": "7b8b5941",
+        "authored_identifier": "strike_kingpin",
+        "scenario_tag": "80d54fdb",
+        "manifest_level": 41
+      },
+      {
+        "node_index": 335,
+        "activity_hash": "78882a7c",
+        "authored_identifier": "strike_kingpin",
+        "scenario_tag": "80d54fdb",
+        "manifest_level": 36
+      },
+      {
+        "node_index": 336,
+        "activity_hash": "acb681d8",
+        "authored_identifier": "strike_kingpin",
+        "scenario_tag": "80d54fdb",
+        "manifest_level": 40
+      }
+    ]
+  },
+  "official_manifest": {
+    "version": "88857.20.11.05.1145-2",
+    "database_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "item": {
+      "hash": 2745260637,
+      "name": "Blighted Chalice",
+      "description": "Defeat Malok in the \"Blighted Chalice\" Strike on the Moon.",
+      "questline_hash": 3152423018,
+      "needs_full_completion": true,
+      "objective_verb": "Complete",
+      "objective_hashes": [
+        3017066024
+      ]
+    },
+    "objective": {
+      "hash": 3017066024,
+      "target": 1,
+      "content_identifier": "d15.spring.quests.kingpin_intro0.kill_malok.kill_malok",
+      "allow_value_change_when_completed": false
+    }
+  },
+  "guide": {
+    "url": "https://www.destinygamewiki.com/wiki/At_the_Gates",
+    "accessed_date": "2026-10-09",
+    "summary": "The Blighted Chalice step asks for Malok defeat and lists strike completion as its objective; the following step asks the player to return to Variks. Guide rewards are not a server grant contract."
+  },
+  "policy_decision": {
+    "activity": "blighted-chalice",
+    "command": "chalice.complete",
+    "condition": "Persisted completed state reached only by the existing earned shrine gate and current bound Malok death witness. Generic receipt path credits the already owned step objective only.",
+    "requires_completion": true,
+    "reward_inference": false,
+    "questline_stage_or_successor_change": false
+  }
+}

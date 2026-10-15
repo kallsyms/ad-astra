@@ -102,7 +102,7 @@ func TestQuestLootRejectedPickupUsesNonSuccessAndRequiredNonce(t *testing.T) {
 }
 
 func TestNativeLootAllocationHardwareCreateAndClear(t *testing.T) {
-	const root = "../../../captures/ps3/analysis/20261014-scattered-pack-loot-producer/"
+	const root = "../../../testdata/research/ps3/analysis/20261014-scattered-pack-loot-producer/"
 	for _, fixture := range []struct {
 		name, digest string
 		counter      *int32
@@ -165,7 +165,7 @@ func TestQuestLootDeltaIsSparseAndRetiresConsumedSlots(t *testing.T) {
 // Independently compare the encoder's allocation field bits to hardware, rather
 // than relying only on a decoder/encoder round trip using shared metadata.
 func TestNativeLootAllocationEncoderUsesHardwareFieldBits(t *testing.T) {
-	const root = "../../../captures/ps3/analysis/20261014-scattered-pack-loot-producer/"
+	const root = "../../../testdata/research/ps3/analysis/20261014-scattered-pack-loot-producer/"
 	for _, fixture := range []struct {
 		name  string
 		state lootAllocationDelta

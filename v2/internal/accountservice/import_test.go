@@ -56,7 +56,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 			quest, _ := investment.QuestByRawKind(0x9738)
 			sourceQuest := map[string]any{"itemHash": quest.PublicHash, "itemInstanceId": "source-quest", "stackSize": 1, "state": 2, "objectives": []map[string]any{
 				{"objectiveHash": uint32(2392690548), "progress": 500, "isComplete": true},
-				{"objectiveHash": uint32(2634200877), "progress": 9, "isComplete": false},
+				{"objectiveHash": uint32(2634200877), "progress": 8, "isComplete": false},
 			}}
 			response = map[string]any{"data": map[string]any{"buckets": map[string]any{
 				"Equippable": []map[string]any{{"bucketHash": 1498876634, "items": []map[string]any{sourceWeapon}}},
@@ -135,7 +135,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		t.Fatal(talents, e)
 	}
 	progress, e := scoped.ListQuestProgress(ctx, chars[0].ID)
-	if e != nil || len(progress) != 1 || progress[0].Values != [8]int32{9, 500} {
+	if e != nil || len(progress) != 1 || progress[0].Values != [8]int32{8, 500} {
 		t.Fatal(progress, e)
 	}
 	balances, e := scoped.AccountCurrencies(ctx)
@@ -167,7 +167,8 @@ func TestAccountServiceToGameImport(t *testing.T) {
 	if !foundDyes {
 		t.Fatal("equipment dye state was lost across provider/account/game boundary")
 	}
-	// The source JSON says 9, but API reads must reflect later gameplay.
+	// The source JSON says 8, but API reads must reflect later gameplay. Keep
+	// the step incomplete: reaching 10 now automatically replaces this item.
 	if _, _, e = scoped.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: chars[0].ID, RuntimeKeyHex: progress[0].RuntimeKeyHex, EventID: "after-import-pickup", Mode: "increment", Objectives: []db.QuestObjectiveChange{{Hash: 2634200877, Value: 1}}}); e != nil {
 		t.Fatal(e)
 	}
@@ -193,7 +194,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 			for _, item := range bucket.Items {
 				for _, objective := range item.Objectives {
 					if objective.Hash == 2634200877 {
-						foundCounter = objective.Progress != nil && *objective.Progress == 10 && objective.Complete
+						foundCounter = objective.Progress != nil && *objective.Progress == 9 && !objective.Complete
 					}
 				}
 			}

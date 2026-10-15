@@ -25,7 +25,7 @@ type darkbladeTerminalFixture struct {
 
 func loadDarkbladeTerminalFixture(t *testing.T) darkbladeTerminalFixture {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/ps3/analysis/20261009-dreadnaught-trials/sunless-darkblade-terminal-getters.json")
+	path, err := resolveRepoRelativePath("testdata/research/ps3/analysis/20261009-dreadnaught-trials/sunless-darkblade-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)
 	}

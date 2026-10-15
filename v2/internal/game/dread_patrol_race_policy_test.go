@@ -13,7 +13,7 @@ import (
 // their precision; they calibrate a preservation policy rather than recover a
 // retail server constant.
 func TestDreadPatrolRacePolicyMatchesRetailHUDIntervals(t *testing.T) {
-	path := "../../../captures/ps3/analysis/20261015-dread-patrol-retail-race/hud-observations.json"
+	path := "../../../testdata/research/ps3/analysis/20261015-dread-patrol-retail-race/hud-observations.json"
 	blob, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

@@ -1,0 +1,4418 @@
+{
+  "format_version": 1,
+  "date": "2026-10-10",
+  "status": "initial inventory; active lane results maintained in notes/story-rollout-status.md",
+  "scope": "Inclusive base20+DarkBelow3+HouseOfWolves5+TakenKing8; no strike/difficulty duplicate counted as a new mission",
+  "counts": {
+    "installed_nodes": 338,
+    "public_manifest_hash_matches": 337,
+    "related_node_rows": 116,
+    "unique_campaign_gameplay": 36,
+    "new_level40_runtime_candidates": 35,
+    "initial_only_carried_proof": 1,
+    "completion_supported_at_initial_inspection": 4,
+    "startup_only_at_initial_inspection": 3,
+    "missing_campaign_completion_at_initial_inspection": 29,
+    "difficulty_aliases_excluded": 34
+  },
+  "sources": {
+    "activity_nodes": {
+      "tag": "80a60d9f",
+      "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48"
+    },
+    "unlock_source_map": {
+      "tag": "80a5f249",
+      "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95"
+    },
+    "public_manifest": {
+      "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+      "version": "88857.20.11.05.1145-2",
+      "role": "newer public display labels and cross-check only; installed rank/type/identifier retained separately"
+    },
+    "scenario_name_export_sha256": "0645ecdefd258f62f7a4db9c275bf9c82bfc8d77af974b42124861c2a974ba29",
+    "current_source_inspection": {
+      "v2/internal/bap/activity_definitions.go": "27add920f3653a16a987dc60e63fcff838ac51021b5142d4a734c83d859482e7",
+      "v2/internal/game/builtin_definitions.go": "eb6b235593d419be1761f50aab87a0d48cea5674a12714c87b45326899e23662",
+      "v2/internal/bap/director_selection.go": "33b16c243d1beaf8e802f4f1d32b1748e6f179488e0eb45f92505d54f5456a51",
+      "v2/internal/investment/story_rewards.json": "d11aa1a61df53935e67b50b18ec29344729812dd0585753e66e2ac246d1c3417",
+      "v2/internal/investment/reward_policies.json": "29e26c65c01eb528909e1a576d11e6d6c63814e27e040cbff1f1d24ef1f5a3c1"
+    }
+  },
+  "semantics": {
+    "selector": "protobuf fields1 activity hash,2 activity type; exact decimal/hex recomputed",
+    "installed_category": "descriptor+5c retained separately; all36 campaign normal rows equal Story648999f4",
+    "scenario": "exact authored resource name, not internal destination name; reverify current registered bytes before serving",
+    "direct_requirements": "mapped raw runtime operands only; selector polarity/operator not guessed",
+    "completed_mission": "terminal/rewards/exit distinct from active quest credit on unlocked level40 baselines"
+  },
+  "lanes": {
+    "earth_base": {
+      "owner": "moon_mars_sol",
+      "host": "epyc2/network110",
+      "nodes": [
+        161,
+        163,
+        165,
+        167,
+        169
+      ]
+    },
+    "moon_base": {
+      "owner": "moon_mars_drive",
+      "host": "a3950x",
+      "nodes": [
+        171,
+        173,
+        175,
+        177,
+        179
+      ]
+    },
+    "venus_base": {
+      "owner": "venus_resume",
+      "host": "a7950x/network109",
+      "nodes": [
+        181,
+        184,
+        186,
+        188,
+        190
+      ]
+    },
+    "mars_base": {
+      "owner": "moon_mars_drive",
+      "host": "a3950x",
+      "nodes": [
+        193,
+        195,
+        197,
+        199,
+        201
+      ]
+    },
+    "dark_below": {
+      "owner": "moon_mars_sol",
+      "host": "epyc2/network110",
+      "nodes": [
+        204,
+        206,
+        208
+      ]
+    },
+    "house_of_wolves": {
+      "owner": "venus_resume",
+      "host": "a7950x/network109",
+      "nodes": [
+        211,
+        217,
+        213,
+        220,
+        215
+      ]
+    },
+    "taken_king": {
+      "owner": "dreadnaught_epyc2",
+      "host": "epyc2/network111",
+      "nodes": [
+        232,
+        238,
+        272,
+        251,
+        235,
+        274,
+        265,
+        270
+      ]
+    }
+  },
+  "base_package_quest_chains": [
+    {
+      "name": "Nothing Left but the Fall",
+      "quest_hash": "1aa5b459",
+      "steps": [
+        {
+          "ordinal": 1,
+          "name": "Talk to Zavala",
+          "quest_step_hash": "ea5192f0",
+          "successor_hash": "311c2f0a"
+        },
+        {
+          "ordinal": 2,
+          "name": "Restoration",
+          "quest_step_hash": "311c2f0a",
+          "successor_hash": "ea5192f1"
+        },
+        {
+          "ordinal": 3,
+          "name": "Talk to Zavala",
+          "quest_step_hash": "ea5192f1",
+          "successor_hash": "22cae56f"
+        },
+        {
+          "ordinal": 4,
+          "name": "Secrets of the Fallen",
+          "quest_step_hash": "22cae56f",
+          "successor_hash": "ea5192f2"
+        },
+        {
+          "ordinal": 5,
+          "name": "Talk to Zavala",
+          "quest_step_hash": "ea5192f2",
+          "successor_hash": "05965e79"
+        },
+        {
+          "ordinal": 6,
+          "name": "Talk to Ikora",
+          "quest_step_hash": "05965e79",
+          "successor_hash": "311c2f0e"
+        },
+        {
+          "ordinal": 7,
+          "name": "The Last Array",
+          "quest_step_hash": "311c2f0e",
+          "successor_hash": "05965e78"
+        },
+        {
+          "ordinal": 8,
+          "name": "Talk to Ikora",
+          "quest_step_hash": "05965e78",
+          "successor_hash": "ea5192f3"
+        },
+        {
+          "ordinal": 9,
+          "name": "Talk to Zavala",
+          "quest_step_hash": "ea5192f3",
+          "successor_hash": "097757f0"
+        },
+        {
+          "ordinal": 10,
+          "name": "The Devils' Lair",
+          "quest_step_hash": "097757f0",
+          "successor_hash": "ea5192f4"
+        },
+        {
+          "ordinal": 11,
+          "name": "Talk to Zavala",
+          "quest_step_hash": "ea5192f4",
+          "successor_hash": null
+        }
+      ],
+      "declaration_only": true,
+      "gameplay_and_native_credit_not_inferred": true
+    },
+    {
+      "name": "Against the Hive",
+      "quest_hash": "79eb42ad",
+      "steps": [
+        {
+          "ordinal": 1,
+          "name": "Talk to the Speaker",
+          "quest_step_hash": "ad2cc218",
+          "successor_hash": "986ee4a3"
+        },
+        {
+          "ordinal": 2,
+          "name": "The Dark Beyond",
+          "quest_step_hash": "986ee4a3",
+          "successor_hash": "ad2cc219"
+        },
+        {
+          "ordinal": 3,
+          "name": "Talk to the Speaker",
+          "quest_step_hash": "ad2cc219",
+          "successor_hash": "986ee4a1"
+        },
+        {
+          "ordinal": 4,
+          "name": "The World's Grave",
+          "quest_step_hash": "986ee4a1",
+          "successor_hash": "ad2cc21a"
+        },
+        {
+          "ordinal": 5,
+          "name": "Talk to the Speaker",
+          "quest_step_hash": "ad2cc21a",
+          "successor_hash": "986ee4a7"
+        },
+        {
+          "ordinal": 6,
+          "name": "Chamber of Night",
+          "quest_step_hash": "986ee4a7",
+          "successor_hash": "ad2cc21b"
+        },
+        {
+          "ordinal": 7,
+          "name": "Talk to the Speaker",
+          "quest_step_hash": "ad2cc21b",
+          "successor_hash": null
+        }
+      ],
+      "declaration_only": true,
+      "gameplay_and_native_credit_not_inferred": true
+    },
+    {
+      "name": "Fruit of the Garden",
+      "quest_hash": "3fe5f79c",
+      "steps": [
+        {
+          "ordinal": 1,
+          "name": "A Stranger's Call",
+          "quest_step_hash": "077b61aa",
+          "successor_hash": "f5c2179a"
+        },
+        {
+          "ordinal": 2,
+          "name": "The Awoken",
+          "quest_step_hash": "f5c2179a",
+          "successor_hash": "077b61a9"
+        },
+        {
+          "ordinal": 3,
+          "name": "Ishtar Collective",
+          "quest_step_hash": "077b61a9",
+          "successor_hash": "9b47c5e2"
+        },
+        {
+          "ordinal": 4,
+          "name": "Talk to Master Rahool",
+          "quest_step_hash": "9b47c5e2",
+          "successor_hash": "077b61ac"
+        },
+        {
+          "ordinal": 5,
+          "name": "Eye of a Gatelord",
+          "quest_step_hash": "077b61ac",
+          "successor_hash": "7f355fc4"
+        },
+        {
+          "ordinal": 6,
+          "name": "A Key Awaits",
+          "quest_step_hash": "7f355fc4",
+          "successor_hash": "46a22716"
+        },
+        {
+          "ordinal": 7,
+          "name": "Exclusion Zone",
+          "quest_step_hash": "46a22716",
+          "successor_hash": "aaf54ada"
+        },
+        {
+          "ordinal": 8,
+          "name": "Talk to Ikora",
+          "quest_step_hash": "aaf54ada",
+          "successor_hash": "46a22712"
+        },
+        {
+          "ordinal": 9,
+          "name": "The Garden's Spire",
+          "quest_step_hash": "46a22712",
+          "successor_hash": "aaf54adb"
+        },
+        {
+          "ordinal": 10,
+          "name": "Talk to Ikora",
+          "quest_step_hash": "aaf54adb",
+          "successor_hash": "46a22710"
+        },
+        {
+          "ordinal": 11,
+          "name": "The Black Garden",
+          "quest_step_hash": "46a22710",
+          "successor_hash": "077ad8d0"
+        },
+        {
+          "ordinal": 12,
+          "name": "A Hero's Return",
+          "quest_step_hash": "077ad8d0",
+          "successor_hash": "50687c4d"
+        },
+        {
+          "ordinal": 13,
+          "name": "Talk to the Speaker",
+          "quest_step_hash": "50687c4d",
+          "successor_hash": null
+        }
+      ],
+      "declaration_only": true,
+      "gameplay_and_native_credit_not_inferred": true
+    }
+  ],
+  "guide_sources": [
+    {
+      "url": "https://www.destinypedia.com/Story",
+      "role": "campaign and optional mission roster"
+    },
+    {
+      "url": "https://www.destinypedia.com/The_Dark_Below_(Quest)",
+      "role": "Year2 base-mission reuse, Eris/strike stages; step7 text missing"
+    },
+    {
+      "url": "https://www.destinypedia.com/House_of_Wolves_(Quest)",
+      "role": "ordered missions, NPC and Scattered Pack patrol stages"
+    },
+    {
+      "url": "https://www.destinypedia.com/The_Taken_King_(Quest)",
+      "role": "eight campaign missions and Tower turn-ins"
+    },
+    {
+      "url": "https://help.bungie.net/hc/en-us/articles/360049024352-Legacy-Support-Guide-for-Destiny-1",
+      "role": "PS3 support through Taken King, no Rise of Iron"
+    }
+  ],
+  "rows": [
+    {
+      "node_index": 161,
+      "name": "A Guardian Rises",
+      "activity_hash_decimal": 1846390409,
+      "activity_hash": "6e0dae89",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0889ddb6f00610f4b3a6a406",
+      "authored_identifier": "act_cosmo_m0_highway",
+      "node_offset": "0000a2f4",
+      "descriptor_rank_requirement": 1,
+      "descriptor_scalar_requirement": 5,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585cb",
+      "classification": "campaign_gameplay",
+      "normal_node": 161,
+      "direct_requirements": [
+        {
+          "selector": "4d2fe635",
+          "operands": [
+            {
+              "runtime_id": "0961",
+              "source_slot": 525,
+              "public_flag_hash": "68805c84"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "420d62e9",
+          "operands": [
+            {
+              "runtime_id": "0962",
+              "source_slot": 526,
+              "public_flag_hash": "68805c85"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb800d",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "earth_base",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [],
+      "initial_implementation": "completion_supported",
+      "historical_native_proofs": [
+        "captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/proof.json",
+        "captures/rpcs3/analysis/20261004-gameplay-acceptance/guardian-fresh.json"
+      ],
+      "fresh_rollout_status": "carried_initial_only_proof",
+      "next_action": "reuse October4 creation/combat/City/Tower proof; do not create another character"
+    },
+    {
+      "node_index": 162,
+      "name": "A Guardian Rises",
+      "activity_hash_decimal": 1856964953,
+      "activity_hash": "6eaf0959",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "08d992bcf50610ae90e2eb04",
+      "authored_identifier": "cine_reveal",
+      "node_offset": "0000a3a8",
+      "descriptor_rank_requirement": 1,
+      "descriptor_scalar_requirement": 5,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 163,
+      "name": "Restoration",
+      "activity_hash_decimal": 3120351939,
+      "activity_hash": "b9fccac3",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c395f3cf0b10f4b3a6a406",
+      "authored_identifier": "act_cosmo_m0_5_hangar",
+      "node_offset": "0000a448",
+      "descriptor_rank_requirement": 2,
+      "descriptor_scalar_requirement": 10,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 163,
+      "direct_requirements": [
+        {
+          "selector": "02cb0ee3",
+          "operands": [
+            {
+              "runtime_id": "0963",
+              "source_slot": 527,
+              "public_flag_hash": "cb1b4bee"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb802b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "earth_base",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [],
+      "initial_implementation": "completion_supported",
+      "historical_native_proofs": [
+        "captures/rpcs3/analysis/20261003-native-restoration-w/proof.json"
+      ],
+      "fresh_rollout_status": "pending",
+      "next_action": "current-tree level40 terminal/reward/exit check"
+    },
+    {
+      "node_index": 164,
+      "name": "The Speaker",
+      "activity_hash_decimal": 3635588435,
+      "activity_hash": "d8b2ad53",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "08d3dacac50d10ae90e2eb04",
+      "authored_identifier": "cine_speaker",
+      "node_offset": "0000a4f8",
+      "descriptor_rank_requirement": 2,
+      "descriptor_scalar_requirement": 10,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 165,
+      "name": "The Dark Within",
+      "activity_hash_decimal": 3120351938,
+      "activity_hash": "b9fccac2",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c295f3cf0b10f4b3a6a406",
+      "authored_identifier": "act_cosmo_m1_dome_a",
+      "node_offset": "0000a598",
+      "descriptor_rank_requirement": 3,
+      "descriptor_scalar_requirement": 15,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 165,
+      "direct_requirements": [
+        {
+          "selector": "749b9dcf",
+          "operands": [
+            {
+              "runtime_id": "0964",
+              "source_slot": 528,
+              "public_flag_hash": "17f968ea"
+            },
+            {
+              "runtime_id": "0965",
+              "source_slot": 529,
+              "public_flag_hash": "dfa0a778"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb804b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "earth_base",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [
+        166
+      ],
+      "initial_implementation": "completion_supported",
+      "historical_native_proofs": [
+        "captures/rpcs3/analysis/20261002-native-dark-j/proof.json"
+      ],
+      "fresh_rollout_status": "pending",
+      "next_action": "current-tree level40 terminal/reward/exit check"
+    },
+    {
+      "node_index": 166,
+      "name": "The Dark Within",
+      "activity_hash_decimal": 2129294976,
+      "activity_hash": "7eea7680",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0880eda9f70710f4b3a6a406",
+      "authored_identifier": "act_cosmo_m1_dome_a",
+      "node_offset": "0000a648",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 165,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb804b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 167,
+      "name": "The Warmind",
+      "activity_hash_decimal": 3120351937,
+      "activity_hash": "b9fccac1",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c195f3cf0b10f4b3a6a406",
+      "authored_identifier": "act_cosmo_m2_dome_c",
+      "node_offset": "0000a788",
+      "descriptor_rank_requirement": 4,
+      "descriptor_scalar_requirement": 20,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 167,
+      "direct_requirements": [
+        {
+          "selector": "ceef6aa3",
+          "operands": [
+            {
+              "runtime_id": "0966",
+              "source_slot": 530,
+              "public_flag_hash": "b68ac953"
+            },
+            {
+              "runtime_id": "0967",
+              "source_slot": 531,
+              "public_flag_hash": "d1bdb813"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "45e28246",
+          "operands": [
+            {
+              "runtime_id": "0968",
+              "source_slot": 532,
+              "public_flag_hash": "0f12f002"
+            },
+            {
+              "runtime_id": "0969",
+              "source_slot": 533,
+              "public_flag_hash": "d37d40d0"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "0b081865",
+          "operands": [
+            {
+              "runtime_id": "096a",
+              "source_slot": 534,
+              "public_flag_hash": "f192eea6"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "23250e64",
+          "operands": [
+            {
+              "runtime_id": "096b",
+              "source_slot": 535,
+              "public_flag_hash": "f192eea7"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb806a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "earth_base",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [
+        168
+      ],
+      "initial_implementation": "completion_supported",
+      "historical_native_proofs": [
+        "captures/rpcs3/analysis/20261003-native-warmind-x/proof.json"
+      ],
+      "fresh_rollout_status": "pending",
+      "next_action": "current-tree level40 terminal/reward/exit check"
+    },
+    {
+      "node_index": 168,
+      "name": "The Warmind",
+      "activity_hash_decimal": 1723226893,
+      "activity_hash": "66b65b0d",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088db6d9b50610f4b3a6a406",
+      "authored_identifier": "act_cosmo_m2_dome_c",
+      "node_offset": "0000a838",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 167,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb806a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 169,
+      "name": "The Last Array",
+      "activity_hash_decimal": 3120351943,
+      "activity_hash": "b9fccac7",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c795f3cf0b10f4b3a6a406",
+      "authored_identifier": "act_cosmo_m4_dome_c",
+      "node_offset": "0000a978",
+      "descriptor_rank_requirement": 6,
+      "descriptor_scalar_requirement": 30,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 169,
+      "direct_requirements": [
+        {
+          "selector": "2c389430",
+          "operands": [
+            {
+              "runtime_id": "096c",
+              "source_slot": 536,
+              "public_flag_hash": "e1860d35"
+            },
+            {
+              "runtime_id": "096d",
+              "source_slot": 537,
+              "public_flag_hash": "e2c94129"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "765e5ac4",
+          "operands": [
+            {
+              "runtime_id": "096e",
+              "source_slot": 538,
+              "public_flag_hash": "7dc673ec"
+            },
+            {
+              "runtime_id": "096f",
+              "source_slot": 539,
+              "public_flag_hash": "2703972e"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "bb916aa8",
+          "operands": [
+            {
+              "runtime_id": "0970",
+              "source_slot": 540,
+              "public_flag_hash": "0af4f1c0"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb8089",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "earth_base",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [
+        170
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 170,
+      "name": "The Last Array",
+      "activity_hash_decimal": 1973631991,
+      "activity_hash": "75a33bf7",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08f7f78cad0710f4b3a6a406",
+      "authored_identifier": "act_cosmo_m4_dome_c",
+      "node_offset": "0000aa28",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 169,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8089",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 171,
+      "name": "The Dark Beyond",
+      "activity_hash_decimal": 3711414564,
+      "activity_hash": "dd37b124",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a4e2dee90d10f4b3a6a406",
+      "authored_identifier": "act_moon_m1_launchtubes",
+      "node_offset": "0000ab68",
+      "descriptor_rank_requirement": 7,
+      "descriptor_scalar_requirement": 35,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 171,
+      "direct_requirements": [
+        {
+          "selector": "bf3d1c19",
+          "operands": [
+            {
+              "runtime_id": "098e",
+              "source_slot": 570,
+              "public_flag_hash": "d5f9d73c"
+            },
+            {
+              "runtime_id": "098f",
+              "source_slot": 571,
+              "public_flag_hash": "442b321e"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "a203f88b",
+          "operands": [
+            {
+              "runtime_id": "0990",
+              "source_slot": 572,
+              "public_flag_hash": "568a0af2"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c00b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "moon_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        172
+      ],
+      "initial_implementation": "startup_only",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "add mission progression to existing destination startup"
+    },
+    {
+      "node_index": 172,
+      "name": "The Dark Beyond",
+      "activity_hash_decimal": 2051444910,
+      "activity_hash": "7a4690ae",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08aea19ad20710f4b3a6a406",
+      "authored_identifier": "act_moon_m1_launchtubes",
+      "node_offset": "0000ac18",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 171,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c00b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 173,
+      "name": "The World's Grave",
+      "activity_hash_decimal": 3711414566,
+      "activity_hash": "dd37b126",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a6e2dee90d10f4b3a6a406",
+      "authored_identifier": "act_moon_m3_lowercitadel",
+      "node_offset": "0000ad58",
+      "descriptor_rank_requirement": 8,
+      "descriptor_scalar_requirement": 40,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 173,
+      "direct_requirements": [
+        {
+          "selector": "925b46dc",
+          "operands": [
+            {
+              "runtime_id": "0991",
+              "source_slot": 573,
+              "public_flag_hash": "ec95c535"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "0b6696ce",
+          "operands": [
+            {
+              "runtime_id": "0992",
+              "source_slot": 574,
+              "public_flag_hash": "307aab43"
+            },
+            {
+              "runtime_id": "0993",
+              "source_slot": 575,
+              "public_flag_hash": "4f77f423"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c023",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "moon_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        174
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 174,
+      "name": "The World's Grave",
+      "activity_hash_decimal": 982298740,
+      "activity_hash": "3a8cb074",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08f4e0b2d40310f4b3a6a406",
+      "authored_identifier": "act_moon_m3_lowercitadel",
+      "node_offset": "0000ae08",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 173,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c023",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 175,
+      "name": "The Sword of Crota",
+      "activity_hash_decimal": 3711414561,
+      "activity_hash": "dd37b121",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a1e2dee90d10f4b3a6a406",
+      "authored_identifier": "act_moon_m4_uppercitadel",
+      "node_offset": "0000af48",
+      "descriptor_rank_requirement": 8,
+      "descriptor_scalar_requirement": 40,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 175,
+      "direct_requirements": [
+        {
+          "selector": "b7f1acd9",
+          "operands": [
+            {
+              "runtime_id": "0994",
+              "source_slot": 576,
+              "public_flag_hash": "c0f3e150"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c039",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "moon_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        176
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 176,
+      "name": "The Sword of Crota",
+      "activity_hash_decimal": 28695277,
+      "activity_hash": "01b5daed",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08edb5d70d10f4b3a6a406",
+      "authored_identifier": "act_moon_m4_uppercitadel",
+      "node_offset": "0000aff8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 175,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c039",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 177,
+      "name": "Chamber of Night",
+      "activity_hash_decimal": 3711414560,
+      "activity_hash": "dd37b120",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a0e2dee90d10f4b3a6a406",
+      "authored_identifier": "act_moon_m5_strength",
+      "node_offset": "0000b138",
+      "descriptor_rank_requirement": 9,
+      "descriptor_scalar_requirement": 45,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 177,
+      "direct_requirements": [
+        {
+          "selector": "a203f88b",
+          "operands": [
+            {
+              "runtime_id": "0995",
+              "source_slot": 577,
+              "public_flag_hash": "810c9dd7"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "556750e7",
+          "operands": [
+            {
+              "runtime_id": "0996",
+              "source_slot": 578,
+              "public_flag_hash": "810c9dd6"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c050",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "moon_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        178
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 178,
+      "name": "Chamber of Night",
+      "activity_hash_decimal": 2327910410,
+      "activity_hash": "8ac1180a",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088ab084d60810f4b3a6a406",
+      "authored_identifier": "act_moon_m5_strength",
+      "node_offset": "0000b1e8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 177,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c050",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 179,
+      "name": "Shrine of Oryx",
+      "activity_hash_decimal": 3711414563,
+      "activity_hash": "dd37b123",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a3e2dee90d10f4b3a6a406",
+      "authored_identifier": "act_moon_m6_reactor",
+      "node_offset": "0000b328",
+      "descriptor_rank_requirement": 9,
+      "descriptor_scalar_requirement": 45,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 179,
+      "direct_requirements": [
+        {
+          "selector": "c5ca99b5",
+          "operands": [
+            {
+              "runtime_id": "0997",
+              "source_slot": 579,
+              "public_flag_hash": "e0db839d"
+            },
+            {
+              "runtime_id": "0998",
+              "source_slot": 580,
+              "public_flag_hash": "55baf1d1"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "55d13ca4",
+          "operands": [
+            {
+              "runtime_id": "0999",
+              "source_slot": 581,
+              "public_flag_hash": "fd0eb934"
+            },
+            {
+              "runtime_id": "099a",
+              "source_slot": 582,
+              "public_flag_hash": "94a64a16"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "18910745",
+          "operands": [
+            {
+              "runtime_id": "099b",
+              "source_slot": 583,
+              "public_flag_hash": "c300f43f"
+            },
+            {
+              "runtime_id": "099c",
+              "source_slot": 584,
+              "public_flag_hash": "037c3367"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c068",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "moon_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        180
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 180,
+      "name": "Shrine of Oryx",
+      "activity_hash_decimal": 3464398659,
+      "activity_hash": "ce7e8743",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c38efaf30c10f4b3a6a406",
+      "authored_identifier": "act_moon_m6_reactor",
+      "node_offset": "0000b3d8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 179,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c068",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 181,
+      "name": "A Stranger's Call",
+      "activity_hash_decimal": 3399843400,
+      "activity_hash": "caa57e48",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c8fc95d50c10f4b3a6a406",
+      "authored_identifier": "act_venus_m01_engineering",
+      "node_offset": "0000b518",
+      "descriptor_rank_requirement": 10,
+      "descriptor_scalar_requirement": 50,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585ce",
+      "classification": "campaign_gameplay",
+      "normal_node": 181,
+      "direct_requirements": [
+        {
+          "selector": "ff204fef",
+          "operands": [
+            {
+              "runtime_id": "09a1",
+              "source_slot": 589,
+              "public_flag_hash": "c337d35b"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "bec96897",
+          "operands": [
+            {
+              "runtime_id": "09a2",
+              "source_slot": 590,
+              "public_flag_hash": "c337d35a"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe000d",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "venus_base",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        182
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 182,
+      "name": "A Stranger's Call",
+      "activity_hash_decimal": 2321224098,
+      "activity_hash": "8a5b11a2",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a2a3ecd20810f4b3a6a406",
+      "authored_identifier": "act_venus_m01_engineering",
+      "node_offset": "0000b5c8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585ce",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 181,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe000d",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 183,
+      "name": "The Awoken",
+      "activity_hash_decimal": 2591739000,
+      "activity_hash": "9a7acc78",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "08f898ebd30910ae90e2eb04",
+      "authored_identifier": "act_cinematic_queen_101",
+      "node_offset": "0000b708",
+      "descriptor_rank_requirement": 10,
+      "descriptor_scalar_requirement": 50,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 184,
+      "name": "Ishtar Collective",
+      "activity_hash_decimal": 3399843403,
+      "activity_hash": "caa57e4b",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08cbfc95d50c10f4b3a6a406",
+      "authored_identifier": "act_venus_m02_southern_tides",
+      "node_offset": "0000b7b4",
+      "descriptor_rank_requirement": 11,
+      "descriptor_scalar_requirement": 55,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 184,
+      "direct_requirements": [
+        {
+          "selector": "fca19216",
+          "operands": [
+            {
+              "runtime_id": "09a3",
+              "source_slot": 591,
+              "public_flag_hash": "ca5e4fbe"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "45bc13ac",
+          "operands": [
+            {
+              "runtime_id": "09a4",
+              "source_slot": 592,
+              "public_flag_hash": "ca5e4fbf"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe0032",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "venus_base",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        185
+      ],
+      "initial_implementation": "startup_only",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "add mission progression to existing destination startup"
+    },
+    {
+      "node_index": 185,
+      "name": "Ishtar Collective",
+      "activity_hash_decimal": 2213151771,
+      "activity_hash": "83ea041b",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "089b88a89f0810f4b3a6a406",
+      "authored_identifier": "act_venus_m02_southern_tides",
+      "node_offset": "0000b868",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 184,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe0032",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 186,
+      "name": "The Archive",
+      "activity_hash_decimal": 3399843404,
+      "activity_hash": "caa57e4c",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08ccfc95d50c10f4b3a6a406",
+      "authored_identifier": "act_venus_m05_vault",
+      "node_offset": "0000b9a8",
+      "descriptor_rank_requirement": 12,
+      "descriptor_scalar_requirement": 60,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 186,
+      "direct_requirements": [
+        {
+          "selector": "a6aacbf1",
+          "operands": [
+            {
+              "runtime_id": "09a7",
+              "source_slot": 595,
+              "public_flag_hash": "fec7ba5f"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "f844290d",
+          "operands": [
+            {
+              "runtime_id": "09a8",
+              "source_slot": 596,
+              "public_flag_hash": "fec7ba5e"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe0055",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "venus_base",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        187
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 187,
+      "name": "The Archive",
+      "activity_hash_decimal": 3784570118,
+      "activity_hash": "e193f506",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0886eacf8c0e10f4b3a6a406",
+      "authored_identifier": "act_venus_m05_vault",
+      "node_offset": "0000ba58",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 186,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe0055",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 188,
+      "name": "Scourge of Winter",
+      "activity_hash_decimal": 3399843407,
+      "activity_hash": "caa57e4f",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08cffc95d50c10f4b3a6a406",
+      "authored_identifier": "act_venus_m06_ketch",
+      "node_offset": "0000bb98",
+      "descriptor_rank_requirement": 14,
+      "descriptor_scalar_requirement": 70,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 188,
+      "direct_requirements": [
+        {
+          "selector": "d0959b11",
+          "operands": [
+            {
+              "runtime_id": "09a9",
+              "source_slot": 597,
+              "public_flag_hash": "cc7a2392"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "875caa59",
+          "operands": [
+            {
+              "runtime_id": "09aa",
+              "source_slot": 598,
+              "public_flag_hash": "cc7a2393"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "3f85eb18",
+          "operands": [
+            {
+              "runtime_id": "09ab",
+              "source_slot": 599,
+              "public_flag_hash": "cc7a2390"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe0079",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "venus_base",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        189
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 189,
+      "name": "Scourge of Winter",
+      "activity_hash_decimal": 1080191247,
+      "activity_hash": "4062690f",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088fd289830410f4b3a6a406",
+      "authored_identifier": "act_venus_m06_ketch",
+      "node_offset": "0000bc48",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 188,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe0079",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 190,
+      "name": "Eye of a Gate Lord",
+      "activity_hash_decimal": 3399843406,
+      "activity_hash": "caa57e4e",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08cefc95d50c10f4b3a6a406",
+      "authored_identifier": "act_venus_m07_northern_tides",
+      "node_offset": "0000bd88",
+      "descriptor_rank_requirement": 12,
+      "descriptor_scalar_requirement": 60,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 190,
+      "direct_requirements": [
+        {
+          "selector": "1ba778d3",
+          "operands": [
+            {
+              "runtime_id": "09ac",
+              "source_slot": 600,
+              "public_flag_hash": "26777256"
+            },
+            {
+              "runtime_id": "09ad",
+              "source_slot": 601,
+              "public_flag_hash": "1566a3dc"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "62b83b1e",
+          "operands": [
+            {
+              "runtime_id": "09ae",
+              "source_slot": 602,
+              "public_flag_hash": "63e8b7a0"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "0d60fe3f",
+          "operands": [
+            {
+              "runtime_id": "09af",
+              "source_slot": 603,
+              "public_flag_hash": "63e8b7a3"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe009c",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "venus_base",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        191
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 191,
+      "name": "Eye of a Gate Lord",
+      "activity_hash_decimal": 1030188908,
+      "activity_hash": "3d676f6c",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08ecde9deb0310f4b3a6a406",
+      "authored_identifier": "act_venus_m07_northern_tides",
+      "node_offset": "0000be38",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 190,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe009c",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 192,
+      "name": "A Key Awaits",
+      "activity_hash_decimal": 4239017990,
+      "activity_hash": "fcaa4806",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "088690a9e50f10ae90e2eb04",
+      "authored_identifier": "act_cinematic_queen_102",
+      "node_offset": "0000bf78",
+      "descriptor_rank_requirement": 13,
+      "descriptor_scalar_requirement": 65,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 193,
+      "name": "Exclusion Zone",
+      "activity_hash_decimal": 1403880580,
+      "activity_hash": "53ad8484",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088489b69d0510f4b3a6a406",
+      "authored_identifier": "act_mars_m01_valley",
+      "node_offset": "0000c018",
+      "descriptor_rank_requirement": 15,
+      "descriptor_scalar_requirement": 75,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 193,
+      "direct_requirements": [
+        {
+          "selector": "5d2e1b9f",
+          "operands": [
+            {
+              "runtime_id": "097f",
+              "source_slot": 555,
+              "public_flag_hash": "11b33610"
+            },
+            {
+              "runtime_id": "0980",
+              "source_slot": 556,
+              "public_flag_hash": "d6746c1a"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d0000b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "mars_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        194
+      ],
+      "initial_implementation": "startup_only",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "add mission progression to existing destination startup"
+    },
+    {
+      "node_index": 194,
+      "name": "Exclusion Zone",
+      "activity_hash_decimal": 1940432142,
+      "activity_hash": "73a8a50e",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088ecaa29d0710f4b3a6a406",
+      "authored_identifier": "act_mars_m01_valley",
+      "node_offset": "0000c0c8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 193,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d0000b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 195,
+      "name": "The Buried City",
+      "activity_hash_decimal": 1403880582,
+      "activity_hash": "53ad8486",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088689b69d0510f4b3a6a406",
+      "authored_identifier": "act_mars_m03_penthouse",
+      "node_offset": "0000c208",
+      "descriptor_rank_requirement": 17,
+      "descriptor_scalar_requirement": 85,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 195,
+      "direct_requirements": [
+        {
+          "selector": "cceaa032",
+          "operands": [
+            {
+              "runtime_id": "0981",
+              "source_slot": 557,
+              "public_flag_hash": "50e73ef1"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "50e34e1d",
+          "operands": [
+            {
+              "runtime_id": "0982",
+              "source_slot": 558,
+              "public_flag_hash": "50e73ef0"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d00031",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "mars_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        196
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 196,
+      "name": "The Buried City",
+      "activity_hash_decimal": 574483028,
+      "activity_hash": "223dea54",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08d4d4f7910210f4b3a6a406",
+      "authored_identifier": "act_mars_m03_penthouse",
+      "node_offset": "0000c2b8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 195,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d00031",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 197,
+      "name": "The Garden's Spire",
+      "activity_hash_decimal": 1403880576,
+      "activity_hash": "53ad8480",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088089b69d0510f4b3a6a406",
+      "authored_identifier": "act_mars_m05_warbase",
+      "node_offset": "0000c3f8",
+      "descriptor_rank_requirement": 16,
+      "descriptor_scalar_requirement": 80,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 197,
+      "direct_requirements": [
+        {
+          "selector": "a3ff7388",
+          "operands": [
+            {
+              "runtime_id": "0983",
+              "source_slot": 559,
+              "public_flag_hash": "d0fd962b"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "59f177c7",
+          "operands": [
+            {
+              "runtime_id": "0984",
+              "source_slot": 560,
+              "public_flag_hash": "d0fd962a"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "11242320",
+          "operands": [
+            {
+              "runtime_id": "0985",
+              "source_slot": 561,
+              "public_flag_hash": "d0fd9629"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d00058",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "mars_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        198
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 198,
+      "name": "The Garden's Spire",
+      "activity_hash_decimal": 2641355370,
+      "activity_hash": "9d6fe26a",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08eac4bfeb0910f4b3a6a406",
+      "authored_identifier": "act_mars_m05_warbase",
+      "node_offset": "0000c4a8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 197,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d00058",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 199,
+      "name": "A Rising Tide",
+      "activity_hash_decimal": 1403880579,
+      "activity_hash": "53ad8483",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088389b69d0510f4b3a6a406",
+      "authored_identifier": "act_mars_m06_subway",
+      "node_offset": "0000c5e8",
+      "descriptor_rank_requirement": 17,
+      "descriptor_scalar_requirement": 85,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 199,
+      "direct_requirements": [
+        {
+          "selector": "f53c0973",
+          "operands": [
+            {
+              "runtime_id": "0986",
+              "source_slot": 562,
+              "public_flag_hash": "43ec278e"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "32e96ea2",
+          "operands": [
+            {
+              "runtime_id": "0987",
+              "source_slot": 563,
+              "public_flag_hash": "43ec278f"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d0007e",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "mars_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        200
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 200,
+      "name": "A Rising Tide",
+      "activity_hash_decimal": 3056582947,
+      "activity_hash": "b62fc123",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a382bfb10b10f4b3a6a406",
+      "authored_identifier": "act_mars_m06_subway",
+      "node_offset": "0000c698",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 199,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d0007e",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 201,
+      "name": "The Black Garden",
+      "activity_hash_decimal": 1403880578,
+      "activity_hash": "53ad8482",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088289b69d0510f4b3a6a406",
+      "authored_identifier": "act_mars_m07_lowergarden",
+      "node_offset": "0000c7d8",
+      "descriptor_rank_requirement": 18,
+      "descriptor_scalar_requirement": 90,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 201,
+      "direct_requirements": [
+        {
+          "selector": "07f7b2fe",
+          "operands": [
+            {
+              "runtime_id": "0988",
+              "source_slot": 564,
+              "public_flag_hash": "9986d34a"
+            },
+            {
+              "runtime_id": "0989",
+              "source_slot": 565,
+              "public_flag_hash": "fa12b558"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "ff43cfbf",
+          "operands": [
+            {
+              "runtime_id": "098a",
+              "source_slot": 566,
+              "public_flag_hash": "c53045db"
+            },
+            {
+              "runtime_id": "098b",
+              "source_slot": 567,
+              "public_flag_hash": "bfe4585b"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "7f16913b",
+          "operands": [
+            {
+              "runtime_id": "098c",
+              "source_slot": 568,
+              "public_flag_hash": "0956e1f0"
+            },
+            {
+              "runtime_id": "098d",
+              "source_slot": 569,
+              "public_flag_hash": "27831c7a"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d000a4",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "mars_base",
+      "owner": "moon_mars_drive",
+      "difficulty_alias_nodes": [
+        202
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 202,
+      "name": "The Black Garden",
+      "activity_hash_decimal": 2853745856,
+      "activity_hash": "aa18b4c0",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c0e9e2d00a10f4b3a6a406",
+      "authored_identifier": "act_mars_m07_lowergarden",
+      "node_offset": "0000c888",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 201,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d000a4",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 203,
+      "name": "A Hero's Return",
+      "activity_hash_decimal": 1427585666,
+      "activity_hash": "55173a82",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "0882f5dca80510ae90e2eb04",
+      "authored_identifier": "cine_end",
+      "node_offset": "0000c9c8",
+      "descriptor_rank_requirement": 18,
+      "descriptor_scalar_requirement": 90,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 204,
+      "name": "Fist of Crota",
+      "activity_hash_decimal": 3473815980,
+      "activity_hash": "cf0e39ac",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08acf3b8f80c10f4b3a6a406",
+      "authored_identifier": "quest_bonzo_dlc01",
+      "node_offset": "0000ca68",
+      "descriptor_rank_requirement": 10,
+      "descriptor_scalar_requirement": 50,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 204,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8036",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "dark_below",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [
+        205
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 205,
+      "name": "Fist of Crota",
+      "activity_hash_decimal": 2701768038,
+      "activity_hash": "a109b566",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08e6eaa6880a10f4b3a6a406",
+      "authored_identifier": "quest_bonzo_dlc01",
+      "node_offset": "0000cb18",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 204,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8036",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 206,
+      "name": "Siege of the Warmind",
+      "activity_hash_decimal": 3120351941,
+      "activity_hash": "b9fccac5",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c595f3cf0b10f4b3a6a406",
+      "authored_identifier": "act_cosmo_m6_rasputin",
+      "node_offset": "0000cc58",
+      "descriptor_rank_requirement": 12,
+      "descriptor_scalar_requirement": 60,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 206,
+      "direct_requirements": [
+        {
+          "selector": "df5c4376",
+          "operands": [
+            {
+              "runtime_id": "0976",
+              "source_slot": 546,
+              "public_flag_hash": "7d6ba53f"
+            },
+            {
+              "runtime_id": "0977",
+              "source_slot": 547,
+              "public_flag_hash": "15195e67"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb8101",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "dark_below",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [
+        207
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 207,
+      "name": "Siege of the Warmind",
+      "activity_hash_decimal": 3549856929,
+      "activity_hash": "d39684a1",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a189da9c0d10f4b3a6a406",
+      "authored_identifier": "act_cosmo_m6_rasputin",
+      "node_offset": "0000cd08",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 206,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8101",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 208,
+      "name": "The Wakening",
+      "activity_hash_decimal": 3711414562,
+      "activity_hash": "dd37b122",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a2e2dee90d10f4b3a6a406",
+      "authored_identifier": "act_moon_m7_selection",
+      "node_offset": "0000ce48",
+      "descriptor_rank_requirement": 14,
+      "descriptor_scalar_requirement": 70,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 208,
+      "direct_requirements": [
+        {
+          "selector": "ac6b7a55",
+          "operands": [
+            {
+              "runtime_id": "099d",
+              "source_slot": 585,
+              "public_flag_hash": "d29161d9"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "1dada1e2",
+          "operands": [
+            {
+              "runtime_id": "099e",
+              "source_slot": 586,
+              "public_flag_hash": "d29161d8"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "5cc885f2",
+          "operands": [
+            {
+              "runtime_id": "099f",
+              "source_slot": 587,
+              "public_flag_hash": "d29161db"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "3ac8ad7e",
+          "operands": [
+            {
+              "runtime_id": "09a0",
+              "source_slot": 588,
+              "public_flag_hash": "d29161da"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c0a8",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "dark_below",
+      "owner": "moon_mars_sol",
+      "difficulty_alias_nodes": [
+        209
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 209,
+      "name": "The Wakening",
+      "activity_hash_decimal": 455063520,
+      "activity_hash": "1b1fb7e0",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08e0effed80110f4b3a6a406",
+      "authored_identifier": "act_moon_m7_selection",
+      "node_offset": "0000cef8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 208,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c0a8",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 210,
+      "name": "Ritual of Sacrifice",
+      "activity_hash_decimal": 1714839224,
+      "activity_hash": "66365eb8",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08b8bdd9b10610e58cf4da06",
+      "authored_identifier": "quest_screw_dlc01",
+      "node_offset": "0000d038",
+      "descriptor_rank_requirement": 26,
+      "descriptor_scalar_requirement": 130,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c098",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 211,
+      "name": "A Kell Rising",
+      "activity_hash_decimal": 2931947534,
+      "activity_hash": "aec1f80e",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088ef087f60a10f4b3a6a406",
+      "authored_identifier": "mission_pursuit",
+      "node_offset": "0000d0e8",
+      "descriptor_rank_requirement": 16,
+      "descriptor_scalar_requirement": 80,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 211,
+      "direct_requirements": [
+        {
+          "selector": "56a79740",
+          "operands": [
+            {
+              "runtime_id": "0bd5",
+              "source_slot": 728,
+              "public_flag_hash": "ea3a848a"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "44712d89",
+          "operands": [
+            {
+              "runtime_id": "0bd6",
+              "source_slot": 729,
+              "public_flag_hash": "fdf4c8d4"
+            },
+            {
+              "runtime_id": "0bd7",
+              "source_slot": 730,
+              "public_flag_hash": "7a871a36"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe001a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "house_of_wolves",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        212
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 212,
+      "name": "A Kell Rising",
+      "activity_hash_decimal": 91984044,
+      "activity_hash": "057b90ac",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08aca1ee2b10f4b3a6a406",
+      "authored_identifier": "mission_pursuit",
+      "node_offset": "0000d198",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 211,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe001a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 213,
+      "name": "The Ruling House",
+      "activity_hash_decimal": 2790114296,
+      "activity_hash": "a64dc3f8",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08f887b7b20a10f4b3a6a406",
+      "authored_identifier": "mission_pact",
+      "node_offset": "0000d2d8",
+      "descriptor_rank_requirement": 20,
+      "descriptor_scalar_requirement": 100,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 213,
+      "direct_requirements": [
+        {
+          "selector": "6d8d461d",
+          "operands": [
+            {
+              "runtime_id": "0bd8",
+              "source_slot": 731,
+              "public_flag_hash": "7bc47f25"
+            },
+            {
+              "runtime_id": "0bd9",
+              "source_slot": 732,
+              "public_flag_hash": "cef2e2b9"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "00ff68f4",
+          "operands": [
+            {
+              "runtime_id": "0bda",
+              "source_slot": 733,
+              "public_flag_hash": "3cad685c"
+            },
+            {
+              "runtime_id": "0bdb",
+              "source_slot": 734,
+              "public_flag_hash": "cddf69be"
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb808d",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "house_of_wolves",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        214
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 214,
+      "name": "The Ruling House",
+      "activity_hash_decimal": 1783564050,
+      "activity_hash": "6a4f0712",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08928ebcd20610f4b3a6a406",
+      "authored_identifier": "mission_pact",
+      "node_offset": "0000d388",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 213,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb808d",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 215,
+      "name": "Queen's Ransom",
+      "activity_hash_decimal": 1614355423,
+      "activity_hash": "60391bdf",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08dfb7e4810610f4b3a6a406",
+      "authored_identifier": "mission_traitor",
+      "node_offset": "0000d4c8",
+      "descriptor_rank_requirement": 24,
+      "descriptor_scalar_requirement": 120,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 215,
+      "direct_requirements": [
+        {
+          "selector": "dc1776b2",
+          "operands": [
+            {
+              "runtime_id": "0bdc",
+              "source_slot": 735,
+              "public_flag_hash": "eda41cf5"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe006c",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "house_of_wolves",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        216
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 216,
+      "name": "Queen's Ransom",
+      "activity_hash_decimal": 3543525727,
+      "activity_hash": "d335e95f",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08dfd2d7990d10f4b3a6a406",
+      "authored_identifier": "mission_traitor",
+      "node_offset": "0000d578",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 215,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe006c",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 217,
+      "name": "The Silent Fang",
+      "activity_hash_decimal": 579949585,
+      "activity_hash": "22915411",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0891a8c5940210f4b3a6a406",
+      "authored_identifier": "quest_infidel",
+      "node_offset": "0000d6b8",
+      "descriptor_rank_requirement": 18,
+      "descriptor_scalar_requirement": 90,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 217,
+      "direct_requirements": [
+        {
+          "selector": "6bd5fa0e",
+          "operands": [
+            {
+              "runtime_id": "0bdd",
+              "source_slot": 736,
+              "public_flag_hash": "02c5a1df"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb80cf",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "house_of_wolves",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        218
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 218,
+      "name": "The Silent Fang",
+      "activity_hash_decimal": 2473173917,
+      "activity_hash": "9369a39d",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "089dc7a69b0910f4b3a6a406",
+      "authored_identifier": "quest_infidel",
+      "node_offset": "0000d768",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 217,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb80cf",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 219,
+      "name": "The Archon-Slayer",
+      "activity_hash_decimal": 3025411906,
+      "activity_hash": "b4541f42",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08c2bed0a20b10e58cf4da06",
+      "authored_identifier": "quest_nightcrawler",
+      "node_offset": "0000d8a8",
+      "descriptor_rank_requirement": 28,
+      "descriptor_scalar_requirement": 140,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [
+        {
+          "selector": "925b46dc",
+          "operands": [
+            {
+              "runtime_id": "0be1",
+              "source_slot": 740,
+              "public_flag_hash": "bd35bf00"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c0cb",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 220,
+      "name": "Wolves' Gambit",
+      "activity_hash_decimal": 3575840788,
+      "activity_hash": "d5230014",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0894808ca90d10f4b3a6a406",
+      "authored_identifier": "quest_safari",
+      "node_offset": "0000d958",
+      "descriptor_rank_requirement": 22,
+      "descriptor_scalar_requirement": 110,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "campaign_gameplay",
+      "normal_node": 220,
+      "direct_requirements": [
+        {
+          "selector": "e52d3f17",
+          "operands": [
+            {
+              "runtime_id": "0bdf",
+              "source_slot": 738,
+              "public_flag_hash": "d32642d2"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80fe00cd",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "house_of_wolves",
+      "owner": "venus_resume",
+      "difficulty_alias_nodes": [
+        221
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 221,
+      "name": "Wolves' Gambit",
+      "activity_hash_decimal": 1309514270,
+      "activity_hash": "4e0d9a1e",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "089eb4b6f00410f4b3a6a406",
+      "authored_identifier": "quest_safari",
+      "node_offset": "0000da08",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585c5",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 220,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe00cd",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 222,
+      "name": "Tenebrous Tunnels",
+      "activity_hash_decimal": 1772839913,
+      "activity_hash": "69ab63e9",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08e9c7adcd0610e58cf4da06",
+      "authored_identifier": "quest_apollo",
+      "node_offset": "0000db48",
+      "descriptor_rank_requirement": 45,
+      "descriptor_scalar_requirement": 250,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d001b8",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 223,
+      "name": "Shadows at Twilight",
+      "activity_hash_decimal": 123999179,
+      "activity_hash": "076413cb",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08cba7903b10d5e4fedd0a",
+      "authored_identifier": "pvp_city_defense_carbon",
+      "node_offset": "0000dc3c",
+      "descriptor_rank_requirement": 47,
+      "descriptor_scalar_requirement": 270,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 224,
+      "name": "Entropy's Pinnacle",
+      "activity_hash_decimal": 3708806801,
+      "activity_hash": "dd0fe691",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "0891cdbfe80d10e58cf4da06",
+      "authored_identifier": "quest_catalyst",
+      "node_offset": "0000dcf8",
+      "descriptor_rank_requirement": 40,
+      "descriptor_scalar_requirement": 200,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe01d4",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 225,
+      "name": "Entropy's Pinnacle",
+      "activity_hash_decimal": 2393458461,
+      "activity_hash": "8ea9471d",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "089d8ea5f50810e58cf4da06",
+      "authored_identifier": "quest_catalyst",
+      "node_offset": "0000ddec",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe01d4",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 226,
+      "name": "Hangar Stakes",
+      "activity_hash_decimal": 252347595,
+      "activity_hash": "0f0a84cb",
+      "activity_type_decimal": 2201105581,
+      "activity_type_hash": "833234ad",
+      "selector_hex": "08cb89aa7810ade9c89908",
+      "authored_identifier": "cine_hangar",
+      "node_offset": "0000df38",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585cc",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 227,
+      "name": "Lost to Light",
+      "activity_hash_decimal": 95021281,
+      "activity_hash": "05a9e8e1",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "08e1d1a72d10ae90e2eb04",
+      "authored_identifier": "",
+      "node_offset": "0000dfe4",
+      "descriptor_rank_requirement": 31,
+      "descriptor_scalar_requirement": 155,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 228,
+      "name": "Oryx Triumphant",
+      "activity_hash_decimal": 3700036317,
+      "activity_hash": "dc8a12dd",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "08dda5a8e40d10ae90e2eb04",
+      "authored_identifier": "",
+      "node_offset": "0000e094",
+      "descriptor_rank_requirement": 20,
+      "descriptor_scalar_requirement": 100,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_or_placeholder_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 229,
+      "name": "The Taken King: Prelude",
+      "activity_hash_decimal": 3493774909,
+      "activity_hash": "d03ec63d",
+      "activity_type_decimal": 2201105581,
+      "activity_type_hash": "833234ad",
+      "selector_hex": "08bd8cfb810d10ade9c89908",
+      "authored_identifier": "",
+      "node_offset": "0000e144",
+      "descriptor_rank_requirement": 1,
+      "descriptor_scalar_requirement": 5,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585cc",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 230,
+      "name": null,
+      "activity_hash_decimal": 1516701147,
+      "activity_hash": "5a6705db",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "08db8b9cd30510ae90e2eb04",
+      "authored_identifier": "",
+      "node_offset": "0000e1d4",
+      "descriptor_rank_requirement": 1,
+      "descriptor_scalar_requirement": 5,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "ffffffff",
+      "classification": "cinematic_or_placeholder_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 231,
+      "name": "The Coming War",
+      "activity_hash_decimal": 2369296916,
+      "activity_hash": "8d389a14",
+      "activity_type_decimal": 1299744814,
+      "activity_type_hash": "4d78882e",
+      "selector_hex": "0894b4e2e90810ae90e2eb04",
+      "authored_identifier": "",
+      "node_offset": "0000e23c",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "4d78882e",
+      "base_initializer_tag": "80a585cc",
+      "classification": "cinematic_dependency",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 232,
+      "name": "The Coming War",
+      "activity_hash_decimal": 2356723745,
+      "activity_hash": "8c78c021",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a180e3e30810f4b3a6a406",
+      "authored_identifier": "mission_darksnow",
+      "node_offset": "0000e2f4",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2d",
+      "classification": "campaign_gameplay",
+      "normal_node": 232,
+      "direct_requirements": [
+        {
+          "selector": "31516713",
+          "operands": [
+            {
+              "runtime_id": "0ec7",
+              "source_slot": 871,
+              "public_flag_hash": "b5c9876b"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "4c534297",
+          "operands": [
+            {
+              "runtime_id": "0ec8",
+              "source_slot": 872,
+              "public_flag_hash": "b5c9876a"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "812a6004",
+        "source": "Dread current manifest/block-qualified resource-name join, extraction.log",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        233
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 233,
+      "name": "The Coming War",
+      "activity_hash_decimal": 853774317,
+      "activity_hash": "32e38fed",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08ed9f8e970310f4b3a6a406",
+      "authored_identifier": "mission_darksnow",
+      "node_offset": "0000e3d8",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2d",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 232,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "812a6004",
+        "source": "Dread current manifest/block-qualified resource-name join, extraction.log",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 234,
+      "name": "Dread Patrol",
+      "activity_hash_decimal": 2084307227,
+      "activity_hash": "7c3c011b",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "089b82f0e10710e58cf4da06",
+      "authored_identifier": "quest_deadflower",
+      "node_offset": "0000e518",
+      "descriptor_rank_requirement": 35,
+      "descriptor_scalar_requirement": 175,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2b",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "812700e8",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 235,
+      "name": "Lost to Light",
+      "activity_hash_decimal": 1328326126,
+      "activity_hash": "4f2ca5ee",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08eecbb2f90410f4b3a6a406",
+      "authored_identifier": "mission_deja",
+      "node_offset": "0000e5c8",
+      "descriptor_rank_requirement": 31,
+      "descriptor_scalar_requirement": 155,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2b",
+      "classification": "campaign_gameplay",
+      "normal_node": 235,
+      "direct_requirements": [
+        {
+          "selector": "90e46872",
+          "operands": [
+            {
+              "runtime_id": "0ec9",
+              "source_slot": 873,
+              "public_flag_hash": "e7eddc8a"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "d98b14cb",
+          "operands": [
+            {
+              "runtime_id": "0eca",
+              "source_slot": 874,
+              "public_flag_hash": "e7eddc8b"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80d4c1f5",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        236
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 236,
+      "name": "Lost to Light",
+      "activity_hash_decimal": 2604992012,
+      "activity_hash": "9b45060c",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088c8c94da0910f4b3a6a406",
+      "authored_identifier": "mission_deja",
+      "node_offset": "0000e678",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2c",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 235,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d4c1f5",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 237,
+      "name": "Summoner's Circle",
+      "activity_hash_decimal": 2918909691,
+      "activity_hash": "adfb06fb",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08fb8decef0a10f4b3a6a406",
+      "authored_identifier": "mission_destroyer",
+      "node_offset": "0000e7b8",
+      "descriptor_rank_requirement": 47,
+      "descriptor_scalar_requirement": 270,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [
+        {
+          "selector": "5ebd6ced",
+          "operands": [
+            {
+              "runtime_id": "0ecb",
+              "source_slot": 875,
+              "public_flag_hash": "0eb9c41f"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "81270021",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 238,
+      "name": "Cayde's Stash",
+      "activity_hash_decimal": 4087776066,
+      "activity_hash": "f3a68342",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08c2869a9d0f10f4b3a6a406",
+      "authored_identifier": "mission_elevator",
+      "node_offset": "0000e8ac",
+      "descriptor_rank_requirement": 26,
+      "descriptor_scalar_requirement": 130,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2d",
+      "classification": "campaign_gameplay",
+      "normal_node": 238,
+      "direct_requirements": [
+        {
+          "selector": "12e7bbcc",
+          "operands": [
+            {
+              "runtime_id": "0ecc",
+              "source_slot": 876,
+              "public_flag_hash": "b5704606"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "8b3c8d8a",
+          "operands": [
+            {
+              "runtime_id": "0ecd",
+              "source_slot": 877,
+              "public_flag_hash": "b5704607"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb8104",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        239
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 239,
+      "name": "Cayde's Stash",
+      "activity_hash_decimal": 1226857472,
+      "activity_hash": "49205c00",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0880b881c90410f4b3a6a406",
+      "authored_identifier": "mission_elevator",
+      "node_offset": "0000e998",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 238,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8104",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 240,
+      "name": "Shadow Call",
+      "activity_hash_decimal": 3715085142,
+      "activity_hash": "dd6fb356",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08d6e6beeb0d10d5e4fedd0a",
+      "authored_identifier": "quest_helium",
+      "node_offset": "0000eb24",
+      "descriptor_rank_requirement": 47,
+      "descriptor_scalar_requirement": 270,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8483",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 241,
+      "name": "The Prime's Path",
+      "activity_hash_decimal": 3102291176,
+      "activity_hash": "b8e934e8",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08e8e9a4c70b10e58cf4da06",
+      "authored_identifier": "quest_hydrogen",
+      "node_offset": "0000ec1c",
+      "descriptor_rank_requirement": 41,
+      "descriptor_scalar_requirement": 210,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d00199",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 242,
+      "name": "The Prime's Path",
+      "activity_hash_decimal": 2364610626,
+      "activity_hash": "8cf11842",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08c2b0c4e70810e58cf4da06",
+      "authored_identifier": "quest_hydrogen",
+      "node_offset": "0000ed1c",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d00199",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 243,
+      "name": "Knock Knock",
+      "activity_hash_decimal": 3565777280,
+      "activity_hash": "d4897180",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "0880e3a5a40d10e58cf4da06",
+      "authored_identifier": "quest_lithium",
+      "node_offset": "0000ee68",
+      "descriptor_rank_requirement": 40,
+      "descriptor_scalar_requirement": 200,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d0017a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 244,
+      "name": "A Ranger Found",
+      "activity_hash_decimal": 3705341715,
+      "activity_hash": "dcdb0713",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08938eece60d10d5e4fedd0a",
+      "authored_identifier": "mission_marathon_hunter",
+      "node_offset": "0000ef5c",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 245,
+      "name": "Bound by Fire",
+      "activity_hash_decimal": 981644933,
+      "activity_hash": "3a82b685",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "0885ed8ad40310d5e4fedd0a",
+      "authored_identifier": "mission_marathon_titan",
+      "node_offset": "0000f018",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 246,
+      "name": "Bottle the Arc",
+      "activity_hash_decimal": 2662709104,
+      "activity_hash": "9eb5b770",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08f0eed6f50910d5e4fedd0a",
+      "authored_identifier": "mission_marathon_warlock",
+      "node_offset": "0000f0c8",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 247,
+      "name": "Fear's Embrace",
+      "activity_hash_decimal": 2333767699,
+      "activity_hash": "8b1a7813",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "0893f0e9d80810e58cf4da06",
+      "authored_identifier": "mission_microwave",
+      "node_offset": "0000f178",
+      "descriptor_rank_requirement": 46,
+      "descriptor_scalar_requirement": 260,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 248,
+      "name": "Fear's Embrace",
+      "activity_hash_decimal": 2616429373,
+      "activity_hash": "9bf38b3d",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08bd96cedf0910e58cf4da06",
+      "authored_identifier": "mission_microwave",
+      "node_offset": "0000f26c",
+      "descriptor_rank_requirement": 46,
+      "descriptor_scalar_requirement": 260,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 249,
+      "name": "Fear's Embrace",
+      "activity_hash_decimal": 4046346128,
+      "activity_hash": "f12e5790",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "0890afb9890f10e58cf4da06",
+      "authored_identifier": "mission_microwave",
+      "node_offset": "0000f380",
+      "descriptor_rank_requirement": 47,
+      "descriptor_scalar_requirement": 270,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 250,
+      "name": "Blood in the Garden",
+      "activity_hash_decimal": 1068261034,
+      "activity_hash": "3fac5eaa",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08aabdb1fd0310e58cf4da06",
+      "authored_identifier": "quest_nitrogen",
+      "node_offset": "0000f490",
+      "descriptor_rank_requirement": 49,
+      "descriptor_scalar_requirement": 290,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d001e0",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 251,
+      "name": "Enemy of My Enemy",
+      "activity_hash_decimal": 3974631085,
+      "activity_hash": "ece80ead",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08ad9da0e70e10f4b3a6a406",
+      "authored_identifier": "mission_omen",
+      "node_offset": "0000f58c",
+      "descriptor_rank_requirement": 30,
+      "descriptor_scalar_requirement": 150,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2b",
+      "classification": "campaign_gameplay",
+      "normal_node": 251,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "8127006e",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        252
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 252,
+      "name": "Enemy of My Enemy",
+      "activity_hash_decimal": 3200293401,
+      "activity_hash": "bec09a19",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0899b482f60b10f4b3a6a406",
+      "authored_identifier": "mission_omen",
+      "node_offset": "0000f648",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 251,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "8127006e",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 253,
+      "name": "A New Den",
+      "activity_hash_decimal": 1686326716,
+      "activity_hash": "64834dbc",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08bc9b8da40610e58cf4da06",
+      "authored_identifier": "quest_oxygen",
+      "node_offset": "0000f788",
+      "descriptor_rank_requirement": 39,
+      "descriptor_scalar_requirement": 195,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d00131",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 254,
+      "name": "A New Den",
+      "activity_hash_decimal": 575304694,
+      "activity_hash": "224a73f6",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08f6e7a9920210e58cf4da06",
+      "authored_identifier": "quest_oxygen",
+      "node_offset": "0000f87c",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d00131",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 255,
+      "name": "A Spark in Shadow",
+      "activity_hash_decimal": 3315158082,
+      "activity_hash": "c5994c42",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08c298e5ac0c10d5e4fedd0a",
+      "authored_identifier": "quest_paper",
+      "node_offset": "0000f9c8",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80d000f4",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 256,
+      "name": "Paradox",
+      "activity_hash_decimal": 2577060487,
+      "activity_hash": "999ad287",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0887a5ebcc0910f4b3a6a406",
+      "authored_identifier": "mission_paradox",
+      "node_offset": "0000fa78",
+      "descriptor_rank_requirement": 38,
+      "descriptor_scalar_requirement": 190,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe0125",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 257,
+      "name": "Paradox",
+      "activity_hash_decimal": 2286628407,
+      "activity_hash": "884b2e37",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08b7dcacc20810f4b3a6a406",
+      "authored_identifier": "mission_paradox",
+      "node_offset": "0000fb6c",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea31",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe0125",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 258,
+      "name": "Blighted Coven",
+      "activity_hash_decimal": 3422924470,
+      "activity_hash": "cc05aeb6",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08b6dd96e00c10e58cf4da06",
+      "authored_identifier": "quest_peekaboo",
+      "node_offset": "0000fcb8",
+      "descriptor_rank_requirement": 41,
+      "descriptor_scalar_requirement": 210,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8159",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 259,
+      "name": "Blighted Coven",
+      "activity_hash_decimal": 2624694148,
+      "activity_hash": "9c71a784",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "0884cfc6e30910e58cf4da06",
+      "authored_identifier": "quest_peekaboo",
+      "node_offset": "0000fdac",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8159",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 260,
+      "name": "The First Firewall",
+      "activity_hash_decimal": 1005705920,
+      "activity_hash": "3bf1dac0",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08c0b5c7df0310e58cf4da06",
+      "authored_identifier": "quest_radium",
+      "node_offset": "0000fef8",
+      "descriptor_rank_requirement": 46,
+      "descriptor_scalar_requirement": 260,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb8281",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 261,
+      "name": "A March of Fire",
+      "activity_hash_decimal": 2708547287,
+      "activity_hash": "a17126d7",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08d7cdc48b0a10d5e4fedd0a",
+      "authored_identifier": "quest_rock",
+      "node_offset": "0000ffec",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe019a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 262,
+      "name": "A Ranger Lost",
+      "activity_hash_decimal": 1419457477,
+      "activity_hash": "549b33c5",
+      "activity_type_decimal": 2881466965,
+      "activity_type_hash": "abbfb255",
+      "selector_hex": "08c5e7eca40510d5e4fedd0a",
+      "authored_identifier": "quest_scissors",
+      "node_offset": "000100a8",
+      "descriptor_rank_requirement": 25,
+      "descriptor_scalar_requirement": 125,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80fe01b7",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 263,
+      "name": "Kings of Decay",
+      "activity_hash_decimal": 2008529245,
+      "activity_hash": "77b7b95d",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08ddf2debd0710e58cf4da06",
+      "authored_identifier": "quest_sightline",
+      "node_offset": "00010158",
+      "descriptor_rank_requirement": 43,
+      "descriptor_scalar_requirement": 230,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb838b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 264,
+      "name": "Kings of Decay",
+      "activity_hash_decimal": 2197680969,
+      "activity_hash": "82fdf349",
+      "activity_type_decimal": 1801258597,
+      "activity_type_hash": "6b5d0665",
+      "selector_hex": "08c9e6f7970810e58cf4da06",
+      "authored_identifier": "quest_sightline",
+      "node_offset": "0001024c",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb838b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 265,
+      "name": "Last Rites",
+      "activity_hash_decimal": 2503808507,
+      "activity_hash": "953d15fb",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08fbabf4a90910f4b3a6a406",
+      "authored_identifier": "mission_souvenir",
+      "node_offset": "00010398",
+      "descriptor_rank_requirement": 33,
+      "descriptor_scalar_requirement": 165,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2b",
+      "classification": "campaign_gameplay",
+      "normal_node": 265,
+      "direct_requirements": [],
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        266
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 266,
+      "name": "Last Rites",
+      "activity_hash_decimal": 1017714251,
+      "activity_hash": "3ca9164b",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08cbaca4e50310f4b3a6a406",
+      "authored_identifier": "mission_souvenir",
+      "node_offset": "00010448",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 265,
+      "direct_requirements": []
+    },
+    {
+      "node_index": 267,
+      "name": "Outbound Signal",
+      "activity_hash_decimal": 3343284688,
+      "activity_hash": "c74679d0",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08d0f399ba0c10f4b3a6a406",
+      "authored_identifier": "mission_toaster",
+      "node_offset": "00010588",
+      "descriptor_rank_requirement": 38,
+      "descriptor_scalar_requirement": 190,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [
+        {
+          "selector": "854b3ecb",
+          "operands": [
+            {
+              "runtime_id": "0ece",
+              "source_slot": 878,
+              "public_flag_hash": "39df4256"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "81270055",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 268,
+      "name": "Outbound Signal",
+      "activity_hash_decimal": 2626477216,
+      "activity_hash": "9c8cdca0",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08a0b9b3e40910f4b3a6a406",
+      "authored_identifier": "mission_toaster",
+      "node_offset": "0001067c",
+      "descriptor_rank_requirement": 38,
+      "descriptor_scalar_requirement": 190,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "distinct_quest_variant_boundary",
+      "normal_node": null,
+      "direct_requirements": [
+        {
+          "selector": "854b3ecb",
+          "operands": [
+            {
+              "runtime_id": "0ece",
+              "source_slot": 878,
+              "public_flag_hash": "39df4256"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "81270055",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 269,
+      "name": "Outbound Signal",
+      "activity_hash_decimal": 2507671226,
+      "activity_hash": "957806ba",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08ba8de0ab0910f4b3a6a406",
+      "authored_identifier": "mission_toaster",
+      "node_offset": "00010790",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "optional_postcampaign_or_other_quest_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "81270055",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 270,
+      "name": "Regicide",
+      "activity_hash_decimal": 3263216023,
+      "activity_hash": "c280b997",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0897f382940c10f4b3a6a406",
+      "authored_identifier": "mission_topknot",
+      "node_offset": "000108d8",
+      "descriptor_rank_requirement": 34,
+      "descriptor_scalar_requirement": 170,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585ce",
+      "classification": "campaign_gameplay",
+      "normal_node": 270,
+      "direct_requirements": [
+        {
+          "selector": "234a9c88",
+          "operands": [
+            {
+              "runtime_id": "0929",
+              "source_slot": 469,
+              "public_flag_hash": "1dd579f0"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        },
+        {
+          "selector": "74080c20",
+          "operands": [
+            {
+              "runtime_id": "092a",
+              "source_slot": 470,
+              "public_flag_hash": "1dd579f1"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "8127003a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        271
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 271,
+      "name": "Regicide",
+      "activity_hash_decimal": 3674885127,
+      "activity_hash": "db0a4c07",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088798a9d80d10f4b3a6a406",
+      "authored_identifier": "mission_topknot",
+      "node_offset": "000109ec",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a585ce",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 270,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "8127003a",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 272,
+      "name": "The Dreadnaught",
+      "activity_hash_decimal": 3190434637,
+      "activity_hash": "be2a2b4d",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08cdd6a8f10b10f4b3a6a406",
+      "authored_identifier": "mission_touchdown",
+      "node_offset": "00010b7c",
+      "descriptor_rank_requirement": 28,
+      "descriptor_scalar_requirement": 140,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea33",
+      "classification": "campaign_gameplay",
+      "normal_node": 272,
+      "direct_requirements": [
+        {
+          "selector": "2fc9662c",
+          "operands": [
+            {
+              "runtime_id": "0ecf",
+              "source_slot": 879,
+              "public_flag_hash": "7fce2e45"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "8127000c",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        273
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 273,
+      "name": "The Dreadnaught",
+      "activity_hash_decimal": 3349918649,
+      "activity_hash": "c7abb3b9",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08b9e7aebd0c10f4b3a6a406",
+      "authored_identifier": "mission_touchdown",
+      "node_offset": "00010c68",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea33",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 272,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "8127000c",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 274,
+      "name": "The Promethean Code",
+      "activity_hash_decimal": 4240750267,
+      "activity_hash": "fcc4b6bb",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "08bbed92e60f10f4b3a6a406",
+      "authored_identifier": "mission_turing",
+      "node_offset": "00010da8",
+      "descriptor_rank_requirement": 32,
+      "descriptor_scalar_requirement": 160,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "80a5ea2b",
+      "classification": "campaign_gameplay",
+      "normal_node": 274,
+      "direct_requirements": [
+        {
+          "selector": "b355f14e",
+          "operands": [
+            {
+              "runtime_id": "0ed0",
+              "source_slot": 880,
+              "public_flag_hash": "027fbf69"
+            },
+            {
+              "runtime_id": "ffff",
+              "source_slot": null,
+              "public_flag_hash": null
+            }
+          ],
+          "polarity": "not inferred; raw simple-requirement records are not expression bytecode"
+        }
+      ],
+      "scenario_resource": {
+        "tag": "80cb813b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      },
+      "campaign": "taken_king",
+      "owner": "dreadnaught_epyc2",
+      "difficulty_alias_nodes": [
+        275
+      ],
+      "initial_implementation": "missing_campaign_registration_and_completion",
+      "historical_native_proofs": [],
+      "fresh_rollout_status": "pending",
+      "next_action": "manifest-qualified catalog/encounter implementation then normal launch"
+    },
+    {
+      "node_index": 275,
+      "name": "The Promethean Code",
+      "activity_hash_decimal": 1727851403,
+      "activity_hash": "66fceb8b",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "088bd7f3b70610f4b3a6a406",
+      "authored_identifier": "mission_turing",
+      "node_offset": "00010e58",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "difficulty_alias_excluded_from_new_runtime_count",
+      "normal_node": 274,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb813b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    },
+    {
+      "node_index": 276,
+      "name": "The Promethean Code",
+      "activity_hash_decimal": 269981320,
+      "activity_hash": "10179688",
+      "activity_type_decimal": 1686739444,
+      "activity_type_hash": "648999f4",
+      "selector_hex": "0888adde800110f4b3a6a406",
+      "authored_identifier": "mission_turing",
+      "node_offset": "00010f98",
+      "descriptor_rank_requirement": 44,
+      "descriptor_scalar_requirement": 240,
+      "descriptor_category_hash": "648999f4",
+      "base_initializer_tag": "ffffffff",
+      "classification": "distinct_quest_variant_boundary",
+      "normal_node": null,
+      "direct_requirements": [],
+      "scenario_resource": {
+        "tag": "80cb813b",
+        "source": "retained manifest-view tag_meta resource-name export",
+        "current_bytes_required": true
+      }
+    }
+  ]
+}

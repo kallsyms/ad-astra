@@ -203,7 +203,7 @@ func TestEchoRemoverRejectsUnownedOrUnfinishedWindow(t *testing.T) {
 }
 
 func TestEchoRemoverDurationDerivesFromSharedWindowPolicy(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261010-echo-finite-remover-diagnostic/finite-command-contract.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-echo-finite-remover-diagnostic/finite-command-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

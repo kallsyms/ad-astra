@@ -11,7 +11,7 @@ import (
 
 func capturedHiveAcquisitionKill(t *testing.T) StoryIncident {
 	t.Helper()
-	encoded, err := os.ReadFile("../../../captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/against-hive-acquisition-contract.json")
+	encoded, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261014-story-quest-progression-base-dark-howl/against-hive-acquisition-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

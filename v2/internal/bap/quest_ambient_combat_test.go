@@ -27,7 +27,7 @@ type nativeAmbientInput struct {
 
 func capturedAmbientInputs(t *testing.T) []nativeAmbientInput {
 	t.Helper()
-	const path = "../../../captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native2-connection-inputs.jsonl"
+	const path = "../../../testdata/research/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native2-connection-inputs.jsonl"
 	data, err := os.ReadFile(path)
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "b63f50f26ad8ffa8166aed685af8a6de5717d61b80fad55f104b94d301c24052" {
 		t.Fatal("actual native connection journal changed", err)
@@ -84,7 +84,7 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 			if name == "current" {
 				// This exact retained native receipt retired a resource absent from
 				// the current login. A physical drop must not re-emit its tombstone.
-				body, err := os.ReadFile("../../../captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native3-historical-claim.json")
+				body, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native3-historical-claim.json")
 				if err != nil {
 					t.Fatal(err)
 				}

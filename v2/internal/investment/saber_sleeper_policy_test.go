@@ -8,7 +8,7 @@ import (
 )
 
 func TestSleeperCreditMatchesIndependentDirectorObjectiveJoin(t *testing.T) {
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/saber-sleeper-quest-binding.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/saber-sleeper-quest-binding.json")
 	if err != nil {
 		t.Fatal(err)
 	}

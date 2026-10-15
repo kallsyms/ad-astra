@@ -249,7 +249,7 @@ func (a *activityInstance) flushPatrolMission(ctx context.Context, s *Session) e
 			AccountID: owner[0], CharacterID: owner[1],
 			Progressions: []db.ActivityProgressionAward{{Slot: progression.Slot, Amount: 10}},
 		}
-		_, _, err := s.server.Store.ApplyActivityAward(ctx, award)
+		receipt, _, err := s.server.Store.ApplyActivityAward(ctx, award)
 		if err != nil {
 			return err
 		}
@@ -257,7 +257,7 @@ func (a *activityInstance) flushPatrolMission(ctx context.Context, s *Session) e
 		if main == nil {
 			return fmt.Errorf("patrol investment stream unavailable")
 		}
-		if err := main.pushRewardProgressions(ctx, owner[1]); err != nil {
+		if err := main.pushRewardProgressions(ctx, receipt); err != nil {
 			return err
 		}
 		state.Rewarded = true

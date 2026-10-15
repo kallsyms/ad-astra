@@ -101,7 +101,7 @@ func echoOptionalAuthority(t *testing.T, session *Session, index int, count int1
 }
 
 func TestEchoOptionalNativeRoutesMatchIndependentAuthoredCandidates(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20261010-echo-optional-adds/authored-adds-contract.json")
+	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261010-echo-optional-adds/authored-adds-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

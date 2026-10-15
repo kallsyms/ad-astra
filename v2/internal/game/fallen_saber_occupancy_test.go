@@ -15,7 +15,7 @@ func TestFallenSaberRetainsNativeOccupancyUntilGhostAcknowledgement(t *testing.T
 			Data map[string]any `json:"data"`
 		} `json:"events"`
 	}
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-saber-ghost-filter-build/pre-ack-occupancy-order.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-saber-ghost-filter-build/pre-ack-occupancy-order.json")
 	if err != nil {
 		t.Fatal(err)
 	}

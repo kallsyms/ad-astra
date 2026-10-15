@@ -1,0 +1,81 @@
+{
+  "formatVersion": 1,
+  "id": "how-scattered-pack-venus-vandal-shiplinks",
+  "policy": {
+    "parentHash": 625511881,
+    "currentRawKind": 39118,
+    "currentStepHash": 661390093,
+    "objectiveHash": 2309900462,
+    "objectiveSelector": 899,
+    "objectiveTarget": 100,
+    "nativeIncompleteFlag": 3522,
+    "successorRawKind": 39119,
+    "successorStepHash": 1655273677,
+    "combatBindings": [
+      {
+        "destination": "venus",
+        "activityBindings": [
+          {
+            "kind": "venus-patrol",
+            "activityHash": 0
+          }
+        ],
+        "combatantHashes": [
+          4038597108
+        ]
+      }
+    ],
+    "requiresPersonalOwnedOrdinaryKill": true,
+    "requiresOriginalOwnedIncompleteQuest": true,
+    "requiresActualPhysicalPickup": true,
+    "allocationCreditsObjective": false,
+    "item": {
+      "rawKind": 35893,
+      "compactKind": 3125,
+      "publicHash": 2982560407,
+      "quantity": 4,
+      "category": 5
+    },
+    "nonce": [
+      "actualCombatSourceSerial",
+      "actualSelectedAttackerCharacter",
+      "monotonicAllocationID"
+    ],
+    "pickupToken": 601,
+    "pickupCategory": 5,
+    "pickupEffect": "Atomically consume the matching character/source-bound pending drop and add4 to its original current quest objective, clamped100; automatic normal successor only at target.",
+    "inventoryDispositionProposal": "Quest-only hidden material consumed into objective; do not create an invented visible inventory stack.",
+    "capacityDisposition": "At most64 pending selected drops; reject allocation when full instead of losing an earlier pending nonce.",
+    "lateQuestDisposition": "Bind exact original quest runtime key, declared definition/policy version and step identity at allocation. Mutable objective revision may increase after another pickup without invalidating other drops for that same original step. A replaced/completed/new/re-acquired step cannot receive old kill loot credit.",
+    "activityLifetimeDisposition": "Bind source kill and pending drop to the current admitted activity lifetime. Do not project stale physical drops into a later activity whose local death ring cannot identify the source.",
+    "reconstruction": {
+      "deterministicDrop": "One pending4-Shiplink physical drop per otherwise-qualified Vandal kill; exact retail drop RNG unknown. Explicit root-approved preservation policy.",
+      "canonicalVariant": "Use8c35 among3 identical-gameplay Shiplink variants; choice is preservation policy, not proved retail variant.",
+      "inventoryDisposition": "Hidden quest-only consumption proposal, retail item-row materialization for Shiplinks not captured."
+    }
+  },
+  "sourceURLs": [
+    "https://www.destinypedia.com/House_of_Wolves_(Quest)",
+    "https://www.destinygamewiki.com/wiki/House_of_Wolves_%28Quest%29",
+    "https://primagames.com/news/destiny-house-wolves-silent-fang",
+    "https://www.bungie.net/ga/Forums/Post/158304078"
+  ],
+  "retailVersionQualification": "Current Year2 quest guides specify Venus Patrol Vandals and100 Shiplinks. June2015 Prima old GoneToGround says4/drop; October1,2015 player report independently confirms4/drop afterTTK. Old Wanted/chest alternatives are not included without installed-current eligibility proof.",
+  "evidence": [
+    "hardware-mechanism.json",
+    "native-contract.json",
+    "package-source.json",
+    "vandal-roster.json"
+  ],
+  "questSource": {
+    "path": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/rule-proposal-with-vendors.json",
+    "bytes": 818804,
+    "sha256": "13c8aec2b56661286704ab105d8bd0377ab2939e85735eb0f32cf79e674254ff"
+  },
+  "limits": [
+    "No actual Venus Shiplink pickup has been trialled against the preservation server yet.",
+    "No kill-based objective shortcut;25 successful real4-Shiplink pickups are necessary from zero.",
+    "No claim that this bounded policy covers every Wanted Fallen/chest/elite Vandal override.",
+    "Native physical mesh/entity name resolution is qualified; live rendering of this material still needs a targeted trial."
+  ]
+}

@@ -84,7 +84,8 @@ func TestInstalledStrikesStartFromGeneratedAdmission(t *testing.T) {
 				}
 				feedback(2, true)
 				if adapter := definition.Mission; adapter != nil && adapter.WorldSceneRole != nil &&
-					adapter.WorldSceneRole(&selectedAccountCore{Role: SelectedAccountCurrentWorldStream, Catalog: definition.WorldCatalog}, core.Definition.InitialInsertion) != 0 {
+					adapter.WorldSceneRole(&selectedAccountCore{Role: SelectedAccountCurrentWorldStream, Catalog: definition.WorldCatalog,
+						Selection: installed.Selection}, core.Definition.InitialInsertion) != 0 {
 					if len(activity.game.Snapshot().Pending) == 0 {
 						t.Fatal("world-owned opening effect completed before world admission")
 					}

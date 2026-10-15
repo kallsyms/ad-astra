@@ -14,7 +14,7 @@ import (
 
 func sunlessSparseGenerationFixture(t *testing.T) (StorySenseRecord, StorySenseRecord, SquadSensorState) {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-dreadnaught-trials/sunless-founts-sparse-generation-native.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-dreadnaught-trials/sunless-founts-sparse-generation-native.json")
 	if err != nil {
 		t.Fatal(err)
 	}

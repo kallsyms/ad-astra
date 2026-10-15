@@ -104,7 +104,7 @@ class InactivityProbeTests(unittest.TestCase):
 
     def test_opcode_guards_match_independent_native_spans(self):
         fixture = json.loads((Path(__file__).resolve().parents[2]
-                              / "captures/rpcs3/analysis/20261009-client-inactivity"
+                              / "testdata/research/rpcs3/analysis/20261009-client-inactivity"
                               / "native-input-watchdog-contract.json").read_text())
         for address, opcode in probe.OPCODE_GUARDS.items():
             matches = []

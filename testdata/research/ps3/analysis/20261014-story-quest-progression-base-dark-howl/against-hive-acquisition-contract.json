@@ -1,0 +1,834 @@
+{
+  "formatVersion": 1,
+  "scope": "Against the Hive ordinary owned Hive kill in Old Russia acquisition.",
+  "binding": {
+    "EventKind": "enemy-killed",
+    "Destination": "cosmodrome",
+    "Race": "Hive",
+    "ParentHash": 2045461165,
+    "ParentRawKind": 39103,
+    "FirstStepHash": 2905391640,
+    "FirstStepRawKind": 39104,
+    "NativeParentScalar": 882,
+    "NativeFirstStage": 100,
+    "RequiresPersonalOwnedOrdinaryKill": true,
+    "RequiresCurrentAdmittedDestination": true,
+    "RequiresParentUnacquiredUncompleted": true,
+    "NativeVendorStartTuple": null
+  },
+  "actualRetail": {
+    "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+    "sourceSHA256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+    "activityEntry": {
+      "frame_order": 44785,
+      "frame_ts": 1781653445.956554,
+      "direction": "server_to_client",
+      "id": 9,
+      "context": 13,
+      "events": [
+        2426
+      ],
+      "ActivityHash": 3120351938,
+      "eventPayloadHex": "291cd7ef60001e268d46ab472400000001de6bd9018000789a351aad1ce1ec9ca4a0aedef40b73f99584c91333e8c91333e902393b8b64482f5c",
+      "connection": 9
+    },
+    "ordinaryKill": {
+      "frame_order": 46567,
+      "frame_ts": 1781653674.577676,
+      "direction": "client_to_server",
+      "id": 8,
+      "context": 347,
+      "connection": 9,
+      "events": [
+        606,
+        1484,
+        1893,
+        1073,
+        2942,
+        1910
+      ],
+      "eventPayloadHex": "071ad3e64400000001de6bd917fc3e20b9c89620781aba12983ab6009e8080000183b05dd90000001060000000010090000020000100900000000000f1000000302393b8a90cc08e4ee2e04727716400000001de6bd910000f1346a355a39e1ec9ca4a0aedef44bf8440da947702393b8b30bad51b80000000000000004000000000000000200000000000000000841e75b28ee707da5b3c1c3c372edc4fc6b263d5a7b3c1c3c372edc4fc6b263d5a51f8e95b4b525605200000000000000000",
+      "serial": 119198694,
+      "subjectKind": 1,
+      "subjectKey": "200000000ef35ec8",
+      "attackerCharacterKey": "200000000ef35ec8",
+      "victimCombatantNameHash": 2131263925,
+      "victimNativeActorFields": {
+        "0": {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "1",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2131263925
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "a",
+              "present": true,
+              "value": 7
+            }
+          ]
+        },
+        "b": {
+          "offset": "b",
+          "present": true,
+          "value": 1
+        },
+        "c": {
+          "offset": "c",
+          "present": true,
+          "value": 2166136261
+        },
+        "10": {
+          "offset": "10",
+          "present": true,
+          "value": 817550619
+        },
+        "14": {
+          "offset": "14",
+          "present": true,
+          "value": 0
+        },
+        "20": {
+          "offset": "20",
+          "present": true,
+          "value": 0
+        },
+        "28": {
+          "offset": "28",
+          "present": true,
+          "value": 0
+        }
+      },
+      "compatibleDecodedSchema": "80803021",
+      "ordinaryOwnedKill": true
+    },
+    "firstQuestAdmission": {
+      "frame_order": 46570,
+      "frame_ts": 1781653674.664566,
+      "direction": "server_to_client",
+      "id": 123,
+      "context": 301,
+      "questRows": [
+        {
+          "runtimeKey": "60000019d5b199a8",
+          "rawKind": 39104,
+          "rowHex": "b000000cead8ccd440000000000000001e00000003000000018000cc60780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fbfffc000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100c1b9bfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000",
+          "rowSHA256": "1f18e3b23f928aff4db48332b30a97ebc2ad603bc53341a9b353c249c150807a"
+        }
+      ]
+    },
+    "killToQuestAdmissionSeconds": 0.08688998222351074
+  },
+  "qualifiedHiveCombatants": [
+    {
+      "CombatantHash": 80650386,
+      "CombatantHashHex": "04cea092",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261011-sword-crota-source/source-contract.json",
+          "sourceSHA256": "af8d05b236ebe926c572afc639d1fe91c3676e22295be462677c26991aaa63fa",
+          "jsonPointer": "/actors/1/tiers/1/0",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f978",
+            "component": "80d5e625",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3332,
+            "interface": "80d5e626",
+            "interface_field_offset": 3732,
+            "initializer_offset": 532,
+            "combatant": "04cea092"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-sword-crota-source/source-contract.json",
+          "sourceSHA256": "af8d05b236ebe926c572afc639d1fe91c3676e22295be462677c26991aaa63fa",
+          "jsonPointer": "/actors/1/tiers/2/0",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 2,
+            "entity": "80d5f978",
+            "component": "80d5e625",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3332,
+            "interface": "80d5e626",
+            "interface_field_offset": 3732,
+            "initializer_offset": 788,
+            "combatant": "04cea092"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-shrine-oryx-source/source-contract.json",
+          "sourceSHA256": "7b5456526f15e58ca5318831234df64427d3a368f7adc6c708ba634e60d2bec0",
+          "jsonPointer": "/actors/76/tiers/1/0",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f978",
+            "component": "80d5e625",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3332,
+            "interface": "80d5e626",
+            "interface_field_offset": 3732,
+            "initializer_offset": 564,
+            "combatant": "04cea092"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 764130972,
+      "CombatantHashHex": "2d8bb69c",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/21",
+          "authoredMemberHash": "55cc3dc2",
+          "authoredMemberName": "shrieker",
+          "speciesFamily": "shrieker",
+          "declaredIdentity": {
+            "combatant": "2d8bb69c"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/21/tiers/0/0",
+          "authoredMemberHash": "55cc3dc2",
+          "authoredMemberName": "shrieker",
+          "speciesFamily": "shrieker",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5fad5",
+            "component": "80d5e60a",
+            "component_index": 20,
+            "entity_component_row": 352,
+            "definition_offset": 3332,
+            "interface": "80d5e60e",
+            "interface_field_offset": 3732,
+            "initializer_offset": 276,
+            "combatant": "2d8bb69c"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/21/tiers/1/0",
+          "authoredMemberHash": "55cc3dc2",
+          "authoredMemberName": "shrieker",
+          "speciesFamily": "shrieker",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5fad5",
+            "component": "80d5e60a",
+            "component_index": 20,
+            "entity_component_row": 352,
+            "definition_offset": 3332,
+            "interface": "80d5e60e",
+            "interface_field_offset": 3732,
+            "initializer_offset": 484,
+            "combatant": "2d8bb69c"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 789666090,
+      "CombatantHashHex": "2f11592a",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261012-shrine-oryx-source/source-contract.json",
+          "sourceSHA256": "7b5456526f15e58ca5318831234df64427d3a368f7adc6c708ba634e60d2bec0",
+          "jsonPointer": "/actors/11/tiers/1/0",
+          "authoredMemberHash": "ce573cc0",
+          "authoredMemberName": "ogre",
+          "speciesFamily": "ogre",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5fc4e",
+            "component": "80d5e607",
+            "component_index": 31,
+            "entity_component_row": 484,
+            "definition_offset": 3332,
+            "interface": "80d5e608",
+            "interface_field_offset": 3732,
+            "initializer_offset": 532,
+            "combatant": "2f11592a"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-shrine-oryx-source/source-contract.json",
+          "sourceSHA256": "7b5456526f15e58ca5318831234df64427d3a368f7adc6c708ba634e60d2bec0",
+          "jsonPointer": "/actors/11/tiers/2/0",
+          "authoredMemberHash": "ce573cc0",
+          "authoredMemberName": "ogre",
+          "speciesFamily": "ogre",
+          "declaredIdentity": {
+            "tier": 2,
+            "entity": "80d5fc4e",
+            "component": "80d5e607",
+            "component_index": 31,
+            "entity_component_row": 484,
+            "definition_offset": 3332,
+            "interface": "80d5e608",
+            "interface_field_offset": 3732,
+            "initializer_offset": 788,
+            "combatant": "2f11592a"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 1552729608,
+      "CombatantHashHex": "5c8cc608",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/26",
+          "authoredMemberHash": "9ef3847c",
+          "authoredMemberName": "wizard_a",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "combatant": "5c8cc608"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/26/tiers/0/0",
+          "authoredMemberHash": "9ef3847c",
+          "authoredMemberName": "wizard_a",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5f79f",
+            "component": "80d5fb7a",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3316,
+            "interface": "80d5fbab",
+            "interface_field_offset": 3716,
+            "initializer_offset": 340,
+            "combatant": "5c8cc608"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/26/tiers/1/0",
+          "authoredMemberHash": "9ef3847c",
+          "authoredMemberName": "wizard_a",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f79f",
+            "component": "80d5fb7a",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3316,
+            "interface": "80d5fbab",
+            "interface_field_offset": 3716,
+            "initializer_offset": 596,
+            "combatant": "5c8cc608"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 2131263925,
+      "CombatantHashHex": "7f0881b5",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/12",
+          "authoredMemberHash": "271e0082",
+          "authoredMemberName": "thrall_a",
+          "speciesFamily": "thrall",
+          "declaredIdentity": {
+            "combatant": "7f0881b5"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/12/tiers/0",
+          "authoredMemberHash": "271e0082",
+          "authoredMemberName": "thrall_a",
+          "speciesFamily": "thrall",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5f981",
+            "component": "80d5fb73",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3332,
+            "interface": "80d5fb75",
+            "interface_field_offset": 3732,
+            "initializer_offset": 340,
+            "combatant": "7f0881b5"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/12/tiers/1",
+          "authoredMemberHash": "271e0082",
+          "authoredMemberName": "thrall_a",
+          "speciesFamily": "thrall",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f981",
+            "component": "80d5fb73",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3332,
+            "interface": "80d5fb75",
+            "interface_field_offset": 3732,
+            "initializer_offset": 596,
+            "combatant": "7f0881b5"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 2857011955,
+      "CombatantHashHex": "aa4a8af3",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/38",
+          "authoredMemberHash": "ce573cc0",
+          "authoredMemberName": "ogre",
+          "speciesFamily": "ogre",
+          "declaredIdentity": {
+            "combatant": "aa4a8af3"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/38/tiers/0/0",
+          "authoredMemberHash": "ce573cc0",
+          "authoredMemberName": "ogre",
+          "speciesFamily": "ogre",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5fba7",
+            "component": "80d5e602",
+            "component_index": 31,
+            "entity_component_row": 484,
+            "definition_offset": 3316,
+            "interface": "80d5e603",
+            "interface_field_offset": 3716,
+            "initializer_offset": 276,
+            "combatant": "aa4a8af3"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/38/tiers/1/0",
+          "authoredMemberHash": "ce573cc0",
+          "authoredMemberName": "ogre",
+          "speciesFamily": "ogre",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5fba7",
+            "component": "80d5e602",
+            "component_index": 31,
+            "entity_component_row": 484,
+            "definition_offset": 3316,
+            "interface": "80d5e603",
+            "interface_field_offset": 3716,
+            "initializer_offset": 532,
+            "combatant": "aa4a8af3"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 2966643399,
+      "CombatantHashHex": "b0d362c7",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/11",
+          "authoredMemberHash": "fa650fd5",
+          "authoredMemberName": "knight_2",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "combatant": "b0d362c7"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/11/tiers/0/0",
+          "authoredMemberHash": "fa650fd5",
+          "authoredMemberName": "knight_2",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5f79e",
+            "component": "80d5fa3c",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3316,
+            "interface": "80d5fa40",
+            "interface_field_offset": 3716,
+            "initializer_offset": 2004,
+            "combatant": "b0d362c7"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/20",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "combatant": "b0d362c7"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 3215695684,
+      "CombatantHashHex": "bfab9f44",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/8/tiers/1",
+          "authoredMemberHash": "a9226ab6",
+          "authoredMemberName": "knight",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f6af",
+            "component": "80d5fb6c",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3316,
+            "interface": "80d5fb72",
+            "interface_field_offset": 3716,
+            "initializer_offset": 644,
+            "combatant": "bfab9f44"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/8/tiers/2",
+          "authoredMemberHash": "a9226ab6",
+          "authoredMemberName": "knight",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "tier": 2,
+            "entity": "80d5f6af",
+            "component": "80d5fb6c",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3316,
+            "interface": "80d5fb72",
+            "interface_field_offset": 3716,
+            "initializer_offset": 916,
+            "combatant": "bfab9f44"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261012-chamber-night-source/source-contract.json",
+          "sourceSHA256": "cedbff158cfbbeeb23fc1e8adb6571a708ccd8f8755d9c819a2bd007872465c3",
+          "jsonPointer": "/actors/40/tiers/1/0",
+          "authoredMemberHash": "a9226ab6",
+          "authoredMemberName": "knight",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f6af",
+            "component": "80d5fb6c",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3316,
+            "interface": "80d5fb72",
+            "interface_field_offset": 3716,
+            "initializer_offset": 1396,
+            "combatant": "bfab9f44"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 3366475935,
+      "CombatantHashHex": "c8a8589f",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/18",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "combatant": "c8a8589f"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/18/tiers/0/0",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5f79f",
+            "component": "80d5fb7a",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3316,
+            "interface": "80d5fbab",
+            "interface_field_offset": 3716,
+            "initializer_offset": 1124,
+            "combatant": "c8a8589f"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/18/tiers/1/0",
+          "authoredMemberHash": "bee2e8f0",
+          "authoredMemberName": "wizard",
+          "speciesFamily": "wizard",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5f79f",
+            "component": "80d5fb7a",
+            "component_index": 34,
+            "entity_component_row": 520,
+            "definition_offset": 3316,
+            "interface": "80d5fbab",
+            "interface_field_offset": 3716,
+            "initializer_offset": 1380,
+            "combatant": "c8a8589f"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 3489624689,
+      "CombatantHashHex": "cfff7271",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/8",
+          "authoredMemberHash": "a9226ab6",
+          "authoredMemberName": "knight",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "combatant": "cfff7271"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261010-dark-beyond-source/fixed-actor-identities.json",
+          "sourceSHA256": "ea76c73b40c01d8208aa3371e5ab72e600a57fabaf0d53d18d92918ccb4f6855",
+          "jsonPointer": "/actors/8/tiers/0",
+          "authoredMemberHash": "a9226ab6",
+          "authoredMemberName": "knight",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "tier": 0,
+            "entity": "80d5f898",
+            "component": "80d5fa42",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3316,
+            "interface": "80d5fa43",
+            "interface_field_offset": 3716,
+            "initializer_offset": 372,
+            "combatant": "cfff7271"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/14",
+          "authoredMemberHash": "a9226ab6",
+          "authoredMemberName": "knight",
+          "speciesFamily": "knight",
+          "declaredIdentity": {
+            "combatant": "cfff7271"
+          }
+        }
+      ]
+    },
+    {
+      "CombatantHash": 3503251415,
+      "CombatantHashHex": "d0cf5fd7",
+      "Race": "Hive",
+      "evidence": [
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/1/tiers/1/0",
+          "authoredMemberHash": "271e0081",
+          "authoredMemberName": "thrall_b",
+          "speciesFamily": "thrall",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5e7c9",
+            "component": "80d5fbac",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3332,
+            "interface": "80d5fbaf",
+            "interface_field_offset": 3732,
+            "initializer_offset": 1508,
+            "combatant": "d0cf5fd7"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/1/tiers/2/0",
+          "authoredMemberHash": "271e0081",
+          "authoredMemberName": "thrall_b",
+          "speciesFamily": "thrall",
+          "declaredIdentity": {
+            "tier": 2,
+            "entity": "80d5e7c9",
+            "component": "80d5fbac",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3332,
+            "interface": "80d5fbaf",
+            "interface_field_offset": 3732,
+            "initializer_offset": 1764,
+            "combatant": "d0cf5fd7"
+          }
+        },
+        {
+          "source": "captures/ps3/analysis/20261011-worlds-grave-source/source-contract.json",
+          "sourceSHA256": "345aa07c24585b7bfa05ef37b0df6a9d5444bfd24abf5864b84b48957a1ba33c",
+          "jsonPointer": "/actors/2/tiers/1/0",
+          "authoredMemberHash": "271e0080",
+          "authoredMemberName": "thrall_c",
+          "speciesFamily": "thrall",
+          "declaredIdentity": {
+            "tier": 1,
+            "entity": "80d5e7c9",
+            "component": "80d5fbac",
+            "component_index": 30,
+            "entity_component_row": 472,
+            "definition_offset": 3332,
+            "interface": "80d5fbaf",
+            "interface_field_offset": 3732,
+            "initializer_offset": 2276,
+            "combatant": "d0cf5fd7"
+          }
+        }
+      ]
+    }
+  ],
+  "sourceURLs": [
+    "https://destiny.fandom.com/wiki/Against_the_Hive",
+    "https://destinypedia.com/Grimoire%3AEnemies/Hive"
+  ],
+  "classificationRule": "Exact package actor/provider combatant hashes joined to authored Hive member identities and retail species taxonomy. This is an explicit source catalog, not an inferred numeric race field.",
+  "limits": [
+    "The captured firstThrall kill directly precedes first98c0 admission during TheDarkWithin activityb9fccac2, whose currentregistered destination iscosmodrome. It is not mission completion.",
+    "Do not infer race from Unknown08/Unknown09/Unknown0A, squad quotas, UI names, weapon damage or mission label alone.",
+    "The bounded11-hash roster does not claim all installedHive bosses/overrides. An unknowncombatant remains unsupported until sourcequalified; no arbitraryenemy kill substitutes.",
+    "Classification hashes are not unique runtimeactor identities. Normal admittedcombat ownership and existing serial/instance deduplication still apply.",
+    "Cross-connection timestamps show the observation order; this is not proof of a universal nativeclient acquisition setter.",
+    "No NPC talk/reward/completion is fabricated by acquiringtheparent. First98c0 stillrequires its own normalSpeaker activity."
+  ],
+  "readerPins": [
+    {
+      "path": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/derive_against_hive_acquisition.py",
+      "sha256": "e7a5dd5df45fbc9656408d23c03bc74139cba4cc49f47a7708e4dfab8795fe44"
+    },
+    {
+      "path": "tools/analyze_collection_trial.py",
+      "sha256": "a3c8a31813236ab41a74b6ec426c3cf9eedf9c87db7aab7e308607f06dd2d43a"
+    },
+    {
+      "path": "tools/analyze_bap7b_capture.py",
+      "sha256": "a6beb23c5854e4cbf62b63df536bc20e522612abd7b4dc2568c90271fccbf310"
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/package_sensor_catalog.py",
+      "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+    },
+    {
+      "path": "v2/internal/bap/combat_incident.go",
+      "sha256": "a620c994a92a90ef37b317f024a1bad8f823628a4366f4451d72ddb56e033a37"
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "sha256": "3a05aa0d94d8dc434016175b9ba0503734ac59ec1f5b9b1040fd9662aed6c7c9"
+    },
+    {
+      "path": "captures/ps3/analysis/20261008-strike-inventory/fixed-actor-combat-identity-native.txt",
+      "sha256": "4567513b668588507a40a9b49a848fd864d778c689cae36a0af40ebdd765995b"
+    }
+  ]
+}

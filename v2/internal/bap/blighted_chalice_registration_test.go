@@ -13,7 +13,7 @@ import (
 // Read the independently exported manifest rows, rather than borrowing the
 // registration table's expected hashes, levels or descriptor category.
 func TestBlightedChaliceRegisteredAliasesMatchInstalledManifest(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/activity-matrix.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/activity-matrix.json")
 	if err != nil {
 		t.Fatal(err)
 	}

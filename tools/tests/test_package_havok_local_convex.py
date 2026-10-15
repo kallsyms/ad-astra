@@ -11,10 +11,10 @@ from tools.package_havok_local_convex import authored_endpoint_matches, export, 
 
 
 REPO = Path(__file__).resolve().parents[2]
-FIXTURE = REPO / "captures/ps3/analysis/20261009-local-convex-odd-count/retained-byte-fixture.json"
-PLANAR_FIXTURE = REPO / "captures/ps3/analysis/20261012-local-convex-planar-records/retained-byte-fixture.json"
-BOARDING_FIXTURE = REPO / "captures/ps3/analysis/20261012-scourge-winter-boarding-support"
-ENDPOINT_FIXTURE = REPO / "captures/ps3/analysis/20261014-local-convex-float32-endpoints"
+FIXTURE = REPO / "testdata/research/ps3/analysis/20261009-local-convex-odd-count/retained-byte-fixture.json"
+PLANAR_FIXTURE = REPO / "testdata/research/ps3/analysis/20261012-local-convex-planar-records/retained-byte-fixture.json"
+BOARDING_FIXTURE = REPO / "testdata/research/ps3/analysis/20261012-scourge-winter-boarding-support"
+ENDPOINT_FIXTURE = REPO / "testdata/research/ps3/analysis/20261014-local-convex-float32-endpoints"
 
 
 class LocalConvexEndpointPrecisionTests(unittest.TestCase):
@@ -173,7 +173,7 @@ class LocalConvexPaddingTests(unittest.TestCase):
             local_convex_shapes(blob)
 
     def test_existing_even_count_resource_is_unchanged(self):
-        path = REPO / "captures/ps3/analysis/20261009-dust-source-connection/west-connection-collision-face.json"
+        path = REPO / "testdata/research/ps3/analysis/20261009-dust-source-connection/west-connection-collision-face.json"
         fixture = json.loads(path.read_text())
         source = next(span for span in fixture["raw_source_spans"]
                       if span["tag"] == "80d2ece6" and span["offset"] == 0)

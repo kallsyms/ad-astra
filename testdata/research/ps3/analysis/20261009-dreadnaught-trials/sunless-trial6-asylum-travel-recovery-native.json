@@ -1,0 +1,127 @@
+{
+  "format_version": 1,
+  "scope": "Completed-Asylum travel deaths and actual held-Square ordinary respawn. Mission checkpoint lookup/rearm gap is separate from ordinary respawn; black view was recoverable, not a proven deadlock. No Crypts or boss completion claim.",
+  "activity_node": 288,
+  "server_sha256": "10c4a31136cc819707c13cac4a87a6668184a9be3c36cbfeb982203524d12354",
+  "source_manifest_sha256": "7822ac3d3450965d09485ddc0e97dc951cb2ac57eb84a11dabca8ad08bbf3384",
+  "instance": "sunless-cell-91dbda7063ff48df5111433a81e13394",
+  "current": 136,
+  "before": {
+    "scene": "asylum",
+    "phase": "travel",
+    "asylumComplete": true,
+    "fountsComplete": true,
+    "wave": 4,
+    "runes": {
+      "rune_left": true,
+      "rune_right": true
+    },
+    "deaths": 0
+  },
+  "events": [
+    {
+      "frame": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 8,
+        "context": 7596,
+        "payload_hex": "a280a1b028592da50100000012000000b200000000292f246b3f531444150f7723c9288000000047cd7b22ff7f43cf6e234425929141d384f9c0165088000019e5aa19200000044c000000000000000000000000000000000000201200000604727714a3b811c9dc5c08e4ee2c0000000000000002000000000000000100000000000000001811c9dc548660472771702393b8b2000000011f35ec8d14050d8142c96d2f90d748ae78d08f3c00000000000f67838786e5db89f8d64c7ab4000000000000000000",
+        "frame_ts": 1791542235.2492092,
+        "frame_order": 12719,
+        "conn_index": 1,
+        "frame_offset": 12719
+      },
+      "incident": {
+        "events": [
+          606,
+          1165,
+          1662,
+          2658,
+          2184
+        ],
+        "arguments": [],
+        "payload_hex": "7bb91e4944000000023e6bd917fbfa1e7b711a212c948a0e9c27ce00b284400000cf2d50c9000000226000000000000000000000000000000000000100900000302393b8a51dc08e4ee2e047277160000000000000001000000000000000080000000000000000c08e4ee2a43302393b8b811c9dc59000000008f9af6468a0286c0a164b697c86ba4573c68479e000000000007b3c1c3c372edc4fc6b263d5a00000000000000000"
+      }
+    },
+    {
+      "frame": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 8,
+        "context": 7652,
+        "payload_hex": "a280a1b028592da50100000012000000530000000018eadc4057098f7723c9488000000047cd7b219000000008f9af64074501436050b25b4bc86ba4573c68479e48000000000000000040000000000000001fffffffffffffffe280000000000000000000000000",
+        "frame_ts": 1791542262.8637393,
+        "frame_order": 12797,
+        "conn_index": 1,
+        "frame_offset": 12797
+      },
+      "incident": {
+        "events": [
+          469,
+          2952,
+          174
+        ],
+        "arguments": [],
+        "payload_hex": "7bb91e4a44000000023e6bd90c8000000047cd7b203a280a1b028592da5e435d22b9e3423cf24000000000000000020000000000000000ffffffffffffffff14000000000000000000000000"
+      }
+    },
+    {
+      "frame": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 8,
+        "context": 7704,
+        "payload_hex": "a280a1b028592da50100000012000000bc00000000212f2e633f444168f7723c9888000000047cd7b22ff7f44027dfc43e9611141b5e595c0165088000019e5aa1920000004640000000200000000000002000001000000002012000034b62eda70a3b811c9dc5c08e4ee2c0000000000000002000000000000000100000000000000001811c9dc548660472771702393b8b2000000011f35ec8d14050d8142c96d2f90d748ae78d08f3c109ecaa2cacb528d46f31586486cb528d44f67838786e5db89f8d64c7ab400000000000000000",
+        "frame_ts": 1791542282.1318774,
+        "frame_order": 12864,
+        "conn_index": 1,
+        "frame_offset": 12864
+      },
+      "incident": {
+        "events": [
+          606,
+          1484,
+          1662,
+          2184
+        ],
+        "arguments": [],
+        "payload_hex": "7bb91e4c44000000023e6bd917fbfa2013efe21f4b088a0daf2cae00b284400000cf2d50c9000000232000000010000000000000100000080000000100900001a5b176d3851dc08e4ee2e047277160000000000000001000000000000000080000000000000000c08e4ee2a43302393b8b811c9dc59000000008f9af6468a0286c0a164b697c86ba4573c68479e084f65516565a946a3798ac324365a946a27b3c1c3c372edc4fc6b263d5a00000000000000000"
+      }
+    }
+  ],
+  "after_death": {
+    "scene": "asylum",
+    "phase": "travel",
+    "asylumComplete": true,
+    "interrupted": true,
+    "observationEpoch": 1,
+    "deaths": 2
+  },
+  "ordinary_respawn": {
+    "input": "Square held3seconds",
+    "camera_mode": 4,
+    "owner": 771457820,
+    "position": [
+      337.71875,
+      464.7491455078125,
+      21.181190490722656
+    ],
+    "fullphysics_guard_passed": true
+  },
+  "checkpoint_gap": {
+    "policy_phases": [
+      "runes",
+      "defense"
+    ],
+    "observed_phase": "travel",
+    "retry_completed_asylum_branch_present": false
+  },
+  "limits": [
+    "The exact lethal traversal surface is unproved; no failed angle or position write was retried.",
+    "Neither death was a successful reconstructed mission checkpoint.",
+    "The subsequent actual held-Square ordinary respawn is distinct from missing checkpoint support."
+  ]
+}

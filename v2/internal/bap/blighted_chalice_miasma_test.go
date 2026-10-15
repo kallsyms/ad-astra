@@ -11,7 +11,7 @@ import (
 )
 
 func TestBlightedChalicePassageBindingsMatchIndependentFixture(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-blighted-chalice/status-policy-review.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-blighted-chalice/status-policy-review.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +52,7 @@ func TestBlightedChalicePassageBindingsMatchIndependentFixture(t *testing.T) {
 }
 
 func TestBlightedChaliceStatusFiltersMatchAuthoredVolumesAndIdentifier(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-blighted-chalice/arena-bindings.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-blighted-chalice/arena-bindings.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestBlightedChaliceStatusFiltersMatchAuthoredVolumesAndIdentifier(t *testin
 			t.Fatalf("filter%d does not restrict players to its authored volume%d", filter, volume)
 		}
 	}
-	data, err = os.ReadFile("../../../captures/ps3/analysis/20261008-blighted-chalice/modifier-identity-contract.json")
+	data, err = os.ReadFile("../../../testdata/research/ps3/analysis/20261008-blighted-chalice/modifier-identity-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -209,7 +209,7 @@ type darkBeyondResource struct {
 
 func darkBeyondFixture(t *testing.T, name string, value any) {
 	t.Helper()
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261010-dark-beyond-source/" + name)
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261010-dark-beyond-source/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

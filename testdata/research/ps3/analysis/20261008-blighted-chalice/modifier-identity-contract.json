@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "game": "Destiny PS3 1.24",
+  "scenario": "80d54fdb",
+  "registry": "41a5545b",
+  "scope": "Static embedded modifier identity and native field-offset distinction; no activation policy or gameplay acceptance.",
+  "resources": [
+    {
+      "tag": "80d57781",
+      "reference": "80800861",
+      "size": 1192,
+      "sha256": "b2266f71022800992415a3b1045103cbc21bc576449ecdc012a22bce90b6725c",
+      "component_layout": {
+        "initial_state": {
+          "offset": 60,
+          "schema": "8080080f"
+        },
+        "runtime": {
+          "offset": 80,
+          "schema": "80802a75"
+        },
+        "definition": {
+          "offset": 340,
+          "schema": "80802698"
+        },
+        "interfaces": [
+          {
+            "offset": 128,
+            "schema": "8080255d",
+            "unknown_08": 65539
+          },
+          {
+            "offset": 80,
+            "schema": "80802a75",
+            "unknown_08": 4294901764
+          }
+        ]
+      },
+      "embedded_definition_offset": 664,
+      "embedded_interface_schema": "8080255d",
+      "embedded_identifier_54": "d1cbdbbd",
+      "embedded_word_50": "06000000",
+      "embedded_word_5c": "00000063",
+      "most_derived_flags_5c": "00000000",
+      "most_derived_priority_c8": 99,
+      "most_derived_activation_identifier_238": "811c9dc5",
+      "spans": [
+        {
+          "offset": "150",
+          "hex": "8080269880d577810000005080802a75"
+        },
+        {
+          "offset": "80",
+          "hex": "80d57781000002988080223cffffffe4"
+        },
+        {
+          "offset": "298",
+          "hex": "80d57781000000808080255dfffffff480aac39d"
+        },
+        {
+          "offset": "2e8",
+          "hex": "06000000d1cbdbbd0000000100000063"
+        },
+        {
+          "offset": "1b0",
+          "hex": "00000000"
+        },
+        {
+          "offset": "21c",
+          "hex": "00000063"
+        },
+        {
+          "offset": "38c",
+          "hex": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "tag": "80d57783",
+      "reference": "80800861",
+      "size": 1192,
+      "sha256": "7a1a909f4bb26d95b8c37bab7b28e60c5a550579143d5d09a5a76f7d8a3132d7",
+      "component_layout": {
+        "initial_state": {
+          "offset": 60,
+          "schema": "8080080f"
+        },
+        "runtime": {
+          "offset": 80,
+          "schema": "80802a75"
+        },
+        "definition": {
+          "offset": 340,
+          "schema": "80802698"
+        },
+        "interfaces": [
+          {
+            "offset": 128,
+            "schema": "8080255d",
+            "unknown_08": 65539
+          },
+          {
+            "offset": 80,
+            "schema": "80802a75",
+            "unknown_08": 4294901764
+          }
+        ]
+      },
+      "embedded_definition_offset": 664,
+      "embedded_interface_schema": "8080255d",
+      "embedded_identifier_54": "3f10af51",
+      "embedded_word_50": "04000000",
+      "embedded_word_5c": "00000000",
+      "most_derived_flags_5c": "00000000",
+      "most_derived_priority_c8": 0,
+      "most_derived_activation_identifier_238": "811c9dc5",
+      "spans": [
+        {
+          "offset": "150",
+          "hex": "8080269880d577830000005080802a75"
+        },
+        {
+          "offset": "80",
+          "hex": "80d57783000002988080223cffffffe4"
+        },
+        {
+          "offset": "298",
+          "hex": "80d57783000000808080255dfffffff480aac39d"
+        },
+        {
+          "offset": "2e8",
+          "hex": "040000003f10af510000000100000000"
+        },
+        {
+          "offset": "1b0",
+          "hex": "00000000"
+        },
+        {
+          "offset": "21c",
+          "hex": "00000000"
+        },
+        {
+          "offset": "38c",
+          "hex": "811c9dc5"
+        }
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "status_entity": "80d57713",
+      "modifier": "80d57781",
+      "identifier": "d1cbdbbd",
+      "holders": "70..77"
+    },
+    {
+      "status_entity": "80d57714",
+      "modifier": "80d57783",
+      "identifier": "3f10af51",
+      "holder": 78,
+      "filter": 106
+    }
+  ],
+  "native_consumers": {
+    "attachment_filter": "Player-effect predicate80800623 invokes00581308\u219200291dc0\u2192004a0cb4. It compares the8080255d interface definition+54 identifier; attachment is distinct from enabled/active state.",
+    "modifier_activation": "00ce87ac compares most-derived definition+5c flags and+c8 priority. It marks runtime+f8 and activates the subordinate handle at runtime+e8/+ec through001f24fc. It emits most-derived definition+238 only when not sentinel811c9dc5.",
+    "modifier_deactivation": "00ce8c0c reverses activation and invokes001f1e5c on the subordinate handle.",
+    "parent_counters": "00ce86e0 uses most-derived definition+5c bits2/3 to adjust parent counters. Both retained Chalice resources have zero at that offset."
+  },
+  "limits": [
+    "The embedded8080255d+54 identity is not the most-derived80802698+238 activation signal.",
+    "Embedded+50 words06000000/04000000 are retained as raw fields; their semantics are not inferred from the unrelated most-derived+5c consumer.",
+    "The subordinate composition/attribute producer is not resolved by the parent-counter helper.",
+    "These identities do not establish filter106 recipient predicates, five passage activation/clear policy, status scheduling or native player effects.",
+    "No native Chalice gameplay acceptance is claimed."
+  ],
+  "native_source": {
+    "path": "captures/ps3/analysis/20261008-blighted-chalice/modifier-native-consumers.txt",
+    "sha256": "5f838a8b7bda763e917f4db711b18123f2d1dbc62f2f3692a29dc57aa8532d18",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  }
+}

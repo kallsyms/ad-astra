@@ -1,0 +1,114 @@
+{
+  "scope": "Independent retained-export ordinary173 and active98c3 quest-objective declaration binding. No quest provisioning, native eligibility, credit or reward quantities inferred.",
+  "reviewer": "/root/cyclops_identity_re",
+  "reviewed_at_utc": "2026-10-11T14:56:56.827538+00:00",
+  "decision": "Exact installed declarations support a mission-owned opt-in for current ordinary173 completion to the already active matching98c3 sole objective. It is reconstructed completion policy, not a newly recovered native event-rule consumer.",
+  "sources": {
+    "quest_catalog": {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "sha256": "d724034dc85479a504f02495706445a05454775800e48ad6d03e5b901349ebc2"
+    },
+    "kind_table": {
+      "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+      "tag": "80a5f241",
+      "reference": "80801933",
+      "row_offset": 76100,
+      "row_hex": "986ee4a10000000080a62fab"
+    },
+    "quest_item": {
+      "tag": "80a62fab",
+      "reference": "80801806",
+      "bytes": 304,
+      "sha256": "5bcba24c855914e45073de6fdf1ba65bc2baed2e38393ff215b030d65d74463c",
+      "public_hash_offset": 48,
+      "public_hash_hex": "986ee4a1",
+      "objective_component_class": "80801a06",
+      "component_schema_marker_offset": 196,
+      "component_offset": 200,
+      "objective_array_class": "808019c3",
+      "array_offset": 224,
+      "array_header_and_record_hex": "00000001808019c300000000000000000376000000000000"
+    },
+    "manifest": {
+      "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+      "locator": "a3950x:/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content"
+    },
+    "activity_table": {
+      "tag": "80a60d9f",
+      "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48",
+      "node": 173,
+      "index_offset": 1496,
+      "table_row_hex": "dd37b1260000a77c",
+      "descriptor_offset": 44376,
+      "category_offset": 44468,
+      "category_hex": "648999f4"
+    },
+    "history_flag_table": {
+      "tag": "80a5f249",
+      "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+      "source_slot": 57,
+      "offset": 21400,
+      "row_hex": "8dbdce1700a10000"
+    }
+  },
+  "quest_step": {
+    "raw_kind": 39107,
+    "public_hash": 2557404321,
+    "name": "The World's Grave",
+    "objectives": [
+      {
+        "hash": 2364793135,
+        "target": 1,
+        "selector": 886
+      }
+    ]
+  },
+  "quest_step_hex": {
+    "raw_kind": "98c3",
+    "public_hash": "986ee4a1",
+    "objective_hash": "8cf3e12f",
+    "native_objective_selector": "0376"
+  },
+  "manifest_semantic_binding": {
+    "quest_description": "Enter a Hive library on the Moon, a complex that holds ancient secrets they have ripped from Earth. Complete mission \"The World's Grave.\"",
+    "objective_hashes": [
+      2364793135
+    ],
+    "objective_content_identifier": "r1_s4_quests_d14.hive_line.moon3.complete_moon3",
+    "objective_completion_value": 1,
+    "questline_hash": 2045461165,
+    "questline_hash_hex": "79eb42ad",
+    "mission_description": "Descend into the Hellmouth to a Hive library which holds ancient secrets they have ripped from Earth."
+  },
+  "ordinary_activity": {
+    "node": 173,
+    "activity_hash_decimal": 3711414566,
+    "activity_hash": "dd37b126",
+    "activity_type_decimal": 1686739444,
+    "activity_type_hash": "648999f4",
+    "selector_hex": "08a6e2dee90d10f4b3a6a406",
+    "activity_level": 8,
+    "authored_identifier": "act_moon_m3_lowercitadel",
+    "completion_flag_decimal": 2378026519,
+    "completion_flag_hex": "8dbdce17",
+    "history_source_slot": 57,
+    "history_runtime_id": "00a1"
+  },
+  "startup_source_locators": {
+    "scenario_tag": "80d4c023",
+    "base_initializer_tag": "80a585c5",
+    "scope": "Declared source locators only; exact scenario bytes, checksum, first insertion, load and spawn must be qualified by the mission owner. No Dark Beyond startup is borrowed."
+  },
+  "limits": [
+    "The item explicitly names mission completion and its sole objective has the moon3.complete_moon3 identifier; no native numeric activity-event filter was decoded.",
+    "History source slot57/runtime00a1 and native quest objective selector886 are separate values.",
+    "Difficulty alias174 is excluded. An absent active98c3 quest receives no implicit provisioning or quest credit.",
+    "No reward quantity, loot identity, NPC quest-chain advancement, active quest eligibility or native mission acceptance is inferred.",
+    "Director authored 2D position is only a named-card navigation hint, not screen pixels or a gameplay landing."
+  ],
+  "independent_checks": [
+    "Retained full manifest SHA was verified before read-only item/objective/ordinary-activity queries, each producing exactly one signed-or-unsigned ID row.",
+    "Raw compact-kind row, item public hash and sole native objective selector agree with the current quest export.",
+    "SHA-verified ordinary node index, descriptor category and unique completion flag/source history mapping agree with the retained semantic manifest rows."
+  ]
+}

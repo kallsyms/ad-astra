@@ -16,7 +16,7 @@ import (
 )
 
 func TestShadowPhysicalGateAliasesMatchIndependentPlacements(t *testing.T) {
-	path := filepath.Join("..", "..", "..", "captures", "rpcs3", "analysis",
+	path := filepath.Join("..", "..", "..", "testdata", "research", "rpcs3", "analysis",
 		"20261010-shadow-depot-overlap", "native-and-placement-v2.json")
 	data, err := os.ReadFile(path)
 	if err != nil {

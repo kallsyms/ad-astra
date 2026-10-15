@@ -30,7 +30,7 @@ func aKellRisingRegisterForTest(t *testing.T) {
 }
 
 func TestAKellRisingExactIdentityPhaseAndFixedSourcePairs(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20261013-a-kell-rising-source/source-contract.json")
+	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261013-a-kell-rising-source/source-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,7 +213,7 @@ func TestAKellRisingOrdinaryC03ReadyOnlyThenStarted(t *testing.T) {
 }
 
 func TestAKellRisingPublishedInsertionUsesNamedPrimarySource(t *testing.T) {
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261013-a-kell-rising-route-source/connection-and-primary-spawns.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261013-a-kell-rising-route-source/connection-and-primary-spawns.json")
 	if err != nil {
 		t.Fatal(err)
 	}

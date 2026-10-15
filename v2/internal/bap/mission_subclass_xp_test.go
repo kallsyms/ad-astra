@@ -43,26 +43,28 @@ func TestPositiveXPWithoutQuestMutationPublishesCurrentSubclassAndRetries(t *tes
 	if err := store.CommitGameState(ctx, instance, 0, state, []byte(`{}`)); err != nil {
 		t.Fatal(err)
 	}
-	award := func(event string, amount int32) {
+	award := func(event string, amount int32) db.ActivityAward {
 		t.Helper()
 		input := db.ActivityAward{InstanceID: instance, EventID: event, AccountID: account.ID, CharacterID: character.ID}
 		for _, definition := range investment.CharacterXPProgressions() {
 			input.Progressions = append(input.Progressions, db.ActivityProgressionAward{Slot: definition.Slot, Amount: amount})
 		}
-		if _, _, err := store.ApplyActivityAward(ctx, input); err != nil {
+		receipt, _, err := store.ApplyActivityAward(ctx, input)
+		if err != nil {
 			t.Fatal(err)
 		}
+		return receipt
 	}
 	main := &Session{id: "below-path-xp", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
 	publishInitialMissionLevelForTest(t, main, account, character)
-	award("actual-positive-base-xp/1", 500)
+	receipt := award("actual-positive-base-xp/1", 500)
 	writeFailure := errors.New("subclass XP whole write failed")
 	for index, writeError := range []error{writeFailure, nil} {
 		if index == 1 {
 			award("later-positive-base-xp/2", 100)
 		}
 		done := make(chan error, 1)
-		go func() { done <- main.pushRewardProgressions(ctx, character.ID) }()
+		go func() { done <- main.pushRewardProgressions(ctx, receipt) }()
 		var batch outboundBatch
 		select {
 		case batch = <-main.outbound:

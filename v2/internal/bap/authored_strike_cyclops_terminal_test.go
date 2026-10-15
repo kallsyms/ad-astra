@@ -24,7 +24,7 @@ type cyclopsTerminalFixture struct {
 
 func loadCyclopsTerminalFixture(t *testing.T) cyclopsTerminalFixture {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261008-strike-trials/undying-cyclops-terminal-getters.json")
+	path, err := resolveRepoRelativePath("testdata/research/rpcs3/analysis/20261008-strike-trials/undying-cyclops-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)
 	}

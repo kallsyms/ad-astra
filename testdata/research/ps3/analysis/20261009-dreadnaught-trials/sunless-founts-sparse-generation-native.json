@@ -1,0 +1,224 @@
+{
+  "format_version": 1,
+  "trial": {
+    "node": 288,
+    "level": 36,
+    "instance": "sunless-cell-678d1d7fa25fc4deee9b396a2081ec7a",
+    "server_sha256": "cfeccea06206458e9f3abfc29371a0d2ac484fd1b061025ab8e6752e14bd330e"
+  },
+  "sensor": {
+    "registry": "62f33e56",
+    "family": 1,
+    "index": 22,
+    "name": "sq_wizard1"
+  },
+  "authority": {
+    "generation": 2,
+    "desired_member_counts": [
+      1,
+      1
+    ]
+  },
+  "fresh_native_consumed_after_real_attack": {
+    "line": 12970,
+    "connection": 1,
+    "frame_order": 12966,
+    "frame_ts": 1791525696.8890178,
+    "record_index": 2,
+    "prefix": 0,
+    "key": "62f33e56",
+    "record": {
+      "schema_fields": {
+        "10": {
+          "children": {
+            "0": {
+              "value": 2
+            },
+            "1": {
+              "children": {
+                "0": {
+                  "value": 2147483649
+                },
+                "1": {
+                  "value": 2147483649
+                }
+              }
+            }
+          }
+        },
+        "3": {},
+        "4": {
+          "value": 127
+        },
+        "6": {
+          "value": 1
+        },
+        "7": {
+          "value": 2
+        },
+        "8": {
+          "value": 1
+        },
+        "9": {
+          "value": 1
+        }
+      },
+      "native_fields": {
+        "3": 0,
+        "4": 127,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      },
+      "sensor": {
+        "key": 1660108374,
+        "variant": 1,
+        "index": 22
+      },
+      "state": 0,
+      "enabled": false,
+      "counter": 0,
+      "words": [
+        0,
+        0
+      ],
+      "values": null,
+      "sequence": 1222
+    },
+    "request_body_hex": "003e52443ea3600130000000102393b8b9296607c4651cd0d4005972c7891a13c8010880000000000000000000000006000008000000000000017b1799f2b048007d2492493840000012492490000000000196c5e67cac0a005a207f95ca00000006000000040000098c",
+    "request_body_offset": 21
+  },
+  "persisted_game_state_after_attack": {
+    "phase": "founts",
+    "scene": "founts",
+    "sceneEpoch": 2,
+    "observationEpoch": 5,
+    "interrupted": false,
+    "stats": {
+      "deaths": 5,
+      "kills": 2,
+      "precision": 0,
+      "primary": 0
+    },
+    "fountsComplete": false,
+    "squads": {
+      "sq_anchor_wizard": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "sequence": 1541
+      },
+      "sq_wizard1": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "sequence": 1222
+      },
+      "sq_wizard2": {
+        "authorityGeneration": 2,
+        "cleared": false,
+        "sequence": 1452
+      }
+    }
+  },
+  "actual_current_transitions": [
+    {
+      "index": 152,
+      "time": 1791521136.283011,
+      "frame": 305
+    },
+    {
+      "index": 0,
+      "time": 1791521282.0477629,
+      "frame": 744
+    }
+  ],
+  "independent_native_roster_after_attack": {
+    "timestamp": 1791525736.9239283,
+    "member_count": 0,
+    "definition": "8127645b",
+    "resource_address": 1618792704
+  },
+  "native_attack": {
+    "input": "Cross0.3 then simultaneousL2+R2 .3 after ordinaryclosemovement",
+    "native_kills_before": 1,
+    "native_kills_after": 2,
+    "enemy_vitality_writes": false
+  },
+  "finding": "Native generation2 is present in the first cohort report0.435s after the Core Current0 report. Five subsequent ordinary player respawns reset JavaScript squad observations while authoritygeneration2 remains. Later fresh generation-omitted consumption[1,1] cannot clear because the admitted squad lacks a cached known generation. Initial ready/Started/scene-admission ordering remains unproved.",
+  "limits": [
+    "No generation defaulted from authority and no native state replayed/injected.",
+    "Quota depletion may include failed placement; this proof includes actual attack/kill plus fresh depleted quota and roster0, but does not prove two rendered left-cohort members.",
+    "The current frozen trial cannot claim earned gate opening until sparse native witness admission is corrected.",
+    "The initial generation report does not precede Core Current0; do not infer preload-before-Current from this artifact."
+  ],
+  "known_native_generation_initial": {
+    "line": 774,
+    "connection": 1,
+    "frame_order": 770,
+    "frame_ts": 1791521282.482502,
+    "record_index": 15,
+    "prefix": 0,
+    "key": "62f33e56",
+    "record": {
+      "schema_fields": {
+        "0": {
+          "value": 2
+        },
+        "10": {
+          "children": {
+            "0": {
+              "value": 2
+            },
+            "1": {
+              "children": {
+                "0": {
+                  "value": 2147483648
+                },
+                "1": {
+                  "value": 2147483648
+                }
+              }
+            }
+          }
+        },
+        "4": {
+          "value": 127
+        },
+        "6": {
+          "value": 1
+        },
+        "7": {
+          "value": 1
+        },
+        "8": {},
+        "9": {
+          "value": 1
+        }
+      },
+      "native_fields": {
+        "0": 2,
+        "4": 127,
+        "6": 1,
+        "7": 1,
+        "8": 0,
+        "9": 1
+      },
+      "sensor": {
+        "key": 1660108374,
+        "variant": 1,
+        "index": 22
+      },
+      "state": 0,
+      "enabled": false,
+      "counter": 0,
+      "words": [
+        0,
+        0
+      ],
+      "values": null,
+      "sequence": 1
+    },
+    "request_body_hex": "002c5e67cac12001f002000000000000000000000006c5e67cac0a0023000000044188258c0000000000000006c5e67cac0a00261fe4b18000000000000000d8bccf958140056000000087f92c6000000000000000362f33e56050017800000021fe4b18000000000000000d8bccf9581400643fc9630000000000000001b1799f2b02800d809630000000000000001b1799f2b02800e87f92c6000000000000000362f33e5605001f0ff258c0000000000000006c5e67cac0a0043000000043fc9630000000000000001b1799f2b02801187f92c6000000000000000362f33e560500250ff258c0000000000000006c5e67cac0a004e0258c0000000000000006c5e67cac0a00521fe4b18000000000000000d8bccf9581400ac3fc9630000000000000001b1799f2b028016c00000010ff2594000000040000000000000006c5e67cac0a005f000000043fc9630000000000000001b1799f2b02801887f92ca00000002000000000000000362f33e56050033012c6000000000000000362f33e560500350ff258c0000000000000006c5e67cac0a006e1fe4b18000000000000000d8bccf9581400e6000000087f92c6000000000000000362f33e5605003b0ff258c0000000000000006c5e67cac0a007a1fe4b18000000000000000d8bccf9581400fc3fc9630000000000000001b1799f2b02802087f92c6000000000000000362f33e560500430ff258c0000000000000006c5e67cac0a008a1fe4b18000000000000000d8bccf95814011c3fc9630000000000000001b1799f2b02802487f92c6000000000000000362f33e5605004b0ff258c0000000000000006c5e67cac0a009a1fe4b18000000000000000d8bccf95814013c3fc9630000000000000001b1799f2b02802a87f9280000000392fe25322f00016000000067f0000018000000100000000725fc4a645e00064fe000000000000008",
+    "request_body_offset": 21
+  }
+}

@@ -12,8 +12,8 @@ import rpcs3_rsxfifo_probe as probe
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTRACT = ROOT / "captures/rpcs3/analysis/20261009-winter-fifo-review/be149-code-spans.json"
-ELF_FIXTURE = ROOT / "captures/rpcs3/analysis/20261009-winter-fifo-review/be149-elf-program-headers.json"
+CONTRACT = ROOT / "testdata/research/rpcs3/analysis/20261009-winter-fifo-review/be149-code-spans.json"
+ELF_FIXTURE = ROOT / "testdata/research/rpcs3/analysis/20261009-winter-fifo-review/be149-elf-program-headers.json"
 
 
 class FakeClient:
@@ -23,7 +23,7 @@ class FakeClient:
                             0x01ABC89C: 0x30030000, 0x30010090: 176,
                             0x3002033C: 0, 0x30030118: 36, 0x01B6AF80: 1})
         # Independent retained native producer fields, not synthetic host evidence.
-        receipt = json.loads((ROOT / "captures/rpcs3/analysis/20261009-strike-trials/winter"
+        receipt = json.loads((ROOT / "testdata/research/rpcs3/analysis/20261009-strike-trials/winter"
                              / "fresh7-presentation-sentinel-followup.json").read_text())
         self.values.update({int(address, 16): int(value, 16) for address, value in
                             receipt["final_producer_sample"]["fixed_words"].items()})
@@ -130,7 +130,7 @@ class RSXFifoProbeTests(unittest.TestCase):
         self.assertEqual((result["writes"], result["inputs_sent"]), (0, 0))
 
     def test_opcodes_match_independent_native_code(self):
-        fixture = json.loads((ROOT / "captures/ps3/analysis/20261009-winter-scheduler-review"
+        fixture = json.loads((ROOT / "testdata/research/ps3/analysis/20261009-winter-scheduler-review"
                               / "presentation-inline-fence-contract.json").read_text())
         for address, word in probe.OPCODES.items():
             matches = []

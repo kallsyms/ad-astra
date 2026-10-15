@@ -25,7 +25,7 @@ type shadowWalkerTerminalFixture struct {
 
 func loadShadowWalkerTerminalFixture(t *testing.T) shadowWalkerTerminalFixture {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261009-shadow-replay/walker-terminal-getters.json")
+	path, err := resolveRepoRelativePath("testdata/research/rpcs3/analysis/20261009-shadow-replay/walker-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)
 	}

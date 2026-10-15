@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rpcs3_echo_wall_probe as probe
 
 
-FIXTURE = Path(__file__).resolve().parents[2] / "captures/ps3/analysis/20261010-echo-wall-allocation-probe/retained-read-fixture.json"
+FIXTURE = Path(__file__).resolve().parents[2] / "testdata/research/ps3/analysis/20261010-echo-wall-allocation-probe/retained-read-fixture.json"
 
 
 class RetainedClient:

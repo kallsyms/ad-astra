@@ -242,7 +242,7 @@ func TestShadowChaseRetreatOpensDepotBeforeFinalRoom(t *testing.T) {
 
 func shadowDepotCapturedTriggers(t *testing.T) []SelectedAccountRequest {
 	t.Helper()
-	path := filepath.Join("..", "..", "..", "captures", "rpcs3", "analysis", "20261009-shadow-replay", "depot-entry-native-triggers.json")
+	path := filepath.Join("..", "..", "..", "testdata", "research", "rpcs3", "analysis", "20261009-shadow-replay", "depot-entry-native-triggers.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

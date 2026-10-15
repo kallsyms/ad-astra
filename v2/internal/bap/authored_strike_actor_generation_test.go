@@ -35,7 +35,7 @@ func coldActorPackets(t *testing.T) map[int]coldActorPacket {
 
 func coldActorPacketsFrom(t *testing.T, name string, count int, parentSHA256 string) map[int]coldActorPacket {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261014-wolves-gambit-one-shot-spear/independent/" + name)
+	path, err := resolveRepoRelativePath("testdata/research/rpcs3/analysis/20261014-wolves-gambit-one-shot-spear/independent/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

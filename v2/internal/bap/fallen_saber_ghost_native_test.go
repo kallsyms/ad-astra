@@ -11,7 +11,7 @@ func TestFallenSaberGhostCorrectsNativeRequiredNullFilter(t *testing.T) {
 	// Independently bracketed native read from ordinary285: the real object
 	// exists, but a required null external filter leaves logical eligibility
 	// false. Native005755e0/005749e0 establish the receiver and dispatcher.
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-saber-ghost-eligibility/native-filter-contract.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-saber-ghost-eligibility/native-filter-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

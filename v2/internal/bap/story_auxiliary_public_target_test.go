@@ -23,7 +23,7 @@ type skywatchNativePacket struct {
 
 func skywatchNativeWindows(t *testing.T) [][]skywatchNativePacket {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-skywatch-public-target/native-window.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-skywatch-public-target/native-window.json")
 	if err != nil {
 		t.Fatal(err)
 	}

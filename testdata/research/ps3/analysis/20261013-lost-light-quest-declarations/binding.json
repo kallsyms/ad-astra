@@ -1,0 +1,70 @@
+{
+  "normal_activity": {
+    "index": 235,
+    "public_hash": 1328326126,
+    "public_hash_hex": "4f2ca5ee",
+    "completion_flag_hex": "443d0d11",
+    "history_source_slot": 912
+  },
+  "quest_step": {
+    "raw_kind": 38921,
+    "public_hash": 2221481434,
+    "name": "Lost to Light",
+    "objectives": [
+      {
+        "hash": 587005930,
+        "target": 1,
+        "selector": 677
+      }
+    ]
+  },
+  "raw_item": {
+    "tag": "80a62ef1",
+    "sha256": "8eee438de2131408d5b13f859542e9a32b941e6dd6ee155935409c422a3cfdf3",
+    "bytes": 240,
+    "selector_offset": 176,
+    "selector": 677
+  },
+  "kind_table": [
+    {
+      "path": ".d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin",
+      "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+      "offset": 73868,
+      "hex": "84691dda0000000080a62ef1",
+      "row": [
+        "84691dda",
+        "00000000",
+        "80a62ef1"
+      ]
+    }
+  ],
+  "public_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+  "fresh_root_public_rows": {
+    "DestinyInventoryItemDefinition": {
+      "itemHash": 2221481434,
+      "itemName": "Lost to Light",
+      "objectiveHashes": [
+        587005930
+      ]
+    },
+    "DestinyObjectiveDefinition": {
+      "objectiveHash": 587005930,
+      "completionValue": 1,
+      "contentIdentifier": "r1_s4_quests.taken_king1.deja.complete_deja"
+    }
+  },
+  "references": [
+    {
+      "path": "captures/ps3/analysis/20261012-lost-to-light-source/quest-native-selector-join01.json",
+      "sha256": "68ffdfed290ffb02eae4d7c147d55cdda4b64bd297f9b104200f5aa08fc116df"
+    },
+    {
+      "path": "captures/ps3/analysis/20261012-lost-to-light-source/independent-root-source-supplement.json",
+      "sha256": "d2e697333fbc7950d58858de5b3295751f2bba689d6c5b1bc7799c0ed46febcb"
+    }
+  ],
+  "limits": [
+    "Active owned normal38921 only after durable235 completion; no absent provisioning or XP/items inferred.",
+    "Independent raw selector/kind and freshly read public item/objective preserve ordinary vs heroic distinction."
+  ]
+}

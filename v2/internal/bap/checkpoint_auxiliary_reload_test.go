@@ -18,7 +18,7 @@ import (
 
 func checkpointAuxiliaryPackets(t *testing.T) (leave, drain, reload SelectedAccountRequest) {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-checkpoint-release/will-auxiliary-reload-control.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-reload-control.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func checkpointAuxiliaryPackets(t *testing.T) (leave, drain, reload SelectedAcco
 
 func checkpointAuxiliaryMembershipBeforeLeave(t *testing.T) towerMembership {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-checkpoint-release/will-auxiliary-recipient-reset.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-recipient-reset.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -420,7 +420,7 @@ func TestCheckpointAuxiliaryWithdrawalRejectsLostMembership(t *testing.T) {
 
 func checkpointAuxiliaryCapturedAcknowledgement(t *testing.T, token [8]byte) SelectedAccountRequest {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261009-checkpoint-release/will-auxiliary-membership-ack.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-membership-ack.json")
 	if err != nil {
 		t.Fatal(err)
 	}

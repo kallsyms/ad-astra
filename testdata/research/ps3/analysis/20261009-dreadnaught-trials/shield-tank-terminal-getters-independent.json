@@ -1,0 +1,222 @@
+{
+  "format_version": 1,
+  "scope": "Independent canonical native descriptor decode and compact unchanged seven-request vehicle terminal/getter regression fixture; no player final-blow attribution or production admission claim.",
+  "source_windows": [
+    {
+      "path": "captures/ps3/analysis/20261009-dreadnaught-trials/shield-tank-initial-generation-native-window.json",
+      "sha256": "66dc6ef6f5be720d6a9e8b8c85604f4dcaab6b0f2e23b0a24a297cdb4af3504f",
+      "decoded_c06_records": 742,
+      "failures": []
+    },
+    {
+      "path": "captures/ps3/analysis/20261009-dreadnaught-trials/shield-tank-engine-death-native-window.json",
+      "sha256": "ecf59051c804147752d673f129a189d971af9cd3db67809a76b64be02cfe0ed9",
+      "decoded_c06_records": 355,
+      "failures": []
+    }
+  ],
+  "source_window_prefix_convention": "Owner source windows call full request payloads request_body_hex. This fixture retains only the actual schema body obtained from those bytes[21:]; no outer selected-account/auth envelope is retained.",
+  "native_owner": {
+    "server_sha256": "a9902869faf808d46007fe12cdc8754e5a4466148c107016327d9718980f1ea1",
+    "instance": "shield-brothers-32615b4ba27831624de30a710a656633",
+    "pid": 35,
+    "process_start": 922500832,
+    "player_owner": 805011457,
+    "tank_owner": 268140700,
+    "tank_entity": "812774cf"
+  },
+  "decoder": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "limit": "Canonical decoder provenance is separate from the unasserted actual native trial ELF.",
+    "native_reader": "tools/offline_schema_record.py",
+    "native_reader_sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+  },
+  "actor_sensor": {
+    "registry": "eff1b0c8",
+    "family": 2,
+    "index": 29,
+    "name": "sq_tank__tank",
+    "sense_schema": "808005d9",
+    "native_generation_seed": 1,
+    "combatant_hash": "6d125842",
+    "direct_member_hash": "bf231591",
+    "current": 96
+  },
+  "frames": [
+    {
+      "frame_order": 624,
+      "time": 1791560120.7306247,
+      "request_kind": 6,
+      "request_body_hex": "003dfe361900a0073000000023fc9630000000000000001f7f8d86403801dc000000081080000000fbfc6c320140086000000044312c60000000000000003eff1b0c8050023800000011fe4b18000000000000000fbfc6c320140096000000047f92c60000000000000003eff1b0c8050027800000011fe4b18000000000000000fbfc6c3201400a404b18000000000000000fbfc6c3201400ac3fc965000000010000000000000001f7f8d86402801687f92c60000000000000003eff1b0c805002f012c60000000000000003eff1b0c80500310ff258c0000000000000007dfe361900a00661fe4b18000000000000000fbfc6c3201400d404b18000000000000000fbfc6c3201400dc3fc9630000000000000001f7f8d86402801e809630000000000000001f7f8d86402801f87f92c60000000000000003eff1b0c80500410ff2594000000040000000000000007dfe361900a00860258c0000000000000007dfe361900a008a1fe4b18000000000000000fbfc6c32014011c3fc9630000000000000001f7f8d864028024809630000000000000001f7f8d86402802587f92c60000000000000003eff1b0c805004d0ff2594000000040000000000000007dfe361900a009e0258c0000000000000007dfe361900a00a21fe4b18000000000000000fbfc6c32014014c3fc9630000000000000001f7f8d86402802a809630000000000000001f7f8d86402802bc00000008ff258c0000000000000007dfe361900a00b3000000023fc9630000000000000001f7f8d86402802dc00000008ff258c0000000000000007dfe361900a00ba1fe4b18000000000000000fbfc6c32014017c3fc9630000000000000001f7f8d864028030809630000000000000001f7f8d86402803187f92c60000000000000003eff1b0c80500650ff258c0000000000000007dfe361900a00ce0258c0000000000000007dfe361900a00d21fe4b18000000000000000fbfc6c3201401ac3fc9630000000000000001f7f8d86402803687f92c60000000000000003eff1b0c805006f0ff258c0000000000000007dfe361900a00e21fe4b18000000000000000fbfc6c32014020c3fc9400000001f7f8d86402804487f9280000000302a9932b2f00056000000067f00000180000001000000006055326565e000e4fe00000000000000c0aa64cacbc00249fc000000000000018154c995978005b000000033f800000c000000080000000302a9932b2f000d27f000000000000006055326565e001e4fe0000000000000080",
+      "request_body_sha256": "83874d2693ab43225e808a913bd4f1f74de3431496ba85e19db8a8b235dac1e2",
+      "record_index": 1,
+      "decoded_tank": {
+        "sequence": 1,
+        "present_native_fields": {
+          "0": 1,
+          "34": 1,
+          "44": 0,
+          "45": 1
+        }
+      }
+    },
+    {
+      "frame_order": 3937,
+      "time": 1791561426.6073804,
+      "request_kind": 6,
+      "request_body_hex": "003dfe361900e007602c1000000730",
+      "request_body_sha256": "90c9cbe3512d92db9b16dbb88e731aa2216247cbacecc048a8ea3010de2eca1d",
+      "record_index": 0,
+      "decoded_tank": {
+        "sequence": 115,
+        "present_native_fields": {
+          "34": 1,
+          "3c": 8,
+          "44": 0,
+          "45": 1
+        }
+      }
+    },
+    {
+      "frame_order": 4265,
+      "time": 1791561549.442788,
+      "request_kind": 6,
+      "request_body_hex": "003dfe361900e00760281000000740",
+      "request_body_sha256": "22691bc71b0a929d767153bfe98475b462e540782fcec5c9ae9502c5b0e198ed",
+      "record_index": 0,
+      "decoded_tank": {
+        "sequence": 116,
+        "present_native_fields": {
+          "34": 1,
+          "3c": 0,
+          "44": 0,
+          "45": 1
+        }
+      }
+    },
+    {
+      "frame_order": 4274,
+      "time": 1791561552.2435038,
+      "request_kind": 6,
+      "request_body_hex": "003dfe361900e0076ffe0000014c2100000075f7f8d86402802d80b504100000000003d8",
+      "request_body_sha256": "e6a43ece3ea457f6c0201ea546e68aef41240b37dafd2e9615cdf8d5d0689c8f",
+      "record_index": 0,
+      "decoded_tank": {
+        "sequence": 117,
+        "present_native_fields": {
+          "4": 511,
+          "8": 83,
+          "34": 1,
+          "44": 0,
+          "45": 1
+        }
+      }
+    },
+    {
+      "frame_order": 4275,
+      "time": 1791561552.2490723,
+      "request_kind": 6,
+      "request_body_hex": "003dfe361900e0076810108000003b7bfc6c32014016c05a81020000000001ed00",
+      "request_body_sha256": "7dfb05a1928b70eff902229d8ba6ff9a61179360159183a6d83a36da6e8356a1",
+      "record_index": 0,
+      "decoded_tank": {
+        "sequence": 118,
+        "present_native_fields": {
+          "4": 4,
+          "34": 1,
+          "44": 0,
+          "45": 1
+        }
+      }
+    },
+    {
+      "frame_order": 4278,
+      "time": 1791561553.72376,
+      "request_kind": 18,
+      "request_body_hex": "112f2b49600c6a7c2e88000000047cd7b22ff7f3ff6439c4047858741a84eb3c003508400002f281a38a00000030c0000000100c000000000010000000000000100c00000355fcddfb0a23811c9dc5c08e4ee2c000000000000000200000000000000010000000000000000d6d125842288e047277177e462b23000000000000000080000000000000004000000000000000000000000042fc84fac82fc84fae2a9baf2082fc84fae2a9baf2000000000000000000",
+      "request_body_sha256": "0b5f1323af37eba2e91ae08107afe9dead0012ffdfb989c0bc7de815027435ed",
+      "decoded_terminal": {
+        "events": [
+          606,
+          1385
+        ],
+        "schema": "80803021",
+        "consumed_bits": 1403,
+        "zero_padding_bits": 5,
+        "subject": "2000000011f35ec8",
+        "actors": [
+          {
+            "role": "attacker",
+            "native_offset": "60",
+            "identity_flags": {
+              "0": true,
+              "1": true,
+              "2": false
+            },
+            "combatant_name_hash": "57f377ec",
+            "unknown0c": "811c9dc5",
+            "direct_member_hash": "811c9dc5",
+            "character_key": "0000000000000000",
+            "unknown0b": 0
+          },
+          {
+            "role": "victim",
+            "native_offset": "90",
+            "identity_flags": {
+              "0": true,
+              "1": true,
+              "2": false
+            },
+            "combatant_name_hash": "6d125842",
+            "unknown0c": "811c9dc5",
+            "direct_member_hash": "bf231591",
+            "character_key": "0000000000000000",
+            "unknown0b": 0
+          }
+        ],
+        "contributors_count": 0
+      }
+    },
+    {
+      "frame_order": 4280,
+      "time": 1791561553.7301311,
+      "request_kind": 6,
+      "request_body_hex": "003dfe361900a00721fe5200000024fbfc6c3201c00ec046000000ee",
+      "request_body_sha256": "cca61ffb20b627e6d8cb1cd26bce8ed10572476db9152570b422102ce2163db7",
+      "record_index": 1,
+      "decoded_tank": {
+        "sequence": 119,
+        "present_native_fields": {
+          "34": 1,
+          "44": 1,
+          "45": 1
+        }
+      }
+    }
+  ],
+  "ordering": {
+    "prior_live_body_sequence": 115,
+    "prior_live_body": 8,
+    "nonretired_quantized_zero_sequence": 116,
+    "terminal_frame": 4278,
+    "retirement_sequence": 119,
+    "zero_before_terminal_seconds": 4.280972003936768,
+    "retirement_after_terminal_seconds": 0.006371259689331055
+  },
+  "findings": [
+    "Only80803021 fully consumes the terminal payload,1403bits plus5zero padding;80803023 rejects.",
+    "Subject is the owned reporting character, while attacker and victim both have AI/unit-kind12/13 flags and zero character keys. There is no owned attacker or contributor.",
+    "Exact victim AI/direct fixed-member identity matches the authored tank binding.",
+    "Explicit native generation1 is seeded before prior body8/nonretired. Positive.001 body preconditioning is disclosed and yields quantizedbody0/nonretired before the actual terminal.",
+    "Latest sparse reports117/118 remain nonretired;119 retires6.371ms after terminal while omittingbody and retaining its earlierzero.",
+    "Native scalar+04 changes511\u21924 in117/118 but is not an allocation/lifetime discriminator."
+  ],
+  "limits": [
+    "The retained source windows have a sequence gap96\u2192115; no missing generations or events are invented.",
+    "Numeric event1385 is observed but its direct native class-hash mapping remains unproved.",
+    "A fixed-actor encounter-death policy would remain separate from player-kill statistics and quest final-blow credit.",
+    "Latest-retired-before-terminal and unseen/full-health-only allocation cases are not proved by this fixture.",
+    "Engine.01/body.001 preconditioning and subsequent real attacks are owner-disclosed; quantizedzero alone is not actual death proof."
+  ]
+}

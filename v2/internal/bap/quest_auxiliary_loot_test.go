@@ -16,7 +16,7 @@ import (
 
 func capturedVenusVandalKill(t *testing.T) (SelectedAccountRequest, StoryIncident) {
 	t.Helper()
-	const path = "../../../captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/vandal-kill-frame2381.json"
+	const path = "../../../testdata/research/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/vandal-kill-frame2381.json"
 	encoded, err := os.ReadFile(path)
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(encoded)) != "8390c62e70aa5839418ea9bb2aadbf1664ca7c1c6014fe3abf045005eed9b56c" {
 		t.Fatal("actual native auxiliary Vandal kill fixture changed", err)

@@ -10,7 +10,7 @@ import (
 func TestGhostLinkMandatorySchemasAndAuthority(t *testing.T) {
 	// These native descriptors predate this implementation and independently
 	// establish field order, signed bias and the absence of optional fields.
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/dreadnaught/ghost-link-schemas.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/dreadnaught/ghost-link-schemas.json")
 	if err != nil {
 		t.Fatal(err)
 	}

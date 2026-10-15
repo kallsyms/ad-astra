@@ -14,7 +14,7 @@ import (
 // names establish the chosen reconstruction pairs, not a retail script writer.
 func echoAuthoredArenaRemovalPairs(t *testing.T) map[StorySensorKey]SensorReference {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/ps3/analysis/20261009-echo-environment-primitives/authored-volume-contract.json")
+	path, err := resolveRepoRelativePath("testdata/research/ps3/analysis/20261009-echo-environment-primitives/authored-volume-contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}

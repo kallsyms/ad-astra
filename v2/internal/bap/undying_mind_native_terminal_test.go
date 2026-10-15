@@ -256,7 +256,7 @@ type undyingMindTerminalFixture struct {
 
 func loadUndyingMindTerminalFixture(t *testing.T) undyingMindTerminalFixture {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261009-undying-replay/mind-health-gates-terminal-getters.json")
+	path, err := resolveRepoRelativePath("testdata/research/rpcs3/analysis/20261009-undying-replay/mind-health-gates-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,5137 @@
+{
+  "format_version": 1,
+  "scope": "Independent verified installed com01 encounter identities and native blight definitions; counts and branch cadence are reconstructed policy",
+  "scenario": "80d0020a",
+  "catalog_sources": [
+    {
+      "key": "2096f353",
+      "tag": "80d09fc9",
+      "sha256": "d8c777359706be7fad5b5261da578d6c94fc620d4b63d86d0ddcae05cf75b205"
+    },
+    {
+      "key": "1fc59631",
+      "tag": "80d09fcb",
+      "sha256": "73ea3f18601eb75d01bfe7c8a3d85d69015f8dacb83424c016a5998dd27c9af0"
+    },
+    {
+      "key": "2096f353",
+      "tag": "80d0a194",
+      "sha256": "cd6a199a3a3f5ecf6fb549d5fafacad54d76a2d8250a37a8238be7074b1db37c"
+    },
+    {
+      "key": "e577a382",
+      "tag": "80d0a196",
+      "sha256": "130589e73e9c78688320e581133018bfd6108ec7f2acbe6ba9b20c3c37613972"
+    },
+    {
+      "key": "2096f353",
+      "tag": "80d0a278",
+      "sha256": "ff2908733fcd27d62a29730b085406465635fd4f143bad497ac96ab4fd6a3f35"
+    },
+    {
+      "key": "b3175896",
+      "tag": "80d0a279",
+      "sha256": "3f99d771db47e7b7f00016456755bbe084bcd8ab82051e447885041b2638ff3d"
+    },
+    {
+      "key": "2096f353",
+      "tag": "80d0a494",
+      "sha256": "7642e9a9315bf9f911b2fdf55268da969a68c48d6892bcb6f2403b5a12ad7452"
+    }
+  ],
+  "controllers": [
+    {
+      "name": "pf_io_door1._object_filter",
+      "key": "1fc59631",
+      "variant": 33,
+      "index": 164,
+      "config_tag": "80d0a08c",
+      "map_bubble": -1,
+      "config_sha256": "7f70930285a803670d9887a02d0f825d5aa1da366b3388cb93910fbddec94b18"
+    },
+    {
+      "name": "pf_io_door2._object_filter",
+      "key": "1fc59631",
+      "variant": 33,
+      "index": 165,
+      "config_tag": "80d0a08d",
+      "map_bubble": -1,
+      "config_sha256": "4c7302720e421b353ca91335150b344eb1fcc7c13f4be87f4b23ea21eb75b400"
+    },
+    {
+      "name": "o_dummy_door1",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 8,
+      "config_tag": "80d0a108",
+      "map_bubble": 0,
+      "config_sha256": "ae5e9eca00c3890059972a7b37e7f97ae5ebba04ce27de8d52c8e84141b8ced8",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d12b75",
+          "position": [
+            614.3040161132812,
+            -1059.4691162109375,
+            -107.06806945800781
+          ]
+        }
+      ]
+    },
+    {
+      "name": "o_dummy_door2",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 9,
+      "config_tag": "80d0a109",
+      "map_bubble": 0,
+      "config_sha256": "6a540faadc67560ae22f0dfd0bbef33f99e58f9449a2e9f0df7e3fc4e0890d12",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d12b75",
+          "position": [
+            600.055908203125,
+            -1079.916259765625,
+            -97.1989517211914
+          ]
+        }
+      ]
+    },
+    {
+      "name": "o_dummy_door_atrium_to_dt_portal",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 10,
+      "config_tag": "80d0a10a",
+      "map_bubble": 0,
+      "config_sha256": "eaacb725fe178fd84814958ef949694874a2e8ca50f96f52ce8cb2ce4520763b",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d12b75",
+          "position": [
+            670.0,
+            -1035.75,
+            -106.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "o_dummy_door_low",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 11,
+      "config_tag": "80d0a10b",
+      "map_bubble": 0,
+      "config_sha256": "9eefa76bea4800ae4ca13e704f49ed3e1ed5a8f2fc895d1d4cfb80672d526f12",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d12b75",
+          "position": [
+            670.2040405273438,
+            -1068.5850830078125,
+            -110.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obj_office_taken",
+      "key": "1fc59631",
+      "variant": 3,
+      "index": 32,
+      "config_tag": "80d0a096",
+      "map_bubble": 0,
+      "config_sha256": "cb51feba2e3598d2670f8383443c379696f029a7fde47aff2cf740b054a24eb4",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "b73dfd3b",
+          "07ff6cfd",
+          "a625da2f",
+          "f854588b",
+          "1eaa1486",
+          "8060571e",
+          "df45cfa1",
+          "3de43ab5",
+          "ef0e9fb6",
+          "230ad64b",
+          "941f664d"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "b73dfd3b",
+            "firing_area_sets": [
+              "1fc59631:42:169"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "07ff6cfd",
+            "firing_area_sets": [
+              "1fc59631:42:170"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "a625da2f",
+            "firing_area_sets": [
+              "1fc59631:42:171"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "f854588b",
+            "firing_area_sets": [
+              "1fc59631:42:172"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 4,
+            "selector": 5,
+            "name_hash": "1eaa1486",
+            "firing_area_sets": [
+              "1fc59631:42:173"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 5,
+            "selector": 7,
+            "name_hash": "df45cfa1",
+            "firing_area_sets": [
+              "1fc59631:42:175"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 6,
+            "selector": 8,
+            "name_hash": "3de43ab5",
+            "firing_area_sets": [
+              "1fc59631:42:176"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 7,
+            "selector": 9,
+            "name_hash": "ef0e9fb6",
+            "firing_area_sets": [
+              "1fc59631:42:177"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 8,
+            "selector": 6,
+            "name_hash": "8060571e",
+            "firing_area_sets": [
+              "1fc59631:42:174"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 9,
+            "selector": 10,
+            "name_hash": "230ad64b",
+            "firing_area_sets": [
+              "1fc59631:42:178"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 10,
+            "selector": 11,
+            "name_hash": "941f664d",
+            "firing_area_sets": [
+              "1fc59631:42:179"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_atrium_taken",
+      "key": "1fc59631",
+      "variant": 3,
+      "index": 33,
+      "config_tag": "80d0a097",
+      "map_bubble": 0,
+      "config_sha256": "ddafd900a8721442159b3e5a3107f5efd214897a54d58815b315b87f046971af",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "97f3d163",
+          "7488e3f1",
+          "3f5a1c30",
+          "214459e5",
+          "70f96f82",
+          "0113d7cc",
+          "31167ecb",
+          "a4ae5e74",
+          "34853b13",
+          "2e333883",
+          "8827d09a",
+          "1eaa1486",
+          "217f3f13",
+          "f5026e95",
+          "9a3d2ccb"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "97f3d163",
+            "firing_area_sets": [
+              "1fc59631:42:181"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "7488e3f1",
+            "firing_area_sets": [
+              "1fc59631:42:182"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "3f5a1c30",
+            "firing_area_sets": [
+              "1fc59631:42:183",
+              "1fc59631:42:184"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "214459e5",
+            "firing_area_sets": [
+              "1fc59631:42:185"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 4,
+            "selector": 5,
+            "name_hash": "70f96f82",
+            "firing_area_sets": [
+              "1fc59631:42:208"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 5,
+            "selector": 6,
+            "name_hash": "0113d7cc",
+            "firing_area_sets": [
+              "1fc59631:42:251"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 6,
+            "selector": 7,
+            "name_hash": "31167ecb",
+            "firing_area_sets": [
+              "1fc59631:42:253",
+              "1fc59631:42:255",
+              "1fc59631:42:256"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 7,
+            "selector": 8,
+            "name_hash": "a4ae5e74",
+            "firing_area_sets": [
+              "1fc59631:42:257"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 8,
+            "selector": 9,
+            "name_hash": "34853b13",
+            "firing_area_sets": [
+              "1fc59631:42:259"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 9,
+            "selector": 10,
+            "name_hash": "2e333883",
+            "firing_area_sets": [
+              "1fc59631:42:260"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 10,
+            "selector": 11,
+            "name_hash": "8827d09a",
+            "firing_area_sets": [
+              "1fc59631:42:261"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 11,
+            "selector": 12,
+            "name_hash": "1eaa1486",
+            "firing_area_sets": [
+              "1fc59631:42:263"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 12,
+            "selector": 13,
+            "name_hash": "217f3f13",
+            "firing_area_sets": [
+              "1fc59631:42:264"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 13,
+            "selector": 14,
+            "name_hash": "f5026e95",
+            "firing_area_sets": [
+              "1fc59631:42:265",
+              "1fc59631:42:267",
+              "1fc59631:42:268"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 14,
+            "selector": 15,
+            "name_hash": "9a3d2ccb",
+            "firing_area_sets": [
+              "1fc59631:42:269"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_office_vex",
+      "key": "1fc59631",
+      "variant": 3,
+      "index": 34,
+      "config_tag": "80d0a098",
+      "map_bubble": 0,
+      "config_sha256": "236ec08b338dd76f9c8b0818d9f5bbff2d9c161333d571a0b3fdeafd9882a433",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "8214da29",
+          "a422eb12",
+          "c70b45de"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "8214da29",
+            "firing_area_sets": [
+              "1fc59631:42:272"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "a422eb12",
+            "firing_area_sets": [
+              "1fc59631:42:274"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "c70b45de",
+            "firing_area_sets": [
+              "1fc59631:42:275"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_atrium_vex",
+      "key": "1fc59631",
+      "variant": 3,
+      "index": 35,
+      "config_tag": "80d0a099",
+      "map_bubble": 0,
+      "config_sha256": "acbb67616cceb6d14302ebf1eb0f5c131073891ab9a4aa79f8bbcea504e23435",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "7c6c8779",
+          "825384df",
+          "0a0de915"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "7c6c8779",
+            "firing_area_sets": [
+              "1fc59631:42:278"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "825384df",
+            "firing_area_sets": [
+              "1fc59631:42:279",
+              "1fc59631:42:281"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "0a0de915",
+            "firing_area_sets": [
+              "1fc59631:42:282"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "pf_io_door1._object",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 100,
+      "config_tag": "80d0a157",
+      "map_bubble": 0,
+      "config_sha256": "45c9de7ae6a8574ca7d78818d6365e0bbbf1651334f64b3371de9f8c216b4407",
+      "object_token": "80296306",
+      "placements": [
+        {
+          "template": "80d13844",
+          "position": [
+            610.0179443359375,
+            -1059.1060791015625,
+            -105.65663146972656
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_io_door2._object",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 101,
+      "config_tag": "80d0a158",
+      "map_bubble": 0,
+      "config_sha256": "509d8edd64f0d7ec289c47cb9d19139be7dab62ab29822a5b63e708bb836e1e8",
+      "object_token": "80296305",
+      "placements": [
+        {
+          "template": "80d13844",
+          "position": [
+            603.6423950195312,
+            -1080.5372314453125,
+            -96.07410430908203
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight[0].o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 105,
+      "config_tag": "80d0a15c",
+      "map_bubble": 0,
+      "config_sha256": "d38764be7757562f3d584418fbf1c3b8332b32ca7dab49abb381f6acbeb8adeb",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            614.2261962890625,
+            -1033.5828857421875,
+            -112.14263153076172
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight[0].o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 106,
+      "config_tag": "80d0a15d",
+      "map_bubble": 0,
+      "config_sha256": "f9751582b203ccc6df13ba0a3889de819ad8c1748cac7f227a562b825feb387b",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            614.2261962890625,
+            -1033.5828857421875,
+            -112.14263153076172
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight[1].o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 108,
+      "config_tag": "80d0a15f",
+      "map_bubble": 0,
+      "config_sha256": "5a7893811a4b76b128a17e9cff3aad5e6aef320c7a1f5a0160e763eb66aa066e",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            652.5921630859375,
+            -1032.51513671875,
+            -112.15996551513672
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight[1].o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 109,
+      "config_tag": "80d0a160",
+      "map_bubble": 0,
+      "config_sha256": "2731a5b5225ff1cb0ec6615274aa1e7204a899826adbe248f861c9d448a4542b",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            652.5921630859375,
+            -1032.51513671875,
+            -112.15996551513672
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight_miniboss_spawn.o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 111,
+      "config_tag": "80d0a162",
+      "map_bubble": 0,
+      "config_sha256": "41e204359e6e8dabf2cf31e839a98fc21c2945415b24747cebccbb3c589476b0",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            636.0144653320312,
+            -1026.5469970703125,
+            -110.42827606201172
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight_miniboss_spawn.o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 112,
+      "config_tag": "80d0a163",
+      "map_bubble": 0,
+      "config_sha256": "dbf02cfcbfd0f7933ce62cff944d96a7dcedb307f9393461d26950068e7f6f87",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            636.0144653320312,
+            -1026.5469970703125,
+            -110.42827606201172
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight_miniboss_support_spawn_1.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 115,
+      "config_tag": "80d0a166",
+      "map_bubble": 0,
+      "config_sha256": "6245f805126bcc90fb59e3d4a33cf920050093c663e68986912035d6b2256e8b",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            603.7051391601562,
+            -1025.5653076171875,
+            -107.02183532714844
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight_miniboss_support_spawn_2.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 117,
+      "config_tag": "80d0a168",
+      "map_bubble": 0,
+      "config_sha256": "588c2bdc2f4a489a47e072db757b6cbc61855fcf7b3c0b5fd2e39728aaff6310",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            660.733154296875,
+            -1044.5328369140625,
+            -107.54358673095703
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_downstairs_spawn.o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 118,
+      "config_tag": "80d0a169",
+      "map_bubble": 0,
+      "config_sha256": "671f132e0c64e597ada5f8ff9232e4d1c7ab564cca80cb4a741f1d526f0a80c9",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            635.1088256835938,
+            -1116.753173828125,
+            -103.1196517944336
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_downstairs_spawn.o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 119,
+      "config_tag": "80d0a16a",
+      "map_bubble": 0,
+      "config_sha256": "4ab6824ebc713c29316ae14904be93a588ca5432147c84c0821dfb1c4cd7fa20",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            635.1088256835938,
+            -1116.753173828125,
+            -103.1196517944336
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight[0].o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 121,
+      "config_tag": "80d0a16c",
+      "map_bubble": 0,
+      "config_sha256": "80d23ac7372454efd7dc0c538b00a7635466794e21ae942bc23f915c6c378f58",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            648.9475708007812,
+            -1120.6624755859375,
+            -112.99750518798828
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight[0].o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 122,
+      "config_tag": "80d0a16d",
+      "map_bubble": 0,
+      "config_sha256": "c2b4027127db0835c37ca870d889a429bfc7c3737f89247d9c97e66bf750958b",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            648.9475708007812,
+            -1120.6624755859375,
+            -112.99750518798828
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight[1].o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 124,
+      "config_tag": "80d0a16f",
+      "map_bubble": 0,
+      "config_sha256": "61c0b26ee58ba93d308c963b38cdd5b139ef98bac14ddb4a650e59985784161a",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            612.9710083007812,
+            -1103.2900390625,
+            -112.29170989990234
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight[1].o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 125,
+      "config_tag": "80d0a170",
+      "map_bubble": 0,
+      "config_sha256": "52cf9962333738b7f543b36051eb0441eae35a2a956fb6d532a6e862e0d3cca4",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            612.9710083007812,
+            -1103.2900390625,
+            -112.29170989990234
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_lower_stairs.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 128,
+      "config_tag": "80d0a173",
+      "map_bubble": 0,
+      "config_sha256": "71abd3a2ae87ca219f8972db3ca921f2414cb4186ab83637eb23abe3f80de7d6",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            634.8696899414062,
+            -1115.0714111328125,
+            -113.88497161865234
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_miniboss_spawn.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 130,
+      "config_tag": "80d0a175",
+      "map_bubble": 0,
+      "config_sha256": "9cbf0fd59344878cded15c8a84725177b9ff1bbd8bb0606faf1021264a2d25e1",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            635.24951171875,
+            -1115.70166015625,
+            -102.80535888671875
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_lower_courtyard_1.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 132,
+      "config_tag": "80d0a177",
+      "map_bubble": 0,
+      "config_sha256": "7910a26c22ada17348aa46c92b69065d92d251f0d6654f92a15b317b56a63c42",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            625.458984375,
+            -1094.9825439453125,
+            -113.35723114013672
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_lower_courtyard_2.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 134,
+      "config_tag": "80d0a179",
+      "map_bubble": 0,
+      "config_sha256": "696da720b3b8dd244574e55ff543643a1c384482eb1342635163a95c4b459c85",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            647.1031494140625,
+            -1102.79443359375,
+            -113.88497161865234
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_support_spawn[0].o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 135,
+      "config_tag": "80d0a17a",
+      "map_bubble": 0,
+      "config_sha256": "83be7c66f71071c709acba225a96884fd8bf495f4797c623a94c26813fcfff08",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            644.9363403320312,
+            -1101.032958984375,
+            -102.1347885131836
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_support_spawn[0].o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 136,
+      "config_tag": "80d0a17b",
+      "map_bubble": 0,
+      "config_sha256": "78fce9d5f45ef55b3f8f3da90a90b54e528307574d46a4fb46474b0474ea9c52",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            644.9363403320312,
+            -1101.032958984375,
+            -102.1347885131836
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_support_spawn[1].o_blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 138,
+      "config_tag": "80d0a17d",
+      "map_bubble": 0,
+      "config_sha256": "26ebf4f0982e45864e2f9ee7691285248a678abd6e369fd4cb92d4d900005fc5",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            624.8750610351562,
+            -1096.485595703125,
+            -102.1347885131836
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_atrium_blight_support_spawn[1].o_polyp",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 139,
+      "config_tag": "80d0a17e",
+      "map_bubble": 0,
+      "config_sha256": "006cfe60acb7e5d858238955464c41ce511531d174d35d236fe5e9403159d4a6",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            624.8750610351562,
+            -1096.485595703125,
+            -102.1347885131836
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_office_blight_faction_support.blight",
+      "key": "1fc59631",
+      "variant": 4,
+      "index": 142,
+      "config_tag": "80d0a181",
+      "map_bubble": 0,
+      "config_sha256": "b665893b5b0c0eae99bb1167c25911043a7d758611a49be6e7af483adbf4eff3",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            602.5803833007812,
+            -1037.25732421875,
+            -106.94490814208984
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_io_door4._object_filter",
+      "key": "e577a382",
+      "variant": 33,
+      "index": 56,
+      "config_tag": "80d0a1de",
+      "map_bubble": -1,
+      "config_sha256": "79b7aa636913ff41ec044ce265aae1b7568eb74cbe8c07a5c8523b4f94081d8a"
+    },
+    {
+      "name": "obj_courtyard_cabal02",
+      "key": "e577a382",
+      "variant": 3,
+      "index": 6,
+      "config_tag": "80d0a1e6",
+      "map_bubble": 5,
+      "config_sha256": "bcef529566a9f02ca2d0ab8809a77d65ef309c25c1366e73cf832734ebc7be7e",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "f1d3e7bb",
+          "4edb2c30",
+          "33b01d43",
+          "33b01d40",
+          "6eabed09",
+          "2946414e",
+          "b9efd750",
+          "b9304ee3",
+          "1ad6988e",
+          "05098a68",
+          "41e2d800",
+          "a784bbc4",
+          "a784bbc7",
+          "a784bbc6",
+          "abfef10d",
+          "47bc0598",
+          "2f337523",
+          "a670c542",
+          "1898ff03",
+          "40a594b2"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 3,
+            "name_hash": "33b01d43",
+            "firing_area_sets": [
+              "e577a382:42:97",
+              "e577a382:42:98"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 4,
+            "name_hash": "33b01d40",
+            "firing_area_sets": [
+              "e577a382:42:99",
+              "e577a382:42:100"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 5,
+            "name_hash": "6eabed09",
+            "firing_area_sets": [
+              "e577a382:42:101",
+              "e577a382:42:102",
+              "e577a382:42:103",
+              "e577a382:42:104",
+              "e577a382:42:105",
+              "e577a382:42:106",
+              "e577a382:42:107"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 7,
+            "name_hash": "b9efd750",
+            "firing_area_sets": [
+              "e577a382:42:108"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 4,
+            "selector": 8,
+            "name_hash": "b9304ee3",
+            "firing_area_sets": [
+              "e577a382:42:109"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 5,
+            "selector": 9,
+            "name_hash": "1ad6988e",
+            "firing_area_sets": [
+              "e577a382:42:110"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 6,
+            "selector": 10,
+            "name_hash": "05098a68",
+            "firing_area_sets": [
+              "e577a382:42:111",
+              "e577a382:42:112",
+              "e577a382:42:113",
+              "e577a382:42:114",
+              "e577a382:42:115",
+              "e577a382:42:116",
+              "e577a382:42:117",
+              "e577a382:42:118",
+              "e577a382:42:119",
+              "e577a382:42:120",
+              "e577a382:42:121",
+              "e577a382:42:122"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 7,
+            "selector": 11,
+            "name_hash": "41e2d800",
+            "firing_area_sets": [
+              "e577a382:42:123"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 8,
+            "selector": 12,
+            "name_hash": "a784bbc4",
+            "firing_area_sets": [
+              "e577a382:42:168",
+              "e577a382:42:169",
+              "e577a382:42:171",
+              "e577a382:42:173",
+              "e577a382:42:175",
+              "e577a382:42:176",
+              "e577a382:42:177"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 9,
+            "selector": 13,
+            "name_hash": "a784bbc7",
+            "firing_area_sets": [
+              "e577a382:42:179",
+              "e577a382:42:180",
+              "e577a382:42:191"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 10,
+            "selector": 14,
+            "name_hash": "a784bbc6",
+            "firing_area_sets": [
+              "e577a382:42:192"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 11,
+            "selector": 15,
+            "name_hash": "abfef10d",
+            "firing_area_sets": [
+              "e577a382:42:57",
+              "e577a382:42:58",
+              "e577a382:42:59"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 12,
+            "selector": 16,
+            "name_hash": "47bc0598",
+            "firing_area_sets": [
+              "e577a382:42:60"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 13,
+            "selector": 17,
+            "name_hash": "2f337523",
+            "firing_area_sets": [
+              "e577a382:42:61",
+              "e577a382:42:62",
+              "e577a382:42:63",
+              "e577a382:42:64",
+              "e577a382:42:65",
+              "e577a382:42:66"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 14,
+            "selector": 18,
+            "name_hash": "a670c542",
+            "firing_area_sets": [
+              "e577a382:42:67",
+              "e577a382:42:68",
+              "e577a382:42:69",
+              "e577a382:42:70",
+              "e577a382:42:71",
+              "e577a382:42:72"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 15,
+            "selector": 19,
+            "name_hash": "1898ff03",
+            "firing_area_sets": [
+              "e577a382:42:73",
+              "e577a382:42:74",
+              "e577a382:42:75",
+              "e577a382:42:76",
+              "e577a382:42:77",
+              "e577a382:42:78"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 16,
+            "selector": 20,
+            "name_hash": "40a594b2",
+            "firing_area_sets": [
+              "e577a382:42:79"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_courtyard_taken",
+      "key": "e577a382",
+      "variant": 3,
+      "index": 7,
+      "config_tag": "80d0a1e7",
+      "map_bubble": 5,
+      "config_sha256": "82427307f4bc97e4e1d124b578ec65a7f395fb04acfd7273847c478660315572",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "2a8c6b6e",
+          "5c588a9a",
+          "715add53",
+          "e90fa428"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "2a8c6b6e",
+            "firing_area_sets": [
+              "e577a382:42:81",
+              "e577a382:42:82"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "5c588a9a",
+            "firing_area_sets": [
+              "e577a382:42:83"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "715add53",
+            "firing_area_sets": [
+              "e577a382:42:84"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "e90fa428",
+            "firing_area_sets": [
+              "e577a382:42:85"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "pf_io_door4._object",
+      "key": "e577a382",
+      "variant": 4,
+      "index": 48,
+      "config_tag": "80d0a238",
+      "map_bubble": 5,
+      "config_sha256": "2db8e09eb12241ea38f2587685d0f2c2b29574bae4071f7845114c47f3717c25",
+      "object_token": "80296303",
+      "placements": [
+        {
+          "template": "80d13844",
+          "position": [
+            747.3877563476562,
+            -1054.8548583984375,
+            -61.21240997314453
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_courtyard_blight_spawn.blight",
+      "key": "e577a382",
+      "variant": 4,
+      "index": 54,
+      "config_tag": "80d0a23e",
+      "map_bubble": 5,
+      "config_sha256": "1e8f58606773b7ce838640720dba964c97d99d4fffd25f10996476e11c589baa",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            720.1528930664062,
+            -1046.9229736328125,
+            -67.60416412353516
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_io_door3._object_filter",
+      "key": "b3175896",
+      "variant": 33,
+      "index": 138,
+      "config_tag": "80d0a30f",
+      "map_bubble": -1,
+      "config_sha256": "38c3ed08987caed46da67b47b445aabfbcc01369aaa175fdda4c527f06b789b6"
+    },
+    {
+      "name": "o_dummy_door3",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 0,
+      "config_tag": "80d0a366",
+      "map_bubble": 17,
+      "config_sha256": "2f3efc1a2c0484ec61e79a24f1d7276764511a20bd959e76bc7324f02694c5cb",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d12b75",
+          "position": [
+            659.8081665039062,
+            -1044.112060546875,
+            -66.87274932861328
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obj_foyer_taken",
+      "key": "b3175896",
+      "variant": 3,
+      "index": 33,
+      "config_tag": "80d0a315",
+      "map_bubble": 17,
+      "config_sha256": "a91e9393347c20f7149896a177852b49aca47b2c46c0a45643e87593c26a57f1",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "8407e99a",
+          "a7c3dff7",
+          "f1e09bd1",
+          "c6d7452b",
+          "ddf3d39b",
+          "9902f170",
+          "3142a89b",
+          "bf56b218",
+          "8e7f21ac",
+          "8ea3bd8c"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "8407e99a",
+            "firing_area_sets": [
+              "b3175896:42:232"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "a7c3dff7",
+            "firing_area_sets": [
+              "b3175896:42:233"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "f1e09bd1",
+            "firing_area_sets": [
+              "b3175896:42:235"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "c6d7452b",
+            "firing_area_sets": [
+              "b3175896:42:236"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 4,
+            "selector": 5,
+            "name_hash": "ddf3d39b",
+            "firing_area_sets": [
+              "b3175896:42:238"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 5,
+            "selector": 6,
+            "name_hash": "9902f170",
+            "firing_area_sets": [
+              "b3175896:42:239",
+              "b3175896:42:241"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 6,
+            "selector": 7,
+            "name_hash": "3142a89b",
+            "firing_area_sets": [
+              "b3175896:42:242",
+              "b3175896:42:244",
+              "b3175896:42:245"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 7,
+            "selector": 8,
+            "name_hash": "bf56b218",
+            "firing_area_sets": [
+              "b3175896:42:247"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 8,
+            "selector": 9,
+            "name_hash": "8e7f21ac",
+            "firing_area_sets": [
+              "b3175896:42:248"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 9,
+            "selector": 10,
+            "name_hash": "8ea3bd8c",
+            "firing_area_sets": [
+              "b3175896:42:250",
+              "b3175896:42:251"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_gate_taken",
+      "key": "b3175896",
+      "variant": 3,
+      "index": 34,
+      "config_tag": "80d0a316",
+      "map_bubble": 17,
+      "config_sha256": "aa929d6ba2eb54d7416f7e31b3a99606234021f82afced9d3f1b80a9b7828447",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "01f2e8ef",
+          "faa7e151",
+          "2120cf63",
+          "76822486",
+          "1eebaac5",
+          "895b3870",
+          "90bc5924",
+          "0cf9dd54"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "01f2e8ef",
+            "firing_area_sets": [
+              "b3175896:42:254",
+              "b3175896:42:256"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "faa7e151",
+            "firing_area_sets": [
+              "b3175896:42:257"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "2120cf63",
+            "firing_area_sets": [
+              "b3175896:42:259"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "76822486",
+            "firing_area_sets": [
+              "b3175896:42:260"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 4,
+            "selector": 5,
+            "name_hash": "1eebaac5",
+            "firing_area_sets": [
+              "b3175896:42:273"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 5,
+            "selector": 6,
+            "name_hash": "895b3870",
+            "firing_area_sets": [
+              "b3175896:42:274"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 6,
+            "selector": 7,
+            "name_hash": "90bc5924",
+            "firing_area_sets": [
+              "b3175896:42:275",
+              "b3175896:42:276"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 7,
+            "selector": 8,
+            "name_hash": "0cf9dd54",
+            "firing_area_sets": [
+              "b3175896:42:139",
+              "b3175896:42:140"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_foyer_vex",
+      "key": "b3175896",
+      "variant": 3,
+      "index": 35,
+      "config_tag": "80d0a317",
+      "map_bubble": 17,
+      "config_sha256": "16ed5e1f332bebfe990ffd9c353ccbe859c75dc3bbb23fe1ce1b54304e4a6bfa",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "91521277",
+          "a9259589",
+          "6bc60e87",
+          "bdde0631",
+          "663da8a8",
+          "08a7d619",
+          "923297bb",
+          "8e5865f8",
+          "7e7ff6ef",
+          "3142a0ec"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "91521277",
+            "firing_area_sets": [
+              "b3175896:42:142"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 2,
+            "name_hash": "a9259589",
+            "firing_area_sets": [
+              "b3175896:42:143"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "6bc60e87",
+            "firing_area_sets": [
+              "b3175896:42:144"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "bdde0631",
+            "firing_area_sets": [
+              "b3175896:42:145"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 4,
+            "selector": 5,
+            "name_hash": "663da8a8",
+            "firing_area_sets": [
+              "b3175896:42:146"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 5,
+            "selector": 6,
+            "name_hash": "08a7d619",
+            "firing_area_sets": [
+              "b3175896:42:172"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 6,
+            "selector": 7,
+            "name_hash": "923297bb",
+            "firing_area_sets": [
+              "b3175896:42:195"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 7,
+            "selector": 8,
+            "name_hash": "8e5865f8",
+            "firing_area_sets": [
+              "b3175896:42:197"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 8,
+            "selector": 9,
+            "name_hash": "7e7ff6ef",
+            "firing_area_sets": [
+              "b3175896:42:198"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 9,
+            "selector": 10,
+            "name_hash": "3142a0ec",
+            "firing_area_sets": [
+              "b3175896:42:199"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "obj_reactor_vex",
+      "key": "b3175896",
+      "variant": 3,
+      "index": 36,
+      "config_tag": "80d0a318",
+      "map_bubble": 17,
+      "config_sha256": "09cc9cd8a28cba67851a26194caf9e0d5b6d48b8a90d8489ba58a2c28119e44a",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "98b7297e",
+          "e5cf442b",
+          "b136d47e",
+          "c70b45de"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 2,
+            "name_hash": "e5cf442b",
+            "firing_area_sets": [
+              "b3175896:42:203"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 1,
+            "selector": 1,
+            "name_hash": "98b7297e",
+            "firing_area_sets": [
+              "b3175896:42:202"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "b136d47e",
+            "firing_area_sets": [
+              "b3175896:42:205"
+            ],
+            "name_candidates": []
+          },
+          {
+            "row": 3,
+            "selector": 4,
+            "name_hash": "c70b45de",
+            "firing_area_sets": [
+              "b3175896:42:206"
+            ],
+            "name_candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "pf_io_door3._object",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 88,
+      "config_tag": "80d0a3b6",
+      "map_bubble": 17,
+      "config_sha256": "64e419c3a3766f8de96481d4b957cd08875fb0b56b1a21ef276731c5d6500c87",
+      "object_token": "80296304",
+      "placements": [
+        {
+          "template": "80d13844",
+          "position": [
+            659.2295532226562,
+            -1047.85302734375,
+            -65.91378784179688
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_penthouse_blight[0].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 92,
+      "config_tag": "80d0a3ba",
+      "map_bubble": 17,
+      "config_sha256": "de6381a4b399912b375df83526418dce59176a30d6ee2206ff0fa444cf3cb14b",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            616.7837524414062,
+            -1107.642822265625,
+            -72.13485717773438
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_penthouse_blight[0].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 93,
+      "config_tag": "80d0a3bb",
+      "map_bubble": 17,
+      "config_sha256": "dc941f29b6780fd38ef58633acb4448003e177ce14b83a8a2be83d464eaf21b1",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            616.7837524414062,
+            -1107.642822265625,
+            -72.13485717773438
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_penthouse_blight[1].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 95,
+      "config_tag": "80d0a3bd",
+      "map_bubble": 17,
+      "config_sha256": "53e563dc38830d70e12edc991e63583210bf52a2fa1c1058be664ffb1326d3b9",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            649.5928344726562,
+            -1108.8592529296875,
+            -72.10243225097656
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_penthouse_blight[1].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 96,
+      "config_tag": "80d0a3be",
+      "map_bubble": 17,
+      "config_sha256": "11ca6ddffe9c4f7bc2a737d5541b127a836c561a541ae23b5894de3a0d115442",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            649.5928344726562,
+            -1108.8592529296875,
+            -72.10243225097656
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_penthouse_blight[2].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 98,
+      "config_tag": "80d0a3c0",
+      "map_bubble": 17,
+      "config_sha256": "19b7e948644080acc7fa5bab06f361b9cc09d3ff6c3ea1a42beb25ef5dc3244f",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            634.3643798828125,
+            -1081.599365234375,
+            -69.68660736083984
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_penthouse_blight[2].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 99,
+      "config_tag": "80d0a3c1",
+      "map_bubble": 17,
+      "config_sha256": "02758c695ab878135f4621a41b9072c4316b58ac68f08e6c9996b413ea3ce2b4",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            634.3643798828125,
+            -1081.599365234375,
+            -69.68660736083984
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[0].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 101,
+      "config_tag": "80d0a3c3",
+      "map_bubble": 17,
+      "config_sha256": "8a4a4af385c1b841e71b9804f1150e6d495ec3183153875c5bad6964dfc68076",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            633.2197265625,
+            -1056.302978515625,
+            -67.17245483398438
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[0].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 102,
+      "config_tag": "80d0a3c4",
+      "map_bubble": 17,
+      "config_sha256": "8707eed494c3f0894398b24f413e18b88877a8b80da070863c480fda43e09d18",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            633.2197265625,
+            -1056.302978515625,
+            -67.17245483398438
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[1].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 104,
+      "config_tag": "80d0a3c6",
+      "map_bubble": 17,
+      "config_sha256": "d3ed5dd16f9a588f81d9d7cee0a71d18855952fd51b6cea68c68d373d7bfed6e",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            635.2716064453125,
+            -1031.2578125,
+            -64.6588134765625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[1].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 105,
+      "config_tag": "80d0a3c7",
+      "map_bubble": 17,
+      "config_sha256": "b39a609b0aba6d7487300c295e9781008374ab877979f89a3fbc53ab5e17d905",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            635.2716064453125,
+            -1031.2578125,
+            -64.6588134765625
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[2].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 107,
+      "config_tag": "80d0a3c9",
+      "map_bubble": 17,
+      "config_sha256": "0c21ac17f027ddec1f3910558b17d9c8dc46d65b1802666b7963a79c327f39f6",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            614.2041625976562,
+            -1050.917724609375,
+            -64.64773559570312
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[2].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 108,
+      "config_tag": "80d0a3ca",
+      "map_bubble": 17,
+      "config_sha256": "c6ec034497bae69a7277edd15eb613f8a01680328339826a0ee7df711fc1c108",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            614.2041625976562,
+            -1050.917724609375,
+            -64.64773559570312
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[3].o_blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 110,
+      "config_tag": "80d0a3cc",
+      "map_bubble": 17,
+      "config_sha256": "78d473d91a3782e7b94737d411f36b8bf7c122b28a1e9819cd86b0ffa84bd909",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            606.8740234375,
+            -1025.575439453125,
+            -62.33319091796875
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_blight[3].o_polyp",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 111,
+      "config_tag": "80d0a3cd",
+      "map_bubble": 17,
+      "config_sha256": "48ab1e7714b9ba22873e1784810857d7bdaea8b911cf854d5094bc888707ae5c",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0b308",
+          "position": [
+            606.8740234375,
+            -1025.575439453125,
+            -62.33319091796875
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_replicant_blight_spawn.blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 114,
+      "config_tag": "80d0a3d0",
+      "map_bubble": 17,
+      "config_sha256": "7de5f188c04ebd49c0c8becc9944fada34cbcfc43e483e5129ac555af523188d",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            666.8860473632812,
+            -1044.21630859375,
+            -67.87825012207031
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_miniboss_spawn_1.blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 116,
+      "config_tag": "80d0a3d2",
+      "map_bubble": 17,
+      "config_sha256": "2f87798a4196c6ae18c69acb3cade5c15c1a48e7ee0d845812fbb62d057d999f",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            653.76708984375,
+            -1043.3521728515625,
+            -67.41817474365234
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_miniboss_spawn_2.blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 118,
+      "config_tag": "80d0a3d4",
+      "map_bubble": 17,
+      "config_sha256": "1b931e3d7e5c97ac91a56d4db254b02842611871f016ecd518c8638df7de90db",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            622.7740478515625,
+            -1027.1649169921875,
+            -64.01301574707031
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_miniboss_support_spawn_1.blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 120,
+      "config_tag": "80d0a3d6",
+      "map_bubble": 17,
+      "config_sha256": "3a280b263d7d828260a288d64bbe115b9b8d521c199a73bfa47032f24842bcbc",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            633.6065673828125,
+            -1044.85009765625,
+            -65.391845703125
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_miniboss_support_spawn_2.blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 122,
+      "config_tag": "80d0a3d8",
+      "map_bubble": 17,
+      "config_sha256": "48da56522c64917120ec3be09805219fdd23acf4a9d5b907bc899265b975bdd2",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            613.9458618164062,
+            -1035.54541015625,
+            -63.7575569152832
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pf_gate_miniboss_support_spawn_3.blight",
+      "key": "b3175896",
+      "variant": 4,
+      "index": 124,
+      "config_tag": "80d0a3da",
+      "map_bubble": 17,
+      "config_sha256": "0f6cf67ed024722c5628bdb195629f51a29b2d89c28e3210d35b0187ee532b11",
+      "object_token": "811c9dc5",
+      "placements": [
+        {
+          "template": "80d0bf9a",
+          "position": [
+            662.3238525390625,
+            -1024.74560546875,
+            -62.4856071472168
+          ]
+        }
+      ]
+    }
+  ],
+  "squads": [
+    {
+      "key": "1fc59631",
+      "index": 64,
+      "name": "sq_office_intro_faction_fight_taken",
+      "definition_tag": "80d0a0c8",
+      "definition_sha256": "65a022249fbbd2ba4fb8961f927502c40b473631947729a415f587780c679d49",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0a18a"
+            ],
+            [
+              "80d0a18a"
+            ],
+            [
+              "80d0a18a"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 65,
+      "name": "sq_office_post_faction_fight_taken",
+      "definition_tag": "80d0a0c9",
+      "definition_sha256": "947f44edd4ed85d6be79199062dbff3bddabec6cd1fdc18058aa9f2e614c9811",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a2de7b76",
+          "alternatives": [
+            [
+              "80d12a2c"
+            ],
+            [
+              "80d12a2c"
+            ],
+            [
+              "80d12a2c"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 68,
+      "name": "sq_office_gate_rusher_taken_1",
+      "definition_tag": "80d0a0cc",
+      "definition_sha256": "9b447734f1722e512aa3464c19daaf7da4461c71001a221f8afc8588f17b2f4a",
+      "members": [
+        {
+          "name_hash": "e9c1654e",
+          "alternatives": [
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 69,
+      "name": "sq_office_gate_rusher_taken_2",
+      "definition_tag": "80d0a0cd",
+      "definition_sha256": "4ab80d0d8ee4c0b4c1efae091fe1980c42cff5dfabe3a684c39f9e36dd2bc3ff",
+      "members": [
+        {
+          "name_hash": "343565be",
+          "alternatives": [
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 70,
+      "name": "sq_office_gate_mini_boss_taken",
+      "definition_tag": "80d0a0ce",
+      "definition_sha256": "d62826efbea287692896cbae5925f302e292d7eb15bda9f475749f6a3ba07adc",
+      "members": [
+        {
+          "name_hash": "9a3d2ccb",
+          "alternatives": [
+            [
+              "80d0bf9d"
+            ],
+            [
+              "80d0bf9d"
+            ],
+            [
+              "80d0bf9d"
+            ]
+          ]
+        },
+        {
+          "name_hash": "52ce10a7",
+          "alternatives": [
+            [
+              "80d12e04"
+            ],
+            [
+              "80d0aa07"
+            ],
+            [
+              "80d0aa07"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 72,
+      "name": "sq_atrium_door_blocker_taken",
+      "definition_tag": "80d0a0cf",
+      "definition_sha256": "3bec34ba67e87a4edd3117d6882f20c9313b5a7eb00f69319e1e7b42eb6997d9",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 73,
+      "name": "sq_atrium_snipers_taken",
+      "definition_tag": "80d0a0d0",
+      "definition_sha256": "0a7720d6ed3d01bbc8250d7944b1aa4702f52d1a05fa7cfe335d0f35ff76f136",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 75,
+      "name": "sq_atrium_upstairs_guards_taken_1",
+      "definition_tag": "80d0a0d2",
+      "definition_sha256": "6d631d844fda75e8ba80bab1e04b332aa643fef72b992b8041f4ff7101796597",
+      "members": [
+        {
+          "name_hash": "92137622",
+          "alternatives": [
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ]
+          ]
+        },
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 76,
+      "name": "sq_atrium_upstairs_guards_taken_2",
+      "definition_tag": "80d0a0d3",
+      "definition_sha256": "14a81edd5059646de18a6e5be3d3ddb2185aef86028835d60ebcfff5283d7523",
+      "members": [
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 77,
+      "name": "sq_atrium_upstairs_fodder_taken",
+      "definition_tag": "80d0a0d4",
+      "definition_sha256": "3740c8fdbeb39c0c09e663f6dbe190844b8bf5767a6d6c7bbbc48e4d0582a8cd",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 78,
+      "name": "sq_atrium_upstairs_rusher_taken_1",
+      "definition_tag": "80d0a0d5",
+      "definition_sha256": "f3909721660b394c19076b2cd4908969ea0746b179274a2d77e606b55a3d402f",
+      "members": [
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 79,
+      "name": "sq_atrium_upstairs_rusher_taken_2",
+      "definition_tag": "80d0a0d6",
+      "definition_sha256": "fb71d951555ffe3c220d63bce17c4d0b0458009d9cef54f7ece92a8472c26bf9",
+      "members": [
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 80,
+      "name": "sq_atrium_downstairs_snipers_taken",
+      "definition_tag": "80d0a0d7",
+      "definition_sha256": "8a0722e1a92309608393a319d5e21ad240b7bd5a9367d52fc1d72afa69ef5840",
+      "members": [
+        {
+          "name_hash": "b2184b82",
+          "alternatives": [
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 82,
+      "name": "sq_atrium_downstairs_rusher_taken_1",
+      "definition_tag": "80d0a0d9",
+      "definition_sha256": "10d3592a2194003173b8879ab356815ee0be7a2696ab747033480296426de57e",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 83,
+      "name": "sq_atrium_downstairs_rusher_taken_2",
+      "definition_tag": "80d0a0da",
+      "definition_sha256": "4387022836ad6ef210e4379fef0f4a9facd97f1dd3a34cb0f39284fde4f70c5e",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ],
+            [
+              "80d12e04"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 84,
+      "name": "sq_atrium_upstairs_snipers_taken",
+      "definition_tag": "80d0a0db",
+      "definition_sha256": "599006900260f4f051d830b74be82951dae4afbbb2c379f60dcf46927ba7af67",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 85,
+      "name": "sq_atrium_miniboss_taken",
+      "definition_tag": "80d0a0dc",
+      "definition_sha256": "8c29a5d148b610d2ef905cad2f836236f5590399555288a272e2a6f9c256237c",
+      "members": [
+        {
+          "name_hash": "9a3d2ccb",
+          "alternatives": [
+            [
+              "80d0b4af"
+            ],
+            [
+              "80d0b4af"
+            ],
+            [
+              "80d0b4af"
+            ]
+          ]
+        },
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d1aa8c"
+            ],
+            [
+              "80d0a18c"
+            ],
+            [
+              "80d0a18c"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 86,
+      "name": "sq_atrium_miniboss_support_taken[0]",
+      "definition_tag": "80d0a0dd",
+      "definition_sha256": "b4bb2d132d881b7f90d01f4a37ba7a83e77450e6cbcbb274e587e417011443c5",
+      "members": [
+        {
+          "name_hash": "e7c75e33",
+          "alternatives": [
+            [
+              "80d0a18a"
+            ],
+            [
+              "80d0a18a"
+            ],
+            [
+              "80d0a18a"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 87,
+      "name": "sq_atrium_miniboss_support_taken[1]",
+      "definition_tag": "80d0a0de",
+      "definition_sha256": "9a8e2d04dc3418dbb51dd02e1cc3b2fa53b89d278b82a9d5f9a1deab501ea0d0",
+      "members": [
+        {
+          "name_hash": "e7c75e30",
+          "alternatives": [
+            [
+              "80d0a18a"
+            ],
+            [
+              "80d0a18a"
+            ],
+            [
+              "80d0a18a"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 88,
+      "name": "sq_office_intro_vex",
+      "definition_tag": "80d0a0df",
+      "definition_sha256": "c8d46cc014c6a6dc729018e785c0ebbae110a2151375f5cb3c96dad92d2b906b",
+      "members": [
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d13a0e",
+              "80d0afdb"
+            ],
+            [
+              "80d13a0e",
+              "80d0afdb"
+            ],
+            [
+              "80d13a0e",
+              "80d0afdb"
+            ]
+          ]
+        },
+        {
+          "name_hash": "b284c948",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 89,
+      "name": "sq_office_rush_vex[0]",
+      "definition_tag": "80d0a0e0",
+      "definition_sha256": "5df459e4c03c6fa8788ff43c9a666c60bedf364c82e1322035c9f079dbc02496",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 90,
+      "name": "sq_office_rush_vex[1]",
+      "definition_tag": "80d0a0e1",
+      "definition_sha256": "cc777986cd9fa19e6bc026536201ba57fc308b1561d0b901ac4a7e98d4f77188",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "ad4194d6",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 91,
+      "name": "sq_office_rush_vex[2]",
+      "definition_tag": "80d0a0e2",
+      "definition_sha256": "f277ebd70ec6d5da9b25d2aa7166fc9779da6988bcc2c02b555baecba35ae243",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "ad4194d5",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 92,
+      "name": "sq_office_miniboss_vex",
+      "definition_tag": "80d0a0e3",
+      "definition_sha256": "6a17285d4411de8573d8974ea64d22836adf845bdc2cf3a8d5aeca72ae9295a6",
+      "members": [
+        {
+          "name_hash": "9a3d2ccb",
+          "alternatives": [
+            [
+              "80d13449"
+            ],
+            [
+              "80d13449"
+            ],
+            [
+              "80d13449"
+            ]
+          ]
+        },
+        {
+          "name_hash": "4f08dc2b",
+          "alternatives": [
+            [
+              "80d1333f"
+            ],
+            [
+              "80d13445"
+            ],
+            [
+              "80d13445"
+            ]
+          ]
+        },
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 94,
+      "name": "sq_atrium_turret_vex",
+      "definition_tag": "80d0a0e4",
+      "definition_sha256": "411c2ae33f04f8aac2c13f8fc8cb18b34312b9ca2a50269fae60bbce57a527f5",
+      "members": [
+        {
+          "name_hash": "57d41d46",
+          "alternatives": [
+            [
+              "80d08a56"
+            ],
+            [
+              "80d08a56"
+            ],
+            [
+              "80d08a56"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 95,
+      "name": "sq_atrium_intro_vex",
+      "definition_tag": "80d0a0e5",
+      "definition_sha256": "56eb31694530f0b881788a8e49de66b221c41206495f1350ee5603e34a98f897",
+      "members": [
+        {
+          "name_hash": "b284c948",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 96,
+      "name": "sq_atrium_reinforcement_vex[0]",
+      "definition_tag": "80d0a0e6",
+      "definition_sha256": "2d877a7af880bd1b3e380bf63d1e32fec854f8b80482821eddc6a021f6d7d26c",
+      "members": [
+        {
+          "name_hash": "b284c948",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d0a47a"
+            ],
+            [
+              "80d1333f",
+              "80d0a47a"
+            ],
+            [
+              "80d1333f",
+              "80d0a47a"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d13a0e",
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e",
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e",
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 97,
+      "name": "sq_atrium_reinforcement_vex[1]",
+      "definition_tag": "80d0a0e7",
+      "definition_sha256": "7ccfb6c5239409cd0194c9385e6209224e8291648f1a8f6d002e4942ea27fb17",
+      "members": [
+        {
+          "name_hash": "b284c948",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d0a47a"
+            ],
+            [
+              "80d1333f",
+              "80d0a47a"
+            ],
+            [
+              "80d1333f",
+              "80d0a47a"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d13a0e",
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e",
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e",
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 98,
+      "name": "sq_atrium_intro_upstairs_vex",
+      "definition_tag": "80d0a0e8",
+      "definition_sha256": "033354cc4fec4a87322d1ba6fbe2f6dd7e16d7f446b58e5a7cc6139f607a4f01",
+      "members": [
+        {
+          "name_hash": "6116e417",
+          "alternatives": [
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ]
+          ]
+        },
+        {
+          "name_hash": "b4009d19",
+          "alternatives": [
+            [
+              "80d13926"
+            ],
+            [
+              "80d13926"
+            ],
+            [
+              "80d13926"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d1346a"
+            ],
+            [
+              "80d1346a"
+            ],
+            [
+              "80d1346a"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 107,
+      "name": "pf_office_blight[0].sq_taken",
+      "definition_tag": "80d0a0e9",
+      "definition_sha256": "e0584711badd8f6e349f0748b3fc52b4528cc204ebdc3001cc0e9a574f1081fb",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 110,
+      "name": "pf_office_blight[1].sq_taken",
+      "definition_tag": "80d0a0ea",
+      "definition_sha256": "59faaeaf3072404c6c9abfec4a47bd7e09e6a41aca6560635d4db8e1874d5da4",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 113,
+      "name": "pf_office_blight_miniboss_spawn.sq_taken",
+      "definition_tag": "80d0a0eb",
+      "definition_sha256": "0f06c385c3f4be3f2b77005253c243e80880703fcefea3c16629ec62b887065f",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 114,
+      "name": "pf_office_blight_miniboss_support_spawn_1.sq_taken",
+      "definition_tag": "80d0a0ec",
+      "definition_sha256": "5baf94f7581143127495e3c5c9f3bfcbfe894afa2f7b6f1c92dcd4674c4b17c2",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 116,
+      "name": "pf_office_blight_miniboss_support_spawn_2.sq_taken",
+      "definition_tag": "80d0a0ed",
+      "definition_sha256": "7fe550916d888b30afe30103732e6e1dccfa840bb87c2fac43a8844d6fcabf8e",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 120,
+      "name": "pf_atrium_blight_downstairs_spawn.sq_taken",
+      "definition_tag": "80d0a0ee",
+      "definition_sha256": "567b53a3aa22c81d90b18fffca9b011da081612eda279bc5f275db5630b0d517",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 123,
+      "name": "pf_atrium_blight[0].sq_taken",
+      "definition_tag": "80d0a0ef",
+      "definition_sha256": "0677de24ea0f3d0f562d41bd244cbc9102b3b28bf04e2fb18e4094ae111fec66",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 126,
+      "name": "pf_atrium_blight[1].sq_taken",
+      "definition_tag": "80d0a0f0",
+      "definition_sha256": "7bf67fd3366264e3b8e6c9822a7cba0784eb4ea1cf7db42bdd06310acb261904",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 127,
+      "name": "pf_atrium_blight_lower_stairs.sq_taken",
+      "definition_tag": "80d0a0f1",
+      "definition_sha256": "2d046885eacea76b7180e85d596e04e6a3ff17f958aa7fb0d0ad084914e7ac09",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 129,
+      "name": "pf_atrium_blight_miniboss_spawn.sq_taken",
+      "definition_tag": "80d0a0f2",
+      "definition_sha256": "20aea2d373861e4ac89c03449df3b2352524e6b623086f503defd4b34584350e",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 131,
+      "name": "pf_atrium_blight_lower_courtyard_1.sq_taken",
+      "definition_tag": "80d0a0f3",
+      "definition_sha256": "c4cbe464b711d4d21fe3f58f9dea0e9800039781640b3a71246f0a2ba1eafbca",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 133,
+      "name": "pf_atrium_blight_lower_courtyard_2.sq_taken",
+      "definition_tag": "80d0a0f4",
+      "definition_sha256": "90d9d174fd6c6d140324d1863b1e6745f9c1caf8d7c1cff2234c6caadf735742",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 137,
+      "name": "pf_atrium_blight_support_spawn[0].sq_taken",
+      "definition_tag": "80d0a0f5",
+      "definition_sha256": "89ce04f0268868e433ddda6252bbb16382e94b7ecb4e64267e3174763a6f0e92",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 140,
+      "name": "pf_atrium_blight_support_spawn[1].sq_taken",
+      "definition_tag": "80d0a0f6",
+      "definition_sha256": "9edf3bd0324a302c949cac6024ae99763070c5b06d1ac0d97cafda0ad136c26b",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 141,
+      "name": "pf_office_blight_faction_support.sq_taken",
+      "definition_tag": "80d0a0f7",
+      "definition_sha256": "242b2243ce0b64f6ab9c222080310ee575ec18955be3ae77918e2b15c116cbe8",
+      "members": []
+    },
+    {
+      "key": "1fc59631",
+      "index": 143,
+      "name": "pf_office_vex_cloud[0]._cloud_squad",
+      "definition_tag": "80d0a0f8",
+      "definition_sha256": "bf4d98f0ad30890dcc0e934e015e44910a3c65ca54bc57244227dd0936cb1ed6",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 145,
+      "name": "pf_office_vex_cloud[1]._cloud_squad",
+      "definition_tag": "80d0a0f9",
+      "definition_sha256": "cb5f20edf843f03b0379a3476667bead1a289533b9a48350db3ae4e9b6150938",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 147,
+      "name": "pf_office_vex_cloud[2]._cloud_squad",
+      "definition_tag": "80d0a0fa",
+      "definition_sha256": "fcddf8e1af3cb1b1d682ed18d927bc85d9807ae6e31eee569bab1327f44b27e5",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 149,
+      "name": "pf_office_vex_cloud[3]._cloud_squad",
+      "definition_tag": "80d0a0fb",
+      "definition_sha256": "1eb33fbe104643afdf3898367ef93f0cce4d3a44cc6cbd7a08eaacd98acadb32",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 151,
+      "name": "pf_atrium_vex_cloud[0]._cloud_squad",
+      "definition_tag": "80d0a0fc",
+      "definition_sha256": "652e3b1779da9a4cb20b7eeaca35a9f092ee164efcce83409fe9b282f1b891c9",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 153,
+      "name": "pf_atrium_vex_cloud[1]._cloud_squad",
+      "definition_tag": "80d0a0fd",
+      "definition_sha256": "306140a3ae4fede9f8badebe05dd047ef17cd94584179ccc5fe4e285324d297a",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 155,
+      "name": "pf_atrium_vex_cloud[2]._cloud_squad",
+      "definition_tag": "80d0a0fe",
+      "definition_sha256": "400d243cbbf034ceb6e80c70f712924b078b9a08c66448fa79b14ff42c9ab107",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1fc59631",
+      "index": 157,
+      "name": "pf_atrium_vex_cloud[3]._cloud_squad",
+      "definition_tag": "80d0a0ff",
+      "definition_sha256": "61197882ad52acc1aa94291c860930418b9eeea3329eaf0aac5edd53d5b5d35e",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 17,
+      "name": "sq_reinf_cabal01",
+      "definition_tag": "80d0a1f6",
+      "definition_sha256": "f8fc523321c6851c54ac7f92c0b9370e006117ec45e3b892865dbba567f5647a",
+      "members": [
+        {
+          "name_hash": "d3d162d4",
+          "alternatives": [
+            [
+              "80d138f4"
+            ],
+            [
+              "80d1333e"
+            ],
+            [
+              "80d1333e"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1389e"
+            ],
+            [
+              "80d13459"
+            ],
+            [
+              "80d13459"
+            ]
+          ]
+        },
+        {
+          "name_hash": "0bbfed62",
+          "alternatives": [
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 18,
+      "name": "sq_reinf_cabal02",
+      "definition_tag": "80d0a1f7",
+      "definition_sha256": "19e214b61083ed58ac39c9dddf8a9d8543b54b5235d73894e7b12506e234789c",
+      "members": [
+        {
+          "name_hash": "d3d162d4",
+          "alternatives": [
+            [
+              "80d138f4",
+              "80d1333e"
+            ],
+            [
+              "80d138f4",
+              "80d1333e"
+            ],
+            [
+              "80d138f4",
+              "80d1333e"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1389e",
+              "80d138f4"
+            ],
+            [
+              "80d1389e",
+              "80d138f4"
+            ],
+            [
+              "80d1389e",
+              "80d138f4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 19,
+      "name": "sq_reinf_cabal03",
+      "definition_tag": "80d0a1f8",
+      "definition_sha256": "aa630aa00ac4dd6f81c625c02483253c4a600a2c7188df881daad8dc87b670d0",
+      "members": [
+        {
+          "name_hash": "bf95e58c",
+          "alternatives": [
+            [
+              "80d0bf9b"
+            ],
+            [
+              "80d0bf1f"
+            ],
+            [
+              "80d0bf1f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 20,
+      "name": "sq_reinf_cabal04",
+      "definition_tag": "80d0a1f9",
+      "definition_sha256": "d37685393ff03123ef0a77b7a8f8e240b2f8a6af72894aff6dcdbea481ead331",
+      "members": [
+        {
+          "name_hash": "bf95e58c",
+          "alternatives": [
+            [
+              "80d0bf9b"
+            ],
+            [
+              "80d0bf1f"
+            ],
+            [
+              "80d0bf1f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 21,
+      "name": "sq_gate04_boss01",
+      "definition_tag": "80d0a1fa",
+      "definition_sha256": "c46fcaa354af59cd02382ffeb022bba39f8099c96ded0caff723bbb595e4b33c",
+      "members": [
+        {
+          "name_hash": "0a6f29b7",
+          "alternatives": [
+            [
+              "80d130dc",
+              "80d1389d"
+            ],
+            [
+              "80d130dc",
+              "80d1389d"
+            ],
+            [
+              "80d130dc",
+              "80d1389d"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 22,
+      "name": "sq_gate04_boss02",
+      "definition_tag": "80d0a1fb",
+      "definition_sha256": "435d42403e4f5e0468352431931cf9bb61b09f19d57f64c967b822abcfd9072a",
+      "members": [
+        {
+          "name_hash": "d3d162d4",
+          "alternatives": [
+            [
+              "80d138f4",
+              "80d138f4"
+            ],
+            [
+              "80d138f4",
+              "80d138f4"
+            ],
+            [
+              "80d138f4",
+              "80d138f4"
+            ]
+          ]
+        },
+        {
+          "name_hash": "5bf882fd",
+          "alternatives": [
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ],
+            [
+              "80d1389e"
+            ]
+          ]
+        },
+        {
+          "name_hash": "c0eed6f7",
+          "alternatives": [
+            [
+              "80d1389d"
+            ],
+            [
+              "80d1389d"
+            ],
+            [
+              "80d1389d"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 25,
+      "name": "sq_gate04_flayer1",
+      "definition_tag": "80d0a1fe",
+      "definition_sha256": "e38fba1db6daee3d01e86a50b4b51811ce874588a6cbbd9d6d493d1ebd0d0d75",
+      "members": [
+        {
+          "name_hash": "351ff17b",
+          "alternatives": [
+            [
+              "80d01b3f"
+            ],
+            [
+              "80d01b3f"
+            ],
+            [
+              "80d01b3f"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 27,
+      "name": "sq_gate04_flayer2",
+      "definition_tag": "80d0a1ff",
+      "definition_sha256": "65fcf9e86810158267f524eacc2c6a061ad35890f13cef43bdc8269abeb71086",
+      "members": [
+        {
+          "name_hash": "74972524",
+          "alternatives": [
+            [
+              "80d01b40"
+            ],
+            [
+              "80d01b40"
+            ],
+            [
+              "80d01b40"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 29,
+      "name": "sq_gate04_flayer3",
+      "definition_tag": "80d0a200",
+      "definition_sha256": "6070a19070bdb940990f3370c4da9211725bd0ca5472857ea04fb5ba64ddefb2",
+      "members": [
+        {
+          "name_hash": "f4342b1b",
+          "alternatives": [
+            [
+              "80d01b41"
+            ],
+            [
+              "80d01b41"
+            ],
+            [
+              "80d01b41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 42,
+      "name": "sq_courtyard_faction_fight_taken",
+      "definition_tag": "80d0a20c",
+      "definition_sha256": "ff6b0048595c7c0b2b897bcf9e77da06564bdd735b2e436f7951b2384e046962",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        },
+        {
+          "name_hash": "d3d162d4",
+          "alternatives": [
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ],
+            [
+              "80d0afda"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 45,
+      "name": "sq_courtyard_taken_blockers",
+      "definition_tag": "80d0a20f",
+      "definition_sha256": "e19fa03bd6f2405520258e7c390266f84d12d435f8413db63602632702feef89",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        },
+        {
+          "name_hash": "d3d162d4",
+          "alternatives": [
+            [
+              "80d0afd9"
+            ],
+            [
+              "80d0afd9"
+            ],
+            [
+              "80d0afd9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "e577a382",
+      "index": 53,
+      "name": "pf_courtyard_blight_spawn.sq_taken",
+      "definition_tag": "80d0a210",
+      "definition_sha256": "cbcb1573854ce987e9b00b3b872447795ec09b3c728030ebf94c23f2519192e2",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 49,
+      "name": "sq_foyer_taken_snipers_right",
+      "definition_tag": "80d0a331",
+      "definition_sha256": "23973e474d20453ac67c3f0591ca6b4b707e1ebe7e6d55ae863fdba61be39431",
+      "members": [
+        {
+          "name_hash": "730c4967",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 50,
+      "name": "sq_foyer_taken_snipers_left",
+      "definition_tag": "80d0a332",
+      "definition_sha256": "3d311cdfea9ef9d69fa7052c969e9534eb4a3083156299aa0c0205557423cf5a",
+      "members": [
+        {
+          "name_hash": "730c4967",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 51,
+      "name": "sq_foyer_taken_snipers_exit",
+      "definition_tag": "80d0a333",
+      "definition_sha256": "4de9d7dc28c5fe0b744127ed1485c0ad5340b6e59b7909a8677a92201d2aa365",
+      "members": [
+        {
+          "name_hash": "730c4967",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 52,
+      "name": "sq_foyer_taken_replicant_1",
+      "definition_tag": "80d0a334",
+      "definition_sha256": "d483bbf2bf073631291c2dc14f7219e3905fa717d4f42da6133f95bec921ccc2",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 54,
+      "name": "sq_foyer_taken_door_blockers",
+      "definition_tag": "80d0a336",
+      "definition_sha256": "b5ad60aa54269dca75481c65f922741a1ac75714ad449ee788d826a89fb4eb0a",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 55,
+      "name": "sq_foyer_taken_door_major_blocker",
+      "definition_tag": "80d0a337",
+      "definition_sha256": "071b194de470edb77293205175ab587f6f7148b98876e04b370094a25a0c4894",
+      "members": [
+        {
+          "name_hash": "4a3554b4",
+          "alternatives": [
+            [
+              "80d0a3ef"
+            ],
+            [
+              "80d0a3ef"
+            ],
+            [
+              "80d0a3ef"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 56,
+      "name": "sq_foyer_taken_door_major_blocker_support",
+      "definition_tag": "80d0a338",
+      "definition_sha256": "ddb6a95b5d701bcda86417f8457b6800712d27c4b4ec93bbcc9331324de13400",
+      "members": [
+        {
+          "name_hash": "f2c394d7",
+          "alternatives": [
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 57,
+      "name": "sq_gate_taken_blight_spawn[0]",
+      "definition_tag": "80d0a339",
+      "definition_sha256": "7a13f1e21c5e68900e61d3a015181324ecd4e47dad612bdf9bd434efc6dea6c0",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1aa8c"
+            ],
+            [
+              "80d1aa8c"
+            ],
+            [
+              "80d1aa8c"
+            ]
+          ]
+        },
+        {
+          "name_hash": "d8d06f8a",
+          "alternatives": [
+            [
+              "80d0afd9"
+            ],
+            [
+              "80d0afd9"
+            ],
+            [
+              "80d0afd9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 58,
+      "name": "sq_gate_taken_blight_spawn[1]",
+      "definition_tag": "80d0a33a",
+      "definition_sha256": "226d4bc77e308b218f9dc6387606ab6ffa1732c30b3b4a4c3aae8c4a07b79985",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d1aa8c"
+            ],
+            [
+              "80d1aa8c"
+            ],
+            [
+              "80d1aa8c"
+            ]
+          ]
+        },
+        {
+          "name_hash": "d8d06f8a",
+          "alternatives": [
+            [
+              "80d0afd9"
+            ],
+            [
+              "80d0afd9"
+            ],
+            [
+              "80d0afd9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 59,
+      "name": "sq_gate_taken_blight_spawn[2]",
+      "definition_tag": "80d0a33b",
+      "definition_sha256": "d4cebd2c547246f8bdcdd833eb28acbb658c5ff11a60b35882ed8f98e7dfa11d",
+      "members": [
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a2de7b76",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 60,
+      "name": "sq_gate_taken_blight_spawn[3]",
+      "definition_tag": "80d0a33c",
+      "definition_sha256": "94feab95847352d4f01d5db560e1b2110235c7ab127b475683cec676f2b56cf1",
+      "members": [
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ],
+            [
+              "80d1a738"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a2de7b76",
+          "alternatives": [
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ],
+            [
+              "80d1aac9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 61,
+      "name": "sq_gate_taken_miniboss_1",
+      "definition_tag": "80d0a33d",
+      "definition_sha256": "3dec21b85e0da3d1438a1dbe5ac9d3647ca79f183ec36573dc32bc0743ea27e3",
+      "members": [
+        {
+          "name_hash": "9a3d2ccb",
+          "alternatives": [
+            [
+              "80d1aa9a"
+            ],
+            [
+              "80d1aa9a"
+            ],
+            [
+              "80d1aa9a"
+            ]
+          ]
+        },
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d12a2b"
+            ],
+            [
+              "80d12a2b"
+            ],
+            [
+              "80d12a2b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 63,
+      "name": "sq_gate_taken_miniboss_2",
+      "definition_tag": "80d0a33e",
+      "definition_sha256": "20ba521944bcd092ca6330766edf8b07482a808038b832fda020723564a4ebd0",
+      "members": [
+        {
+          "name_hash": "9a3d2ccb",
+          "alternatives": [
+            [
+              "80d1aa9a"
+            ],
+            [
+              "80d1aa9a"
+            ],
+            [
+              "80d1aa9a"
+            ]
+          ]
+        },
+        {
+          "name_hash": "9675e44e",
+          "alternatives": [
+            [
+              "80d12a2b"
+            ],
+            [
+              "80d12a2b"
+            ],
+            [
+              "80d12a2b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 65,
+      "name": "sq_gate_taken_miniboss_support_1",
+      "definition_tag": "80d0a33f",
+      "definition_sha256": "3aef0d369745ec0ec86cfbd1b2991bc1f3954e94466a5a9a3e1fb9017d04a219",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0b657"
+            ],
+            [
+              "80d0b657"
+            ],
+            [
+              "80d0b657"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 66,
+      "name": "sq_gate_taken_miniboss_support_2",
+      "definition_tag": "80d0a340",
+      "definition_sha256": "4594bd713bd619d19b0a5bdac5a5497aeb0b087a53a602f6a5e412883162b85d",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0b657"
+            ],
+            [
+              "80d0b657"
+            ],
+            [
+              "80d0b657"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 67,
+      "name": "sq_gate_taken_miniboss_support_3",
+      "definition_tag": "80d0a341",
+      "definition_sha256": "a6e8acb9681fa68a02786a238240586165991cb123e5036c40fc9d8fdcbb9503",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0b657"
+            ],
+            [
+              "80d0b657"
+            ],
+            [
+              "80d0b657"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 68,
+      "name": "sq_gate_taken_turrets[0]",
+      "definition_tag": "80d0a342",
+      "definition_sha256": "722c2cc99a8996b49d176636076c17df115c38df4f4788507d6c801bdae7a3a8",
+      "members": [
+        {
+          "name_hash": "0cb0e69a",
+          "alternatives": [
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 69,
+      "name": "sq_gate_taken_turrets[1]",
+      "definition_tag": "80d0a343",
+      "definition_sha256": "efb3c122a438c20c7efc0eb9d6f596adbe0e18e12fb10748d98c94be516748b7",
+      "members": [
+        {
+          "name_hash": "0cb0e69a",
+          "alternatives": [
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 70,
+      "name": "sq_gate_taken_turrets[2]",
+      "definition_tag": "80d0a344",
+      "definition_sha256": "4b54df13aebb7a6a6fd6e972d4b5f85820b8e37f91f5a291afdc103bd056eead",
+      "members": [
+        {
+          "name_hash": "0cb0e69a",
+          "alternatives": [
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ],
+            [
+              "80d0b4b3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 71,
+      "name": "sq_gate_taken_named_major",
+      "definition_tag": "80d0a345",
+      "definition_sha256": "06d23a1e1ecf8bdb6144f0a1f09b7e47297b9de605f53613bedb7ef8ba75f627",
+      "members": [
+        {
+          "name_hash": "4f33fbc2",
+          "alternatives": [
+            [
+              "80d0a3f0"
+            ],
+            [
+              "80d0a3f0"
+            ],
+            [
+              "80d0a3f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 72,
+      "name": "sq_gate_taken_named_major_support",
+      "definition_tag": "80d0a346",
+      "definition_sha256": "44f29946adeba31345e0a1b00973d47b6d234d9e03d232ab50f79fb898747ec4",
+      "members": [
+        {
+          "name_hash": "0a6f29b7",
+          "alternatives": [
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ],
+            [
+              "80d1aa9b"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 73,
+      "name": "sq_foyer_vex_faction_fight",
+      "definition_tag": "80d0a347",
+      "definition_sha256": "98acacf538495e547ed4f9ccefc1b7484146e05daac4d08f0bf7701899a6dccf",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d13a0e",
+              "80d1333f"
+            ],
+            [
+              "80d13a0e",
+              "80d1333f"
+            ],
+            [
+              "80d13a0e",
+              "80d1333f"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 75,
+      "name": "sq_foyer_vex_anchor_1",
+      "definition_tag": "80d0a349",
+      "definition_sha256": "7bdba7ed55e59a17aced2041fa013b6ac26467dbc87d8960fc89bbb08bb3d5f5",
+      "members": [
+        {
+          "name_hash": "92137622",
+          "alternatives": [
+            [
+              "80d13a99"
+            ],
+            [
+              "80d13a99"
+            ],
+            [
+              "80d13a99"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 76,
+      "name": "sq_foyer_vex_anchor_2",
+      "definition_tag": "80d0a34a",
+      "definition_sha256": "346792d45123db227f3eb3b96a3e0e73351c42eeda7dd345266cc4e7d243bc7b",
+      "members": [
+        {
+          "name_hash": "92137622",
+          "alternatives": [
+            [
+              "80d13a99"
+            ],
+            [
+              "80d13a99"
+            ],
+            [
+              "80d13a99"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 77,
+      "name": "sq_foyer_vex_anchor_3",
+      "definition_tag": "80d0a34b",
+      "definition_sha256": "11effe50b65e70203f3962f1a6dd5fef90cd4ef831d8a82c918e66c0f7593332",
+      "members": [
+        {
+          "name_hash": "92137622",
+          "alternatives": [
+            [
+              "80d12491"
+            ],
+            [
+              "80d12491"
+            ],
+            [
+              "80d12491"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 78,
+      "name": "sq_foyer_vex_support",
+      "definition_tag": "80d0a34c",
+      "definition_sha256": "6b2fe2addd38e5679ba97f9abf1b87ff7daedee28e4437d071d00c4e4f466707",
+      "members": [
+        {
+          "name_hash": "582c77bf",
+          "alternatives": [
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 79,
+      "name": "sq_reactor_vex_intro",
+      "definition_tag": "80d0a34d",
+      "definition_sha256": "5bf9b0df106c2a27f7c58455fe4d4ba5dc9894a0eabd247e3e7b305985a5ccf7",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d13926",
+              "80d1333f"
+            ],
+            [
+              "80d13926",
+              "80d1333f"
+            ],
+            [
+              "80d13926",
+              "80d1333f"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 80,
+      "name": "sq_reactor_vex_boss",
+      "definition_tag": "80d0a34e",
+      "definition_sha256": "f6476721c3154484a201765ec0c76be7732a7789d4dd9be643d5cfaaf2aac8bf",
+      "members": [
+        {
+          "name_hash": "5cfe4c22",
+          "alternatives": [
+            [
+              "80d1346a"
+            ],
+            [
+              "80d1346a"
+            ],
+            [
+              "80d1346a"
+            ]
+          ]
+        },
+        {
+          "name_hash": "92f2f49e",
+          "alternatives": [
+            [
+              "80d0a47a"
+            ],
+            [
+              "80d0a47a"
+            ],
+            [
+              "80d0a47a"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 82,
+      "name": "sq_reactor_vex_reinforcements[0]",
+      "definition_tag": "80d0a34f",
+      "definition_sha256": "55255dbfb466af1c4c819e7dd44f62fd839a30f41c81b126ef57ed3cc29c75f8",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "a21827b6",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 83,
+      "name": "sq_reactor_vex_reinforcements[1]",
+      "definition_tag": "80d0a350",
+      "definition_sha256": "8541436eb6932be60ed5bb059f420f30af7b3f54e1679f34e1e50bb9491d65b5",
+      "members": [
+        {
+          "name_hash": "ad4194d6",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        },
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 84,
+      "name": "sq_reactor_vex_reinforcements[2]",
+      "definition_tag": "80d0a351",
+      "definition_sha256": "8db2766cf64715981217012b54e3046f7296c9b5436e59151233c571b5e2ab48",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ],
+            [
+              "80d1333f",
+              "80d1333f"
+            ]
+          ]
+        },
+        {
+          "name_hash": "ad4194d5",
+          "alternatives": [
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ],
+            [
+              "80d13a0e"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 85,
+      "name": "sq_reactor_vex_boss_support[0]",
+      "definition_tag": "80d0a352",
+      "definition_sha256": "f6f0f6b3d67b492595c0f57fafe8778b6e945f482c8ca8165693f4f8b3e99ebd",
+      "members": [
+        {
+          "name_hash": "2a682c12",
+          "alternatives": [
+            [
+              "80d0a47a"
+            ],
+            [
+              "80d0a47a"
+            ],
+            [
+              "80d0a47a"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 86,
+      "name": "sq_reactor_vex_boss_support[1]",
+      "definition_tag": "80d0a353",
+      "definition_sha256": "33b0c75d5a29ba015d2c912c4237f6b91543162b6d280da379b60f1db41aaf80",
+      "members": [
+        {
+          "name_hash": "6116e417",
+          "alternatives": [
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ],
+            [
+              "80d13361"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 94,
+      "name": "pf_penthouse_blight[0].sq_taken",
+      "definition_tag": "80d0a354",
+      "definition_sha256": "3a3c39746d2aad1a2ca2b1525b0dc94a186a5ef342a3537be989aea6ebf2a877",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 97,
+      "name": "pf_penthouse_blight[1].sq_taken",
+      "definition_tag": "80d0a355",
+      "definition_sha256": "e986a345916919be4d4e9c7c47e0ec7768e225969793ccc111cd352b165fab99",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 100,
+      "name": "pf_penthouse_blight[2].sq_taken",
+      "definition_tag": "80d0a356",
+      "definition_sha256": "b76250680a007c7533712be04466380646067fc4c1545b0b49430126a5b0f041",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 103,
+      "name": "pf_gate_blight[0].sq_taken",
+      "definition_tag": "80d0a357",
+      "definition_sha256": "93182a1f1d4856b30fcc5a74a28f9d3fc825e9498db5eb7ff46030bee576e39b",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 106,
+      "name": "pf_gate_blight[1].sq_taken",
+      "definition_tag": "80d0a358",
+      "definition_sha256": "b3dc093d792ad37748e63700aac84091ad36948dff176669ab23bb62253bedee",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 109,
+      "name": "pf_gate_blight[2].sq_taken",
+      "definition_tag": "80d0a359",
+      "definition_sha256": "212eb0ccadbe04f8fb8ea59b75c35cd0e3966cfc7a8214cc8d1044392951f95f",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 112,
+      "name": "pf_gate_blight[3].sq_taken",
+      "definition_tag": "80d0a35a",
+      "definition_sha256": "a33a41891fccf7c0448ab4f565c3f4123b98e46fe3c8925511f4311a1ddca3e1",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 113,
+      "name": "pf_gate_replicant_blight_spawn.sq_taken",
+      "definition_tag": "80d0a35b",
+      "definition_sha256": "7fefab76826f0a27a50412cb1f1bbda5bde707c8733396279ce590587f54551a",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 115,
+      "name": "pf_gate_miniboss_spawn_1.sq_taken",
+      "definition_tag": "80d0a35c",
+      "definition_sha256": "c8154eb5f332a71cb8d6291aae49a62f32e4d4b682bef5aeed4c2f2a6455cc00",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 117,
+      "name": "pf_gate_miniboss_spawn_2.sq_taken",
+      "definition_tag": "80d0a35d",
+      "definition_sha256": "5bee7bc701a748e454650bb3fea6883974559d20d43d8eb923a30c1585362422",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 119,
+      "name": "pf_gate_miniboss_support_spawn_1.sq_taken",
+      "definition_tag": "80d0a35e",
+      "definition_sha256": "f0be4d559cf3fafb6ec5d0c0123362a45b69c2a5c842bf05be0b65668ca20707",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 121,
+      "name": "pf_gate_miniboss_support_spawn_2.sq_taken",
+      "definition_tag": "80d0a35f",
+      "definition_sha256": "eb7e3f6bc7dd749f6028400d2a08bc7cfc5a678367cbdbccd54a12cab3802fee",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 123,
+      "name": "pf_gate_miniboss_support_spawn_3.sq_taken",
+      "definition_tag": "80d0a360",
+      "definition_sha256": "36b838079e24007b7675875a34bf238d5fa8f3efab9cc81fd658fa0728705070",
+      "members": []
+    },
+    {
+      "key": "b3175896",
+      "index": 125,
+      "name": "pf_reactor_vex_cloud[0]._cloud_squad",
+      "definition_tag": "80d0a361",
+      "definition_sha256": "4dce8003cd3440874b536f286855032d03056731ce4d0ed16318e7db8d49d126",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 127,
+      "name": "pf_reactor_vex_cloud[1]._cloud_squad",
+      "definition_tag": "80d0a362",
+      "definition_sha256": "d7dd8083b41b4cdc4bf388923899727869d07197db067e01e5a0d98a10ab66c7",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 129,
+      "name": "pf_reactor_vex_cloud[2]._cloud_squad",
+      "definition_tag": "80d0a363",
+      "definition_sha256": "ff343866d5f4b788e0b6f362dc4fd753af083c430e5ce2a5fe314aad0059e914",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 131,
+      "name": "pf_reactor_vex_cloud[3]._cloud_squad",
+      "definition_tag": "80d0a364",
+      "definition_sha256": "0503e1052afb9eb78bb939f592465b9f73c72a45c8400e6916bbb899c4dc51d0",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b3175896",
+      "index": 133,
+      "name": "pf_reactor_vex_cloud[4]._cloud_squad",
+      "definition_tag": "80d0a365",
+      "definition_sha256": "2f54a3418315ab4500e8b1937342899061b375ad1d9e8fa78687785d710938d7",
+      "members": [
+        {
+          "name_hash": "5080a014",
+          "alternatives": [
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ],
+            [
+              "80d139f0"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "blight": {
+    "portal_template": "80d0bf9a",
+    "portal_components": [
+      "80d1aac5",
+      "80aad031",
+      "80aad783",
+      "80d0bf9f",
+      "816576fb",
+      "816576fc",
+      "80aad2ae",
+      "80d1aac8"
+    ],
+    "polyp_template": "80d0b308",
+    "polyp_components": [
+      "80d0b309",
+      "80d0b30b",
+      "80d0b30c",
+      "80aad785",
+      "80aabd1c",
+      "80d0b310",
+      "80d0b311",
+      "80d0b312",
+      "80aad783",
+      "80d0b30d",
+      "80d0b30e",
+      "80d0b313",
+      "80d0b30f",
+      "80d0b314",
+      "80d0b648",
+      "80aad2ae",
+      "80d0b30a"
+    ],
+    "damage_component": "80d0b30c",
+    "damage_sha256": "ef7b379383c8bd83181d7cea64bd33c361ae88449177d9d95a6feaa26a5a677a",
+    "damage": {
+      "base_vitality": 450.0,
+      "sections": [
+        {
+          "offset": 2336,
+          "name_hash": "4cf9b596",
+          "kind": 0,
+          "default_damage_scale": 1.0,
+          "rules": [],
+          "responses": [
+            {
+              "offset": 2544,
+              "name_hash": "1678ec10",
+              "unknown_04": 0.0,
+              "vitality_threshold": 0.0,
+              "crossing_mode": 1,
+              "crossing_direction": "decreasing",
+              "once_per_component": true,
+              "unknown_0d": "000000",
+              "filter_unresolved": true,
+              "actions": [
+                {
+                  "offset": 2716,
+                  "schema": "80802461",
+                  "unresolved": true,
+                  "unknown_00": "00000000",
+                  "entity": "80d0b315",
+                  "kind": "replace_retained_child",
+                  "child_slot": 0,
+                  "use_damage_instigator": false
+                },
+                {
+                  "offset": 2736,
+                  "schema": "80802375",
+                  "unresolved": false,
+                  "kind": "damage_death_request",
+                  "request_death": true,
+                  "suppress_if_already_dead": true,
+                  "unknown_flags": 0
+                }
+              ],
+              "response_index": 0
+            }
+          ]
+        }
+      ],
+      "shield_sections": [],
+      "behaviors": [
+        {
+          "offset": 2780,
+          "schema": "808026c9",
+          "unresolved": true
+        },
+        {
+          "offset": 2788,
+          "schema": "80802374",
+          "unresolved": true
+        }
+      ]
+    }
+  },
+  "fixed_identities": [
+    {
+      "squad": "sq_gate04_flayer1",
+      "squad_index": 25,
+      "definition": "80d0a1fe",
+      "sha256": "e38fba1db6daee3d01e86a50b4b51811ce874588a6cbbd9d6d493d1ebd0d0d75",
+      "identities": [
+        {
+          "member": "351ff17b",
+          "combatants": [
+            "11a5959f"
+          ]
+        }
+      ]
+    },
+    {
+      "squad": "sq_gate04_flayer2",
+      "squad_index": 27,
+      "definition": "80d0a1ff",
+      "sha256": "65fcf9e86810158267f524eacc2c6a061ad35890f13cef43bdc8269abeb71086",
+      "identities": [
+        {
+          "member": "74972524",
+          "combatants": [
+            "11a5959e"
+          ]
+        }
+      ]
+    },
+    {
+      "squad": "sq_gate04_flayer3",
+      "squad_index": 29,
+      "definition": "80d0a200",
+      "sha256": "6070a19070bdb940990f3370c4da9211725bd0ca5472857ea04fb5ba64ddefb2",
+      "identities": [
+        {
+          "member": "f4342b1b",
+          "combatants": [
+            "11a5959d"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -256,7 +256,7 @@ class InactivityAssistTests(unittest.TestCase):
         self.assertLess(assist.EXTENDED_MS, 2**31)
         self.assertEqual(assist.EXTENDED_MS, 12 * 60 * 60 * 1000)
         fixture = json.loads((Path(__file__).resolve().parents[2]
-                              / "captures/rpcs3/analysis/20261009-client-inactivity"
+                              / "testdata/research/rpcs3/analysis/20261009-client-inactivity"
                               / "native-input-watchdog-contract.json").read_text())
         for address, opcode in assist.TIMER_OPCODES.items():
             matches = []

@@ -15,7 +15,7 @@ import (
 
 func ordinaryPreloadCapturedRequest(t *testing.T, session *Session, frame int) SelectedAccountRequest {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-earth-native-recovery/ordinary-preload-boundary.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-earth-native-recovery/ordinary-preload-boundary.json")
 	if err != nil {
 		t.Fatal(err)
 	}

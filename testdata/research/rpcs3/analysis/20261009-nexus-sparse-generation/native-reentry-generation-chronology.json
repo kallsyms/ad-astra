@@ -1,0 +1,2862 @@
+{
+  "format_version": 1,
+  "scope": "Independent raw C06 and selected S05 authority chronology for ordinary Nexus306 re-entry. No serving-state mutation or inferred native generation.",
+  "source": {
+    "path": ".d1/runlogs/nexus-ordinary-trial7/trace-through-first-servitor.jsonl",
+    "sha256": "4f65872f44631e5f4a09343b428257fa79e15edc426567f5d125f03406b2004d",
+    "bytes": 2930555,
+    "lines": 7445,
+    "limit": "Immutable complete-frame prefix; outer selected-account/authentication envelopes are not retained in this fixture."
+  },
+  "active_binary_sha256": "24cf076d8401e17bbf911c43c987227b7be2d3a9056199eca14aa3c89bd5ef95",
+  "native_owner_provenance": {
+    "path": "captures/rpcs3/analysis/20261009-strike-trials/nexus/fresh7-ngen-entry.json",
+    "sha256": "7e71d27f5dedede224c6a51a6f8ac4c303432dcaadfb2e72b159412dc74823be",
+    "instance": "nexus-13f7f5cad8b5e6924a7e971e920899bd",
+    "pid": 780048,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "guardian_full_owner": 1828421639,
+    "primary_connection": 1,
+    "limit": "Native owned-player evidence and stream connection are independently retained; the sensor wire does not repeat the dynamic guardian owner in each record."
+  },
+  "decoder": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "native_reader": "tools/offline_schema_record.py",
+    "native_reader_sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "serving_inspector": ".d1/bin/d1-sensor-inspect-parent",
+    "serving_inspector_sha256": "d75564dd9997a22b6278ad7ea32f8458ce9209641aa1c83e4f1a70801e966367",
+    "full_c06_counts": {
+      "c06_frames": 425,
+      "c06_records": 694,
+      "s05_frames": 2264
+    },
+    "matching_records": 147,
+    "independent_scalar_comparisons": 147,
+    "failures": []
+  },
+  "sensor_catalog": {
+    "path": "v2/internal/bap/content/nexus_sensor_catalog.json",
+    "sha256": "a05e4cdfe431dbd3701ae086de82f913b04447a822a191ade2d693d04c9cd36e"
+  },
+  "sensor": {
+    "key": "0a302429",
+    "variant": 1,
+    "required_index": 13,
+    "sibling_indices": [
+      14,
+      15
+    ],
+    "sense_schema": "80800357",
+    "authority_schema": "8080071e"
+  },
+  "native_descriptors": {
+    "80800357": [
+      {
+        "field_index": 0,
+        "native_offset": "0",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 1,
+        "native_offset": "4",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 2,
+        "native_offset": "8",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 3,
+        "native_offset": "c",
+        "type_id": 5,
+        "bit_width": 6,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 4,
+        "native_offset": "10",
+        "type_id": 11,
+        "bit_width": 1157562368,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000007"
+      },
+      {
+        "field_index": 5,
+        "native_offset": "14",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 6,
+        "native_offset": "18",
+        "type_id": 3,
+        "bit_width": 2,
+        "optional": false,
+        "nested_schema": "ffffffff",
+        "aux0": "00000001",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 7,
+        "native_offset": "19",
+        "type_id": 3,
+        "bit_width": 3,
+        "optional": false,
+        "nested_schema": "ffffffff",
+        "aux0": "00000001",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 8,
+        "native_offset": "1a",
+        "type_id": 2,
+        "bit_width": 0,
+        "optional": false,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 9,
+        "native_offset": "1b",
+        "type_id": 2,
+        "bit_width": 0,
+        "optional": false,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 10,
+        "native_offset": "1c",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "80804252",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 11,
+        "native_offset": "40",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "8080439f",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      }
+    ],
+    "8080071e": [
+      {
+        "field_index": 0,
+        "native_offset": "0",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "808004b1",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 1,
+        "native_offset": "8",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "808004b1",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 2,
+        "native_offset": "10",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "808044cc",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 3,
+        "native_offset": "2c",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "80805b79",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 4,
+        "native_offset": "40",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "808015e1",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 5,
+        "native_offset": "44",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 6,
+        "native_offset": "48",
+        "type_id": 9,
+        "bit_width": 32,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 7,
+        "native_offset": "4c",
+        "type_id": 9,
+        "bit_width": 32,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 8,
+        "native_offset": "50",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "808004b1",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 9,
+        "native_offset": "58",
+        "type_id": 1,
+        "bit_width": 0,
+        "optional": true,
+        "nested_schema": "808004b1",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 10,
+        "native_offset": "60",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 11,
+        "native_offset": "64",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 12,
+        "native_offset": "68",
+        "type_id": 5,
+        "bit_width": 6,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000001",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 13,
+        "native_offset": "6c",
+        "type_id": 5,
+        "bit_width": 5,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000001",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 14,
+        "native_offset": "70",
+        "type_id": 5,
+        "bit_width": 31,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 15,
+        "native_offset": "74",
+        "type_id": 3,
+        "bit_width": 2,
+        "optional": false,
+        "nested_schema": "ffffffff",
+        "aux0": "00000001",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 16,
+        "native_offset": "75",
+        "type_id": 3,
+        "bit_width": 3,
+        "optional": false,
+        "nested_schema": "ffffffff",
+        "aux0": "00000001",
+        "aux1": "00000000"
+      },
+      {
+        "field_index": 17,
+        "native_offset": "78",
+        "type_id": 9,
+        "bit_width": 32,
+        "optional": true,
+        "nested_schema": "ffffffff",
+        "aux0": "00000000",
+        "aux1": "00000000"
+      }
+    ]
+  },
+  "findings": [
+    "Generation1 seed is explicit for13/14/15 at frame5350/sequence1.",
+    "Sensor13 reaches sequence39 at frame5526 before returning to Commons.",
+    "S05 frame5810 resets all three authority records while carrying generation1; frame5821 publishes generation2 before C06 frame5829.",
+    "C06 frame5829 explicitly seeds generation2/sequence1 for all three sensors.",
+    "Every subsequent selected sensor13 C06 through sequence103 omits generation; omission is not zero or permission to adopt current authority.",
+    "Final sequence103 explicitly has reference-matched count0 and consumed quota1; quota is not by itself proof of an owned kill.",
+    "All matching records use primary connection1. No C0E or later C03 appears in this prefix; C19/C20 map-control traffic is retained without assigning an in-memory core lifetime."
+  ],
+  "selected_c06_frames": [
+    {
+      "line": 5354,
+      "frame": 5350,
+      "time": 1791559511.8233025,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "00214604852160003000000038000000000000001000000007010054e900000003000000007f000001000000010000000000000001000000030000000000000000000000030a3024290900038400000000000000000000000030a3024290500058000000120c212ca0000000200000000000000030a302429050007800000011fe4b2800000008000000000000000c28c090a41400243fc96700000001000000010000000000000001851812148280058096900000001000000010000000100000000000000018518121482800687f92d200000002000000020000000200000000000000030a30242905000f0ff25a40000000400000004000000040000000000000006146048520a00220259c00000004000000040000000000000006146048520a00261fe4b2800000008000000000000000c28c090a41400543fc967000000010000000100000000000000018518121482800b809650000000100000000000000018518121482800c87f92ca0000000200000000000000030a30242905001b800000011fe4b18000000000000000c28c090a414007600000004096300000000000000018518121482800fc00000008ff258c0000000000000006146048520a00421fe4b18000000000000000c28c090a414008c3fc96300000000000000018518121482801287f92c600000000000000030a3024290500270ff258c0000000000000006146048520a00521fe4b18000000000000000e5d0e342414000c3fc9630000000000000001cba1c68482800287f92c6000000000000000397438d090500070ff258c00000000000000072e871a120a00121fe4b18000000000000000e5d0e342414002c3fc963000000000000000100",
+      "body_sha256": "8f1cddc78f22530c8d5c93685176c2908755d67f6e25043ded016daf20d38496",
+      "decoded_records": 26,
+      "padding_bits": 7,
+      "records": [
+        {
+          "line": 5354,
+          "frame": 5350,
+          "time": 1791559511.8233025,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 13,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 1,
+          "prefix": 0,
+          "record_start_bit": 3020,
+          "field_start_bit": 3076,
+          "field_end_bit": 3165,
+          "record_end_bit": 3197,
+          "generation_present": true,
+          "generation": 1,
+          "present_native_paths": {
+            "0": 1,
+            "10": 127,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483648
+          }
+        },
+        {
+          "line": 5354,
+          "frame": 5350,
+          "time": 1791559511.8233025,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 14,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 14,
+          "sequence": 1,
+          "prefix": 0,
+          "record_start_bit": 3198,
+          "field_start_bit": 3254,
+          "field_end_bit": 3336,
+          "record_end_bit": 3368,
+          "generation_present": true,
+          "generation": 1,
+          "present_native_paths": {
+            "0": 1,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483648
+          }
+        },
+        {
+          "line": 5354,
+          "frame": 5350,
+          "time": 1791559511.8233025,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 15,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 15,
+          "sequence": 1,
+          "prefix": 0,
+          "record_start_bit": 3369,
+          "field_start_bit": 3425,
+          "field_end_bit": 3514,
+          "record_end_bit": 3546,
+          "generation_present": true,
+          "generation": 1,
+          "present_native_paths": {
+            "0": 1,
+            "10": 127,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483648
+          }
+        }
+      ]
+    },
+    {
+      "line": 5530,
+      "frame": 5526,
+      "time": 1791559571.4063396,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "002146048520a0036025408600000000001380",
+      "body_sha256": "82029034545a4e42957714eef038bd472c5f8d3202f784edb8d948bf055e9aff",
+      "decoded_records": 1,
+      "padding_bits": 6,
+      "records": [
+        {
+          "line": 5530,
+          "frame": 5526,
+          "time": 1791559571.4063396,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 0,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 39,
+          "prefix": 0,
+          "record_start_bit": 11,
+          "field_start_bit": 67,
+          "field_end_bit": 113,
+          "record_end_bit": 145,
+          "generation_present": false,
+          "generation": null,
+          "present_native_paths": {
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "40[6].4": 6
+          }
+        }
+      ]
+    },
+    {
+      "line": 5833,
+      "frame": 5829,
+      "time": 1791559701.1820526,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "0032e871a120a00120258c00000000000000072e871a120a00161fe4b18000000000000000e5d0e342414001c3fc963000000000000000185181214858000c0000000e000000000000000400000001c040153a40000000c00000001fc0000040000000400000000000000040000000c00000000000000000000000c28c090a424000e10000000000000000000000000c28c090a4140016000000084212ca0000000200000000000000030a302429050007800000021fe4b2800000008000000000000000c28c090a41400243fc967000000010000000100000000000000018518121482800587f92d200000002000000020000000200000000000000030a30242905000d0ff25a40000000400000004000000040000000000000006146048520a001e1fe4b48000000080000000800000008000000000000000c28c090a41400443fc967000000010000000100000000000000018518121482800987f92ca0000000200000000000000030a3024290500150ff259c00000004000000040000000000000006146048520a002e1fe4b2800000008000000000000000c28c090a41400643fc9650000000100000000000000018518121482800dc00000010ff258c0000000000000006146048520a003b000000043fc96300000000000000018518121482800fc00000010ff258c0000000000000006146048520a00421fe4b18000000000000000c28c090a414008c3fc96300000000000000018518121482801287f92c600000000000000030a3024290500270ff258c0000000000000006146048520a00521fe4b18000000000000000e5d0e342414000c3fc9630000000000000001cba1c68482800287f92c60000000000000002",
+      "body_sha256": "9e3f2a93141736ead97f6c2b1c48f1085fb81b5cad31dfef283b3a61237693ac",
+      "decoded_records": 26,
+      "padding_bits": 0,
+      "records": [
+        {
+          "line": 5833,
+          "frame": 5829,
+          "time": 1791559701.1820526,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 16,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 1,
+          "prefix": 0,
+          "record_start_bit": 3469,
+          "field_start_bit": 3525,
+          "field_end_bit": 3614,
+          "record_end_bit": 3646,
+          "generation_present": true,
+          "generation": 2,
+          "present_native_paths": {
+            "0": 2,
+            "10": 127,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483648
+          }
+        },
+        {
+          "line": 5833,
+          "frame": 5829,
+          "time": 1791559701.1820526,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 17,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 14,
+          "sequence": 1,
+          "prefix": 0,
+          "record_start_bit": 3647,
+          "field_start_bit": 3703,
+          "field_end_bit": 3792,
+          "record_end_bit": 3824,
+          "generation_present": true,
+          "generation": 2,
+          "present_native_paths": {
+            "0": 2,
+            "10": 127,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483648
+          }
+        },
+        {
+          "line": 5833,
+          "frame": 5829,
+          "time": 1791559701.1820526,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 18,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 15,
+          "sequence": 1,
+          "prefix": 0,
+          "record_start_bit": 3825,
+          "field_start_bit": 3881,
+          "field_end_bit": 3970,
+          "record_end_bit": 4002,
+          "generation_present": true,
+          "generation": 2,
+          "present_native_paths": {
+            "0": 2,
+            "10": 127,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483648
+          }
+        }
+      ]
+    },
+    {
+      "line": 5834,
+      "frame": 5830,
+      "time": 1791559701.1838722,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "0032e871a120a00121fe4a00000001428c090a424000e12000000000000000000000001428c090a414001c22094000000028518121482800d842128000000040",
+      "body_sha256": "bf8a467068ff830361cffa8505f28d541b12f76f61d4cf40219c901fa0f2aa58",
+      "decoded_records": 4,
+      "padding_bits": 4,
+      "records": [
+        {
+          "line": 5834,
+          "frame": 5830,
+          "time": 1791559701.1838722,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 3,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 2,
+          "prefix": 0,
+          "record_start_bit": 397,
+          "field_start_bit": 453,
+          "field_end_bit": 475,
+          "record_end_bit": 507,
+          "generation_present": false,
+          "generation": null,
+          "present_native_paths": {
+            "10": 4,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1
+          }
+        }
+      ]
+    },
+    {
+      "line": 5991,
+      "frame": 5987,
+      "time": 1791559762.3769255,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "002146048520a0036025408300000000001380",
+      "body_sha256": "70785dff537c3933ae837de56e04d48f173f9c561275cc33015e259c6e188a05",
+      "decoded_records": 1,
+      "padding_bits": 6,
+      "records": [
+        {
+          "line": 5991,
+          "frame": 5987,
+          "time": 1791559762.3769255,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 0,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 39,
+          "prefix": 0,
+          "record_start_bit": 11,
+          "field_start_bit": 67,
+          "field_end_bit": 113,
+          "record_end_bit": 145,
+          "generation_present": false,
+          "generation": null,
+          "present_native_paths": {
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1,
+            "40[6].4": 3
+          }
+        }
+      ]
+    },
+    {
+      "line": 5996,
+      "frame": 5992,
+      "time": 1791559763.2098362,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "002146048520a00361044a0000001400",
+      "body_sha256": "17e745c89c340126eba291a4e49384c10e201cf98c104bb3a99084387dae3e56",
+      "decoded_records": 1,
+      "padding_bits": 6,
+      "records": [
+        {
+          "line": 5996,
+          "frame": 5992,
+          "time": 1791559763.2098362,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 0,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 40,
+          "prefix": 0,
+          "record_start_bit": 11,
+          "field_start_bit": 67,
+          "field_end_bit": 89,
+          "record_end_bit": 121,
+          "generation_present": false,
+          "generation": null,
+          "present_native_paths": {
+            "10": 2,
+            "18": 1,
+            "19": 1,
+            "1a": 0,
+            "1b": 1
+          }
+        }
+      ]
+    },
+    {
+      "line": 6805,
+      "frame": 6801,
+      "time": 1791560100.8347712,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "002146048520a0036033421000000000003300",
+      "body_sha256": "0b3649bedfd6b793c79be5e458a9f41bada3e9471560c582dd775b37c7c94278",
+      "decoded_records": 1,
+      "padding_bits": 6,
+      "records": [
+        {
+          "line": 6805,
+          "frame": 6801,
+          "time": 1791560100.8347712,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 0,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 102,
+          "prefix": 0,
+          "record_start_bit": 11,
+          "field_start_bit": 67,
+          "field_end_bit": 113,
+          "record_end_bit": 145,
+          "generation_present": false,
+          "generation": null,
+          "present_native_paths": {
+            "18": 1,
+            "19": 4,
+            "1a": 1,
+            "1b": 1,
+            "40[4].4": 4
+          }
+        }
+      ]
+    },
+    {
+      "line": 6967,
+      "frame": 6963,
+      "time": 1791560169.2551746,
+      "connection": 1,
+      "direction": "client_to_server",
+      "request_kind": 6,
+      "body_hex": "003e52443ea3600130000000f02393b8b9296607c4650f0400005972c78904000001088000000000000000000000000600000800000000000000d85181214848001d3410000012492400000000000000000026146048520a0036207f95c600000004000000ce",
+      "body_sha256": "bdee4c2254a6ec4746971adcf345aecce419df9a1d46a514b3c47536bbea249e",
+      "decoded_records": 3,
+      "padding_bits": 0,
+      "records": [
+        {
+          "line": 6967,
+          "frame": 6963,
+          "time": 1791560169.2551746,
+          "connection": 1,
+          "direction": "client_to_server",
+          "request_kind": 6,
+          "record_index": 2,
+          "key": "0a302429",
+          "variant": 1,
+          "index": 13,
+          "sequence": 103,
+          "prefix": 0,
+          "record_start_bit": 663,
+          "field_start_bit": 719,
+          "field_end_bit": 783,
+          "record_end_bit": 815,
+          "generation_present": false,
+          "generation": null,
+          "present_native_paths": {
+            "c": 0,
+            "10": 127,
+            "18": 1,
+            "19": 2,
+            "1a": 1,
+            "1b": 1,
+            "1c.0": 1,
+            "1c.4[0].4": 2147483649
+          }
+        }
+      ]
+    }
+  ],
+  "all_selected_record_chronology": [
+    {
+      "frame": 5350,
+      "time": 1791559511.8233025,
+      "connection": 1,
+      "index": 13,
+      "sequence": 1,
+      "generation_present": true,
+      "generation": 1
+    },
+    {
+      "frame": 5350,
+      "time": 1791559511.8233025,
+      "connection": 1,
+      "index": 14,
+      "sequence": 1,
+      "generation_present": true,
+      "generation": 1
+    },
+    {
+      "frame": 5350,
+      "time": 1791559511.8233025,
+      "connection": 1,
+      "index": 15,
+      "sequence": 1,
+      "generation_present": true,
+      "generation": 1
+    },
+    {
+      "frame": 5351,
+      "time": 1791559511.8294604,
+      "connection": 1,
+      "index": 13,
+      "sequence": 2,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5351,
+      "time": 1791559511.8294604,
+      "connection": 1,
+      "index": 14,
+      "sequence": 2,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5361,
+      "time": 1791559520.1573694,
+      "connection": 1,
+      "index": 13,
+      "sequence": 3,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5366,
+      "time": 1791559520.3873205,
+      "connection": 1,
+      "index": 13,
+      "sequence": 4,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5370,
+      "time": 1791559520.8128972,
+      "connection": 1,
+      "index": 13,
+      "sequence": 5,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5371,
+      "time": 1791559520.8164852,
+      "connection": 1,
+      "index": 13,
+      "sequence": 6,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5372,
+      "time": 1791559522.173182,
+      "connection": 1,
+      "index": 13,
+      "sequence": 7,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5374,
+      "time": 1791559522.184168,
+      "connection": 1,
+      "index": 13,
+      "sequence": 8,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5382,
+      "time": 1791559523.7578514,
+      "connection": 1,
+      "index": 13,
+      "sequence": 9,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5383,
+      "time": 1791559523.7631822,
+      "connection": 1,
+      "index": 13,
+      "sequence": 10,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5385,
+      "time": 1791559524.1579843,
+      "connection": 1,
+      "index": 13,
+      "sequence": 11,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5390,
+      "time": 1791559524.5352807,
+      "connection": 1,
+      "index": 13,
+      "sequence": 12,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5395,
+      "time": 1791559525.6085181,
+      "connection": 1,
+      "index": 13,
+      "sequence": 13,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5398,
+      "time": 1791559526.1964738,
+      "connection": 1,
+      "index": 13,
+      "sequence": 14,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5400,
+      "time": 1791559526.4065635,
+      "connection": 1,
+      "index": 13,
+      "sequence": 15,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5404,
+      "time": 1791559526.8888702,
+      "connection": 1,
+      "index": 13,
+      "sequence": 16,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5405,
+      "time": 1791559526.8943658,
+      "connection": 1,
+      "index": 13,
+      "sequence": 17,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5407,
+      "time": 1791559527.3071856,
+      "connection": 1,
+      "index": 13,
+      "sequence": 18,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5409,
+      "time": 1791559529.0899134,
+      "connection": 1,
+      "index": 13,
+      "sequence": 19,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5410,
+      "time": 1791559529.094559,
+      "connection": 1,
+      "index": 13,
+      "sequence": 20,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5413,
+      "time": 1791559529.4061863,
+      "connection": 1,
+      "index": 13,
+      "sequence": 21,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5414,
+      "time": 1791559529.4113185,
+      "connection": 1,
+      "index": 13,
+      "sequence": 22,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5418,
+      "time": 1791559529.7946272,
+      "connection": 1,
+      "index": 13,
+      "sequence": 23,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5419,
+      "time": 1791559529.7973838,
+      "connection": 1,
+      "index": 13,
+      "sequence": 24,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5444,
+      "time": 1791559543.1175578,
+      "connection": 1,
+      "index": 13,
+      "sequence": 25,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5446,
+      "time": 1791559543.1275725,
+      "connection": 1,
+      "index": 13,
+      "sequence": 26,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5449,
+      "time": 1791559543.4513414,
+      "connection": 1,
+      "index": 13,
+      "sequence": 27,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5450,
+      "time": 1791559543.4563174,
+      "connection": 1,
+      "index": 13,
+      "sequence": 28,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5452,
+      "time": 1791559543.7872472,
+      "connection": 1,
+      "index": 13,
+      "sequence": 29,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5463,
+      "time": 1791559545.769036,
+      "connection": 1,
+      "index": 13,
+      "sequence": 30,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5464,
+      "time": 1791559545.7752128,
+      "connection": 1,
+      "index": 13,
+      "sequence": 31,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5473,
+      "time": 1791559547.8236535,
+      "connection": 1,
+      "index": 13,
+      "sequence": 32,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5486,
+      "time": 1791559555.7670221,
+      "connection": 1,
+      "index": 13,
+      "sequence": 33,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5493,
+      "time": 1791559559.1728828,
+      "connection": 1,
+      "index": 13,
+      "sequence": 34,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5501,
+      "time": 1791559560.7265098,
+      "connection": 1,
+      "index": 13,
+      "sequence": 35,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5508,
+      "time": 1791559561.7327757,
+      "connection": 1,
+      "index": 13,
+      "sequence": 36,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5512,
+      "time": 1791559563.2671454,
+      "connection": 1,
+      "index": 13,
+      "sequence": 37,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5513,
+      "time": 1791559563.270851,
+      "connection": 1,
+      "index": 13,
+      "sequence": 38,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5526,
+      "time": 1791559571.4063396,
+      "connection": 1,
+      "index": 13,
+      "sequence": 39,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5829,
+      "time": 1791559701.1820526,
+      "connection": 1,
+      "index": 13,
+      "sequence": 1,
+      "generation_present": true,
+      "generation": 2
+    },
+    {
+      "frame": 5829,
+      "time": 1791559701.1820526,
+      "connection": 1,
+      "index": 14,
+      "sequence": 1,
+      "generation_present": true,
+      "generation": 2
+    },
+    {
+      "frame": 5829,
+      "time": 1791559701.1820526,
+      "connection": 1,
+      "index": 15,
+      "sequence": 1,
+      "generation_present": true,
+      "generation": 2
+    },
+    {
+      "frame": 5830,
+      "time": 1791559701.1838722,
+      "connection": 1,
+      "index": 13,
+      "sequence": 2,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5847,
+      "time": 1791559711.7835636,
+      "connection": 1,
+      "index": 13,
+      "sequence": 3,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5848,
+      "time": 1791559711.7849565,
+      "connection": 1,
+      "index": 13,
+      "sequence": 4,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5850,
+      "time": 1791559712.2012374,
+      "connection": 1,
+      "index": 13,
+      "sequence": 5,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5852,
+      "time": 1791559712.5729947,
+      "connection": 1,
+      "index": 13,
+      "sequence": 6,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5853,
+      "time": 1791559712.576006,
+      "connection": 1,
+      "index": 13,
+      "sequence": 7,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5854,
+      "time": 1791559712.5776377,
+      "connection": 1,
+      "index": 13,
+      "sequence": 8,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5863,
+      "time": 1791559714.087269,
+      "connection": 1,
+      "index": 13,
+      "sequence": 9,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5864,
+      "time": 1791559714.0892265,
+      "connection": 1,
+      "index": 13,
+      "sequence": 10,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5867,
+      "time": 1791559714.4177268,
+      "connection": 1,
+      "index": 13,
+      "sequence": 11,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5869,
+      "time": 1791559714.4224374,
+      "connection": 1,
+      "index": 13,
+      "sequence": 12,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5870,
+      "time": 1791559714.768391,
+      "connection": 1,
+      "index": 13,
+      "sequence": 13,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5871,
+      "time": 1791559714.7712624,
+      "connection": 1,
+      "index": 13,
+      "sequence": 14,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5873,
+      "time": 1791559715.0996628,
+      "connection": 1,
+      "index": 13,
+      "sequence": 15,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5881,
+      "time": 1791559716.132663,
+      "connection": 1,
+      "index": 13,
+      "sequence": 16,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5891,
+      "time": 1791559724.0419533,
+      "connection": 1,
+      "index": 13,
+      "sequence": 17,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5892,
+      "time": 1791559724.0436077,
+      "connection": 1,
+      "index": 13,
+      "sequence": 18,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5897,
+      "time": 1791559728.0353568,
+      "connection": 1,
+      "index": 13,
+      "sequence": 19,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5908,
+      "time": 1791559730.790139,
+      "connection": 1,
+      "index": 13,
+      "sequence": 20,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5909,
+      "time": 1791559730.7918231,
+      "connection": 1,
+      "index": 13,
+      "sequence": 21,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5912,
+      "time": 1791559731.1358566,
+      "connection": 1,
+      "index": 13,
+      "sequence": 22,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5913,
+      "time": 1791559731.1391253,
+      "connection": 1,
+      "index": 13,
+      "sequence": 23,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5915,
+      "time": 1791559731.559085,
+      "connection": 1,
+      "index": 13,
+      "sequence": 24,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5917,
+      "time": 1791559731.9379556,
+      "connection": 1,
+      "index": 13,
+      "sequence": 25,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5919,
+      "time": 1791559733.03811,
+      "connection": 1,
+      "index": 13,
+      "sequence": 26,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5922,
+      "time": 1791559733.59059,
+      "connection": 1,
+      "index": 13,
+      "sequence": 27,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5926,
+      "time": 1791559733.8393922,
+      "connection": 1,
+      "index": 13,
+      "sequence": 28,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5929,
+      "time": 1791559734.2054596,
+      "connection": 1,
+      "index": 13,
+      "sequence": 29,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5930,
+      "time": 1791559734.209025,
+      "connection": 1,
+      "index": 13,
+      "sequence": 30,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5931,
+      "time": 1791559734.210711,
+      "connection": 1,
+      "index": 13,
+      "sequence": 31,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5955,
+      "time": 1791559751.5266385,
+      "connection": 1,
+      "index": 13,
+      "sequence": 32,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5966,
+      "time": 1791559758.8249333,
+      "connection": 1,
+      "index": 13,
+      "sequence": 33,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5969,
+      "time": 1791559759.486771,
+      "connection": 1,
+      "index": 13,
+      "sequence": 34,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5972,
+      "time": 1791559760.2024403,
+      "connection": 1,
+      "index": 13,
+      "sequence": 35,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5979,
+      "time": 1791559761.3893225,
+      "connection": 1,
+      "index": 13,
+      "sequence": 36,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5980,
+      "time": 1791559761.39109,
+      "connection": 1,
+      "index": 13,
+      "sequence": 37,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5985,
+      "time": 1791559762.3721523,
+      "connection": 1,
+      "index": 13,
+      "sequence": 38,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5987,
+      "time": 1791559762.3769255,
+      "connection": 1,
+      "index": 13,
+      "sequence": 39,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 5992,
+      "time": 1791559763.2098362,
+      "connection": 1,
+      "index": 13,
+      "sequence": 40,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6011,
+      "time": 1791559771.6343176,
+      "connection": 1,
+      "index": 13,
+      "sequence": 41,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6014,
+      "time": 1791559772.0151916,
+      "connection": 1,
+      "index": 13,
+      "sequence": 42,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6021,
+      "time": 1791559775.531047,
+      "connection": 1,
+      "index": 13,
+      "sequence": 43,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6022,
+      "time": 1791559775.5354383,
+      "connection": 1,
+      "index": 13,
+      "sequence": 44,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6026,
+      "time": 1791559775.8520737,
+      "connection": 1,
+      "index": 13,
+      "sequence": 45,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6032,
+      "time": 1791559777.6326916,
+      "connection": 1,
+      "index": 13,
+      "sequence": 46,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6033,
+      "time": 1791559777.636935,
+      "connection": 1,
+      "index": 13,
+      "sequence": 47,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6034,
+      "time": 1791559777.639964,
+      "connection": 1,
+      "index": 13,
+      "sequence": 48,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6035,
+      "time": 1791559778.0319016,
+      "connection": 1,
+      "index": 13,
+      "sequence": 49,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6037,
+      "time": 1791559778.665886,
+      "connection": 1,
+      "index": 13,
+      "sequence": 50,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6041,
+      "time": 1791559780.6011279,
+      "connection": 1,
+      "index": 13,
+      "sequence": 51,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6042,
+      "time": 1791559780.6060781,
+      "connection": 1,
+      "index": 13,
+      "sequence": 52,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6043,
+      "time": 1791559780.9006069,
+      "connection": 1,
+      "index": 13,
+      "sequence": 53,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6044,
+      "time": 1791559780.9041665,
+      "connection": 1,
+      "index": 13,
+      "sequence": 54,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6045,
+      "time": 1791559781.3310199,
+      "connection": 1,
+      "index": 13,
+      "sequence": 55,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6047,
+      "time": 1791559781.6652842,
+      "connection": 1,
+      "index": 13,
+      "sequence": 56,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6052,
+      "time": 1791559782.465968,
+      "connection": 1,
+      "index": 13,
+      "sequence": 57,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6054,
+      "time": 1791559783.8151505,
+      "connection": 1,
+      "index": 13,
+      "sequence": 58,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6055,
+      "time": 1791559784.3143895,
+      "connection": 1,
+      "index": 13,
+      "sequence": 59,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6067,
+      "time": 1791559786.902397,
+      "connection": 1,
+      "index": 13,
+      "sequence": 60,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6069,
+      "time": 1791559787.3392496,
+      "connection": 1,
+      "index": 13,
+      "sequence": 61,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6073,
+      "time": 1791559788.2991002,
+      "connection": 1,
+      "index": 13,
+      "sequence": 62,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6075,
+      "time": 1791559789.1032379,
+      "connection": 1,
+      "index": 13,
+      "sequence": 63,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6076,
+      "time": 1791559789.1068902,
+      "connection": 1,
+      "index": 13,
+      "sequence": 64,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6077,
+      "time": 1791559789.469226,
+      "connection": 1,
+      "index": 13,
+      "sequence": 65,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6132,
+      "time": 1791559809.867128,
+      "connection": 1,
+      "index": 13,
+      "sequence": 66,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6133,
+      "time": 1791559809.8733456,
+      "connection": 1,
+      "index": 13,
+      "sequence": 67,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6136,
+      "time": 1791559810.2555292,
+      "connection": 1,
+      "index": 13,
+      "sequence": 68,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6146,
+      "time": 1791559814.850243,
+      "connection": 1,
+      "index": 13,
+      "sequence": 69,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6148,
+      "time": 1791559815.7997496,
+      "connection": 1,
+      "index": 13,
+      "sequence": 70,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6150,
+      "time": 1791559816.1322396,
+      "connection": 1,
+      "index": 13,
+      "sequence": 71,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6155,
+      "time": 1791559818.6520066,
+      "connection": 1,
+      "index": 13,
+      "sequence": 72,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6157,
+      "time": 1791559819.0549283,
+      "connection": 1,
+      "index": 13,
+      "sequence": 73,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6161,
+      "time": 1791559820.7492962,
+      "connection": 1,
+      "index": 13,
+      "sequence": 74,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6171,
+      "time": 1791559824.248494,
+      "connection": 1,
+      "index": 13,
+      "sequence": 75,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6172,
+      "time": 1791559824.2535393,
+      "connection": 1,
+      "index": 13,
+      "sequence": 76,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6173,
+      "time": 1791559824.7487187,
+      "connection": 1,
+      "index": 13,
+      "sequence": 77,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6479,
+      "time": 1791559964.048117,
+      "connection": 1,
+      "index": 13,
+      "sequence": 78,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6480,
+      "time": 1791559964.70054,
+      "connection": 1,
+      "index": 13,
+      "sequence": 79,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6481,
+      "time": 1791559964.705912,
+      "connection": 1,
+      "index": 13,
+      "sequence": 80,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6486,
+      "time": 1791559965.249011,
+      "connection": 1,
+      "index": 13,
+      "sequence": 81,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6497,
+      "time": 1791559970.5153024,
+      "connection": 1,
+      "index": 13,
+      "sequence": 82,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6498,
+      "time": 1791559970.521178,
+      "connection": 1,
+      "index": 13,
+      "sequence": 83,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6501,
+      "time": 1791559970.8857896,
+      "connection": 1,
+      "index": 13,
+      "sequence": 84,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6504,
+      "time": 1791559972.5353491,
+      "connection": 1,
+      "index": 13,
+      "sequence": 85,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6558,
+      "time": 1791559997.5005891,
+      "connection": 1,
+      "index": 13,
+      "sequence": 86,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6570,
+      "time": 1791560000.304116,
+      "connection": 1,
+      "index": 13,
+      "sequence": 87,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6574,
+      "time": 1791560000.9221988,
+      "connection": 1,
+      "index": 13,
+      "sequence": 88,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6575,
+      "time": 1791560001.2833848,
+      "connection": 1,
+      "index": 13,
+      "sequence": 89,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6579,
+      "time": 1791560001.6310601,
+      "connection": 1,
+      "index": 13,
+      "sequence": 90,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6583,
+      "time": 1791560003.1557581,
+      "connection": 1,
+      "index": 13,
+      "sequence": 91,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6589,
+      "time": 1791560006.6992612,
+      "connection": 1,
+      "index": 13,
+      "sequence": 92,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6590,
+      "time": 1791560006.7033794,
+      "connection": 1,
+      "index": 13,
+      "sequence": 93,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6593,
+      "time": 1791560007.21742,
+      "connection": 1,
+      "index": 13,
+      "sequence": 94,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6770,
+      "time": 1791560089.715795,
+      "connection": 1,
+      "index": 13,
+      "sequence": 95,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6771,
+      "time": 1791560089.720815,
+      "connection": 1,
+      "index": 13,
+      "sequence": 96,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6772,
+      "time": 1791560090.232735,
+      "connection": 1,
+      "index": 13,
+      "sequence": 97,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6793,
+      "time": 1791560097.4492044,
+      "connection": 1,
+      "index": 13,
+      "sequence": 98,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6794,
+      "time": 1791560098.2166681,
+      "connection": 1,
+      "index": 13,
+      "sequence": 99,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6795,
+      "time": 1791560098.601852,
+      "connection": 1,
+      "index": 13,
+      "sequence": 100,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6799,
+      "time": 1791560100.19924,
+      "connection": 1,
+      "index": 13,
+      "sequence": 101,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6801,
+      "time": 1791560100.8347712,
+      "connection": 1,
+      "index": 13,
+      "sequence": 102,
+      "generation_present": false,
+      "generation": null
+    },
+    {
+      "frame": 6963,
+      "time": 1791560169.2551746,
+      "connection": 1,
+      "index": 13,
+      "sequence": 103,
+      "generation_present": false,
+      "generation": null
+    }
+  ],
+  "selected_authority_records": [
+    {
+      "line": 5335,
+      "frame": 5331,
+      "time": 1791559511.33638,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 11,
+      "sensor_index": 13,
+      "stream_epoch": 0,
+      "stream_sequence": 24787,
+      "stream_start": true,
+      "authority_reset": true,
+      "authority_present": false,
+      "generation_present": false,
+      "generation": null,
+      "authority_consumed_bits": 2,
+      "remaining_record_bits": 1,
+      "record_bits": 3,
+      "record_payload_hex": "80",
+      "record_sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+      "source_body_sha256": "2d34cf74a7f2e787a8ba8f92fbfb4ab9aa71b7d4b928af4b0fcd86c2c942218c",
+      "authority_native_paths": {}
+    },
+    {
+      "line": 5335,
+      "frame": 5331,
+      "time": 1791559511.33638,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 12,
+      "sensor_index": 14,
+      "stream_epoch": 0,
+      "stream_sequence": 24787,
+      "stream_start": true,
+      "authority_reset": true,
+      "authority_present": false,
+      "generation_present": false,
+      "generation": null,
+      "authority_consumed_bits": 2,
+      "remaining_record_bits": 1,
+      "record_bits": 3,
+      "record_payload_hex": "80",
+      "record_sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+      "source_body_sha256": "2d34cf74a7f2e787a8ba8f92fbfb4ab9aa71b7d4b928af4b0fcd86c2c942218c",
+      "authority_native_paths": {}
+    },
+    {
+      "line": 5335,
+      "frame": 5331,
+      "time": 1791559511.33638,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 13,
+      "sensor_index": 15,
+      "stream_epoch": 0,
+      "stream_sequence": 24787,
+      "stream_start": true,
+      "authority_reset": true,
+      "authority_present": false,
+      "generation_present": false,
+      "generation": null,
+      "authority_consumed_bits": 2,
+      "remaining_record_bits": 1,
+      "record_bits": 3,
+      "record_payload_hex": "80",
+      "record_sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+      "source_body_sha256": "2d34cf74a7f2e787a8ba8f92fbfb4ab9aa71b7d4b928af4b0fcd86c2c942218c",
+      "authority_native_paths": {}
+    },
+    {
+      "line": 5346,
+      "frame": 5342,
+      "time": 1791559511.3595636,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 3,
+      "sensor_index": 13,
+      "stream_epoch": 0,
+      "stream_sequence": 24789,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c000d5300000003f1b3be1f0438890",
+      "record_sha256": "cb3051438cd17976541891b6055dc746c378e5059bb0974ae94d04ed83a8a1d7",
+      "source_body_sha256": "1adba4a4f021ec56cc39d5ce24da88b70b4d57fcb11ae6cc57051f88ec1bad9b",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32769,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 4055088671,
+        "68": 3,
+        "6c": 2,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5346,
+      "frame": 5342,
+      "time": 1791559511.3595636,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 4,
+      "sensor_index": 14,
+      "stream_epoch": 0,
+      "stream_sequence": 24789,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c00055300000003c3a992420448c90",
+      "record_sha256": "3473949e3a06163083c354c83e86d69476c0c84aeef76260b2d72a7c97fb55da",
+      "source_body_sha256": "1adba4a4f021ec56cc39d5ce24da88b70b4d57fcb11ae6cc57051f88ec1bad9b",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 3282670146,
+        "68": 4,
+        "6c": 3,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5346,
+      "frame": 5342,
+      "time": 1791559511.3595636,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 5,
+      "sensor_index": 15,
+      "stream_epoch": 0,
+      "stream_sequence": 24789,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c000553000000037f024da50489c90",
+      "record_sha256": "719d4e1382d147c7375d75212fbbd11a61ce4f2cf70dae79519153649f5c2e48",
+      "source_body_sha256": "1adba4a4f021ec56cc39d5ce24da88b70b4d57fcb11ae6cc57051f88ec1bad9b",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 2130857381,
+        "68": 8,
+        "6c": 7,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5550,
+      "frame": 5546,
+      "time": 1791559577.4155667,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 11,
+      "sensor_index": 13,
+      "stream_epoch": 0,
+      "stream_sequence": 25451,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c000d5300000003f1b3be1f0438890",
+      "record_sha256": "cb3051438cd17976541891b6055dc746c378e5059bb0974ae94d04ed83a8a1d7",
+      "source_body_sha256": "9719b0e4f3858c88ee5e0d9cf28f12474a843117ef1f7b83cf3aa600ef9f9b51",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32769,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 4055088671,
+        "68": 3,
+        "6c": 2,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5550,
+      "frame": 5546,
+      "time": 1791559577.4155667,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 12,
+      "sensor_index": 14,
+      "stream_epoch": 0,
+      "stream_sequence": 25451,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c00055300000003c3a992420448c90",
+      "record_sha256": "3473949e3a06163083c354c83e86d69476c0c84aeef76260b2d72a7c97fb55da",
+      "source_body_sha256": "9719b0e4f3858c88ee5e0d9cf28f12474a843117ef1f7b83cf3aa600ef9f9b51",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 3282670146,
+        "68": 4,
+        "6c": 3,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5550,
+      "frame": 5546,
+      "time": 1791559577.4155667,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 13,
+      "sensor_index": 15,
+      "stream_epoch": 0,
+      "stream_sequence": 25451,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c000553000000037f024da50489c90",
+      "record_sha256": "719d4e1382d147c7375d75212fbbd11a61ce4f2cf70dae79519153649f5c2e48",
+      "source_body_sha256": "9719b0e4f3858c88ee5e0d9cf28f12474a843117ef1f7b83cf3aa600ef9f9b51",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 2130857381,
+        "68": 8,
+        "6c": 7,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5814,
+      "frame": 5810,
+      "time": 1791559700.763013,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 11,
+      "sensor_index": 13,
+      "stream_epoch": 0,
+      "stream_sequence": 26687,
+      "stream_start": true,
+      "authority_reset": true,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "e146048521200048c000d5300000003f1b3be1f0438890",
+      "record_sha256": "105b5e7b938edf3af8458da58adf71bd072976e64e1885b2e6e8b89121d3ed57",
+      "source_body_sha256": "2d93351274bf8aee725cd36e592ca7343ae890bb218dce13c8ba7b883932281e",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32769,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 4055088671,
+        "68": 3,
+        "6c": 2,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5814,
+      "frame": 5810,
+      "time": 1791559700.763013,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 12,
+      "sensor_index": 14,
+      "stream_epoch": 0,
+      "stream_sequence": 26687,
+      "stream_start": true,
+      "authority_reset": true,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "e146048521200048c00055300000003c3a992420448c90",
+      "record_sha256": "804f0930704e380b4710a7deb6d4750d10d2ae0c33d5dca6014d8627be2f5ec7",
+      "source_body_sha256": "2d93351274bf8aee725cd36e592ca7343ae890bb218dce13c8ba7b883932281e",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 3282670146,
+        "68": 4,
+        "6c": 3,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5814,
+      "frame": 5810,
+      "time": 1791559700.763013,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 13,
+      "sensor_index": 15,
+      "stream_epoch": 0,
+      "stream_sequence": 26687,
+      "stream_start": true,
+      "authority_reset": true,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 1,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "e146048521200048c000553000000037f024da50489c90",
+      "record_sha256": "81e3043b34ae9631bad1557a2fe80c76fdfd96b7e60d25a287723a8fe7628867",
+      "source_body_sha256": "2d93351274bf8aee725cd36e592ca7343ae890bb218dce13c8ba7b883932281e",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 1,
+        "48": 2130857381,
+        "68": 8,
+        "6c": 7,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5825,
+      "frame": 5821,
+      "time": 1791559700.8003714,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 3,
+      "sensor_index": 13,
+      "stream_epoch": 0,
+      "stream_sequence": 26689,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 2,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c000d5300000005f2b3bfb20438890",
+      "record_sha256": "1513757495cbd3b2b4e801591f4efe83404278909cea3e254a33a8832f1cf1e6",
+      "source_body_sha256": "71e9550b1ab22af28f96e122b4de48735656eafa6e584e7781685eaafe1436eb",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32769,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 2,
+        "48": 4071866290,
+        "68": 3,
+        "6c": 2,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5825,
+      "frame": 5821,
+      "time": 1791559700.8003714,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 4,
+      "sensor_index": 14,
+      "stream_epoch": 0,
+      "stream_sequence": 26689,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 2,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c00055300000005c2a990af0448c90",
+      "record_sha256": "f4a6ff4ccfd120cca45f71a518f2b30808c8eb55d7d662654c430fcba8bafeb3",
+      "source_body_sha256": "71e9550b1ab22af28f96e122b4de48735656eafa6e584e7781685eaafe1436eb",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 2,
+        "48": 3265892527,
+        "68": 4,
+        "6c": 3,
+        "74": 1,
+        "75": 1
+      }
+    },
+    {
+      "line": 5825,
+      "frame": 5821,
+      "time": 1791559700.8003714,
+      "connection": 1,
+      "direction": "server_to_client",
+      "request_kind": 5,
+      "record_index": 5,
+      "sensor_index": 15,
+      "stream_epoch": 0,
+      "stream_sequence": 26689,
+      "stream_start": false,
+      "authority_reset": false,
+      "authority_present": true,
+      "generation_present": true,
+      "generation": 2,
+      "authority_consumed_bits": 181,
+      "remaining_record_bits": 1,
+      "record_bits": 182,
+      "record_payload_hex": "6146048521200048c000553000000057c0248ec0489c90",
+      "record_sha256": "315c6c52fe70e065aff10e4ca5c76f4892c8f36732a8b30fea1ee78690d999b1",
+      "source_body_sha256": "71e9550b1ab22af28f96e122b4de48735656eafa6e584e7781685eaafe1436eb",
+      "authority_native_paths": {
+        "0.0": 170927145,
+        "0.4": 4,
+        "0.6": 32769,
+        "2c.0": 1,
+        "2c.4[0].2": 32768,
+        "40.0": 1,
+        "40.1": 1,
+        "40.2": 1,
+        "40.3": 1,
+        "44": 2,
+        "48": 2080524524,
+        "68": 8,
+        "6c": 7,
+        "74": 1,
+        "75": 1
+      }
+    }
+  ],
+  "control_metadata": [
+    {
+      "frame": 166,
+      "time": 1791557032.64867,
+      "connection": 1,
+      "request_kind": 3
+    },
+    {
+      "frame": 247,
+      "time": 1791557052.9638152,
+      "connection": 2,
+      "request_kind": 3
+    },
+    {
+      "frame": 5316,
+      "time": 1791559511.3012505,
+      "connection": 2,
+      "request_kind": 32
+    },
+    {
+      "frame": 5317,
+      "time": 1791559511.3024461,
+      "connection": 1,
+      "request_kind": 32
+    },
+    {
+      "frame": 5319,
+      "time": 1791559511.3035898,
+      "connection": 2,
+      "request_kind": 25
+    },
+    {
+      "frame": 5537,
+      "time": 1791559577.406766,
+      "connection": 2,
+      "request_kind": 32
+    },
+    {
+      "frame": 5539,
+      "time": 1791559577.4119735,
+      "connection": 1,
+      "request_kind": 32
+    },
+    {
+      "frame": 5543,
+      "time": 1791559577.4131343,
+      "connection": 1,
+      "request_kind": 25
+    },
+    {
+      "frame": 5795,
+      "time": 1791559700.7336607,
+      "connection": 1,
+      "request_kind": 32
+    },
+    {
+      "frame": 5796,
+      "time": 1791559700.7339237,
+      "connection": 2,
+      "request_kind": 32
+    },
+    {
+      "frame": 5799,
+      "time": 1791559700.736828,
+      "connection": 2,
+      "request_kind": 25
+    }
+  ],
+  "scene_events": {
+    "path": ".d1/runlogs/nexus-ordinary-trial7/native-scenes.json",
+    "sha256": "74a5d8117c2c2c0615fc1ec87a9f7858dd3b5318f920d70909ccd8e0145f8e29",
+    "events": [
+      {
+        "revision": 4,
+        "event": {
+          "event_id": "strike/0/0/1/120/scene.ready/commons",
+          "type": "strike.scene.ready",
+          "data": {
+            "atUnixMilli": 1791557068885,
+            "epoch": 0,
+            "id": "commons",
+            "index": 120,
+            "observationEpoch": 0,
+            "scene": "commons"
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "event": {
+          "event_id": "strike/1/0/1/56/scene.ready/engineering",
+          "type": "strike.scene.ready",
+          "data": {
+            "atUnixMilli": 1791559511355,
+            "epoch": 1,
+            "id": "engineering",
+            "index": 56,
+            "observationEpoch": 0,
+            "scene": "engineering"
+          }
+        }
+      },
+      {
+        "revision": 140,
+        "event": {
+          "event_id": "strike/2/0/1/120/scene.ready/commons",
+          "type": "strike.scene.ready",
+          "data": {
+            "atUnixMilli": 1791559577532,
+            "epoch": 2,
+            "id": "commons",
+            "index": 120,
+            "observationEpoch": 0,
+            "scene": "commons"
+          }
+        }
+      },
+      {
+        "revision": 141,
+        "event": {
+          "event_id": "strike/3/0/1/56/scene.ready/engineering",
+          "type": "strike.scene.ready",
+          "data": {
+            "atUnixMilli": 1791559700795,
+            "epoch": 3,
+            "id": "engineering",
+            "index": 56,
+            "observationEpoch": 0,
+            "scene": "engineering"
+          }
+        }
+      }
+    ]
+  },
+  "owner_postkill_evidence": [
+    {
+      "path": ".d1/runlogs/nexus-ordinary-trial7/required-squad-native-generation-after-kill.json",
+      "sha256": "cedd5f39dd691d50f432c1cd008f1f80364b41e2d710e158f16ff94a2ab72340"
+    },
+    {
+      "path": ".d1/runlogs/nexus-ordinary-trial7/servitor1-real2-after-state.json",
+      "sha256": "053e4da73a219640fa807b95bcc7704dfd0e20321a220b454765ca7196b375cb"
+    }
+  ],
+  "controls": {
+    "emulator_controls": false,
+    "native_reads": false,
+    "native_writes": false,
+    "source_mutations": false
+  },
+  "limits": [
+    "S05 sensor records retain exact declared bits and decode only authority; remaining mirror/tail bits are preserved without new semantics.",
+    "Canonical decoder ELF provenance is not asserted as the actual trial ELF; the owner entry fixture supplies native runtime/build provenance.",
+    "The postkill native getter reports generation2 later; it is not used as the earlier generation seed.",
+    "Core retention/replacement and the proposed source fix are the independent reviewer lane; absence of replacement packets is not proof of every internal lifetime.",
+    "Primary connection identity and sensor key do not alone establish combat attribution. Owned kill evidence remains the exclusive native owner's separate proof."
+  ]
+}

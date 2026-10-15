@@ -105,7 +105,7 @@ func (trial *earnedCheckpointTrial) death() {
 	trial.t.Helper()
 	// The retained real player-death report independently grounds classification;
 	// its NPC identity and Asylum coordinates are irrelevant to mission policy.
-	raw, err := os.ReadFile("../../../captures/ps3/analysis/20261009-dreadnaught-trials/sunless-trial6-asylum-travel-recovery-native.json")
+	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-dreadnaught-trials/sunless-trial6-asylum-travel-recovery-native.json")
 	if err != nil {
 		trial.t.Fatal(err)
 	}

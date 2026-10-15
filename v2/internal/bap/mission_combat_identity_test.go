@@ -32,7 +32,7 @@ type combatAdmissionFixtureReport struct {
 
 func loadCombatAdmissionFixture(t *testing.T) combatAdmissionFixture {
 	t.Helper()
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-combat-admission-identity/native-serial-restart.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-combat-admission-identity/native-serial-restart.json")
 	if err != nil {
 		t.Fatal(err)
 	}

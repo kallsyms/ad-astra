@@ -1,0 +1,853 @@
+{
+  "format_version": 1,
+  "scope": "Independent admitted combat-serial restart and durable statistics receipt audit; no native writes.",
+  "owner_fixture": {
+    "path": "captures/rpcs3/analysis/20261009-earth-native-recovery/outdoor-completion.json",
+    "sha256": "d930943ea897769dda23b58a76f7540a6ed3e98a1b668307b4bd381c84cb1635"
+  },
+  "trace_sha256": "4b5e45cd2422033f4796ee8347cc531e028fae482076f94baf7c904025fb26eb",
+  "server_binary_sha256": "a9902869faf808d46007fe12cdc8754e5a4466148c107016327d9718980f1ea1",
+  "server_source_manifest_sha256": "056bcd6ba553980995cd2a2962fe9b33b46a52ee52ad03551447a876c3ed0455",
+  "decoder_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "actual_trial_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "actual_trial_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "admissions": [
+    {
+      "frame": 206,
+      "time": 1791559842.98872,
+      "connection": 1,
+      "correlation_id": "369db679",
+      "fixed_prefix_sha256": "d410413952899928f464642713c759dd4c5a11fbd2cffc7ab84aa2b97522b109",
+      "character_key": "2000000011f35ec8",
+      "connection_identity_sha256": "00cbd936bb5c10c0bb3a4c5b652a1dbb74d6541d6f82cecde2fd6e6605cfbcff",
+      "service_token_sha256": "a24ecdc9b1ec9345bbe497cf431b7eb522620544ea70dc7c4adc499a70127579",
+      "identity_sha256": "96d5a42184119a1b39d0d06097f07fe66944eea787b5a2317947e927358e74c0"
+    },
+    {
+      "frame": 14417,
+      "time": 1791566903.723854,
+      "connection": 26,
+      "correlation_id": "50b79e57",
+      "fixed_prefix_sha256": "18a2cea8b099eea70d2c01fba4e005fe99c4b70466aa629cd356f60a898cc97f",
+      "character_key": "2000000011f35ec8",
+      "connection_identity_sha256": "00cbd936bb5c10c0bb3a4c5b652a1dbb74d6541d6f82cecde2fd6e6605cfbcff",
+      "service_token_sha256": "a24ecdc9b1ec9345bbe497cf431b7eb522620544ea70dc7c4adc499a70127579",
+      "identity_sha256": "96d5a42184119a1b39d0d06097f07fe66944eea787b5a2317947e927358e74c0"
+    }
+  ],
+  "prior_reports": [
+    {
+      "frame": 3222,
+      "time": 1791560868.5777738,
+      "connection": 1,
+      "serial": "6fd1af98",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2547,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e34f9df222d14d990dfa35f3088000000047cd7b230d7fc41a60c5c3a706ad4295c7c7c0085060000030760bbba00000025c000000002012000000003420120101000000062000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea0954cfab9c28ae0472771702393b8b0000000000000000800000000000000040000000000000000109e75d11b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab49d7ea0f0d6a4ac0a4000000000000000000",
+      "incident_body_sha256": "e54b8fb0c91965bb27d5a112e301e03a5e99027813e4a12777f758abd82f2ff2",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "54cfab9c",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 4256,
+      "time": 1791561279.6959748,
+      "connection": 1,
+      "serial": "6fd1af99",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2633,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e3524df222d14d990dfa35f3288000000047cd7b230d7fc41e6ecdc39f31e74292115bc00cd060000030760bbba00000025c000000002012000000003420120101000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09f0b819f428ae0472771702393b8b00000000000000008000000000000000400000000000000001093e96f5b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "74e79f373d039e31a206c88354961d600d7288c262bc93dab7ceca41eb8d3f54",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "f0b819f4",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 4288,
+      "time": 1791561290.26947,
+      "connection": 1,
+      "serial": "6fd1af9c",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2633,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e3524df222d14d990dfa35f3888000000047cd7b230d7fc41f4b87c39fe43e42928d7fc00cd060000030760bbba00000025c000000002012000000003420120101000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09f0b819f428ae0472771702393b8b00000000000000008000000000000000400000000000000001092d7961b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "243e0b9615632f8734e12ff61b8fad0f977cb895577c5ae853d9c0415ba23710",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "f0b819f4",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 4428,
+      "time": 1791561354.1735606,
+      "connection": 1,
+      "serial": "6fd1af9d",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2633,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e3524df222d14d990dfa35f3a88000000047cd7b230d7fc41b536dc396e81d4291f51fc00cd060000030760bbba00000025c000000002012000000003420120101000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09f0b819f428ae0472771702393b8b00000000000000008000000000000000400000000000000001089bfde5b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "584b302a3475ff2f0302fb3d8a441d69da5392041097fe79430ae382f4fdb59c",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "f0b819f4",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 4432,
+      "time": 1791561356.036447,
+      "connection": 1,
+      "serial": "6fd1af9e",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2205,
+        3044,
+        1499,
+        1114,
+        2057,
+        667
+      ],
+      "incident_body_hex": "592f2e63b2cae3e344edf22eda2d40494d990dfa35f3c88000000047cd7b230d7fc41b6257c396f8b44291f73bc00d5060000030760bbba00000025c00000000201200000000342012010100000022a000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea099da31ee528ae0472771702393b8b000000000000000080000000000000004000000000000000010776470db7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab49d2f7fbae93ec05f0000000000000000000",
+      "incident_body_sha256": "3fb539bccb88f92b355a7d457df04155454246d70d965e493d307b08e8ec5061",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "9da31ee5",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 5185,
+      "time": 1791561705.619235,
+      "connection": 1,
+      "serial": "6fd1afa1",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e31495f222d14d990dfa35f4288000000047cd7b230d7fc4192cb1c3a8d18f4295b4d0c00b5060000030760bbba00000025c0000000020120000000034201201010000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b000000000000000080000000000000004000000000000000010a0321d9b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab4ad8214ca16a4ac0a4000000000000000000",
+      "incident_body_sha256": "b83aa932ba5e73396d68d03f50f1b5d11b9cc1134e2c3e83f6ce8ac659b2f2a7",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 5737,
+      "time": 1791561880.9975579,
+      "connection": 1,
+      "serial": "6fd1afa5",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        2942,
+        1910,
+        585,
+        1568,
+        53
+      ],
+      "incident_body_hex": "492f2e63b2995dbf3bb124b1001a990dfa35f4a88000000047cd7b22ff84c41b9530c3a5c1d5429280aec013d060000030760bbba00000025c000000002012000000107c201202000000001e2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea097f0881b528ee0472771702393b8b00000000000000008000000000000000400000000000000001179382fdade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab4a3f1d2b696a4ac0a4000000000000000000",
+      "incident_body_sha256": "78d50561edba26f4fbabdae6b95efa1100f5730b5cac48e10b0c698c3558bc67",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "7f0881b5",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 5739,
+      "time": 1791561881.0042682,
+      "connection": 1,
+      "serial": "6fd1afa6",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        2942,
+        1910,
+        585,
+        1568,
+        53
+      ],
+      "incident_body_hex": "492f2e63b2995dbf3bb124b1001a990dfa35f4c88000000047cd7b22ff84c41b4036c3a65305429355d2c013d060000030760bbba00000025c000000002012000000107c201202000000001e2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea097f0881b528ee0472771702393b8b00000000000000008000000000000000400000000000000001179382fdade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab4a3f1d2b696a4ac0a4000000000000000000",
+      "incident_body_sha256": "4f44945e8654a3d49a6eea429f555d8da2c6a3ec42e24ac8a9c2f3565f1dbffa",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "7f0881b5",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 5743,
+      "time": 1791561881.0124762,
+      "connection": 1,
+      "serial": "6fd1afa7",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        2942,
+        1910,
+        585,
+        1568,
+        53
+      ],
+      "incident_body_hex": "492f2e63b2995dbf3bb124b1001a990dfa35f4e88000000047cd7b22ff84c41b7cdfc3a59af74291db0dc013d060000030760bbba00000025c000000002012000000107c201202000000001e2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea097f0881b528ee0472771702393b8b00000000000000008000000000000000400000000000000001179382fdade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab4a3f1d2b696a4ac0a4000000000000000000",
+      "incident_body_sha256": "049dcbfcf8a7c6baa78a8e22fec12518ffb7193615405f0dfc6f9506d5b7ab25",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "7f0881b5",
+      "victim_direct_member": "811c9dc5"
+    }
+  ],
+  "current_reports": [
+    {
+      "frame": 16267,
+      "time": 1791568073.8568854,
+      "connection": 26,
+      "serial": "6fd1af92",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2633,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e3524df222d14d990dfa35f2488000000047cd7b230d7fc421acedc38d8e0c42c324dac00cd060000030760bbba00000025c000000002012000000003420120101000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09f0b819f428ae0472771702393b8b0000000000000000800000000000000040000000000000000108d7e575b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "c52b7bdacd1d6447a20d2c7fb4e5e5a8b065f92432a47a6c5f92cd41fa49d2cc",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "f0b819f4",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16515,
+      "time": 1791568208.4876614,
+      "connection": 26,
+      "serial": "6fd1af93",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        1568
+      ],
+      "incident_body_hex": "492f2e63b2995df7df2124b38b10190dfa35f2688000000047cd7b22ff84c421e0ddc39125d442a60c85c00cd060000030760bbba00000025c000000002012000000107c20120200000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea093152fa4528ae0472771702393b8b0000000000000000800000000000000040000000000000000117334f0dade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "ca7aaa34c934dcff7688dd3730fe229611cf3c7ef6d3d977bdb836b2a70efc1d",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "3152fa45",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16517,
+      "time": 1791568208.495812,
+      "connection": 26,
+      "serial": "6fd1af94",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        1568
+      ],
+      "incident_body_hex": "492f2e63b2995df7df2124b38b10190dfa35f2888000000047cd7b22ff84c42252d2c3917ff442a623e4c00cd060000030760bbba00000025c000000002012000000107c20120200000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea093152fa4528ae0472771702393b8b0000000000000000800000000000000040000000000000000117334f0dade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "c227fc40f39b13383cfec3d47956d8f7b0f53aefb4f386e1d48843dca99e4f5c",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "3152fa45",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16521,
+      "time": 1791568208.5089781,
+      "connection": 26,
+      "serial": "6fd1af95",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        1568
+      ],
+      "incident_body_hex": "492f2e63b2995df7df2124b38b10190dfa35f2a88000000047cd7b22ff84c421f853c39050ed42a69703c00cd060000030760bbba00000025c000000002012000000107c20120200000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea093152fa4528ae0472771702393b8b0000000000000000800000000000000040000000000000000117334f0dade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "f0bc674c66c7803153911632785d1436e3760e31126ab15be0b0aa3eba3e5abd",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "3152fa45",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16523,
+      "time": 1791568208.5137281,
+      "connection": 26,
+      "serial": "6fd1af98",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        1568
+      ],
+      "incident_body_hex": "492f2e63b2995df7df2124b38b10190dfa35f3088000000047cd7b22ff84c42250c6c390c57742a60716c00cd060000030760bbba00000025c000000002012000000107c20120200000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea093152fa4528ae0472771702393b8b0000000000000000800000000000000040000000000000000117334f0dade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "66e6e384a3aefa7566c7fb9d7a0b65c30fc741950cb9b3f9e95db28d0e4fe00f",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "3152fa45",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16528,
+      "time": 1791568208.546094,
+      "connection": 26,
+      "serial": "6fd1af99",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        1568
+      ],
+      "incident_body_hex": "492f2e63b2995df7df2124b38b10190dfa35f3288000000047cd7b22ff84c421955bc39170a842a66e6bc00cd060000030760bbba00000025c000000002012000000107c20120200000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea093152fa4528ae0472771702393b8b0000000000000000800000000000000040000000000000000117372be1ade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "17e9b11c93e77c697271d7e1051c7d33525fcbdfe99bcc337fd0804ce604ffdd",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "3152fa45",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16529,
+      "time": 1791568208.5481827,
+      "connection": 26,
+      "serial": "6fd1af9c",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        1568
+      ],
+      "incident_body_hex": "492f2e63b2995df7df2124b38b10190dfa35f3888000000047cd7b22ff84c421c53bc391e4a542a650a2c00cd060000030760bbba00000025c000000002012000000107c20120200000000224000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea093152fa4528ae0472771702393b8b0000000000000000800000000000000040000000000000000117334f0dade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d2f7fbaf5d3b8ebc000000000000000000",
+      "incident_body_sha256": "89a7c365d8cb0f6c8b54669a567b01f0b3117be97bb6ae2fb36736f6c7e4f748",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "3152fa45",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16530,
+      "time": 1791568208.5997498,
+      "connection": 26,
+      "serial": "6fd1af9d",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        658,
+        3044,
+        585,
+        1568
+      ],
+      "incident_body_hex": "412f2e63b29959495f2124b10190dfa35f3a88000000047cd7b22ff84c421e45ec38de48c42a65456c00b5060000030760bbba00000025c000000002012000000107c201202000000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b00000000000000008000000000000000400000000000000001161e9cedade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab4ad8214ca16a4ac0a400000000000000000",
+      "incident_body_sha256": "3d0957159bec379615b534f59c944dbb91dfb8ed13e2a92b9ea0ef2fc8ca8cb6",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16531,
+      "time": 1791568208.6028411,
+      "connection": 26,
+      "serial": "6fd1af9e",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        658,
+        3044,
+        585,
+        1568
+      ],
+      "incident_body_hex": "412f2e63b29959495f2124b10190dfa35f3c88000000047cd7b22ff84c422a1f7c38c859042a631a6c00b5060000030760bbba00000025c000000002012000000107c201202000000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b000000000000000080000000000000004000000000000000010d9d4d05ade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab4ad8214ca16a4ac0a400000000000000000",
+      "incident_body_sha256": "d2ee9438151ff3dc6f03f3486a5b7eafaf303ceef96b806056aadf23cc839ff3",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16535,
+      "time": 1791568208.9522576,
+      "connection": 26,
+      "serial": "6fd1afa1",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        658,
+        3044,
+        585,
+        1568
+      ],
+      "incident_body_hex": "412f2e63b29959495f2124b10190dfa35f4288000000047cd7b22ff84c4235648c38d249842a57378c00b5060000030760bbba00000025c000000002012000000107c201202000000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b000000000000000080000000000000004000000000000000010d4d0949ade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab4ad8214ca16a4ac0a400000000000000000",
+      "incident_body_sha256": "35ef77134edf80e80d21a631e450ee40a0b5e7154394b65d995939d2e9d263f9",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16625,
+      "time": 1791568264.211474,
+      "connection": 26,
+      "serial": "6fd1afa5",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e31495f222d14d990dfa35f4a88000000047cd7b230d7fc41fa692c38df2e642a5935cc00b5060000030760bbba00000025c0000000020120000000034201201010000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b0000000000000000800000000000000040000000000000000102a6dc89b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab4ad8214ca16a4ac0a4000000000000000000",
+      "incident_body_sha256": "287d4e9ea120b6d0f7a09c7c16cb3ad8ed6a93108ea7b98ceea51cd6e3c2db38",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16680,
+      "time": 1791568302.8361478,
+      "connection": 26,
+      "serial": "6fd1afa6",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e31495f222d14d990dfa35f4c88000000047cd7b230d7fc4236687c38d349c42a5cb9ec00b5060000030760bbba00000025c0000000020120000000034201201010000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b000000000000000080000000000000004000000000000000010284a1d1b7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab4ad8214ca16a4ac0a4000000000000000000",
+      "incident_body_sha256": "41e931177f8062e1d3938e3d4056b9aec657f10b8ac3324a0d26b118f38914da",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16710,
+      "time": 1791568323.3190815,
+      "connection": 26,
+      "serial": "6fd1afa7",
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        1114,
+        667
+      ],
+      "incident_body_hex": "492f2e63b2cae3e31495f222d14d990dfa35f4e88000000047cd7b230d7fc4245248c38c336e42a5a5f2c00b5060000030760bbba00000025c0000000020120000000034201201010000001b2000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea09be5ed7cd28ae0472771702393b8b0000000000000000800000000000000040000000000000000109da3c5db7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab4ad8214ca16a4ac0a4000000000000000000",
+      "incident_body_sha256": "d1517279d4bc91e9bea65ed618528d479140b6de19c664298e8a51b49b1753df",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "be5ed7cd",
+      "victim_direct_member": "811c9dc5"
+    },
+    {
+      "frame": 16854,
+      "time": 1791568419.1151953,
+      "connection": 26,
+      "serial": "6fd1afa8",
+      "events": [
+        606,
+        1484,
+        1893,
+        811,
+        2547,
+        3044,
+        585,
+        1568
+      ],
+      "incident_body_hex": "412f2e63b2995cf9df2124b10190dfa35f5088000000047cd7b22ff84c42d7465c38f920c42a02127c0085060000030760bbba00000025c000000002012000000107c20120200000000062000000604727715219811c9dc5c08e4ee2c8000000047cd7b2326dabf22e82232e577edaa03fdd38ea0954cfab9c28ae0472771702393b8b0000000000000000800000000000000040000000000000000117936419ade6ec0f199d9f26767838786e5db89f8d64c7ab42627f460f67838786e5db89f8d64c7ab49d7ea0f0d6a4ac0a400000000000000000",
+      "incident_body_sha256": "a6a2bb6622cf0f4f24648627644c5361c6ef6cf2ef55f04374fc75a367dd755c",
+      "schema": "80803021",
+      "consumed_bits": 1595,
+      "zero_padding_bits": 5,
+      "subject_key": "2000000011f35ec8",
+      "attacker_key": "2000000011f35ec8",
+      "victim_name_hash": "54cfab9c",
+      "victim_direct_member": "811c9dc5"
+    }
+  ],
+  "database": {
+    "sha256": "f952adbb35768f0590c0e5d65e214a0e86db84af451ded62a04a052a2ef59718",
+    "instance": "will-of-crota-3746655b33e0c8496d303d09eca0086d",
+    "revision": 2252,
+    "stats": {
+      "deaths": 1,
+      "kills": 51,
+      "precision": 0,
+      "primary": 26
+    },
+    "receipts": [
+      {
+        "event_id": "combat/1/kill/6fd1af92",
+        "revision": 2012,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af92",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af93",
+        "revision": 2181,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af93",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af94",
+        "revision": 2183,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af94",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af95",
+        "revision": 2185,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af95",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af98",
+        "revision": 698,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af98",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af99",
+        "revision": 907,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af99",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af9c",
+        "revision": 919,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af9c",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af9d",
+        "revision": 924,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af9d",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1af9e",
+        "revision": 927,
+        "event": {
+          "event_id": "combat/1/kill/6fd1af9e",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1afa1",
+        "revision": 947,
+        "event": {
+          "event_id": "combat/1/kill/6fd1afa1",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": true,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1afa5",
+        "revision": 1246,
+        "event": {
+          "event_id": "combat/1/kill/6fd1afa5",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1afa6",
+        "revision": 1248,
+        "event": {
+          "event_id": "combat/1/kill/6fd1afa6",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1afa7",
+        "revision": 1250,
+        "event": {
+          "event_id": "combat/1/kill/6fd1afa7",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      },
+      {
+        "event_id": "combat/1/kill/6fd1afa8",
+        "revision": 2247,
+        "event": {
+          "event_id": "combat/1/kill/6fd1afa8",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "precision": false,
+            "primary": false,
+            "xp": 0
+          }
+        }
+      }
+    ]
+  },
+  "conclusion": "Nine renewed-admission owned terminal reports collide with prior lifetime serial-only receipts; five new serial keys committed. All fourteen classify as owned kills.",
+  "limits": [
+    "No C12 admission nonce exists in the decoded header; an old body fabricated on a valid new admission cannot be distinguished from a current report solely by this wire schema.",
+    "The admission correlation is32 bits. Identical correlation, token and full join identity across distinct native lifetimes would remain a collision; no guaranteed larger native lifetime counter is established.",
+    "Auth envelopes, full C03 hardware/account fields and the private SQLite archive are excluded. Fixed-prefix hashes retain exact joins without revealing those fields."
+  ]
+}

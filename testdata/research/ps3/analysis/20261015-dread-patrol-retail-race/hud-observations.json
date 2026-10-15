@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "scope": "Finite external retail visual route and HUD observation only; no code/native/Ghidra changes by this worker.",
+  "source": "https://www.youtube.com/watch?v=B2OVGD81NqI&t=465s",
+  "clipSHA256": "69d556bc41688fdad264550a4a0deaf8140e046f4e5d3685be5a7ec1374b662b",
+  "extraction": "ffmpeg -ss (sourceSeconds-465) -i retainedRange -frames:v1; original uncropped images retained for independent reading",
+  "directSamples": [
+    {
+      "sourceSeconds": 511.0,
+      "clipSeconds": 46.0,
+      "chargePercent": 0,
+      "path": "source-511.00.jpg",
+      "context": "Before first blue pickup display increment"
+    },
+    {
+      "sourceSeconds": 512.0,
+      "clipSeconds": 47.0,
+      "chargePercent": 29,
+      "path": "source-512.00.jpg",
+      "context": "After blue contact; HUD was14 at511.25 and25 at511.75, so display is visibly interpolated"
+    },
+    {
+      "sourceSeconds": 513.0,
+      "clipSeconds": 48.0,
+      "chargePercent": 28,
+      "path": "source-513.00.jpg",
+      "context": "No further pickup, before failed jump"
+    },
+    {
+      "sourceSeconds": 520.0,
+      "clipSeconds": 55.0,
+      "chargePercent": 12,
+      "path": "source-520.00.jpg",
+      "context": "No further pickup; falling sequence before death"
+    },
+    {
+      "sourceSeconds": 585.0,
+      "clipSeconds": 120.0,
+      "chargePercent": 87,
+      "path": "source-585.00.jpg",
+      "context": "Steady decay on upper route"
+    },
+    {
+      "sourceSeconds": 589.5,
+      "clipSeconds": 124.5,
+      "chargePercent": 77,
+      "path": "source-589.50.jpg",
+      "context": "Before final blue contact"
+    },
+    {
+      "sourceSeconds": 590.75,
+      "clipSeconds": 125.75,
+      "chargePercent": 100,
+      "path": "source-590.75.jpg",
+      "context": "Final blue contact reaches completion cap"
+    }
+  ],
+  "inferences": [
+    "First blue pickup raises displayed charge from0 to29, with visible interpolation and rounding; nominal30 is consistent and10 is not.",
+    "Direct decay sample28\u219212 over7s gives16/7\u22482.286 percentage points/sec; rounding bounds roughly[15/7,17/7]. Independent87\u219277 over4.5s gives10/4.5\u22482.222, bounds[9/4.5,11/4.5]. Both support nominal2.25 and do not alone identify an exact native constant.",
+    "No countdown timer is visible throughout the inspected race. Armed/no-timer alone is consistent with this retail UI; first actual blue pickup and changing percentage are the meaningful next boundary.",
+    "Successful collection starts around538\u2013540 and completes590.75, about51\u201353s. Treating547 as start misses the already collected first blue pickup.",
+    "Ground passage then stairs/upper rim is the observed successful route. Direct jump toward the outlying pillar across the void is explicitly failed."
+  ],
+  "notQualified": [
+    "Gold pickup value/route",
+    "Native map ordinals or XYZ",
+    "Exact native charge/decay setters",
+    "A safe landing derived solely from a marker or optimizer point"
+  ]
+}

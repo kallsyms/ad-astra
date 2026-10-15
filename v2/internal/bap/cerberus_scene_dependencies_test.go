@@ -24,7 +24,7 @@ type cerberusDependencyFixture struct {
 
 func cerberusNativeDependencies(t *testing.T) cerberusDependencyFixture {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/ps3/analysis/20261010-cerberus-dependencies/declared-primary-dependencies.json")
+	path, err := resolveRepoRelativePath("testdata/research/ps3/analysis/20261010-cerberus-dependencies/declared-primary-dependencies.json")
 	if err != nil {
 		t.Fatal(err)
 	}

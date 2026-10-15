@@ -23,7 +23,7 @@ import (
 // player Ready/Started record, so it cannot supply a Family4 getter witness.
 func recordedCoolantTerminalRequests(t *testing.T) []SelectedAccountRequest {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261010-saber-coolant-contact-observation/flashbang-open-native-feedback-independent.json")
+	path, err := resolveRepoRelativePath("testdata/research/rpcs3/analysis/20261010-saber-coolant-contact-observation/flashbang-open-native-feedback-independent.json")
 	if err != nil {
 		t.Fatal(err)
 	}

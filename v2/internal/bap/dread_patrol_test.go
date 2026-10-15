@@ -158,7 +158,7 @@ func TestDreadPatrolInstalledSceneBindingsAndNativeBossIdentity(t *testing.T) {
 }
 
 func TestDreadPatrolSelectionRetainsInstalledQuestCategory(t *testing.T) {
-	blob, err := os.ReadFile("../../../captures/ps3/analysis/20261010-story-rollout-inventory/inventory.json")
+	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261010-story-rollout-inventory/inventory.json")
 	if err != nil {
 		t.Fatal(err)
 	}

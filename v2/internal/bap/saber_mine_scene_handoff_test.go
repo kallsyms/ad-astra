@@ -15,7 +15,7 @@ import (
 
 func saberMineCapturedRequests(t *testing.T, session *Session) map[int]SelectedAccountRequest {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261010-saber-mine-scene-handoff/native-mine-handoff.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-saber-mine-scene-handoff/native-mine-handoff.json")
 	if err != nil {
 		t.Fatal(err)
 	}

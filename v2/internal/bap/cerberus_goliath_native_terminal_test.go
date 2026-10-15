@@ -29,7 +29,7 @@ type cerberusGoliathTerminalFixture struct {
 
 func loadCerberusGoliathTerminalFixture(t *testing.T) cerberusGoliathTerminalFixture {
 	t.Helper()
-	path, err := resolveRepoRelativePath("captures/ps3/analysis/20261010-cerberus-goliath-terminal/native-terminal-getters.json")
+	path, err := resolveRepoRelativePath("testdata/research/ps3/analysis/20261010-cerberus-goliath-terminal/native-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)
 	}

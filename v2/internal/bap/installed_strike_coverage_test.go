@@ -11,7 +11,7 @@ import (
 // Every installed alias has an explicit registration. Catalog presence alone
 // does not authorize fallback to another activity, scenario or mission policy.
 func TestInstalledStrikeRegistrationCoverageMatchesIndependentMatrix(t *testing.T) {
-	data, err := os.ReadFile("../../../captures/ps3/analysis/20261008-strike-inventory/activity-matrix.json")
+	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/activity-matrix.json")
 	if err != nil {
 		t.Fatal(err)
 	}

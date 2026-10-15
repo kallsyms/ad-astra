@@ -1,0 +1,105 @@
+{
+  "scope": "Retained verified PS3 06010100 resources exercising genuine empty arrays and unused nonfinite packed codecs. No collision/filter/landing semantics.",
+  "source_root": "a3950x:/home/nickgregory/d1-dread-scout-support-20261014-quest",
+  "native_consumer_proof": "captures/ps3/analysis/20261012-scourge-winter-mixed-boarding-support/receipt.json",
+  "prior_reader": {
+    "path": "captures/ps3/analysis/20261012-scourge-winter-mixed-boarding-support/decode_mixed_native.py",
+    "sha256": "22da530d626a065e91ff6ce55104bb17ab5e4ddf8df7b5edb28eedd9a7a9a131"
+  },
+  "qualified_derivative": {
+    "path": "a3950x:/home/nickgregory/d1-dread-scout-support-20261014-quest/decode_scout_unused_codec.py",
+    "sha256": "100a06c4c1d3d5b44500d0bb210f969ce59fe4c22a8757902b76ebf1a6d3b951"
+  },
+  "changes": [
+    "Count0 with no localfixup requires rawpointer0 and maskedcapacity0; high hkArray capacity flag bits are preserved.",
+    "Section packedcodec must be finite only when npacked>0. Section domains and every actually decoded vertex remain finite."
+  ],
+  "independence": "Array counts and authored bounds below are read directly from resource headers; decoded canonical hashes pin the already-qualified cached derivative output, before reusable-tool promotion.",
+  "verification": {
+    "path": "verification.json",
+    "sha256": "91af63d1de96567f1bc69169170a935865f53bd8e6399aafeb228779ba85252a",
+    "tags": 8,
+    "blocks": 6,
+    "issues": []
+  },
+  "package_view": {
+    "path": "package-view.json",
+    "sha256": "d62aaec4b5b699e75d3c041d657816277f5e6c4dc2275078a654581cdca25b7f"
+  },
+  "cases": [
+    {
+      "tag": "8128eb02",
+      "fixture": "8128eb02.bin.gz",
+      "gzip_sha256": "93ab950cff1e749bca039aff2e786b32995b4cb37e77bf821e55ae52ee0836d7",
+      "source_bytes": 2896,
+      "source_sha256": "9bca01f4be753d088dd90914e2b22fc2286ffa9b5cf8c86bb3596d5425b20870",
+      "array_counts": [
+        1,
+        18,
+        36,
+        0,
+        223,
+        1
+      ],
+      "authored_bounds": [
+        [
+          -6.507453918457031,
+          -3.9958691596984863,
+          4.538829803466797
+        ],
+        [
+          6.505990028381348,
+          3.995879888534546,
+          70.73982238769531
+        ]
+      ],
+      "primitive_kinds": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 18
+      },
+      "unused_codec_sections": [
+        0
+      ],
+      "decoded_canonical_sha256": "61149083962a5f1d989539eeb5009e8954edbd5189e78eafd428ffb6550baa15"
+    },
+    {
+      "tag": "8129ae31",
+      "fixture": "8129ae31.bin.gz",
+      "gzip_sha256": "f19ee71ab868a12e47402689a049a34bcdff7f553bb40083fa018c7dbb6d86b6",
+      "source_bytes": 16544,
+      "source_sha256": "e568e49e837eaf6e0e892255fbb5f14ea4796293ee68eb43641b42567128fd6e",
+      "array_counts": [
+        8,
+        594,
+        470,
+        387,
+        540,
+        121
+      ],
+      "authored_bounds": [
+        [
+          -11.171342849731445,
+          -5.791114807128906,
+          -32.30009841918945
+        ],
+        [
+          79.24061584472656,
+          4.052157402038574,
+          18.940210342407227
+        ]
+      ],
+      "primitive_kinds": {
+        "0": 0,
+        "1": 86,
+        "2": 474,
+        "3": 34
+      },
+      "unused_codec_sections": [
+        4
+      ],
+      "decoded_canonical_sha256": "eb9795392804fe269a5d238be483af50c2f6817c1955dddfafb387a5f360e322"
+    }
+  ]
+}

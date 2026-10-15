@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "normal_activity": {
+    "node": 211,
+    "hash": 2931947534,
+    "category": 1686739444,
+    "identifier": "mission_pursuit",
+    "excluded_dynamic_node": 212
+  },
+  "quest_step": {
+    "raw_kind": 39116,
+    "public_hash": 541963778,
+    "name": "Kell Rising",
+    "objectives": [
+      {
+        "hash": 2144642370,
+        "target": 1,
+        "selector": 897,
+        "content_identifier": "r1_s4_quests_d14.reef_line.mission_pursuit.complete_pursuit"
+      }
+    ]
+  },
+  "raw_kind_row": {
+    "path": ".d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin",
+    "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "bytes": 78716,
+    "header_hex": "0001337c0000199d00000008808001840000199d808016bd0000000000000000",
+    "row_offset": 76208,
+    "row_hex": "204db6020000000080a62fb4"
+  },
+  "native_item": {
+    "tag": "80a62fb4",
+    "sha256": "23f58f0957234624342d1b5f75668eea88da7533607c41b3f49f1ad05b153829",
+    "bytes": 304,
+    "public_hash": 541963778,
+    "selector": 897,
+    "array_count_offset": 224,
+    "selector_type_offset": 228,
+    "selector_offset": 240,
+    "source_reference": "captures/ps3/analysis/20261013-a-kell-rising-source/quest-selector-source.json"
+  },
+  "public_manifest": {
+    "public_manifest": "/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "public_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "rows": [
+      {
+        "table": "DestinyActivityDefinition",
+        "hash": 2931947534,
+        "signed_sqlite_id": -1363019762,
+        "row_sha256": "7db84f03bb013beebc7ed8de563a65655f268f19fd9dd65a27faa4d9a420605b",
+        "selected_fields": {
+          "activityHash": 2931947534,
+          "activityName": "A Kell Rising",
+          "activityLevel": 16,
+          "completionFlagHash": 913134368,
+          "rewards": [
+            {
+              "rewardItems": [
+                {
+                  "itemHash": 1315532320,
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "hash": 541963778,
+        "signed_sqlite_id": 541963778,
+        "row_sha256": "e6a378ed5452d506e0ead882839bdf6f90258561b1f6fe42884de9e298dc635c",
+        "selected_fields": {
+          "itemHash": 541963778,
+          "itemName": "Kell Rising",
+          "itemType": 12,
+          "objectiveHashes": [
+            2144642370
+          ],
+          "questlineItemHash": 625511881
+        }
+      },
+      {
+        "table": "DestinyObjectiveDefinition",
+        "hash": 2144642370,
+        "signed_sqlite_id": 2144642370,
+        "row_sha256": "a71a572c7ca079358d04920eb141cbaefd97dcaaaa759f0ab857efc82572df5f",
+        "selected_fields": {
+          "objectiveHash": 2144642370,
+          "completionValue": 1,
+          "contentIdentifier": "r1_s4_quests_d14.reef_line.mission_pursuit.complete_pursuit"
+        }
+      }
+    ]
+  },
+  "completion_history": {
+    "source_path": ".d1/encounter-research-20261007/tags/80a5f249_ref-8080189f_type-10_subtype-00.bin",
+    "source_sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+    "slot": 147,
+    "offset": 22120,
+    "hex": "366d532001260000",
+    "public_flag": 913134368,
+    "runtime_id": 294
+  },
+  "preparation_refusals": "Two reviewer assertions refused before binding/source changes: type+9 was wrong; the relative target is the array count at224, type228, selector240 (+12). Literal component/count/type checks now pin the complete join. Original manifest read was reused; no export or helper execution.",
+  "limits": [
+    "Only active owned39116 after ordinary211 completion. No NPC, successor, Tower hand-in or quest reward claim.",
+    "Historical lowest difficulty XP4000 is a guide fallback (old Level26); installed mission level16 stays exact. Public manifest supplies no numeric XP. No weapon, emblem or currency grant."
+  ]
+}

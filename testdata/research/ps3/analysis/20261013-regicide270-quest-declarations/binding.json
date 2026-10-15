@@ -1,0 +1,127 @@
+{
+  "format_version": 1,
+  "normal_activity": {
+    "node": 270,
+    "hash": 3263216023,
+    "category": 1686739444,
+    "identifier": "mission_topknot",
+    "excluded_dynamic_node": 271,
+    "excluded_activity_hash": 3674885127
+  },
+  "quest_step": {
+    "raw_kind": 38926,
+    "public_hash": 990970947,
+    "name": "Regicide",
+    "objectives": [
+      {
+        "hash": 1851874104,
+        "target": 1,
+        "selector": 682,
+        "content_identifier": "r1_s4_quests.taken_king1.topknot.complete_topknot"
+      }
+    ]
+  },
+  "raw_kind_row": {
+    "path": ".d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin",
+    "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "bytes": 78716,
+    "decoded_index": 6158,
+    "row_offset": 73928,
+    "row_hex": "3b1104430000000080a62ef6"
+  },
+  "native_item": {
+    "tag": "80a62ef6",
+    "path": ".d1/regicide270-static-20261013/tags/80a62ef6_ref-80801806_type-10_subtype-00.bin",
+    "sha256": "4104d78a6d1a5e7d59a5519f57be654ea1ad5f038335fe916aeb35f1c09e432d",
+    "bytes": 240,
+    "hex": "000000f000000000000000000000000000000040000000000000000000000000000000000000000000000060000000903b110443811c9dc5811c9dc50000000124ff06010000000006dbffff808018b5000000010000001c01bd06dc0101ffff180000000000000000000000808001840000000180804f8d00000000000000000247000080801a0600000001000000140000000000000000000000008080018400000001808019c3000000000000000002aa0000000000008080190800000004030600000000000002f8000000000000031c0000000000000318000000000000ffff000000000000ffff000000000000",
+    "public_hash_offset": 48,
+    "selector_component_offset": 132,
+    "selector_array_count_offset": 160,
+    "selector_type_offset": 164,
+    "selector_offset": 176,
+    "native_selector": 682,
+    "fresh_registered_integrity": {
+      "integrity": {
+        "tags": 1,
+        "blocks": 1,
+        "issues": []
+      },
+      "requested_declared_tags": [
+        "80a62ef6"
+      ],
+      "manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+      "verifier_sha256": "bacd656b4ce528bf2ced86af4e3fcdb56ac7a595c1bc990db30d82c474fb5fb0",
+      "exporter_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5"
+    },
+    "fresh_export_script_sha256": "7e67f27a420da726ed5c4346b74349530c8e5a0d0e50e122c1e5b06dd963cf55"
+  },
+  "completion_history": {
+    "source_path": ".d1/encounter-research-20261007/tags/80a5f249_ref-8080189f_type-10_subtype-00.bin",
+    "source_sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+    "slot": 935,
+    "offset": 28424,
+    "hex": "e4864a2a0f070000",
+    "public_flag": 3834006058,
+    "runtime_id": 3847
+  },
+  "public_manifest": {
+    "path": "/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "rows": [
+      {
+        "table": "DestinyActivityDefinition",
+        "hash": 3263216023,
+        "signed_sqlite_id": -1031751273,
+        "row_sha256": "8c7bec82a495ee57206ed44ef2b1108062eaa88f653a8c0677155a6db48c6684",
+        "selected_fields": {
+          "activityHash": 3263216023,
+          "activityName": "Regicide",
+          "activityLevel": 34,
+          "completionFlagHash": 3834006058,
+          "rewards": [
+            {
+              "rewardItems": [
+                {
+                  "itemHash": 1315532320,
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "hash": 990970947,
+        "signed_sqlite_id": 990970947,
+        "row_sha256": "697bf99806eb8e11cafb3588b363ad5adbe55ec8e333152f3409aa1e6b660453",
+        "selected_fields": {
+          "itemHash": 990970947,
+          "itemName": "Regicide",
+          "itemType": 12,
+          "objectiveHashes": [
+            1851874104
+          ],
+          "questlineItemHash": 4195482834
+        }
+      },
+      {
+        "table": "DestinyObjectiveDefinition",
+        "hash": 1851874104,
+        "signed_sqlite_id": 1851874104,
+        "row_sha256": "f1ced717ca352f136ca290f36a5243e1304576612d1be390061bf7b06a0a2ef7",
+        "selected_fields": {
+          "objectiveHash": 1851874104,
+          "completionValue": 1,
+          "contentIdentifier": "r1_s4_quests.taken_king1.topknot.complete_topknot"
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Only an active owned38926 after exact normal270 completion can receive credit. No NPC, successor, Tower hand-in or loot grant.",
+    "Numeric XP is unrecovered and no reward amount is inferred from public rewardItems value0. History935 is distinct from quest selector682.",
+    "Registered one declared80a62ef6 export only; source81raw and policy fixture remain unchanged."
+  ]
+}

@@ -7,7 +7,7 @@ import (
 )
 
 func TestAuthoredStrikeNativeInitialReferenceUsesCommittedSlice(t *testing.T) {
-	const source = "captures/rpcs3/analysis/20261008-strike-trials/nexus-initial-readiness.jsonl"
+	const source = "testdata/research/rpcs3/analysis/20261008-strike-trials/nexus-initial-readiness.jsonl"
 	frame := loadFixtureBAPFrameForTest(t, source, MsgSelectedAccountReq, 286)
 	request, err := ParseSelectedAccountRequest(frame.Payload)
 	if err != nil {
@@ -148,7 +148,7 @@ func TestAuthoredStrikeSceneReadinessRetainsEarlyPlayerFeedback(t *testing.T) {
 }
 
 func TestAuthoredStrikeNativePrivateCrossingAdvancesScene(t *testing.T) {
-	const source = "captures/rpcs3/analysis/20261008-strike-trials/pits-gatehouse-crossing.jsonl"
+	const source = "testdata/research/rpcs3/analysis/20261008-strike-trials/pits-gatehouse-crossing.jsonl"
 	requestAt := func(order int) SelectedAccountRequest {
 		frame := loadFixtureBAPFrameForTest(t, source, MsgSelectedAccountReq, order)
 		request, err := ParseSelectedAccountRequest(frame.Payload)

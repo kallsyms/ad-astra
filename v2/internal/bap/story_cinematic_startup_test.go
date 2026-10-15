@@ -22,7 +22,7 @@ import (
 // the cinematic reference, serial, event and all unknown payload bits stay exact.
 func capturedMoonStartup(t *testing.T, token [8]byte, character uint64) map[int]SelectedAccountRequest {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261010-story-cinematic-startup/native-moon-startup.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-story-cinematic-startup/native-moon-startup.json")
 	if err != nil {
 		t.Fatal(err)
 	}

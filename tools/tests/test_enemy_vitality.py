@@ -148,7 +148,7 @@ class NamedSectionVitalityTest(unittest.TestCase):
         self.client.write_many.assert_not_called()
 
     def test_engine_selection_matches_independent_resource_spans(self):
-        path = Path(__file__).resolve().parents[2] / 'captures/ps3/analysis/20261009-dreadnaught-trials/shield-tank-engine-section-storage.json'
+        path = Path(__file__).resolve().parents[2] / 'testdata/research/ps3/analysis/20261009-dreadnaught-trials/shield-tank-engine-section-storage.json'
         fixture = json.loads(path.read_text())
         sections = [dict(name=int(row['name_span']['hex'], 16),
                          kind=int(row['kind_span']['hex'], 16),

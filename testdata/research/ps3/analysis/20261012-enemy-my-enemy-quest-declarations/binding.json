@@ -1,0 +1,122 @@
+{
+  "format_version": 1,
+  "normal_activity": {
+    "node": 251,
+    "activity_hash": "ece80ead",
+    "category": "648999f4",
+    "identifier": "mission_omen"
+  },
+  "quest_step": {
+    "raw_kind": 38919,
+    "raw_kind_hex": "9807",
+    "public_hash": 1817672521,
+    "public_hash_hex": "6c577b49",
+    "objectives": [
+      {
+        "hash": 4273822326,
+        "hash_hex": "febd5a76",
+        "target": 1,
+        "selector": 675
+      }
+    ]
+  },
+  "raw_binding": {
+    "raw_kind": 38919,
+    "raw_kind_hex": "9807",
+    "public_hash": 1817672521,
+    "public_hash_hex": "6c577b49",
+    "objective_hash": 4273822326,
+    "objective_hash_hex": "febd5a76",
+    "target": 1,
+    "selector": 675,
+    "selector_hex": "02a3",
+    "kind_table": {
+      "tag": "80a5f241",
+      "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+      "offset": 73844,
+      "raw_hex": "6c577b490000000080a62eef",
+      "row_base": 4,
+      "count": 6557,
+      "entries_start": 32
+    },
+    "item": {
+      "tag": "80a62eef",
+      "sha256": "707315a8392c2c0044cf2eb1de66f3eeeff598631565ec948b4edf0d2e48e145",
+      "bytes": 240,
+      "raw_hex": "000000f000000000000000000000000000000040000000000000000000000000000000000000000000000060000000906c577b49811c9dc5811c9dc50000000124ff06010000000006caffff808018b5000000010000001c01b906cb0101ffff180000000000000000000000808001840000000180804f8d00000000000000000240000080801a0600000001000000140000000000000000000000008080018400000001808019c3000000000000000002a30000000000008080190800000002031c0000000000000318000000000000ffff000000000000ffff000000000000ffff000000000000ffff000000000000"
+    },
+    "limits": [
+      "Only exact named campaign quest; same-name38938 kill10 trial excluded.",
+      "No runtime eligibility provisioning, predecessor/NPC chain credit, or native completion claim."
+    ]
+  },
+  "public_manifest_binding": {
+    "manifest_path": "/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "rows": [
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "hash": 1817672521,
+        "hex": "6c577b49",
+        "row_sha256": "5a9bbfcd6637954a5cc1ff108174423d0b14cc8265a56a3cf91a5db97efafb72",
+        "selected_fields": {
+          "itemHash": 1817672521,
+          "itemName": "Enemy of My Enemy",
+          "itemDescription": "Assault the crashed Cabal ship on the Dreadnaught and learn what they know about Oryx. Complete mission \"Enemy of My Enemy.\"",
+          "itemTypeName": "Quest Step",
+          "itemType": 12
+        }
+      },
+      {
+        "table": "DestinyObjectiveDefinition",
+        "hash": 4273822326,
+        "hex": "febd5a76",
+        "row_sha256": "4f12eabc3312d10173f95a566279c20341796bc7af23fd62aee1f8bd23abe9ec",
+        "selected_fields": {
+          "objectiveHash": 4273822326,
+          "completionValue": 1,
+          "contentIdentifier": "r1_s4_quests.taken_king1.omen.complete_omen"
+        }
+      },
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "hash": 4238929351,
+        "hex": "fca8edc7",
+        "row_sha256": "8d773285b7ef653d17c9a86270560dcd56b9e8227cefad2e099da2e19826eaa8",
+        "selected_fields": {
+          "itemHash": 4238929351,
+          "itemName": "Enemy of My Enemy",
+          "itemDescription": "Kill 10 Cabal Majors or Ultras on the Dreadnaught without dying.",
+          "itemTypeName": "Quest Step",
+          "itemType": 12
+        }
+      },
+      {
+        "table": "DestinyObjectiveDefinition",
+        "hash": 466547674,
+        "hex": "1bcef3da",
+        "row_sha256": "95145f21ebfe209e943b089755a545d71e5862d6f9cdefad0565e6b6d2a01048",
+        "selected_fields": {
+          "objectiveHash": 466547674,
+          "completionValue": 10,
+          "contentIdentifier": "r1_s4_quests.taken_trials.tier2_trial1.kill_cabal_majors_or_ultras"
+        }
+      }
+    ]
+  },
+  "typed_export": {
+    "path": "v2/internal/investment/quest_objectives.json",
+    "sha256": "d724034dc85479a504f02495706445a05454775800e48ad6d03e5b901349ebc2"
+  },
+  "completion_flag": {
+    "selector": 924,
+    "flag_hash": "e2590658",
+    "role": "Separate normal history/Director completion flag; not quest selector675."
+  },
+  "limits": [
+    "Campaign completion opt-in requires already active owned38919 and normal251 completion.",
+    "Same-name38938/selector694 kill10 trial is excluded.",
+    "Starting eligibility helper is offline preconditioning only; no NPC chain, XP or gear inferred.",
+    "Raw item and kind bytes independently read; existing typed objective export and public semantic rows are distinct source domains."
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "format_version": 1,
+  "scope": "Exact native39142 and public complete_mars7 objective; active owned quest only. No automatic item, NPC or successor grant.",
+  "activity": {
+    "node": 201,
+    "identifier": "act_mars_m07_lowergarden",
+    "hash": 1403880578,
+    "type": 1686739444,
+    "source_history": 54,
+    "history_flag": 3908633871
+  },
+  "quest_step": {
+    "raw_kind": 39142,
+    "public_hash": 1185031952,
+    "native_item_tag": "80a62fce",
+    "objectives": [
+      {
+        "hash": 4189724444,
+        "target": 1,
+        "selector": 923,
+        "contentIdentifier": "r1_s4_quests_d14.vex_line.mars7.complete_mars7"
+      }
+    ]
+  },
+  "native_kind_table": {
+    "tag": "80a5f241",
+    "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "offset": 76520,
+    "hex": "46a227100000000080a62fce"
+  },
+  "native_item": {
+    "tag": "80a62fce",
+    "sha256": "cbb533a8b512a39672002670d42153e43d62c5469d19139b3ccc9e37500ad2af",
+    "bytes": 304,
+    "component_offset": 200,
+    "selector_array_offset": 224,
+    "selector_row_offset": 240,
+    "native_parameter": 0
+  },
+  "public_manifest": {
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "item": {
+      "hash": 1185031952,
+      "itemHash": 1185031952,
+      "itemName": "The Black Garden",
+      "itemDescription": "Fight through the Gate and enter the Black Garden on Mars to destroy its heart. Complete mission \"The Black Garden.\"",
+      "objectiveHashes": [
+        4189724444
+      ],
+      "questlineItemHash": 1072035740
+    },
+    "objective": {
+      "hash": 4189724444,
+      "objectiveHash": 4189724444,
+      "completionValue": 1,
+      "contentIdentifier": "r1_s4_quests_d14.vex_line.mars7.complete_mars7"
+    },
+    "normal_activity": {
+      "hash": 1403880578,
+      "activityHash": 1403880578,
+      "activityName": "The Black Garden",
+      "activityLevel": 18,
+      "completionFlagHash": 3908633871,
+      "rewards": [
+        {
+          "rewardItems": [
+            {
+              "itemHash": 1315532320,
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "references": [
+    {
+      "path": "captures/ps3/analysis/20261013-black-garden-quest-source/receipt.json",
+      "sha256": "5ebfa407055cc890da0dc2728635f1a64f468cfe7404baf932e4205d2296d832"
+    },
+    {
+      "path": "captures/ps3/analysis/20261013-black-garden-quest-declarations/public-manifest.json",
+      "sha256": "5e22e4316f1b1f320b2eb5a5143ca352235a37b4a804b7385733b0ffebb1d4f1"
+    },
+    {
+      "path": "captures/ps3/analysis/20261013-black-garden-quest-declarations/native-item.json",
+      "sha256": "b6ee4e1df28a2ba53bc495c0a37c3af8bcc52deac14d7e84868ab455d2ff880d"
+    }
+  ],
+  "limits": [
+    "Public XP Bonus value0 is separate from existing historical-guide4000 policy.",
+    "The Stranger rifle is a separate campaign/NPC claim; no repeatable activity item grant.",
+    "Director history54 is an installed flag mapping, not native201 completion evidence."
+  ]
+}

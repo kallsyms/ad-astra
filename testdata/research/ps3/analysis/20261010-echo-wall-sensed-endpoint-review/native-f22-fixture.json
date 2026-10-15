@@ -1,0 +1,148 @@
+{
+  "purpose": "Actual native F22:45 parser and sparse-ACK regression; complete inner C06 schemas with outer selected-account envelope omitted.",
+  "source_trace": ".d1/runlogs/echo-earned-mechanics-trial19/traces/connection-001.bap.jsonl",
+  "source_trace_bytes": 991936,
+  "source_trace_sha256": "2ef84881472b3977c0de8aa979b138759947c90a9619a1eb47f4abdc51d46c48",
+  "source_contract": "captures/ps3/analysis/20261010-echo-wall-sensed-endpoint-review/contract.json",
+  "source_contract_sha256": "cb1f95e908b5291ac8febcbc5e3cfb7bfdc7c4b0ba2938b91782474c73a9860c",
+  "schema": "80803167",
+  "motion_current_field": 0,
+  "applied_motion_revision_field": 1,
+  "revision_wire_width": 32,
+  "revision_bias_hex": "80000000",
+  "authority_revision_width": 16,
+  "independent_decode": "Manual six optional scalar presence bits +32-bit values under canonical descriptor, crosschecked existing Go DecodeStorySense. All 639 original C06 batches decoded; no failures.",
+  "frames": [
+    {
+      "frame": 1175,
+      "at": 1791641003.0354376,
+      "source_line": 634,
+      "connection": 1,
+      "original_inner_schema_hex": "0033520fc2e5e00b73a91a2b5c000000100000000100",
+      "original_inner_schema_bytes": 22,
+      "original_inner_schema_sha256": "20cf076405a81dc037ad097a4a890e39c8a054c7fd87261093df513868e6aae0",
+      "selector_hex": "00000000",
+      "historical_final_four_bytes_included": "00000100",
+      "prefix": 0,
+      "sensor": {
+        "key": "9a907e17",
+        "family": 22,
+        "index": 45
+      },
+      "presence": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fields": {
+        "0": {
+          "presence_bit": 67,
+          "value_start_bit": 68,
+          "width": 32,
+          "raw_encoded_hex": "3a91a2b5",
+          "raw_encoded": 982622901,
+          "decoded": 0.0011111112544313073,
+          "semantic": "motion_current"
+        },
+        "1": {
+          "presence_bit": 100,
+          "value_start_bit": 101,
+          "width": 32,
+          "raw_encoded_hex": "80000002",
+          "raw_encoded": 2147483650,
+          "decoded": 2,
+          "semantic": "applied_motion_revision"
+        }
+      },
+      "sequence": 2,
+      "sequence_start_bit": 137,
+      "zero_padding_bits": 6
+    },
+    {
+      "frame": 1176,
+      "at": 1791641003.0389698,
+      "source_line": 635,
+      "connection": 1,
+      "original_inner_schema_hex": "0033520fc2e5e00b73b5a740f00000000180",
+      "original_inner_schema_bytes": 18,
+      "original_inner_schema_sha256": "7bfe807b57941cef73773d80e0f760c79a6102d7261159d589df8df6541490f4",
+      "selector_hex": "00000000",
+      "historical_final_four_bytes_included": "00000180",
+      "prefix": 0,
+      "sensor": {
+        "key": "9a907e17",
+        "family": 22,
+        "index": 45
+      },
+      "presence": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fields": {
+        "0": {
+          "presence_bit": 67,
+          "value_start_bit": 68,
+          "width": 32,
+          "raw_encoded_hex": "3b5a740f",
+          "raw_encoded": 995783695,
+          "decoded": 0.0033333336468786,
+          "semantic": "motion_current"
+        }
+      },
+      "sequence": 3,
+      "sequence_start_bit": 105,
+      "zero_padding_bits": 6
+    },
+    {
+      "frame": 1834,
+      "at": 1791641074.5574992,
+      "source_line": 1261,
+      "connection": 1,
+      "original_inner_schema_hex": "0033520fc2e5e00b73f80000000000012d00",
+      "original_inner_schema_bytes": 18,
+      "original_inner_schema_sha256": "561ffe8be38ac9e0c4ef8c6edc0aae9ea39e21686939fdeab89b18e471cc426f",
+      "selector_hex": "00000000",
+      "historical_final_four_bytes_included": "00012d00",
+      "prefix": 0,
+      "sensor": {
+        "key": "9a907e17",
+        "family": 22,
+        "index": 45
+      },
+      "presence": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fields": {
+        "0": {
+          "presence_bit": 67,
+          "value_start_bit": 68,
+          "width": 32,
+          "raw_encoded_hex": "3f800000",
+          "raw_encoded": 1065353216,
+          "decoded": 1.0,
+          "semantic": "motion_current"
+        }
+      },
+      "sequence": 602,
+      "sequence_start_bit": 105,
+      "zero_padding_bits": 6
+    }
+  ],
+  "limits": [
+    "Frame1175 establishes revision2 explicitly;1176 and1834 omit revision and require a retained current-admission ACK.",
+    "Endpoint1834 is exact float32 1, not a new applied revision witness.",
+    "These fixtures do not establish retail episode timing or contact/damage semantics."
+  ]
+}

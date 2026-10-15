@@ -36,7 +36,7 @@ func TestMainStoryCreditsMatchIndependentExistingQuestObjectives(t *testing.T) {
 		{"a-strangers-call.complete", "a-strangers-call", "20261010-story-rollout-inventory/a-strangers-call-quest-binding.json", 0xcaa57e48, 39132, 913},
 	} {
 		t.Run(test.Activity, func(t *testing.T) {
-			blob, err := os.ReadFile("../../../captures/ps3/analysis/" + test.Fixture)
+			blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/" + test.Fixture)
 			if err != nil {
 				t.Fatal(err)
 			}

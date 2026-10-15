@@ -118,9 +118,13 @@ func theDreadnaughtLifetime(phase int32) ActivityLifetimeState {
 }
 
 func theDreadnaughtInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	life := theDreadnaughtLifetime(0)
+	// A cold scene owns its local lifetime; serving phase projection follows
+	// only after admission, including when entering cores or the hull directly.
+	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{theDreadnaughtCommon, theDreadnaughtMission, theDreadnaughtLanding, theDreadnaughtCores, theDreadnaughtHull},
-		Lifetime:   theDreadnaughtLifetime(0), EnableTriggers: true})
+		Lifetime:   life, EnableTriggers: true})
 	if err != nil {
 		return nil, nil, err
 	}

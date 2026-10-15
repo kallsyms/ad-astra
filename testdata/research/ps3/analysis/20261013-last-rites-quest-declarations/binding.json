@@ -1,0 +1,95 @@
+{
+  "format_version": 1,
+  "normal_activity": {
+    "node": 265,
+    "hash": 2503808507,
+    "category": 1686739444,
+    "identifier": "mission_souvenir",
+    "excluded_dynamic_node": 266
+  },
+  "quest_step": {
+    "raw_kind": 38925,
+    "public_hash": 536491215,
+    "name": "Last Rites",
+    "objectives": [
+      {
+        "hash": 1605427818,
+        "target": 1,
+        "selector": 681,
+        "content_identifier": "r1_s4_quests.taken_king1.souvenir.complete_souvenir"
+      }
+    ]
+  },
+  "raw_kind_row": {
+    "table": "80a5f241",
+    "sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "offset": 73916,
+    "hex": "1ffa34cf0000000080a62ef5"
+  },
+  "native_item": {
+    "tag": "80a62ef5",
+    "sha256": "05e7bdd84ffdbbcf67b7d02e71304776ff156793774d951e59a5c4aa0c9d2074",
+    "bytes": 240,
+    "class": "80801806",
+    "public_hash": 536491215,
+    "public_hash_hex": "1ffa34cf",
+    "component": 136,
+    "selector_array": 160,
+    "selector": 681,
+    "selector_hex": "02a9",
+    "selector_span_offset": 156,
+    "selector_span_hex": "8080018400000001808019c3000000000000000002a9000000000000",
+    "raw_path": "80a62ef5_ref-80801806_type-10_subtype-00.bin"
+  },
+  "public_manifest": {
+    "public_manifest": "/home/nickgregory/d1-coordinator-archives/june-july-runlogs-20261010/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "public_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "rows": [
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "hash": 536491215,
+        "hex": "1ffa34cf",
+        "row_sha256": "be1a7f6630138b1eea6d7e2cff294c0cd3422b407ad3f0610a4a77844ddf9802",
+        "selected_fields": {
+          "itemHash": 536491215,
+          "itemName": "Last Rites",
+          "itemDescription": "Using the stealth code, travel deep into the heart of the Hellmouth and slip away with a sliver of Crota's soul. Complete mission \"Last Rites.\"",
+          "itemTypeName": "Quest Step",
+          "itemType": 12
+        }
+      },
+      {
+        "table": "DestinyObjectiveDefinition",
+        "hash": 1605427818,
+        "hex": "5fb0e26a",
+        "row_sha256": "2b8c306d95b9bdc92d009da410d3e821483b83f76afcd138abff15cd7d1726cc",
+        "selected_fields": {
+          "objectiveHash": 1605427818,
+          "completionValue": 1,
+          "contentIdentifier": "r1_s4_quests.taken_king1.souvenir.complete_souvenir"
+        }
+      },
+      {
+        "table": "DestinyActivityDefinition",
+        "hash": 2503808507,
+        "hex": "953d15fb",
+        "row_sha256": "dd9b57cec18155d6c711e6e5a8ddeeb2d85b4a783484a161dfa23010569c9d85",
+        "selected_fields": {
+          "activityHash": 2503808507,
+          "activityName": "Last Rites",
+          "activityDescription": "Using the stealth code, travel deep into the heart of the Hellmouth and slip away with a sliver of Crota's soul.",
+          "activityLevel": 33,
+          "completionFlagHash": 679255950
+        }
+      }
+    ]
+  },
+  "completion_history": {
+    "public_flag": 679255950,
+    "selector": 933
+  },
+  "limits": [
+    "Normal completion and already-active owned quest only. No runtime provisioning, XP/gear quantities or NPC follow-up advancement inferred.",
+    "Default insertion, serving objective arrays, survival cadence and checkpoint policy are reconstructed; native validation remains separate."
+  ]
+}

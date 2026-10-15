@@ -29,7 +29,7 @@ type nexusCohortNativeEvent struct {
 
 func nexusCohortNativeTimeline(t *testing.T) []nexusCohortNativeEvent {
 	t.Helper()
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-nexus-sparse-generation/native-servitor1-all-report-bodies.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-nexus-sparse-generation/native-servitor1-all-report-bodies.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func nexusCohortNativeTimeline(t *testing.T) []nexusCohortNativeEvent {
 
 func nexusCohortNativeBodies(t *testing.T) map[int][]byte {
 	t.Helper()
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-nexus-sparse-generation/native-reentry-generation-chronology.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-nexus-sparse-generation/native-reentry-generation-chronology.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestSquadSenseCohortWholeBatchValidationPrecedesNativeIdentity(t *testing.T
 }
 
 func TestPublicSquadNativeInitialGenerationSeed(t *testing.T) {
-	raw, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-nexus-sparse-generation/public-squad-initial-generation.json")
+	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-nexus-sparse-generation/public-squad-initial-generation.json")
 	if err != nil {
 		t.Fatal(err)
 	}

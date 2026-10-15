@@ -64,7 +64,7 @@ func admitFreshPreloadServiceNamed(t *testing.T, main *Session, id string) *Sess
 
 func capturedPostResetPreload(t *testing.T, token uint64) []worldAuthority {
 	t.Helper()
-	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20261009-earth-post-reset-preload/native-sequence.json")
+	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261009-earth-post-reset-preload/native-sequence.json")
 	if err != nil {
 		t.Fatal(err)
 	}

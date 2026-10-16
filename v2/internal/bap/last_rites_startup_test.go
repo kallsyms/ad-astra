@@ -79,7 +79,7 @@ func newLastRitesAbyssAdmissionTrial(t *testing.T, started bool) lastRitesInputT
 	if err != nil {
 		t.Fatal(err)
 	}
-	ready, err := readActivityLifetimeRecord(records[core.Startup.lifetimeSensorKey()])
+	ready, err := readActivityLifetimeRecord(records[core.Startup.lifetimeKey])
 	if err != nil || ready.Phase != ActivityLifetimeReady || ready.MapBubble != 0 || ready.PhaseIndex != 0 {
 		t.Fatal("ordinary successful writer never advertised correct Ready lifetime", ready, err)
 	}

@@ -170,9 +170,6 @@ type Session struct {
 	guardianDropships              map[int]*guardianDropshipState
 	guardianShipGoalReady          bool
 	lastSenseStatus                time.Time
-	worldMissionSelected           bool
-	moonMissionSelected            bool
-	marsMissionSelected            bool
 	cosmodromePatrolSelected       bool
 	pendingDirectorStatus20        bool
 	pendingDirectorStatus20Context uint32
@@ -376,21 +373,6 @@ func (r *Registry) sessionsForRole(role string) []*Session {
 		}
 	}
 	return out
-}
-
-func (r *Registry) hasWorldMissionSelection(account ...string) bool {
-	for _, session := range r.sessionsForRole("main") {
-		if len(account) > 0 && session.registryAccountID() != account[0] {
-			continue
-		}
-		session.mu.Lock()
-		selected := session.worldMissionSelected
-		session.mu.Unlock()
-		if selected {
-			return true
-		}
-	}
-	return false
 }
 
 func (r *Registry) hasCosmodromePatrolSelection(account ...string) bool {
@@ -1546,9 +1528,8 @@ func (s *Session) isCreateFlowActive() bool {
 	return s.createFlowActive
 }
 
-func (s *Session) markDirectorSelection(worldMission bool, launchSelection bool) {
+func (s *Session) markDirectorSelection(launchSelection bool) {
 	s.mu.Lock()
-	s.worldMissionSelected = worldMission
 	// A subtype-4 request with an actual activity selector starts a fresh
 	// launch transition. Empty subtype-4 requests also occur while entering
 	// orbit; arming post-selection resources for those sends the launch
@@ -1556,18 +1537,6 @@ func (s *Session) markDirectorSelection(worldMission bool, launchSelection bool)
 	if launchSelection {
 		s.directorResourcePushed = true
 	}
-	s.mu.Unlock()
-}
-
-func (s *Session) markMoonMissionSelection(selected bool) {
-	s.mu.Lock()
-	s.moonMissionSelected = selected
-	s.mu.Unlock()
-}
-
-func (s *Session) markMarsMissionSelection(selected bool) {
-	s.mu.Lock()
-	s.marsMissionSelected = selected
 	s.mu.Unlock()
 }
 
@@ -1853,9 +1822,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		if err := s.selectMissionInstance(ctx, selected, plain.Context, selection); err != nil {
 			return err
 		}
-		s.markDirectorSelection(kind == "venus", launchSelection)
-		s.markMoonMissionSelection(kind == "moon")
-		s.markMarsMissionSelection(kind == "mars")
+		s.markDirectorSelection(launchSelection)
 		s.markCosmodromePatrolSelection(kind == "cosmodrome-patrol")
 
 		if err := s.publishResourceSelection(ctx, selection); err != nil {

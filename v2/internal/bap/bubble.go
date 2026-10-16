@@ -453,7 +453,7 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 	s.mu.Lock()
 	b := &s.towerBubble
 	destination := s.selectedCore != nil && s.selectedCore.Catalog != ""
-	if !destination && (!b.tower || s.worldMissionSelected || s.moonMissionSelected || s.marsMissionSelected || s.cosmodromePatrolSelected) {
+	if !destination && (!b.tower || s.cosmodromePatrolSelected) {
 		s.mu.Unlock()
 		return false, nil
 	}

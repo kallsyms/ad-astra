@@ -1034,6 +1034,15 @@ zero actors is not a live population proof. Opted-in shared actor cohorts requir
 exactly one eligible authoritative group; every peer must be explicitly disabled
 in a positive current generation. Missing or unknown peer state is insufficient.
 
+Finite-cohort proof now separates transient transport readiness from actor
+lifetime identity. A same-generation publication pause retains already accepted
+kill serials and explicit retired-zero getters. New terminals received unready
+still get an ineligible receipt; they are not upgraded on replay. Ownership,
+scene/observation epochs, generations and authoritative group changes continue
+to invalidate partial proofs. This closes a reproduced collector-level loss;
+ordinary publication/input is serialized, so it is not evidence of a native
+packet racing a normal write. See the [follow-up analysis](../progress_logs/2026-10-16-review-followups.md).
+
 [Shadow Call native proof](../captures/rpcs3/analysis/20261015-sleeper-shadow-completion/receipt.json)
 validates an actual four-minute timeout, automatic same-instance checkpoint
 recovery to a fresh four-minute clock, the source chest interaction, three

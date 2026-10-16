@@ -418,18 +418,19 @@ func TestTutorialCurrentEquipmentUsesExactGrantedIdentity(t *testing.T) {
 	if _, err := store.GrantItem(t.Context(), GrantItemInput{OwnerAccountID: account, CharacterID: cid, RuntimeKeyHex: unrelated, RawBAPKind: rewarded.RawBAPKind, PublicHash: rewarded.PublicHash, Bucket: rewarded.Bucket, Container: "backpack", StackCount: 1}); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.EquipItem(t.Context(), cid, unrelated, rewarded.Bucket); err != nil {
+	if err := testInventoryMutation(t, store, APIMutation{Action: "EquipItem", CharacterID: cid, ItemKey: unrelated}); err != nil {
 		t.Fatal(err)
 	}
 	if _, applied, err := store.ReconcileQuestConditions(t.Context(), account, cid); err != nil || applied {
 		t.Fatal("same item definition borrowed actual granted identity", applied, err)
 	}
-	if err := store.EquipItem(t.Context(), cid, rewarded.RuntimeKeyHex, rewarded.Bucket); err != nil {
+	if err := testInventoryMutation(t, store, APIMutation{Action: "EquipItem", CharacterID: cid, ItemKey: rewarded.RuntimeKeyHex}); err != nil {
 		t.Fatal(err)
 	}
-	result, applied, err := store.ReconcileQuestConditions(t.Context(), account, cid)
-	if err != nil || !applied || len(result.Claims) != 1 || result.Claim.StepHash != 2804855770 {
-		t.Fatal("equipped actual weapon reward did not advance tutorial", result, applied, err)
+	// The live API reconciles equipped-item conditions in the same transaction.
+	// A subsequent reconciliation must be a no-op, not another advancement.
+	if _, applied, err := store.ReconcileQuestConditions(t.Context(), account, cid); err != nil || applied {
+		t.Fatal("equipment condition was not committed with the mutation", applied, err)
 	}
 	states, _ := store.ListQuestProgress(t.Context(), cid)
 	if len(states) != 1 || states[0].Definition.RawKind != 0x975b {

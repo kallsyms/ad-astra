@@ -5,6 +5,7 @@ import (
 	"net"
 	"testing"
 
+	"github.com/kallsyms/ad-astra/internal/stunwire"
 	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
@@ -17,8 +18,20 @@ func TestWorldHostAdvertisementKeyReachesDTLS(t *testing.T) {
 	server := &Server{WorldHost: host}
 	remote := &net.UDPAddr{IP: net.IPv4(10, 1, 2, 3), Port: 4567}
 	request := demonwareBDDTLSInitRequest([]byte{7, 8}, host.Record.SecurityID[:])
-	if _, ok := server.demonwareBDDTLSInitAckResponse(remote, request); !ok {
+	wire, ok := server.demonwareBDDTLSInitAckResponse(remote, request)
+	if !ok {
 		t.Fatal("current host ID rejected")
+	}
+	if len(server.bddtlsSessions) != 0 {
+		t.Fatal("Init allocated a transport before return-path validation")
+	}
+	ack, err := stunwire.ParseInitAck(wire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	peer := newBDDTLSSessionWithKey(host.Record.SecurityID[:], host.Record.SecurityKey[:])
+	if _, ok := server.demonwareBDDTLSCookieAckResponse(remote, stunwire.MarshalCookieEcho(ack, peer.commonAddress, peer.publicKey)); !ok {
+		t.Fatal("valid Echo rejected")
 	}
 	session := server.findBDDTLSSessionForSecurityID(remote, host.Record.SecurityID[:])
 	if session == nil {

@@ -122,7 +122,7 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 	if err != nil {
 		return fail(err)
 	}
-	identity := fmt.Sprintf("native-combat/%x", sha256.Sum256([]byte(request.InstanceID+"\x00"+request.EventID)))
+	identity := questCombatEventIdentity(request)
 	encodedRequest, _ := json.Marshal(request)
 	var previous, raw string
 	err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, identity).Scan(&previous, &raw)
@@ -215,6 +215,10 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 		}
 	}
 	return result, len(result.GrantedKeys) != 0 || result.LootUpdated, nil
+}
+
+func questCombatEventIdentity(request QuestCombatFactRequest) string {
+	return fmt.Sprintf("native-combat/%x", sha256.Sum256([]byte(request.InstanceID+"\x00"+request.EventID)))
 }
 
 // questCombatOccurrenceIdentity names a native kill independently of the

@@ -149,7 +149,7 @@ func TestRegrantRelocationReconcilesBothCharacters(t *testing.T) {
 		t.Fatal(err)
 	}
 	const key = "60000019d4484597"
-	if err = s.EquipItem(ctx, first.ID, key, "primary"); err != nil {
+	if err = testInventoryMutation(t, s, APIMutation{Action: "EquipItem", CharacterID: first.ID, ItemKey: key}); err != nil {
 		t.Fatal(err)
 	}
 	item, err := s.ItemByRuntimeKey(ctx, key)

@@ -45,6 +45,17 @@ func TestTowerRecoveryClaimsOnlyUnownedAllocatedSlots(t *testing.T) {
 	if a.recovery != nil {
 		t.Fatal("completed recovery retained")
 	}
+	// Recovery transfers unused-slot return rights only for its actual claim.
+	returned := a.entityOwners[host]
+	if bitAt(returned[:], 1) != 1 || bitAt(returned[:], 0) != 0 {
+		t.Fatal("recovery did not transfer exactly the claimed allocation")
+	}
+	if handled, err := host.updateSharedTower(ctx, a, NewSelectedAccountRequest(host.serviceToken, SAFreeEntityIndices, returned[:], 0)); !handled || err != nil {
+		t.Fatal("recovered unused slots could not be returned", handled, err)
+	}
+	if bitAt(a.allocated[:], 1) != 0 || bitAt(a.allocated[:], 0) != 1 {
+		t.Fatal("return freed retained native ownership")
+	}
 	// A delayed duplicate must not issue another claim or advance the epoch.
 	if handled, err := host.handleTowerRecovery(ctx, a, 0x1f, report); !handled || err != nil {
 		t.Fatal(handled, err)

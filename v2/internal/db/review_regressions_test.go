@@ -37,47 +37,6 @@ func TestAutomaticItemKeySkipsRetiredQuest(t *testing.T) {
 	}
 }
 
-func TestResearchEquipMovesEquipmentAndReferencesTogether(t *testing.T) {
-	ctx := context.Background()
-	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "equip.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	a, first, err := s.SelectedAccount(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	second, err := s.CreateCharacter(ctx, CreateCharacterInput{AccountID: a.ID, Class: "warlock"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	const key = "60000019d4484597"
-	if err = s.EquipItem(ctx, second.Character.ID, key, "helmet"); err == nil {
-		t.Fatal("bucket rewrite accepted")
-	}
-	original, err := s.ItemByRuntimeKey(ctx, key)
-	if err != nil || original.CharacterID != first.ID || original.Bucket != "primary" {
-		t.Fatalf("failed equip mutated item: %+v %v", original, err)
-	}
-	if err = s.EquipItem(ctx, second.Character.ID, key, "primary"); err != nil {
-		t.Fatal(err)
-	}
-	var count int
-	if err = s.db.QueryRowContext(ctx, `SELECT count(*) FROM character_equipment WHERE item_id=? AND character_id=?`, original.ID, second.Character.ID).Scan(&count); err != nil || count != 1 {
-		t.Fatalf("destination equipment: %d %v", count, err)
-	}
-	if err = s.db.QueryRowContext(ctx, `SELECT count(*) FROM character_equipment WHERE item_id=? AND character_id<>?`, original.ID, second.Character.ID).Scan(&count); err != nil || count != 0 {
-		t.Fatalf("stale equipment: %d %v", count, err)
-	}
-	if _, err = s.SelectedItemReference(ctx, first.ID, key); err == nil {
-		t.Fatal("old character retained reference")
-	}
-	if _, err = s.SelectedItemReference(ctx, second.Character.ID, key); err != nil {
-		t.Fatal("destination missing reference", err)
-	}
-}
-
 func TestLegacyMembershipRepairIsUniqueAndStable(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "accounts.sqlite")

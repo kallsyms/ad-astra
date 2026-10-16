@@ -11,11 +11,12 @@ import (
 func TestHandshakeAdmissionIsBoundedAndExpires(t *testing.T) {
 	server := &Server{}
 	remote := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 1), Port: 4000}
-	for i := 0; i < maxBDDTLSRemoteSessions+10; i++ {
+	for i := 0; i < maxBDDTLSHostSessions+10; i++ {
+		remote.Port = 4000 + i
 		var id [8]byte
 		binary.BigEndian.PutUint64(id[:], uint64(i))
 		session := server.ensureBDDTLSSessionWithKey(remote, id[:], make([]byte, 16), nil)
-		if (session != nil) != (i < maxBDDTLSRemoteSessions) {
+		if (session != nil) != (i < maxBDDTLSHostSessions) {
 			t.Fatalf("admission %d", i)
 		}
 	}

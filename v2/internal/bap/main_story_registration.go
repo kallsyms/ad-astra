@@ -2,8 +2,8 @@ package bap
 
 import "fmt"
 
-// Main story adapters register exact ordinary selections. Survey profiles and
-// difficulty aliases remain separate until their own policy is implemented.
+// Main story adapters register exact ordinary selections without replacing an
+// existing activity. Difficulty aliases have their own registrations.
 func registerMainStoryActivities(definitions map[DirectorSelection]activityDefinition) error {
 	for _, mission := range []struct {
 		selection  DirectorSelection
@@ -44,6 +44,9 @@ func registerMainStoryActivities(definitions map[DirectorSelection]activityDefin
 		{regicideSelection, regicideDefinition()},
 		{lostToLightSelection, lostToLightDefinition()},
 	} {
+		if _, exists := definitions[mission.selection]; exists {
+			return fmt.Errorf("duplicate main story selection: %+v", mission.selection)
+		}
 		definition := mission.definition
 		if !definition.StoryProtocol || !definition.Completes || definition.Mission == nil ||
 			definition.Mission.Definition == nil || definition.Global.ActivityIndex == 0 || definition.Global.ActivityIdentifier == "" {

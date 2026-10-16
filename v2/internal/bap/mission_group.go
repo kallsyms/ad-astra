@@ -78,6 +78,7 @@ type missionReplicationRoom struct {
 	host                *Session
 	streams             map[*Session]int
 	allocated           [entityMaskBytes]byte
+	entityOwners        entitySlotOwners
 	reservationRevision [20]uint32
 	deferredRelease     [20]*deferredTowerReservationRelease
 	world               *publicWorldState

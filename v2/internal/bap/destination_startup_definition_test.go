@@ -1,67 +1,15 @@
 package bap
 
 import (
-	"reflect"
 	"testing"
 )
 
 func moonStartupDefinitionForTest() destinationStartupDefinition {
-	return destinationStartupDefinition{
-		CinematicRegistry: 0x7029bd3d, CinematicName: "phase_intro_cin.pf_cine_109_mnr._cinematic",
-		ObjectiveRegistry: 0x7029bd3d, ObjectiveName: "phase_1_accelerator.pf_gen_obj_explore._player_objective",
-		Playable:           WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
-		InitialPhaseHash:   authoredNameHash("phase_intro_cin"),
-		PlayablePhaseIndex: 1, PlayablePhaseHash: authoredNameHash("phase_1_accelerator"),
-	}
-}
-
-func TestConfiguredDestinationStartupMatchesLegacyMoonRecords(t *testing.T) {
-	definition := activityDefinitions[moonDarkBeyondActivity]
-	core := &selectedAccountCore{Role: SelectedAccountPrimaryStream, Catalog: "moon", Definition: definition.Global}
-	// Force the legacy branch even after central registration opts Moon into
-	// the same named profile. This remains an independent byte comparison.
-	legacyDefinition := definition
-	legacyDefinition.Mission = nil
-	activityDefinitions[moonDarkBeyondActivity] = legacyDefinition
-	legacy, err := newDestinationStartup(core)
-	activityDefinitions[moonDarkBeyondActivity] = definition
-	if err != nil {
-		t.Fatal(err)
-	}
-	configured, err := newConfiguredDestinationStartup(core, moonStartupDefinitionForTest())
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, reset := range []bool{false, true} {
-		want, err := legacy.records(reset)
-		if err != nil {
-			t.Fatal(err)
-		}
-		got, err := configured.records(reset)
-		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Fatalf("configured startup changed legacy records, reset=%v: %v", reset, err)
-		}
-	}
-	core.Startup = legacy
-	core.activateDestinationObjective()
-	core.Startup = configured
-	core.activateDestinationObjective()
-	if !reflect.DeepEqual(configured.Lifetime, legacy.Lifetime) || !reflect.DeepEqual(configured.Objective, legacy.Objective) {
-		t.Fatal("configured playable activation differs from legacy Moon policy")
-	}
+	return *darkBeyondDefinition().Mission.Startup
 }
 
 func TestConfiguredDestinationStartupOptInUsesNormalHandshake(t *testing.T) {
 	t.Chdir(t.TempDir())
-	old := activityDefinitions[moonDarkBeyondActivity]
-	// This isolates the startup profile on the explicit survey definition. A
-	// registered story adapter also needs its full mission service, which is
-	// covered by the captured cinematic-to-story integration tests.
-	definition := builtinActivityDefinitions()[moonDarkBeyondActivity]
-	adapter := &missionAdapter{Startup: resourcePointer(moonStartupDefinitionForTest())}
-	definition.Mission = adapter
-	activityDefinitions[moonDarkBeyondActivity] = definition
-	t.Cleanup(func() { activityDefinitions[moonDarkBeyondActivity] = old })
 	session, request, ctx := startupSession(t, moonDarkBeyondActivity, 0x2000000123456789)
 	attachStartupPublisherForTest(session)
 	startup := session.selectedCore.Startup

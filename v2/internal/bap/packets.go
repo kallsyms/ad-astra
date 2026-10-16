@@ -98,6 +98,8 @@ const (
 	SAActivityClientKeepaliveRequest SelectedAccountKind = 0x0f
 	SAActivityClientRequestRefresh   SelectedAccountKind = 0x11
 	SAIncident                       SelectedAccountKind = 0x12
+	SAAllocateEntityIndices          SelectedAccountKind = 0x13
+	SAFreeEntityIndices              SelectedAccountKind = 0x14
 	SAClientAuthoritativeDataUpdate  SelectedAccountKind = 0x15
 	SAClientIdentityUpdate           SelectedAccountKind = 0x16
 	SAConnectivityFailure            SelectedAccountKind = 0x23

@@ -153,7 +153,11 @@ func TestRosterPreviewUsesPersistedEquipment(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err = s.EquipItem(ctx, c.ID, weapon.RuntimeKeyHex, "primary"); err != nil {
+			scoped, err := s.WithAccount(ctx, c.AccountID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = scoped.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: weapon.RuntimeKeyHex}); err != nil {
 				t.Fatal(err)
 			}
 			msg, err = session.characterRosterMessage(ctx, 2)

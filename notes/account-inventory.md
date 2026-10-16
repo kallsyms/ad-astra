@@ -41,6 +41,20 @@ destination. Both pages share Inventory, Account and Sign out navigation.
   UI stack moves move the whole stack. The website has no dismantle operation.
   Native in-game weapon dismantling is described below.
 
+## Native quest combat decisions
+
+Quest combat receipts retain the original decision for both an event ID and
+its native occurrence (activity instance, admission lifetime, reporting
+character, and producer serial). Attached and ambient reports of the same
+kill cannot allocate quest loot twice, or turn an earlier EMPTY decision into
+a drop after the player acquires a quest.
+
+The `quest-combat-occurrence-receipts` migration backfills occurrence receipts
+from saved event requests and decisions, without evaluating current quest
+eligibility. It preserves existing occurrence receipts. Older requests without
+native source evidence retain only their per-event identity; the migration
+does not invent an occurrence for them.
+
 ## Native weapon dismantling
 
 Square on an unequipped weapon emits generated0192 with a presence-tagged

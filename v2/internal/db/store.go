@@ -1315,43 +1315,6 @@ ORDER BY slot`, characterID, s.accountID, s.accountID)
 	return out, rows.Err()
 }
 
-func (s *Store) EquipItem(ctx context.Context, characterID string, runtimeKeyHex string, bucket string) error {
-	return retryWrite(ctx, func(ctx context.Context) error {
-		return s.equipItemAttempt(ctx, characterID, runtimeKeyHex, bucket)
-	})
-}
-
-func (s *Store) equipItemAttempt(ctx context.Context, characterID string, runtimeKeyHex string, bucket string) error {
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	var previousCharacter, storedBucket string
-	if err := tx.QueryRowContext(ctx, `SELECT coalesce(i.character_id,''),i.bucket FROM characters c JOIN items i ON i.owner_account_id=c.account_id WHERE c.id=? AND i.runtime_key_hex=? AND (?='' OR c.account_id=?)`, characterID, runtimeKeyHex, s.accountID, s.accountID).Scan(&previousCharacter, &storedBucket); err != nil {
-		return err
-	}
-	if bucket != "" && bucket != storedBucket {
-		return errors.New("equipment bucket differs from item bucket")
-	}
-	bucket = storedBucket
-	if err := setCharacterEquipmentTx(ctx, tx, characterID, runtimeKeyHex, bucket, now); err != nil {
-		return err
-	}
-	if previousCharacter != "" && previousCharacter != characterID {
-		if err := rebuildCharacterReferencesTx(ctx, tx, previousCharacter, now); err != nil {
-			return err
-		}
-	}
-	if err := rebuildCharacterReferencesTx(ctx, tx, characterID, now); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
-// setCharacterEquipmentTx keeps the equipped item and bucket index together.
-// Callers reconcile membership for both characters when changing ownership.
 // recordEquippedItemTx makes an item already stored in the equipped container
 // the character's slot occupant. Equipment readers require both the container
 // and this row, so every path that creates an equipped item must call it.
@@ -1366,6 +1329,8 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 	return err
 }
 
+// setCharacterEquipmentTx keeps the equipped item and bucket index together.
+// Callers reconcile membership for both characters when changing ownership.
 func setCharacterEquipmentTx(ctx context.Context, tx *transaction, characterID, runtimeKeyHex, bucket, now string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=(SELECT id FROM items WHERE runtime_key_hex=?)`, runtimeKeyHex); err != nil {
 		return err
@@ -1393,39 +1358,6 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 		return err
 	}
 	return nil
-}
-
-func (s *Store) MoveItem(ctx context.Context, runtimeKeyHex string, container string) error {
-	return retryWrite(ctx, func(ctx context.Context) error {
-		return s.moveItemAttempt(ctx, runtimeKeyHex, container)
-	})
-}
-
-func (s *Store) moveItemAttempt(ctx context.Context, runtimeKeyHex string, container string) error {
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	var cid string
-	if err = tx.QueryRowContext(ctx, `SELECT coalesce(character_id,'') FROM items WHERE runtime_key_hex=? AND (?='' OR owner_account_id=?)`, runtimeKeyHex, s.accountID, s.accountID).Scan(&cid); err != nil {
-		return err
-	}
-	if _, err = tx.ExecContext(ctx, `UPDATE items SET container=?,updated_at=? WHERE runtime_key_hex=?`, container, now, runtimeKeyHex); err != nil {
-		return err
-	}
-	if container != "equipped" {
-		if _, err = tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=(SELECT id FROM items WHERE runtime_key_hex=?)`, runtimeKeyHex); err != nil {
-			return err
-		}
-	}
-	if cid != "" {
-		if err = rebuildCharacterReferencesTx(ctx, tx, cid, now); err != nil {
-			return err
-		}
-	}
-	return tx.Commit()
 }
 
 func (s *Store) DeleteItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (bool, error) {

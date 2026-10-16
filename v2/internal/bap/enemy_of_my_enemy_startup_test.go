@@ -59,7 +59,7 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ready, err := readActivityLifetimeRecord(readyRecords[core.Startup.lifetimeSensorKey()])
+	ready, err := readActivityLifetimeRecord(readyRecords[core.Startup.lifetimeKey])
 	if err != nil || ready.Phase != ActivityLifetimeReady || ready.MapBubble != 1 || ready.PhaseIndex != 0 {
 		t.Fatal("ordinary producer never advertised the correct Ready lifetime", ready, err)
 	}

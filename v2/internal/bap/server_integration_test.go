@@ -775,75 +775,6 @@ func readEncrypted(t *testing.T, conn net.Conn, crypto *sessionCrypto) Plaintext
 	return plain
 }
 
-func TestWorldMissionSelectionProjectsActivityServiceLocator(t *testing.T) {
-	registry := NewRegistry()
-	mainSession := &Session{
-		id:                   "main-1",
-		role:                 "main",
-		worldMissionSelected: true,
-	}
-	registry.register(mainSession)
-
-	if !registry.hasWorldMissionSelection() {
-		t.Fatal("registry did not expose the main session's world-mission selection")
-	}
-
-	activitySession := &Session{
-		id:     "activity-2",
-		role:   "activity",
-		server: &Server{Registry: registry},
-	}
-	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
-		t.Fatalf("Venus service locator = %q", got)
-	}
-}
-
-func TestMoonMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) {
-	registry := NewRegistry()
-	mainSession := &Session{
-		id:                  "main-1",
-		role:                "main",
-		moonMissionSelected: true,
-	}
-	registry.register(mainSession)
-
-	if registry.hasWorldMissionSelection() {
-		t.Fatal("Moon mission incorrectly activated the Venus world-mission branch")
-	}
-
-	activitySession := &Session{
-		id:     "activity-2",
-		role:   "activity",
-		server: &Server{Registry: registry},
-	}
-	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
-		t.Fatalf("Moon service locator = %q", got)
-	}
-}
-
-func TestMarsMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) {
-	registry := NewRegistry()
-	mainSession := &Session{
-		id:                  "main-1",
-		role:                "main",
-		marsMissionSelected: true,
-	}
-	registry.register(mainSession)
-
-	if registry.hasWorldMissionSelection() {
-		t.Fatal("Mars mission incorrectly activated the Venus world-mission branch")
-	}
-
-	activitySession := &Session{
-		id:     "activity-2",
-		role:   "activity",
-		server: &Server{Registry: registry},
-	}
-	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
-		t.Fatalf("Mars service locator = %q", got)
-	}
-}
-
 func TestCosmodromePatrolSelectionProjectsLocalServiceLocator(t *testing.T) {
 	registry := NewRegistry()
 	mainSession := &Session{
@@ -905,8 +836,7 @@ func TestMoonDirectorSelectionUsesMoonFixtureWithoutVenusTopology(t *testing.T) 
 	}
 	activity := session.missionInstance()
 	if activity == nil || activity.kind != "dark-beyond" || activity.selection != moonDarkBeyondActivity ||
-		activity.policy == nil || !activity.policy.StoryProtocol || activity.policy.Catalog != "moon" ||
-		session.moonMissionSelected || session.worldMissionSelected {
+		activity.policy == nil || !activity.policy.StoryProtocol || activity.policy.Catalog != "moon" {
 		t.Fatal("ordinary171 did not bind its scripted Moon policy without legacy destination handlers")
 	}
 }
@@ -950,8 +880,7 @@ func TestMarsDirectorSelectionUsesMarsFixtureWithoutVenusTopology(t *testing.T) 
 	}
 	activity := session.missionInstance()
 	if activity == nil || activity.kind != "exclusion-zone" || activity.selection != marsExclusionZoneActivity ||
-		activity.policy == nil || !activity.policy.StoryProtocol || activity.policy.Catalog != "exclusion-zone" ||
-		session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
+		activity.policy == nil || !activity.policy.StoryProtocol || activity.policy.Catalog != "exclusion-zone" {
 		t.Fatal("ordinary193 did not bind its scripted Mars policy without legacy destination handlers")
 	}
 }

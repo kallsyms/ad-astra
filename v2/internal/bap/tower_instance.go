@@ -35,6 +35,7 @@ type towerInstance struct {
 	bootstrapReady             bool             // Original host has published both global/world rows.
 	clock                      sensorClockState // same world clock across guests and host promotion
 	allocated                  [entityMaskBytes]byte
+	entityOwners               entitySlotOwners
 	playerSense                [20]*towerPlayerSense
 	departed                   uint32 // pending membership removals, published by the activity loop
 	reservationRevision        [20]uint32

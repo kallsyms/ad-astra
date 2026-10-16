@@ -57,6 +57,8 @@ type Server struct {
 	bddtlsTags      map[string]map[uint16]*demonwareBDDTLSSession
 	handshakeWindow time.Time
 	handshakeCount  int
+	handshakeHosts  map[string]int
+	cookieSecret    [32]byte
 	lastPrune       time.Time
 	peerConnections peerprofile.ConnectionAllocator
 }
@@ -480,11 +482,14 @@ func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []by
 		return nil, false
 	}
 	clientTag, securityID := request.InitTag[:], request.SecurityID[:]
-	session := s.ensureBDDTLSSession(remote, securityID)
-	if session == nil {
+	session, key := s.currentBDDTLSHandshake(remote, securityID)
+	if session != nil {
+		return s.issueBDDTLSChallenge(session, remote, clientTag, time.Now())
+	}
+	if len(key) != 16 {
 		return nil, false
 	}
-	return s.issueBDDTLSChallenge(session, remote, clientTag, time.Now())
+	return s.issueStatelessBDDTLSChallenge(remote, request, key, time.Now())
 }
 
 func (s *Server) demonwareBDDTLSCookieAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {
@@ -492,14 +497,24 @@ func (s *Server) demonwareBDDTLSCookieAckResponse(remote *net.UDPAddr, packet []
 	if !ok {
 		return nil, false
 	}
-	session := s.findBDDTLSSessionForSecurityID(remote, fields.SecurityID[:])
+	session, key := s.currentBDDTLSHandshake(remote, fields.SecurityID[:])
 	if session == nil {
-		return nil, false
+		if !s.validateStatelessBDDTLSChallenge(remote, fields, key, time.Now()) {
+			return nil, false
+		}
+		// No session or EC key exists until return-path ownership is proven.
+		if _, _, err := stunwire.DecodeBDDTLSP224PublicKey(fields.PublicKey[:]); err != nil {
+			return nil, false
+		}
+		session = s.ensureBDDTLSSession(remote, fields.SecurityID[:])
+		if session == nil {
+			return nil, false
+		}
 	}
 	return s.acceptBDDTLSChallenge(session, remote, fields, time.Now())
 }
 
-func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
+func (s *Server) bddtlsWorldCredentials(securityID []byte) ([]byte, *worldhost.Owner, *worldhost.Identity) {
 	var key []byte
 	var owner *worldhost.Owner
 	var identity *worldhost.Identity
@@ -513,6 +528,41 @@ func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *de
 		key = s.WorldHost.Record.SecurityKey[:]
 		identity = s.WorldHost
 	}
+	return key, owner, identity
+}
+
+// Look up and retire stale associations without allocating their replacements.
+// Crossed handshakes may use an outgoing peer's already admitted credentials.
+func (s *Server) currentBDDTLSHandshake(remote *net.UDPAddr, securityID []byte) (*demonwareBDDTLSSession, []byte) {
+	key, owner, _ := s.bddtlsWorldCredentials(securityID)
+	var ownerContext context.Context
+	if owner != nil {
+		ownerContext = owner.Context
+	}
+	s.bddtlsMu.Lock()
+	defer s.bddtlsMu.Unlock()
+	s.pruneBDDTLSSessionsLocked(time.Now())
+	index := remote.String() + "/" + hex.EncodeToString(securityID)
+	session := s.bddtlsSessions[index]
+	if session != nil {
+		session.mu.Lock()
+		valid := session.currentAdmission() && (len(key) != 16 || session.matchesAdmission(key, ownerContext))
+		session.mu.Unlock()
+		if !valid {
+			s.removeBDDTLSSessionLocked(index, session)
+			session = nil
+		}
+	}
+	return session, key
+}
+
+// Caller holds the session mutex.
+func (s *demonwareBDDTLSSession) matchesAdmission(key []byte, ownerContext context.Context) bool {
+	return s.currentAdmission() && s.admissionContext == ownerContext && bytes.Equal(s.securityKey, key)
+}
+
+func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
+	key, owner, identity := s.bddtlsWorldCredentials(securityID)
 	// A transport without an admitted world key can never authenticate. Reject
 	// it before consuming the shared handshake budget or generating an EC key.
 	if len(key) != 16 {
@@ -557,7 +607,7 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 	key := remote.String() + "/" + hex.EncodeToString(securityID)
 	if session := s.bddtlsSessions[key]; session != nil {
 		session.mu.Lock()
-		changed := !session.currentAdmission() || session.admissionContext != ownerContext || (len(securityKey) == 16 && !bytes.Equal(session.securityKey, securityKey))
+		changed := !session.matchesAdmission(securityKey, ownerContext)
 		if changed {
 			// Changed credentials or admission start a new transport/attempt. Old ciphers and
 			// delayed application packets belong to the retired admission.
@@ -569,7 +619,7 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 		}
 		s.removeBDDTLSSessionLocked(key, session)
 	}
-	if !s.admitBDDTLSHandshakeLocked(remote.String(), now) {
+	if !s.admitBDDTLSHandshakeLocked(remote, now) {
 		return nil
 	}
 	session := newBDDTLSSessionWithKey(securityID, securityKey)

@@ -444,7 +444,7 @@ func TestTowerBubbleScopeAndLeave(t *testing.T) {
 		tower, active, mission bool
 	}{{"not Tower", false, true, false}, {"bootstrap", true, false, false}, {"mission", true, true, true}} {
 		t.Run(tc.name, func(t *testing.T) {
-			s := &Session{towerBubble: towerBubbleState{tower: tc.tower, active: tc.active}, worldMissionSelected: tc.mission}
+			s := &Session{towerBubble: towerBubbleState{tower: tc.tower, active: tc.active}, cosmodromePatrolSelected: tc.mission}
 			if handled, err := s.handleTowerBubble(context.Background(), req, 1, 1); handled || err != nil {
 				t.Fatalf("intercepted unrelated flow: %v %v", handled, err)
 			}

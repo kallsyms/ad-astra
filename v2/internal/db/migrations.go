@@ -136,6 +136,7 @@ WHERE i.container = 'equipped' AND i.character_id IS NOT NULL
 		WHERE o.character_id = i.character_id AND o.bucket = i.bucket AND o.container = 'equipped' AND o.id <> i.id)`)
 			return err
 		}),
+		step("quest-combat-occurrence-receipts", backfillQuestCombatOccurrencesTx),
 	})
 }
 

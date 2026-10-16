@@ -132,6 +132,9 @@ func (s *Session) handleTowerRecovery(ctx context.Context, a *towerInstance, kin
 		if err := a.publishEntityEpochRows(ctx, host, []SelectedAccountResponse{row}); err != nil {
 			return true, nil // The failed host is retired; survivors recover next.
 		}
+		a.mu.Lock()
+		a.entityOwners.transfer(host, mask)
+		a.mu.Unlock()
 		if err := a.publishMigratedSensors(ctx); err != nil {
 			return true, err
 		}

@@ -64,7 +64,7 @@ func (activity *activityInstance) aKellRisingWalkerTerminalInput(ctx context.Con
 	ready := core != nil && core.Story != nil && core.Story.Ready && core.Story.Started
 	scope := activity.authoredStrikeActorCohortAdmission(session, core, scene, ready, runtimeOwned, state)
 	admitted := scope.admitted && core.Catalog == "a-kell-rising"
-	eligible := admitted && scope.eligible && state["phase"] == "walker" && state["poolReached"] == true &&
+	eligible := admitted && scope.eligible && scope.ready && state["phase"] == "walker" && state["poolReached"] == true &&
 		core.ClientSceneInitialized && !core.MissionPublishing && core.PendingMissionSceneLoad == nil &&
 		core.Load.GoalPhase == 0 && !core.Publication.loadPending() && len(activity.storyPending) == 0 && wire.active &&
 		wire.current != nil && wire.current.Ordinal >= 0 && wire.current.Index == 8 && wire.pendingScene == nil &&

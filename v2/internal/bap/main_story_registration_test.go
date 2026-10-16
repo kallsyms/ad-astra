@@ -2,9 +2,16 @@ package bap
 
 import "testing"
 
+func TestMainStoryRegistrationRejectsExistingSelection(t *testing.T) {
+	definitions := builtinActivityDefinitions()
+	definitions[moonDarkBeyondActivity] = activityDefinition{Kind: "existing-policy"}
+	if err := registerMainStoryActivities(definitions); err == nil || definitions[moonDarkBeyondActivity].Kind != "existing-policy" {
+		t.Fatal("registration silently replaced an existing activity", err)
+	}
+}
+
 func TestMainStoryRegistrationKeepsExactOrdinaryAdaptersAndStartup(t *testing.T) {
 	definitions := builtinActivityDefinitions()
-	moonSurvey := definitions[moonDarkBeyondActivity]
 	if err := registerMainStoryActivities(definitions); err != nil {
 		t.Fatal(err)
 	}
@@ -60,9 +67,9 @@ func TestMainStoryRegistrationKeepsExactOrdinaryAdaptersAndStartup(t *testing.T)
 		}
 	}
 	moon := definitions[moonDarkBeyondActivity]
-	if moon.Catalog != moonSurvey.Catalog || moon.WorldCatalog != moonSurvey.WorldCatalog || moon.Global.InitialInsertion != 9 ||
-		moon.Global.InitialSpawnHash != moonSurvey.Global.InitialSpawnHash || moon.Global.PrimaryChecksum != moonSurvey.Global.PrimaryChecksum ||
-		moon.Global.WorldChecksum != moonSurvey.Global.WorldChecksum || moon.Global.InitialLoad != InitialActivityLoadCinematic || moon.Mission.Startup.Playable.Index != 8 {
+	if moon.Catalog != "moon" || moon.WorldCatalog != "moon_world" || moon.Global.InitialInsertion != 9 ||
+		moon.Global.InitialSpawnHash != 0x87875158 || moon.Global.PrimaryChecksum != 0xde8eb9b4 ||
+		moon.Global.WorldChecksum != 0x4776b394 || moon.Global.InitialLoad != InitialActivityLoadCinematic || moon.Mission.Startup.Playable.Index != 8 {
 		t.Fatal("Dark Beyond registration replaced authored startup identity")
 	}
 	for selection, definition := range builtinActivityDefinitions() {

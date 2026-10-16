@@ -69,25 +69,26 @@ func primarySensorCommand(registry uint32, name string, family int, state missio
 	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
 }
 
-// deviceMotionTarget is the motion channel target of an opened (1) or closed
-// (0) authored device.
-func deviceMotionTarget(open bool) float32 {
-	if open {
+// binaryDeviceMotionTarget selects the numeric motion target: true means 1,
+// false means 0. Physical meaning depends on the authored device; for example,
+// the S.A.B.E.R. shore hatch retracts at 0, while many doors open at 1.
+func binaryDeviceMotionTarget(targetOne bool) float32 {
+	if targetOne {
 		return 1
 	}
 	return 0
 }
 
-// deviceControllerMotion opens or closes a Family 22 device controller on the
-// primary stream through its motion channel.
-func deviceControllerMotion(registry uint32, name string, open bool) storySensorCommand {
+// deviceControllerMotion sets a Family 22 device controller's motion channel
+// on the primary stream to 1 (targetOne) or 0. Polarity is device-specific.
+func deviceControllerMotion(registry uint32, name string, targetOne bool) storySensorCommand {
 	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: deviceMotionTarget(open)}}}
+		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: binaryDeviceMotionTarget(targetOne)}}}
 }
 
-// objectDeviceMotion opens or closes a Family 4 object's device channel on the
-// primary stream.
-func objectDeviceMotion(registry uint32, name string, open bool) storySensorCommand {
+// objectDeviceMotion sets a Family 4 object's device channel on the primary
+// stream to 1 (targetOne) or 0. Polarity is device-specific.
+func objectDeviceMotion(registry uint32, name string, targetOne bool) storySensorCommand {
 	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: deviceMotionTarget(open)}}}
+		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: binaryDeviceMotionTarget(targetOne)}}}
 }

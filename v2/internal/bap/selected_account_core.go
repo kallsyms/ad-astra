@@ -998,41 +998,8 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			return true, err
 		}
 		return true, s.sendOwnedCinematicState(ctx, req, false, "destination-state")
-	case 0x13:
-		if len(req.Body) != 4 {
-			return true, fmt.Errorf("invalid entity allocation request")
-		}
-		count := int(int32(binary.BigEndian.Uint32(req.Body) ^ 0x80000000))
-		if count < 1 || count > 4096 {
-			return true, fmt.Errorf("invalid entity allocation count")
-		}
-		s.mu.Lock()
-		if s.selectedCore == nil {
-			s.mu.Unlock()
-			return true, fmt.Errorf("allocation before admission")
-		}
-		grant, err := allocateWorldEntities(&s.selectedCore.Allocated, [3]int{count, 0, 0})
-		if s.selectedCore.MissionRoomKey != "" {
-			main := s.associatedMain()
-			if main != nil {
-				activity := main.missionInstance()
-				if activity != nil && activity.group != nil {
-					activity.group.mu.Lock()
-					if room := activity.group.rooms[s.selectedCore.MissionRoomKey]; room != nil {
-						grant, err = allocateWorldEntities(&room.allocated, [3]int{count, 0, 0})
-						s.selectedCore.Allocated = room.allocated
-					}
-					activity.group.mu.Unlock()
-				}
-			}
-		}
-		if err != nil {
-			s.mu.Unlock()
-			return true, err
-		}
-		row := s.towerBubble.generatedResponse(req.ServiceToken, 0, grant)
-		s.mu.Unlock()
-		return true, s.sendGeneratedAccountResponses(ctx, []SelectedAccountResponse{row})
+	case SAAllocateEntityIndices, SAFreeEntityIndices:
+		return s.updateSelectedEntitySlots(ctx, req)
 	case SAActivityClientRequestRefresh:
 		if _, err := ParseActivityClientRefresh(req.Body); err != nil {
 			return true, err

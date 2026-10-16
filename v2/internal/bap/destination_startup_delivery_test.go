@@ -63,7 +63,7 @@ func waitStartupDelivery(t *testing.T, ctx context.Context, done <-chan error) e
 }
 
 func TestDestinationStartupOwnsLaunchPublicationLifetime(t *testing.T) {
-	useBuiltinDestinationSurveyForTest(t, venusIshtarActivity)
+	useDestinationStartupProfileForTest(t, venusIshtarActivity)
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "startup-delivery")
@@ -81,7 +81,7 @@ func TestDestinationStartupOwnsLaunchPublicationLifetime(t *testing.T) {
 	}
 	selectDestination(venusIshtarActivity, 10)
 	launch := main.missionInstance()
-	if launch == nil || launch.kind != "venus" || launch.game != nil {
+	if launch == nil || launch.kind != "ishtar-collective" || launch.game != nil {
 		t.Fatal("destination selection did not create its scriptless publication owner")
 	}
 	if err := launch.ready(ctx); err == nil {
@@ -129,16 +129,16 @@ func TestDestinationStartupOwnsLaunchPublicationLifetime(t *testing.T) {
 }
 
 func TestDestinationStartupFailedWriteRebasesFullRosterAfterReplacement(t *testing.T) {
-	useBuiltinDestinationSurveyForTest(t, venusIshtarActivity)
+	useDestinationStartupProfileForTest(t, venusIshtarActivity)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "startup-retry")
-	if err := main.selectStoryInstance(ctx, true, 1, "venus"); err != nil {
+	if err := main.selectStoryInstance(ctx, true, 1, "ishtar-collective"); err != nil {
 		t.Fatal(err)
 	}
 	a := main.missionInstance()
 	old, req := admitGeneratedMissionForTest(t, main, "startup-old", venusIshtarActivity)
-	if err := old.attachGeneratedMission("venus"); err != nil {
+	if err := old.attachGeneratedMission("ishtar-collective"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := old.publishSelectedAccountCore(req); err != nil {
@@ -463,15 +463,15 @@ func TestDestinationRetirementReceiptPreservesLaterMembership(t *testing.T) {
 }
 
 func TestDestinationRetirementReplacementRecoversPendingLoad(t *testing.T) {
-	useBuiltinDestinationSurveyForTest(t, moonDarkBeyondActivity)
+	useDestinationStartupProfileForTest(t, moonDarkBeyondActivity)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "destination-retirement-replacement")
 	_, _ = main.resourceActivity.selectActivity(moonDarkBeyondActivity)
-	a := &activityInstance{kind: "moon", id: "destination-retirement-replacement"}
+	a := &activityInstance{kind: "dark-beyond", id: "destination-retirement-replacement"}
 	main.activity = a
 	old, req := admitGeneratedMissionForTest(t, main, "old", moonDarkBeyondActivity)
-	if err := old.attachGeneratedMission("moon"); err != nil {
+	if err := old.attachGeneratedMission("dark-beyond"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := old.publishSelectedAccountCore(req); err != nil {

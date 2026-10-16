@@ -123,6 +123,7 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	}
 	a.bootstrapReady = a.bootstrapReady || bootstrapReady
 	if response.RowKind == 0 && len(response.Body) == entityMaskBytes {
+		a.entityOwners.retain(s, response.Body)
 		for i, b := range response.Body {
 			a.allocated[i] |= b
 		}
@@ -193,7 +194,8 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	hostAuth := a.state.Slots[hostSlot].Authority
 	hostLoaded := hostAuth != nil && hostAuth.Current != nil && hostAuth.Current.Index >= 0
 	_, joined := a.streams[s]
-	shared := a.managed || len(a.streams) > 1 || req.Kind == 0x13 && a.world == s
+	entityRequest := req.Kind == SAAllocateEntityIndices || req.Kind == SAFreeEntityIndices
+	shared := a.managed || len(a.streams) > 1 || entityRequest && isWorld
 	a.mu.Unlock()
 	// Reserving a peer changes the host's identity revision before that peer
 	// opens its activity stream. The solo bubble handler does not mirror these
@@ -655,7 +657,7 @@ func (s *Session) joinSharedTowerForMain(ctx context.Context, a *towerInstance, 
 	}
 	// Allocate from the shared world pool; the host may already have
 	// hundreds of indices beyond its initial hundred-slot bootstrap grant.
-	shifted, err := a.allocateEntities([3]int{initialPlayerEntityGrant, 0, 0})
+	shifted, err := a.allocateEntities(s, [3]int{initialPlayerEntityGrant, 0, 0})
 	if err != nil {
 		return true, err
 	}
@@ -799,7 +801,7 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		r := s.towerBubble.sensorResponse(req.ServiceToken, status.Body)
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
-	case 0x13:
+	case SAAllocateEntityIndices:
 		if len(data) != 4 {
 			return true, fmt.Errorf("invalid entity allocation request")
 		}
@@ -807,7 +809,7 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		if count < 1 || count > 4096 {
 			return true, fmt.Errorf("invalid entity allocation count %d", count)
 		}
-		mask, err := a.allocateEntities([3]int{count, 0, 0})
+		mask, err := a.allocateEntities(s, [3]int{count, 0, 0})
 		if err != nil {
 			return true, err
 		}
@@ -815,14 +817,26 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 		r := s.towerBubble.response(req.ServiceToken, 0, mask)
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
+	case SAFreeEntityIndices:
+		returned, err := parseEntitySlotMask(data)
+		if err != nil {
+			return true, err
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return true, a.entityOwners.release(s, &a.allocated, returned)
 	}
 	return false, nil
 }
 
-func (a *towerInstance) allocateEntities(counts [3]int) ([]byte, error) {
+func (a *towerInstance) allocateEntities(peer *Session, counts [3]int) ([]byte, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return allocateWorldEntities(&a.allocated, counts)
+	grant, err := allocateWorldEntities(&a.allocated, counts)
+	if err == nil {
+		a.entityOwners.retain(peer, grant)
+	}
+	return grant, err
 }
 
 func allocateWorldEntities(allocated *[entityMaskBytes]byte, counts [3]int) ([]byte, error) {

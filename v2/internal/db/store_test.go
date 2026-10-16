@@ -318,7 +318,7 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 		OwnerAccountID: "local-account",
 		CharacterID:    "titan-light8",
 		RuntimeKeyHex:  "60000019d4999999",
-		PublicHash:     0x12345678,
+		PublicHash:     0,
 		RawBAPKind:     0x8e0e,
 		Name:           "Debug Rifle",
 		Bucket:         "primary",
@@ -365,7 +365,7 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 		t.Fatalf("selected item references = %+v", refs)
 	}
 
-	if err := store.EquipItem(ctx, "titan-light8", item.RuntimeKeyHex, "primary"); err != nil {
+	if err := testInventoryMutation(t, store, APIMutation{Action: "EquipItem", CharacterID: "titan-light8", ItemKey: item.RuntimeKeyHex}); err != nil {
 		t.Fatal(err)
 	}
 	equipped, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
@@ -383,7 +383,10 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 		t.Fatalf("old primary container = %q, want backpack", oldPrimary.Container)
 	}
 
-	if err := store.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err != nil {
+	if err := testInventoryMutation(t, store, APIMutation{Action: "EquipItem", CharacterID: "titan-light8", ItemKey: oldPrimary.RuntimeKeyHex}); err != nil {
+		t.Fatal(err)
+	}
+	if err := testInventoryMutation(t, store, APIMutation{Action: "TransferItem", CharacterID: "titan-light8", ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err != nil {
 		t.Fatal(err)
 	}
 	moved, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)

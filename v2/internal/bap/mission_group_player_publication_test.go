@@ -101,14 +101,14 @@ func TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback(t *testing.T) {
 	}
 }
 
-func TestMissionGroupLegacyDestinationStartupUsesOwnGuestReady(t *testing.T) {
+func TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady(t *testing.T) {
 	for _, selection := range []DirectorSelection{moonDarkBeyondActivity, marsExclusionZoneActivity, venusIshtarActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
-			useBuiltinDestinationSurveyForTest(t, selection)
+			useDestinationStartupProfileForTest(t, selection)
 			s, _ := destinationGuestPlayerFixture(t, selection, 1)
 			core := s.selectedCore
-			if core.Startup == nil || core.Startup.definition != nil {
-				t.Fatal("test did not exercise the legacy destination startup")
+			if core.Startup == nil || core.Startup.definition == nil {
+				t.Fatal("test did not exercise the configured destination startup")
 			}
 			hostKey := StorySensorKey{core.Admission.Registry, 12, core.Admission.FirstPlayer}
 			ready := initialPlayerSensorState(0)

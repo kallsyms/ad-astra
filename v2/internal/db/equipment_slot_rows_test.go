@@ -89,7 +89,7 @@ func TestEquipmentSlotBackfillRepairsContainerOnlyStores(t *testing.T) {
 	if err := store.db.QueryRowContext(t.Context(), `SELECT count(*) FROM items WHERE character_id=? AND bucket=? AND container='equipped'`, character.ID, ambiguousBucket).Scan(&ambiguousCount); err != nil || ambiguousCount != 2 {
 		t.Fatal("fixture needs a second unequipped item in the ambiguous bucket", ambiguousBucket, ambiguousCount, err)
 	}
-	if _, err := store.db.ExecContext(t.Context(), `DELETE FROM schema_migrations WHERE name='equipped-container-slot-rows'`); err != nil {
+	if _, err := store.db.ExecContext(t.Context(), `DELETE FROM schema_migrations WHERE version>=(SELECT version FROM schema_migrations WHERE name='equipped-container-slot-rows')`); err != nil {
 		t.Fatal(err)
 	}
 	if err := store.Close(); err != nil {

@@ -176,10 +176,10 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 		}
 	}
 	for _, item := range award.Items {
-		if err = s.EquipItem(ctx, c.ID, item.RuntimeKeyHex, item.Bucket); err == nil {
+		if err = testInventoryMutation(t, s, APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: item.RuntimeKeyHex}); err == nil {
 			t.Fatal("equipped pending reward")
 		}
-		if err = s.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err == nil {
+		if err = testInventoryMutation(t, s, APIMutation{Action: "TransferItem", CharacterID: c.ID, ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err == nil {
 			t.Fatal("moved pending reward")
 		}
 		if _, err = s.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err == nil {
@@ -239,7 +239,7 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 	if p[0].Values != [3]int32{45, 135, 1035} {
 		t.Fatal("delivery changed XP", p)
 	}
-	if err = s.EquipItem(ctx, c.ID, award.Items[0].RuntimeKeyHex, "primary"); err != nil {
+	if err = testInventoryMutation(t, s, APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: award.Items[0].RuntimeKeyHex}); err != nil {
 		t.Fatal("delivered item unusable", err)
 	}
 }
@@ -353,7 +353,7 @@ func TestActivityDeliveryEquipsOnlyEmptyBuckets(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if err = s.EquipItem(ctx, c.ID, existing, "ship"); err != nil {
+				if err = testInventoryMutation(t, s, APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: existing}); err != nil {
 					t.Fatal(err)
 				}
 			}

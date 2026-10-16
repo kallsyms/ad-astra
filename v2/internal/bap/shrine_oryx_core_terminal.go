@@ -59,7 +59,7 @@ func (activity *activityInstance) shrineOryxCoreTerminalInput(ctx context.Contex
 	ready := core != nil && core.Story != nil && core.Story.Ready && core.Story.Started
 	admission := activity.authoredStrikeActorCohortAdmission(session, core, scene, ready, runtimeOwned, state)
 	admitted := admission.admitted && core.Catalog == "shrine-oryx"
-	eligible := admitted && admission.eligible && state["phase"] == "destroy-shrine" && state["sardokDefeated"] == true &&
+	eligible := admitted && admission.eligible && admission.ready && state["phase"] == "destroy-shrine" && state["sardokDefeated"] == true &&
 		core.ClientSceneInitialized && shrineOryxCorePublicationSettled(activity, core) && wire.active &&
 		wire.current != nil && wire.current.Ordinal >= 0 && wire.current.Index == 72 && wire.pendingScene == nil &&
 		(!wire.handoff || wire.purgeReceived)

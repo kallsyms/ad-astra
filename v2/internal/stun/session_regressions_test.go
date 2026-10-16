@@ -67,6 +67,17 @@ func TestInitAckAdvertisesObservedPeerAndDistinctSessionTags(t *testing.T) {
 				t.Fatal("shared local tag for distinct security IDs")
 			}
 			previousTag = append([]byte(nil), ack[28:30]...)
+			if s.findBDDTLSSession(remote, ack[28:30]) != nil {
+				t.Fatal("Init reserved a session")
+			}
+			parsed, err := stunwire.ParseInitAck(ack)
+			if err != nil {
+				t.Fatal(err)
+			}
+			peer := newBDDTLSSessionWithKey(id, s.WorldHost.Record.SecurityKey[:])
+			if _, ok := s.demonwareBDDTLSCookieAckResponse(remote, stunwire.MarshalCookieEcho(parsed, peer.commonAddress, peer.publicKey)); !ok {
+				t.Fatal("valid Echo rejected")
+			}
 			chosen := s.findBDDTLSSession(remote, ack[28:30])
 			if chosen == nil || !bytes.Equal(chosen.securityID, id) {
 				t.Fatal("packet tag selected wrong session")

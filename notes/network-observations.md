@@ -475,12 +475,17 @@ last seven bytes are zero-six/type-value 1; these are not per-session random
 bytes or a recovered machine identifier. The remaining five PeerAddress bytes
 are preserved by that separate 36-byte codec, with meaning still unresolved.
 
-Each association now has fresh P224 key material and a fresh nonzero routing
-tag. The responder uses a stateful random 16-byte cookie challenge, validates
-its complete issued envelope, endpoint, tags, security ID and age below 60s,
-and compares the challenge in constant time. This implements opaque client
-reflection and binding; it does **not** claim to reproduce the native stateless
-cookie-HMAC algorithm. A validated restart replaces transport keys/tag/sequence
+Incoming Init now receives a stateless 16-byte truncated HMAC-SHA256 cookie.
+The per-listener secret and admitted world key bind the complete InitAck,
+including endpoint, tags, timestamp and security ID. Only a valid CookieEcho
+younger than 60 seconds allocates the incoming session and fresh P224 key.
+This uses native opaque client reflection (`00b56b10`/`00b54c6c`); it does
+**not** claim to reproduce the retail MAC algorithm. Existing associations
+retain their pending restart challenge and accepted Echo for idempotent retries.
+Limits apply per source IP across ports: 32 sessions and 32 allocations/second,
+alongside 1024 sessions and 64 allocations/second globally. Rejections increment
+`ad_astra_protocol_errors_total` with bounded `bddtls` admission operations.
+A validated restart replaces transport keys/tag/sequence
 as one epoch; an unvalidated Init cannot replace established keys. Duplicate
 CookieEcho/CookieAck is idempotent. Application transaction identities survive
 transport rekey, while old initiator loops cannot send into the new epoch.

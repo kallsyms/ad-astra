@@ -30,8 +30,8 @@ func TestInventoryOrderSurvivesRebuildDeletionAndReopen(t *testing.T) {
 		}
 	}
 	assertNext(1201)
-	// An ordinary same-character move rebuilds membership without reacquiring.
-	if err := s.MoveItem(ctx, item.RuntimeKeyHex, "backpack"); err != nil {
+	// An ordinary same-character equip rebuilds membership without reacquiring.
+	if err := testInventoryMutation(t, s, APIMutation{Action: "EquipItem", CharacterID: cid, ItemKey: item.RuntimeKeyHex}); err != nil {
 		t.Fatal(err)
 	}
 	assertNext(1201)

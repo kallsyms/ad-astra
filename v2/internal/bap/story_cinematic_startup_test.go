@@ -139,6 +139,7 @@ func cinematicStoryTrial(t *testing.T, configure ...func(*missionAdapter)) (*Ses
 	definition := previous
 	definition.Kind, definition.StoryProtocol = "cinematic-story-order-test", true
 	definition.Mission = &missionAdapter{
+		Startup: previous.Mission.Startup,
 		Definition: func() game.Definition {
 			return game.Definition{Activity: definition.Kind, Source: `(function(ctx) {
 				ctx.on("activity.created", function() { ctx.state.starts = 0; });

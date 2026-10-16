@@ -153,7 +153,18 @@ func TestStoredInventoryDoesNotResurrectAcrossDestinationsAndRestart(t *testing.
 	if removed, e := store.DeleteItemByRuntimeKey(ctx, "60000019d4579372"); e != nil || !removed {
 		t.Fatal(removed, e)
 	}
-	if err = store.MoveItem(ctx, "60000019d4484597", "vault"); err != nil {
+	scoped, err := store.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replacement, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "backpack", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = scoped.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: replacement.RuntimeKeyHex}); err != nil {
+		t.Fatal(err)
+	}
+	if err = scoped.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: c.ID, ItemKey: "60000019d4484597", ToVault: true, Amount: 1}); err != nil {
 		t.Fatal(err)
 	}
 	_, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: "600100000000ffff", RawBAPKind: 0x8825, Bucket: "heavy", Container: "backpack", StackCount: 1})

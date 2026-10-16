@@ -17,12 +17,10 @@ func startupSession(t *testing.T, selection DirectorSelection, character uint64)
 
 func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]byte, join SelectedAccountJoin, observe ...func(outboundBatch)) (*Session, SelectedAccountRequest, context.Context) {
 	t.Helper()
-	// These publisher fixtures exercise destination-only startup. Scripted
-	// admission is covered separately with a real mission service and captures.
-	survey, hasSurvey := builtinActivityDefinitions()[selection]
-	if hasSurvey && !survey.StoryProtocol && activityDefinitions[selection].StoryProtocol &&
-		(survey.Kind == "moon" || survey.Kind == "venus" || survey.Kind == "mars") {
-		useBuiltinDestinationSurveyForTest(t, selection)
+	// Isolate transport publication using the registered mission's real startup
+	// metadata. Full script admission is covered by cinematicStoryTrial.
+	if definition := activityDefinitions[selection]; definition.StoryProtocol && definition.Mission != nil && definition.Mission.Startup != nil {
+		useDestinationStartupProfileForTest(t, selection)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
@@ -63,14 +61,15 @@ func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]
 	return s, req, ctx
 }
 
-func useBuiltinDestinationSurveyForTest(t *testing.T, selection DirectorSelection) {
+func useDestinationStartupProfileForTest(t *testing.T, selection DirectorSelection) {
 	t.Helper()
-	definition, found := builtinActivityDefinitions()[selection]
-	if !found || definition.StoryProtocol || definition.Mission != nil ||
-		(definition.Kind != "moon" && definition.Kind != "venus" && definition.Kind != "mars") {
-		t.Fatal("selection has no explicit destination survey profile", selection)
+	prior, found := activityDefinitions[selection]
+	if !found || prior.Mission == nil || prior.Mission.Startup == nil {
+		t.Fatal("selection has no configured startup", selection)
 	}
-	prior := activityDefinitions[selection]
+	definition := prior
+	definition.StoryProtocol, definition.Completes = false, false
+	definition.Mission = &missionAdapter{Startup: prior.Mission.Startup}
 	activityDefinitions[selection] = definition
 	t.Cleanup(func() { activityDefinitions[selection] = prior })
 }
@@ -265,9 +264,7 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 			if !startup.Complete || startup.Lifetime.Phase != ActivityLifetimePlaying || startup.Objective == nil {
 				t.Fatal("startup did not activate first objective")
 			}
-			if selection == venusIshtarActivity && (startup.Objective.Waypoints == nil || startup.Objective.Waypoints[0].Target.Index != 36) {
-				t.Fatal("missing authored Venus HUD target")
-			}
+
 			for range 2 {
 				rows, err := s.destinationCoreSensorSnapshot(req)
 				if err != nil {

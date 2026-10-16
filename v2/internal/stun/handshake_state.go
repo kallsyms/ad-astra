@@ -13,10 +13,8 @@ import (
 
 const bddtlsCookieLifetime = 60 * time.Second
 
-// The native responder signs a stateless cookie. This server already retains
-// per-endpoint admission state, so it uses a random opaque challenge instead.
-// Native clients only echo the issued cookie (00b56b10/00b54c6c). Exact challenge
-// comparison binds all header/address/security fields without a guessed MAC.
+// Retain an accepted challenge for idempotent Echo retries and a pending
+// restart for an existing association. Initial incoming challenges are stateless.
 type bddtlsChallenge struct {
 	ack      stunwire.InitAck
 	issued   time.Time
@@ -87,7 +85,16 @@ func (s *Server) acceptBDDTLSChallenge(session *demonwareBDDTLSSession, remote *
 	session.mu.Lock()
 	defer session.mu.Unlock()
 	challenge := session.challenge
-	if !session.currentAdmission() || challenge == nil || !challenge.current(now) {
+	if !session.currentAdmission() {
+		return nil, false
+	}
+	if challenge == nil && session.keys == nil && !session.initiator {
+		if !s.validateStatelessBDDTLSChallengeLocked(remote, fields, session.securityKey, now) {
+			return nil, false
+		}
+		challenge = &bddtlsChallenge{ack: fields.InitAck, issued: time.Unix(int64(fields.InitAck.TimestampSeconds), 0)}
+	}
+	if challenge == nil || !challenge.current(now) {
 		return nil, false
 	}
 	ack := challenge.ack
@@ -102,10 +109,15 @@ func (s *Server) acceptBDDTLSChallenge(session *demonwareBDDTLSSession, remote *
 		}
 		return stunwire.CookieAck(fields, session.publicKey), true
 	}
+	tags := s.bddtlsTags[remote.String()]
+	if occupant := tags[binary.BigEndian.Uint16(ack.LocalTag[:])]; occupant != nil && occupant != session {
+		// Concurrent stateless challenges can choose the same tag. Retry the
+		// handshake rather than overwrite another association's routing.
+		return nil, false
+	}
 	if err := session.deriveKeys(fields.PublicKey[:]); err != nil {
 		return nil, false
 	}
-	tags := s.bddtlsTags[remote.String()]
 	delete(tags, binary.BigEndian.Uint16(session.serverTag))
 	session.serverTag = append(session.serverTag[:0], ack.LocalTag[:]...)
 	tags[binary.BigEndian.Uint16(session.serverTag)] = session
@@ -120,6 +132,7 @@ func (s *Server) acceptBDDTLSChallenge(session *demonwareBDDTLSSession, remote *
 	// Game application transaction IDs survive a transport rekey. No encrypted
 	// packet queue/timer survives; all sends are serialized by the session lock.
 	challenge.accepted = true
+	session.challenge = challenge
 	return stunwire.CookieAck(fields, session.publicKey), true
 }
 

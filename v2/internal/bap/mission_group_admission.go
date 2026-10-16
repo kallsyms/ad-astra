@@ -123,6 +123,7 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		if err != nil {
 			return nil, err
 		}
+		room.entityOwners.retain(s, grant)
 		room.streams[s] = slot
 		joined := newSelectedAccountGroup(core.Join)
 		connectedGuest := room.host != nil && room.host != s && !room.host.closed.Load()

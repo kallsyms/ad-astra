@@ -127,15 +127,15 @@ func TestTowerReservationRetailIdentity(t *testing.T) {
 
 func TestTowerEntityPoolDisjointAndAtomic(t *testing.T) {
 	a := &towerInstance{}
-	first, err := a.allocateEntities([3]int{351, 0, 0})
+	first, err := a.allocateEntities(nil, [3]int{351, 0, 0})
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := a.allocateEntities([3]int{100, 0, 0})
+	second, err := a.allocateEntities(nil, [3]int{100, 0, 0})
 	if err != nil {
 		t.Fatal(err)
 	}
-	third, err := a.allocateEntities([3]int{251, 0, 0})
+	third, err := a.allocateEntities(nil, [3]int{251, 0, 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,13 +145,13 @@ func TestTowerEntityPoolDisjointAndAtomic(t *testing.T) {
 		}
 	}
 	before := a.allocated
-	if _, err := a.allocateEntities([3]int{4096, 1, 1}); err == nil {
+	if _, err := a.allocateEntities(nil, [3]int{4096, 1, 1}); err == nil {
 		t.Fatal("overallocated")
 	}
 	if a.allocated != before {
 		t.Fatal("failed allocation partially changed the pool")
 	}
-	if _, err := a.allocateEntities([3]int{0, 4096, 4096}); err != nil {
+	if _, err := a.allocateEntities(nil, [3]int{0, 4096, 4096}); err != nil {
 		t.Fatal(err)
 	}
 }

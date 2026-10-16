@@ -254,6 +254,19 @@ the third protocol-only pass. Aggregate evidence:
 
 ## Incremental entity release and empty abdication
 
+Unused allocation is returned separately by C14 `free_entity_indices`: a
+three-pool, 12,288-bit mask. Native `00272e60` copies the 0x600-byte mask into
+the schema request; allocator `008df400` calls it when its free cache exceeds
+the high watermark, then clears exactly those bits after a successful send.
+This is distinct from C1a/S18 replication purge. The server now consumes C14
+for solo, Tower and mission managers and tracks shared allocation ownership.
+Only that manager's allocated slots can be returned; another peer's live
+allocation cannot be cleared. Tower recovery transfers return rights for its
+written S17 claim, allowing the survivor to return excess unused slots.
+Departure by itself does not free slots or prove that replicated entities are
+gone. See the [October 16 follow-up research](../progress_logs/2026-10-16-review-followups.md)
+for static evidence and validation limits.
+
 `EntityAuthorityMask.SourceMapSlot` is the resource-map slot, corresponding to
 `Current.Index >> 3`, not the packed slice index. Native `0091f914` sends an
 abdication (`0x20`) even when its entity mask is empty, then independently asks

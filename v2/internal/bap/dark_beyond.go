@@ -45,7 +45,7 @@ func darkBeyondDefinition() activityDefinition {
 	adapter.Startup = &destinationStartupDefinition{
 		CinematicRegistry: darkBeyondMission, CinematicName: "phase_intro_cin.pf_cine_109_mnr._cinematic",
 		ObjectiveRegistry: darkBeyondMission, ObjectiveName: "phase_1_accelerator.pf_gen_obj_explore._player_objective",
-		Playable:           WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
+		Playable:           WorldLoadReference{Unknown00: 1, Index: 8, Hash: 0x87875158},
 		InitialPhaseHash:   authoredNameHash(darkBeyondPhases[0]),
 		PlayablePhaseIndex: 1, PlayablePhaseHash: authoredNameHash(darkBeyondPhases[1]),
 	}

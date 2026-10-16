@@ -2,33 +2,54 @@ package stun
 
 import (
 	"encoding/binary"
+	"net"
 	"time"
 )
 
-// Init is unauthenticated and source addresses can be spoofed. Both allocation
-// and P-224 work are bounded independently of how many source addresses arrive.
+// Incoming allocation and P-224 work happen only after a cookie round trip.
+// Bound authenticated return paths too, including one IP rotating source ports.
 const (
-	maxBDDTLSSessions            = 1024
-	maxBDDTLSRemoteSessions      = 32
-	maxBDDTLSHandshakesPerSecond = 64
-	pendingBDDTLSLifetime        = 30 * time.Second
-	idleBDDTLSLifetime           = 5 * time.Minute
+	maxBDDTLSSessions                = 1024
+	maxBDDTLSHostSessions            = 32
+	maxBDDTLSHandshakesPerSecond     = 64
+	maxBDDTLSHostHandshakesPerSecond = 32
+	pendingBDDTLSLifetime            = 30 * time.Second
+	idleBDDTLSLifetime               = 5 * time.Minute
 )
 
 // The server mutex owns indexes and admission limits; take a session mutex only
 // inside it, never acquire the server mutex while holding a session mutex.
-func (s *Server) admitBDDTLSHandshakeLocked(remote string, now time.Time) bool {
-	if len(s.bddtlsSessions) >= maxBDDTLSSessions || len(s.bddtlsTags[remote]) >= maxBDDTLSRemoteSessions {
+func (s *Server) admitBDDTLSHandshakeLocked(remote *net.UDPAddr, now time.Time) bool {
+	if len(s.bddtlsSessions) >= maxBDDTLSSessions {
+		s.Metrics.Error("bddtls", "admission_capacity")
+		return false
+	}
+	host := remote.IP.String()
+	count := 0
+	for _, session := range s.bddtlsSessions {
+		if session.remote.IP.Equal(remote.IP) {
+			count++
+		}
+	}
+	if count >= maxBDDTLSHostSessions {
+		s.Metrics.Error("bddtls", "admission_host_capacity")
 		return false
 	}
 	if now.Sub(s.handshakeWindow) >= time.Second {
 		s.handshakeWindow = now
 		s.handshakeCount = 0
+		s.handshakeHosts = make(map[string]int)
 	}
 	if s.handshakeCount >= maxBDDTLSHandshakesPerSecond {
+		s.Metrics.Error("bddtls", "admission_rate")
+		return false
+	}
+	if s.handshakeHosts[host] >= maxBDDTLSHostHandshakesPerSecond {
+		s.Metrics.Error("bddtls", "admission_host_rate")
 		return false
 	}
 	s.handshakeCount++
+	s.handshakeHosts[host]++
 	return true
 }
 

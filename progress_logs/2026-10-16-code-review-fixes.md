@@ -187,3 +187,28 @@ All checks ran on this tree:
 No emulator or native validation was run. The deadline-context, ghost-report
 ownership, carry-recovery and logging changes affect live behavior and should
 get a native trial before they are relied on.
+
+## 2026-10-16 follow-up: legacy combat receipts and device polarity
+
+Review of `0bf6494d` found that pre-upgrade combat event receipts lacked the
+new occurrence identity. Replaying an old kill under a different event ID
+could evaluate it again, even after replaying its original receipt. Added a
+startup migration that copies saved requests and decisions into occurrence
+receipts in bounded batches. Existing occurrence decisions remain untouched;
+requests lacking native lifetime/source evidence keep only their original
+event identity. No quest eligibility or reward allocation runs in this repair.
+
+The upgrade regression failed before the fix for both DROP and EMPTY. It now
+verifies alias-first replay after reopening, preserves the original result and
+allocations, and checks that acquiring a quest after an EMPTY kill cannot turn
+that old kill into a drop. Updated the equipment migration fixture to remove
+all subsequent migration history when simulating its older database version.
+
+Shared device helpers now describe numeric targets rather than universal
+open/closed polarity. The S.A.B.E.R. shore hatch retracts at target 0; other
+devices can open at 1. This changes names/comments only, with identical output.
+
+Validation: full DB package tests passed on SQLite and an isolated local
+PostgreSQL 17 cluster; full BAP package tests passed. Pinned staticcheck v0.8.1
+passed for both packages, with gofmt and `git diff --check` clean. No RPCS3 run
+was needed for this migration and terminology correction.

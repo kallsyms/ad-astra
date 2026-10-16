@@ -411,6 +411,22 @@ func TestAuthoredActorCohortForeignProducerCannotConsume(t *testing.T) {
 	}
 }
 
+func TestAuthoredActorCohortRetainsEarnedKillsAcrossPublicationPause(t *testing.T) {
+	trial := newActorCohortTrial(t)
+	trial.live(t)
+	trial.kill(t, 0)
+	trial.primary.selectedCore.MissionPublishing = true
+	// Accepted same-generation feedback may arrive during a retained snapshot
+	// demand. It must not erase the earlier terminal's durable eligibility.
+	trial.sense(t, 6, 12, trial.keys[0])
+	trial.primary.selectedCore.MissionPublishing = false
+	for index := 1; index < len(trial.keys); index++ {
+		trial.kill(t, uint32(index))
+		trial.sense(t, 6, 12, trial.keys[index])
+	}
+	trial.assert(t, 1, 4)
+}
+
 func TestAuthoredActorCohortReadinessRejectionIsStable(t *testing.T) {
 	for _, test := range []struct {
 		name   string

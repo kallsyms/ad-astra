@@ -56,6 +56,7 @@ type authoredStrikeActorCohortScope struct {
 	epoch, observation       uint32
 	generation               uint32
 	admitted, eligible       bool
+	ready                    bool // Transient transport readiness, not a new actor lifetime.
 }
 
 func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32]resolvedStrikeScene) error {
@@ -166,7 +167,7 @@ func authoredStrikeGateObjectSourceMatches(catalog string, sceneIndex int32, act
 // serial; an admitted but unready/disabled occurrence is consumed once.
 func (a *activityInstance) authoredStrikeActorCohortAdmission(session *Session, core *selectedAccountCore, scene resolvedStrikeScene, terminalReady, runtimeOwned bool, state map[string]any) authoredStrikeActorCohortScope {
 	scope := authoredStrikeActorCohortScope{session: session, core: core, instance: a.id, owner: a.owner,
-		scene: scene.Index, selection: a.selection, join: session.resourceJoinGeneration}
+		scene: scene.Index, selection: a.selection, join: session.resourceJoinGeneration, ready: terminalReady}
 	if core == nil {
 		return scope
 	}
@@ -183,7 +184,7 @@ func (a *activityInstance) authoredStrikeActorCohortAdmission(session *Session, 
 	observation, observationOK := authoredStrikeCohortUint(state["observationEpoch"], false)
 	scope.epoch, scope.observation = epoch, observation
 	lifetime, playing := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
-	scope.eligible = scope.admitted && terminalReady && !a.retired && playing &&
+	scope.eligible = scope.admitted && !a.retired && playing &&
 		lifetime.Phase == ActivityLifetimePlaying && epochOK && observationOK && state["scene"] == scene.ID &&
 		state["interrupted"] != true && state["completed"] != true && runtimeOwned
 	return scope
@@ -266,9 +267,15 @@ func (a *activityInstance) actorCohortState(cohort resolvedStrikeActorCohort, sc
 		collected = &authoredStrikeActorCohortState{}
 		a.actorCohorts[cohort.ID] = collected
 	}
-	if collected.scope != scope || !scope.eligible {
+	previous := collected.scope
+	previous.ready = scope.ready
+	if previous != scope || !scope.eligible {
 		*collected = authoredStrikeActorCohortState{scope: scope}
 	}
+	// A publication pause cannot undo already admitted kills. Ownership,
+	// scene/observation epochs, actor generations and peer eligibility still
+	// invalidate the proof. New unready terminals remain ineligible receipts.
+	collected.scope.ready = scope.ready
 	return collected
 }
 
@@ -334,7 +341,7 @@ func (a *activityInstance) authoredStrikeActorCohortTerminal(ctx context.Context
 	}
 	state := a.game.Snapshot().State
 	baselines := collected.baselines
-	eligible := current.eligible && !collected.emitted && len(collected.serials) < len(cohort.Actors)
+	eligible := current.eligible && current.ready && !collected.emitted && len(collected.serials) < len(cohort.Actors)
 	if eligible && len(collected.serials) == 0 {
 		baselines, eligible = authoredStrikeCohortBaselines(scene, cohort, current, state)
 	}
@@ -418,7 +425,7 @@ func (a *activityInstance) authoredStrikeActorCohortSense(ctx context.Context, s
 }
 
 func (a *activityInstance) emitAuthoredStrikeActorCohort(ctx context.Context, cohort resolvedStrikeActorCohort, collected *authoredStrikeActorCohortState, state map[string]any) error {
-	if !collected.scope.eligible || collected.emitted || len(collected.serials) != len(cohort.Actors) {
+	if !collected.scope.eligible || !collected.scope.ready || collected.emitted || len(collected.serials) != len(cohort.Actors) {
 		return nil
 	}
 	proof := make(map[string]any, len(cohort.Actors))

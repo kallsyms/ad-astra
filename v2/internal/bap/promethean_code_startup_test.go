@@ -69,7 +69,7 @@ func TestPrometheanCodeActualPublicStartupPrivateAdmissionAndFinalScanInput(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
-	ready, err := readActivityLifetimeRecord(records[core.Startup.lifetimeSensorKey()])
+	ready, err := readActivityLifetimeRecord(records[core.Startup.lifetimeKey])
 	if err != nil || ready.Phase != ActivityLifetimeReady || ready.MapBubble != 11 || ready.PhaseIndex != 0 {
 		t.Fatal("ordinary whole-write never advertised the declared Ready map", ready, err)
 	}

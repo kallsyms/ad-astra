@@ -95,24 +95,33 @@ func TestBoundInventoryCannotMutateAnotherAccount(t *testing.T) {
 	if err != nil || len(items) == 0 {
 		t.Fatal(err)
 	}
-	item := items[0]
+	var item Item
+	for _, candidate := range items {
+		if candidate.Container == "backpack" && candidate.Bucket == "primary" {
+			item = candidate
+			break
+		}
+	}
+	if item.ID == "" {
+		t.Fatal("missing transferable fixture")
+	}
 	if _, err := view.ItemByRuntimeKey(ctx, item.RuntimeKeyHex); err == nil {
 		t.Fatal("read another account item")
 	}
-	if err = view.EquipItem(ctx, created.Character.ID, item.RuntimeKeyHex, item.Bucket); err == nil {
+	if err = testInventoryMutation(t, view, APIMutation{Action: "EquipItem", CharacterID: created.Character.ID, ItemKey: item.RuntimeKeyHex}); err == nil {
 		t.Fatal("stole another account's item")
 	}
 	if removed, err := view.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err != nil || removed {
 		t.Fatal("deleted another account's item", err)
 	}
-	if err = view.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err == nil {
+	if err = view.APIMutate(ctx, APIMutation{Action: "TransferItem", CharacterID: created.Character.ID, ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err == nil {
 		t.Fatal("moving an unowned item should fail")
 	}
 	after, err := s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
 	if err != nil || after.Container != item.Container {
 		t.Fatal("moved another account's item", err)
 	}
-	if err = s.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err != nil {
+	if err = testInventoryMutation(t, s, APIMutation{Action: "TransferItem", CharacterID: original.ID, ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err != nil {
 		t.Fatal(err)
 	}
 	visible, err := view.ItemsForCharacter(ctx, created.Character.ID)

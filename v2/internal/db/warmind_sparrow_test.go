@@ -29,7 +29,7 @@ func TestWarmindSparrowAtomicOnceAndExistingVehicle(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if err = s.EquipItem(ctx, c.ID, "60010000000abcde", bucket); err != nil {
+				if err = testInventoryMutation(t, s, APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: "60010000000abcde"}); err != nil {
 					t.Fatal(err)
 				}
 			}

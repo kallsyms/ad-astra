@@ -5,6 +5,12 @@ and Activity-node requirements from the active PS3 investment rows. It is the
 methodology reference; extracted `.bin` rows under `.d1` are local derived game
 data and are not durable evidence.
 
+For the broader expression-to-consumer inventory (757 character slots with
+references), native caller checks, and unresolved vendor action namespace, see
+`notes/unlock-expression-contexts.md`. In particular, the 144 keyed expressions
+below must not all be described as child-list gates: the native child iterator
+selects a different subarray of the same resource.
+
 For the audit of V4NGUARD/Charm tooling, reusable class IDs, a QuickTag schema,
 and a `tiger-parse` implementation sketch, see
 `notes/prior-work-unlock-tooling.md`.
@@ -18,7 +24,7 @@ row from a later or stale package variant:
 | --- | --- | --- |
 | `0x80a5f249` | `ps3_investment_globals_012f_4` | Selected-character source slot / public flag hash / runtime unlock ID bridge. |
 | `0x80a5f24b` | `ps3_investment_globals_012f_4` | Runtime value mappings used by expression opcode `10`. |
-| `0x80a5f219` | `ps3_investment_globals_012f_4` | Director child-group compound expressions. |
+| `0x80a5f219` | `ps3_investment_globals_012f_4` | Global keyed compound expressions and separate child-group arrays. |
 | `0x80a60d9f` | `ps3_investment_globals_0130_4` | Activity-node definitions and simple requirements. |
 
 Extract those tags with the established Oodle-backed Tiger package tooling
@@ -72,8 +78,8 @@ historical_diagnostic_entry = source_slot - 5
 
 The five values immediately before the old long-layout anchor are real status
 values (`5,5,5,3,3`) in the Tower, Moon, and 2026-07-31 Reef snapshots; they
-are not padding. Existing debug projection mode names retain their old entry
-numbers for compatibility, but notes and new probes must state both numbers.
+are not padding. Historical debug projection names used the old entry numbers;
+when reading those experiments, distinguish them from actual source slots.
 The corrected sequence contains exactly 2048 status values and is followed by
 `4,0,0,0,0`. Consequently the old-anchor all-2048 projection overwrote five
 following fields and was not a valid unlock-array saturation test.
@@ -203,10 +209,11 @@ For selected-character mapping case `7`, `ApplyUnlockSourceToMergedState`
 copies the complete schema-decoded source status byte into the mapped runtime
 slot; it does not mask a single bit. `CheckRuntimeUnlockFlagCont`
 (`0x00c5be74`) later turns that decoded runtime status into a Boolean by testing
-whether it equals enum value `2`. The generic mapping between the raw packed
-three-bit wire values and that decoded enum is not yet fully reconstructed.
-Consequently this later Boolean comparison is not evidence that only one of
-the three serialized bits matters.
+whether it equals enum value `2`. The later schema recovery established a
+presence bit plus a two-bit value with bias1: stored/wire value3 decodes to
+enum2. The historical value-aligned three-bit probe also included the next
+entry's presence bit; its `7` corresponds to value3, not a three-bit status enum.
+See `notes/bap-schema-bitstream.md` and `notes/investment-policy.md`.
 
 The account-offer source is materially different. In a live 1.24 run the
 singleton at `0x01ab6250` pointed to the account-offer object at `0x600e3b58`;
@@ -371,6 +378,9 @@ validated Crota discovery296 condition, not a reason to grant completion.
 An October8 native retry confirmed that changing only discovery935 (leaving
 completion949 unchanged) made the ordinary level36 Echo card selectable.
 The retail progression action that discovers Echo remains unrecovered.
+The October 16 full group inventory also finds `0f07` in Regicide state4 and
+The Taken War state3. It is a shared progression input, not an Echo-exclusive
+discovery flag; see `notes/unlock-expression-contexts.md`.
 
 Sunless288, Shield291 and SABER285 instead use state3 runtime flags0e0f,
 0e0c and0e13. Their reverse-map entries have source kind0/indexffff and do not

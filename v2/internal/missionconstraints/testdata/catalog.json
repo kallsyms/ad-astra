@@ -1,0 +1,1022 @@
+{
+  "format_version": 1,
+  "models": [
+    {
+      "id": "common-lifecycle",
+      "activity": "*",
+      "actions": [
+        {
+          "id": "common:admit-owned-scene",
+          "kind": "admission",
+          "requires": [
+            {
+              "fact": "admission.selection-owned",
+              "predicate": "equals",
+              "why": "admission.selection-owned",
+              "value": true
+            },
+            {
+              "fact": "admission.lease-current",
+              "predicate": "equals",
+              "why": "admission.lease-current",
+              "value": true
+            },
+            {
+              "fact": "admission.current-matches-scene",
+              "predicate": "equals",
+              "why": "admission.current-matches-scene",
+              "value": true
+            },
+            {
+              "fact": "admission.ready",
+              "predicate": "equals",
+              "why": "admission.ready",
+              "value": true
+            },
+            {
+              "fact": "admission.started",
+              "predicate": "equals",
+              "why": "admission.started",
+              "value": true
+            },
+            {
+              "fact": "scene.publication-current",
+              "predicate": "equals",
+              "why": "scene.publication-current",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/authored-trigger-world-admission.json",
+              "sha256": "cbf8d7be804243cb3e748a9d12415b147c97f7bf2bbd551c5b755785b3620f8e",
+              "tier": "proven",
+              "claim": "Owned primary and world Current/Ready chronology and original trigger report are distinct receipts.",
+              "limits": "This occurrence does not prove every admission branch or physical route.",
+              "supports": [
+                "admission.selection-owned",
+                "admission.lease-current",
+                "admission.current-matches-scene",
+                "admission.ready",
+                "admission.started",
+                "scene.publication-current"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "common:construct-source",
+          "kind": "registration",
+          "requires": [
+            {
+              "fact": "source.direct-dependencies-registered",
+              "predicate": "equals",
+              "why": "source.direct-dependencies-registered",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "testdata/research/ps3/analysis/20261010-cerberus-dependencies/declared-primary-dependencies.json",
+              "sha256": "513d41ca00588eb35247c73fbd39688ad1919911e0dd9d10420fb81a2d1323e0",
+              "tier": "extracted",
+              "claim": "Directly declared constructor globals are dependencies, including rows outside cropped mission binding.",
+              "supports": [
+                "source.direct-dependencies-registered"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "common:f1-member-death",
+          "kind": "squad-member-death",
+          "requires": [
+            {
+              "fact": "source.registered",
+              "predicate": "equals",
+              "why": "source.registered",
+              "value": true
+            },
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "squad.desired",
+              "predicate": "positive",
+              "why": "Demand must be positive."
+            },
+            {
+              "fact": "actor.allocated",
+              "predicate": "equals",
+              "why": "actor.allocated",
+              "value": true
+            },
+            {
+              "fact": "actor.visible",
+              "predicate": "equals",
+              "why": "actor.visible",
+              "value": true
+            },
+            {
+              "fact": "actor.damageable",
+              "predicate": "equals",
+              "why": "actor.damageable",
+              "value": true
+            },
+            {
+              "fact": "actor.report-generation",
+              "predicate": "same",
+              "why": "Stale or unrelated report must not consume current quota.",
+              "other": "squad.current-generation"
+            },
+            {
+              "fact": "actor.terminal",
+              "predicate": "equals",
+              "why": "actor.terminal",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "testdata/research/rpcs3/analysis/20261009-nexus-sparse-generation/public-squad-initial-generation.json",
+              "sha256": "ec6ae5a6c28775bdafe8ca86e1744249df12e9f2269cfa97d0c37b2019653e17",
+              "tier": "proven",
+              "claim": "Explicit current F1 population generation must precede sparse continuation.",
+              "limits": "Population demand, allocated member and actual death are separate; firing access remains unknown.",
+              "supports": [
+                "source.registered",
+                "scene.source-owned",
+                "squad.desired",
+                "squad.current-generation",
+                "squad.report-generation",
+                "squad.remaining"
+              ]
+            }
+          ],
+          "limits": [
+            "Visibility and damageability require independent access witnesses; source candidate alternatives are not population counts."
+          ]
+        },
+        {
+          "id": "common:f1-quota-exhausted",
+          "kind": "squad-quota",
+          "requires": [
+            {
+              "fact": "source.registered",
+              "predicate": "equals",
+              "why": "source.registered",
+              "value": true
+            },
+            {
+              "fact": "squad.current-generation",
+              "predicate": "positive",
+              "why": "squad.current-generation"
+            },
+            {
+              "fact": "squad.report-generation",
+              "predicate": "same",
+              "why": "Quota report belongs to the current occurrence.",
+              "other": "squad.current-generation"
+            },
+            {
+              "fact": "squad.remaining",
+              "predicate": "equals",
+              "why": "Actual finite quota must be exhausted.",
+              "value": 0
+            }
+          ],
+          "evidence": [
+            {
+              "path": "testdata/research/rpcs3/analysis/20261009-nexus-sparse-generation/public-squad-initial-generation.json",
+              "sha256": "ec6ae5a6c28775bdafe8ca86e1744249df12e9f2269cfa97d0c37b2019653e17",
+              "tier": "proven",
+              "claim": "Explicit current F1 population generation must precede sparse continuation.",
+              "limits": "Population demand, allocated member and actual death are separate; firing access remains unknown.",
+              "supports": [
+                "source.registered",
+                "scene.source-owned",
+                "squad.desired",
+                "squad.current-generation",
+                "squad.report-generation",
+                "squad.remaining"
+              ]
+            }
+          ],
+          "limits": [
+            "Allowed quota exhaustion is not a player kill or actor allocation witness."
+          ]
+        },
+        {
+          "id": "common:f2-destroyed",
+          "kind": "fixed-actor-destruction",
+          "requires": [
+            {
+              "fact": "source.registered",
+              "predicate": "equals",
+              "why": "source.registered",
+              "value": true
+            },
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "actor.allocated",
+              "predicate": "equals",
+              "why": "actor.allocated",
+              "value": true
+            },
+            {
+              "fact": "actor.report-generation",
+              "predicate": "same",
+              "why": "Terminal must bind the current actor lifetime.",
+              "other": "actor.current-generation"
+            },
+            {
+              "fact": "actor.terminal",
+              "predicate": "equals",
+              "why": "actor.terminal",
+              "value": true
+            },
+            {
+              "fact": "actor.retired-zero",
+              "predicate": "equals",
+              "why": "actor.retired-zero",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/fixed-actor-terminal-lifecycle.json",
+              "sha256": "2346dee7a2474ed9da7a765ff6fbaad7cfc90d4c45a195c4bfc7758f9c10b07e",
+              "tier": "proven",
+              "claim": "Original F2 authority birth, current-life terminal and later retired getter are separate observations.",
+              "limits": "No generic destruction-to-player-kill or F35 pickup inference.",
+              "supports": [
+                "source.registered",
+                "scene.source-owned",
+                "actor.allocated",
+                "actor.report-generation",
+                "actor.current-generation",
+                "actor.terminal",
+                "actor.retired-zero"
+              ]
+            }
+          ],
+          "limits": [
+            "Typed vehicle destruction does not broaden player kill credit."
+          ]
+        },
+        {
+          "id": "common:held-interaction",
+          "kind": "interaction",
+          "requires": [
+            {
+              "fact": "source.registered",
+              "predicate": "equals",
+              "why": "source.registered",
+              "value": true
+            },
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "interaction.enabled",
+              "predicate": "equals",
+              "why": "interaction.enabled",
+              "value": true
+            },
+            {
+              "fact": "interaction.proximity",
+              "predicate": "equals",
+              "why": "interaction.proximity",
+              "value": true
+            },
+            {
+              "fact": "interaction.held-complete",
+              "predicate": "equals",
+              "why": "interaction.held-complete",
+              "value": true
+            },
+            {
+              "fact": "interaction.report-generation",
+              "predicate": "same",
+              "why": "Held callback must bind the current device occurrence.",
+              "other": "interaction.current-generation"
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/queens-ransom-lift-interaction-native.json",
+              "sha256": "ccd61717b806b8377d37d92cfabe9bbdadf90414147a72fbae535fe0d2306e8f",
+              "tier": "proven",
+              "claim": "Original current F4 lift interaction bodies are distinct from enabled/proximity state.",
+              "limits": "A prompt or command does not supply an actual held interaction; exact whole route remains separate.",
+              "supports": [
+                "source.registered",
+                "scene.source-owned",
+                "interaction.enabled",
+                "interaction.proximity",
+                "interaction.held-complete",
+                "interaction.report-generation",
+                "interaction.current-generation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "common:checkpoint-reentry",
+          "kind": "checkpoint",
+          "requires": [
+            {
+              "fact": "checkpoint.earned",
+              "predicate": "equals",
+              "why": "checkpoint.earned",
+              "value": true
+            },
+            {
+              "fact": "checkpoint.spawn-source-owned",
+              "predicate": "equals",
+              "why": "checkpoint.spawn-source-owned",
+              "value": true
+            },
+            {
+              "fact": "checkpoint.objective-restored",
+              "predicate": "equals",
+              "why": "checkpoint.objective-restored",
+              "value": true
+            },
+            {
+              "fact": "checkpoint.gates-restored",
+              "predicate": "equals",
+              "why": "checkpoint.gates-restored",
+              "value": true
+            },
+            {
+              "fact": "checkpoint.triggers-restored",
+              "predicate": "equals",
+              "why": "checkpoint.triggers-restored",
+              "value": true
+            },
+            {
+              "fact": "checkpoint.fresh-lifetimes",
+              "predicate": "equals",
+              "why": "checkpoint.fresh-lifetimes",
+              "value": true
+            },
+            {
+              "fact": "checkpoint.old-serial-rejected",
+              "predicate": "equals",
+              "why": "checkpoint.old-serial-rejected",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/wolves-gambit-checkpoint-generation-native.json",
+              "sha256": "2b9b757a8b20929e0c500b2614b4dc8985745935119bf8830ade46aa27e04118",
+              "tier": "proven",
+              "claim": "Actual checkpoint retry and fresh actor generation publication are distinct from prior earned progression.",
+              "limits": "Restoration cannot reuse a prior actor death or silently prove all gate/spawn restoration.",
+              "supports": [
+                "checkpoint.earned",
+                "checkpoint.spawn-source-owned",
+                "checkpoint.objective-restored",
+                "checkpoint.gates-restored",
+                "checkpoint.triggers-restored",
+                "checkpoint.fresh-lifetimes",
+                "checkpoint.old-serial-rejected"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "common:timer-elapse",
+          "kind": "timer",
+          "requires": [
+            {
+              "fact": "timer.started",
+              "predicate": "equals",
+              "why": "timer.started",
+              "value": true
+            },
+            {
+              "fact": "timer.paused",
+              "predicate": "equals",
+              "why": "Paused time must not advance mission timers.",
+              "value": false
+            },
+            {
+              "fact": "timer.current-scene",
+              "predicate": "equals",
+              "why": "timer.current-scene",
+              "value": true
+            },
+            {
+              "fact": "timer.report-occurrence",
+              "predicate": "same",
+              "why": "Timer expiry belongs to the active occurrence.",
+              "other": "timer.current-occurrence"
+            },
+            {
+              "fact": "timer.elapsed",
+              "predicate": "at-least",
+              "why": "Elapsed time must reach the authored/reconstructed deadline.",
+              "other": "timer.deadline"
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/queens-ransom-timed-blocks-source-native.json",
+              "sha256": "0eab34d5abd22ce51ab8d891fcf2847a7f774cac0b8a9d9dd4a461dc734c0aaa",
+              "tier": "unknown",
+              "claim": "Ten independently authored platform bindings and original absent-authority/no-entity observations are preserved.",
+              "limits": "Native template phase/timer meanings are unclassified; this source proves neither timer start/pause nor physical support or current presence.",
+              "supports": []
+            }
+          ],
+          "limits": [
+            "The predicate template preserves started/paused/deadline/occurrence distinctions, but no concrete timer-start/pause binding is recovered by this platform fixture."
+          ]
+        }
+      ],
+      "unresolved": [
+        "General templates require activity-scoped independent binding before they authorize a concrete event.",
+        "No universal physical route, floor support, LOS or combat access is inferred.",
+        "Concrete timer start/pause/deadline bindings remain activity-scoped unknown; platform local timer meanings are not recovered here."
+      ]
+    },
+    {
+      "id": "shadow-final-door",
+      "activity": "shadow-thief",
+      "actions": [
+        {
+          "id": "shadow-thief:enter-final",
+          "kind": "enter-room",
+          "requires": [
+            {
+              "fact": "state.scene",
+              "predicate": "equals",
+              "why": "Final trigger belongs to the Ketch scene.",
+              "value": "ketch"
+            },
+            {
+              "fact": "state.walkerComplete",
+              "predicate": "equals",
+              "why": "state.walkerComplete",
+              "value": true
+            },
+            {
+              "fact": "state.retreats.chase-taniks",
+              "predicate": "equals",
+              "why": "state.retreats.chase-taniks",
+              "value": true
+            },
+            {
+              "fact": "source.final-room.registered",
+              "predicate": "equals",
+              "why": "source.final-room.registered",
+              "value": true
+            },
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "gate.depot.alias-group-qualified",
+              "predicate": "equals",
+              "value": true,
+              "why": "Aliases require the typed named group/template/pose relation, including quaternion sign equivalence."
+            },
+            {
+              "fact": "gate.depot.single-controller",
+              "predicate": "equals",
+              "why": "gate.depot.single-controller",
+              "value": true
+            },
+            {
+              "fact": "gate.depot.published-open",
+              "predicate": "equals",
+              "why": "Final room lies beyond the depot gate; a room event cannot earn its own opening.",
+              "value": true
+            },
+            {
+              "fact": "gate.depot.endpoint-open",
+              "predicate": "equals",
+              "why": "Published motion does not prove the physical passage endpoint.",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "testdata/research/rpcs3/analysis/20261010-shadow-depot-overlap/native-and-placement-v2.json",
+              "sha256": "d4cbabe487980f438702785d10929d144d5446107f7aff618267c64e3ea84566",
+              "tier": "extracted",
+              "claim": "Raw controller placements bind the same named device group/template/position/quaternion\u00b1 for aliases30/40/44.",
+              "limits": "Canonical wrapper selection is reconstruction; equal XYZ alone proves no alias.",
+              "supports": [
+                "gate.depot.alias-group-qualified"
+              ]
+            },
+            {
+              "path": "testdata/research/rpcs3/analysis/20261009-shadow-replay/depot-entry-native-triggers.json",
+              "sha256": "f9679f6ff4808f5670610ba63d9f527ae2bd17d1face7ba51f0076f187106762",
+              "tier": "proven",
+              "claim": "Earned Chase retreat and original approach54/183 do not report final187.",
+              "limits": "Recorded landing behind the final entrance is not proof of normal passage.",
+              "supports": [
+                "state.scene",
+                "state.walkerComplete",
+                "state.retreats.chase-taniks",
+                "scene.source-owned"
+              ]
+            },
+            {
+              "path": "v2/internal/missionconstraints/testdata/reviewed-boundaries.json",
+              "sha256": "4804b5f6b4ddab89394dd293a476bc38f7298504104aabc9e7e04e04b83f34fa",
+              "tier": "proven",
+              "claim": "Preserved Echo authority/ACK/endpoints require both devices own revisions before renewal; Shadow canonical40 passage precedes actual187.",
+              "limits": "Only recorded occurrences. No continuous unaided carry, collision mesh identity or retail timing recovered. Sampled full native owners qualify allocation; F4 generation binding remains unknown.",
+              "supports": [
+                "source.final-room.registered",
+                "scene.source-owned",
+                "gate.depot.single-controller",
+                "gate.depot.published-open",
+                "gate.depot.endpoint-open",
+                "wall.south.allocated",
+                "wall.north.allocated",
+                "wall.south.applied-revision",
+                "wall.south.command-revision",
+                "wall.north.applied-revision",
+                "wall.north.command-revision",
+                "wall.south.endpoint",
+                "wall.north.endpoint"
+              ]
+            }
+          ],
+          "sensor": {
+            "registry": "9f24395b",
+            "family": 29,
+            "index": 187,
+            "map": "80d74525",
+            "name": "final-room"
+          },
+          "limits": [
+            "Do not alias captured approach54/183 to actual final187.",
+            "Canonical controller policy is reconstructed; raw placement and actual recorded passage are independently pinned."
+          ]
+        }
+      ],
+      "unresolved": [
+        "Other Shadow routes, optional squads, wipe branches and variant travel are not encoded.",
+        "A fresh current endpoint or passage witness is still needed after every relevant gate lifetime/revision change."
+      ]
+    },
+    {
+      "id": "last-array-ghost-drop",
+      "activity": "last-array",
+      "actions": [
+        {
+          "id": "last-array:recover-ghost",
+          "kind": "pickup",
+          "requires": [
+            {
+              "fact": "state.phase",
+              "predicate": "equals",
+              "why": "state.phase",
+              "value": "recover_ghosts"
+            },
+            {
+              "fact": "state.scene",
+              "predicate": "equals",
+              "why": "state.scene",
+              "value": "skywatch"
+            },
+            {
+              "fact": "source.pickup.registered",
+              "predicate": "equals",
+              "why": "source.pickup.registered",
+              "value": true
+            },
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "pickup.producer-enabled",
+              "predicate": "equals",
+              "why": "pickup.producer-enabled",
+              "value": true
+            },
+            {
+              "fact": "pickup.target-owned",
+              "predicate": "equals",
+              "why": "pickup.target-owned",
+              "value": true
+            },
+            {
+              "fact": "pickup.target",
+              "predicate": "equals",
+              "why": "Only the authored da728072 drop target qualifies.",
+              "value": 3664937074
+            },
+            {
+              "fact": "pickup.map",
+              "predicate": "equals",
+              "why": "pickup.map",
+              "value": 0
+            },
+            {
+              "fact": "pickup.actual-callback",
+              "predicate": "equals",
+              "why": "pickup.actual-callback",
+              "value": true
+            },
+            {
+              "fact": "pickup.serial",
+              "predicate": "positive",
+              "why": "pickup.serial"
+            },
+            {
+              "fact": "pickup.serial-new",
+              "predicate": "equals",
+              "why": "pickup.serial-new",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/authored-loot-pickup.json",
+              "sha256": "ef0930ba511c73cb285868ae448e882b880b05641de5fc7afb19846a00797c8b",
+              "tier": "proven",
+              "claim": "Original 2863 drop-consume payload carries exact target and serial; quota or actor death does not supply this callback.",
+              "limits": "Raw actor reference is not an allocation key; no generic collectible reward alias.",
+              "supports": [
+                "pickup.target-owned",
+                "pickup.target",
+                "pickup.map",
+                "pickup.actual-callback",
+                "pickup.serial",
+                "pickup.serial-new"
+              ]
+            },
+            {
+              "path": "v2/internal/bap/content/last-array_sensor_catalog.json",
+              "sha256": "204620d7ffbfbe1da93bad54360d6b4f967dda45686ecedfba7ccc196d3a7650",
+              "tier": "extracted",
+              "claim": "Installed catalog binds the F35 loot producer ead551eb:35:6 as a declared global; da728072 is the separate native drop target.",
+              "supports": [
+                "source.pickup.registered",
+                "scene.source-owned",
+                "pickup.producer-enabled"
+              ]
+            }
+          ],
+          "sensor": {
+            "registry": "ead551eb",
+            "family": 35,
+            "index": 6,
+            "name": "cosmo_m4_phase00_array.obj_m4_o1b._loot"
+          },
+          "limits": [
+            "Target hash da728072 is distinct from the F35 registry key ead551eb; neither is a generic allocation identity."
+          ]
+        }
+      ],
+      "unresolved": [
+        "Pickup proximity/producer spawnability and full Skywatch-to-Array route remain separate constraints.",
+        "No synthesized pickup from recovery quota or kills."
+      ]
+    },
+    {
+      "id": "echo-paired-endpoints",
+      "activity": "echo-chamber",
+      "actions": [
+        {
+          "id": "echo-chamber:renew-walls",
+          "kind": "device-renewal",
+          "requires": [
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "wall.south.allocated",
+              "predicate": "equals",
+              "why": "wall.south.allocated",
+              "value": true
+            },
+            {
+              "fact": "wall.north.allocated",
+              "predicate": "equals",
+              "why": "wall.north.allocated",
+              "value": true
+            },
+            {
+              "fact": "wall.south.report-generation",
+              "predicate": "same",
+              "why": "Southern wall callback must bind its current allocation.",
+              "other": "wall.south.current-generation"
+            },
+            {
+              "fact": "wall.north.report-generation",
+              "predicate": "same",
+              "why": "Northern wall callback must bind its current allocation.",
+              "other": "wall.north.current-generation"
+            },
+            {
+              "fact": "wall.south.applied-revision",
+              "predicate": "same",
+              "why": "Southern wall needs its own revision acknowledgement.",
+              "other": "wall.south.command-revision"
+            },
+            {
+              "fact": "wall.north.applied-revision",
+              "predicate": "same",
+              "why": "Northern wall needs its own revision acknowledgement.",
+              "other": "wall.north.command-revision"
+            },
+            {
+              "fact": "wall.south.endpoint",
+              "predicate": "equals",
+              "why": "wall.south.endpoint",
+              "value": 1
+            },
+            {
+              "fact": "wall.north.endpoint",
+              "predicate": "equals",
+              "why": "wall.north.endpoint",
+              "value": 0
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/missionconstraints/testdata/reviewed-boundaries.json",
+              "sha256": "4804b5f6b4ddab89394dd293a476bc38f7298504104aabc9e7e04e04b83f34fa",
+              "tier": "proven",
+              "claim": "Preserved Echo authority/ACK/endpoints require both devices own revisions before renewal; Shadow canonical40 passage precedes actual187.",
+              "limits": "Only recorded occurrences. No continuous unaided carry, collision mesh identity or retail timing recovered. Sampled full native owners qualify allocation; F4 generation binding remains unknown.",
+              "supports": [
+                "source.final-room.registered",
+                "scene.source-owned",
+                "gate.depot.single-controller",
+                "gate.depot.published-open",
+                "gate.depot.endpoint-open",
+                "wall.south.allocated",
+                "wall.north.allocated",
+                "wall.south.applied-revision",
+                "wall.south.command-revision",
+                "wall.north.applied-revision",
+                "wall.north.command-revision",
+                "wall.south.endpoint",
+                "wall.north.endpoint"
+              ]
+            },
+            {
+              "path": "testdata/research/ps3/analysis/20261010-echo-wall-sensed-endpoint-review/native-f22-fixture.json",
+              "sha256": "889b603052e52ad6e9090a2a9e839507a4411ded10828eb1243c426bfbb6fb82",
+              "tier": "proven",
+              "claim": "Original F22 sparse current sample omits revision; retained current-admission ACK is required.",
+              "supports": [
+                "wall.south.applied-revision",
+                "wall.south.endpoint"
+              ]
+            }
+          ],
+          "sensor": {
+            "registry": "9a907e17",
+            "family": 22,
+            "index": 45
+          },
+          "limits": [
+            "Partner index46 is required separately; equal revisions across devices are not required."
+          ]
+        }
+      ],
+      "unresolved": [
+        "Swept carry path, contact, exact retail range and timing remain unknown.",
+        "Current F4 authority/report generation binding is not present in the retained F22 ACK/endpoint bodies; full renewal remains unknown without a separate source-qualified binding."
+      ]
+    },
+    {
+      "id": "dreadnaught-traversal",
+      "activity": "the-dreadnaught",
+      "actions": [
+        {
+          "id": "the-dreadnaught:ghost-highlight",
+          "kind": "ghost-highlight",
+          "requires": [
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "source.highlight.registered",
+              "predicate": "equals",
+              "why": "source.highlight.registered",
+              "value": true
+            },
+            {
+              "fact": "highlight.enabled",
+              "predicate": "equals",
+              "why": "highlight.enabled",
+              "value": true
+            },
+            {
+              "fact": "highlight.ghost-active",
+              "predicate": "equals",
+              "why": "highlight.ghost-active",
+              "value": true
+            },
+            {
+              "fact": "highlight.occupancy-current",
+              "predicate": "equals",
+              "why": "highlight.occupancy-current",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/the-dreadnaught-traversal-source.json",
+              "sha256": "767b9759aa00e6d04cc81080e681149a19ef77a11e4d1def666395fcd1ffd007",
+              "tier": "extracted",
+              "claim": "Two scoped F63 highlight producers and their F28 occupancy monitors are independently authored.",
+              "limits": "F63 prompt/highlight does not establish held Square input or bridge endpoint polarity.",
+              "supports": [
+                "scene.source-owned",
+                "source.highlight.registered",
+                "highlight.enabled",
+                "highlight.ghost-active",
+                "highlight.occupancy-current"
+              ]
+            }
+          ],
+          "sensor": {
+            "registry": "e617722b",
+            "family": 63,
+            "index": 0
+          },
+          "limits": [
+            "This action establishes a scoped highlight callback only. It is not held Deploy/Hack or bridge traversal."
+          ]
+        },
+        {
+          "id": "the-dreadnaught:cross-platform",
+          "kind": "traverse-platform",
+          "requires": [
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "platform.enabled",
+              "predicate": "equals",
+              "why": "platform.enabled",
+              "value": true
+            },
+            {
+              "fact": "platform.physical-endpoint",
+              "predicate": "equals",
+              "why": "platform.physical-endpoint",
+              "value": true
+            },
+            {
+              "fact": "platform.support",
+              "predicate": "equals",
+              "why": "platform.support",
+              "value": true
+            },
+            {
+              "fact": "platform.route-connected",
+              "predicate": "equals",
+              "why": "platform.route-connected",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/the-dreadnaught-traversal-source.json",
+              "sha256": "767b9759aa00e6d04cc81080e681149a19ef77a11e4d1def666395fcd1ffd007",
+              "tier": "extracted",
+              "claim": "Two scoped F63 highlight producers and their F28 occupancy monitors are independently authored.",
+              "limits": "F63 prompt/highlight does not establish held Square input or bridge endpoint polarity.",
+              "supports": [
+                "scene.source-owned",
+                "source.highlight.registered",
+                "highlight.enabled",
+                "highlight.ghost-active",
+                "highlight.occupancy-current"
+              ]
+            },
+            {
+              "path": "v2/internal/bap/testdata/the-dreadnaught-traversal-source.json",
+              "sha256": "767b9759aa00e6d04cc81080e681149a19ef77a11e4d1def666395fcd1ffd007",
+              "tier": "unknown",
+              "claim": "The extracted highlight scopes do not identify a bridge collision body, endpoint polarity or usable floor.",
+              "supports": []
+            }
+          ]
+        }
+      ],
+      "unresolved": [
+        "Platform route access remains unknown until independently scoped to the controller, collision and destination."
+      ]
+    },
+    {
+      "id": "queens-ransom-timed-platforms",
+      "activity": "queens-ransom",
+      "actions": [
+        {
+          "id": "queens-ransom:timed-platform",
+          "kind": "traverse-platform",
+          "requires": [
+            {
+              "fact": "scene.source-owned",
+              "predicate": "equals",
+              "why": "scene.source-owned",
+              "value": true
+            },
+            {
+              "fact": "platform.source-registered",
+              "predicate": "equals",
+              "why": "platform.source-registered",
+              "value": true
+            },
+            {
+              "fact": "platform.enabled",
+              "predicate": "equals",
+              "why": "platform.enabled",
+              "value": true
+            },
+            {
+              "fact": "platform.timer-started",
+              "predicate": "equals",
+              "why": "platform.timer-started",
+              "value": true
+            },
+            {
+              "fact": "platform.timer-expired",
+              "predicate": "equals",
+              "why": "platform.timer-expired",
+              "value": false
+            },
+            {
+              "fact": "platform.physical-present",
+              "predicate": "equals",
+              "why": "platform.physical-present",
+              "value": true
+            },
+            {
+              "fact": "platform.support",
+              "predicate": "equals",
+              "why": "platform.support",
+              "value": true
+            }
+          ],
+          "evidence": [
+            {
+              "path": "v2/internal/bap/testdata/queens-ransom-timed-blocks-source-native.json",
+              "sha256": "0eab34d5abd22ce51ab8d891fcf2847a7f774cac0b8a9d9dd4a461dc734c0aaa",
+              "tier": "extracted",
+              "claim": "Ten independently authored platform bindings and original absent-authority/no-entity observations are preserved.",
+              "limits": "Native template phase/timer meanings are unclassified; this source proves neither timer start/pause nor physical support or current presence.",
+              "supports": [
+                "scene.source-owned",
+                "platform.source-registered"
+              ]
+            }
+          ],
+          "sensor": {
+            "registry": "4c527387",
+            "family": 4,
+            "index": 0
+          },
+          "limits": [
+            "All ten independent platform identities must be considered; source placement is not support."
+          ]
+        }
+      ],
+      "unresolved": [
+        "Full chasm jumping route and lower/upper collision polarity are not established by these source/native timer rows."
+      ]
+    }
+  ]
+}

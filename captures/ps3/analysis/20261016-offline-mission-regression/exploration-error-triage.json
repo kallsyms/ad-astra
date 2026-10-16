@@ -1,0 +1,248 @@
+{
+  "format_version": 1,
+  "scope": "offline synthetic-domain error triage; exact preserved invalid input prefixes and independent serving-producer exclusions; no emulator or gameplay claim",
+  "original_collection_sha256": "653ddabd1a8f39ded8783d74f652318655b196235f8079e05bf1becaba189193",
+  "cases": [
+    {
+      "policy": "fallen-saber",
+      "seed_token": 14,
+      "seed_test": "TestAuthoredStrikeDefinitionsRegisterDestructionOnce",
+      "classification": "invalid fabricated lifecycle ordering; no production defect established",
+      "minimized_trace": [
+        {
+          "event_id": "perturb/restart",
+          "type": "strike.observation.restarted",
+          "data": {}
+        },
+        {
+          "event_id": "created",
+          "type": "activity.created",
+          "data": null
+        }
+      ],
+      "error_before_creation": "mission handler: TypeError: Cannot convert undefined or null to object at keys (native)",
+      "producer_constraint": "Activity creation dispatch succeeds before the instance is installed or primary Resume can be called.",
+      "evidence": [
+        {
+          "path": "v2/internal/bap/activity.go",
+          "line": 97,
+          "sha256": "d00c8607589949004eac3bbb0cf9275639c0d0c0f31150f012226b7f62adbb91",
+          "claim": "Created receipt before activity construction/installation"
+        },
+        {
+          "path": "v2/internal/bap/generated_mission_binding.go",
+          "line": 206,
+          "sha256": "ff0b0f69c72a435ee599ab4a808b91ad379f7128a5ed93a4fef3390c9fabbc17",
+          "claim": "Resume is invoked on an existing activity during primary reentry"
+        }
+      ],
+      "required_harness_change": "Skip lifecycle perturbation before an observed initializing receipt; for scene readmit require a nonempty current scene; report the missing prerequisite separately."
+    },
+    {
+      "policy": "undying-mind-taken",
+      "seed_token": 6,
+      "seed_test": "TestAuthoredStrikeDefinitionsRegisterDestructionOnce",
+      "classification": "invalid fabricated lifecycle ordering; no production defect established",
+      "minimized_trace": [
+        {
+          "event_id": "perturb/restart",
+          "type": "strike.observation.restarted",
+          "data": {}
+        },
+        {
+          "event_id": "created",
+          "type": "activity.created",
+          "data": null
+        }
+      ],
+      "error_before_creation": "mission handler: TypeError: Cannot convert undefined or null to object at keys (native)",
+      "producer_constraint": "Activity creation dispatch succeeds before the instance is installed or primary Resume can be called.",
+      "evidence": [
+        {
+          "path": "v2/internal/bap/activity.go",
+          "line": 97,
+          "sha256": "d00c8607589949004eac3bbb0cf9275639c0d0c0f31150f012226b7f62adbb91",
+          "claim": "Created receipt before activity construction/installation"
+        },
+        {
+          "path": "v2/internal/bap/generated_mission_binding.go",
+          "line": 206,
+          "sha256": "ff0b0f69c72a435ee599ab4a808b91ad379f7128a5ed93a4fef3390c9fabbc17",
+          "claim": "Resume is invoked on an existing activity during primary reentry"
+        }
+      ],
+      "required_harness_change": "Skip lifecycle perturbation before an observed initializing receipt; for scene readmit require a nonempty current scene; report the missing prerequisite separately."
+    },
+    {
+      "policy": "shield-brothers:60432e606052",
+      "seed_token": 510,
+      "seed_test": "TestShieldShotgunQuestCreditsEachNativeFinalBlowIndependently",
+      "classification": "invalid current-scoped adapter ordering followed by disabled-producer event injection; no production defect established",
+      "minimized_original_event_trace": [
+        {
+          "event_id": "1",
+          "type": "activity.ready",
+          "data": {
+            "epoch": null,
+            "observationEpoch": null,
+            "scene": null,
+            "sequence": 1
+          }
+        },
+        {
+          "event_id": "3",
+          "type": "strike.actor.killed",
+          "data": {
+            "authorityGeneration": 4,
+            "epoch": 1,
+            "killed": true,
+            "name": "tank",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "hold",
+            "sequence": 3
+          }
+        },
+        {
+          "event_id": "2",
+          "type": "strike.scene.ready",
+          "data": {
+            "epoch": 0,
+            "id": "hold",
+            "observationEpoch": 0,
+            "scene": "",
+            "sequence": 2
+          }
+        },
+        {
+          "event_id": "5",
+          "type": "strike.scene.ready",
+          "data": {
+            "epoch": 1,
+            "id": "narthex",
+            "observationEpoch": 0,
+            "scene": "hold",
+            "sequence": 5
+          }
+        },
+        {
+          "event_id": "16",
+          "type": "strike.quest.kill",
+          "data": {
+            "authorityGeneration": 4,
+            "epoch": 2,
+            "name": "melee",
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 16,
+            "shotgun": true
+          }
+        }
+      ],
+      "state_explanation": [
+        "activity.ready initializes empty scene/epoch0",
+        "tank.killed scoped Hold/epoch1 arrives before Hold readiness and is rejected",
+        "Hold readiness enters Tank/epoch1",
+        "Forced Narthex readiness enters Narthex/epoch2 while Tank remains unfinished; arena never starts",
+        "Injected named-brother quest kill accesses absent questKills; real cold Narthex bosses are disabled so the event producer cannot supply it"
+      ],
+      "reported_errors": [
+        {
+          "event_id": "16",
+          "name": "melee"
+        },
+        {
+          "event_id": "20",
+          "name": "mortar"
+        },
+        {
+          "event_id": "21",
+          "name": "mortar"
+        }
+      ],
+      "producer_constraints": [
+        "authoredStrikeInput reconciles settled owned scene before processing reports",
+        "Terminal events acquire scope from current committed mission state, not arbitrary test data",
+        "Named quest combatant requires an enabled current-generation actor; cold Narthex constructor disables both brothers"
+      ],
+      "physical_feasibility": "Not established or needed for the adapter-order/disabled-producer exclusion; a closed deck device command alone is not used as proof of collision/passage.",
+      "evidence": [
+        {
+          "path": "v2/internal/bap/authored_strike_input.go",
+          "line": 15,
+          "sha256": "59566d2db3d34040ac2d9bd518d61c953564b41dab877d6c8f23cf4c6270309b",
+          "claim": "Actual input calls scene reconciliation first"
+        },
+        {
+          "path": "v2/internal/bap/authored_strike_input.go",
+          "line": 125,
+          "sha256": "59566d2db3d34040ac2d9bd518d61c953564b41dab877d6c8f23cf4c6270309b",
+          "claim": "Produced event scope is assigned from current scene/state"
+        },
+        {
+          "path": "v2/internal/bap/authored_strike_input.go",
+          "line": 730,
+          "sha256": "59566d2db3d34040ac2d9bd518d61c953564b41dab877d6c8f23cf4c6270309b",
+          "claim": "Reconcile requires current Ready/Started player"
+        },
+        {
+          "path": "v2/internal/bap/authored_strike_input.go",
+          "line": 773,
+          "sha256": "59566d2db3d34040ac2d9bd518d61c953564b41dab877d6c8f23cf4c6270309b",
+          "claim": "Fixed quest actor must be enabled and have current generation"
+        },
+        {
+          "path": "v2/internal/bap/shield_brothers.go",
+          "line": 188,
+          "sha256": "7cf3af202b435571588b849c867ee72f147d0005709806da37c6e86335580ff1",
+          "claim": "Actual cold Narthex initialization disables both boss actors"
+        }
+      ],
+      "regressions": [
+        "TestOfflineExplorationTankTerminalCannotPrecedeItsAdmittedScene",
+        "TestOfflineExplorationColdShieldBossesCannotProduceQuestKills"
+      ],
+      "independent_original_incident_fixture": "testdata/research/ps3/analysis/20261009-dreadnaught-trials/shield-tank-terminal-getters-independent.json",
+      "required_harness_change": "Do not swap a destination scene-ready receipt after a report scoped to that destination/current epoch; report the adapter-order constraint as a skipped mutation.",
+      "minimization_validation": {
+        "execution": "actual game.OpenDefinition with game.ShieldBrothersShotgunQuestDefinition, supplied five preserved original events, generated Go test overlay; working tree unchanged",
+        "result": "same actual TypeError at fifth event; first four dispatches succeed",
+        "observed_states": [
+          {
+            "event_id": "1",
+            "scene": "",
+            "phase": "approach"
+          },
+          {
+            "event_id": "3",
+            "scene": "",
+            "phase": "approach"
+          },
+          {
+            "event_id": "2",
+            "scene": "hold",
+            "phase": "tank"
+          },
+          {
+            "event_id": "5",
+            "scene": "narthex",
+            "phase": "tank"
+          },
+          {
+            "event_id": "16",
+            "scene": "narthex",
+            "phase": "tank",
+            "error": "mission handler: TypeError: Cannot read property 'melee' of undefined at <eval>:576:44(47)"
+          }
+        ],
+        "duration_seconds": 0.618
+      }
+    }
+  ],
+  "focused_validation": {
+    "command": "go test ./v2/internal/bap -run TestOfflineExploration -count=1 -v",
+    "result": "pass",
+    "duration_seconds": 2.514
+  },
+  "production_change": "none; do not alter mission policy to accommodate events excluded by the actual producer"
+}

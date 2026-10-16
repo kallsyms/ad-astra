@@ -284,7 +284,8 @@ func authoredStrikeFixedMember(catalog string, scene packageSceneDefinition, reg
 func (spec authoredStrikeSpec) adapter() *missionAdapter {
 	bindings := sync.OnceValues(spec.resolve)
 	return &missionAdapter{
-		Definition: spec.Definition, CombatInput: true, PrepareResults: true,
+		inventorySpec: &spec,
+		Definition:    spec.Definition, CombatInput: true, PrepareResults: true,
 		CompletionRewards: spec.CompletionRewards, SceneGlobals: spec.SceneGlobals, Schedule: spec.Schedule,
 		WorldSceneRole: func(core *selectedAccountCore, index int32) int {
 			if core == nil || core.Role != SelectedAccountCurrentWorldStream {

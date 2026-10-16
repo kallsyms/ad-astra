@@ -109,6 +109,7 @@ type Instance struct {
 	authority  commandAuthority
 	legacySeen []string
 	memorySeen map[string]bool
+	now        func() time.Time
 }
 
 // Open preserves the existing activity API using trusted built-in capabilities.
@@ -119,16 +120,27 @@ func Open(ctx context.Context, id, owner, activity, source string, store Store) 
 		return nil, fmt.Errorf("unknown mission definition %q", activity)
 	}
 	d.Source = source
-	return openDefinition(ctx, id, owner, d, store, true)
+	return openDefinition(ctx, id, owner, d, store, true, time.Now)
 }
 
 // OpenDefinition binds a script to an immutable, per-activity command authority.
 // Changing that authority requires an explicit migration or a fresh instance.
 func OpenDefinition(ctx context.Context, id, owner string, definition Definition, store Store) (*Instance, error) {
-	return openDefinition(ctx, id, owner, definition, store, false)
+	return OpenDefinitionWithClock(ctx, id, owner, definition, store, time.Now)
 }
 
-func openDefinition(ctx context.Context, id, owner string, definition Definition, store Store, legacy bool) (*Instance, error) {
+// OpenDefinitionWithClock supplies the command issue clock. Event timestamps and
+// mission timers remain explicit event data; JavaScript's fixed epoch is
+// unchanged. Offline replay can therefore retain exact outbox timestamps without
+// substituting a different mission implementation.
+func OpenDefinitionWithClock(ctx context.Context, id, owner string, definition Definition, store Store, now func() time.Time) (*Instance, error) {
+	if now == nil {
+		return nil, fmt.Errorf("mission command clock required")
+	}
+	return openDefinition(ctx, id, owner, definition, store, false, now)
+}
+
+func openDefinition(ctx context.Context, id, owner string, definition Definition, store Store, legacy bool, now func() time.Time) (*Instance, error) {
 	authority, definitionHash, err := compileDefinition(definition)
 	if err != nil {
 		return nil, err
@@ -136,7 +148,7 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 	sum := sha256.Sum256([]byte(definition.Source))
 	hash := hex.EncodeToString(sum[:])
 	i := &Instance{
-		store: store, source: definition.Source, authority: authority,
+		store: store, source: definition.Source, authority: authority, now: now,
 		snapshot: Snapshot{
 			ID: id, Owner: owner, Activity: definition.Activity, ActivityHash: definition.ActivityHash,
 			ScriptHash: hash, DefinitionHash: definitionHash,
@@ -439,7 +451,7 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 		_ = i.bind()
 		return fmt.Errorf("mission handler: %w", err)
 	}
-	issuedAt := time.Now().UnixMilli()
+	issuedAt := i.now().UnixMilli()
 	for n, c := range i.emitted {
 		c.IssuedAtUnixMilli = issuedAt
 		c.ID = fmt.Sprintf("%s/%d", event.ID, n)

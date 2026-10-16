@@ -6,6 +6,12 @@ The catalog labels **339 of 1628** selected-character source slots: every mapped
 
 ## Inputs And Coverage
 
+The separate October 16 research inventory adds installed vendor and full
+Director group contexts, bringing combined reference coverage to 757 slots.
+It preserves expression polarity and unresolved namespaces; it does not change
+the 339-entry server naming catalog generated here. See
+`notes/unlock-expression-contexts.md` and `tools/package_unlock_contexts.py`.
+
 - Active source map: `0x80a5f249`, SHA-256 `c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95`.
 - Active compound-expression row: `0x80a5f219`, SHA-256 `cf85c5f7e09e25f6d975d7b4df2e48337c27fd60780dd771febe8fa9394952d6`.
 - Active Director group-ref rows: 22 `0x80801e7b` rows, normalized set SHA-256 `ef5787bbcaf659a295146ae3651223542b846df1596e8168e227f678d0ca6539`.

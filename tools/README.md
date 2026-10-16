@@ -7368,7 +7368,9 @@ persisted history updates or a global availability override.
 ### Quest vendor rules and progression policies
 
 `package_vendor_quest_rules.py` exports installed native vendor predicates,
-action flags, sales, inline prerequisites and prices from verified rows. Pass
+action operands, sales, inline prerequisites and prices from verified rows. Its
+legacy `completionFlag` annotation does not establish the action operand's
+namespace; see `notes/unlock-expression-contexts.md`. Pass
 the manifest-declared `0131_4` vendor table/rows, active `80a5f249` source map,
 `80a5f242` objective table and API item catalog. Package block verification must
 close before parsing. Native event/sale indices are not public manifest array
@@ -7381,6 +7383,44 @@ python3 tools/package_vendor_quest_rules.py \
   --objectives <verified-80a5f242-row> \
   --items v2/internal/investment/api_items.json --output <vendor-rules.json>
 ```
+
+`package_unlock_contexts.py` builds a read-only cross-reference from flags and
+scalars through complete postfix expression trees to Director groups, vendor
+sales, events and individual actions. It also associates global keyed
+expressions with matching installed vendor identities. Unlike the older vendor
+export, it does not join action `+0a` to runtime unlock IDs. It does not edit
+server policy, save state, or the generated Sandbox naming catalog.
+
+```sh
+python3 tools/package_unlock_contexts.py \
+  --unlock-sources <verified-80a5f249-row> \
+  --scalar-sources <verified-80a5f24b-row> \
+  --objectives <verified-80a5f242-row> \
+  --compound-expressions <verified-80a5f219-row> \
+  --activity-nodes <verified-80a60d9f-row> \
+  --director-groups <directory-of-verified-808017ae-rows> \
+  --vendor-table <verified-80a5f24c-row> --vendor-rows <verified-vendor-rows> \
+  --items v2/internal/investment/api_items.json \
+  --manifest <verified-public-world-SQLite-manifest> \
+  --previous-catalog notes/director-unlock-slot-catalog.md \
+  --output <contexts.json.gz> --report <contexts.md>
+```
+
+Source, scalar, node, compound and manifest inputs are hash-pinned. Director,
+vendor and objective inputs must come from the independently verified active
+package generation; their structures are checked and hashes retained, not
+automatically proven active by their filenames. Output contains no timestamps;
+gzip output is deterministic. Empty expressions remain explicit because their
+meaning belongs to the caller. All branches, namespaces and unresolved operands
+are preserved, and consumer coverage must not be read as a count of fully
+understood flag meanings. The October 16 compact inventory and native excerpts
+are in `captures/ps3/analysis/20261016-unlock-expression-contexts/`.
+
+To inspect a slot, load the gzip JSON, find the `flags` record whose `source`
+has `scope == "character_history"` and the desired `slot`, resolve its `reads`
+IDs in `contexts`, then look up each context's `expression` in `expressions`.
+`scalars` has a separate reverse index. Do not discard NOT/OR branches or
+substitute a scalar/action operand for a flag ID with the same number.
 
 `generate_quest_progression_policies.py` compiles the reviewed base/expansion
 proposals into typed runtime policies and objective event bindings. The durable
@@ -7460,3 +7500,67 @@ floor and preserves the native view during a guarded return. Every relocation
 retains the normal identity, Current, loaded-floor and physics checks. Native
 ring occupancy, actual combat and terminal/reward evidence are separate from a
 successful route replay.
+
+## Offline mission dependency inventory
+
+`go run ./v2/cmd/mission-dependency-inventory` inventories every implemented
+mission in the actual serving Director registry, including exact aliases,
+computed authored scene bindings, known custom adapter inputs, checkpoints,
+interactions, fixed actors, death/destruction witnesses, carries and command
+capabilities. It parses the composed JavaScript with Goja to index event
+handlers, guards, field literals, helper calls, state writes and computed
+accesses. It opens no server sockets, character DB or emulator.
+
+```sh
+go run ./v2/cmd/mission-dependency-inventory \
+  -output /tmp/mission-inventory.json \
+  -summary /tmp/mission-inventory.md
+```
+
+Use `-pretty` for indented JSON and `-repo-root <checkout>` when running outside
+the repository root. Script/capability policy groups retain exact node/selection,
+launch and checkpoint differences in `aliases`. `scope` separates the 35 ordinary
+campaign replays and Guardian tutorial from special missions, quest cinematics,
+raid and quest patrol content. Four Taken strike variants and quest policies are
+explicit; they do not increase the 14 ordinary core-strike count.
+
+`server_declaration`, normalized package provenance and partial reviewed
+feasibility constraints remain separate evidence tiers. AST field literals are
+candidate values; guards are syntactic source references. Custom adapters use
+their existing typed maps/selectors plus a clearly labelled reviewed subset.
+Unbound catalog families, computed predicates and incomplete package extraction
+remain visible. Every `feasibility.closed_world` is false; generic lifecycle
+models do not supply mission-specific physics or navigation evidence. See
+[`notes/offline-mission-inventory.md`](../notes/offline-mission-inventory.md) for
+the schema, coverage and limitations.
+
+## Offline mission transition exploration
+
+`collect_mission_domain_seeds.py` observes the existing game tests through a
+temporary Go source overlay. It changes no checked-in source and starts no
+server or emulator. Original events, definitions, test outcomes and fingerprints
+are bounded to 64 MiB/five minutes and remain ignored local trial state.
+
+```sh
+python3 tools/collect_mission_domain_seeds.py \
+  --output-dir .d1/runlogs/<unique-label>/seeds
+go run ./v2/cmd/mission-state-explore \
+  -seed-dir .d1/runlogs/<unique-label>/seeds \
+  -output .d1/runlogs/<unique-label>/exploration.json \
+  -repo-root . -max-seeds 2 -max-dispatches 4000
+```
+
+The command replays canonical cold passing seeds through the actual JavaScript
+host and perturbs retransmission, VM restoration, event order and recovery.
+Per-policy results explicitly distinguish synthetic domain completion from
+client feasibility and show missing models and bounds. Same-ID retransmissions
+and durable restores must preserve original state; new-ID duplicate/reorder/wipe
+branches are diagnostics. They do not establish physical room access, native
+enemy/pickup production, DB rewards or exhaustive mission liveness.
+
+The reusable `v2/internal/missionexplore` search engine refuses unknown constrained
+events and propagates unknown/bounded continuations instead of inventing
+deadlocks. Historical Shadow door, Last Array progression and respawn source
+mutations prove discrimination of local fault controls. Read
+[`notes/offline-mission-exploration.md`](../notes/offline-mission-exploration.md)
+for state equality, explicit clocks, fixture scope, resource bounds and checks.

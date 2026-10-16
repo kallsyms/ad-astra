@@ -11,6 +11,9 @@ import (
 // runtime and publication lifecycle. It does not replace sensor ownership,
 // command capabilities or checkpoint policy with activity-name dispatch.
 type missionAdapter struct {
+	// inventorySpec retains the exact computed declarations for read-only offline
+	// audits. Gameplay continues to use the adapter's existing resolved closures.
+	inventorySpec     *authoredStrikeSpec
 	Definition        func() game.Definition
 	Startup           *destinationStartupDefinition
 	Cinematics        []missionCinematicDefinition

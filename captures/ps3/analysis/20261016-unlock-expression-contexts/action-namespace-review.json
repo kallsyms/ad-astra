@@ -1,0 +1,537 @@
+[
+  {
+    "action": {
+      "tag": "80a633cc",
+      "vendor_index": 25,
+      "vendor_hash": "2207b0a3",
+      "vendor_name": "Gunsmith",
+      "id": "vendor:80a633cc:event:9:action:0",
+      "kind": "vendor_action_condition",
+      "event_index": 9,
+      "action_index": 0,
+      "offset": 116096,
+      "category": 21,
+      "expression_field_offset": 116096,
+      "associated_sales": [
+        {
+          "index": 244,
+          "item_kind": 37842,
+          "item_hash": 3012398149,
+          "name": "Sleeper Simulant"
+        }
+      ],
+      "unknown_08": 1,
+      "unknown_09": 0,
+      "unknown_0a": 1991,
+      "label": "Gunsmith: event 9 action 0",
+      "expression": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "read_flags": [],
+      "read_scalars": []
+    },
+    "event_condition": {
+      "tag": "80a633cc",
+      "vendor_index": 25,
+      "vendor_hash": "2207b0a3",
+      "vendor_name": "Gunsmith",
+      "id": "vendor:80a633cc:event:9",
+      "kind": "vendor_event_condition",
+      "event_index": 9,
+      "offset": 114596,
+      "category": 21,
+      "associated_sales": [
+        {
+          "index": 244,
+          "item_kind": 37842,
+          "item_hash": 3012398149,
+          "name": "Sleeper Simulant"
+        }
+      ],
+      "expression_field_offset": 114596,
+      "label": "Gunsmith: event 9 category 21",
+      "expression": "a29c44e4e53f8b46cef0ccf7d423fc00570979f8c3427b6d6d782ac87e1d80a1",
+      "read_flags": [
+        5978
+      ],
+      "read_scalars": [
+        793,
+        795
+      ]
+    },
+    "event_expression": {
+      "steps": [
+        [
+          10,
+          793
+        ],
+        [
+          11,
+          200
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          10,
+          795
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          1,
+          5978
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          4294967295
+        ],
+        [
+          4,
+          4294967295
+        ]
+      ],
+      "tree": [
+        "and",
+        [
+          "equal",
+          [
+            "scalar",
+            793
+          ],
+          [
+            "constant_u32",
+            200
+          ]
+        ],
+        [
+          "and",
+          [
+            "equal",
+            [
+              "scalar",
+              795
+            ],
+            [
+              "constant_u32",
+              0
+            ]
+          ],
+          [
+            "not",
+            [
+              "flag",
+              5978
+            ]
+          ]
+        ]
+      ]
+    },
+    "unproven_numeric_join": {
+      "runtime_id": 1991,
+      "source": {
+        "scope": "character_history",
+        "slot": 450,
+        "public_hash": "9cfe0247"
+      },
+      "read_contexts": [
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:10:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 10,
+          "offset": 1144,
+          "predicate_field": 0,
+          "expression_field_offset": 6480,
+          "item_kind": 35841,
+          "item_hash": 2847788648,
+          "item_name": "Robe of the Exile",
+          "label": "Disciple of Osiris: Robe of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:11:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 11,
+          "offset": 1228,
+          "predicate_field": 0,
+          "expression_field_offset": 6720,
+          "item_kind": 35845,
+          "item_hash": 2558361306,
+          "item_name": "Legs of the Exile",
+          "label": "Disciple of Osiris: Legs of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:12:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 12,
+          "offset": 1312,
+          "predicate_field": 0,
+          "expression_field_offset": 6960,
+          "item_kind": 35839,
+          "item_hash": 3863421728,
+          "item_name": "Gloves of the Exile",
+          "label": "Disciple of Osiris: Gloves of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:13:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 13,
+          "offset": 1396,
+          "predicate_field": 0,
+          "expression_field_offset": 7200,
+          "item_kind": 35844,
+          "item_hash": 1777045417,
+          "item_name": "Hood of the Exile",
+          "label": "Disciple of Osiris: Hood of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:2:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 2,
+          "offset": 472,
+          "predicate_field": 0,
+          "expression_field_offset": 4560,
+          "item_kind": 35777,
+          "item_hash": 595116867,
+          "item_name": "Plate of the Exile",
+          "label": "Disciple of Osiris: Plate of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:3:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 3,
+          "offset": 556,
+          "predicate_field": 0,
+          "expression_field_offset": 4800,
+          "item_kind": 35781,
+          "item_hash": 590944735,
+          "item_name": "Greaves of the Exile",
+          "label": "Disciple of Osiris: Greaves of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:4:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 4,
+          "offset": 640,
+          "predicate_field": 0,
+          "expression_field_offset": 5040,
+          "item_kind": 35775,
+          "item_hash": 2520286397,
+          "item_name": "Gauntlets of the Exile",
+          "label": "Disciple of Osiris: Gauntlets of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:5:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 5,
+          "offset": 724,
+          "predicate_field": 0,
+          "expression_field_offset": 5280,
+          "item_kind": 35780,
+          "item_hash": 2573091812,
+          "item_name": "Helm of the Exile",
+          "label": "Disciple of Osiris: Helm of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:6:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 6,
+          "offset": 808,
+          "predicate_field": 0,
+          "expression_field_offset": 5520,
+          "item_kind": 35713,
+          "item_hash": 1496660239,
+          "item_name": "Vest of the Exile",
+          "label": "Disciple of Osiris: Vest of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:7:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 7,
+          "offset": 892,
+          "predicate_field": 0,
+          "expression_field_offset": 5760,
+          "item_kind": 35717,
+          "item_hash": 3637940699,
+          "item_name": "Boots of the Exile",
+          "label": "Disciple of Osiris: Boots of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:8:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 8,
+          "offset": 976,
+          "predicate_field": 0,
+          "expression_field_offset": 6000,
+          "item_kind": 35711,
+          "item_hash": 3387472393,
+          "item_name": "Grips of the Exile",
+          "label": "Disciple of Osiris: Grips of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        },
+        {
+          "tag": "80a633d6",
+          "vendor_index": 35,
+          "vendor_hash": "70a22e27",
+          "vendor_name": "Disciple of Osiris",
+          "id": "vendor:80a633d6:sale:9:predicate:0",
+          "kind": "vendor_sale_condition",
+          "sale_index": 9,
+          "offset": 1060,
+          "predicate_field": 0,
+          "expression_field_offset": 6240,
+          "item_kind": 35716,
+          "item_hash": 3348229560,
+          "item_name": "Cover of the Exile",
+          "label": "Disciple of Osiris: Cover of the Exile sale predicate +0x00",
+          "expression": "374ae168ec1e07a2d4a6a798a203cea4edee1841bd760d6dfd4559f0d270d7e0",
+          "read_flags": [
+            1991
+          ],
+          "read_scalars": []
+        }
+      ]
+    },
+    "qualification": "Numeric equality only. Excluded from coverage. The action operand namespace and retail setter are unresolved."
+  },
+  {
+    "action": {
+      "tag": "80a633bd",
+      "vendor_index": 10,
+      "vendor_hash": "b307cec2",
+      "vendor_name": "Hunter Vanguard",
+      "id": "vendor:80a633bd:event:36:action:0",
+      "kind": "vendor_action_condition",
+      "event_index": 36,
+      "action_index": 0,
+      "offset": 44064,
+      "category": 4294967295,
+      "expression_field_offset": 44064,
+      "associated_sales": [],
+      "unknown_08": 0,
+      "unknown_09": 0,
+      "unknown_0a": 2507,
+      "label": "Hunter Vanguard: event 36 action 0",
+      "expression": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "read_flags": [],
+      "read_scalars": []
+    },
+    "event_condition": {
+      "tag": "80a633bd",
+      "vendor_index": 10,
+      "vendor_hash": "b307cec2",
+      "vendor_name": "Hunter Vanguard",
+      "id": "vendor:80a633bd:event:36",
+      "kind": "vendor_event_condition",
+      "event_index": 36,
+      "offset": 38624,
+      "category": 4294967295,
+      "associated_sales": [],
+      "expression_field_offset": 38624,
+      "label": "Hunter Vanguard: event 36 category 4294967295",
+      "expression": "d4051624b014b052c022fb8761029d6e7004a817c67447232784f8f33c419127",
+      "read_flags": [
+        6009
+      ],
+      "read_scalars": [
+        1023,
+        1025
+      ]
+    },
+    "event_expression": {
+      "steps": [
+        [
+          10,
+          1023
+        ],
+        [
+          11,
+          200
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          10,
+          1025
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          1,
+          6009
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          4294967295
+        ],
+        [
+          4,
+          4294967295
+        ]
+      ],
+      "tree": [
+        "and",
+        [
+          "equal",
+          [
+            "scalar",
+            1023
+          ],
+          [
+            "constant_u32",
+            200
+          ]
+        ],
+        [
+          "and",
+          [
+            "equal",
+            [
+              "scalar",
+              1025
+            ],
+            [
+              "constant_u32",
+              0
+            ]
+          ],
+          [
+            "not",
+            [
+              "flag",
+              6009
+            ]
+          ]
+        ]
+      ]
+    },
+    "unproven_numeric_join": {
+      "runtime_id": 2507,
+      "source": {
+        "scope": "character_history",
+        "slot": 617,
+        "public_hash": "3241576f"
+      },
+      "read_contexts": []
+    },
+    "qualification": "Numeric equality only. Excluded from coverage. The action operand namespace and retail setter are unresolved."
+  }
+]

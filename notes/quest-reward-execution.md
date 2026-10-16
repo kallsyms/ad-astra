@@ -81,7 +81,12 @@ Array headers are 16 bytes (count, schema, reserved). Events (`80801977`) have
 stride 20: condition count/pointer, action count/pointer, category. Conditions
 (`80801776`) have stride 8; opcode 10 pushes the u32 scalar at +4. Matching the
 quest objective's selector to these operands identifies its event. Single
-selected actions (`808019c1`, stride 12) carry the completion flag at +10.
+selected actions (`808019c1`, stride 12) carry an expression at +0 and a
+16-bit operand at +10. Older extraction calls the latter `completionFlag`, but
+its namespace remains unproven. The October 16 consumer audit found suspicious
+cross-feature joins when interpreting it as a runtime unlock ID; see
+`notes/unlock-expression-contexts.md`. The current server interpretation is an
+implementation assumption, not a recovered retail setter.
 Sales (`808016df`, stride 84) carry item level +0x14, compact kind +0x28,
 quantity +0x2c, category byte +0x34. Event category plus reward identities binds
 native sale indices. The generated policies retain vendor tag and SHA256.
@@ -99,8 +104,10 @@ Native relic/core hand-ins, pre-reset offer absence and post-reset quest
 acceptance25/35/0/-1 have been observed. The reset clock was explicitly prepared
 for the latter check. Native final turn-in25/9/0/244 consumed prepared39032 and
 frame37374, granting one37842 with installed creation level49 and visible290
-Attack. The installed completion effect is1991/source450=3 and scalar793/source72
-becomes-1. Flag5978/source1577 appears as a condition; its setter remains
+Attack. Our server wrote1991/source450=3 and scalar793/source72
+became-1. The former is not independent retail proof: action+10 contains1991,
+but its direct runtime-flag interpretation remains unproven, and source450
+also gates Trials armor offers. Flag5978/source1577 appears as a condition; its setter remains
 unrecovered. Claims, active membership and scalar stage also prevent repeats.
 
 Sanitized evidence and fixture limits are in

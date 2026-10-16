@@ -10,8 +10,7 @@ import (
 )
 
 const (
-	nexusRegistry       uint32 = 0x0a302429
-	nexusCommonRegistry uint32 = 0xf29221f5
+	nexusRegistry uint32 = 0x0a302429
 	// Native C12 takes initializer80801333+10 through actor runtime+38.
 	nexusSekrionCombatant uint32 = 0x04d9ce0e
 	nexusEngineeringScene int32  = 7 * 8
@@ -39,8 +38,8 @@ func nexusActivityDefinition(node int16, level uint8) activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(installedStrikeActivities[node].Selection,
 		map[string]checkpointEncounter{
-			"engineering": {Scene: checkpointScenePolicy{Index: nexusEngineeringScene, Registry: nexusCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"servitors"}},
-			"ruins":       {Scene: checkpointScenePolicy{Index: nexusRuinsScene, Registry: nexusCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"guards", "boss"}},
+			"engineering": {Scene: checkpointScenePolicy{Index: nexusEngineeringScene, Registry: strikeCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"servitors"}},
+			"ruins":       {Scene: checkpointScenePolicy{Index: nexusRuinsScene, Registry: strikeCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"guards", "boss"}},
 		}, 4*time.Second, nexusLifetime)
 	return definition
 }
@@ -48,7 +47,7 @@ func nexusActivityDefinition(node int16, level uint8) activityDefinition {
 func nexusSpec() authoredStrikeSpec {
 	// The common player binding accompanies retained, acknowledged scene
 	// reconciliation; arrival does not depend on a later player sense change.
-	player := authoredStrikeBinding{ID: "player", Registry: nexusCommonRegistry, Name: "players[0]", Family: 12}
+	player := authoredStrikeBinding{ID: "player", Registry: strikeCommonRegistry, Name: "players[0]", Family: 12}
 	engineering := authoredStrikeScene{ID: "engineering", Index: nexusEngineeringScene, Bindings: []authoredStrikeBinding{player}}
 	for i := 1; i <= 3; i++ {
 		engineering.Bindings = append(engineering.Bindings, authoredStrikeBinding{
@@ -109,7 +108,7 @@ func nexusLifetime(phase int32) ActivityLifetimeState {
 
 func nexusInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{nexusCommonRegistry, nexusRegistry, 0x5de7d8e2},
+		Registries: []uint32{strikeCommonRegistry, nexusRegistry, 0x5de7d8e2},
 		Lifetime:   nexusLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -141,13 +140,7 @@ func nexusDoorInitial() storySensorCommand {
 }
 
 func nexusDoor(open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: nexusRegistry,
-		Name: "engineering_phase.o_portal_end_door", Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
+	return objectDeviceMotion(nexusRegistry, "engineering_phase.o_portal_end_door", open)
 }
 
 func nexusEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
@@ -188,7 +181,7 @@ func nexusObjective(name string, snapshot map[string]any) ([]storySensorCommand,
 		return nil, fmt.Errorf("unknown Nexus objective %q", name)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: nexusCommonRegistry, Name: "lifetime", Family: 16, State: nexusLifetime(phase)},
+		{Role: 1, Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: nexusLifetime(phase)},
 	}
 	for _, candidate := range []string{
 		"engineering_phase.engineering_bubble_objective._player_objective",

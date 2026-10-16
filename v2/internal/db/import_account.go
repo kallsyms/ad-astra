@@ -52,8 +52,19 @@ func (s *Store) importAccountTx(ctx context.Context, tx *transaction, snapshot i
 			result.Warnings = append(result.Warnings, fmt.Sprintf("Currency %d skipped: unavailable in the PS3 Taken King item catalog", currency.Hash))
 			continue
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?) ON CONFLICT(account_id,public_hash) DO NOTHING`, s.accountID, currency.Hash, currency.Value); err != nil {
+		inserted, err := tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?) ON CONFLICT(account_id,public_hash) DO NOTHING`, s.accountID, currency.Hash, currency.Value)
+		if err != nil {
 			return err
+		}
+		added, err := inserted.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if added == 0 {
+			// A balance already earned on this server is authoritative; no merge
+			// rule (sum, cap or replace) is established for imported balances.
+			result.Warnings = append(result.Warnings, fmt.Sprintf("Currency %d kept its existing local balance; imported balance %d was not applied", currency.Hash, currency.Value))
+			continue
 		}
 		result.ImportedCurrencies++
 	}

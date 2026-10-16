@@ -2,10 +2,49 @@ package bap
 
 import (
 	"bytes"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"testing"
 )
+
+// nativeDevilsLairCheckpointGlobals reads the hardware checkpoint stream
+// (July 27 frame 9799) independently of the server's generators.
+func nativeDevilsLairCheckpointGlobals(t *testing.T) map[StorySensorKey]initialSensorRecord {
+	t.Helper()
+	path, err := resolveRepoRelativePath("captures/ps3/analysis/20260918-devils-lair/checkpoint-globals.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var capture struct {
+		Records []struct {
+			Key            string
+			Variant, Index int
+			Bits           int
+			Hex            string
+		}
+	}
+	if err := json.Unmarshal(raw, &capture); err != nil {
+		t.Fatal(err)
+	}
+	records := map[StorySensorKey]initialSensorRecord{}
+	for _, record := range capture.Records {
+		key, err := (SensorInitialDefinition{Key: record.Key, Variant: record.Variant, Index: record.Index}).sensorKey()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := hex.DecodeString(record.Hex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records[key] = initialSensorRecord{Data: data, Bits: record.Bits}
+	}
+	return records
+}
 
 func TestDevilsLairSepiksNeutralGlobalsMatchNativeCheckpoint(t *testing.T) {
 	zero, err := devilsLairSepiksGlobalInitial()
@@ -16,10 +55,7 @@ func TestDevilsLairSepiksNeutralGlobalsMatchNativeCheckpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	native, err := devilsCheckpointGlobals()
-	if err != nil {
-		t.Fatal(err)
-	}
+	native := nativeDevilsLairCheckpointGlobals(t)
 	if len(got) != 9 {
 		t.Fatal("global roster", len(got))
 	}

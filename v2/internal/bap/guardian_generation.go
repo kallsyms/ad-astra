@@ -98,14 +98,14 @@ func newGuardianMissionState(core *selectedAccountCore) (*guardianMissionState, 
 	life.PhaseIndex = 0
 	life.PhaseHash = authoredPhaseHash("cosmo_m0_phase00_highway_intro")
 	life.MapBubble = 14
-	core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}] = life
+	core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = life
 	return state, nil
 }
 func (core *selectedAccountCore) guardianLifetime() ActivityLifetimeState {
-	return core.guardianObservedState(StorySensorKey{0x4786c0e0, 16, 3}).(ActivityLifetimeState)
+	return core.guardianObservedState(StorySensorKey{storyCommonRegistry, 16, 3}).(ActivityLifetimeState)
 }
 func (core *selectedAccountCore) setGuardianLifetime(life ActivityLifetimeState) {
-	core.observeGuardianState(StorySensorKey{0x4786c0e0, 16, 3}, life)
+	core.observeGuardianState(StorySensorKey{storyCommonRegistry, 16, 3}, life)
 }
 func (core *selectedAccountCore) advanceGuardianIntro(clock uint32) (bool, error) {
 	state := core.Guardian
@@ -125,7 +125,7 @@ func (core *selectedAccountCore) advanceGuardianIntro(clock uint32) (bool, error
 	if state.Movie != 0 {
 		return false, nil
 	}
-	player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
+	player, ok := core.Senses[StorySensorKey{storyCommonRegistry, 12, 5}]
 	if !ok || player.PlayerState == nil || player.PlayerState.Core.ContentOrdinal != 14 || !player.PlayerState.Core.Ready() {
 		return false, nil
 	}

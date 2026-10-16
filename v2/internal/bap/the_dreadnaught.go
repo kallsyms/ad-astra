@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	theDreadnaughtCommon  uint32 = 0x4786c0e0
 	theDreadnaughtMission uint32 = 0x368a1501
 	theDreadnaughtLanding uint32 = 0x9405a5b0
 	theDreadnaughtCores   uint32 = 0x9e7d3c02
@@ -55,8 +54,8 @@ func theDreadnaughtDefinition() activityDefinition {
 				ActivityVariable{Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4}}),
 		},
 		Checkpoints: spec.checkpointPolicy(theDreadnaughtSelection, map[string]checkpointEncounter{
-			"cores": {Scene: checkpointScenePolicy{Index: 72, Registry: theDreadnaughtCommon, EntryPhaseIndex: 2}, Phases: []string{"cores"}},
-			"hull":  {Scene: checkpointScenePolicy{Index: 8, Registry: theDreadnaughtCommon, EntryPhaseIndex: 4}, Phases: []string{"tank"}},
+			"cores": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"cores"}},
+			"hull":  {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"tank"}},
 		}, 4*time.Second, theDreadnaughtLifetime),
 	}
 }
@@ -69,7 +68,7 @@ func theDreadnaughtSpec() authoredStrikeSpec {
 		index int32
 	}{{"landing", 128}, {"cores", 72}, {"hull", 8}} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: theDreadnaughtCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, encounter := range theDreadnaughtEncounters {
 			if encounter.MapBubble*8 != route.index {
@@ -123,7 +122,7 @@ func theDreadnaughtInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 	// only after admission, including when entering cores or the hull directly.
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{theDreadnaughtCommon, theDreadnaughtMission, theDreadnaughtLanding, theDreadnaughtCores, theDreadnaughtHull},
+		Registries: []uint32{storyCommonRegistry, theDreadnaughtMission, theDreadnaughtLanding, theDreadnaughtCores, theDreadnaughtHull},
 		Lifetime:   life, EnableTriggers: true})
 	if err != nil {
 		return nil, nil, err
@@ -179,7 +178,7 @@ func theDreadnaughtObjective(id string) ([]storySensorCommand, error) {
 		if row.id == id {
 			found = true
 			objective.Phase = 3
-			commands = append(commands, storySensorCommand{Role: 1, Registry: theDreadnaughtCommon,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry,
 				Name: "lifetime", Family: 16, State: theDreadnaughtLifetime(row.phase)})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: theDreadnaughtMission,
@@ -224,7 +223,7 @@ func theDreadnaughtBeaconCommands(enabled bool) []storySensorCommand {
 		{Role: 1, Registry: theDreadnaughtMission, Name: "phase_touchdown_goto_breech.deploy_link_placement._object_filter", Family: 33,
 			State: interactionTokenFilter(theDreadnaughtBeacon)},
 		{Role: 1, Registry: theDreadnaughtMission, Name: "phase_touchdown_goto_breech.deploy_link_placement._object", Family: 4, State: object},
-		{Role: 1, Registry: theDreadnaughtCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 }
 

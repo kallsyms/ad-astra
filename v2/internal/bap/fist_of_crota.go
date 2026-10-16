@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	fistCrotaCommon   uint32 = 0x4786c0e0
 	fistCrotaMission  uint32 = 0x9b9740c7
 	fistCrotaBlast    uint32 = 0xb94fb2d7
 	fistCrotaRefinery uint32 = 0x478ee338
@@ -50,7 +49,7 @@ func fistOfCrotaDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(fistOfCrotaSelection, map[string]checkpointEncounter{
-		"grotto": {Scene: checkpointScenePolicy{Index: 120, Registry: fistCrotaCommon, EntryPhaseIndex: 1,
+		"grotto": {Scene: checkpointScenePolicy{Index: 120, Registry: storyCommonRegistry, EntryPhaseIndex: 1,
 			SpawnPointName: 0xc9ca884f}, Phases: []string{"boss"}},
 	}, 4*time.Second, fistOfCrotaLifetime)
 	return definition
@@ -70,7 +69,7 @@ func fistOfCrotaSpec() authoredStrikeSpec {
 			id = "grotto"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: fistCrotaCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, actor := range fistOfCrotaFixedActors {
 			if actor.Map == mapBubble {
@@ -118,7 +117,7 @@ func fistOfCrotaInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := fistOfCrotaLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{fistCrotaCommon, fistCrotaMission, fistCrotaBlast, fistCrotaRefinery, fistCrotaGrotto, 0xda7309d3},
+		Registries: []uint32{storyCommonRegistry, fistCrotaMission, fistCrotaBlast, fistCrotaRefinery, fistCrotaGrotto, 0xda7309d3},
 		Lifetime:   life,
 	})
 	if err != nil {
@@ -153,7 +152,7 @@ func fistOfCrotaObjective(id string) ([]storySensorCommand, error) {
 	} else if id != "grotto" {
 		return nil, fmt.Errorf("unknown Fist objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: fistCrotaCommon, Name: "lifetime", Family: 16, State: fistOfCrotaLifetime(phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: fistOfCrotaLifetime(phase)}}
 	for _, name := range []string{"goto_bonzo_phase00.pf_goto_grotto._player_objective", "kill_bonzo_phase01.po_approach", "kill_bonzo_phase01.po_fight"} {
 		state := initialPlayerObjectiveState()
 		if name == active {
@@ -166,7 +165,7 @@ func fistOfCrotaObjective(id string) ([]storySensorCommand, error) {
 	// No server-owned interaction is required by the guide. The dropped sword
 	// uses its native weapon pickup components, not a Ghost deployment token.
 	tokens := []uint32{}
-	return append(commands, storySensorCommand{Role: 1, Registry: fistCrotaCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}), nil
+	return append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}), nil
 }
 
 func fistOfCrotaEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {

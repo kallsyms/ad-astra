@@ -164,7 +164,7 @@ func (s *Store) ApplyQuestVendorPurchase(ctx context.Context, request QuestVendo
 				return fail(err)
 			}
 			key := fmt.Sprintf("%016x", allocated)
-			if err := insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: request.AccountID, CharacterID: request.CharacterID, RuntimeKeyHex: key, RawBAPKind: int(item.RawKind), PublicHash: int64(item.Hash), Name: item.Name, Bucket: investment.BucketName(item.BucketHash), Container: "backpack", StackCount: policy.Item.Quantity, PowerLevel: policy.Item.ItemLevel}, time.Now().UTC().Format(time.RFC3339Nano)); err != nil {
+			if err := insertItemTx(ctx, tx, backpackGrant(item, request.AccountID, request.CharacterID, key, policy.Item.Quantity, policy.Item.ItemLevel), time.Now().UTC().Format(time.RFC3339Nano)); err != nil {
 				return fail(err)
 			}
 			if err := applyQuestRewardTalentsTx(ctx, tx, key, policy.Item); err != nil {

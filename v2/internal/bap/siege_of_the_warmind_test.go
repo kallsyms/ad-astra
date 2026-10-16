@@ -340,7 +340,7 @@ func TestSiegeOfTheWarmindColdConstructorsAndTypedGateMerges(t *testing.T) {
 				if !state.Enabled || fields.Channel2Target != 0 || fields.Channel0Target != 1 {
 					t.Fatal("gate was not constructed enabled and closed", gate.Name, fields)
 				}
-				command := siegeOfTheWarmindDoor(key.Key, gate.Name, true)
+				command := objectDeviceMotion(key.Key, gate.Name, true)
 				project(key, command, 1)
 				opened := core.MissionAuthority[key].(ObjectInitialState).Arguments[0].Fields
 				if opened.Channel2Target != 1 || opened.Channel2Revision <= fields.Channel2Revision ||

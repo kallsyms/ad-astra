@@ -422,8 +422,8 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 				return err
 			}
 			if replaced {
-				role = socket
-				break
+				s.adoptStoryWorldSocket(a, socket)
+				return nil
 			}
 		}
 		if role == 0 {
@@ -457,10 +457,7 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 			return err
 		}
 		if replaced {
-			s.mu.Lock()
-			s.activity, s.restorationSocket = a, role
-			s.mu.Unlock()
-			a.sockets[role-1] = s
+			s.adoptStoryWorldSocket(a, role)
 			return nil
 		}
 		previous.mu.Lock()
@@ -520,4 +517,13 @@ func (story *storyMissionState) observeWorldStage(authority worldAuthority, stat
 		story.RequestState = max(story.RequestState, state)
 	}
 	return story.RequestState
+}
+
+// adoptStoryWorldSocket binds this session to an authored story socket whose
+// expired checkpoint auxiliary it has just replaced. Caller holds a.mu.
+func (s *Session) adoptStoryWorldSocket(a *activityInstance, role int) {
+	s.mu.Lock()
+	s.activity, s.restorationSocket = a, role
+	s.mu.Unlock()
+	a.sockets[role-1] = s
 }

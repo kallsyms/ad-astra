@@ -107,7 +107,7 @@ func (s *Session) sendGuardianShipPlayer(ctx context.Context, req SelectedAccoun
 		unlock()
 		return nil
 	}
-	observed, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
+	observed, ok := core.Senses[StorySensorKey{storyCommonRegistry, 12, 5}]
 	if !ok || observed.PlayerState == nil {
 		unlock()
 		return nil
@@ -122,7 +122,7 @@ func (s *Session) sendGuardianShipPlayer(ctx context.Context, req SelectedAccoun
 		unlock()
 		return err
 	}
-	body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{{0x4786c0e0, 12, 5}: record})
+	body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{{storyCommonRegistry, 12, 5}: record})
 	if err != nil {
 		unlock()
 		return err
@@ -136,7 +136,7 @@ func (s *Session) tryGuardianShipCinematic(ctx context.Context, req SelectedAcco
 	core := s.selectedCore
 	ready := false
 	if core != nil && !core.Publication.loadPending() && s.guardianShipGoalReady && s.guardianShipContentOrdinal != nil {
-		player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
+		player, ok := core.Senses[StorySensorKey{storyCommonRegistry, 12, 5}]
 		ready = ok && player.PlayerState != nil && player.PlayerState.Core.ContentOrdinal == *s.guardianShipContentOrdinal && player.PlayerState.Core.DefinitionHash == EmptyDefinitionHash && player.PlayerState.Core.Started()
 	}
 	s.mu.Unlock()

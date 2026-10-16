@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	strangerCommon  uint32 = 0x4786c0e0
 	strangerMission uint32 = 0x7b7ae5f8
 	strangerCoast   uint32 = 0x22859cf8
 	strangerAcademy uint32 = 0x288128f1
@@ -46,7 +45,7 @@ func aStrangersCallDefinitionFor(node int16, level uint8) activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(DirectorSelection{ActivityHash: 0xcaa57e48, ActivityType: directorActivityTypeStory},
 		map[string]checkpointEncounter{
-			"academy": {Scene: checkpointScenePolicy{Index: 64, Registry: strangerCommon, EntryPhaseIndex: 3},
+			"academy": {Scene: checkpointScenePolicy{Index: 64, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
 				Phases: []string{"entry_clear", "defense"}},
 		}, 4*time.Second, aStrangersCallLifetime)
 	return definition
@@ -67,7 +66,7 @@ var aStrangersCallInteractions = []strangerInteraction{
 }
 
 func aStrangersCallSpec() authoredStrikeSpec {
-	player := authoredStrikeBinding{ID: "player", Registry: strangerCommon, Name: "players[0]", Family: 12}
+	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
 	coast := authoredStrikeScene{ID: "coast", Index: 160, Bindings: []authoredStrikeBinding{player}}
 	academy := authoredStrikeScene{ID: "academy", Index: 64, Bindings: []authoredStrikeBinding{player}}
 	for _, interaction := range aStrangersCallInteractions {
@@ -132,7 +131,7 @@ func aStrangersCallInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 	life := aStrangersCallLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{strangerCommon, strangerMission, strangerAcademy},
+		Registries: []uint32{storyCommonRegistry, strangerMission, strangerAcademy},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -168,7 +167,7 @@ func aStrangersCallPlayerTokens(id string) storySensorCommand {
 	// The object's filter is evaluated against the primary player's tokens,
 	// including public Coast objects owned by the auxiliary stream. Update
 	// only that authorization; retain the current player identity and state.
-	return storySensorCommand{Role: 1, Registry: strangerCommon,
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry,
 		Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
@@ -198,7 +197,7 @@ func aStrangersCallObjective(id string) ([]storySensorCommand, error) {
 			state.Phase = 3
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1, Source: nullSensorReference(),
 				Target: SensorReference{strangerMission, 44, objective.Point}, MapBubble: objective.Bubble, Position: objective.Position})
-			commands = append(commands, storySensorCommand{Role: 1, Registry: strangerCommon,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry,
 				Name: "lifetime", Family: 16, State: aStrangersCallLifetime(objective.Phase)})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: strangerMission,

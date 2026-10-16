@@ -67,11 +67,13 @@ func main() {
 	fs.BoolVar(&cfg.SharedTower, "shared-tower", cfg.SharedTower, "enable shared Tower peer admission (isolated client network addresses required)")
 	fs.StringVar(&cfg.LocalAccountBindingsFile, "local-account-bindings", cfg.LocalAccountBindingsFile, "local harness JSON map of client IPs to existing DB accounts; not authentication")
 	fs.IntVar(&cfg.WorldPopulationBudget, "world-population-budget", cfg.WorldPopulationBudget, "maximum ambient actors per authored public scene; 0 uses 16 (local scheduling policy)")
+	logLevel := slog.LevelInfo
+	fs.TextVar(&logLevel, "log-level", logLevel, "minimum log level: debug, info, warn or error; debug adds per-frame and unsigned-login request detail")
 	if err := fs.Parse(os.Args[2:]); err != nil {
 		os.Exit(2)
 	}
 
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel}))
 	slog.SetDefault(logger)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

@@ -69,7 +69,7 @@ func TestPrometheanCodeAllDeclaredColdConstructorsPublishTheirOwnMapAndPrimaryTo
 			if err := d.Mission.InitializeScene(core, scene); err != nil {
 				t.Fatal("actual initializer", err)
 			}
-			if key := core.primaryPlayerSensorKey(); key != (StorySensorKey{prometheanCodeCommon, 12, 5}) {
+			if key := core.primaryPlayerSensorKey(); key != (StorySensorKey{storyCommonRegistry, 12, 5}) {
 				t.Fatal("primary F12 selected public group1 or another player", key)
 			}
 			body, err := core.destinationSensorSnapshot(mapID*8, true)

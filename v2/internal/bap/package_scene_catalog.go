@@ -80,9 +80,9 @@ func sceneWithGlobalDefinitions(scene packageSceneDefinition, globals map[StoryS
 	if len(globals) != 0 {
 		scene.Sensors = append([]SensorInitialDefinition(nil), scene.Sensors...)
 	}
-	for key, definition := range globals {
+	for _, key := range sortedStorySensorKeys(globals) {
 		if !seen[key] {
-			scene.Sensors = append(scene.Sensors, definition)
+			scene.Sensors = append(scene.Sensors, globals[key])
 		}
 	}
 	return scene, nil

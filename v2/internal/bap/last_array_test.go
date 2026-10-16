@@ -209,7 +209,7 @@ func TestLastArrayPhaseTokensAndInactiveConstructor(t *testing.T) {
 			if command.PlayerTokens != nil {
 				playerUpdates++
 				key, err := command.sensorKey("last-array")
-				if err != nil || key != (StorySensorKey{lastArrayCommon, 12, 5}) || command.Role != 1 ||
+				if err != nil || key != (StorySensorKey{storyCommonRegistry, 12, 5}) || command.Role != 1 ||
 					!reflect.DeepEqual(*command.PlayerTokens, wantTokens) {
 					t.Fatal("filter was enabled without exact primary player authorization", command, key, err)
 				}

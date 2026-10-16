@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -38,11 +37,11 @@ func (s *Session) prepareCheckpointAdmission(ctx context.Context, main *Session,
 		if a.sockets[0] != nil {
 			return -1, fmt.Errorf("checkpoint intent arrived after mission admission")
 		}
-		owner := strings.SplitN(a.owner, "/", 2)
-		if len(owner) != 2 {
+		ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+		if !ownerKnown {
 			return -1, fmt.Errorf("checkpoint admission has no authenticated character")
 		}
-		character, err := s.server.Store.Character(ctx, owner[1])
+		character, err := s.server.Store.Character(ctx, ownerCharacter)
 		if err != nil {
 			return -1, err
 		}
@@ -58,7 +57,7 @@ func (s *Session) prepareCheckpointAdmission(ctx context.Context, main *Session,
 				return -1, fmt.Errorf("checkpoint scene policy incomplete")
 			}
 		}
-		award := db.ActivityAward{InstanceID: a.id, EventID: "checkpoint-admission", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), Checkpoint: &db.CheckpointMutation{Operation: db.CheckpointAdmit, Ordinal: int(requested), LaunchStartedAtUnixNano: a.startedAt.UnixNano()}}
+		award := db.ActivityAward{InstanceID: a.id, EventID: "checkpoint-admission", AccountID: ownerAccount, CharacterID: ownerCharacter, CompletedAtUnixMilli: time.Now().UnixMilli(), Checkpoint: &db.CheckpointMutation{Operation: db.CheckpointAdmit, Ordinal: int(requested), LaunchStartedAtUnixNano: a.startedAt.UnixNano()}}
 		receipt, _, err := s.server.Store.ApplyActivityAward(ctx, award)
 		if err != nil {
 			return -1, err
@@ -117,11 +116,11 @@ func (a *activityInstance) persistMissionCheckpoint(ctx context.Context, command
 	if primary == nil || primary.server == nil || primary.server.Store == nil {
 		return fmt.Errorf("checkpoint persistence owner unavailable")
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("checkpoint character unavailable")
 	}
-	receipt, _, err := primary.server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "checkpoint/" + command.ID, AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: command.IssuedAtUnixMilli, Checkpoint: &db.CheckpointMutation{Operation: operation, Ordinal: ordinal}})
+	receipt, _, err := primary.server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "checkpoint/" + command.ID, AccountID: ownerAccount, CharacterID: ownerCharacter, CompletedAtUnixMilli: command.IssuedAtUnixMilli, Checkpoint: &db.CheckpointMutation{Operation: operation, Ordinal: ordinal}})
 	if err != nil {
 		return err
 	}
@@ -133,5 +132,5 @@ func (a *activityInstance) persistMissionCheckpoint(ctx context.Context, command
 	if main == nil {
 		return fmt.Errorf("checkpoint history publication owner unavailable")
 	}
-	return main.pushInventoryAndHistory(ctx, owner[1], binding.HistorySlots)
+	return main.pushInventoryAndHistory(ctx, ownerCharacter, binding.HistorySlots)
 }

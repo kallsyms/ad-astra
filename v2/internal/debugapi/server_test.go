@@ -16,9 +16,9 @@ import (
 )
 
 func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
-	server := &Server{}
+	server := &Server{AccountAccess: &AccountAccess{}}
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/debug/unlock_flags?source_slot=879", nil))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodGet, "/Sandbox/unlock_flags?source_slot=879", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -54,9 +54,9 @@ func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
 }
 
 func TestDebugAPIUnlockFlagsFiltersDerivedConsumers(t *testing.T) {
-	server := &Server{}
+	server := &Server{AccountAccess: &AccountAccess{}}
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/debug/unlock_flags?used_only=true&q=regicide", nil))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodGet, "/Sandbox/unlock_flags?used_only=true&q=regicide", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -80,7 +80,7 @@ func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store}
+	server := sandboxServer(t, store, nil)
 
 	setBody := bytes.NewBufferString(`{
 		"source_slot":70,
@@ -89,7 +89,7 @@ func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
 		"value":5
 	}`)
 	setRec := httptest.NewRecorder()
-	server.ServeHTTP(setRec, httptest.NewRequest(http.MethodPost, "/debug/character_unlock_flags", setBody))
+	serveSandbox(server, setRec, httptest.NewRequest(http.MethodPost, "/Sandbox/character_unlock_flags", setBody))
 	if setRec.Code != http.StatusAccepted {
 		t.Fatalf("set status = %d body = %s", setRec.Code, setRec.Body.String())
 	}
@@ -106,7 +106,7 @@ func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
 	}
 
 	getRec := httptest.NewRecorder()
-	server.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/debug/character_unlock_flags?public_hash=0xc08af40b", nil))
+	serveSandbox(server, getRec, httptest.NewRequest(http.MethodGet, "/Sandbox/character_unlock_flags?public_hash=0xc08af40b", nil))
 	if getRec.Code != http.StatusOK {
 		t.Fatalf("get status = %d body = %s", getRec.Code, getRec.Body.String())
 	}
@@ -133,7 +133,7 @@ func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
 
 	clearBody := bytes.NewBufferString(`{"action":"clear","runtime_id":"0x00b9"}`)
 	clearRec := httptest.NewRecorder()
-	server.ServeHTTP(clearRec, httptest.NewRequest(http.MethodPost, "/debug/character_unlock_flags", clearBody))
+	serveSandbox(server, clearRec, httptest.NewRequest(http.MethodPost, "/Sandbox/character_unlock_flags", clearBody))
 	if clearRec.Code != http.StatusAccepted {
 		t.Fatalf("clear status = %d body = %s", clearRec.Code, clearRec.Body.String())
 	}
@@ -157,7 +157,7 @@ func TestDebugAPICharacterUnlockFlagsValidatesSelectorsAndRawValues(t *testing.T
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store}
+	server := sandboxServer(t, store, nil)
 	tests := []string{
 		`{"source_slot":70,"public_hash":"0x7fce2e45","value":7}`,
 		`{"source_slot":70,"value":8}`,
@@ -167,7 +167,7 @@ func TestDebugAPICharacterUnlockFlagsValidatesSelectorsAndRawValues(t *testing.T
 	}
 	for _, body := range tests {
 		rec := httptest.NewRecorder()
-		server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/character_unlock_flags", strings.NewReader(body)))
+		serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/character_unlock_flags", strings.NewReader(body)))
 		if rec.Code != http.StatusBadRequest {
 			t.Fatalf("body %s status = %d response = %s", body, rec.Code, rec.Body.String())
 		}
@@ -176,10 +176,6 @@ func TestDebugAPICharacterUnlockFlagsValidatesSelectorsAndRawValues(t *testing.T
 
 type fakeDispatcher struct {
 	events []bap.DebugEvent
-}
-
-func (f *fakeDispatcher) Sessions() []bap.SessionInfo {
-	return []bap.SessionInfo{{ID: "main-1", Role: "main"}}
 }
 
 func (f *fakeDispatcher) DispatchDebugEvent(ctx context.Context, event bap.DebugEvent) (map[string]any, error) {
@@ -195,7 +191,7 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 	}
 	defer store.Close()
 	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
+	server := sandboxServer(t, store, dispatcher)
 
 	body := []byte(`{
 		"type":"grant_item",
@@ -211,8 +207,8 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 		}
 	}`)
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodPost, "/debug/events", bytes.NewReader(body))
-	server.ServeHTTP(rec, req)
+	req := httptest.NewRequest(http.MethodPost, "/Sandbox/events", bytes.NewReader(body))
+	serveSandbox(server, rec, req)
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -235,27 +231,6 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 	}
 }
 
-func TestDebugAPISessions(t *testing.T) {
-	store, err := db.Open(context.Background(), filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
-	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/debug/sessions", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d", rec.Code)
-	}
-	var sessions []bap.SessionInfo
-	if err := json.Unmarshal(rec.Body.Bytes(), &sessions); err != nil {
-		t.Fatal(err)
-	}
-	if len(sessions) != 1 || sessions[0].ID != "main-1" {
-		t.Fatalf("sessions = %+v", sessions)
-	}
-}
-
 func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
@@ -264,7 +239,7 @@ func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	}
 	defer store.Close()
 	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
+	server := sandboxServer(t, store, dispatcher)
 
 	body := bytes.NewBufferString(`{
 		"character_id":"titan-light8",
@@ -277,7 +252,7 @@ func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 		"dry_run":true
 	}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/item_received", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", body))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -317,7 +292,7 @@ func TestDebugAPIItemReceivedTypedSelectedReferenceDryRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{
 		"character_id":"titan-light8",
@@ -330,7 +305,7 @@ func TestDebugAPIItemReceivedTypedSelectedReferenceDryRun(t *testing.T) {
 		"dry_run":true
 	}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/item_received", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", body))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("retired mode accepted: %d %s", rec.Code, rec.Body.String())
 	}
@@ -351,7 +326,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
+	server := sandboxServer(t, store, dispatcher)
 
 	body := bytes.NewBufferString(`{
 		"compact_item_kind":38219,
@@ -362,7 +337,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		"dispatch_constructed_inventory":true
 	}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/item_received", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -442,7 +417,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	}
 	wantOrder := max(nextOrder, 101)
 	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
+	server := sandboxServer(t, store, dispatcher)
 
 	body := bytes.NewBufferString(`{
 		"action":"add",
@@ -451,7 +426,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 		"meta2":0
 	}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quests", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -523,7 +498,7 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 	}
 	wantOrder := max(nextOrder, 101)
 	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
+	server := sandboxServer(t, store, dispatcher)
 
 	body := bytes.NewBufferString(`{
 		"action":"next_step",
@@ -532,7 +507,7 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 		"selected_reference_count":101
 	}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quests", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -599,11 +574,11 @@ func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"action":"delete","selected_slot":282,"dispatch":false}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quests", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -633,11 +608,11 @@ func TestDebugAPILastDestinationDryRunDoesNotPersist(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"character_id":"titan-light8","destination":"moon","dry_run":true}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/last_destination", body))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -672,11 +647,11 @@ func TestDebugAPILastDestinationPersistsProgressionPatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"destination":"the moon"}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/last_destination", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -707,11 +682,11 @@ func TestDebugAPILastDestinationPersistsProjectionMode(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"destination":"moon","projection_mode":"moon_p0_p2_p4"}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/last_destination", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -750,10 +725,10 @@ func TestDebugAPIRetiredInventoryBisectionDoesNotPersist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 	body := bytes.NewBufferString(`{"destination":"reef","projection_mode":"reef_tower_add_refs_selected_byte_3834"}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/last_destination", body))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -773,11 +748,11 @@ func TestDebugAPIQuestProgressionDryRunDoesNotPersist(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"marker":"initial_975b_to_98b4","dry_run":true}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quest_progression", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quest_progression", body))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -815,11 +790,11 @@ func TestDebugAPIQuestProgressionDryRunCanPlanP4OnlyLiveSequence(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"marker":"initial_975b_to_98b4","skip_companion_state":true,"dry_run":true}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quest_progression", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quest_progression", body))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -850,14 +825,14 @@ func TestDebugAPIQuestProgressionPersistsMarker(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{
 		"quest":"A Titan Rises",
 		"step":"975b to 98b4"
 	}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quest_progression", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quest_progression", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -905,11 +880,11 @@ func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T)
 		t.Fatal(err)
 	}
 	defer store.Close()
-	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"marker":"initial_975b_to_98b4","skip_companion_state":true}`)
 	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quest_progression", body))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quest_progression", body))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
@@ -936,127 +911,5 @@ func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T)
 	companion := dispatch["companion_state"].(map[string]any)
 	if companion["included"] != false {
 		t.Fatalf("companion_state = %#v", companion)
-	}
-}
-
-func TestDebugAPIRahoolDecryptDryRunDoesNotPersist(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
-
-	if _, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: "local-account", CharacterID: "titan-light8", RuntimeKeyHex: "6000000000001234", RawBAPKind: 0x8001, Bucket: "engram", Container: "backpack"}); err != nil {
-		t.Fatal(err)
-	}
-	beforeKey, err := store.NextItemRuntimeKey(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	body := bytes.NewBufferString(`{"engram_runtime_key_hex":"6000000000001234","dry_run":true}`)
-	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/rahool_decrypt", body))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["status"] != "dry_run" || got["marker"] != "rahool_0x0385_engram_to_8149" || got["sequence"] != float64(0) {
-		t.Fatalf("rahool_decrypt response = %#v", got)
-	}
-	plan, ok := got["packet_plan"].(map[string]any)
-	if !ok || plan["packet_id"] != "0x7b" || plan["embedded_fixture"] != false || plan["supported_for_dispatch"] != true {
-		t.Fatalf("packet_plan = %#v", got["packet_plan"])
-	}
-	if _, err := store.ItemByRuntimeKey(ctx, "6000000000001235"); err == nil {
-		t.Fatal("dry-run decoded item was persisted")
-	}
-	if len(dispatcher.events) != 0 {
-		t.Fatalf("dry-run dispatched events = %+v", dispatcher.events)
-	}
-	afterKey, err := store.NextItemRuntimeKey(ctx)
-	if err != nil || afterKey != beforeKey {
-		t.Fatal("dry run consumed an item identity", err)
-	}
-	if _, err = store.ItemByRuntimeKey(ctx, "6000000000001234"); err != nil {
-		t.Fatal("dry run consumed engram")
-	}
-
-}
-
-func TestDebugAPIRahoolDecryptPersistsStateAndDispatches(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	if _, err := store.GrantItem(ctx, db.GrantItemInput{
-		OwnerAccountID: "local-account",
-		CharacterID:    "titan-light8",
-		RuntimeKeyHex:  "60000019d5b19ad0",
-		RawBAPKind:     0x8001,
-		Name:           "Encrypted Engram",
-		Bucket:         "engram",
-		Container:      "backpack",
-		StackCount:     1,
-	}); err != nil {
-		t.Fatal(err)
-	}
-	dispatcher := &fakeDispatcher{}
-	server := &Server{Store: store, Dispatcher: dispatcher}
-
-	body := bytes.NewBufferString(`{"engram_runtime_key_hex":"60000019d5b19ad0","decrypted_runtime_key_hex":"60000019d5b179f9","sequence":"0x222"}`)
-	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/rahool_decrypt", body))
-	if rec.Code != http.StatusAccepted {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["status"] != "persisted_dispatched" || got["engram_removed"] != true || got["sequence"] != float64(0x222) {
-		t.Fatalf("rahool_decrypt response = %#v", got)
-	}
-	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b19ad0"); err == nil {
-		t.Fatal("engram item still exists")
-	}
-	decoded, err := store.ItemByRuntimeKey(ctx, "60000019d5b179f9")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if decoded.RawBAPKind != 0x8149 || decoded.Container != "backpack" {
-		t.Fatalf("decoded item = %+v", decoded)
-	}
-	character, err := store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var progression map[string]any
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
-		t.Fatal(err)
-	}
-	debugState, ok := progression["rahool_decryption_debug"].(map[string]any)
-	if !ok {
-		t.Fatalf("rahool_decryption_debug missing: %#v", progression)
-	}
-	if debugState["generated_token"] != "0x0385" || debugState["decoded_raw_bap_kind"] != "0x8149" || debugState["p4_sequence"] != "0x222" {
-		t.Fatalf("rahool_decryption_debug = %#v", debugState)
-	}
-	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "rahool_decryption_bundle" {
-		t.Fatalf("events = %+v", dispatcher.events)
-	}
-	var payload map[string]any
-	if err := json.Unmarshal(dispatcher.events[0].Payload, &payload); err != nil {
-		t.Fatal(err)
-	}
-	if payload["marker"] != "rahool_0x0385_engram_to_8149" || payload["sequence"] != float64(0x222) {
-		t.Fatalf("dispatch payload = %#v", payload)
 	}
 }

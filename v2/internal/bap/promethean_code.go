@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	prometheanCodeCommon  uint32 = 0x4786c0e0
 	prometheanCodeMission uint32 = 0xd60c346f
 	prometheanCodeBunker  uint32 = 0x8c776dc2
 	prometheanCodeMine    uint32 = 0x5e50029c
@@ -39,8 +38,8 @@ func prometheanCodeDefinition() activityDefinition {
 			}),
 		},
 		Checkpoints: spec.checkpointPolicy(prometheanCodeSelection, map[string]checkpointEncounter{
-			"bunker": {Scene: checkpointScenePolicy{Index: 40, Registry: prometheanCodeCommon, EntryPhaseIndex: 0}, Phases: []string{"bunker"}},
-			"mine":   {Scene: checkpointScenePolicy{Index: 128, Registry: prometheanCodeCommon, EntryPhaseIndex: 1}, Phases: []string{"entry", "hall", "depths", "codes"}},
+			"bunker": {Scene: checkpointScenePolicy{Index: 40, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"bunker"}},
+			"mine":   {Scene: checkpointScenePolicy{Index: 128, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"entry", "hall", "depths", "codes"}},
 		}, 4*time.Second, prometheanCodeLifetime),
 	}
 }
@@ -56,7 +55,7 @@ func prometheanCodeSpec() authoredStrikeSpec {
 			id = "mine"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapID * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: prometheanCodeCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, encounter := range prometheanCodeEncounters {
 			if encounter.MapBubble != mapID {
@@ -92,7 +91,7 @@ func prometheanCodeInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := prometheanCodeLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{prometheanCodeCommon, prometheanCodeMission, prometheanCodeBunker, prometheanCodeMine},
+		Registries: []uint32{storyCommonRegistry, prometheanCodeMission, prometheanCodeBunker, prometheanCodeMine},
 		Lifetime:   life,
 	})
 	if err != nil {
@@ -178,7 +177,7 @@ func prometheanCodeObjective(id string, state map[string]any) ([]storySensorComm
 	}
 	life := prometheanCodeLifetime(phase)
 	life.MapBubble = index / 8
-	commands := []storySensorCommand{{Role: 1, Registry: prometheanCodeCommon, Name: "lifetime", Family: 16, State: life}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}}
 	for _, controller := range scene.Sensors {
 		if controller.Key != fmt.Sprintf("%08x", prometheanCodeMission) || controller.Variant != 32 {
 			continue

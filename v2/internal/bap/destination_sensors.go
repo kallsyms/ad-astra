@@ -202,7 +202,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		if !core.ownsSensorResource(def) || !core.registeredScenePlacement(def, index) {
 			continue
 		}
-		if core.Role != SelectedAccountPrimaryStream && key.Key == 0x4786c0e0 || core.Role == SelectedAccountPrimaryStream && key.Key == 0xeaaf16e2 {
+		if core.Role != SelectedAccountPrimaryStream && key.Key == storyCommonRegistry || core.Role == SelectedAccountPrimaryStream && key.Key == 0xeaaf16e2 {
 			continue
 		}
 		if _, common := records[key]; common {

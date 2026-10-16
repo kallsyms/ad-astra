@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -95,15 +94,15 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		}
 		kind = "respawn"
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid mission owner")
 	}
-	character, err := s.server.Store.Character(ctx, owner[1])
+	character, err := s.server.Store.Character(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
-	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
+	if character.AccountID != ownerAccount || character.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
 		return nil
 	}
 	identity, admitted := a.missionCombatEventIdentity(s, req, kind, serial)
@@ -171,7 +170,7 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return err
 	}
 	if questFact != nil {
-		if err := a.publishCombatQuestDecision(ctx, s, owner[0], owner[1], event.ID, *questFact); err != nil {
+		if err := a.publishCombatQuestDecision(ctx, s, ownerAccount, ownerCharacter, event.ID, *questFact); err != nil {
 			return err
 		}
 	}

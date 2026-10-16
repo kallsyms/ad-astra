@@ -11,7 +11,7 @@ func (s *Session) destinationFeedbackRowsLocked(token [8]byte, changed map[Story
 	}
 	if startupChanged {
 		if s.activity == nil {
-			core.retainMissionSensorState(StorySensorKey{0x4786c0e0, 16, 3}, core.Startup.Lifetime)
+			core.retainMissionSensorState(StorySensorKey{storyCommonRegistry, 16, 3}, core.Startup.Lifetime)
 			return s.destinationCoreSensorSnapshotLocked(token)
 		}
 		// The launch-owned publisher freezes startup separately from public

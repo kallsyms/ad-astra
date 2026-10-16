@@ -8,7 +8,13 @@ import (
 
 const (
 	// FNV-1 offset basis: the native empty string/definition hash.
-	EmptyDefinitionHash            = 0x811c9dc5
+	EmptyDefinitionHash = 0x811c9dc5
+	// Story registry shared by every activity: lifetime, first player and the
+	// other primary activity sensors (notes/crotas-end.md "story registry").
+	storyCommonRegistry uint32 = 0x4786c0e0
+	// Common registry of several authored strikes (Fallen S.A.B.E.R., Nexus,
+	// Shadow Thief, Shield Brothers, Sunless Cell, Undying Mind).
+	strikeCommonRegistry    uint32 = 0xf29221f5
 	SchemaSelectedCharacter uint32 = 0x80801714
 	SchemaAccountInvestment uint32 = 0x808018c7
 	SchemaWorldCharacter    uint32 = 0x808017fd

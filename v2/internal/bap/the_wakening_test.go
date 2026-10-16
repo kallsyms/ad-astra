@@ -546,6 +546,7 @@ func TestWakeningGateServingWholeWriteRetryAndChannelMerge(t *testing.T) {
 					t.Fatal("gate delivery replaced its initialized generation")
 				}
 			}
+			checked := 0
 			for _, gate := range []struct {
 				Registry uint32
 				Name     string
@@ -557,14 +558,15 @@ func TestWakeningGateServingWholeWriteRetryAndChannelMerge(t *testing.T) {
 				key := StorySensorKey{gate.Registry, 4, gate.Index}
 				state, ok := core.MissionAuthority[key].(ObjectInitialState)
 				if !ok {
-					continue
+					continue // The other map's gates are not in this scene.
 				}
+				checked++
 
 				fields := state.Arguments[0].Fields
 				if !state.Enabled || fields.Channel2Target != 0 || fields.Channel0Target != 1 {
 					t.Fatal("gate was not constructed enabled and closed", gate.Name, fields)
 				}
-				command := theWakeningGate(key.Key, gate.Name, true)
+				command := objectDeviceMotion(key.Key, gate.Name, true)
 				project(key, command, 1)
 				opened := core.MissionAuthority[key].(ObjectInitialState).Arguments[0].Fields
 				if opened.Channel2Target != 1 || opened.Channel2Revision <= fields.Channel2Revision ||
@@ -576,6 +578,9 @@ func TestWakeningGateServingWholeWriteRetryAndChannelMerge(t *testing.T) {
 				if !reflect.DeepEqual(opened, core.MissionAuthority[key].(ObjectInitialState).Arguments[0].Fields) {
 					t.Fatal("duplicate opening advanced device revision", gate.Name)
 				}
+			}
+			if checked == 0 {
+				t.Fatal("scene constructed none of its gates")
 			}
 		})
 	}

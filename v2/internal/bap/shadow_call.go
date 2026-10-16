@@ -11,7 +11,6 @@ import (
 )
 
 const (
-	shadowCallCommon      uint32 = 0x4786c0e0
 	shadowCallMission     uint32 = 0x683d842a
 	shadowCallSpire       uint32 = 0x45b25feb
 	shadowCallPhase       uint32 = 0xb0057f53
@@ -44,7 +43,7 @@ func shadowCallDefinition() activityDefinition {
 			PrimaryChecksum: 0xf3747356, WorldChecksum: 0xe354f1ea, InitialInsertion: 8, InitialSpawnHash: shadowCallGantrySpawn,
 			GameplayClockInitiallyPaused: true, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(shadowCallSelection, map[string]checkpointEncounter{
-			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: shadowCallCommon, EntryPhaseIndex: 0, SpawnPointName: shadowCallGantrySpawn},
+			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0, SpawnPointName: shadowCallGantrySpawn},
 				Phases: []string{"ascent", "wizards", "failed"}},
 		}, 4*time.Second, shadowCallLifetime),
 	}
@@ -52,7 +51,7 @@ func shadowCallDefinition() activityDefinition {
 
 func shadowCallSpec() authoredStrikeSpec {
 	scene := authoredStrikeScene{ID: "spire", Index: 8, Bindings: []authoredStrikeBinding{
-		{ID: "player", Registry: shadowCallCommon, Name: "players[0]", Family: 12},
+		{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		{ID: "chest", Registry: shadowCallSpire, Name: "chest_object", Family: 4, Collectible: &authoredStrikeCollectible{
 			Target: 0xb2033053, Position: [3]float32{-143.3568878, -512.9852905, 512.2797241}}},
 	}}
@@ -80,7 +79,7 @@ func shadowCallInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 		life.SpawnPointName = EmptyDefinitionHash
 	}
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{shadowCallCommon, shadowCallMission, shadowCallSpire, 0xbe7daf71}, Lifetime: life, EnableTriggers: true,
+		Registries: []uint32{storyCommonRegistry, shadowCallMission, shadowCallSpire, 0xbe7daf71}, Lifetime: life, EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -125,7 +124,7 @@ func shadowCallEffects(command game.Command, state map[string]any) ([]storySenso
 		objective.Timer = &ActivityTimerState{Running: true, MaxElapsedTicks: ticks, RemainingTicks: ticks, Rate: 1}
 	}
 	return []storySensorCommand{
-		{Role: 1, Registry: shadowCallCommon, Name: "lifetime", Family: 16, State: shadowCallLifetime(0)},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: shadowCallLifetime(0)},
 		{Role: 1, Registry: shadowCallMission, Name: shadowCallObjective, Family: 32, State: objective, ObjectiveTimerDeadlineUnixMilli: deadline},
 	}, nil
 }

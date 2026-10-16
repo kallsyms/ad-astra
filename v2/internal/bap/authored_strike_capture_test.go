@@ -63,7 +63,7 @@ func TestAuthoredStrikeCaptureInputRequiresSettledOwnedPlayableScene(t *testing.
 				t.Fatal(err)
 			}
 			key, filter := StorySensorKey{saberWarsat, 4, 121}, StorySensorKey{saberWarsat, 33, 152}
-			layout := &ActivityAdmissionLayout{Registry: saberCommon, FirstPlayer: 0, PlayerSlots: 1}
+			layout := &ActivityAdmissionLayout{Registry: strikeCommonRegistry, FirstPlayer: 0, PlayerSlots: 1}
 			core := &selectedAccountCore{Catalog: "fallen-saber", Role: SelectedAccountPrimaryStream,
 				Published: true, ClientSceneInitialized: true, Admission: layout, Story: &storyMissionState{Started: true},
 				MissionAuthority: map[StorySensorKey]missionSensorState{}, Senses: map[StorySensorKey]StorySenseRecord{}}
@@ -141,11 +141,11 @@ func TestAuthoredStrikeCaptureRequiresSelectedRosterAndAuthoredFilter(t *testing
 	key := StorySensorKey{saberWarsat, 4, 121}
 	filter := StorySensorKey{saberWarsat, 33, 152}
 	binding := resolvedStrikeBinding{authoredStrikeBinding: authoredStrikeBinding{CaptureFilter: &filter}, key: key}
-	core := &selectedAccountCore{Admission: &ActivityAdmissionLayout{Registry: saberCommon, FirstPlayer: 0, PlayerSlots: 3},
+	core := &selectedAccountCore{Admission: &ActivityAdmissionLayout{Registry: strikeCommonRegistry, FirstPlayer: 0, PlayerSlots: 3},
 		MissionAuthority: map[StorySensorKey]missionSensorState{}}
 	core.Join.Identity.CharacterKey = 22
 	player := missionPlayerState{PlayerSensorState: PlayerSensorState{CharacterKey: 22, Team: 7}}
-	core.MissionAuthority[StorySensorKey{saberCommon, 12, 2}] = player
+	core.MissionAuthority[StorySensorKey{strikeCommonRegistry, 12, 2}] = player
 	core.MissionAuthority[StorySensorKey{0xeaaf16e2, 12, 0}] = missionPlayerState{PlayerSensorState: PlayerSensorState{CharacterKey: 22, Team: 3}}
 	team, found := authoredStrikeCaptureTeam(core)
 	if !found || team != 7 {
@@ -165,7 +165,7 @@ func TestAuthoredStrikeCaptureRequiresSelectedRosterAndAuthoredFilter(t *testing
 	if _, accepted := authoredStrikeCaptureData(record, authority, binding, team); accepted {
 		t.Fatal("wrong authored filter attached feedback")
 	}
-	core.MissionAuthority[StorySensorKey{saberCommon, 12, 1}] = player
+	core.MissionAuthority[StorySensorKey{strikeCommonRegistry, 12, 1}] = player
 	if _, found := authoredStrikeCaptureTeam(core); found {
 		t.Fatal("ambiguous character acquired a capture team")
 	}
@@ -260,10 +260,10 @@ func TestPublishedCaptureAuthorityRejectsAbsentBaselineAndAmbiguousPlans(t *test
 }
 
 func TestPublishedCaptureTeamUsesReceivedRoster(t *testing.T) {
-	key := StorySensorKey{saberCommon, 12, 0}
+	key := StorySensorKey{strikeCommonRegistry, 12, 0}
 	old := missionPlayerState{PlayerSensorState{CharacterKey: 22, Team: 7}}
 	next := missionPlayerState{PlayerSensorState{CharacterKey: 22, Team: 9}}
-	core := &selectedAccountCore{Admission: &ActivityAdmissionLayout{Registry: saberCommon, PlayerSlots: 1},
+	core := &selectedAccountCore{Admission: &ActivityAdmissionLayout{Registry: strikeCommonRegistry, PlayerSlots: 1},
 		MissionAuthority: map[StorySensorKey]missionSensorState{key: next}}
 	core.Join.Identity.CharacterKey = 22
 	session := &Session{selectedCore: core, resourceJoinGeneration: 3}

@@ -15,7 +15,7 @@ func (core *selectedAccountCore) prepareDevilsLairEntryLifetime(index int32) err
 	if core.Catalog != "devils-lair" || core.Role != SelectedAccountPrimaryStream {
 		return nil
 	}
-	key := StorySensorKey{0x4786c0e0, 16, 3}
+	key := StorySensorKey{storyCommonRegistry, 16, 3}
 	life, ok := core.MissionAuthority[key].(ActivityLifetimeState)
 	if !ok || life.Phase != ActivityLifetimePlaying {
 		return nil

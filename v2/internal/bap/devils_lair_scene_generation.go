@@ -42,13 +42,13 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		if def.Global && key.Key != 0x4786c0e0 && def.Variant != 33 {
+		if def.Global && key.Key != storyCommonRegistry && def.Variant != 33 {
 			continue
 		}
-		if checkpointReservedSensor(key, 0x4786c0e0) {
+		if checkpointReservedSensor(key, storyCommonRegistry) {
 			continue
 		}
-		if key.Key == 0x4786c0e0 && key.Variant != 16 && key.Variant != 34 && key.Variant != 39 {
+		if key.Key == storyCommonRegistry && key.Variant != 16 && key.Variant != 34 && key.Variant != 39 {
 			continue
 		}
 		selected.Sensors = append(selected.Sensors, def)
@@ -160,7 +160,7 @@ func (core *selectedAccountCore) initializeDevilsLairScene(scene packageSceneDef
 		if _, exists := core.SensorAuthority[key]; exists {
 			continue
 		}
-		if def.Global && !checkpointReservedSensor(key, 0x4786c0e0) {
+		if def.Global && !checkpointReservedSensor(key, storyCommonRegistry) {
 			value, err := devilsLairNeutralGlobalState(def)
 			if err != nil {
 				return err
@@ -274,7 +274,7 @@ func (core *selectedAccountCore) resetDevilsLairScene(sceneName string) error {
 	}
 	for key, def := range globals {
 		delete(core.Senses, key)
-		if checkpointReservedSensor(key, 0x4786c0e0) {
+		if checkpointReservedSensor(key, storyCommonRegistry) {
 			continue
 		}
 		value, err := devilsLairNeutralGlobalState(def)

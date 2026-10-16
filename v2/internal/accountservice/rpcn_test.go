@@ -1,6 +1,7 @@
 package accountservice
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -87,7 +88,23 @@ func TestSignedRPCNTicketLinkHTTP(t *testing.T) {
 	if rejected.StatusCode != 401 {
 		t.Fatal("claimed unlinked RPCN identity", rejected.StatusCode)
 	}
-	resp, e := alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(ticket)}})
+	// The owner's own session and challenge, with one signed identity byte
+	// changed: only the signature check can reject it.
+	tampered := append([]byte(nil), ticket...)
+	nameOffset := bytes.Index(tampered, []byte("AliceRPCN"))
+	if nameOffset < 0 {
+		t.Fatal("fixture lacks its signed online name")
+	}
+	tampered[nameOffset] ^= 1
+	resp, e := alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(tampered)}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 401 {
+		t.Fatal("accepted a ticket whose signed identity was changed", resp.StatusCode)
+	}
+	resp, e = alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(ticket)}})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -103,14 +120,5 @@ func TestSignedRPCNTicketLinkHTTP(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != 401 {
 		t.Fatal("linked another user's RPCN account", resp.StatusCode)
-	}
-	ticket[130] ^= 1
-	resp, e = bob.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {bobCSRF}, "ticket": {base64.StdEncoding.EncodeToString(ticket)}})
-	if e != nil {
-		t.Fatal(e)
-	}
-	resp.Body.Close()
-	if resp.StatusCode != 401 {
-		t.Fatal("accepted unsigned mutation", resp.StatusCode)
 	}
 }

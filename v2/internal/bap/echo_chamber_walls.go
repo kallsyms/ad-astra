@@ -12,7 +12,7 @@ import (
 func echoChamberBossWalls(enabled, restart bool) []storySensorCommand {
 	var commands []storySensorCommand
 	for index := range 2 {
-		command := echoChamberCommand(echoTracker, fmt.Sprintf("o_wall[%d]", index), 4,
+		command := primarySensorCommand(echoTracker, fmt.Sprintf("o_wall[%d]", index), 4,
 			ObjectInitialState{Enabled: enabled})
 		command.Restart = restart
 		commands = append(commands, command)

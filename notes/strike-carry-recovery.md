@@ -9,7 +9,9 @@ Scripts first pass ordinary `strike.carry.changed` records to
 `AuthoredStrikeCommon.observeCarry`. On `strike.carry.batch-complete`, the
 mission chooses its exact currently required declared carry and calls
 `AuthoredStrikeCommon.recoverRequiredCarry(ctx, event, requiredName)`. Echo's
-handler is the reference. Completed or interrupted missions must not select a
+handler is the reference. Blighted Chalice, Fallen S.A.B.E.R., Sword of Crota,
+Last Rites and Lost to Light use the same event; the last two previously
+listened for a never-emitted `strike.carry.required.dead`. Completed or interrupted missions must not select a
 required carry.
 
 The primary C06 handler dispatches this batch event after all accepted records

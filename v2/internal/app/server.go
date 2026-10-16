@@ -353,7 +353,6 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 	}
 	httpConfig := d1http.Config{Metrics: cfg.metrics,
 		RPCN: verifier, IssueLogin: issue, IssueLocalLogin: issueLocal,
-		LogBodies: true,
 		SignOn: signon.Options{
 			SiloID:               1,
 			ContentVersion:       cfg.ContentVersion,

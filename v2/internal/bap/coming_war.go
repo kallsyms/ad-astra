@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	comingWarCommon     uint32 = 0x4786c0e0
 	comingWarMission    uint32 = 0xc07cc82c
 	comingWarImpactsite uint32 = 0xb38f4748
 	comingWarBase       uint32 = 0x0e747941
@@ -55,7 +54,7 @@ func comingWarDefinition() activityDefinition {
 				ActivityVariable{Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4}}),
 		},
 		Checkpoints: spec.checkpointPolicy(comingWarSelection, map[string]checkpointEncounter{
-			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: comingWarCommon, EntryPhaseIndex: 3}, Phases: []string{"survive"}},
+			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"survive"}},
 		}, 4*time.Second, comingWarLifetime),
 	}
 }
@@ -72,7 +71,7 @@ func comingWarSpec() authoredStrikeSpec {
 		{"airfield", 0}, {"outro", 1}, {"base", 8}, {"route-2", 16}, {"impactsite", 24}, {"intro", 25},
 	} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: comingWarCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range comingWarTriggers {
 			if trigger.scene == route.index {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{
@@ -149,7 +148,7 @@ func comingWarInitial(scene packageSceneDefinition) ([]namedSensorInitialState, 
 	life := comingWarLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{comingWarCommon, comingWarMission, comingWarImpactsite, comingWarBase, comingWarAirfield, comingWarDialogue},
+		Registries: []uint32{storyCommonRegistry, comingWarMission, comingWarImpactsite, comingWarBase, comingWarAirfield, comingWarDialogue},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -225,7 +224,7 @@ func comingWarObjective(id string) ([]storySensorCommand, error) {
 		if objective.id == id {
 			found = true
 			state.Phase = 3
-			commands = append(commands, storySensorCommand{Role: 1, Registry: comingWarCommon,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry,
 				Name: "lifetime", Family: 16, State: comingWarLifetime(objective.phase)})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: comingWarMission,

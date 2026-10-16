@@ -154,7 +154,7 @@
         common.refreshCarryAuthorization(ctx);
         restore();
     });
-    ctx.on("strike.carry.required.dead", function(event) {
+    ctx.on("strike.carry.batch-complete", function(event) {
         if (!common.accept(ctx.state, event)) return;
         var door = activeDoor();
         relics.forEach(function(id) {

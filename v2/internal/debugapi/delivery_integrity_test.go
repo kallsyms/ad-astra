@@ -19,10 +19,10 @@ func TestCommittedEventReturnsItemWhenLiveDeliveryFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	s := &Server{Store: store, Dispatcher: failedQuestDispatcher{}}
+	s := sandboxServer(t, store, failedQuestDispatcher{})
 	w := httptest.NewRecorder()
-	r := httptest.NewRequest(http.MethodPost, "/debug/events", strings.NewReader(`{"type":"grant_item","payload":{"character_id":"titan-light8","raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`))
-	s.ServeHTTP(w, r)
+	r := httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"grant_item","payload":{"character_id":"titan-light8","raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`))
+	serveSandbox(s, w, r)
 	var response struct {
 		ID     int64  `json:"id"`
 		Status string `json:"status"`
@@ -55,10 +55,10 @@ func TestCommittedItemSurvivesEventRecordingFailureWithUsefulResponse(t *testing
 	if _, err = store.DB().ExecContext(ctx, `CREATE TRIGGER reject_debug_record BEFORE INSERT ON debug_events BEGIN SELECT RAISE(FAIL, 'event recording unavailable'); END`); err != nil {
 		t.Fatal(err)
 	}
-	s := &Server{Store: store}
+	s := sandboxServer(t, store, nil)
 	w := httptest.NewRecorder()
-	r := httptest.NewRequest(http.MethodPost, "/debug/item_received", strings.NewReader(`{"compact_item_kind":38219,"name":"YELLOW CHROMA","bucket":"materials","container":"backpack","stack_count":2,"dispatch_constructed_inventory":true}`))
-	s.ServeHTTP(w, r)
+	r := httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", strings.NewReader(`{"compact_item_kind":38219,"name":"YELLOW CHROMA","bucket":"materials","container":"backpack","stack_count":2,"dispatch_constructed_inventory":true}`))
+	serveSandbox(s, w, r)
 	var response struct {
 		Status   string         `json:"status"`
 		Item     db.Item        `json:"item"`

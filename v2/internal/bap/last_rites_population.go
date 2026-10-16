@@ -51,18 +51,13 @@ func lastRitesHolder(registry uint32, name string, active bool) storySensorComma
 	if active {
 		holder.Targets = AllPlayerHolderTargets{}
 	}
-	return lastRitesCommand(registry, name, 24, holder)
+	return primarySensorCommand(registry, name, 24, holder)
 }
 
+// Per-device endpoint polarity is a native candidate, not recovered from the
+// door/bridge names. Use only the authored motion channel.
 func lastRitesDevice(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	// Per-device endpoint polarity is a native candidate, not recovered from
-	// the door/bridge names. Use only the authored motion channel.
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
+	return deviceControllerMotion(registry, name, open)
 }
 
 func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand, error) {
@@ -73,7 +68,7 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 	active := !finished && state["completed"] != true && state["interrupted"] != true
 	if index == 0 {
 		return []storySensorCommand{
-			lastRitesCommand(lastRitesMission, "abyss_phase.exit_trigger", 29, TriggerInitialState{Enabled: active && state["phase"] == "abyss"}),
+			primarySensorCommand(lastRitesMission, "abyss_phase.exit_trigger", 29, TriggerInitialState{Enabled: active && state["phase"] == "abyss"}),
 			lastRitesHolder(lastRitesAbyss, "invisibility_hop_on", false),
 			lastRitesDevice(lastRitesAbyss, "bridge_device", active),
 			lastRitesDevice(lastRitesAbyss, "door_device", active),
@@ -94,8 +89,8 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 		lastRitesHolder(lastRitesLens, "invisibility_hop_on", cloak),
 		lastRitesHolder(lastRitesFuneral, "tomb_activated_hop_on", active && state["coffinScanned"] == true),
 		lastRitesHolder(lastRitesFuneral, "teleport_hop_on", active && phase == "extract" && state["survivalElapsed"] == true),
-		lastRitesCommand(lastRitesMission, "lens_bridge_phase.end_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "bridge"}),
-		lastRitesCommand(lastRitesMission, "lens_hallway_phase.end_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "hallway"}),
+		primarySensorCommand(lastRitesMission, "lens_bridge_phase.end_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "bridge"}),
+		primarySensorCommand(lastRitesMission, "lens_hallway_phase.end_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "hallway"}),
 		lastRitesDevice(lastRitesBridge, "bridge_device", delivered),
 		lastRitesDevice(lastRitesBridge, "door_device", delivered),
 		lastRitesCoffin(active && delivered && (phase == "funeral" || phase == "survive" || phase == "extract")),
@@ -108,7 +103,7 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 		}
 		scanner = GhostLinkState{Enabled: true, RestartRevision: revision}
 	}
-	commands = append(commands, lastRitesCommand(lastRitesMission, "lens_funeral_phase.crota_ghost_link", 63, scanner))
+	commands = append(commands, primarySensorCommand(lastRitesMission, "lens_funeral_phase.crota_ghost_link", 63, scanner))
 	monitor := PlayerMonitorState{Filter: nullSensorReference()}
 	if active && phase == "extract" && state["coffinScanned"] == true && state["survivalElapsed"] == true {
 		monitor.Unknown08, err = lastRitesRevision(state, "extractionRevision")
@@ -116,13 +111,13 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 			return nil, err
 		}
 	}
-	commands = append(commands, lastRitesCommand(lastRitesMission, "lens_bomb_phase.teleport_success_monitor", 28, monitor))
+	commands = append(commands, primarySensorCommand(lastRitesMission, "lens_bomb_phase.teleport_success_monitor", 28, monitor))
 	for _, name := range []string{"teleport_point", "teleport_point_1", "teleport_point_2", "teleport_point_3"} {
-		commands = append(commands, lastRitesCommand(lastRitesFuneral, name, 4,
+		commands = append(commands, primarySensorCommand(lastRitesFuneral, name, 4,
 			ObjectInitialState{Enabled: active && state["coffinScanned"] == true}))
 	}
 	for _, name := range []string{"deathsinger_chants_a", "deathsinger_chants_b", "deathsinger_chants_c", "deathsinger_chants_d"} {
-		commands = append(commands, lastRitesCommand(lastRitesFuneral, name, 4,
+		commands = append(commands, primarySensorCommand(lastRitesFuneral, name, 4,
 			ObjectInitialState{Enabled: active && delivered && state["coffinScanned"] != true}))
 	}
 	cleared, _ := state["cleared"].(map[string]any)
@@ -147,6 +142,6 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 // authored holder-filter sibling. Clear only the constructor's external-filter
 // requirement; the client still owns range, view, acknowledgement and scan.
 func lastRitesCoffin(enabled bool) storySensorCommand {
-	return lastRitesCommand(lastRitesMission, "lens_funeral_phase.sarcophagus_object", 4,
+	return primarySensorCommand(lastRitesMission, "lens_funeral_phase.sarcophagus_object", 4,
 		initialIntrinsicInteraction(enabled))
 }

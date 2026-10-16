@@ -95,7 +95,7 @@ func blightedChaliceSpec() authoredStrikeSpec {
 			id = "shrine"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: blightedChaliceCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, encounterID := range slices.Sorted(maps.Keys(blightedChaliceEncounters)) {
 			encounter := blightedChaliceEncounters[encounterID]
 			if encounter.MapBubble != mapBubble {
@@ -165,18 +165,9 @@ func blightedChaliceObject(registry uint32, name string, enabled, reportEntity b
 	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4, State: state}
 }
 
-func blightedChaliceDevice(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
-}
-
 func blightedChaliceInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{blightedChaliceCommon, blightedChaliceMission, blightedChalicePits, blightedChaliceLower, blightedChaliceWisdom, blightedChaliceShrine},
+		Registries: []uint32{storyCommonRegistry, blightedChaliceMission, blightedChalicePits, blightedChaliceLower, blightedChaliceWisdom, blightedChaliceShrine},
 		Lifetime:   blightedChaliceLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {

@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	lastArrayCommon        uint32 = 0x4786c0e0
 	lastArrayMission       uint32 = 0xead551eb
 	lastArrayUpper         uint32 = 0x41d61611
 	lastArrayRoom          uint32 = 0x85639457
@@ -43,7 +42,7 @@ func lastArrayDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(lastArraySelection,
 		map[string]checkpointEncounter{
-			"array": {Scene: checkpointScenePolicy{Index: 72, Registry: lastArrayCommon, EntryPhaseIndex: 1},
+			"array": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 				Phases: []string{"station", "defense"}},
 		}, 4*time.Second, lastArrayLifetime)
 	return definition
@@ -61,7 +60,7 @@ var lastArrayInteractions = []lastArrayInteraction{
 }
 
 func lastArraySpec() authoredStrikeSpec {
-	player := authoredStrikeBinding{ID: "player", Registry: lastArrayCommon, Name: "players[0]", Family: 12}
+	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
 	array := authoredStrikeScene{ID: "array", Index: 72, Bindings: []authoredStrikeBinding{player}}
 	for _, interaction := range lastArrayInteractions {
 		array.Bindings = append(array.Bindings, authoredStrikeBinding{ID: interaction.ID, Registry: lastArrayRoom,
@@ -151,7 +150,7 @@ func lastArrayInitialize(scene packageSceneDefinition) ([]namedSensorInitialStat
 	life := lastArrayLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{lastArrayCommon, lastArrayMission, lastArrayUpper, lastArrayRoom},
+		Registries: []uint32{storyCommonRegistry, lastArrayMission, lastArrayUpper, lastArrayRoom},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {

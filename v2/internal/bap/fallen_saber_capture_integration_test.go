@@ -126,6 +126,13 @@ func TestFallenSaberNativeOwnerFixtureServesPersistsAndPublishesShoreScan(t *tes
 		t.Fatal(err)
 	}
 	policy := fallenSaberDefinition()
+	// The fixture places Ghost deployment 180 s before the native terminal, so
+	// the live download deadline is already due and would accrue wall-clock
+	// time while the test runs. This test checks the input-driven terminal
+	// only; disable the adapter's deadline scheduling on its private copy.
+	adapter := *policy.Mission
+	adapter.Schedule = nil
+	policy.Mission = &adapter
 	scene, err := destinationPackageScene(spec.Catalog, 120)
 	if err != nil {
 		t.Fatal(err)

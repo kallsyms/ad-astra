@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"reflect"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -148,11 +147,11 @@ func (a *activityInstance) acquireActivityStartQuests(ctx context.Context, prima
 	if !matched {
 		return nil
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 || primary == nil || primary.server == nil || primary.server.Store == nil || a.sockets[0] != primary {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown || primary == nil || primary.server == nil || primary.server.Store == nil || a.sockets[0] != primary {
 		return fmt.Errorf("quest activity start requires the owned primary")
 	}
-	changes, _, err := primary.server.Store.ApplyQuestActivityStart(ctx, owner[0], owner[1], a.id)
+	changes, _, err := primary.server.Store.ApplyQuestActivityStart(ctx, ownerAccount, ownerCharacter, a.id)
 	if err != nil {
 		return err
 	}
@@ -163,5 +162,5 @@ func (a *activityInstance) acquireActivityStartQuests(ctx context.Context, prima
 	if main == nil || main.missionInstance() != a {
 		return errStoryStreamPending
 	}
-	return main.publishCurrentQuestMutation(ctx, owner[0], owner[1], changes)
+	return main.publishCurrentQuestMutation(ctx, ownerAccount, ownerCharacter, changes)
 }

@@ -208,7 +208,7 @@ func lostToLightObjective(id string, state map[string]any) ([]storySensorCommand
 	default:
 		return nil, fmt.Errorf("unknown Lost to Light objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: lostLightCommon, Name: "lifetime", Family: 16, State: lostToLightLifetime(phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: lostToLightLifetime(phase)}}
 	for _, name := range []string{"goto_selection_objective._player_objective", "kill_boss_objective._player_objective",
 		"gather_shard_objective._player_objective", "escape_objective._player_objective", "pick_up_key_objective._player_objective"} {
 		objective := initialPlayerObjectiveState()

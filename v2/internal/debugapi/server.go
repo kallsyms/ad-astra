@@ -17,7 +17,6 @@ import (
 )
 
 type Dispatcher interface {
-	Sessions() []bap.SessionInfo
 	DispatchDebugEvent(context.Context, bap.DebugEvent) (map[string]any, error)
 }
 
@@ -138,23 +137,6 @@ type questDebugRequest struct {
 	Dispatch         *bool            `json:"dispatch"`
 }
 
-type rahoolDecryptRequest struct {
-	CharacterID            string           `json:"character_id"`
-	EngramRuntimeKeyHex    string           `json:"engram_runtime_key_hex"`
-	DecryptedRuntimeKeyHex string           `json:"decrypted_runtime_key_hex"`
-	DecryptedRawBAPKind    debugUint16Param `json:"decrypted_raw_bap_kind"`
-	RawBAPKind             debugUint16Param `json:"raw_bap_kind"`
-	PublicHash             int64            `json:"public_hash"`
-	Name                   string           `json:"name"`
-	Bucket                 string           `json:"bucket"`
-	Container              string           `json:"container"`
-	StackCount             int              `json:"stack_count"`
-	Marker                 string           `json:"marker"`
-	Sequence               debugUint32Param `json:"sequence"`
-	SessionID              string           `json:"session_id"`
-	DryRun                 bool             `json:"dry_run"`
-}
-
 type debugUint16Param struct {
 	Value uint16
 	Set   bool
@@ -210,34 +192,19 @@ func parseDebugUintParam(raw []byte, bitSize int) (uint64, bool, error) {
 	return parsed, true, nil
 }
 
-func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	path := strings.TrimSuffix(r.URL.Path, "/")
-	if !strings.HasPrefix(path, "/debug/") {
+// ServeOperation serves one account-scoped Sandbox operation. The unscoped
+// /debug/ surface is retired; every request is validated against the
+// authenticated account in AccountAccess.
+func (s *Server) ServeOperation(w http.ResponseWriter, r *http.Request, operation string) {
+	if s.AccountAccess == nil || !IsSandboxOperation(operation) {
 		http.NotFound(w, r)
 		return
 	}
-	s.ServeOperation(w, r, strings.TrimPrefix(path, "/debug/"))
-}
-
-// ServeOperation shares handler behavior without changing the request URL.
-func (s *Server) ServeOperation(w http.ResponseWriter, r *http.Request, operation string) {
-	if s.AccountAccess != nil {
-		if !IsSandboxOperation(operation) {
-			http.NotFound(w, r)
-			return
-		}
-		if err := s.validateQuery(r); err != nil {
-			s.writeError(w, http.StatusForbidden, err)
-			return
-		}
+	if err := s.validateQuery(r); err != nil {
+		s.writeError(w, http.StatusForbidden, err)
+		return
 	}
 	switch {
-	case r.Method == http.MethodGet && operation == "health":
-		s.writeJSON(w, http.StatusOK, map[string]any{"ok": true})
-	case r.Method == http.MethodGet && operation == "sessions":
-		s.handleSessions(w, r)
-	case r.Method == http.MethodGet && operation == "accounts":
-		s.handleAccounts(w, r)
 	case r.Method == http.MethodGet && operation == "characters":
 		s.handleCharacters(w, r)
 	case r.Method == http.MethodGet && operation == "items":
@@ -262,28 +229,9 @@ func (s *Server) ServeOperation(w http.ResponseWriter, r *http.Request, operatio
 		s.handleLastDestination(w, r)
 	case r.Method == http.MethodPost && operation == "quest_progression":
 		s.handleQuestProgression(w, r)
-	case r.Method == http.MethodPost && operation == "rahool_decrypt":
-		s.handleRahoolDecrypt(w, r)
 	default:
 		http.NotFound(w, r)
 	}
-}
-
-func (s *Server) handleSessions(w http.ResponseWriter, r *http.Request) {
-	if s.Dispatcher == nil {
-		s.writeJSON(w, http.StatusOK, []bap.SessionInfo{})
-		return
-	}
-	s.writeJSON(w, http.StatusOK, s.Dispatcher.Sessions())
-}
-
-func (s *Server) handleAccounts(w http.ResponseWriter, r *http.Request) {
-	accounts, err := s.Store.ListAccounts(r.Context())
-	if err != nil {
-		s.writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	s.writeJSON(w, http.StatusOK, accounts)
 }
 
 func (s *Server) handleCharacters(w http.ResponseWriter, r *http.Request) {
@@ -2272,218 +2220,6 @@ func questProgressionPacketPlan(ctx context.Context, store *db.Store, characterI
 	}, nil
 }
 
-type preparedRahoolDecrypt struct {
-	ParentKeyHex        string
-	Character           db.Character
-	EngramRuntimeKeyHex string
-	DecodedItem         db.GrantItemInput
-	Marker              string
-	Sequence            uint32
-	ProgressionPatch    map[string]any
-}
-
-func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
-	var req rahoolDecryptRequest
-	if err := s.decodeRequest(r, &req, false); err != nil {
-		s.writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	prepared, err := s.prepareRahoolDecrypt(r.Context(), req)
-	if err != nil {
-		s.writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	packetPlan := inventoryMutationPacketPlan(prepared.ParentKeyHex, prepared.Sequence, prepared.EngramRuntimeKeyHex, prepared.DecodedItem.RuntimeKeyHex)
-	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, prepared.Sequence)
-	result := map[string]any{
-		"status":       "dry_run",
-		"dry_run":      req.DryRun,
-		"character_id": prepared.Character.ID,
-		"marker":       prepared.Marker,
-		"sequence":     prepared.Sequence,
-		"packet_plan":  packetPlan,
-		"state_mutations": []any{
-			map[string]any{
-				"action":          "delete_item",
-				"runtime_key_hex": prepared.EngramRuntimeKeyHex,
-				"meaning":         "consume encrypted engram row",
-			},
-			itemReceivedStateMutation(prepared.DecodedItem),
-			map[string]any{
-				"action":       "update_character_progression",
-				"character_id": prepared.Character.ID,
-				"patch":        prepared.ProgressionPatch,
-			},
-		},
-		"dispatch": map[string]any{
-			"requested": !req.DryRun,
-			"sent":      false,
-			"sequence":  dispatchSequenceValue,
-		},
-	}
-	if req.DryRun {
-		slog.Info("debug rahool_decrypt dry-run",
-			"character_id", prepared.Character.ID,
-			"engram_runtime_key", prepared.EngramRuntimeKeyHex,
-			"decoded_runtime_key", prepared.DecodedItem.RuntimeKeyHex,
-			"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.DecodedItem.RawBAPKind),
-			"sequence", prepared.Sequence)
-		s.writeJSON(w, http.StatusOK, result)
-		return
-	}
-	item, err := s.Store.ReplaceDebugItem(r.Context(), prepared.Character.ID, prepared.EngramRuntimeKeyHex, &prepared.DecodedItem)
-	if err != nil {
-		s.writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	updated, err := s.Store.UpdateCharacterProgression(r.Context(), prepared.Character.ID, prepared.ProgressionPatch)
-	if err != nil {
-		s.writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	result["engram_removed"] = true
-	result["decoded_item"] = item
-	result["character"] = updated
-	dispatchSequence := uint32(0)
-	if req.Sequence.Set {
-		dispatchSequence = prepared.Sequence
-	}
-	dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "rahool_decryption_bundle", req.SessionID, map[string]any{
-		"character_id":        prepared.Character.ID,
-		"old_runtime_key_hex": prepared.EngramRuntimeKeyHex,
-		"runtime_key_hex":     prepared.DecodedItem.RuntimeKeyHex,
-		"raw_bap_kind":        prepared.DecodedItem.RawBAPKind,
-		"marker":              prepared.Marker,
-		"sequence":            dispatchSequence,
-	})
-	dispatch["sequence"] = dispatchSequenceValue
-	result["dispatch"] = dispatch
-	if err != nil {
-		result["status"] = "persisted_dispatch_failed"
-		result["error"] = err.Error()
-		s.writeJSON(w, http.StatusAccepted, result)
-		return
-	}
-	result["status"] = "persisted_dispatched"
-	slog.Info("debug rahool_decrypt persisted",
-		"character_id", prepared.Character.ID,
-		"engram_runtime_key", prepared.EngramRuntimeKeyHex,
-		"decoded_runtime_key", prepared.DecodedItem.RuntimeKeyHex,
-		"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.DecodedItem.RawBAPKind),
-		"sequence", prepared.Sequence,
-		"packet_id", "0x7b")
-	s.writeJSON(w, http.StatusAccepted, result)
-}
-
-func (s *Server) prepareRahoolDecrypt(ctx context.Context, req rahoolDecryptRequest) (preparedRahoolDecrypt, error) {
-	account, character, err := s.debugCharacterAccount(ctx, req.CharacterID)
-	if err != nil {
-		return preparedRahoolDecrypt{}, err
-	}
-	engramKey, err := normalizeRuntimeKeyHex(req.EngramRuntimeKeyHex)
-	if err != nil {
-		return preparedRahoolDecrypt{}, err
-	}
-	if engramKey == "" {
-		return preparedRahoolDecrypt{}, fmt.Errorf("engram_runtime_key_hex is required")
-	}
-	decodedKey, err := normalizeRuntimeKeyHex(req.DecryptedRuntimeKeyHex)
-	if err != nil {
-		return preparedRahoolDecrypt{}, err
-	}
-	if decodedKey == "" {
-		decodedKey, err = s.Store.NextItemRuntimeKey(ctx)
-		if err != nil {
-			return preparedRahoolDecrypt{}, err
-		}
-	}
-
-	engram, err := s.Store.ItemByRuntimeKey(ctx, engramKey)
-	if err != nil || engram.CharacterID != character.ID || engram.OwnerAccountID != character.AccountID {
-		return preparedRahoolDecrypt{}, fmt.Errorf("engram is not owned by the target character")
-	}
-	if _, err := s.Store.ItemByRuntimeKey(ctx, decodedKey); err == nil {
-		return preparedRahoolDecrypt{}, fmt.Errorf("decoded runtime key is already owned")
-	}
-	rawKind, err := rahoolDecodedRawKind(req)
-	if err != nil {
-		return preparedRahoolDecrypt{}, err
-	}
-	ownerAccountID := character.AccountID
-	if ownerAccountID == "" {
-		ownerAccountID = account.ID
-	}
-	bucket := strings.TrimSpace(req.Bucket)
-	if bucket == "" {
-		bucket = "decoded"
-	}
-	container := strings.TrimSpace(req.Container)
-	if container == "" {
-		container = "backpack"
-	}
-	stackCount := req.StackCount
-	if stackCount == 0 {
-		stackCount = 1
-	}
-	name := strings.TrimSpace(req.Name)
-	if name == "" {
-		name = fmt.Sprintf("Rahool decrypted item 0x%04x", rawKind)
-	}
-	marker := bap.RahoolDecryptionEngramTo8149
-	if strings.TrimSpace(req.Marker) != "" {
-		marker = strings.TrimSpace(req.Marker)
-	}
-	sequence := uint32(0)
-	if req.Sequence.Set {
-		sequence = req.Sequence.Value
-	}
-	decoded := db.GrantItemInput{
-		RuntimeKeyIsPreview: strings.TrimSpace(req.DecryptedRuntimeKeyHex) == "",
-		OwnerAccountID:      ownerAccountID,
-		CharacterID:         character.ID,
-		RuntimeKeyHex:       decodedKey,
-		PublicHash:          req.PublicHash,
-		RawBAPKind:          int(rawKind),
-		Name:                name,
-		Bucket:              bucket,
-		Container:           container,
-		StackCount:          stackCount,
-	}
-	patch := map[string]any{
-		"rahool_decryption_debug": map[string]any{
-			"marker":               bap.NormalizeRahoolDecryptionMarker(marker),
-			"generated_token":      "0x0385",
-			"source":               "explicit debug mutation of current owned inventory",
-			"engram_runtime_key":   "0x" + engramKey,
-			"decoded_runtime_key":  "0x" + decodedKey,
-			"decoded_raw_bap_kind": fmt.Sprintf("0x%04x", rawKind),
-			"p4_sequence":          fmt.Sprintf("0x%x", sequence),
-		},
-	}
-	return preparedRahoolDecrypt{
-		ParentKeyHex:        account.ParentKeyHex,
-		Character:           character,
-		EngramRuntimeKeyHex: engramKey,
-		DecodedItem:         decoded,
-		Marker:              bap.NormalizeRahoolDecryptionMarker(marker),
-		Sequence:            sequence,
-		ProgressionPatch:    patch,
-	}, nil
-}
-
-func rahoolDecodedRawKind(req rahoolDecryptRequest) (uint16, error) {
-	if req.RawBAPKind.Set && req.DecryptedRawBAPKind.Set && req.RawBAPKind.Value != req.DecryptedRawBAPKind.Value {
-		return 0, fmt.Errorf("raw_bap_kind 0x%04x does not match decrypted_raw_bap_kind 0x%04x", req.RawBAPKind.Value, req.DecryptedRawBAPKind.Value)
-	}
-	if req.DecryptedRawBAPKind.Set {
-		return req.DecryptedRawBAPKind.Value, nil
-	}
-	if req.RawBAPKind.Set {
-		return req.RawBAPKind.Value, nil
-	}
-	return 0x8149, nil
-}
-
 func (s *Server) applyEvent(ctx context.Context, eventID int64, req eventRequest) (map[string]any, error) {
 	result := map[string]any{"event_id": eventID, "type": req.Type}
 	switch req.Type {
@@ -2580,11 +2316,7 @@ func (s *Server) applyEquipItem(ctx context.Context, payload json.RawMessage) (d
 	if input.Bucket != item.Bucket {
 		return db.Item{}, fmt.Errorf("equipment bucket differs from item bucket")
 	}
-	if s.AccountAccess != nil {
-		err = s.Store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: input.CharacterID, ItemKey: input.RuntimeKeyHex})
-	} else {
-		err = s.Store.EquipItem(ctx, input.CharacterID, input.RuntimeKeyHex, input.Bucket)
-	}
+	err = s.Store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: input.CharacterID, ItemKey: input.RuntimeKeyHex})
 	if err != nil {
 		return db.Item{}, err
 	}
@@ -2602,23 +2334,18 @@ func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db
 	if input.Container == "" {
 		return db.Item{}, fmt.Errorf("payload.container is required")
 	}
-	var err error
-	if s.AccountAccess != nil {
-		if input.Container != "vault" && input.Container != "backpack" {
-			return db.Item{}, fmt.Errorf("move destination must be vault or backpack")
-		}
-		item, readErr := s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
-		if readErr != nil {
-			return db.Item{}, readErr
-		}
-		_, character, readErr := s.Store.SelectedAccount(ctx)
-		if readErr != nil {
-			return db.Item{}, readErr
-		}
-		err = s.Store.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, Amount: item.StackCount, ToVault: input.Container == "vault"})
-	} else {
-		err = s.Store.MoveItem(ctx, input.RuntimeKeyHex, input.Container)
+	if input.Container != "vault" && input.Container != "backpack" {
+		return db.Item{}, fmt.Errorf("move destination must be vault or backpack")
 	}
+	item, err := s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
+	if err != nil {
+		return db.Item{}, err
+	}
+	_, character, err := s.Store.SelectedAccount(ctx)
+	if err != nil {
+		return db.Item{}, err
+	}
+	err = s.Store.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, Amount: item.StackCount, ToVault: input.Container == "vault"})
 	if err != nil {
 		return db.Item{}, err
 	}
@@ -2633,7 +2360,7 @@ func (s *Server) writeJSON(w http.ResponseWriter, status int, value any) {
 }
 
 func (s *Server) writeError(w http.ResponseWriter, status int, err error) {
-	if boundary, ok := err.(*requestError); ok && s.AccountAccess != nil {
+	if boundary, ok := err.(*requestError); ok {
 		s.AccountAccess.WriteError(w, boundary.status, boundary.message)
 		return
 	}

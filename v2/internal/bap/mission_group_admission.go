@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"strings"
 	"time"
 )
 
@@ -59,11 +58,11 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 	}
 	g.mu.Unlock()
 	if core.Role == SelectedAccountPrimaryStream && a != g.host {
-		owner := strings.SplitN(a.owner, "/", 2)
-		if len(owner) != 2 || s.server == nil || s.server.Store == nil {
+		ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+		if !ownerKnown || s.server == nil || s.server.Store == nil {
 			return nil, fmt.Errorf("mission admission investment owner unavailable")
 		}
-		if err := s.server.Store.AdmitGameParticipant(ctx, a.id, owner[0], owner[1]); err != nil {
+		if err := s.server.Store.AdmitGameParticipant(ctx, a.id, ownerAccount, ownerCharacter); err != nil {
 			return nil, err
 		}
 	}
@@ -144,8 +143,14 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		if room.host == nil || room.host.closed.Load() && g.slots[a] == slot {
 			room.host = s
 		}
-		for _, mask := range room.state.Counters[:2] {
-			*mask |= 1 << slot
+		// Counter values are shared with published deltas; replace them
+		// rather than mutating in place, as departure and retirement do.
+		for i := range 2 {
+			var mask uint32
+			if room.state.Counters[i] != nil {
+				mask = *room.state.Counters[i]
+			}
+			room.state.Counters[i] = resourcePointer(mask | 1<<slot)
 		}
 		if len(room.streams) > 1 {
 			room.state.Revision++

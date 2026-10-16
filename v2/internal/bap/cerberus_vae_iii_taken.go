@@ -66,7 +66,7 @@ func cerberusTakenSpec() authoredStrikeSpec {
 			name = "land-tank"
 		}
 		scene := authoredStrikeScene{ID: name, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: cerberusCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if mapBubble == 14 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "garage", Role: 2, Catalog: "mars_world",
 				Registry: cerberusMesaWorld, Name: "pf_obj_mesa_garage_placement._object", Family: 4, InteractionToken: cerberusGarageToken})
@@ -108,7 +108,7 @@ func cerberusTakenSpec() authoredStrikeSpec {
 
 func cerberusTakenInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{cerberusCommon, cerberusTakenMission, cerberusTakenIronLine, cerberusTakenTrenchworks, cerberusTakenLandTank},
+		Registries: []uint32{storyCommonRegistry, cerberusTakenMission, cerberusTakenIronLine, cerberusTakenTrenchworks, cerberusTakenLandTank},
 		Lifetime:   cerberusTakenLifetime(0),
 	})
 	if err != nil {
@@ -133,7 +133,7 @@ func cerberusTakenConsole(enabled bool) []storySensorCommand {
 		{Role: 1, Registry: cerberusTakenTrenchworks, Name: "pf_obj_gatehouse_outer_outpost_placement._object_filter", Family: 33,
 			State: interactionTokenFilter(cerberusTakenOutpostToken)},
 		{Role: 1, Registry: cerberusTakenTrenchworks, Name: "pf_obj_gatehouse_outer_outpost_placement._object", Family: 4, State: state},
-		{Role: 1, Registry: cerberusCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 }
 
@@ -235,7 +235,7 @@ func cerberusTakenObjective(id string, snapshot map[string]any) ([]storySensorCo
 	if !ok {
 		return nil, fmt.Errorf("unknown Taken Cerberus objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: cerberusCommon, Name: "lifetime", Family: 16, State: cerberusTakenLifetime(active.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: cerberusTakenLifetime(active.Phase)}}
 	for _, name := range slices.Sorted(maps.Keys(cerberusTakenObjectives)) {
 		candidate := cerberusTakenObjectives[name]
 		state := initialPlayerObjectiveState()

@@ -218,7 +218,7 @@ func (s *Session) publishDestinationStartup(ctx context.Context) error {
 	if core.Startup.Complete && core.Story != nil && (core.Story.Started || completedReadmission) {
 		return nil
 	}
-	lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
+	lifetimeKey := StorySensorKey{storyCommonRegistry, 16, 3}
 	previous, ok := core.MissionAuthority[lifetimeKey].(ActivityLifetimeState)
 	if !ok {
 		return fmt.Errorf("destination startup has no retained lifetime")

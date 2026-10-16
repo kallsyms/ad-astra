@@ -309,7 +309,7 @@ func TestWolvesGambitEveryColdScenePublishesItsOwnMapWithoutFutureActors(t *test
 			if err := d.Mission.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
-			life, ok := core.MissionAuthority[StorySensorKey{wolvesCommon, 16, 3}].(ActivityLifetimeState)
+			life, ok := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
 			if !ok || life.Phase != ActivityLifetimeInitial || life.MapBubble != scene.MapBubble {
 				t.Fatal("cold declared map/lifetime", life)
 			}
@@ -1161,7 +1161,7 @@ func TestAuthoredStrikeCanonicalInitializerPreservesDefaultAndErrors(t *testing.
 		return failure
 	}
 	policy := spec.checkpointPolicy(wolvesGambitSelection, map[string]checkpointEncounter{"vault": {
-		Scene: checkpointScenePolicy{Index: 128, Registry: wolvesCommon}, Phases: []string{"opening"},
+		Scene: checkpointScenePolicy{Index: 128, Registry: storyCommonRegistry}, Phases: []string{"opening"},
 	}}, time.Second, wolvesGambitLifetime)
 	if err := spec.adapter().InitializeScene(newCore(), scene); !errors.Is(err, failure) {
 		t.Fatal("cold initialization discarded owned error", err)
@@ -1299,7 +1299,7 @@ func TestWolvesGambitCheckpointGeneratedLifetimeUsesAuthoredMap(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			life, err := readActivityLifetimeRecord(records[StorySensorKey{wolvesCommon, 16, 3}])
+			life, err := readActivityLifetimeRecord(records[StorySensorKey{storyCommonRegistry, 16, 3}])
 			phaseHash := wolvesWord(t, raw, "80fe00cd", 0xa40+int(tc.phase)*8)
 			if err != nil || life.MapBubble != tc.mapBubble || life.Phase != ActivityLifetimeInitial ||
 				life.PhaseIndex != tc.phase || life.PhaseHash != phaseHash ||
@@ -1333,7 +1333,7 @@ func TestAuthoredCheckpointGeneratedLifetimePreservesRulingHouseMap(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	life, err := readActivityLifetimeRecord(records[StorySensorKey{rulingHouseCommon, 16, 3}])
+	life, err := readActivityLifetimeRecord(records[StorySensorKey{storyCommonRegistry, 16, 3}])
 	if err != nil || life.MapBubble != 4 || life.Phase != ActivityLifetimeInitial || life.PhaseIndex != 3 ||
 		life.PhaseHash != 0x43eacce8 || life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
 		t.Fatal("generated Ruling House lifetime changed map or phase/spawn", life, err)

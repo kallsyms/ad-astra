@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -13,8 +12,8 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	if a.kind != "warmind" || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
 		return fmt.Errorf("warmind Sparrow services unavailable")
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid Warmind owner")
 	}
 	var main *Session
@@ -29,12 +28,12 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	if main == nil {
 		return fmt.Errorf("warmind investment stream unavailable")
 	}
-	if _, err := primary.server.Store.GrantWarmindSparrow(ctx, a.id, owner[0], owner[1]); err != nil {
+	if _, err := primary.server.Store.GrantWarmindSparrow(ctx, a.id, ownerAccount, ownerCharacter); err != nil {
 		return err
 	}
 	slots, err := investment.WarmindSparrowLinkHistory()
 	if err != nil {
 		return err
 	}
-	return main.pushInventoryAndHistory(ctx, owner[1], slots)
+	return main.pushInventoryAndHistory(ctx, ownerCharacter, slots)
 }

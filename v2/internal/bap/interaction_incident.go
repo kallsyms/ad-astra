@@ -62,3 +62,48 @@ func DecodeObjectiveAbandonIncident(in StoryIncident) (ObjectiveAbandonIncident,
 	}
 	return out, nil
 }
+
+// Ghost interaction reports are the event pair a Ghost deployment produces:
+// 2934 carries only the incident header (80800c87, 99 bits) and 2805 is the
+// target-bearing InteractionIncident. Neither identifies the mission
+// interaction by itself; callers still require the matching sensed object.
+const (
+	IncidentGhostInteractionShort  uint16 = 2934
+	IncidentGhostInteractionTarget uint16 = 2805
+)
+
+type GhostInteractionReport struct {
+	Event  uint16
+	Header SensorIncidentHeader
+	// Player is present only for the target-bearing 2805 form.
+	Player *SensorIncidentPlayer
+}
+
+func DecodeGhostInteractionReport(in StoryIncident) (GhostInteractionReport, error) {
+	if len(in.Events) != 1 || len(in.Arguments) != 0 {
+		return GhostInteractionReport{}, fmt.Errorf("unsupported Ghost interaction incident")
+	}
+	switch in.Events[0] {
+	case IncidentGhostInteractionShort:
+		r := newBubbleReader(in.Payload)
+		header := readIncidentHeader(r)
+		if err := storyPadding(r, len(in.Payload)); err != nil {
+			return GhostInteractionReport{}, err
+		}
+		return GhostInteractionReport{Event: IncidentGhostInteractionShort, Header: header}, nil
+	case IncidentGhostInteractionTarget:
+		interaction, err := DecodeInteractionIncident(in)
+		if err != nil {
+			return GhostInteractionReport{}, err
+		}
+		return GhostInteractionReport{Event: IncidentGhostInteractionTarget, Header: interaction.Header, Player: &interaction.Player}, nil
+	}
+	return GhostInteractionReport{}, fmt.Errorf("unsupported Ghost interaction incident")
+}
+
+func (in GhostInteractionReport) ownedBy(character uint64) bool {
+	if character == 0 || in.Header.Subject.Kind != 1 || in.Header.Subject.Key != character {
+		return false
+	}
+	return in.Player == nil || in.Player.CharacterKey == character
+}

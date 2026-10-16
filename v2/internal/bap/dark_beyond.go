@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	darkBeyondCommon           uint32 = 0x4786c0e0
 	darkBeyondMission          uint32 = 0x7029bd3d
 	darkBeyondAccelerator      uint32 = 0x2495f541
 	darkBeyondAnchor           uint32 = 0xc4e501ec
@@ -82,7 +81,7 @@ func darkBeyondSpec() authoredStrikeSpec {
 			id = "anchor"
 		}
 		scene := authoredStrikeScene{ID: id, Index: index * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: darkBeyondCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, actor := range darkBeyondFixedActors {
 			if actor.Map == index {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: actor.ID, Registry: actor.Registry,
@@ -110,7 +109,7 @@ func darkBeyondSpec() authoredStrikeSpec {
 func darkBeyondInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := darkBeyondLifetime(0)
 	life.MapBubble = scene.MapBubble
-	registries := []uint32{darkBeyondCommon, darkBeyondMission, darkBeyondAccelerator, darkBeyondTemple}
+	registries := []uint32{storyCommonRegistry, darkBeyondMission, darkBeyondAccelerator, darkBeyondTemple}
 	// Anchor's public resource group1 belongs to the current world service.
 	// Private scene hosting remains separate from these authored resource groups.
 	if scene.Public == nil || !*scene.Public {
@@ -172,8 +171,8 @@ func darkBeyondObjectiveCommands(id string) ([]storySensorCommand, error) {
 		tokens = append(tokens, selected.Token)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: darkBeyondCommon, Name: "lifetime", Family: 16, State: darkBeyondLifetime(selected.Phase)},
-		{Role: 1, Registry: darkBeyondCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: darkBeyondLifetime(selected.Phase)},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 	// The positions describe presentation targets at exact authored objects,
 	// never floor coordinates or teleport destinations.
@@ -282,7 +281,7 @@ func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySe
 			commands = append(commands, storySensorCommand{Role: 1, Registry: binding.registry, Name: binding.name, Family: 4, State: ObjectInitialState{Enabled: false}})
 		}
 		tokens := []uint32{}
-		commands = append(commands, storySensorCommand{Role: 1, Registry: darkBeyondCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+		commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
 	default:
 		return nil, fmt.Errorf("unknown Dark Beyond encounter %s", command.Objective)
 	}

@@ -232,7 +232,7 @@ func (s gameplayClockState) retain(candidate gameplayClockState) (gameplayClockS
 }
 
 var (
-	activityScoreboardKey       = StorySensorKey{0x4786c0e0, 15, 0}
+	activityScoreboardKey       = StorySensorKey{storyCommonRegistry, 15, 0}
 	socialActivityScoreboardKey = StorySensorKey{0x40aebf90, 15, 0}
 )
 

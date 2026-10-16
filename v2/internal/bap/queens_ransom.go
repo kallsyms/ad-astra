@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	queensRansomCommon  uint32 = 0x4786c0e0
 	queensRansomMission uint32 = 0x532e5a33
 	queensRansomLower   uint32 = 0x253d3c66
 	queensRansomTop     uint32 = 0x8a595800
@@ -80,7 +79,7 @@ func queensRansomSpec() authoredStrikeSpec {
 			id = "terminus"
 		}
 		scene := authoredStrikeScene{ID: id, Index: m * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: queensRansomCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range queensRansomTriggers {
 			if trigger.Map == m {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID,
@@ -121,7 +120,7 @@ func queensRansomInitial(scene packageSceneDefinition) ([]namedSensorInitialStat
 	life := queensRansomLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{queensRansomCommon, queensRansomMission, queensRansomLower, queensRansomTop},
+		Registries: []uint32{storyCommonRegistry, queensRansomMission, queensRansomLower, queensRansomTop},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -194,7 +193,7 @@ func queensRansomObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Queen's Ransom objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: queensRansomCommon, Name: "lifetime", Family: 16,
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
 		State: queensRansomLifetime(selected.Phase)}}
 	for _, objective := range queensRansomObjectives {
 		state := initialPlayerObjectiveState()

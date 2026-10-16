@@ -277,3 +277,22 @@ func TestQuestLootCapacityAndNonceExhaustionKeepOriginalNoDrop(t *testing.T) {
 		t.Fatal("genuine native kill receipt lost at optional loot limit", seen, err)
 	}
 }
+
+// The attached and ambient streams can report the same native kill under
+// different event identities. That occurrence allocates one bauble.
+func TestQuestLootStreamAliasesOfOneKillAllocateOnce(t *testing.T) {
+	store, account, cid, _, request, _ := questLootFixture(t, true)
+	if _, applied, err := store.RecordQuestPersonalKill(t.Context(), request); err != nil || !applied {
+		t.Fatal("first report did not allocate", applied, err)
+	}
+	alias := request
+	alias.EventID = "combat/ambient/0000000000000002/admission/kill/1"
+	result, applied, err := store.RecordQuestPersonalKill(t.Context(), alias)
+	if err != nil || applied || result.LootUpdated {
+		t.Fatal("alias of the same native kill allocated again", result, applied, err)
+	}
+	state, err := store.ListQuestLootState(t.Context(), account, cid, request.InstanceID, request.LifetimeID)
+	if err != nil || len(state.Slots) != 1 {
+		t.Fatal("one native kill produced several allocations", len(state.Slots), err)
+	}
+}

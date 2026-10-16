@@ -63,9 +63,12 @@ distinguish it. The vector and independent target matches favor `80802f35`.
 
 The 13-byte form has no target field. Neither report should authorize a mission
 interaction just from tag/length. Validate subject/player ownership, admitted
-scene, expected target token and the corresponding sensed object. Dark Within's
-current 2934/2805 branch lacks even the subject-key check that its trigger branch
-performs; its surrounding mission state does not validate that payload identity.
+scene, expected target token and the corresponding sensed object.
+`DecodeGhostInteractionReport` decodes both forms (2934 header-only, 2805
+`InteractionIncident`) with padding checks, and Dark Within, Warmind and
+Restoration require the owning character. Dark Within keys each report by its
+producer serial so an early report cannot consume the in-phase identity.
+Expected target tokens are still not checked.
 
 The follow-up corrected the initial combat search: indirectly derived compact
 schemas `80803021/80803023` consume all 689 event606 reports across the 22

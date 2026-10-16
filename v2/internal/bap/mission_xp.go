@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -11,16 +10,8 @@ import (
 )
 
 func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) error {
-	var maximum int32
-	switch a.kind {
-	case "dark-within", "guardian-intro":
-		maximum = 200
-	case "restoration":
-		maximum = 250
-	case "warmind":
-		maximum = 55
-	}
-	if c.Type != "activity.xp" || c.Objective != "combat" || c.Amount <= 0 || c.Amount > maximum {
+	// The mission definition declares the combat XP bounds it may emit.
+	if c.Type != "activity.xp" || c.Objective != "combat" || a.game == nil || a.game.Authorizes(c) != nil {
 		return fmt.Errorf("invalid mission XP command")
 	}
 	if c.Participant != "" && c.Participant != a.owner {
@@ -36,8 +27,8 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	if server == nil || server.Store == nil || server.Registry == nil {
 		return fmt.Errorf("mission XP services unavailable")
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid mission XP owner")
 	}
 	main := a.investmentSession()
@@ -51,7 +42,7 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	for _, progression := range investment.CharacterXPProgressions() {
 		progressions = append(progressions, db.ActivityProgressionAward{Slot: progression.Slot, Amount: c.Amount})
 	}
-	receipt, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: owner[0], CharacterID: owner[1], Progressions: progressions})
+	receipt, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: ownerAccount, CharacterID: ownerCharacter, Progressions: progressions})
 	if err != nil {
 		return err
 	}

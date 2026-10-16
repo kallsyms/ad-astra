@@ -344,6 +344,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return err
 		}
+		if i.Equipped {
+			if err := recordEquippedItemTx(ctx, tx, characterID, i.Bucket, i.Key, now); err != nil {
+				return err
+			}
+		}
 		state, err := json.Marshal(i.Talents)
 		if err != nil {
 			return err
@@ -925,13 +930,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			}
 		}
 		if item.Container == "equipped" {
-			if _, err := tx.ExecContext(ctx, `
-INSERT INTO character_equipment (character_id, bucket, item_id, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?)
-ON CONFLICT(character_id, bucket) DO UPDATE SET
-	item_id = excluded.item_id,
-	updated_at = excluded.updated_at`,
-				characterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
+			if err := recordEquippedItemTx(ctx, tx, characterID, item.Bucket, item.RuntimeKeyHex, now); err != nil {
 				return "", err
 			}
 		}
@@ -1040,6 +1039,13 @@ func insertItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now
 		return errors.New("runtime item key occupied")
 	}
 	return grantItemWithPoliciesTx(ctx, tx, item, now, true, false)
+}
+
+// backpackGrant is a new instance of a catalog item for a character's backpack.
+func backpackGrant(definition investment.APIItemDefinition, account, character, runtimeKeyHex string, quantity, level int) GrantItemInput {
+	return GrantItemInput{OwnerAccountID: account, CharacterID: character, RuntimeKeyHex: runtimeKeyHex,
+		RawBAPKind: int(definition.RawKind), PublicHash: int64(definition.Hash), Name: definition.Name,
+		Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: quantity, PowerLevel: level}
 }
 
 func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
@@ -1346,6 +1352,20 @@ func (s *Store) equipItemAttempt(ctx context.Context, characterID string, runtim
 
 // setCharacterEquipmentTx keeps the equipped item and bucket index together.
 // Callers reconcile membership for both characters when changing ownership.
+// recordEquippedItemTx makes an item already stored in the equipped container
+// the character's slot occupant. Equipment readers require both the container
+// and this row, so every path that creates an equipped item must call it.
+func recordEquippedItemTx(ctx context.Context, tx *transaction, characterID, bucket, runtimeKeyHex, now string) error {
+	_, err := tx.ExecContext(ctx, `
+INSERT INTO character_equipment (character_id, bucket, item_id, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?)
+ON CONFLICT(character_id, bucket) DO UPDATE SET
+	item_id = excluded.item_id,
+	updated_at = excluded.updated_at`,
+		characterID, bucket, runtimeKeyHex, now, now)
+	return err
+}
+
 func setCharacterEquipmentTx(ctx context.Context, tx *transaction, characterID, runtimeKeyHex, bucket, now string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=(SELECT id FROM items WHERE runtime_key_hex=?)`, runtimeKeyHex); err != nil {
 		return err

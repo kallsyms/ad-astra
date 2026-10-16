@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	ishtarCommon          uint32 = 0x4786c0e0
 	ishtarMission         uint32 = 0x6d4a34f4
 	ishtarCliffs          uint32 = 0xb9d50318
 	ishtarCampus          uint32 = 0x4e2c28e6
@@ -46,16 +45,16 @@ func ishtarCollectiveDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(ishtarCollectiveSelection,
 		map[string]checkpointEncounter{
-			"cliffs": {Scene: checkpointScenePolicy{Index: 80, Registry: ishtarCommon, EntryPhaseIndex: 0},
+			"cliffs": {Scene: checkpointScenePolicy{Index: 80, Registry: storyCommonRegistry, EntryPhaseIndex: 0},
 				Phases: []string{"cyclops"}},
-			"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: ishtarCommon, EntryPhaseIndex: 2},
+			"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 2},
 				Phases: []string{"clear_site", "defense"}},
 		}, 4*time.Second, ishtarCollectiveLifetime)
 	return definition
 }
 
 func ishtarCollectiveSpec() authoredStrikeSpec {
-	player := authoredStrikeBinding{ID: "player", Registry: ishtarCommon, Name: "players[0]", Family: 12}
+	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
 	cliffs := authoredStrikeScene{ID: "cliffs", Index: 80, Bindings: []authoredStrikeBinding{player,
 		{ID: "core_pickup", Role: 1, ReportRole: 2, Registry: ishtarMission,
 			Name: "phase00.ch2m2_collect_loot._loot", Family: 35, PickupToken: ishtarCorePickupToken},
@@ -124,7 +123,7 @@ func ishtarCollectivePlayerTokens(id string) storySensorCommand {
 	if id == "analyze" {
 		tokens = append(tokens, ishtarAnalyzeToken)
 	}
-	return storySensorCommand{Role: 1, Registry: ishtarCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 func ishtarCollectiveReturnTrigger(enabled bool) storySensorCommand {
@@ -136,7 +135,7 @@ func ishtarCollectiveInitialize(scene packageSceneDefinition) ([]namedSensorInit
 	life := ishtarCollectiveLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{ishtarCommon, ishtarMission, ishtarCampus},
+		Registries: []uint32{storyCommonRegistry, ishtarMission, ishtarCampus},
 		Lifetime:   life,
 	})
 	if err != nil {
@@ -192,7 +191,7 @@ func ishtarCollectiveObjective(id string) ([]storySensorCommand, error) {
 			state.Phase = 3
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1, Source: nullSensorReference(),
 				Target: SensorReference{ishtarMission, 44, objective.Point}, MapBubble: objective.Bubble, Position: objective.Position})
-			commands = append(commands, storySensorCommand{Role: 1, Registry: ishtarCommon,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry,
 				Name: "lifetime", Family: 16, State: ishtarCollectiveLifetime(objective.Phase)})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: ishtarMission,

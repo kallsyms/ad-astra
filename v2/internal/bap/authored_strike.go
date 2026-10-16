@@ -195,7 +195,7 @@ func (spec authoredStrikeSpec) resolve() (map[int32]resolvedStrikeScene, error) 
 			var objectToken uint32
 			if binding.ObjectDestructionReport {
 				objectToken, err = authoredObjectToken([]packageSceneDefinition{bindingScene}, fmt.Sprintf("%08x", binding.Registry), controller.Name)
-				if err != nil || objectToken == 0 || objectToken == 0x811c9dc5 {
+				if err != nil || objectToken == 0 || objectToken == EmptyDefinitionHash {
 					return nil, fmt.Errorf("missing named-object destruction identity for %s", binding.ID)
 				}
 			}

@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	wakeningCommon    uint32 = 0x4786c0e0
 	wakeningPhase     uint32 = 0xf8725c53
 	wakeningNarrative uint32 = 0x995fbd7f
 	wakeningTemple    uint32 = 0x52f0f353
@@ -61,9 +60,9 @@ func theWakeningDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(theWakeningSelection, map[string]checkpointEncounter{
-		"temple":  {Scene: checkpointScenePolicy{Index: 24, Registry: wakeningCommon, EntryPhaseIndex: 1}, Phases: []string{"temple"}},
-		"grave":   {Scene: checkpointScenePolicy{Index: 88, Registry: wakeningCommon, EntryPhaseIndex: 2}, Phases: []string{"grave", "grave-open"}},
-		"chamber": {Scene: checkpointScenePolicy{Index: 80, Registry: wakeningCommon, EntryPhaseIndex: 3}, Phases: []string{"twist", "cave", "hall", "ogre", "wakers", "soul"}},
+		"temple":  {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"temple"}},
+		"grave":   {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"grave", "grave-open"}},
+		"chamber": {Scene: checkpointScenePolicy{Index: 80, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"twist", "cave", "hall", "ogre", "wakers", "soul"}},
 	}, 4*time.Second, theWakeningLifetime)
 	return definition
 }
@@ -81,7 +80,7 @@ func theWakeningSpec() authoredStrikeSpec {
 			id = "chamber"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: wakeningCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if mapBubble == 3 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "temple_arrival", Registry: wakeningPhase,
 				Name: "moon_m7_phase_launchtubes.sp_objective_goto._player_trigger", Family: 29})
@@ -130,20 +129,11 @@ func theWakeningGateInitial(registry uint32, name string) storySensorCommand {
 		}}}}}
 }
 
-func theWakeningGate(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
-}
-
 func theWakeningInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	lifetime := theWakeningLifetime(0)
 	lifetime.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{wakeningCommon, wakeningPhase, wakeningNarrative, wakeningTemple, wakeningGrave, wakeningSelection},
+		Registries: []uint32{storyCommonRegistry, wakeningPhase, wakeningNarrative, wakeningTemple, wakeningGrave, wakeningSelection},
 		Lifetime:   lifetime,
 	})
 	if err != nil {
@@ -181,7 +171,7 @@ func theWakeningObjective(id string) ([]storySensorCommand, error) {
 	default:
 		return nil, fmt.Errorf("unknown Wakening objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: wakeningCommon, Name: "lifetime", Family: 16, State: theWakeningLifetime(phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: theWakeningLifetime(phase)}}
 	for _, name := range []string{"moon_m7_phase_launchtubes.sp_objective_goto._player_objective",
 		"moon_m7_phase_selection.sp_objective_goto._player_objective", "moon_m7_phase_selection_hall.sp_objective_goto._player_objective",
 		"moon_m7_phase_selection_boss.sp_objective_kill._player_objective"} {
@@ -195,7 +185,7 @@ func theWakeningObjective(id string) ([]storySensorCommand, error) {
 	}
 	// No scan, pickup or final Square is introduced by the ordinary guides.
 	tokens := []uint32{}
-	return append(commands, storySensorCommand{Role: 1, Registry: wakeningCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}), nil
+	return append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}), nil
 }
 
 func theWakeningEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {

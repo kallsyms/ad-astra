@@ -46,7 +46,7 @@ func TestAuthoredCarryEncodedDestructionPublishesOneReplacement(t *testing.T) {
 	session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
 	core := session.selectedCore
 	core.Role = SelectedAccountPrimaryStream
-	core.Join.Identity.CharacterKey = core.MissionAuthority[StorySensorKey{echoCommon, 12, 5}].(missionPlayerState).CharacterKey
+	core.Join.Identity.CharacterKey = core.MissionAuthority[StorySensorKey{storyCommonRegistry, 12, 5}].(missionPlayerState).CharacterKey
 	core.Senses = map[StorySensorKey]StorySenseRecord{}
 	carry := spec.Carries[0]
 	pickup := StorySensorKey{echoSouthern, 4, 122}

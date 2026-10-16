@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	worldsGraveCommon       uint32 = 0x4786c0e0
 	worldsGraveMission      uint32 = 0x952f313e
 	worldsGraveHelper       uint32 = 0xe2388efa
 	worldsGraveCircle       uint32 = 0x651ac41f
@@ -75,7 +74,7 @@ func worldsGraveSpec() authoredStrikeSpec {
 			id = "wisdom"
 		}
 		scene := authoredStrikeScene{ID: id, Index: index * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: worldsGraveCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, actor := range worldsGraveFixedActors {
 			if actor.Map == index {
@@ -123,7 +122,7 @@ func worldsGraveConsole(enabled bool) []storySensorCommand {
 func worldsGraveInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := worldsGraveLifetime(0)
 	life.MapBubble = scene.MapBubble
-	registries := []uint32{worldsGraveCommon, worldsGraveMission, worldsGraveHelper, worldsGraveRoom}
+	registries := []uint32{storyCommonRegistry, worldsGraveMission, worldsGraveHelper, worldsGraveRoom}
 	if scene.Public == nil || !*scene.Public {
 		registries = append(registries, worldsGraveCircle, worldsGraveHall)
 	}
@@ -198,8 +197,8 @@ func worldsGraveObjectiveCommands(id string) ([]storySensorCommand, error) {
 		tokens = append(tokens, worldsGraveConsoleToken)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: worldsGraveCommon, Name: "lifetime", Family: 16, State: worldsGraveLifetime(selected.Phase)},
-		{Role: 1, Registry: worldsGraveCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: worldsGraveLifetime(selected.Phase)},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 	for _, objective := range worldsGraveObjectives {
 		state := initialPlayerObjectiveState()
@@ -263,7 +262,7 @@ func worldsGraveEffects(command game.Command, state map[string]any) ([]storySens
 		commands = append(commands, worldsGraveLoot(false))
 		commands = append(commands, worldsGraveConsole(false)...)
 		tokens := []uint32{}
-		commands = append(commands, storySensorCommand{Role: 1, Registry: worldsGraveCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+		commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
 	default:
 		return nil, fmt.Errorf("unknown World's Grave encounter %s", command.Objective)
 	}

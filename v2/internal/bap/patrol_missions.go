@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -115,13 +115,18 @@ type patrolMissionState struct {
 
 func (a *activityInstance) patrolOfferCommands(available bool) []storySensorCommand {
 	d := a.patrolDestination()
-	primary := a.sockets[0]
-	primary.mu.Lock()
-	defer primary.mu.Unlock()
-	core := primary.selectedCore
+	var visited map[StorySensorKey]bool
+	if primary := a.sockets[0]; primary != nil {
+		primary.mu.Lock()
+		// A retired primary core has no visited terminals to update.
+		if core := primary.selectedCore; core != nil {
+			visited = maps.Clone(core.VisitedSensors)
+		}
+		primary.mu.Unlock()
+	}
 	commands := []storySensorCommand{}
 	for _, terminal := range d.Terminals {
-		if !core.VisitedSensors[terminal.sensor()] {
+		if !visited[terminal.sensor()] {
 			continue
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: terminal.sensor().Key, Name: terminal.Name, Family: 4, State: patrolTerminalState(available)})
@@ -234,8 +239,8 @@ func (a *activityInstance) flushPatrolMission(ctx context.Context, s *Session) e
 		return nil
 	}
 	if !state.Rewarded {
-		owner := strings.SplitN(a.owner, "/", 2)
-		if len(owner) != 2 {
+		ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+		if !ownerKnown {
 			return fmt.Errorf("patrol lacks character owner")
 		}
 		progression, ok := investment.ProgressionByHash(investment.ProgressionVanguardReputation)
@@ -246,7 +251,7 @@ func (a *activityInstance) flushPatrolMission(ctx context.Context, s *Session) e
 		// reward scaling/XP lottery remains separate from this guaranteed award.
 		award := db.ActivityAward{
 			InstanceID: a.id, EventID: fmt.Sprintf("patrol/%08x/complete", state.Serial),
-			AccountID: owner[0], CharacterID: owner[1],
+			AccountID: ownerAccount, CharacterID: ownerCharacter,
 			Progressions: []db.ActivityProgressionAward{{Slot: progression.Slot, Amount: 10}},
 		}
 		receipt, _, err := s.server.Store.ApplyActivityAward(ctx, award)

@@ -101,7 +101,7 @@ func TestSpeakerCompleteInstalledSource(t *testing.T) {
 		binary.BigEndian.Uint32(root[4:8]) != speakerMovie || definition.Completes || definition.Mission.CombatInput || definition.Mission.PrepareResults {
 		t.Fatal("Speaker borrowed another activity, result policy or movie")
 	}
-	life := speakerLifetime(ActivityLifetimeInitial)
+	life := speakerFilm.lifetime(ActivityLifetimeInitial)
 	if life.PhaseIndex != 0 || life.PhaseHash != speakerPhase || life.MapBubble != 0 || life.Unknown02 || life.Unknown01 != -1 {
 		t.Fatal("Speaker initial lifetime differs from independently decoded hardware", life)
 	}

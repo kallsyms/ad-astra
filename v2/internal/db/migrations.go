@@ -121,6 +121,21 @@ func (s *Store) migrate(ctx context.Context) error {
 			_, err := tx.ExecContext(ctx, gameParticipantsSchema)
 			return err
 		}),
+		// Demo seeds and legacy fixtures stored equipped items only by container.
+		// Equipment readers (subclass XP, quest conditions, slot occupancy) also
+		// require the slot row. Backfill only unambiguous slots: a bucket holding
+		// several equipped items is left for an explicit repair.
+		step("equipped-container-slot-rows", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, `
+INSERT INTO character_equipment (character_id, bucket, item_id, created_at, updated_at)
+SELECT i.character_id, i.bucket, i.id, i.updated_at, i.updated_at FROM items i
+WHERE i.container = 'equipped' AND i.character_id IS NOT NULL
+	AND NOT EXISTS (SELECT 1 FROM character_equipment e
+		WHERE (e.character_id = i.character_id AND e.bucket = i.bucket) OR e.item_id = i.id)
+	AND NOT EXISTS (SELECT 1 FROM items o
+		WHERE o.character_id = i.character_id AND o.bucket = i.bucket AND o.container = 'equipped' AND o.id <> i.id)`)
+			return err
+		}),
 	})
 }
 

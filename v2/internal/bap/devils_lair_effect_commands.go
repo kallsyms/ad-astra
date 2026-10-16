@@ -10,7 +10,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 		return []storySensorCommand{
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "lifetime",
 				Family:   16,
 				State:    devilsLairLifetime(ActivityLifetimePhase(3), 0, 0x45bc13ae, 20),
@@ -18,7 +18,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:         1,
-				Registry:     0x4786c0e0,
+				Registry:     storyCommonRegistry,
 				Name:         "players[0]",
 				Family:       12,
 				PlayerTokens: resourcePointer([]uint32{}),
@@ -49,7 +49,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
 				State: HardWipeState{
@@ -85,7 +85,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "lifetime",
 				Family:   16,
 				State:    devilsLairLifetime(ActivityLifetimePhase(3), 0, 0x45bc13ae, 20),
@@ -93,7 +93,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:         1,
-				Registry:     0x4786c0e0,
+				Registry:     storyCommonRegistry,
 				Name:         "players[0]",
 				Family:       12,
 				PlayerTokens: resourcePointer([]uint32{}),
@@ -389,7 +389,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "lifetime",
 				Family:   16,
 				State:    devilsLairLifetime(ActivityLifetimePhase(3), 2, 0x45bc13ac, 19),
@@ -698,7 +698,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "players[0]",
 				Family:   12,
 				PlayerTokens: resourcePointer([]uint32{
@@ -951,7 +951,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:         1,
-				Registry:     0x4786c0e0,
+				Registry:     storyCommonRegistry,
 				Name:         "players[0]",
 				Family:       12,
 				PlayerTokens: resourcePointer([]uint32{}),
@@ -2181,7 +2181,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "lifetime",
 				Family:   16,
 				State:    devilsLairLifetime(ActivityLifetimePhase(3), 3, 0x45bc13ad, 19),
@@ -2545,7 +2545,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 
 			{
 				Role:     1,
-				Registry: 0x4786c0e0,
+				Registry: storyCommonRegistry,
 				Name:     "lifetime",
 				Family:   16,
 				State:    devilsLairLifetime(ActivityLifetimePhase(3), 4, 0x45bc13aa, 2),
@@ -2837,7 +2837,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 								Key: ActorPerformanceCommand{
 									Unknown00: 0x07ebf354,
 									Unknown04: 0x4482a76d,
-									Unknown08: 0x811c9dc5,
+									Unknown08: EmptyDefinitionHash,
 									Reference: nullSensorReference(),
 									Unknown14: -1,
 								},
@@ -3152,7 +3152,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 								Key: ActorPerformanceCommand{
 									Unknown00: 0x07ebf354,
 									Unknown04: 0x7d0d39a9,
-									Unknown08: 0x811c9dc5,
+									Unknown08: EmptyDefinitionHash,
 									Reference: nullSensorReference(),
 									Unknown14: -1,
 								},

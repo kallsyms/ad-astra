@@ -17,7 +17,7 @@ func TestScourgeOfWinterEarnedDoorAndPlayerWholeWriteRetry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	playerKey := StorySensorKey{scourgeCommon, 12, 5}
+	playerKey := StorySensorKey{storyCommonRegistry, 12, 5}
 	doorKey := StorySensorKey{scourgeMission, 4, 16}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
 	live.Level = 40

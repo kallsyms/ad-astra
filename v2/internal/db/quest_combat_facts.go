@@ -140,6 +140,22 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 		return fail(err)
 	}
 	result := QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "acquired"}
+	// The attached and ambient streams can both report one native kill under
+	// different event identities. Like the Dvalin drop, decide each native
+	// occurrence once: an alias is frozen as an empty decision.
+	occurrence := questCombatOccurrenceIdentity(request)
+	recordOccurrence := false
+	if occurrence != "" {
+		err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, occurrence).Scan(&raw)
+		switch {
+		case err == nil:
+			evaluate = false
+		case errors.Is(err, sql.ErrNoRows):
+			recordOccurrence = true
+		default:
+			return fail(err)
+		}
+	}
 	if evaluate {
 		if err := applyDvalinDropTx(ctx, tx, request, character, &result); err != nil {
 			return fail(err)
@@ -193,7 +209,23 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 	if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, identity, string(encodedRequest), string(encoded)); err != nil {
 		return fail(err)
 	}
+	if recordOccurrence {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, occurrence, string(encodedRequest), string(encoded)); err != nil {
+			return fail(err)
+		}
+	}
 	return result, len(result.GrantedKeys) != 0 || result.LootUpdated, nil
+}
+
+// questCombatOccurrenceIdentity names a native kill independently of the
+// stream that reported it: its admission lifetime, reporting character and
+// producer serial. Legacy requests without that evidence have none.
+func questCombatOccurrenceIdentity(request QuestCombatFactRequest) string {
+	if request.SourceCharacter == 0 || request.LifetimeID == "" {
+		return ""
+	}
+	source := fmt.Sprintf("%s/%s/%016x/%08x", request.InstanceID, request.LifetimeID, request.SourceCharacter, uint32(request.SourceSerial))
+	return fmt.Sprintf("native-combat-occurrence/%x", sha256.Sum256([]byte(source)))
 }
 
 // Delivery can replay the original decision only. A legacy persisted combat

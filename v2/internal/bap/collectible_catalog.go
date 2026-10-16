@@ -73,7 +73,7 @@ var collectibleCatalogs = sync.OnceValues(func() (map[string]collectibleCatalog,
 		}
 		for key, definition := range catalog.Templates {
 			target, err := strconv.ParseUint(definition.Target, 16, 32)
-			if err != nil || target == 0 || target == 0x811c9dc5 {
+			if err != nil || target == 0 || target == EmptyDefinitionHash {
 				return nil, fmt.Errorf("invalid collectible target")
 			}
 			definition.TargetHash, definition.HistorySlot = uint32(target), -1

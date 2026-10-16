@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	shrineOryxCommon     uint32 = 0x4786c0e0
 	shrineOryxMission    uint32 = 0x32f2a74a
 	shrineOryxGatehouse  uint32 = 0x502ef694
 	shrineOryxWisdom     uint32 = 0xfea07b4b
@@ -78,7 +77,7 @@ func shrineOryxSpec() authoredStrikeSpec {
 			id = "wisdom"
 		}
 		scene := authoredStrikeScene{ID: id, Index: index * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: shrineOryxCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if index == 12 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "frigoris", Registry: shrineOryxGatehouse,
 				Name: "sq_hall_captain__captain_major", Family: 2, CombatantHash: 0x7dbd1475})
@@ -119,7 +118,7 @@ func shrineOryxInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := shrineOryxLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{shrineOryxCommon, shrineOryxMission, shrineOryxGatehouse, shrineOryxWisdom, shrineOryxReactor},
+		Registries: []uint32{storyCommonRegistry, shrineOryxMission, shrineOryxGatehouse, shrineOryxWisdom, shrineOryxReactor},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -199,8 +198,8 @@ func shrineOryxObjectiveCommands(id string) ([]storySensorCommand, error) {
 		tokens = append(tokens, shrineOryxGhostToken)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: shrineOryxCommon, Name: "lifetime", Family: 16, State: shrineOryxLifetime(chosen.Phase)},
-		{Role: 1, Registry: shrineOryxCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: shrineOryxLifetime(chosen.Phase)},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 	for _, objective := range shrineOryxObjectives {
 		state := initialPlayerObjectiveState()

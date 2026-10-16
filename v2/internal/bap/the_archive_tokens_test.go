@@ -30,7 +30,7 @@ func TestTheArchivePhaseTokensFollowActualGhostGate(t *testing.T) {
 				}
 				count++
 				key, err := command.sensorKey("the-archive")
-				if err != nil || key != (StorySensorKey{theArchiveCommon, 12, 5}) || command.Role != 1 || !reflect.DeepEqual(*command.PlayerTokens, expected) {
+				if err != nil || key != (StorySensorKey{storyCommonRegistry, 12, 5}) || command.Role != 1 || !reflect.DeepEqual(*command.PlayerTokens, expected) {
 					t.Fatal("phase token is not the exact current primary authorization", command, err)
 				}
 			}
@@ -56,7 +56,7 @@ func TestTheArchivePhaseTokensFollowActualGhostGate(t *testing.T) {
 func TestTheArchiveTokensPreserveCurrentPlayerAndFrozenRetry(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	key := StorySensorKey{theArchiveCommon, 12, 5}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
 	live.Level = 40
 	live.Core = PlayerCore{ContentOrdinal: 26, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}

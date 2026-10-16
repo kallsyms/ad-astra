@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	gardensSpireCommon    uint32 = 0x4786c0e0
 	gardensSpireMission   uint32 = 0x33ccb0f0
 	gardensSpireNarrative uint32 = 0x3d68033c
 	gardensSpireMesa      uint32 = 0x77e0c26a
@@ -64,9 +63,9 @@ func gardensSpireDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsGardensSpireActivity, map[string]checkpointEncounter{
-		"gatehouse": {Scene: checkpointScenePolicy{Index: 72, Registry: gardensSpireCommon, EntryPhaseIndex: 4},
+		"gatehouse": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 4},
 			Phases: []string{"ambush-1", "ambush-2", "ambush-3", "gate"}},
-		"warbase": {Scene: checkpointScenePolicy{Index: 224, Registry: gardensSpireCommon, EntryPhaseIndex: 6},
+		"warbase": {Scene: checkpointScenePolicy{Index: 224, Registry: storyCommonRegistry, EntryPhaseIndex: 6},
 			Phases: []string{"preboss", "ascend", "wake", "primus", "claim"}},
 	}, 4*time.Second, gardensSpireLifetime)
 	return definition
@@ -120,7 +119,7 @@ func gardensSpireSpec() authoredStrikeSpec {
 			id = "warbase"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: gardensSpireCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range gardensSpireTriggers {
 			if trigger.Map == mapBubble {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry,
@@ -170,7 +169,7 @@ func gardensSpireSpec() authoredStrikeSpec {
 }
 
 func gardensSpireInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
-	registries := []uint32{gardensSpireCommon, gardensSpireMission, gardensSpireNarrative}
+	registries := []uint32{storyCommonRegistry, gardensSpireMission, gardensSpireNarrative}
 	if scene.MapBubble == 9 {
 		registries = append(registries, gardensSpireGatehouse)
 	} else if scene.MapBubble == 28 {
@@ -238,7 +237,7 @@ func gardensSpirePlayerTokens(id string) storySensorCommand {
 			tokens = append(tokens, interaction.Token)
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: gardensSpireCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 type gardensSpireObjective struct {
@@ -276,7 +275,7 @@ func gardensSpireObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Garden's Spire objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: gardensSpireCommon, Name: "lifetime", Family: 16, State: gardensSpireLifetime(selected.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: gardensSpireLifetime(selected.Phase)}}
 	for _, objective := range gardensSpireObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {

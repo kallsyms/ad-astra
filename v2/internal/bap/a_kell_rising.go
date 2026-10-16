@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	aKellRisingCommon       uint32 = 0x4786c0e0
 	aKellRisingMission      uint32 = 0x77151182
 	aKellRisingCoves        uint32 = 0x6d57825c
 	aKellRisingDock         uint32 = 0x53a9d3d7
@@ -87,7 +86,7 @@ func aKellRisingSpec() authoredStrikeSpec {
 			id = "den"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: aKellRisingCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range aKellRisingTriggers {
 			if trigger.Map == mapBubble {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry, Name: trigger.Name, Family: 29})
@@ -121,7 +120,7 @@ func aKellRisingInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	life := aKellRisingLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{aKellRisingCommon, aKellRisingMission, aKellRisingCoves, aKellRisingDock, aKellRisingDen},
+		Registries: []uint32{storyCommonRegistry, aKellRisingMission, aKellRisingCoves, aKellRisingDock, aKellRisingDen},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -185,8 +184,8 @@ func aKellRisingObjectiveCommands(id string) ([]storySensorCommand, error) {
 		return nil, fmt.Errorf("unknown A Kell Rising objective %q", id)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: aKellRisingCommon, Name: "lifetime", Family: 16, State: aKellRisingLifetime(selected.Phase)},
-		{Role: 1, Registry: aKellRisingCommon, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: aKellRisingLifetime(selected.Phase)},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
 	}
 	for _, objective := range aKellRisingObjectives {
 		state := initialPlayerObjectiveState()

@@ -47,7 +47,7 @@ func TestQuestNextStepChainBoundary(t *testing.T) {
 				t.Fatal(err)
 			}
 			dispatcher := &fakeDispatcher{}
-			server := &Server{Store: store, Dispatcher: dispatcher}
+			server := sandboxServer(t, store, dispatcher)
 			body, err := json.Marshal(map[string]any{
 				"action": "next_step", "character_id": "titan-light8",
 				"runtime_key_hex": key, "dry_run": tc.dryRun,
@@ -56,7 +56,7 @@ func TestQuestNextStepChainBoundary(t *testing.T) {
 				t.Fatal(err)
 			}
 			rec := httptest.NewRecorder()
-			server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", bytes.NewReader(body)))
+			serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/quests", bytes.NewReader(body)))
 			if rec.Code != tc.status {
 				t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 			}

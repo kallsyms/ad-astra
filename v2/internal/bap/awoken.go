@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	awokenCommon      uint32 = 0x4786c0e0
 	awokenMovie       uint32 = 0x4af77757
 	awokenFirstPhase  uint32 = 0x4b52a9be
 	awokenSecondPhase uint32 = 0x4b52a9bd
@@ -26,7 +25,7 @@ func awokenDefinition() activityDefinition {
 		Catalog: awokenCatalog, Definition: awokenGameDefinition,
 		Initialize: awokenInitial, Effects: awokenEffects,
 		Scenes: []authoredStrikeScene{{ID: "first", Index: awokenFirstSlice,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: awokenCommon, Name: "players[0]", Family: 12}}}},
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}},
 	}
 	adapter := spec.adapter()
 	adapter.CombatInput, adapter.PrepareResults = false, false
@@ -72,7 +71,7 @@ func awokenLifetime(phase ActivityLifetimePhase) ActivityLifetimeState {
 
 func awokenInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{awokenCommon}, Lifetime: awokenLifetime(ActivityLifetimeInitial),
+		Registries: []uint32{storyCommonRegistry}, Lifetime: awokenLifetime(ActivityLifetimeInitial),
 	})
 	if err != nil {
 		return nil, nil, err
@@ -96,7 +95,7 @@ func awokenEffects(command game.Command, state map[string]any) ([]storySensorCom
 		state["phase"] != "postgame" || state["firstRetired"] != true || state["secondRetired"] != true {
 		return nil, fmt.Errorf("awoken postgame requires both retired admitted films")
 	}
-	return []storySensorCommand{{Role: 1, Registry: awokenCommon, Name: "lifetime", Family: 16,
+	return []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
 		State: awokenLifetime(ActivityLifetimePhase(8))}}, nil
 }
 

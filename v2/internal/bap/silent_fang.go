@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	silentFangCommon       uint32 = 0x4786c0e0
 	silentFangMission      uint32 = 0xa1506a45
 	silentFangBreach       uint32 = 0xbf1d6e1a
 	silentFangHighway      uint32 = 0xbd3354e6
@@ -56,7 +55,7 @@ func silentFangDefinition() activityDefinition {
 		},
 	}
 	d.Checkpoints = spec.checkpointPolicy(silentFangSelection, map[string]checkpointEncounter{
-		"highway": {Scene: checkpointScenePolicy{Index: 112, Registry: silentFangCommon,
+		"highway": {Scene: checkpointScenePolicy{Index: 112, Registry: storyCommonRegistry,
 			EntryPhaseIndex: 2, SpawnPointName: silentFangHighwaySpawn}, Phases: []string{"captain", "wave-1", "wave-2", "wave-3"}},
 	}, 4*time.Second, silentFangLifetime)
 	return d
@@ -76,7 +75,7 @@ func silentFangSpec() authoredStrikeSpec {
 			id = "highway"
 		}
 		scene := authoredStrikeScene{ID: id, Index: m * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: silentFangCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if m == 3 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "breach", Registry: silentFangMission,
 				Name: "phase_breach.cliff_trigger_volume_objective._player_trigger", Family: 29})
@@ -102,7 +101,7 @@ func silentFangInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := silentFangLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{silentFangCommon, silentFangMission, silentFangBreach, silentFangHighway},
+		Registries: []uint32{storyCommonRegistry, silentFangMission, silentFangBreach, silentFangHighway},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -168,8 +167,8 @@ func silentFangObjectiveCommands(id string, snapshot map[string]any) ([]storySen
 		checkpointScenePolicy{Index: 112, SpawnPointName: silentFangHighwaySpawn}.applySpawnOverride(&life)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: silentFangCommon, Name: "lifetime", Family: 16, State: life},
-		{Role: 1, Registry: silentFangCommon, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
 	}
 	for _, objective := range silentFangObjectives {
 		state := initialPlayerObjectiveState()

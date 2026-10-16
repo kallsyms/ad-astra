@@ -35,7 +35,7 @@ func TestChamberNightInitialLifetimeUsesDeclaredSceneMap(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			key := StorySensorKey{chamberNightCommon, 16, 3}
+			key := StorySensorKey{storyCommonRegistry, 16, 3}
 			count := 0
 			for _, record := range stream.Records {
 				if record.Key != key {

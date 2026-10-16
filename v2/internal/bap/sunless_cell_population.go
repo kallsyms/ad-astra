@@ -86,25 +86,25 @@ func sunlessCellPopulation(effect string) ([]storySensorCommand, error) {
 		if err := retire("founts"); err != nil {
 			return nil, err
 		}
-		commands = append(commands, sunlessCellDevice(sunlessFountDoors, "tower_door_device", false))
+		commands = append(commands, deviceControllerMotion(sunlessFountDoors, "tower_door_device", false))
 	case "founts_open":
-		commands = append(commands, sunlessCellDevice(sunlessFountDoors, "tower_door_device", true))
+		commands = append(commands, deviceControllerMotion(sunlessFountDoors, "tower_door_device", true))
 	case "runes_arm":
 		if err := retire("rune_left", "rune_right", "wave_1", "wave_2", "wave_3", "wave_4"); err != nil {
 			return nil, err
 		}
 		commands = append(commands, sunlessCellRune(0, true), sunlessCellRune(1, true),
-			sunlessCellDevice(sunlessAsylum, "pandora_cell_door_device", false))
+			deviceControllerMotion(sunlessAsylum, "pandora_cell_door_device", false))
 	case "runes_complete":
 		commands = append(commands, sunlessCellRune(0, false), sunlessCellRune(1, false))
 	case "asylum_open":
-		commands = append(commands, sunlessCellDevice(sunlessAsylum, "pandora_cell_door_device", true))
+		commands = append(commands, deviceControllerMotion(sunlessAsylum, "pandora_cell_door_device", true))
 	case "cell_reset", "finished":
 		if err := retire("boss_adds_1", "boss_adds_2", "boss_adds_3"); err != nil {
 			return nil, err
 		}
 		if effect == "cell_reset" {
-			commands = append(commands, sunlessCellCommand(sunlessCrypts, "sq_boss__boss", 2, ActorSensorState{}))
+			commands = append(commands, primarySensorCommand(sunlessCrypts, "sq_boss__boss", 2, ActorSensorState{}))
 		}
 	case "darkblade":
 		scene, err := destinationPackageScene("sunless-cell", 24)

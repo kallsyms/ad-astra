@@ -179,15 +179,15 @@ func TestAKellRisingAllThreeDefenseGroupsAndAutomaticCompletion(t *testing.T) {
 	if run.Snapshot().State["completed"] != true || run.Snapshot().State["defenseCompleted"] != float64(3) {
 		t.Fatal("finite defense did not automatically complete")
 	}
+	aKellRisingQuota(send, "pit_vandal_major_squads[0]")
+	send("mission.countdown.elapsed", nil)
+	send("mission.countdown.elapsed", nil)
 	complete := 0
 	for _, command := range run.Snapshot().Pending {
 		if command.Type == "activity.complete" {
 			complete++
 		}
 	}
-	aKellRisingQuota(send, "pit_vandal_major_squads[0]")
-	send("mission.countdown.elapsed", nil)
-	send("mission.countdown.elapsed", nil)
 	if complete != 1 || run.Snapshot().State["phase"] != "postgame" {
 		t.Fatal("completion or countdown was duplicated")
 	}

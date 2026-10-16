@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	sunlessCommon     uint32 = 0xf29221f5
 	sunlessMission    uint32 = 0x458998cb
 	sunlessFounts     uint32 = 0x62f33e56
 	sunlessAsylum     uint32 = 0x36befb56
@@ -47,8 +46,8 @@ func sunlessCellActivityDefinition(node int16, level uint8, swordQuest bool) act
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0xb8780178, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"asylum": {Scene: checkpointScenePolicy{Index: 17 * 8, Registry: sunlessCommon, EntryPhaseIndex: 2}, Phases: []string{"runes", "defense", "travel"}},
-			"crypts": {Scene: checkpointScenePolicy{Index: 3 * 8, Registry: sunlessCommon, EntryPhaseIndex: 5}, Phases: []string{"cell_intro", "darkblade"}},
+			"asylum": {Scene: checkpointScenePolicy{Index: 17 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"runes", "defense", "travel"}},
+			"crypts": {Scene: checkpointScenePolicy{Index: 3 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 5}, Phases: []string{"cell_intro", "darkblade"}},
 		}, 4*time.Second, sunlessCellLifetime),
 	}
 }
@@ -75,7 +74,7 @@ func sunlessCellVariantSpec(swordQuest bool) authoredStrikeSpec {
 		{"mausoleum", 152}, {"founts", 0}, {"asylum", 136}, {"crypts", 24},
 	} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: sunlessCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: strikeCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		var groups []string
 		for effect := range sunlessCellEncounters {
@@ -173,19 +172,6 @@ func sunlessCellLifetime(phase int32) ActivityLifetimeState {
 	return state
 }
 
-func sunlessCellCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
-func sunlessCellDevice(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
-}
-
 func sunlessCellRune(index int, enabled bool) storySensorCommand {
 	filter := StorySensorKey{sunlessMission, 33, 31 + index}
 	state := initialFilteredInteraction(filter)
@@ -193,7 +179,7 @@ func sunlessCellRune(index int, enabled bool) storySensorCommand {
 	// Mode0 in80aad784 sets native Active only after the real interaction.
 	// A reset recreates the attempt; the server always requests inactive.
 	state.Arguments[0].Filter.Field2 = 1
-	command := sunlessCellCommand(sunlessMission,
+	command := primarySensorCommand(sunlessMission,
 		fmt.Sprintf("pandora_tower_open_cell_phase.pf_multi_interact_tower._objects[%d]", index), 4, state)
 	command.Restart = true
 	return command
@@ -201,7 +187,7 @@ func sunlessCellRune(index int, enabled bool) storySensorCommand {
 
 func sunlessCellInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{sunlessCommon, sunlessMission, sunlessFounts, sunlessAsylum, sunlessCrypts, sunlessFountDoors, sunlessCryptDoors},
+		Registries: []uint32{strikeCommonRegistry, sunlessMission, sunlessFounts, sunlessAsylum, sunlessCrypts, sunlessFountDoors, sunlessCryptDoors},
 		Lifetime:   sunlessCellLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -212,7 +198,7 @@ func sunlessCellInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 		if open {
 			target = 1
 		}
-		commands = append(commands, sunlessCellCommand(registry, name, 22, DeviceControllerState{Channels: [3]DeviceControllerChannel{
+		commands = append(commands, primarySensorCommand(registry, name, 22, DeviceControllerState{Channels: [3]DeviceControllerChannel{
 			{Target: target, Revision: 1}, {Target: 1, Revision: 1}, {},
 		}}))
 	}
@@ -222,7 +208,7 @@ func sunlessCellInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	case 17:
 		for index := range 2 {
 			commands = append(commands, sunlessCellRune(index, false),
-				sunlessCellCommand(sunlessMission, fmt.Sprintf("pandora_tower_open_cell_phase.pf_multi_interact_tower._object_filters[%d]", index), 33,
+				primarySensorCommand(sunlessMission, fmt.Sprintf("pandora_tower_open_cell_phase.pf_multi_interact_tower._object_filters[%d]", index), 33,
 					ObjectFilterState{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{}}}))
 		}
 		device(sunlessAsylum, "pandora_cell_door_device", false)
@@ -232,8 +218,8 @@ func sunlessCellInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 		// opening the left branch does not require exhausting every cohort.
 		device(sunlessCryptDoors, "cell_left_door_device", true)
 		device(sunlessCryptDoors, "cell_right_door_device", false)
-		commands = append(commands, sunlessCellCommand(sunlessCrypts, "sq_boss__boss", 2, ActorSensorState{}),
-			sunlessCellCommand(sunlessCrypts, "ho_slippery", 24, HolderSensorState{Filter: nullSensorReference()}))
+		commands = append(commands, primarySensorCommand(sunlessCrypts, "sq_boss__boss", 2, ActorSensorState{}),
+			primarySensorCommand(sunlessCrypts, "ho_slippery", 24, HolderSensorState{Filter: nullSensorReference()}))
 	}
 	return annotations, commands, nil
 }
@@ -302,9 +288,9 @@ func sunlessCellObjectiveState(id string, mission map[string]any) ([]storySensor
 				state.Completed, state.Required = resourcePointer(completed), resourcePointer(int32(2))
 				state.Waypoints = objectiveWaypoints(markers...)
 			}
-			commands = append(commands, sunlessCellCommand(sunlessCommon, "lifetime", 16, sunlessCellLifetime(objective.phase)))
+			commands = append(commands, primarySensorCommand(strikeCommonRegistry, "lifetime", 16, sunlessCellLifetime(objective.phase)))
 		}
-		commands = append(commands, sunlessCellCommand(sunlessMission, objective.name, 32, state))
+		commands = append(commands, primarySensorCommand(sunlessMission, objective.name, 32, state))
 	}
 	if !found {
 		return nil, fmt.Errorf("unknown Sunless Cell objective %q", id)

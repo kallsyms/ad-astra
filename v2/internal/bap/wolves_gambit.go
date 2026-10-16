@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	wolvesCommon  uint32 = 0x4786c0e0
 	wolvesMission uint32 = 0x38ad3280
 	wolvesRuins   uint32 = 0xdf991594
 	wolvesVault   uint32 = 0xf300fb1f
@@ -54,8 +53,8 @@ func wolvesGambitDefinition() activityDefinition {
 		},
 	}
 	d.Checkpoints = spec.checkpointPolicy(wolvesGambitSelection, map[string]checkpointEncounter{
-		"ruins": {Scene: checkpointScenePolicy{Index: 16, Registry: wolvesCommon, EntryPhaseIndex: 1}, Phases: []string{"ruins-approach", "vault-approach"}},
-		"vault": {Scene: checkpointScenePolicy{Index: 128, Registry: wolvesCommon, EntryPhaseIndex: 2}, Phases: []string{"vault-approach", "opening-approach", "opening", "oracle-approach", "oracles", "finale"}},
+		"ruins": {Scene: checkpointScenePolicy{Index: 16, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"ruins-approach", "vault-approach"}},
+		"vault": {Scene: checkpointScenePolicy{Index: 128, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"vault-approach", "opening-approach", "opening", "oracle-approach", "oracles", "finale"}},
 	}, 4*time.Second, wolvesGambitLifetime)
 	return d
 }
@@ -77,7 +76,7 @@ func wolvesGambitSpec() authoredStrikeSpec {
 			id = "vault"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: wolvesCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range wolvesGambitTriggers {
 			if trigger.Current == scene.Index {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: wolvesMission, Name: trigger.Name, Family: 29})
@@ -143,7 +142,7 @@ func wolvesGambitInitialize(scene packageSceneDefinition) ([]namedSensorInitialS
 	life := wolvesGambitLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{wolvesCommon, wolvesMission, wolvesRuins, wolvesVault}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, wolvesMission, wolvesRuins, wolvesVault}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -194,7 +193,7 @@ func wolvesGambitObjective(state map[string]any) ([]storySensorCommand, error) {
 	if current >= 0 {
 		life.MapBubble = current / 8
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: wolvesCommon, Name: "lifetime", Family: 16, State: life}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}}
 	for _, name := range []string{"phase_baby_ruins.trough_trigger_volume_objective._player_objective",
 		"phase_raid_bridge.trough_trigger_volume_objective._player_objective", "phase_raid_bridge.kill_captain_generic_objective._player_objective",
 		"phase_raid_bridge.vault_trigger_volume_objective._player_objective", "phase_raid_bridge_boss.kill_all_generic_objective._player_objective"} {

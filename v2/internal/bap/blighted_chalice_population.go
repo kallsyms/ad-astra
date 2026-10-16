@@ -3,7 +3,6 @@ package bap
 import "fmt"
 
 const (
-	blightedChaliceCommon  uint32 = 0x4786c0e0
 	blightedChaliceMission uint32 = 0xb7311968
 	blightedChalicePits    uint32 = 0xa773c623
 	blightedChaliceLower   uint32 = 0x6795a4ee

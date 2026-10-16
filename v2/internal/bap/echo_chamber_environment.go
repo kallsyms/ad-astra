@@ -47,7 +47,7 @@ var echoChamberArenaVolumes = []struct {
 func echoChamberInitialArenaSafety() []storySensorCommand {
 	commands := make([]storySensorCommand, 0, len(echoChamberArenaVolumes))
 	for _, volume := range echoChamberArenaVolumes {
-		commands = append(commands, echoChamberCommand(echoTracker, volume.ControllerName, 30,
+		commands = append(commands, primarySensorCommand(echoTracker, volume.ControllerName, 30,
 			TriggerGroupState{Source: SensorReference{echoTracker, 58, volume.VolumeIndex}, Unknown08: 0}))
 	}
 	return commands

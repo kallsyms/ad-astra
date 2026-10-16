@@ -18,9 +18,8 @@ const theDreadnaughtCoreTerminalFreshness = 5 * time.Second
 // additionally correlate a unique scanned, live allocation with newer removal;
 // this predicate alone never identifies a core or grants destruction credit.
 func theDreadnaughtBareObjectTerminal(in StoryIncident, report CombatIncident) bool {
-	const empty uint32 = 0x811c9dc5
 	attacker, victim := report.Attacker, report.Victim
-	emptyHash := func(value *uint32) bool { return value != nil && *value == empty }
+	emptyHash := func(value *uint32) bool { return value != nil && *value == EmptyDefinitionHash }
 	zero := func(value *uint64) bool { return value != nil && *value == 0 }
 	return len(in.Events) == 2 && incidentHasEvent(in, 606) && incidentHasEvent(in, 1465) && len(in.Arguments) == 0 &&
 		report.Context.Header.Serial > 0 && report.Context.Unknown3C == 9 && attacker.ownedBy(report.Context.Header.Subject) &&

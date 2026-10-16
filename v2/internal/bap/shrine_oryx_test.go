@@ -105,7 +105,7 @@ func TestShrineOryxAllThirteenActualConstructorsUseOwnMapAndAuthority(t *testing
 			}
 			count := 0
 			for _, r := range stream.Records {
-				if r.Key == (StorySensorKey{shrineOryxCommon, 16, 3}) {
+				if r.Key == (StorySensorKey{storyCommonRegistry, 16, 3}) {
 					count++
 					life, err := readActivityLifetimeRecord(r.initialSensorRecord)
 					if err != nil || life.MapBubble != scene.MapBubble || life.Phase != ActivityLifetimeInitial || life.PhaseHash != shrineOryxPhases[0] {

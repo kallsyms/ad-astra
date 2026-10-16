@@ -233,10 +233,9 @@ func TestIdentityLookupStatusBuilder(t *testing.T) {
 	if got, want := hex.EncodeToString(payload), "00c8"+hex.EncodeToString(request)+"4000000007bad13f"; got != want {
 		t.Fatalf("identity lookup status = %s, want %s", got, want)
 	}
-	for _, length := range []int{40, 76, 112, 148, 256} {
-		if !IsKnownIdentityLookupRequestLen(length) {
-			t.Fatalf("identity lookup length %d rejected", length)
-		}
+	names, err := ParseIdentityLookupNames(request)
+	if err != nil || len(names) != 1 || names[0] != "RPCS3_7KCJ0UIUcU" {
+		t.Fatal("captured lookup name", names, err)
 	}
 }
 

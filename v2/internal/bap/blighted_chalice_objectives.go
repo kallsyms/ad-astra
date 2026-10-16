@@ -38,7 +38,7 @@ func blightedChaliceObjectiveCommands(id string) ([]storySensorCommand, error) {
 		return nil, fmt.Errorf("unknown Blighted Chalice objective %q", id)
 	}
 	life := blightedChaliceLifetime(selected.Phase)
-	commands := []storySensorCommand{{Role: 1, Registry: blightedChaliceCommon, Name: "lifetime", Family: 16, State: life}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}}
 	for _, objective := range blightedChaliceObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {

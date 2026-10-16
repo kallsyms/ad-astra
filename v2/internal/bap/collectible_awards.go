@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -80,18 +79,18 @@ func (s *Session) handleCollectibleIncident(ctx context.Context, a *activityInst
 	if !ok {
 		return nil
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 || s.server == nil || s.server.Store == nil {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown || s.server == nil || s.server.Store == nil {
 		return fmt.Errorf("collectible award lacks owned persistence")
 	}
-	character, err := s.server.Store.Character(ctx, owner[1])
+	character, err := s.server.Store.Character(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
-	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", report.Actor.CharacterKey) {
+	if character.AccountID != ownerAccount || character.RuntimeKeyHex != fmt.Sprintf("%016x", report.Actor.CharacterKey) {
 		return nil
 	}
-	award := db.ActivityAward{InstanceID: a.id, AccountID: owner[0], CharacterID: owner[1]}
+	award := db.ActivityAward{InstanceID: a.id, AccountID: ownerAccount, CharacterID: ownerCharacter}
 	var claim *collectibleClaim
 	for _, chest := range catalog.Discoveries {
 		definition := catalog.Templates[chest.Template]
@@ -154,12 +153,19 @@ func (s *Session) handleCollectibleIncident(ctx context.Context, a *activityInst
 		}
 		world.mu.Unlock()
 	}
-	slog.Info("collectible award", "character_id", owner[1], "event_id", award.EventID, "target", fmt.Sprintf("%08x", report.Target), "map_bubble", report.MapBubble, "position", report.Position, "applied", applied)
+	slog.Info("collectible award", "character_id", ownerCharacter, "event_id", award.EventID, "target", fmt.Sprintf("%08x", report.Target), "map_bubble", report.MapBubble, "position", report.Position, "applied", applied)
 	main := s.associatedMain()
 	if main == nil || main.missionInstance() != a {
 		return fmt.Errorf("collectible investment stream unavailable")
 	}
-	return main.pushInventoryAndHistory(ctx, owner[1], receipt.CompletedHistory)
+	return main.pushInventoryAndHistory(ctx, ownerCharacter, receipt.CompletedHistory)
+}
+
+// Incident serials belong to each reporting client's own producer, so a claim
+// is identified by the reporting character together with its serial.
+type collectibleClaimKey struct {
+	Character uint64
+	Serial    uint32
 }
 
 // World mutex held. A serial remains tied to its original controller generation
@@ -168,7 +174,8 @@ func (world *publicWorldState) matchCollectibleClaim(s *Session, core *selectedA
 	if !world.Owners[index].matches(s, core) || s.closed.Load() {
 		return nil
 	}
-	if prior, ok := world.CollectibleClaims[report.Header.Serial]; ok {
+	claimKey := collectibleClaimKey{report.Header.Subject.Key, report.Header.Serial}
+	if prior, ok := world.CollectibleClaims[claimKey]; ok {
 		if prior.Target == report.Target && prior.Position == report.Position {
 			return &prior
 		}
@@ -190,9 +197,9 @@ func (world *publicWorldState) matchCollectibleClaim(s *Session, core *selectedA
 	}
 	if match != nil {
 		if world.CollectibleClaims == nil {
-			world.CollectibleClaims = map[uint32]collectibleClaim{}
+			world.CollectibleClaims = map[collectibleClaimKey]collectibleClaim{}
 		}
-		world.CollectibleClaims[report.Header.Serial] = *match
+		world.CollectibleClaims[claimKey] = *match
 	}
 	return match
 }

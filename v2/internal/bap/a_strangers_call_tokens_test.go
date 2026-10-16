@@ -22,7 +22,7 @@ func strangerPlayerTokenCommand(t *testing.T, commands []storySensorCommand) sto
 			continue
 		}
 		key, err := command.sensorKey("a-strangers-call")
-		if err != nil || command.Role != 1 || key != (StorySensorKey{strangerCommon, 12, 5}) {
+		if err != nil || command.Role != 1 || key != (StorySensorKey{storyCommonRegistry, 12, 5}) {
 			t.Fatal("interaction authorization did not target the current primary player", command, key, err)
 		}
 		result, count = command, count+1
@@ -77,7 +77,7 @@ func TestAStrangersCallPhasePlayerTokensMatchInstalledFilters(t *testing.T) {
 func TestAStrangersCallPhaseTokensPreservePlayerAndRetryWholeWrite(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	key := StorySensorKey{strangerCommon, 12, 5}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
 	live.Level = 40
 	live.Core = PlayerCore{ContentOrdinal: 13, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}

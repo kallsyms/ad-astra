@@ -233,7 +233,7 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 			return fail(allocationErr)
 		}
 		rewardKey := fmt.Sprintf("%016x", allocated)
-		if e = insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: rewardKey, RawBAPKind: int(d.RawKind), PublicHash: int64(d.Hash), Name: d.Name, Bucket: investment.BucketName(d.BucketHash), Container: "backpack", StackCount: r.Quantity, PowerLevel: r.ItemLevel}, now); e != nil {
+		if e = insertItemTx(ctx, tx, backpackGrant(d, accountID, cid, rewardKey, r.Quantity, r.ItemLevel), now); e != nil {
 			return fail(e)
 		}
 		if e = applyQuestRewardTalentsTx(ctx, tx, rewardKey, r); e != nil {

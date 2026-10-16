@@ -287,9 +287,10 @@ account-service tables use a separate `aa_schema_migrations` history. Shared
 connection/migration mechanics preserve encrypted sessions and existing Unix
 expiry semantics; see `notes/server-auth-and-storage.md` for upgrade boundaries.
 
-Sandbox and the internal diagnostic adapter share explicit operation dispatch;
-Sandbox no longer rewrites the request URL to `/debug/`. Both the authenticated
-adapter and account-facing operation dispatcher enforce the Sandbox allowlist.
+Sandbox is the only debug API surface. The former unscoped `/debug/` handler
+(health, sessions, accounts, Rahool decrypt and unscoped equip/move) was removed;
+`debugapi.Server.ServeOperation` requires account scope and enforces the Sandbox
+allowlist.
 Each POST handler validates the actual decoded request, including dry runs.
 Known JSON field names retain case-insensitive decoding, and trailing JSON is
 rejected. Allowed event payloads are validated and re-encoded from their consumed

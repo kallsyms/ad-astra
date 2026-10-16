@@ -765,8 +765,11 @@ func (s *Session) writer(ctx context.Context) {
 // byte was written. TCP does not make a batch atomic at the receiver.
 func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	var missionJoin *missionJoinWireState
+	// Once every byte is written the receipts are committed. A later observer
+	// failure is still reported, but must not roll back delivered state.
+	committed := false
 	defer func() {
-		if writeErr != nil {
+		if writeErr != nil && !committed {
 			s.failMissionJoinWireRows(missionJoin)
 			for _, message := range messages {
 				s.failSelectedAccountPublication(message.selectedPublication)
@@ -854,6 +857,7 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	if _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {
 		return err
 	}
+	committed = true
 	s.commitMissionMembershipWireRows(groupCore, groupRows)
 	s.commitMissionJoinWireRows(missionJoin, groupRows)
 	for _, msg := range messages {
@@ -868,7 +872,7 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 		if s.server != nil && s.server.Tracer != nil && s.connIndex >= 0 {
 			s.server.Tracer.RecordFrame(s.connIndex, "server_to_client", int(msg.frameKind), msg.msgID, msg.context, msg.payload)
 		}
-		slog.Info("v2 bap message sent",
+		slog.Debug("v2 bap message sent",
 			"session_id", s.id,
 			"id", fmt.Sprintf("0x%04x", msg.msgID),
 			"context", msg.context,
@@ -1009,7 +1013,7 @@ func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 	if !s.server.RequireAuthentication || plain.ID != MsgSessionLoginReq {
 		s.traceClient(FrameKindClear, plain)
 	}
-	slog.Info("v2 bap clear message",
+	slog.Debug("v2 bap clear message",
 		"session_id", s.id,
 		"id", fmt.Sprintf("0x%04x", plain.ID),
 		"context", plain.Context,
@@ -1074,7 +1078,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	s.recordClientMessage(plain.ID)
 	s.reserveAppContextAfter(plain.Context)
 	s.traceClient(FrameKindEncrypted, plain)
-	slog.Info("v2 bap encrypted message",
+	slog.Debug("v2 bap encrypted message",
 		"session_id", s.id,
 		"id", fmt.Sprintf("0x%04x", plain.ID),
 		"context", plain.Context,
@@ -1102,8 +1106,9 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		if handled, err := s.handleLocalIdentityLookup(ctx, plain); handled || err != nil {
 			return err
 		}
-		if !IsKnownIdentityLookupRequestLen(len(plain.Payload)) {
-			return fmt.Errorf("unsupported identity lookup payload length %d", len(plain.Payload))
+		names, err := ParseIdentityLookupNames(plain.Payload)
+		if err != nil {
+			return err
 		}
 		account, _, err := s.accountProjectionState(ctx)
 		if err != nil {
@@ -1113,7 +1118,18 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		if err != nil {
 			return err
 		}
-		payload := NewIdentityLookupStatus(plain.Payload, parentKey).Marshal()
+		// Without the shared Tower this server knows only the caller. Answer
+		// every entry; a named peer other than the caller has no identity here.
+		s.mu.Lock()
+		self := s.localOnlineName
+		s.mu.Unlock()
+		keys := make([]uint64, len(names))
+		for i, name := range names {
+			if self == "" || name == self {
+				keys[i] = parentKey
+			}
+		}
+		payload := NewIdentityLookupStatus(plain.Payload, keys...).Marshal()
 		return s.sendEncrypted(ctx, MsgIdentityLookupStatus, plain.Context, payload)
 	case MsgGeneratedRequest:
 		return s.handleGenerated(ctx, plain)
@@ -1236,7 +1252,7 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		switch token {
 		case GeneratedTokenUseRewardPackage:
 			if req, ok := ParseUseRewardPackageRequest(plain.Payload); ok {
-				slog.Info("v2 generated package-use request",
+				slog.Debug("v2 generated package-use request",
 					"session_id", s.id,
 					"context", plain.Context,
 					"package_key", fmt.Sprintf("0x%016x", req.PackageKey),
@@ -1712,6 +1728,8 @@ func (s *Session) enqueueSelectedAccountResponsesAndWait(ctx context.Context, re
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-s.connectionDone():
+		return net.ErrClosed
 	case err := <-done:
 		return err
 	}
@@ -2246,7 +2264,7 @@ func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string
 			"payload_sha256", hex.EncodeToString(sum[:]),
 			"err", parseErr)
 	} else {
-		slog.Info("v2 bap sending constructed inventory resource",
+		slog.Debug("v2 bap sending constructed inventory resource",
 			"session_id", s.id,
 			"character_id", characterID,
 			"bap_id", "0x7b",
@@ -2274,7 +2292,7 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 			return err
 		}
 		return s.pushConstructedCharacterInventory(ctx, req.CharacterID)
-	case "item_received_bundle", "quest_update_bundle", "rahool_decryption_bundle":
+	case "item_received_bundle", "quest_update_bundle":
 		var mutation InventoryMutation
 		if err := json.Unmarshal(event.Payload, &mutation); err != nil {
 			return err

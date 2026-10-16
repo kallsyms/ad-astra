@@ -18,5 +18,5 @@ func devilsCheckpointSceneLifecycle(body []byte, scene string, resume bool) ([]b
 	if !supported {
 		return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
 	}
-	return checkpointSceneLifecycleFor(body, policy, StorySensorKey{0x4786c0e0, 16, 3}, StorySensorKey{0x4786c0e0, 34, 1}, resume)
+	return checkpointSceneLifecycleFor(body, policy, StorySensorKey{storyCommonRegistry, 16, 3}, StorySensorKey{storyCommonRegistry, 34, 1}, resume)
 }

@@ -439,23 +439,22 @@ func (a *activityInstance) authoredStrikeWorldTriggerInput(ctx context.Context, 
 // allocation generation or a sensor sequence. Current settled-stream admission
 // and an enabled, explicitly opted-in controller remain mandatory.
 func authoredStrikeObjectDestructionReport(in StoryIncident, report CombatIncident) bool {
-	const emptyNameHash uint32 = 0x811c9dc5
 	attacker, victim := report.Attacker, report.Victim
 	return len(in.Events) == 2 && incidentHasEvent(in, 606) && incidentHasEvent(in, 1465) && len(in.Arguments) == 0 &&
 		report.Context.Header.Serial > 0 && attacker.ownedBy(report.Context.Header.Subject) &&
 		!attacker.Identity.Unknown00 && !attacker.Identity.Unknown01 && !attacker.Identity.Unknown02 &&
 		attacker.Identity.Unknown08 == 1 && attacker.Identity.Unknown09 == 0 && attacker.Identity.Unknown0A == 0 && attacker.Unknown0B == -1 &&
-		attacker.Identity.CombatantNameHash != nil && *attacker.Identity.CombatantNameHash == emptyNameHash &&
-		attacker.Unknown0C != nil && *attacker.Unknown0C == emptyNameHash &&
-		attacker.Unknown10 != nil && *attacker.Unknown10 == emptyNameHash &&
+		attacker.Identity.CombatantNameHash != nil && *attacker.Identity.CombatantNameHash == EmptyDefinitionHash &&
+		attacker.Unknown0C != nil && *attacker.Unknown0C == EmptyDefinitionHash &&
+		attacker.Unknown10 != nil && *attacker.Unknown10 == EmptyDefinitionHash &&
 		len(report.CompatibleTails) == 1 && report.CompatibleTails[0].Schema == 0x80803021 &&
 		!victim.Identity.Unknown00 && !victim.Identity.Unknown01 && !victim.Identity.Unknown02 &&
 		victim.Identity.Unknown08 == 0 && victim.Identity.Unknown09 == 0 && victim.Identity.Unknown0A == 6 && victim.Unknown0B == -1 &&
 		victim.CharacterKey != nil && *victim.CharacterKey == 0 &&
 		victim.Unknown20 != nil && *victim.Unknown20 == 0 && victim.Unknown28 != nil && *victim.Unknown28 == 0 &&
-		victim.Identity.CombatantNameHash != nil && *victim.Identity.CombatantNameHash == emptyNameHash &&
-		victim.Unknown0C != nil && *victim.Unknown0C == emptyNameHash &&
-		victim.Unknown10 != nil && *victim.Unknown10 != 0 && *victim.Unknown10 != emptyNameHash
+		victim.Identity.CombatantNameHash != nil && *victim.Identity.CombatantNameHash == EmptyDefinitionHash &&
+		victim.Unknown0C != nil && *victim.Unknown0C == EmptyDefinitionHash &&
+		victim.Unknown10 != nil && *victim.Unknown10 != 0 && *victim.Unknown10 != EmptyDefinitionHash
 }
 
 func authoredStrikeReportedObject(scene resolvedStrikeScene, authority map[StorySensorKey]missionSensorState, victim CombatActor) (resolvedStrikeBinding, int32, bool) {
@@ -466,7 +465,7 @@ func authoredStrikeReportedObject(scene resolvedStrikeScene, authority map[Story
 	var generation int32
 	matches := 0
 	for key, binding := range scene.bindings {
-		if binding.Family != 4 || !binding.ObjectDestructionReport || binding.ObjectToken == 0 || binding.ObjectToken == 0x811c9dc5 || binding.ObjectToken != *victim.Unknown10 {
+		if binding.Family != 4 || !binding.ObjectDestructionReport || binding.ObjectToken == 0 || binding.ObjectToken == EmptyDefinitionHash || binding.ObjectToken != *victim.Unknown10 {
 			continue
 		}
 		controller, ok := authority[key].(ObjectInitialState)

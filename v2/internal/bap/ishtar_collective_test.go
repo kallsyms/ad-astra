@@ -234,7 +234,7 @@ func TestIshtarCollectiveHUDTokensAndDropBeforeDeath(t *testing.T) {
 		for _, command := range commands {
 			if command.PlayerTokens != nil {
 				key, err := command.sensorKey("ishtar-collective")
-				if err != nil || command.Role != 1 || key != (StorySensorKey{ishtarCommon, 12, 5}) {
+				if err != nil || command.Role != 1 || key != (StorySensorKey{storyCommonRegistry, 12, 5}) {
 					t.Fatal("tokens did not update primary player", key, err)
 				}
 				expected := []uint32{}
@@ -335,7 +335,7 @@ func TestIshtarCollectiveColdSceneDoesNotSkipClearOrReturn(t *testing.T) {
 func TestIshtarCollectiveGhostAuthorizationRetriesFrozenWholeWrite(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	key := StorySensorKey{ishtarCommon, 12, 5}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
 	live.Level = 40
 	live.Core = PlayerCore{ContentOrdinal: 21, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}

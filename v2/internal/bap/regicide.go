@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	regicideCommon  uint32 = 0x4786c0e0
 	regicideMission uint32 = 0x0e42addb
 	regicideWall    uint32 = 0x71a2d9c5
 	regicideTower   uint32 = 0x9caeadd0
@@ -100,9 +99,9 @@ func regicideDefinition() activityDefinition {
 			}),
 		},
 		Checkpoints: spec.checkpointPolicy(regicideSelection, map[string]checkpointEncounter{
-			"asylum": {Scene: checkpointScenePolicy{Index: 136, Registry: regicideCommon, EntryPhaseIndex: 3},
+			"asylum": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
 				Phases: []string{"asylum", "henchmen"}},
-			"altar": {Scene: checkpointScenePolicy{Index: 104, Registry: regicideCommon, EntryPhaseIndex: 7}, Phases: []string{"oryx"}},
+			"altar": {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 7}, Phases: []string{"oryx"}},
 		}, 4*time.Second, regicideLifetime),
 	}
 }
@@ -149,7 +148,7 @@ func regicideSpec() authoredStrikeSpec {
 		{"route-11", 88}, {"route-12", 96}, {"altar", 104}, {"outro", 105}, {"route-14", 112},
 		{"route-15", 120}, {"trenchway", 128}, {"asylum", 136}, {"transept", 144}, {"mausoleum", 152}} {
 		scene := authoredStrikeScene{ID: row.id, Index: row.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: regicideCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, trigger := range regicideTriggers {
 			if trigger.Current == row.index {
@@ -185,7 +184,7 @@ func regicideInitial(scene packageSceneDefinition) ([]namedSensorInitialState, [
 	life := regicideLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{regicideCommon, regicideMission, regicideWall, regicideTower, regicideGateway,
+		Registries: []uint32{storyCommonRegistry, regicideMission, regicideWall, regicideTower, regicideGateway,
 			regicideBridge, regicideOuter, regicideAltar, regicideSpawn}, Lifetime: life,
 	})
 	if err != nil {
@@ -273,7 +272,7 @@ func regicideObjective(id string, state map[string]any) ([]storySensorCommand, e
 			if current := regicideCurrent(state); current >= 0 {
 				life.MapBubble = current >> 3
 			}
-			commands = append(commands, storySensorCommand{Role: 1, Registry: regicideCommon,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry,
 				Name: "lifetime", Family: 16, State: life})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: regicideMission,

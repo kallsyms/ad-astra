@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	theArchiveCommon  uint32 = 0x4786c0e0
 	theArchiveMission uint32 = 0xfca39099
 	theArchiveHall    uint32 = 0x419dfb5d
 	theArchiveVault   uint32 = 0xc627cf0b
@@ -57,8 +56,8 @@ func theArchiveDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(theArchiveSelection, map[string]checkpointEncounter{
-		"hall":  {Scene: checkpointScenePolicy{Index: 0, Registry: theArchiveCommon, EntryPhaseIndex: 1}, Phases: []string{"clear-hall"}},
-		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: theArchiveCommon, EntryPhaseIndex: 3, SpawnPointName: theArchiveVaultSpawn}, Phases: []string{"defend"}},
+		"hall":  {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"clear-hall"}},
+		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnPointName: theArchiveVaultSpawn}, Phases: []string{"defend"}},
 	}, 4*time.Second, theArchiveLifetime)
 	return definition
 }
@@ -74,7 +73,7 @@ func theArchiveSpec() authoredStrikeSpec {
 			id = "vault"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: theArchiveCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, interaction := range theArchiveInteractions {
 			if interaction.Map == mapBubble {
@@ -142,7 +141,7 @@ func theArchivePlayerTokens(id string) storySensorCommand {
 			tokens = append(tokens, interaction.Token)
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: theArchiveCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 func theArchiveDoor(target float32) storySensorCommand {
@@ -156,7 +155,7 @@ func theArchiveInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 	life := theArchiveLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{theArchiveCommon, theArchiveMission, theArchiveHall, theArchiveVault}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, theArchiveMission, theArchiveHall, theArchiveVault}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -213,7 +212,7 @@ func theArchiveObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Archive objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: theArchiveCommon, Name: "lifetime", Family: 16, State: theArchiveLifetime(selected.Phase)}, theArchivePlayerTokens(id)}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: theArchiveLifetime(selected.Phase)}, theArchivePlayerTokens(id)}
 	for _, objective := range theArchiveObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == presentationID {

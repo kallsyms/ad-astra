@@ -38,6 +38,10 @@ func (a *activityInstance) scheduleMissionDeadline(ctx context.Context, next *mi
 // retries its durable outbox through Dispatch's duplicate-event handling.
 // A newer deadline or retired activity invalidates either retry via generation.
 func (a *activityInstance) armMissionDeadline(ctx context.Context, next *missionDeadline, rearm func(context.Context), delay, retry time.Duration) {
+	// Any participant's request can arm the shared deadline. Its connection
+	// may close first; retirement, generation and RequiredStreams already bound
+	// the timer, so it must not inherit that request's cancellation.
+	ctx = context.WithoutCancel(ctx)
 	a.missionTimerID = next.Event.ID
 	generation := a.missionTimerGeneration
 	a.missionTimer = time.AfterFunc(delay, func() {

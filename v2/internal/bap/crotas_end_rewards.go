@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -27,13 +26,13 @@ func (a *activityInstance) awardCrotaEncounter(ctx context.Context, command game
 	if main == nil || main.missionInstance() != a {
 		return fmt.Errorf("raid award investment stream unavailable")
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("raid award owner unavailable")
 	}
 	store := primary.server.Store
 	eventID := "encounter-reward/" + command.Objective
-	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, eventID, owner[1])
+	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, eventID, ownerCharacter)
 	if err != nil {
 		return err
 	}
@@ -44,15 +43,15 @@ func (a *activityInstance) awardCrotaEncounter(ctx context.Context, command game
 		if command.IssuedAtUnixMilli <= 0 {
 			return fmt.Errorf("raid reward command lacks durable earned time")
 		}
-		character, err := store.Character(ctx, owner[1])
+		character, err := store.Character(ctx, ownerCharacter)
 		if err != nil {
 			return err
 		}
-		credits, err := investment.CrotaEncounterRewards(a.id, owner[1], character.Class, command.Objective, a.kind == "crotas-end-hard")
+		credits, err := investment.CrotaEncounterRewards(a.id, ownerCharacter, character.Class, command.Objective, a.kind == "crotas-end-hard")
 		if err != nil {
 			return err
 		}
-		award := db.ActivityAward{InstanceID: a.id, EventID: eventID, AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: command.IssuedAtUnixMilli, QueueStacksOnOverflow: true}
+		award := db.ActivityAward{InstanceID: a.id, EventID: eventID, AccountID: ownerAccount, CharacterID: ownerCharacter, CompletedAtUnixMilli: command.IssuedAtUnixMilli, QueueStacksOnOverflow: true}
 		for _, credit := range credits {
 			bundle := db.WeeklyAward{PolicySlot: credit.Slot}
 			for _, item := range credit.Items {
@@ -73,5 +72,5 @@ func (a *activityInstance) awardCrotaEncounter(ctx context.Context, command game
 			return err
 		}
 	}
-	return main.pushInventoryAndHistory(ctx, owner[1], receipt.CompletedHistory)
+	return main.pushInventoryAndHistory(ctx, ownerCharacter, receipt.CompletedHistory)
 }

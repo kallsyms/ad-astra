@@ -1,8 +1,11 @@
 package bap
 
 import (
+	"cmp"
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 )
 
 // C06 uses the sensed schemas declared by the native package descriptors.
@@ -14,6 +17,17 @@ type StorySensorKey struct {
 	Variant int    `json:"variant"`
 	Index   int    `json:"index"`
 }
+
+// compareStorySensorKeys orders keys by registry, family and index, giving
+// map-derived sensor streams a deterministic wire order.
+func compareStorySensorKeys(a, b StorySensorKey) int {
+	return cmp.Or(cmp.Compare(a.Key, b.Key), cmp.Compare(a.Variant, b.Variant), cmp.Compare(a.Index, b.Index))
+}
+
+func sortedStorySensorKeys[V any](m map[StorySensorKey]V) []StorySensorKey {
+	return slices.SortedFunc(maps.Keys(m), compareStorySensorKeys)
+}
+
 type StoryValue struct {
 	Schema   uint32    `json:"schema"`
 	Bool     bool      `json:"bool,omitempty"`

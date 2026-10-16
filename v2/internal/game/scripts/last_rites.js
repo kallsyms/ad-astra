@@ -118,7 +118,7 @@
         common.refreshCarryAuthorization(ctx);
         restore();
     });
-    ctx.on("strike.carry.required.dead", function(event) {
+    ctx.on("strike.carry.batch-complete", function(event) {
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "lens" || ctx.state.huskDelivered) return;
         common.recoverRequiredCarry(ctx, event, "husk");
     });

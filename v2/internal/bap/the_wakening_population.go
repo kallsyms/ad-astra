@@ -187,9 +187,9 @@ func theWakeningPopulation(id string, snapshot map[string]any) ([]storySensorCom
 			}
 		}
 		return append(commands,
-			theWakeningGate(wakeningTemple, "o_gate_intro", true),
-			theWakeningGate(wakeningTemple, "o_gate_blocker", true),
-			theWakeningGate(wakeningTemple, "o_gate_exit", id == "temple-open"),
+			objectDeviceMotion(wakeningTemple, "o_gate_intro", true),
+			objectDeviceMotion(wakeningTemple, "o_gate_blocker", true),
+			objectDeviceMotion(wakeningTemple, "o_gate_exit", id == "temple-open"),
 			theWakeningTrigger(wakeningPhase, "moon_m7_phase_launchtubes.sp_objective_goto._player_trigger", id == "temple")), nil
 	}
 	if id == "grave" || id == "grave-open" {
@@ -198,7 +198,7 @@ func theWakeningPopulation(id string, snapshot map[string]any) ([]storySensorCom
 		}
 		for _, name := range []string{"o_gate_intro", "o_gate_rush", "o_gate_selection", "o_gate_selection_b"} {
 			open := name == "o_gate_intro" || name == "o_gate_rush" || id == "grave-open"
-			commands = append(commands, theWakeningGate(wakeningGrave, name, open))
+			commands = append(commands, objectDeviceMotion(wakeningGrave, name, open))
 		}
 		return commands, nil
 	}

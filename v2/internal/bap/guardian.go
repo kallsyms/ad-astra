@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -201,7 +202,15 @@ func (s *Session) deliverGuardianWeapon(ctx context.Context, req SelectedAccount
 	return nil
 }
 
-func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) error {
+func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) (err error) {
+	// As for other generated missions, an input that meets a pending or
+	// superseded publication is deferred: retained demand resumes on later
+	// traffic. Returning it would close the connection as a protocol error.
+	defer func() {
+		if errors.Is(err, errStoryStreamPending) {
+			err = nil
+		}
+	}()
 	if req.Kind == SAJoinRequest {
 		if _, err := s.handleSelectedAccountCore(ctx, req); err != nil {
 			return err

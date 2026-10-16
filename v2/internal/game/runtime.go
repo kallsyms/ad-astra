@@ -110,6 +110,9 @@ type Instance struct {
 	legacySeen []string
 	memorySeen map[string]bool
 	now        func() time.Time
+	// bindErr is the last bind failure. A partially bound VM would commit
+	// events that no handler processed, so Dispatch rebinds or refuses them.
+	bindErr error
 }
 
 // Open preserves the existing activity API using trusted built-in capabilities.
@@ -205,7 +208,8 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 	}
 	return i, nil
 }
-func (i *Instance) bind() error {
+func (i *Instance) bind() (err error) {
+	defer func() { i.bindErr = err }()
 	i.vm = goja.New()
 	i.vm.SetMaxCallStackSize(128)
 	i.vm.SetTimeSource(func() time.Time { return time.Unix(0, 0) })
@@ -326,6 +330,14 @@ func (i *Instance) bounded(run func() error) error {
 func clone[T any](v T) T               { b, _ := json.Marshal(v); var out T; _ = json.Unmarshal(b, &out); return out }
 func (i *Instance) Snapshot() Snapshot { i.mu.Lock(); defer i.mu.Unlock(); return clone(i.snapshot) }
 
+// Authorizes reports whether a command is within this instance's declared
+// capabilities, including amount bounds. Delivery uses it to recheck durable
+// pending commands against the same definition that admitted them. The
+// authority is fixed at construction, so this is safe inside Drain's callback.
+func (i *Instance) Authorizes(c Command) error {
+	return i.authority.validate(c)
+}
+
 // EventSeen reads this instance's receipt authority without dispatching an event
 // or changing its state. Older receipts remain authoritative after the small
 // snapshot cache rolls over, including in instances without a durable store.
@@ -403,6 +415,11 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 	}
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if i.bindErr != nil {
+		if err := i.bind(); err != nil {
+			return fmt.Errorf("mission script unavailable: %w", err)
+		}
 	}
 	next := clone(i.snapshot)
 	i.emitted = nil

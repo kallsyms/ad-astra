@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	dreadPatrolCommon  uint32 = 0x4786c0e0
 	dreadPatrolMission uint32 = 0x2fe3797f
 	dreadPatrolHunt    uint32 = 0x9eb9d975
 	dreadPatrolBoss    uint32 = 0x08c75240
@@ -64,13 +63,13 @@ func dreadPatrolDefinition() activityDefinition {
 			}),
 		},
 		Checkpoints: spec.checkpointPolicy(dreadPatrolSelection, map[string]checkpointEncounter{
-			"hull": {Scene: checkpointScenePolicy{Index: 8, Registry: dreadPatrolCommon, EntryPhaseIndex: 0},
+			"hull": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0},
 				Phases: []string{"plant0", "scout"}},
-			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: dreadPatrolCommon, EntryPhaseIndex: 1},
+			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 				Phases: []string{"plant1", "race"}},
-			"souls": {Scene: checkpointScenePolicy{Index: 72, Registry: dreadPatrolCommon, EntryPhaseIndex: 3},
+			"souls": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
 				Phases: []string{"plant2"}},
-			"trench": {Scene: checkpointScenePolicy{Index: 128, Registry: dreadPatrolCommon, EntryPhaseIndex: 4},
+			"trench": {Scene: checkpointScenePolicy{Index: 128, Registry: storyCommonRegistry, EntryPhaseIndex: 4},
 				Phases: []string{"hunt"}},
 		}, 4*time.Second, dreadPatrolLifetime),
 	}
@@ -124,7 +123,7 @@ func dreadPatrolSpec() authoredStrikeSpec {
 			id = "mausoleum"
 		}
 		scene := authoredStrikeScene{ID: id, Index: bubble * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: dreadPatrolCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, beacon := range dreadPatrolBeacons {
 			if beacon.MapBubble == bubble {
@@ -184,7 +183,7 @@ func dreadPatrolInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := dreadPatrolLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{dreadPatrolCommon, dreadPatrolMission, dreadPatrolHunt}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, dreadPatrolMission, dreadPatrolHunt}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -247,7 +246,7 @@ func dreadPatrolObjective(state map[string]any) []storySensorCommand {
 	if current := dreadPatrolCurrent(state); current >= 0 {
 		life.MapBubble = current / 8
 	}
-	return append(commands, storySensorCommand{Role: 1, Registry: dreadPatrolCommon, Name: "lifetime", Family: 16, State: life})
+	return append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life})
 }
 
 func dreadPatrolEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {

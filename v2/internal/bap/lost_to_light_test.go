@@ -354,12 +354,12 @@ func TestLostToLightEveryRelicRequiresCurrentNativeParent(t *testing.T) {
 			if err := lostToLightDefinition().Mission.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
-			player, err := scene.sensorNamed(fmt.Sprintf("%08x", lostLightCommon), "players[0]", 12)
+			player, err := scene.sensorNamed(fmt.Sprintf("%08x", storyCommonRegistry), "players[0]", 12)
 			if err != nil {
 				t.Fatal(err)
 			}
 			playerKey, _ := player.sensorKey()
-			core.Admission = &ActivityAdmissionLayout{Registry: lostLightCommon, FirstPlayer: player.Index, PlayerSlots: 20}
+			core.Admission = &ActivityAdmissionLayout{Registry: storyCommonRegistry, FirstPlayer: player.Index, PlayerSlots: 20}
 			core.MissionAuthority[playerKey] = missionPlayerState{initialPlayerSensorState(0x2000000011f35ec8)}
 			var pickup StorySensorKey
 			for key, binding := range resolved[relic.Map*8].bindings {
@@ -370,7 +370,7 @@ func TestLostToLightEveryRelicRequiresCurrentNativeParent(t *testing.T) {
 			core.MissionAuthority[pickup] = ObjectInitialState{Enabled: true, Generation: 7, Arguments: []ObjectInitialArgument{{ReportBoundEntity: true}}}
 			witness := map[string]any{"hasLiveEntity": true, "hasParent": true, "generation": float64(7), "authorityGeneration": float64(7),
 				"parentCharacterKey": "2000000011f35ec8", "parentPlayerSensor": map[string]any{
-					"registry": float64(lostLightCommon), "family": float64(12), "index": float64(player.Index)}}
+					"registry": float64(storyCommonRegistry), "family": float64(12), "index": float64(player.Index)}}
 			id := resolved[relic.Map*8].ID
 			state := map[string]any{"scene": id, "phase": fmt.Sprintf("door-%d", relic.Door), "delivered": map[string]any{},
 				"carryRevisions": map[string]any{relic.ID: float64(2)}, "objects": map[string]any{relic.ID: witness}}
@@ -380,7 +380,7 @@ func TestLostToLightEveryRelicRequiresCurrentNativeParent(t *testing.T) {
 				t.Fatal("current parent failed exact holder authorization", commands, err)
 			}
 			predicate := commands[0].State.(ObjectFilterState).Predicates
-			if len(predicate) != 1 || predicate[0] != (PlayerSensorReferenceFilterPredicate{Player: SensorReference{lostLightCommon, 12, int16(player.Index)}}) {
+			if len(predicate) != 1 || predicate[0] != (PlayerSensorReferenceFilterPredicate{Player: SensorReference{storyCommonRegistry, 12, int16(player.Index)}}) {
 				t.Fatal("deposit filter used a token or guessed player")
 			}
 			for _, negative := range []struct {

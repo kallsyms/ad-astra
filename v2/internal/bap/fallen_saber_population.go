@@ -3,7 +3,6 @@ package bap
 import "fmt"
 
 const (
-	saberCommon        uint32 = 0xf29221f5
 	saberScenario      uint32 = 0xcb4a0b0c
 	saberWarsat        uint32 = 0x3e36929d
 	saberBunker        uint32 = 0x31978f1d

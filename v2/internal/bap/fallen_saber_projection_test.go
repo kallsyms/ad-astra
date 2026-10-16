@@ -78,7 +78,7 @@ func TestFallenSaberNativeMotionChannelAndInitialSafety(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{key: initial.State}}
-	opened, err := core.deviceControllerTargetState(key, saberDeviceDoor(saberWarsat, initial.Name, true).DeviceTargets)
+	opened, err := core.deviceControllerTargetState(key, deviceControllerMotion(saberWarsat, initial.Name, true).DeviceTargets)
 	if err != nil {
 		t.Fatal(err)
 	}

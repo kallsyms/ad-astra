@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	cerberusCommon      uint32 = 0x4786c0e0
 	cerberusMission     uint32 = 0x3637bb69
 	cerberusIronLine    uint32 = 0x8f0e5f60
 	cerberusTrenchworks uint32 = 0x70def2b4
@@ -81,7 +80,7 @@ func cerberusSpec() authoredStrikeSpec {
 			name = "land-tank"
 		}
 		scene := authoredStrikeScene{ID: name, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: cerberusCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if mapBubble == 14 {
 			// This object belongs to the independently admitted current world.
 			// The primary scene and character still own strike progression.
@@ -121,7 +120,7 @@ func cerberusSpec() authoredStrikeSpec {
 
 func cerberusInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{cerberusCommon, cerberusMission, cerberusIronLine, cerberusTrenchworks, cerberusLandTank},
+		Registries: []uint32{storyCommonRegistry, cerberusMission, cerberusIronLine, cerberusTrenchworks, cerberusLandTank},
 		Lifetime:   cerberusLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -155,7 +154,7 @@ func cerberusGarage(enabled bool) []storySensorCommand {
 	return []storySensorCommand{
 		{Role: 2, Registry: cerberusMesaWorld, Name: "pf_obj_mesa_garage_placement._object_filter", Family: 33, State: interactionTokenFilter(cerberusGarageToken)},
 		{Role: 2, Registry: cerberusMesaWorld, Name: "pf_obj_mesa_garage_placement._object", Family: 4, State: state},
-		{Role: 1, Registry: cerberusCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 }
 
@@ -252,7 +251,7 @@ func cerberusObjective(id string) ([]storySensorCommand, error) {
 	if !ok {
 		return nil, fmt.Errorf("unknown Cerberus objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: cerberusCommon, Name: "lifetime", Family: 16, State: cerberusLifetime(active.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: cerberusLifetime(active.Phase)}}
 	for _, name := range slices.Sorted(maps.Keys(cerberusObjectives)) {
 		candidate := cerberusObjectives[name]
 		state := initialPlayerObjectiveState()

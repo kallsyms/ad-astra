@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	swordCrotaCommon  uint32 = 0x4786c0e0
 	swordCrotaMission uint32 = 0xbd2ad5ae
 	swordCrotaHelper  uint32 = 0x861cc3e2
 	swordCrotaRoom    uint32 = 0x502ef696
@@ -67,7 +66,7 @@ func swordCrotaSpec() authoredStrikeSpec {
 			id = "gatehouse"
 		}
 		scene := authoredStrikeScene{ID: id, Index: index * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: swordCrotaCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		if index == 2 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "banuk", Role: 2, Catalog: "moon_world",
@@ -103,7 +102,7 @@ func swordCrotaInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := swordCrotaLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{swordCrotaCommon, swordCrotaMission, swordCrotaHelper, swordCrotaRoom},
+		Registries: []uint32{storyCommonRegistry, swordCrotaMission, swordCrotaHelper, swordCrotaRoom},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -163,7 +162,7 @@ func swordCrotaObjectiveCommands(id string, snapshot map[string]any) ([]storySen
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Sword of Crota objective %s", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: swordCrotaCommon, Name: "lifetime", Family: 16,
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
 		State: swordCrotaLifetime(selected.Phase)}}
 	for _, objective := range swordCrotaObjectives {
 		state := initialPlayerObjectiveState()

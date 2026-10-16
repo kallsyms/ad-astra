@@ -115,25 +115,25 @@ func siegeOfTheWarmindWatch(invulnerable bool) []storySensorCommand {
 }
 
 func siegeOfTheWarmindActiveCore() []storySensorCommand {
-	return []storySensorCommand{siegeOfTheWarmindDoor(siegeWarmindHall, "o_door_core", true),
+	return []storySensorCommand{objectDeviceMotion(siegeWarmindHall, "o_door_core", true),
 		siegeOfTheWarmindTrigger("console", false),
-		siegeOfTheWarmindDoor(siegeWarmindBoss, "o_core_lights", true),
-		siegeOfTheWarmindDoor(siegeWarmindBoss, "o_rasputin_controls", true),
-		siegeOfTheWarmindDoor(siegeWarmindBoss, "o_door_minions01", true),
-		siegeOfTheWarmindDoor(siegeWarmindBoss, "o_door_minions02", true)}
+		objectDeviceMotion(siegeWarmindBoss, "o_core_lights", true),
+		objectDeviceMotion(siegeWarmindBoss, "o_rasputin_controls", true),
+		objectDeviceMotion(siegeWarmindBoss, "o_door_minions01", true),
+		objectDeviceMotion(siegeWarmindBoss, "o_door_minions02", true)}
 }
 
 func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	if id == "bunker" || id == "bunker-open" {
 		return []storySensorCommand{siegeOfTheWarmindTrigger("bunker", id == "bunker"),
-			siegeOfTheWarmindDoor(siegeWarmindVendor, "o_door", id == "bunker-open")}, nil
+			objectDeviceMotion(siegeWarmindVendor, "o_door", id == "bunker-open")}, nil
 	}
 	if id == "hall" || id == "control" {
 		commands, err := siegeOfTheWarmindCohorts(id, snapshot, false)
 		return append(commands, siegeOfTheWarmindTrigger("console", false)), err
 	}
 	if id == "console" {
-		return []storySensorCommand{siegeOfTheWarmindDoor(siegeWarmindHall, "o_door_core", true),
+		return []storySensorCommand{objectDeviceMotion(siegeWarmindHall, "o_door_core", true),
 			siegeOfTheWarmindTrigger("console", true)}, nil
 	}
 	if id == "intro" {

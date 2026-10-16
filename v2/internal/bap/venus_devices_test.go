@@ -67,9 +67,9 @@ func TestVenusDeviceControllersMoveChannelZeroAndPreserveRetryRevisions(t *testi
 		initialize func(packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error)
 		change     func(uint32, string, bool) storySensorCommand
 	}{
-		{"sunless-cell", 136, sunlessAsylum, "pandora_cell_door_device", sunlessCellInitialize, sunlessCellDevice},
-		{"shield-brothers", 96, shieldHoldDoors, "deck_door_device", shieldBrothersInitialize, shieldBrothersDevice},
-		{"echo-chamber", 168, echoSouthern, "d_door[0]", echoChamberInitialize, echoChamberDevice},
+		{"sunless-cell", 136, sunlessAsylum, "pandora_cell_door_device", sunlessCellInitialize, deviceControllerMotion},
+		{"shield-brothers", 96, shieldHoldDoors, "deck_door_device", shieldBrothersInitialize, deviceControllerMotion},
+		{"echo-chamber", 168, echoSouthern, "d_door[0]", echoChamberInitialize, deviceControllerMotion},
 	} {
 		t.Run(trial.catalog, func(t *testing.T) {
 			scene, err := destinationPackageScene(trial.catalog, trial.mapIndex)

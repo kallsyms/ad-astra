@@ -107,7 +107,7 @@ func shadowThiefContinuity(actor shadowFixedActor, enabled bool) []storySensorCo
 	// It preserves native amount/scaling and parent damage-interface routing;
 	// the exact carried health still requires a native recipient spot-check.
 	return []storySensorCommand{
-		shadowThiefCommand(actor.Registry, actor.Filter, 33, ObjectFilterState{Predicates: predicates}),
-		shadowThiefCommand(actor.Registry, actor.Holder, 24, HolderSensorState{Filter: filter}),
+		primarySensorCommand(actor.Registry, actor.Filter, 33, ObjectFilterState{Predicates: predicates}),
+		primarySensorCommand(actor.Registry, actor.Holder, 24, HolderSensorState{Filter: filter}),
 	}
 }

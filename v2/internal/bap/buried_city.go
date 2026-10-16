@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	buriedCityCommon    uint32 = 0x4786c0e0
 	buriedCityMission   uint32 = 0xd3b45b3e
 	buriedCityShared    uint32 = 0xc588d132
 	buriedCityHollows   uint32 = 0x4b13d95c
@@ -63,9 +62,9 @@ func buriedCityDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsBuriedCityActivity, map[string]checkpointEncounter{
-		"atrium": {Scene: checkpointScenePolicy{Index: 0, Registry: buriedCityCommon, EntryPhaseIndex: 3},
+		"atrium": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
 			Phases: []string{"office", "atrium"}},
-		"penthouse": {Scene: checkpointScenePolicy{Index: 136, Registry: buriedCityCommon, EntryPhaseIndex: 6},
+		"penthouse": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 6},
 			Phases: []string{"room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major"}},
 	}, 4*time.Second, buriedCityLifetime)
 	return definition
@@ -118,7 +117,7 @@ func buriedCitySpec() authoredStrikeSpec {
 			id = "penthouse"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: buriedCityCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range buriedCityTriggers {
 			if trigger.Map == mapBubble {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry,
@@ -162,7 +161,7 @@ func buriedCitySpec() authoredStrikeSpec {
 }
 
 func buriedCityInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
-	registries := []uint32{buriedCityCommon, buriedCityMission, buriedCityShared}
+	registries := []uint32{storyCommonRegistry, buriedCityMission, buriedCityShared}
 	if scene.MapBubble == 0 {
 		registries = append(registries, buriedCityAtrium)
 	} else if scene.MapBubble == 17 {
@@ -233,7 +232,7 @@ func buriedCityPlayerTokens(id string) storySensorCommand {
 			tokens = append(tokens, interaction.Token)
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: buriedCityCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 type buriedCityObjective struct {
@@ -267,7 +266,7 @@ func buriedCityObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Buried City objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: buriedCityCommon, Name: "lifetime", Family: 16, State: buriedCityLifetime(selected.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: buriedCityLifetime(selected.Phase)}}
 	for _, objective := range buriedCityObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {

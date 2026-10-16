@@ -217,3 +217,39 @@ func TestImportedVaultTransfersKeepReferenceOwnershipAndRolls(t *testing.T) {
 		}
 	}
 }
+
+// A currency already earned on this server keeps its balance. The import
+// result must say so instead of counting the Bungie balance as imported.
+func TestAccountImportReportsRetainedLocalCurrencyBalance(t *testing.T) {
+	ctx := context.Background()
+	root, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "account.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	a, err := root.ResolveRPCNAccount(ctx, "issuer", "a", "Alice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, _ := root.WithAccount(ctx, a.ID)
+	const glimmer = 3159615086
+	if _, err := s.db.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?)`, a.ID, glimmer, 500); err != nil {
+		t.Fatal(err)
+	}
+	result, err := s.ImportBungieCharacter(ctx, accountImportSnapshot(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.ImportedCurrencies != 1 || len(result.Warnings) == 0 {
+		t.Fatal("retained local balance was reported as imported", result.ImportedCurrencies, result.Warnings)
+	}
+	currencies, err := s.AccountCurrencies(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, currency := range currencies {
+		if currency.Hash == glimmer && currency.Value != 500 {
+			t.Fatal("local balance changed", currency.Value)
+		}
+	}
+}

@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -52,7 +51,7 @@ func newCityArrivalState(core *selectedAccountCore) (*cityArrivalState, error) {
 	if core.MissionAuthority == nil {
 		core.MissionAuthority = make(map[StorySensorKey]missionSensorState)
 	}
-	core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}] = state.Lifetime
+	core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = state.Lifetime
 	for i, key := range state.Keys {
 		core.MissionAuthority[key] = state.Movies[i]
 	}
@@ -84,28 +83,28 @@ func (state *cityArrivalState) records(core *selectedAccountCore, reset bool) (m
 		records[state.Keys[i]] = record
 	}
 	lifetime := state.Lifetime
-	if published, ok := core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}].(ActivityLifetimeState); ok {
+	if published, ok := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState); ok {
 		lifetime = published
 	}
 	life, err := missionCommandRecord(lifetime, reset)
 	if err != nil {
 		return nil, err
 	}
-	records[StorySensorKey{0x4786c0e0, 16, 3}] = life
+	records[StorySensorKey{storyCommonRegistry, 16, 3}] = life
 	// Cinematic activities have empty statistics vectors, unlike combat.
 	// The admitted clock reference is retained with the owned scoreboard.
 	board := initialActivityScoreboard([20]uint64{core.Join.Identity.CharacterKey}, core.Definition.HasGameplayStatistics)
 	// Cinematic defaults apply only until this activity owns a scoreboard.
 	// Reinitializing a client scene must retain committed statistics/rewards;
 	// the cinematic and lifetime records above remain owned by this policy.
-	if retained, ok := core.MissionAuthority[StorySensorKey{0x4786c0e0, 15, 0}].(ActivityScoreboard); ok {
+	if retained, ok := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 15, 0}].(ActivityScoreboard); ok {
 		board = retained
 	}
 	record, err := board.marshal(reset)
 	if err != nil {
 		return nil, err
 	}
-	records[StorySensorKey{0x4786c0e0, 15, 0}] = record
+	records[StorySensorKey{storyCommonRegistry, 15, 0}] = record
 	return records, nil
 }
 func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowledged bool) (bool, error) {
@@ -116,7 +115,7 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 		state.StartAcknowledged = true
 	}
 	ready, started := false, false
-	if player, ok := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]; ok && player.PlayerState != nil {
+	if player, ok := core.Senses[StorySensorKey{storyCommonRegistry, 12, 5}]; ok && player.PlayerState != nil {
 		metadata := player.PlayerState.Core
 		ready = metadata.ContentOrdinal == 3 && metadata.Ready()
 		started = ready && metadata.Started()
@@ -126,7 +125,7 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 	// Only cinematic activation depends on the successfully applied load.
 	if state.Phase == 0 && ready && state.Lifetime.Phase == ActivityLifetimeInitial {
 		state.Lifetime.Phase = ActivityLifetimeReady
-		core.observeCityState(StorySensorKey{0x4786c0e0, 16, 3}, state.Lifetime)
+		core.observeCityState(StorySensorKey{storyCommonRegistry, 16, 3}, state.Lifetime)
 		changed = true
 	}
 	if core.Publication.loadPending() {
@@ -152,7 +151,7 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 			return false, err
 		}
 		if lifetimeChanged {
-			core.observeCityState(StorySensorKey{0x4786c0e0, 16, 3}, state.Lifetime)
+			core.observeCityState(StorySensorKey{storyCommonRegistry, 16, 3}, state.Lifetime)
 		}
 		core.observeCityState(state.Keys[state.Phase], *movie)
 		changed = true
@@ -316,11 +315,11 @@ func (s *Session) completeCityArrival(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid City arrival owner")
 	}
-	_, _, err = s.server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "city-arrival", AccountID: owner[0], CharacterID: owner[1], CompletedHistory: []int{41}})
+	_, _, err = s.server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "city-arrival", AccountID: ownerAccount, CharacterID: ownerCharacter, CompletedHistory: []int{41}})
 	if err != nil {
 		return err
 	}

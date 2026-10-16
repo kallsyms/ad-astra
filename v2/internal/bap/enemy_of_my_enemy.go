@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	enemyOfMyEnemyCommon  uint32 = 0x4786c0e0
 	enemyOfMyEnemyMission uint32 = 0xc4a08a41
 	enemyOfMyEnemyHull    uint32 = 0x66bd8c9f
 	enemyOfMyEnemyHold    uint32 = 0x1c988963
@@ -41,9 +40,9 @@ func enemyOfMyEnemyDefinition() activityDefinition {
 			}),
 		},
 		Checkpoints: spec.checkpointPolicy(enemyOfMyEnemySelection, map[string]checkpointEncounter{
-			"hull":      {Scene: checkpointScenePolicy{Index: 8, Registry: enemyOfMyEnemyCommon, EntryPhaseIndex: 0}, Phases: []string{"weaken"}},
-			"hold":      {Scene: checkpointScenePolicy{Index: 96, Registry: enemyOfMyEnemyCommon, EntryPhaseIndex: 1}, Phases: []string{"hold", "terminal"}},
-			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: enemyOfMyEnemyCommon, EntryPhaseIndex: 4}, Phases: []string{"contain", "echo"}},
+			"hull":      {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"weaken"}},
+			"hold":      {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"hold", "terminal"}},
+			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"contain", "echo"}},
 		}, 4*time.Second, enemyOfMyEnemyLifetime),
 	}
 }
@@ -59,7 +58,7 @@ func enemyOfMyEnemySpec() authoredStrikeSpec {
 		{"hull", 8, enemyOfMyEnemyHull}, {"hold", 96, enemyOfMyEnemyHold}, {"mausoleum", 152, enemyOfMyEnemyWall},
 	} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: enemyOfMyEnemyCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, encounter := range enemyOfMyEnemyEncounters {
 			if encounter.MapBubble*8 != route.index {
@@ -115,7 +114,7 @@ func enemyOfMyEnemyInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := enemyOfMyEnemyLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{enemyOfMyEnemyCommon, enemyOfMyEnemyMission, enemyOfMyEnemyHull, enemyOfMyEnemyHold, enemyOfMyEnemyWall},
+		Registries: []uint32{storyCommonRegistry, enemyOfMyEnemyMission, enemyOfMyEnemyHull, enemyOfMyEnemyHold, enemyOfMyEnemyWall},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -204,7 +203,7 @@ func enemyOfMyEnemyObjective(id string, state map[string]any) ([]storySensorComm
 	}
 	life := enemyOfMyEnemyLifetime(phase)
 	life.MapBubble = mapID
-	commands := []storySensorCommand{{Role: 1, Registry: enemyOfMyEnemyCommon, Name: "lifetime", Family: 16, State: life}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}}
 	// Reset every local F32 presentation, including unused authored alternatives.
 	// The next phase may be earned before its destination is actually admitted.
 	for _, controller := range scene.Sensors {

@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	willCommon      uint32 = 0x4786c0e0
 	willScenario    uint32 = 0x7edbc161
 	willTerrestrial uint32 = 0x5485bb38
 	willJovian      uint32 = 0x74d68dd5
@@ -82,7 +81,7 @@ func willOfCrotaSpec() authoredStrikeSpec {
 		} else if mapIndex == 10 {
 			id = "jovian"
 		}
-		scene := authoredStrikeScene{ID: id, Index: mapIndex * 8, Bindings: []authoredStrikeBinding{{ID: "player", Registry: willCommon, Name: "players[0]", Family: 12}}}
+		scene := authoredStrikeScene{ID: id, Index: mapIndex * 8, Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		seen := map[string]bool{}
 		for _, encounter := range willOfCrotaPopulations {
 			for _, squad := range encounter {
@@ -109,7 +108,7 @@ func willOfCrotaSpec() authoredStrikeSpec {
 
 func willOfCrotaInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{willCommon, willScenario, willTerrestrial, willJovian},
+		Registries: []uint32{storyCommonRegistry, willScenario, willTerrestrial, willJovian},
 		Lifetime:   willOfCrotaLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -154,16 +153,11 @@ func willOfCrotaDoorInitial(registry uint32, name string, open bool) storySensor
 		State: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: fields}}}}
 }
 
+// All five selected door placements instantiate80ccb1dc. Channel2 target
+// follows its shared device family; visible motion is a native trial gate.
+// Retained revisions advance on reversals, including checkpoint retries.
 func willOfCrotaDoor(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	// All five selected door placements instantiate80ccb1dc. Channel2 target
-	// follows its shared device family; visible motion is a native trial gate.
-	// Retained revisions advance on reversals, including checkpoint retries.
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
+	return objectDeviceMotion(registry, name, open)
 }
 
 func willOfCrotaEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
@@ -213,13 +207,13 @@ func willOfCrotaObjective(name string) ([]storySensorCommand, error) {
 	if !ok {
 		return nil, fmt.Errorf("unknown Will of Crota objective %q", name)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: willCommon, Name: "lifetime", Family: 16, State: willOfCrotaLifetime(selected.phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: willOfCrotaLifetime(selected.phase)}}
 	if name == "jovian" || name == "pursuit" {
 		tokens := []uint32{}
 		if name == "jovian" {
 			tokens = append(tokens, willGhostToken)
 		}
-		commands = append(commands, storySensorCommand{Role: 1, Registry: willCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+		commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
 	}
 	// Stable authored order keeps command publication deterministic.
 	for _, id := range []string{"track", "terrestrial", "fallen", "jovian", "pursuit", "omnigul"} {

@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	chamberNightCommon     uint32 = 0x4786c0e0
 	chamberNightMission    uint32 = 0x916e81ae
 	chamberNightHelper     uint32 = 0xf385d0ca
 	chamberNightHellmouth  uint32 = 0xbb01bfea
@@ -91,7 +90,7 @@ func chamberNightSpec() authoredStrikeSpec {
 			id = "grave"
 		}
 		scene := authoredStrikeScene{ID: id, Index: index * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: chamberNightCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		if index == 2 {
 			for _, crack := range chamberNightCracks {
@@ -126,7 +125,7 @@ func chamberNightSpec() authoredStrikeSpec {
 	// Movie ownership has its own current manager and cannot borrow Temple's
 	// Ready/Started. Its player binding uses the source common layout.
 	spec.Scenes = append(spec.Scenes, authoredStrikeScene{ID: "gate-movie", Index: 25,
-		Bindings: []authoredStrikeBinding{{ID: "player", Registry: chamberNightCommon, Name: "players[0]", Family: 12}}})
+		Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}})
 	return spec
 }
 
@@ -160,7 +159,7 @@ func chamberNightInitial(scene packageSceneDefinition) ([]namedSensorInitialStat
 	life := chamberNightLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{chamberNightCommon, chamberNightMission, chamberNightHelper, chamberNightTemple, chamberNightRitual, chamberNightGrave},
+		Registries: []uint32{storyCommonRegistry, chamberNightMission, chamberNightHelper, chamberNightTemple, chamberNightRitual, chamberNightGrave},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -261,8 +260,8 @@ func chamberNightObjectiveCommands(id string, snapshot map[string]any) ([]storyS
 		tokens = append(tokens, chamberNightShardToken)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: chamberNightCommon, Name: "lifetime", Family: 16, State: chamberNightLifetime(selected.Phase)},
-		{Role: 1, Registry: chamberNightCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: chamberNightLifetime(selected.Phase)},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 	for _, objective := range chamberNightObjectives {
 		state := initialPlayerObjectiveState()

@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	rulingHouseCommon   uint32 = 0x4786c0e0
 	rulingHouseMission  uint32 = 0x0f0a7e94
 	rulingHouseGrottos  uint32 = 0x99f4fbfa
 	rulingHouseRefinery uint32 = 0x61b048de
@@ -57,9 +56,9 @@ func rulingHouseDefinition() activityDefinition {
 		},
 	}
 	d.Checkpoints = spec.checkpointPolicy(rulingHouseSelection, map[string]checkpointEncounter{
-		"grottos":     {Scene: checkpointScenePolicy{Index: 120, Registry: rulingHouseCommon, EntryPhaseIndex: 0}, Phases: []string{"servitor-a"}},
-		"refinery":    {Scene: checkpointScenePolicy{Index: 152, Registry: rulingHouseCommon, EntryPhaseIndex: 1}, Phases: []string{"servitor-b"}},
-		"kings-watch": {Scene: checkpointScenePolicy{Index: 32, Registry: rulingHouseCommon, EntryPhaseIndex: 3}, Phases: []string{"barons"}},
+		"grottos":     {Scene: checkpointScenePolicy{Index: 120, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"servitor-a"}},
+		"refinery":    {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"servitor-b"}},
+		"kings-watch": {Scene: checkpointScenePolicy{Index: 32, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"barons"}},
 	}, 4*time.Second, rulingHouseLifetime)
 	return d
 }
@@ -80,7 +79,7 @@ func rulingHouseSpec() authoredStrikeSpec {
 			id = "rocketyard"
 		}
 		scene := authoredStrikeScene{ID: id, Index: m * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: rulingHouseCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if m == 15 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "grottos", Registry: rulingHouseMission,
 				Name: "phase_hive_shore.obj_m7_o1a._player_trigger", Family: 29})
@@ -112,7 +111,7 @@ func rulingHouseInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	life := rulingHouseLifetime(0)
 	life.MapBubble = scene.MapBubble
 	return authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{rulingHouseCommon, rulingHouseMission, rulingHouseGrottos, rulingHouseRefinery, rulingHouseCommand},
+		Registries: []uint32{storyCommonRegistry, rulingHouseMission, rulingHouseGrottos, rulingHouseRefinery, rulingHouseCommand},
 		Lifetime:   life, EnableTriggers: false,
 	})
 }
@@ -189,8 +188,8 @@ func rulingHouseObjectiveCommands(id string, snapshot map[string]any) ([]storySe
 		return nil, fmt.Errorf("ruling house objective %q outside a declared scene", id)
 	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: rulingHouseCommon, Name: "lifetime", Family: 16, State: life},
-		{Role: 1, Registry: rulingHouseCommon, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
 	}
 	for _, objective := range rulingHouseObjectives {
 		state := initialPlayerObjectiveState()

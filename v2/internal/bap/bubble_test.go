@@ -154,12 +154,14 @@ func TestTowerBubbleMemberReconciliationCapture(t *testing.T) {
 		state := int8(2)
 		got := b.membership(bubbleDelta{State: &state}, true)
 		if !bytes.Equal(got, want.Body) {
-			for i := range got {
-				if i >= len(want.Body) || got[i] != want.Body[i] {
-					t.Errorf("frame %d differs at %#x: got %02x want %02x (length %d/%d)", tc.after, i, got[i], want.Body[i], len(got), len(want.Body))
+			first := min(len(got), len(want.Body))
+			for i := range first {
+				if got[i] != want.Body[i] {
+					first = i
 					break
 				}
 			}
+			t.Errorf("frame %d differs from offset %#x (length %d, want %d)", tc.after, first, len(got), len(want.Body))
 		}
 	}
 }

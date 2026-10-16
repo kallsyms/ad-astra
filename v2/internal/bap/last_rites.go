@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	lastRitesCommon  uint32 = 0x4786c0e0
 	lastRitesMission uint32 = 0x6828d1a7
 	lastRitesAbyss   uint32 = 0x23064a8e
 	lastRitesDescent uint32 = 0x8962f2a4
@@ -78,8 +77,8 @@ func lastRitesDefinition() activityDefinition {
 			}),
 		},
 		Checkpoints: spec.checkpointPolicy(lastRitesSelection, map[string]checkpointEncounter{
-			"abyss": {Scene: checkpointScenePolicy{Index: 0, Registry: lastRitesCommon, EntryPhaseIndex: 0}, Phases: []string{"abyss"}},
-			"lens": {Scene: checkpointScenePolicy{Index: 32, Registry: lastRitesCommon, EntryPhaseIndex: 1},
+			"abyss": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"abyss"}},
+			"lens": {Scene: checkpointScenePolicy{Index: 32, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 				Phases: []string{"key", "deposit", "bridge", "hallway", "funeral", "survive", "extract"}},
 		}, 4*time.Second, lastRitesLifetime),
 	}
@@ -93,7 +92,7 @@ func lastRitesSpec() authoredStrikeSpec {
 		index int32
 	}{{"abyss", 0}, {"descent", 16}, {"lens", 32}} {
 		scene := authoredStrikeScene{ID: row.id, Index: row.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: lastRitesCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		if row.id == "abyss" {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "abyss-exit", Registry: lastRitesMission,
@@ -129,19 +128,20 @@ func lastRitesSpec() authoredStrikeSpec {
 	return spec
 }
 
-func lastRitesCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
 func lastRitesInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := lastRitesLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{lastRitesCommon, lastRitesMission, lastRitesAbyss, lastRitesDescent, lastRitesBridge, lastRitesFuneral, lastRitesLens},
+		Registries: []uint32{storyCommonRegistry, lastRitesMission, lastRitesAbyss, lastRitesDescent, lastRitesBridge, lastRitesFuneral, lastRitesLens},
 		Lifetime:   life,
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	// Scene commands apply first-wins. The Husk carry setup must precede the
+	// generic per-family defaults for the same Lens objects below.
+	if scene.MapBubble == 4 {
+		commands = append(commands, lastRitesHusk(false, false)...)
 	}
 	for _, controller := range scene.Sensors {
 		key, err := controller.sensorKey()
@@ -169,27 +169,24 @@ func lastRitesInitial(scene packageSceneDefinition) ([]namedSensorInitialState, 
 			state = GhostLinkState{}
 		}
 		if state != nil {
-			commands = append(commands, lastRitesCommand(key.Key, controller.Name, controller.Variant, state))
+			commands = append(commands, primarySensorCommand(key.Key, controller.Name, controller.Variant, state))
 		}
-	}
-	if scene.MapBubble == 4 {
-		commands = append(commands, lastRitesHusk(false, false)...)
 	}
 	return annotations, commands, nil
 }
 
 func lastRitesHusk(active, delivered bool) []storySensorCommand {
-	pickup := lastRitesCommand(lastRitesMission, "lens_bridge_phase.carry_hive.carry_object", 4,
+	pickup := primarySensorCommand(lastRitesMission, "lens_bridge_phase.carry_hive.carry_object", 4,
 		ObjectInitialState{Enabled: active && !delivered, Arguments: []ObjectInitialArgument{{ReportBoundEntity: true}}})
 	pickup.Restart = delivered
 	deposit := initialFilteredInteraction(StorySensorKey{lastRitesMission, 33, 40})
 	deposit.Enabled = false
 	deposit.Arguments[0].Filter.Field2 = 1
 	return []storySensorCommand{
-		pickup, lastRitesCommand(lastRitesMission, "lens_bridge_phase.carry_hive.interact_object", 4, deposit),
-		lastRitesCommand(lastRitesMission, "lens_bridge_phase.carry_hive.carry_holder_filter", 33, ObjectFilterState{}),
-		lastRitesCommand(lastRitesMission, "lens_bridge_phase.carry_hive.o_receptacle_start", 4, ObjectInitialState{Enabled: active || delivered}),
-		lastRitesCommand(lastRitesMission, "lens_bridge_phase.carry_hive.o_receptacle_end", 4, ObjectInitialState{Enabled: active || delivered}),
+		pickup, primarySensorCommand(lastRitesMission, "lens_bridge_phase.carry_hive.interact_object", 4, deposit),
+		primarySensorCommand(lastRitesMission, "lens_bridge_phase.carry_hive.carry_holder_filter", 33, ObjectFilterState{}),
+		primarySensorCommand(lastRitesMission, "lens_bridge_phase.carry_hive.o_receptacle_start", 4, ObjectInitialState{Enabled: active || delivered}),
+		primarySensorCommand(lastRitesMission, "lens_bridge_phase.carry_hive.o_receptacle_end", 4, ObjectInitialState{Enabled: active || delivered}),
 	}
 }
 
@@ -248,7 +245,7 @@ func lastRitesObjective(id string, state map[string]any) ([]storySensorCommand, 
 	}
 	life := lastRitesLifetime(phase)
 	life.MapBubble = scene.MapBubble
-	commands := []storySensorCommand{lastRitesCommand(lastRitesCommon, "lifetime", 16, life)}
+	commands := []storySensorCommand{primarySensorCommand(storyCommonRegistry, "lifetime", 16, life)}
 	for _, controller := range scene.Sensors {
 		if controller.Key != "6828d1a7" || controller.Variant != 32 {
 			continue
@@ -257,7 +254,7 @@ func lastRitesObjective(id string, state map[string]any) ([]storySensorCommand, 
 		if controller.Name == name {
 			objective.Phase = 3
 		}
-		commands = append(commands, lastRitesCommand(lastRitesMission, controller.Name, 32, objective))
+		commands = append(commands, primarySensorCommand(lastRitesMission, controller.Name, 32, objective))
 	}
 	return commands, nil
 }

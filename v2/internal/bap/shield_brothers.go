@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	shieldCommon       uint32 = 0xf29221f5
 	shieldMission      uint32 = 0xdb5602f1
 	shieldHold         uint32 = 0xeff1b0c8
 	shieldDeck         uint32 = 0xce021118
@@ -50,8 +49,8 @@ func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x2e6a6c60, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"hold": {Scene: checkpointScenePolicy{Index: 12 * 8, Registry: shieldCommon, EntryPhaseIndex: 2}, Phases: []string{"tank", "travel"}},
-			"narthex": {Scene: checkpointScenePolicy{Index: 10 * 8, Registry: shieldCommon, EntryPhaseIndex: 5},
+			"hold": {Scene: checkpointScenePolicy{Index: 12 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"tank", "travel"}},
+			"narthex": {Scene: checkpointScenePolicy{Index: 10 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 5},
 				Phases: []string{"arena", "scan", "melee", "intermission_1", "mortar", "intermission_2", "joint"}},
 		}, 4*time.Second, shieldBrothersLifetime),
 	}
@@ -81,7 +80,7 @@ func shieldBrothersVariantSpec(shotgunQuest bool) authoredStrikeSpec {
 		index int32
 	}{{"mausoleum", 152}, {"hold", 96}, {"deck", 88}, {"narthex", 80}} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: shieldCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: strikeCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		seen := map[string]bool{}
 		for _, effect := range effects {
@@ -132,31 +131,18 @@ func shieldBrothersLifetime(phase int32) ActivityLifetimeState {
 	return state
 }
 
-func shieldBrothersCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
-func shieldBrothersDevice(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
-}
-
 func shieldBrothersScan(enabled bool) storySensorCommand {
 	state := initialFilteredInteraction(StorySensorKey{shieldMission, 33, 32})
 	state.Enabled = enabled
 	state.Arguments[0].Filter.Field2 = 1
-	command := shieldBrothersCommand(shieldMission, "overlord_crux_boss_phase.pf_interact_boss_placement._object", 4, state)
+	command := primarySensorCommand(shieldMission, "overlord_crux_boss_phase.pf_interact_boss_placement._object", 4, state)
 	command.Restart = true
 	return command
 }
 
 func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{shieldCommon, shieldMission, shieldHold, shieldDeck, shieldNarthex,
+		Registries: []uint32{strikeCommonRegistry, shieldMission, shieldHold, shieldDeck, shieldNarthex,
 			shieldHoldDoors, shieldDeckDoors, shieldNarthexDoors},
 		Lifetime: shieldBrothersLifetime(0), EnableTriggers: true,
 	})
@@ -168,7 +154,7 @@ func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 		if open {
 			target = 1
 		}
-		commands = append(commands, shieldBrothersCommand(registry, name, 22, DeviceControllerState{Channels: [3]DeviceControllerChannel{
+		commands = append(commands, primarySensorCommand(registry, name, 22, DeviceControllerState{Channels: [3]DeviceControllerChannel{
 			{Target: target, Revision: 1}, {Target: 1, Revision: 1}, {},
 		}}))
 	}
@@ -183,20 +169,20 @@ func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 		device(shieldNarthexDoors, "arena1_door_device", true)
 		device(shieldNarthexDoors, "boss1_door_device", true)
 		commands = append(commands, shieldBrothersScan(false),
-			shieldBrothersCommand(shieldMission, "overlord_crux_boss_phase.pf_interact_boss_placement._object_filter", 33,
+			primarySensorCommand(shieldMission, "overlord_crux_boss_phase.pf_interact_boss_placement._object_filter", 33,
 				ObjectFilterState{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{}}}))
 		for _, brother := range []struct {
 			name  string
 			actor int16
 		}{{"melee", 14}, {"mortar", 12}} {
 			commands = append(commands,
-				shieldBrothersCommand(shieldNarthex, "sq_boss_"+brother.name+"__boss_"+brother.name, 2, ActorSensorState{}),
-				shieldBrothersCommand(shieldNarthex, "of_"+brother.name+"_safeguard", 33,
+				primarySensorCommand(shieldNarthex, "sq_boss_"+brother.name+"__boss_"+brother.name, 2, ActorSensorState{}),
+				primarySensorCommand(shieldNarthex, "of_"+brother.name+"_safeguard", 33,
 					ObjectFilterState{Predicates: []ObjectFilterPredicate{ActorFilterPredicate{Actor: SensorReference{shieldNarthex, 2, brother.actor}}}}),
-				shieldBrothersCommand(shieldNarthex, "ho_"+brother.name+"_safeguard", 24, HolderSensorState{Filter: nullSensorReference()}))
+				primarySensorCommand(shieldNarthex, "ho_"+brother.name+"_safeguard", 24, HolderSensorState{Filter: nullSensorReference()}))
 		}
 		commands = append(commands,
-			shieldBrothersCommand(shieldNarthex, "of_ultra_health", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{
+			primarySensorCommand(shieldNarthex, "of_ultra_health", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{
 				ActorFilterPredicate{Actor: SensorReference{shieldNarthex, 2, 14}},
 				ActorFilterPredicate{Actor: SensorReference{shieldNarthex, 2, 12}},
 			}}),
@@ -241,9 +227,9 @@ func shieldBrothersObjective(id string) ([]storySensorCommand, error) {
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 				Source: nullSensorReference(), Target: SensorReference{shieldMission, 44, objective.point},
 				MapBubble: objective.bubble, Position: objective.position})
-			commands = append(commands, shieldBrothersCommand(shieldCommon, "lifetime", 16, shieldBrothersLifetime(objective.phase)))
+			commands = append(commands, primarySensorCommand(strikeCommonRegistry, "lifetime", 16, shieldBrothersLifetime(objective.phase)))
 		}
-		commands = append(commands, shieldBrothersCommand(shieldMission, objective.name, 32, state))
+		commands = append(commands, primarySensorCommand(shieldMission, objective.name, 32, state))
 	}
 	if !found {
 		return nil, fmt.Errorf("unknown Shield Brothers objective %q", id)

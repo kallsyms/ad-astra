@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"math"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -207,11 +206,11 @@ func (a *activityInstance) loadPublicEvents(ctx context.Context, s *Session) err
 	if a.publicEvents != nil {
 		return nil
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 || s.server == nil || s.server.Store == nil {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown || s.server == nil || s.server.Store == nil {
 		return fmt.Errorf("public events lack owned persistence")
 	}
-	saved, err := s.server.Store.LoadPublicEventCheckpoint(ctx, owner[0], owner[1], a.id)
+	saved, err := s.server.Store.LoadPublicEventCheckpoint(ctx, ownerAccount, ownerCharacter, a.id)
 	if err != nil {
 		return err
 	}
@@ -232,13 +231,13 @@ func (a *activityInstance) persistPublicEvents(ctx context.Context, s *Session) 
 	if state == nil || !state.dirty {
 		return nil
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
+	ownerAccount, ownerCharacter, _ := a.ownerIdentity()
 	data, err := json.Marshal(state.Events)
 	if err != nil {
 		return err
 	}
 	if err := s.server.Store.SavePublicEventCheckpoint(ctx, db.PublicEventCheckpointRequest{
-		AccountID: owner[0], CharacterID: owner[1], InstanceID: a.id, PreviousRevision: state.Revision, State: data,
+		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id, PreviousRevision: state.Revision, State: data,
 	}); err != nil {
 		return err
 	}
@@ -403,16 +402,16 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 	}
 	if event.Phase == publicEventSuccess && !event.Rewarded {
 		if event.Participated {
-			owner := strings.SplitN(a.owner, "/", 2)
+			ownerAccount, ownerCharacter, _ := a.ownerIdentity()
 			result, _, err := source.server.Store.ApplyRelicWarsatCompletion(ctx, db.RelicWarsatCompletionRequest{
-				AccountID: owner[0], CharacterID: owner[1], InstanceID: a.id,
+				AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id,
 				EventID: fmt.Sprintf("warsat/%s/%d", event.SiteID, event.Occurrence), Planet: site.Planet, CompletedAtUnixMilli: event.CompletedAt,
 			})
 			if err != nil {
 				return err
 			}
 			if len(result.GrantedKeys) > 0 {
-				if err := main.publishCurrentQuestMutation(ctx, owner[0], owner[1], result); err != nil {
+				if err := main.publishCurrentQuestMutation(ctx, ownerAccount, ownerCharacter, result); err != nil {
 					return err
 				}
 			}

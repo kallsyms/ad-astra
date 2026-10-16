@@ -104,7 +104,7 @@ func prepareGuardianStatePublication(core *selectedAccountCore, wire towerBubble
 		return &cinematicStatePublication{wire: wire}, nil
 	}
 	var entries []cinematicPhaseEntry
-	if observed, exists := core.Guardian.observed[StorySensorKey{0x4786c0e0, 16, 3}]; exists {
+	if observed, exists := core.Guardian.observed[StorySensorKey{storyCommonRegistry, 16, 3}]; exists {
 		if life, ok := observed.state.(ActivityLifetimeState); ok {
 			for _, command := range guardianPhaseEntryCommands(life) {
 				key, err := command.sensorKey("guardian")
@@ -146,7 +146,7 @@ func prepareCinematicStatePublication(core *selectedAccountCore, wire towerBubbl
 	}
 	publication.baseline = baseline
 	var stages missionPublicationStages
-	lifetimeKey := StorySensorKey{0x4786c0e0, 16, 3}
+	lifetimeKey := StorySensorKey{storyCommonRegistry, 16, 3}
 	if observed, exists := observations[lifetimeKey]; exists {
 		previous, previousOK := baseline[lifetimeKey].(ActivityLifetimeState)
 		next, nextOK := observed.state.(ActivityLifetimeState)

@@ -129,7 +129,7 @@ func offlineLegacyInventory(entry *OfflineMission) error {
 		}
 		add("dock-boss-started", 1, StorySensorKey{0x062dd95d, 29, 16}, "guardian.boss.started")
 		add("ghost-acknowledgement", 1, StorySensorKey{0xfc0e45a3, 4, 0}, "guardianGhostStateAcknowledged")
-		add("ship-player", 1, StorySensorKey{0x4786c0e0, 12, 5}, "guardian-final-load-admission")
+		add("ship-player", 1, StorySensorKey{storyCommonRegistry, 12, 5}, "guardian-final-load-admission")
 		sources = []string{"guardian.go", "guardian_activity.go", "guardian_combat.go", "guardian_scene.go", "guardian_final.go", "mission_stats.go"}
 		entry.Unresolved = append(entry.Unresolved, "Guardian custom trigger declarations include a reviewed function-local map subset. Ghost/light cue wall times are empirical policy. Weapon grant, cinematic retirement and final load require their separate whole-write/lifecycle guards.")
 	default:

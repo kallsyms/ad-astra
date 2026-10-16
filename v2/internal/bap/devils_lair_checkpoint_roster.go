@@ -2,7 +2,6 @@ package bap
 
 import (
 	"fmt"
-	"sort"
 )
 
 // Native primary9799/9839 reset the shared union, including globals declared
@@ -15,7 +14,7 @@ func devilsCheckpointGlobals() (map[StorySensorKey]initialSensorRecord, error) {
 	}
 	result := map[StorySensorKey]initialSensorRecord{}
 	for key, def := range defs {
-		if checkpointReservedSensor(key, 0x4786c0e0) {
+		if checkpointReservedSensor(key, storyCommonRegistry) {
 			continue
 		}
 		record, err := devilsLairNeutralGlobal(def)
@@ -89,7 +88,7 @@ func devilsCheckpointCompleteScene(scene string) ([]byte, error) {
 func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 	// Reject captured player data before supplementing anything; ownership is not
 	// repaired by silently filtering an arbitrary callback's player records.
-	if _, err := checkpointOwnedScene(body, 0x4786c0e0); err != nil {
+	if _, err := checkpointOwnedScene(body, storyCommonRegistry); err != nil {
 		return nil, err
 	}
 	scene, err := packageScene("devils-lair", state)
@@ -130,9 +129,9 @@ func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 		}
 		// Current controller/wipe and generated populated filters are owned policy.
 		// Sparse late objectives must not replace their complete reset baseline.
-		if locals[r.Key] || r.Key.Key == 0x4786c0e0 || r.Key.Variant == 33 {
+		if locals[r.Key] || r.Key.Key == storyCommonRegistry || r.Key.Variant == 33 {
 			data := append([]byte(nil), r.Data...)
-			if r.Key == (StorySensorKey{0x4786c0e0, 16, 3}) {
+			if r.Key == (StorySensorKey{storyCommonRegistry, 16, 3}) {
 				if !validDevilsLairController(r.initialSensorRecord) {
 					return nil, fmt.Errorf("unsupported checkpoint controller initialization")
 				}
@@ -158,32 +157,18 @@ func devilsCheckpointCompleteRoster(state string, body []byte) ([]byte, error) {
 			return nil, fmt.Errorf("missing checkpoint local %+v", key)
 		}
 	}
-	for _, key := range []StorySensorKey{{0x4786c0e0, 16, 3}, {0x4786c0e0, 34, 1}} {
+	for _, key := range []StorySensorKey{{storyCommonRegistry, 16, 3}, {storyCommonRegistry, 34, 1}} {
 		if !seen[key] {
 			return nil, fmt.Errorf("missing owned checkpoint lifecycle %+v", key)
 		}
 	}
-	keys := make([]StorySensorKey, 0, len(out))
-	for key := range out {
-		keys = append(keys, key)
-	}
-	sort.Slice(keys, func(i, j int) bool {
-		a, b := keys[i], keys[j]
-		if a.Key != b.Key {
-			return a.Key < b.Key
-		}
-		if a.Variant != b.Variant {
-			return a.Variant < b.Variant
-		}
-		return a.Index < b.Index
-	})
 	var records []orderedInitialSensorRecord
-	for _, key := range keys {
+	for _, key := range sortedStorySensorKeys(out) {
 		records = append(records, orderedInitialSensorRecord{Key: key, initialSensorRecord: out[key]})
 	}
 	stream, err := marshalSensorStream(parsed.Header, records)
 	if err != nil {
 		return nil, err
 	}
-	return checkpointOwnedScene(stream, 0x4786c0e0)
+	return checkpointOwnedScene(stream, storyCommonRegistry)
 }

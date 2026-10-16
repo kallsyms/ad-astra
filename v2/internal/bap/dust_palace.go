@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	dustPalaceCommon    uint32 = 0x4786c0e0
 	dustPalaceMission   uint32 = 0xb1750ab0
 	dustPalaceAtrium    uint32 = 0xaa6b799a
 	dustPalaceOverwatch uint32 = 0xb9bf56f5
@@ -119,7 +118,7 @@ func (policy dustPalacePolicy) spec() authoredStrikeSpec {
 			name = "cortex"
 		}
 		scene := authoredStrikeScene{ID: name, Index: index * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: dustPalaceCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for number, console := range policy.Consoles {
 			if console.MapBubble == index {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{
@@ -164,7 +163,7 @@ func (policy dustPalacePolicy) spec() authoredStrikeSpec {
 
 func (policy dustPalacePolicy) initial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{dustPalaceCommon, policy.Mission, policy.Atrium, policy.Overwatch, policy.Cortex},
+		Registries: []uint32{storyCommonRegistry, policy.Mission, policy.Atrium, policy.Overwatch, policy.Cortex},
 		Lifetime:   dustPalaceLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -202,7 +201,7 @@ func (policy dustPalacePolicy) consoleCommands(number int, enabled bool) []story
 		tokens = append(tokens, console.Token)
 	}
 	return []storySensorCommand{dustPalaceObject(console.Registry, console.Object, state),
-		{Role: 1, Registry: dustPalaceCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}}
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}}
 }
 
 func (policy dustPalacePolicy) effects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
@@ -302,7 +301,7 @@ func (policy dustPalacePolicy) objective(id string) ([]storySensorCommand, error
 	if !ok {
 		return nil, fmt.Errorf("unknown Dust Palace objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: dustPalaceCommon, Name: "lifetime", Family: 16, State: dustPalaceLifetime(active.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: dustPalaceLifetime(active.Phase)}}
 	seen := map[string]bool{}
 	for _, name := range slices.Sorted(maps.Keys(policy.Objectives)) {
 		candidate := policy.Objectives[name]

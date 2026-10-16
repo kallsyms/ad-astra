@@ -111,7 +111,7 @@ func TestHangarStakesColdStatesAndTerminalShape(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, commands, err := hangarStakesInitial(scene)
+		_, commands, err := hangarStakesFilm.initial(scene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -138,11 +138,11 @@ func TestHangarStakesColdStatesAndTerminalShape(t *testing.T) {
 		{"scene": "hangar", "phase": "postgame", "filmRetired": false},
 		{"scene": "other", "phase": "postgame", "filmRetired": true},
 	} {
-		if _, err := hangarStakesEffects(command, state); err == nil {
+		if _, err := hangarStakesFilm.effects(command, state); err == nil {
 			t.Fatal("unretired or foreign film published terminal lifetime")
 		}
 	}
-	commands, err := hangarStakesEffects(command, map[string]any{"scene": "hangar", "phase": "postgame", "filmRetired": true})
+	commands, err := hangarStakesFilm.effects(command, map[string]any{"scene": "hangar", "phase": "postgame", "filmRetired": true})
 	if err != nil || len(commands) != 1 {
 		t.Fatal(err)
 	}
@@ -291,7 +291,7 @@ func TestHangarStakesNormalAdmissionAndOwnedRetirement(t *testing.T) {
 	snapshot := s.activity.game.Snapshot()
 	life := s.selectedCore.MissionAuthority[s.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState)
 	if !state.completed || snapshot.State["filmRetired"] != true || snapshot.State["phase"] != "postgame" ||
-		life.Phase != hangarStakesPostgame || life.MapBubble != -1 || life.PhaseHash != EmptyDefinitionHash ||
+		life.Phase != singleFilmPostgame || life.MapBubble != -1 || life.PhaseHash != EmptyDefinitionHash ||
 		s.selectedCore.Load != load || len(snapshot.Pending) != 0 || snapshot.State["completed"] == true {
 		t.Fatal("retirement invented a destination, completion, or duplicate command", snapshot, life)
 	}

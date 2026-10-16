@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	scourgeCommon  uint32 = 0x4786c0e0
 	scourgeMission uint32 = 0x21d6e12f
 	scourgeLair    uint32 = 0x993ee7f8
 	scourgeDock    uint32 = 0x3a9ab084
@@ -58,9 +57,9 @@ func scourgeOfWinterDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(scourgeOfWinterSelection, map[string]checkpointEncounter{
-		"lair":    {Scene: checkpointScenePolicy{Index: 184, Registry: scourgeCommon, EntryPhaseIndex: 0}, Phases: []string{"kell-guard"}},
-		"cinders": {Scene: checkpointScenePolicy{Index: 48, Registry: scourgeCommon, EntryPhaseIndex: 1}, Phases: []string{"find-draksis", "storm-ketch"}},
-		"ketch":   {Scene: checkpointScenePolicy{Index: 88, Registry: scourgeCommon, EntryPhaseIndex: 2}, Phases: []string{"assault-throne", "kill-draksis"}},
+		"lair":    {Scene: checkpointScenePolicy{Index: 184, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"kell-guard"}},
+		"cinders": {Scene: checkpointScenePolicy{Index: 48, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"find-draksis", "storm-ketch"}},
+		"ketch":   {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"assault-throne", "kill-draksis"}},
 	}, 4*time.Second, scourgeLifetime)
 	return definition
 }
@@ -73,7 +72,7 @@ func scourgeOfWinterSpec() authoredStrikeSpec {
 		Map int32
 	}{{"headlands", 3}, {"ember-caves", 9}, {"lair", 23}, {"cinders", 6}, {"ketch", 11}} {
 		scene := authoredStrikeScene{ID: route.ID, Index: route.Map * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: scourgeCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		seen := map[string]bool{}
 		for _, cohort := range scourgeCohorts {
@@ -130,7 +129,7 @@ func scourgePlayerTokens() storySensorCommand {
 	// The installed path has spatial gates and combat, no Ghost interaction.
 	// Clear phase authorization explicitly; never infer a token from a marker.
 	tokens := []uint32{}
-	return storySensorCommand{Role: 1, Registry: scourgeCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 func scourgeDoor(mapBubble int32, target float32) storySensorCommand {
@@ -148,7 +147,7 @@ func scourgeInitialize(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := scourgeLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{scourgeCommon, scourgeMission, scourgeLair, scourgeDock, scourgeKetch}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, scourgeMission, scourgeLair, scourgeDock, scourgeKetch}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -215,7 +214,7 @@ func scourgeObjectiveCommands(id string, state map[string]any) ([]storySensorCom
 	life := scourgeLifetime(selected.Phase)
 	// HUD destination does not establish native residency or checkpoint map.
 	life.MapBubble = scourgeSceneMap(state)
-	commands := []storySensorCommand{{Role: 1, Registry: scourgeCommon, Name: "lifetime", Family: 16, State: life}, scourgePlayerTokens()}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}, scourgePlayerTokens()}
 	for _, objective := range scourgeObjectives {
 		value := initialPlayerObjectiveState()
 		if objective.ID == id {

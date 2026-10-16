@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	summoningPitsCommon   uint32 = 0x4786c0e0
 	summoningPitsScenario uint32 = 0x3e3c20e0
 	summoningPitsGate     uint32 = 0xc592553b
 	summoningPitsArena    uint32 = 0x7ae7a451
@@ -75,7 +74,7 @@ func summoningPitsSpec() authoredStrikeSpec {
 			name = "pits"
 		}
 		scene := authoredStrikeScene{ID: name, Index: mapIndex << 3,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: summoningPitsCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if mapIndex == 12 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "gate-ghost", Registry: summoningPitsGate,
 				Name: "pf_i_door_placement._object", Family: 4, InteractionToken: summoningPitsScan})
@@ -101,7 +100,7 @@ func summoningPitsSpec() authoredStrikeSpec {
 
 func summoningPitsInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{summoningPitsCommon, summoningPitsScenario, summoningPitsGate, summoningPitsArena},
+		Registries: []uint32{storyCommonRegistry, summoningPitsScenario, summoningPitsGate, summoningPitsArena},
 		Lifetime:   summoningPitsLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -234,13 +233,13 @@ func summoningPitsObjective(name string) ([]storySensorCommand, error) {
 	default:
 		return nil, fmt.Errorf("unknown Summoning Pits objective %q", name)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: summoningPitsCommon, Name: "lifetime", Family: 16, State: summoningPitsLifetime(phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: summoningPitsLifetime(phase)}}
 	if name == "deploy-ghost" || name == "defend-gate" {
 		tokens := []uint32{}
 		if name == "deploy-ghost" {
 			tokens = append(tokens, summoningPitsScan)
 		}
-		commands = append(commands, storySensorCommand{Role: 1, Registry: summoningPitsCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+		commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
 	}
 	for _, candidate := range []string{"phase00.pf_tv_uppercitadel_entrance._player_objective", "phase00.pf_i_door._player_objective", "phase01.po_kill_reinforcements", "phase02.pf_tv_lowercitadel_entrance._player_objective", "phase03.pf_tv_wormway_entrance._player_objective", "phase04.pf_go_ogre._player_objective"} {
 		state := initialPlayerObjectiveState()

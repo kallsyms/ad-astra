@@ -14,7 +14,6 @@ type accountDispatcher struct {
 	account  string
 }
 
-func (d accountDispatcher) Sessions() []bap.SessionInfo { return nil }
 func (d accountDispatcher) DispatchDebugEvent(ctx context.Context, e bap.DebugEvent) (map[string]any, error) {
 	if d.registry == nil {
 		return map[string]any{"sessions": 0}, nil

@@ -150,7 +150,7 @@ func TestSunlessCellAsylumCheckpointRestoresEarnedTravel(t *testing.T) {
 				}
 			}
 			for _, group := range sunlessCellEncounters["after_door"].Groups {
-				key, err := sunlessCellCommand(sunlessAsylum, group.Name, 1, nil).sensorKey(activity.Catalog)
+				key, err := primarySensorCommand(sunlessAsylum, group.Name, 1, nil).sensorKey(activity.Catalog)
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -6,7 +6,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"slices"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -163,19 +162,19 @@ func (a *activityInstance) unscriptedQuestKillInput(ctx context.Context, s *Sess
 }
 
 func (a *activityInstance) commitUnscriptedQuestKill(ctx context.Context, s *Session, evidence *db.QuestCombatEvidence, identity string) error {
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid personal-kill activity owner")
 	}
-	character, err := s.server.Store.Character(ctx, owner[1])
+	character, err := s.server.Store.Character(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
-	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", evidence.SourceCharacter) {
+	if character.AccountID != ownerAccount || character.RuntimeKeyHex != fmt.Sprintf("%016x", evidence.SourceCharacter) {
 		return nil
 	}
 	changes, _, err := s.server.Store.RecordQuestPersonalKill(ctx, db.QuestCombatFactRequest{
-		AccountID: owner[0], CharacterID: owner[1], InstanceID: a.id, EventID: identity,
+		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id, EventID: identity,
 		Destination: evidence.Destination, CombatantHash: evidence.CombatantHash, PayloadSHA256: evidence.PayloadSHA256,
 		SourceSerial: evidence.SourceSerial, SourceCharacter: evidence.SourceCharacter, LifetimeID: evidence.LifetimeID,
 	})
@@ -186,5 +185,5 @@ func (a *activityInstance) commitUnscriptedQuestKill(ctx context.Context, s *Ses
 	if main == nil || main.missionInstance() != a {
 		return errStoryStreamPending
 	}
-	return main.publishCombatQuestMutation(ctx, owner[0], owner[1], changes)
+	return main.publishCombatQuestMutation(ctx, ownerAccount, ownerCharacter, changes)
 }

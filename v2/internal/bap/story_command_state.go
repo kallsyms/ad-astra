@@ -62,3 +62,32 @@ func (s LootSensorState) record(reset bool) (initialSensorRecord, error) {
 	w.WriteUint(uint64(uint32(s.Unknown0C)^0x80000000), 32)
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
 }
+
+// primarySensorCommand addresses one authored sensor on the primary (role 1)
+// activity stream.
+func primarySensorCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
+}
+
+// deviceMotionTarget is the motion channel target of an opened (1) or closed
+// (0) authored device.
+func deviceMotionTarget(open bool) float32 {
+	if open {
+		return 1
+	}
+	return 0
+}
+
+// deviceControllerMotion opens or closes a Family 22 device controller on the
+// primary stream through its motion channel.
+func deviceControllerMotion(registry uint32, name string, open bool) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
+		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: deviceMotionTarget(open)}}}
+}
+
+// objectDeviceMotion opens or closes a Family 4 object's device channel on the
+// primary stream.
+func objectDeviceMotion(registry uint32, name string, open bool) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
+		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: deviceMotionTarget(open)}}}
+}

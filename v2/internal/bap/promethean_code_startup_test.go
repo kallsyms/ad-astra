@@ -44,7 +44,7 @@ func TestPrometheanCodeActualPublicStartupPrivateAdmissionAndFinalScanInput(t *t
 		t.Fatal("authenticated admission selected another definition/startup")
 	}
 	player := core.primaryPlayerSensorKey()
-	if player != (StorySensorKey{prometheanCodeCommon, 12, 5}) {
+	if player != (StorySensorKey{storyCommonRegistry, 12, 5}) {
 		t.Fatal("primary selected public world player token", player)
 	}
 	current := func(index, ordinal int32) {

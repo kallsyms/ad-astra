@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	exclusionZoneCommon     uint32 = 0x4786c0e0
 	exclusionZoneMission    uint32 = 0xc1799e02
 	exclusionZoneBunker     uint32 = 0x420903e4
 	exclusionZoneCheckpoint uint32 = 0x20e6676d
@@ -62,8 +61,8 @@ func exclusionZoneDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsExclusionZoneActivity, map[string]checkpointEncounter{
-		"bunker":     {Scene: checkpointScenePolicy{Index: 144, Registry: exclusionZoneCommon, EntryPhaseIndex: 2}, Phases: []string{"assault"}},
-		"checkpoint": {Scene: checkpointScenePolicy{Index: 24, Registry: exclusionZoneCommon, EntryPhaseIndex: 4}, Phases: []string{"bracus"}},
+		"bunker":     {Scene: checkpointScenePolicy{Index: 144, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"assault"}},
+		"checkpoint": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"bracus"}},
 	}, 4*time.Second, exclusionZoneLifetime)
 	return definition
 }
@@ -82,7 +81,7 @@ func exclusionZoneSpec() authoredStrikeSpec {
 			id = "valley"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: exclusionZoneCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, interaction := range exclusionZoneInteractions {
 			if interaction.Map != mapBubble {
 				continue
@@ -118,7 +117,7 @@ func exclusionZoneSpec() authoredStrikeSpec {
 	// The installed bookend is the second state of map18, with its own roster.
 	// It must remain a cold constructor even though its next demand is playable144.
 	spec.Scenes = append(spec.Scenes, authoredStrikeScene{ID: "intro", Index: 145,
-		Bindings: []authoredStrikeBinding{{ID: "player", Registry: exclusionZoneCommon, Name: "players[0]", Family: 12}}})
+		Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}})
 	return spec
 }
 
@@ -170,7 +169,7 @@ func exclusionZonePlayerTokens(id string) storySensorCommand {
 			tokens = append(tokens, interaction.Token)
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: exclusionZoneCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 func exclusionZoneLoot(enabled bool) storySensorCommand {
@@ -179,7 +178,7 @@ func exclusionZoneLoot(enabled bool) storySensorCommand {
 }
 
 func exclusionZoneInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
-	registries := []uint32{exclusionZoneCommon, exclusionZoneMission}
+	registries := []uint32{storyCommonRegistry, exclusionZoneMission}
 	if scene.MapBubble == 18 && scene.StateIndex == 0 {
 		registries = append(registries, exclusionZoneBunker)
 	} else if scene.MapBubble == 3 {
@@ -247,7 +246,7 @@ func exclusionZoneObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Exclusion Zone objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: exclusionZoneCommon, Name: "lifetime", Family: 16, State: exclusionZoneLifetime(selected.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: exclusionZoneLifetime(selected.Phase)}}
 	for _, objective := range exclusionZoneObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {

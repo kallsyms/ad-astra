@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -19,23 +18,20 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 		if err != nil {
 			return nil
 		}
-		owner, key, err := DecodeSensorIncident2665(x)
-		if err == nil && darkWithinSignal(key) {
-			parts := strings.SplitN(a.owner, "/", 2)
-			if len(parts) != 2 || s.server == nil || s.server.Store == nil {
-				return nil
-			}
-			c, err := s.server.Store.Character(ctx, parts[1])
-			if err != nil {
-				return err
-			}
-			if c.AccountID != parts[0] || c.RuntimeKeyHex != fmt.Sprintf("%016x", owner) {
+		ownerKey, err := a.ownerCharacterKey(ctx, s)
+		if err != nil || ownerKey == 0 {
+			return err
+		}
+		if owner, key, err := DecodeSensorIncident2665(x); err == nil && darkWithinSignal(key) {
+			if owner != ownerKey {
 				return nil
 			}
 			name := fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)
 			event = game.Event{ID: "sensor/" + name, Type: "sensor.signal", Data: map[string]any{"sensor": name}}
-		} else if len(x.Events) == 1 && len(x.Arguments) == 0 && ((x.Events[0] == 2934 && len(x.Payload) == 13) || (x.Events[0] == 2805 && len(x.Payload) == 58)) {
-			event = game.Event{ID: fmt.Sprintf("lunar-ghost/incident/%d", x.Events[0]), Type: "interaction.evidence", Data: map[string]any{"incident": x.Events[0]}}
+		} else if report, err := DecodeGhostInteractionReport(x); err == nil && report.ownedBy(ownerKey) {
+			// The producer serial distinguishes reports. An early report must not
+			// consume the identity of the one that arrives in deploy_ghost.
+			event = game.Event{ID: fmt.Sprintf("lunar-ghost/incident/%d/%08x", report.Event, report.Header.Serial), Type: "interaction.evidence", Data: map[string]any{"incident": report.Event}}
 		}
 	case SAKind06:
 		x, err := DecodeStorySense(req.Body)

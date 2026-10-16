@@ -211,6 +211,17 @@ func (s *Store) link(ctx context.Context, uid, provider, issuer, id, name, crede
 		if e != nil && !errors.Is(e, sql.ErrNoRows) {
 			return e
 		}
+		if provider == "bungie" && errors.Is(e, sql.ErrNoRows) {
+			// One Bungie identity per Ad Astra account (aa_one_bungie_per_user).
+			var existing string
+			e = s.row(ctx, `SELECT external_id FROM aa_links WHERE provider=? AND user_id=?`, provider, uid).Scan(&existing)
+			if e == nil {
+				return errors.New("this Ad Astra account is already linked to a different Bungie account")
+			}
+			if !errors.Is(e, sql.ErrNoRows) {
+				return e
+			}
+		}
 		_, e = s.exec(ctx, `INSERT INTO aa_links(provider,issuer,external_id,user_id,display_name,credential) VALUES(?,?,?,?,?,?) ON CONFLICT(provider,issuer,external_id) DO UPDATE SET display_name=excluded.display_name,credential=excluded.credential`, provider, issuer, id, uid, name, credential)
 		return e
 	})

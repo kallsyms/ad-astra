@@ -35,7 +35,7 @@ func (state *patrolMissionState) startCommands() []storySensorCommand {
 			Kind: 9, Source: nullSensorReference(), MapBubble: scan.MapBubble,
 			Position: scan.Position, Target: scan.NavPoint.reference(),
 		})
-		commands = append(commands, storySensorCommand{Role: 1, Registry: 0x4786c0e0, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{scan.token()})})
+		commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{scan.token()})})
 	}
 	return append(commands, d.Objective.command(objective))
 }
@@ -49,7 +49,7 @@ func (state *patrolMissionState) scanResetCommands() []storySensorCommand {
 		scan.Object.command(scan.objectState(false)),
 		state.Definition.Objective.command(PlayerObjectiveState{OmitPhase: true,
 			Unknown04: resourcePointer(nullSensorReference()), ProgressSource: resourcePointer(nullSensorReference())}),
-		{Role: 1, Registry: 0x4786c0e0, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
 	}
 }
 

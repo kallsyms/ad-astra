@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	lostLightCommon  uint32 = 0x4786c0e0
 	lostLightLocks   uint32 = 0x28edd4dd
 	lostLightMission uint32 = 0xff0bf112
 	lostLightChamber uint32 = 0x72133705
@@ -64,11 +63,11 @@ func lostToLightDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(lostToLightSelection, map[string]checkpointEncounter{
-		"chamber": {Scene: checkpointScenePolicy{Index: 80, Registry: lostLightCommon, EntryPhaseIndex: 1},
+		"chamber": {Scene: checkpointScenePolicy{Index: 80, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 			Phases: []string{"boss-approach", "weaken", "crystal", "escape-chamber"}},
-		"grave": {Scene: checkpointScenePolicy{Index: 88, Registry: lostLightCommon, EntryPhaseIndex: 5},
+		"grave": {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 5},
 			Phases: []string{"approach-1", "door-1", "approach-2", "door-2", "escape-grave"}},
-		"temple": {Scene: checkpointScenePolicy{Index: 24, Registry: lostLightCommon, EntryPhaseIndex: 8},
+		"temple": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 8},
 			Phases: []string{"approach-3", "door-3", "exit"}},
 	}, 4*time.Second, lostToLightLifetime)
 	return definition
@@ -121,7 +120,7 @@ func lostToLightSpec() authoredStrikeSpec {
 			id = "temple"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: lostLightCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, approach := range lostToLightApproaches {
 			if approach.Map == mapBubble {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: approach.ID, Registry: approach.Registry,
@@ -209,7 +208,7 @@ func lostToLightInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := lostToLightLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{lostLightCommon, lostLightLocks, lostLightMission, lostLightChamber, lostLightGrave, lostLightTemple}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, lostLightLocks, lostLightMission, lostLightChamber, lostLightGrave, lostLightTemple}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err

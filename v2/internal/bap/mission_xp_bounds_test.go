@@ -7,6 +7,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
+// Combat XP is bounded by each mission definition's declared capability.
 func TestMissionXPAdapterRetainsActivityBounds(t *testing.T) {
 	for _, tc := range []struct {
 		activity string
@@ -20,6 +21,13 @@ func TestMissionXPAdapterRetainsActivityBounds(t *testing.T) {
 		{"unknown", 1, false}, {"restoration", 0, false},
 	} {
 		a := &activityInstance{kind: tc.activity}
+		if definition, known := game.BuiltinDefinition(tc.activity); known {
+			runtime, err := game.OpenDefinition(context.Background(), tc.activity, "owner", definition, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.game = runtime
+		}
 		a.sockets[0] = &Session{}
 		command := game.Command{Type: "activity.xp", Objective: "combat", Amount: tc.amount}
 		err := a.awardMissionXP(context.Background(), command)

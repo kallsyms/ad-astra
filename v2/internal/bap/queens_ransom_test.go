@@ -198,7 +198,7 @@ func TestQueensRansomAllColdConstructorsKeepOwnMapAndInactiveActors(t *testing.T
 			}
 			lifetimes := 0
 			for _, record := range stream.Records {
-				if record.Key != (StorySensorKey{queensRansomCommon, 16, 3}) {
+				if record.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) {
 					continue
 				}
 				life, err := readActivityLifetimeRecord(record.initialSensorRecord)

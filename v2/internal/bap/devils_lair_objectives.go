@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 	"sync"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -153,15 +152,15 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 		if !(tag == 2665 && len(in.Payload) == 49 || phase == "barrier" && (tag == 2934 && len(in.Payload) == 13 || tag == 2805 && len(in.Payload) == 58)) {
 			return nil
 		}
-		owner := strings.SplitN(a.owner, "/", 2)
-		if len(owner) != 2 || s.server == nil || s.server.Store == nil {
+		ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+		if !ownerKnown || s.server == nil || s.server.Store == nil {
 			return nil
 		}
-		c, err := s.server.Store.Character(ctx, owner[1])
+		c, err := s.server.Store.Character(ctx, ownerCharacter)
 		if err != nil {
 			return err
 		}
-		if c.AccountID != owner[0] || c.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
+		if c.AccountID != ownerAccount || c.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
 			return nil
 		}
 		if tag == 2665 {

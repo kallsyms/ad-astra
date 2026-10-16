@@ -77,7 +77,7 @@ func resolveMissionCinematic(core *selectedAccountCore, name string) (missionCin
 		return missionCinematicDefinition{}, StorySensorKey{}, err
 	}
 	layout, err := destinationAdmissionLayout(scene)
-	if err != nil || layout.Registry != 0x4786c0e0 || layout.Lifetime != 3 || layout.FirstPlayer != 5 {
+	if err != nil || layout.Registry != storyCommonRegistry || layout.Lifetime != 3 || layout.FirstPlayer != 5 {
 		return missionCinematicDefinition{}, StorySensorKey{}, fmt.Errorf("cinematic requires the gameplay common layout")
 	}
 	definition, err := scene.sensorNamed(fmt.Sprintf("%08x", found.Registry), found.SensorName, 6)
@@ -182,7 +182,7 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 		life.Unknown02 = *definition.LifetimeUnknown02
 	}
 	if err := a.projectStoryCommands(ctx, "cinematic-playing/"+command.ID, []storySensorCommand{
-		{Role: 1, Registry: 0x4786c0e0, Name: "lifetime", Family: 16, State: life},
+		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
 		{Role: 1, Registry: definition.Registry, Name: definition.SensorName, Family: 6, State: movie},
 	}); err != nil {
 		return err

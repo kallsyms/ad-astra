@@ -552,12 +552,18 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if err != nil {
 			return true, err
 		}
-		_, localGroupFound := s.selectedCore.localMembershipGroup()
+		// Another stream can retire this admission while it was unlocked.
+		core = s.selectedCore
+		if core == nil {
+			preflightUnlock()
+			return true, fmt.Errorf("activity admission retired before authority update")
+		}
+		_, localGroupFound := core.localMembershipGroup()
 		if !localGroupFound {
 			preflightUnlock()
 			return true, fmt.Errorf("authority update has no unique admitted group")
 		}
-		err = s.validatePublicWorldReferences(s.selectedCore, authority)
+		err = s.validatePublicWorldReferences(core, authority)
 		preflightUnlock()
 		if err != nil {
 			return true, err
@@ -844,7 +850,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			return true, err
 		}
 		if changed && s.activity == nil {
-			core.retainMissionSensorState(StorySensorKey{0x4786c0e0, 16, 3}, core.Startup.Lifetime)
+			core.retainMissionSensorState(StorySensorKey{storyCommonRegistry, 16, 3}, core.Startup.Lifetime)
 			records, err := core.Startup.records(false)
 			if err != nil {
 				unlock()

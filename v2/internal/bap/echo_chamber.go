@@ -11,7 +11,6 @@ import (
 )
 
 const (
-	echoCommon      uint32 = 0x4786c0e0
 	echoMission     uint32 = 0x14d36b1a
 	echoSouthern    uint32 = 0x8e24a7e8
 	echoNorthern    uint32 = 0xebdaafc6
@@ -36,9 +35,9 @@ func echoChamberActivityDefinition(node int16, level uint8) activityDefinition {
 			PrimaryChecksum: 0xb56278e4, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables(),
 		},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"campus":  {Scene: checkpointScenePolicy{Index: 21 * 8, Registry: echoCommon, EntryPhaseIndex: 1}, Phases: []string{"guards", "southern_charge", "travel"}},
-			"steps":   {Scene: checkpointScenePolicy{Index: 13 * 8, Registry: echoCommon, EntryPhaseIndex: 2}, Phases: []string{"north_charge", "travel"}},
-			"tracker": {Scene: checkpointScenePolicy{Index: 25 * 8, Registry: echoCommon, EntryPhaseIndex: 4}, Phases: []string{"arena", "initial_charge", "boss"}},
+			"campus":  {Scene: checkpointScenePolicy{Index: 21 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"guards", "southern_charge", "travel"}},
+			"steps":   {Scene: checkpointScenePolicy{Index: 13 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"north_charge", "travel"}},
+			"tracker": {Scene: checkpointScenePolicy{Index: 25 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"arena", "initial_charge", "boss"}},
 		}, 4*time.Second, echoChamberLifetime),
 	}
 }
@@ -64,7 +63,7 @@ func echoChamberSpec() authoredStrikeSpec {
 		index int32
 	}{{"waking_ruins", 224}, {"campus", 168}, {"steps", 104}, {"tracker", 200}} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: echoCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		seen := map[string]bool{}
 		for _, effect := range effects {
@@ -146,19 +145,6 @@ func echoChamberLifetime(phase int32) ActivityLifetimeState {
 	return state
 }
 
-func echoChamberCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
-func echoChamberDevice(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
-}
-
 type echoChamberCharge struct {
 	ID             string
 	Registry       uint32
@@ -199,7 +185,7 @@ func echoChamberChargeCommands(charge echoChamberCharge, enabled bool) []storySe
 		if suffix == "carry_object" {
 			state.Arguments = []ObjectInitialArgument{{ReportBoundEntity: true}}
 		}
-		commands = append(commands, echoChamberCommand(charge.Registry, charge.Name+"."+suffix, 4,
+		commands = append(commands, primarySensorCommand(charge.Registry, charge.Name+"."+suffix, 4,
 			state))
 	}
 	filter := StorySensorKey{charge.Registry, 33, charge.FilterIndex}
@@ -208,7 +194,7 @@ func echoChamberChargeCommands(charge echoChamberCharge, enabled bool) []storySe
 	// Start inactive. Common carry projection supplies the exact current parent
 	// player's filter and acknowledgement revision after a requested native report.
 	deposit.Enabled = false
-	commands = append(commands, echoChamberCommand(charge.Registry, charge.Name+".interact_object", 4, deposit))
+	commands = append(commands, primarySensorCommand(charge.Registry, charge.Name+".interact_object", 4, deposit))
 	return commands
 }
 
@@ -222,7 +208,7 @@ func echoChamberRetireChargeCommands(charge echoChamberCharge) []storySensorComm
 
 func echoChamberInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{echoCommon, echoMission, echoSouthern, echoNorthern, echoTracker, echoTrackerDoor},
+		Registries: []uint32{storyCommonRegistry, echoMission, echoSouthern, echoNorthern, echoTracker, echoTrackerDoor},
 		Lifetime:   echoChamberLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -245,7 +231,7 @@ func echoChamberInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 			// retained-lifetime boss reentry does not replay this initializer.
 			motion.Target, motion.Immediate = 1, true
 		}
-		commands = append(commands, echoChamberCommand(registry, name, 22,
+		commands = append(commands, primarySensorCommand(registry, name, 22,
 			DeviceControllerState{Channels: [3]DeviceControllerChannel{
 				motion, {Target: 1, Revision: 1}, {},
 			}}))
@@ -259,10 +245,10 @@ func echoChamberInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 		device(echoTrackerDoor, "d_tracker_door", false)
 	case 25:
 		commands = append(commands, echoChamberInitialArenaSafety()...)
-		commands = append(commands, echoChamberCommand(echoTracker, "sq_boss__ultra_harpy", 2, ActorSensorState{}),
-			echoChamberCommand(echoTracker, "of_boss", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{
+		commands = append(commands, primarySensorCommand(echoTracker, "sq_boss__ultra_harpy", 2, ActorSensorState{}),
+			primarySensorCommand(echoTracker, "of_boss", 33, ObjectFilterState{Predicates: []ObjectFilterPredicate{
 				ActorFilterPredicate{Actor: SensorReference{echoTracker, 2, 7}},
-			}}), echoChamberCommand(echoTracker, "ho_boss_invulnerability", 24, HolderSensorState{Filter: nullSensorReference()}))
+			}}), primarySensorCommand(echoTracker, "ho_boss_invulnerability", 24, HolderSensorState{Filter: nullSensorReference()}))
 		for _, name := range []string{"d_center[0]", "d_center[1]", "d_wall[0]", "d_wall[1]", "d_exit_door", "d_beam", "d_pit_floor"} {
 			device(echoTracker, name, false)
 		}
@@ -321,9 +307,9 @@ func echoChamberObjective(id string, mission map[string]any) ([]storySensorComma
 			}
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1, Source: nullSensorReference(),
 				Target: target, MapBubble: objective.bubble, Position: position})
-			commands = append(commands, echoChamberCommand(echoCommon, "lifetime", 16, echoChamberLifetime(objective.phase)))
+			commands = append(commands, primarySensorCommand(storyCommonRegistry, "lifetime", 16, echoChamberLifetime(objective.phase)))
 		}
-		commands = append(commands, echoChamberCommand(echoMission, objective.name, 32, state))
+		commands = append(commands, primarySensorCommand(echoMission, objective.name, 32, state))
 	}
 	if !found {
 		return nil, fmt.Errorf("unknown Echo Chamber objective %q", id)

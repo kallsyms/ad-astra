@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-var missionCountdownKey = StorySensorKey{0x4786c0e0, 17, 2}
+var missionCountdownKey = StorySensorKey{storyCommonRegistry, 17, 2}
 
 // The terminal sample is the retained countdown's deadline, not the later
 // publication time. The three observed mission completions preserve Running

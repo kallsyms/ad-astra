@@ -30,7 +30,6 @@ type Config struct {
 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
 	IssueLocalLogin func(context.Context, time.Time) ([]byte, error)
 	LoginTokenKeys  func(context.Context, []byte) (bapwire.TokenKeys, error)
-	LogBodies       bool
 	SignOn          signon.Options
 	ContentManifest manifest.Options
 }
@@ -74,10 +73,11 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 		"user_agent", r.UserAgent(),
 		"body_len", len(body),
 	}
-	if s.cfg.LogBodies && s.cfg.RPCN == nil && len(body) > 0 {
-		attrs = append(attrs, "body_hex", hex.EncodeToString(body))
-	}
 	slog.Info("request", attrs...)
+	// Unsigned research logins only: bodies can carry session material.
+	if s.cfg.RPCN == nil && len(body) > 0 {
+		slog.Debug("request body", "path", path, "body_hex", hex.EncodeToString(body))
+	}
 
 	rec := &httpcommon.StatusRecorder{ResponseWriter: w, Status: nethttp.StatusOK}
 	switch {
@@ -102,7 +102,7 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 
 func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
 	if fields, err := wire.Parse(body); err == nil && s.cfg.RPCN == nil {
-		slog.Info("decoded signon request", "fields", wire.Summary(fields))
+		slog.Debug("decoded signon request", "fields", wire.Summary(fields))
 	} else if len(body) != 0 && err != nil {
 		slog.Warn("failed to decode signon request", "err", err)
 	}

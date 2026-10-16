@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"maps"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
@@ -75,8 +74,8 @@ func (a *activityInstance) publishMissionCinematicResult(ctx context.Context, s 
 	if len(a.storyPending) != 0 {
 		return errStoryStreamPending
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 || s == nil || s.server == nil || s.server.Store == nil || a.sockets[0] != s {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown || s == nil || s.server == nil || s.server.Store == nil || a.sockets[0] != s {
 		return fmt.Errorf("native cinematic result requires the owned primary")
 	}
 	s.mu.Lock()
@@ -109,7 +108,7 @@ func (a *activityInstance) publishMissionCinematicResult(ctx context.Context, s 
 		return err
 	}
 	request := db.NativeActivityResultRequest{
-		AccountID: owner[0], CharacterID: owner[1], InstanceID: a.id, EventID: id,
+		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id, EventID: id,
 		ActivityHash: a.selection.ActivityHash, PayloadSHA256: fmt.Sprintf("%x", sha256.Sum256(body)),
 	}
 	if err := s.server.Store.PrepareNativeActivityResult(ctx, request); err != nil {
@@ -142,7 +141,7 @@ func (a *activityInstance) publishMissionCinematicResult(ctx context.Context, s 
 		if main == nil || main.missionInstance() != a {
 			return errStoryStreamPending
 		}
-		return main.publishCurrentQuestMutation(ctx, owner[0], owner[1], changes)
+		return main.publishCurrentQuestMutation(ctx, ownerAccount, ownerCharacter, changes)
 	}
 	if a.storyPending == nil {
 		a.storyPending = make(map[string]*storyDeliveryPlan)

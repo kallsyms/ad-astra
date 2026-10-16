@@ -95,7 +95,7 @@ func (core *selectedAccountCore) primaryPlayerSensorKey() StorySensorKey {
 	if core.Selection.ActivityType == directorActivityTypeSocial {
 		return StorySensorKey{0x40aebf90, 12, 4}
 	}
-	return StorySensorKey{0x4786c0e0, 12, 5}
+	return StorySensorKey{storyCommonRegistry, 12, 5}
 }
 
 func (core *selectedAccountCore) scoreboardSensorKey() StorySensorKey {
@@ -119,5 +119,5 @@ func (core *selectedAccountCore) lifetimeSensorKey() StorySensorKey {
 	if core.Selection.ActivityType == directorActivityTypeSocial {
 		return StorySensorKey{0x40aebf90, 16, 2}
 	}
-	return StorySensorKey{0x4786c0e0, 16, 3}
+	return StorySensorKey{storyCommonRegistry, 16, 3}
 }

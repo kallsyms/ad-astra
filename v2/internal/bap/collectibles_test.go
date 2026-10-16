@@ -111,3 +111,53 @@ func TestHardwareHarvestMatchesAuthoredPlacementAndOwnedActor(t *testing.T) {
 		t.Fatal("unobserved respawn authorized a grant")
 	}
 }
+
+// Incident serials come from each client's own producer. Another player's
+// report that reuses a serial must claim its own node, not collide with the
+// first player's retained claim.
+func TestCollectibleClaimsAreScopedToTheReportingCharacter(t *testing.T) {
+	first := hardwareMaterialIncident(t)
+	catalogs, err := collectibleCatalogs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := catalogs["patrol_world"]
+	var controller collectibleController
+	for _, candidate := range catalog.Controllers {
+		if candidate.Sensor == (StorySensorKey{0xbdf9e3c6, 4, 6}) {
+			controller = candidate
+		}
+	}
+	const index int32 = 48
+	world := &publicWorldState{Owners: map[int32]publicSceneOwner{}, Scenes: map[int32]*publicSceneState{}, Collectibles: map[StorySensorKey]*publicCollectibleState{}}
+	core := &selectedAccountCore{PublicWorld: world, MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	s := &Session{selectedCore: core}
+	world.Owners[index] = publicSceneOwner{s, core}
+	firstNode := &publicCollectibleState{Definition: controller, Authority: ObjectInitialState{Generation: 1, Enabled: true}, Observed: true, Candidate: 17}
+	world.Collectibles[controller.Sensor] = firstNode
+	if world.matchCollectibleClaim(s, core, index, first, catalog) == nil {
+		t.Fatal("first character could not claim its node")
+	}
+	firstNode.Claimed = true
+
+	second := first
+	second.Header.Subject.Key++
+	second.Actor.CharacterKey = second.Header.Subject.Key
+	other := -1
+	for i, candidate := range controller.Candidates {
+		if i != 17 && collectibleInScene(controller.Scopes, index) && catalog.Templates[candidate.Template].TargetHash == first.Target {
+			other = i
+			second.Position = candidate.Position
+			break
+		}
+	}
+	if other < 0 {
+		t.Fatal("fixture needs a second node of the same template")
+	}
+	secondSensor := controller.Sensor
+	secondSensor.Index++
+	world.Collectibles[secondSensor] = &publicCollectibleState{Definition: controller, Authority: ObjectInitialState{Generation: 1, Enabled: true}, Observed: true, Candidate: int32(other)}
+	if world.matchCollectibleClaim(s, core, index, second, catalog) == nil {
+		t.Fatal("second character's report collided with another producer's serial")
+	}
+}

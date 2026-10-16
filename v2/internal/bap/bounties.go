@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -175,21 +174,21 @@ func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityIns
 	if event == "" {
 		return nil
 	}
-	parts := strings.SplitN(a.owner, "/", 2)
-	if len(parts) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid activity owner")
 	}
-	character, err := s.server.Store.Character(ctx, parts[1])
+	character, err := s.server.Store.Character(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
 	// The reporting character key is present at bit 35 in all 348 kill and
 	// four death reports in the reference. Do not credit another character.
 	reportKey := fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64))
-	if character.AccountID != parts[0] || reportKey != character.RuntimeKeyHex {
+	if character.AccountID != ownerAccount || reportKey != character.RuntimeKeyHex {
 		return nil
 	}
-	states, err := s.server.Store.ListQuestProgress(ctx, parts[1])
+	states, err := s.server.Store.ListQuestProgress(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
@@ -201,13 +200,13 @@ func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityIns
 		if event == "death" {
 			mode, value = "set", 0
 		}
-		p, applied, e := s.server.Store.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: parts[1], RuntimeKeyHex: state.RuntimeKeyHex, EventID: "patrol:" + a.id + ":" + event + ":" + serial, Mode: mode, Objectives: []db.QuestObjectiveChange{{Hash: 1730759188, Value: value}}})
+		p, applied, e := s.server.Store.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: ownerCharacter, RuntimeKeyHex: state.RuntimeKeyHex, EventID: "patrol:" + a.id + ":" + event + ":" + serial, Mode: mode, Objectives: []db.QuestObjectiveChange{{Hash: 1730759188, Value: value}}})
 		if e != nil {
 			return e
 		}
 		slog.Info("bounty combat incident", "event", event, "serial", serial, "applied", applied, "progress", p.Values[0])
 		// Even a duplicate can retry a previously failed delivery.
-		data, _ := json.Marshal(map[string]string{"character_id": parts[1]})
+		data, _ := json.Marshal(map[string]string{"character_id": ownerCharacter})
 		for _, main := range s.server.Registry.sessionsForRole("main") {
 			if main.registryAccountID() != s.registryAccountID() {
 				continue

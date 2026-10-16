@@ -76,16 +76,10 @@ func decodeRequestJSON(reader io.Reader, value any, strict bool) error {
 // ignored fields do not acquire authority merely because of their spelling.
 func (s *Server) decodeRequest(r *http.Request, value any, strict bool) error {
 	if err := decodeRequestJSON(r.Body, value, strict); err != nil {
-		if s.AccountAccess != nil {
-			if errors.Is(err, errTrailingJSON) {
-				return invalidRequest("Trailing JSON")
-			}
-			return invalidRequest("Invalid JSON")
+		if errors.Is(err, errTrailingJSON) {
+			return invalidRequest("Trailing JSON")
 		}
-		return err
-	}
-	if s.AccountAccess == nil {
-		return nil
+		return invalidRequest("Invalid JSON")
 	}
 	return s.validateRequest(r.Context(), value)
 }

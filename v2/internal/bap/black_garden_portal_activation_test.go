@@ -373,7 +373,7 @@ func TestBlackGardenPortalContactTokenScopeAndLowerPolicy(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			command := blackGardenPlayerTokens(tc.state)
-			if command.Role != 1 || command.Registry != blackGardenCommon || command.Name != "players[0]" || command.Family != 12 || command.PlayerTokens == nil {
+			if command.Role != 1 || command.Registry != storyCommonRegistry || command.Name != "players[0]" || command.Family != 12 || command.PlayerTokens == nil {
 				t.Fatal("token publication escaped the owned primary player")
 			}
 			got := *command.PlayerTokens
@@ -387,7 +387,7 @@ func TestBlackGardenPortalContactTokenScopeAndLowerPolicy(t *testing.T) {
 func TestBlackGardenPortalContactTokenFrozenWritePreservesOwnedPlayer(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	key := StorySensorKey{blackGardenCommon, 12, 5}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x123456789abcdef)
 	live.Core = PlayerCore{ContentOrdinal: 26, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.Level = 37

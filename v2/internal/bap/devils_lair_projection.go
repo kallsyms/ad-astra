@@ -31,7 +31,7 @@ func (a *activityInstance) projectDevilsLairState(ctx context.Context, c game.Co
 			life.Phase = ActivityLifetimeResults
 		}
 		life.Unknown01, life.Unknown02, life.PhaseIndex = 0, false, phase
-		return a.projectStoryCommands(ctx, effect+"/"+c.ID, []storySensorCommand{{Role: 1, Registry: 0x4786c0e0, Name: "lifetime", Family: 16, State: life}})
+		return a.projectStoryCommands(ctx, effect+"/"+c.ID, []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}})
 	}
 	commands, handled, err := devilsLairLateCommands(effect)
 	if err != nil {
@@ -76,7 +76,7 @@ func devilsLairLateCommands(effect string) ([]storySensorCommand, bool, error) {
 			phaseErr = err
 			return
 		}
-		add(0x4786c0e0, "lifetime", 16, life, false)
+		add(storyCommonRegistry, "lifetime", 16, life, false)
 	}
 	switch effect {
 	case "activity.opening-objective/devils-lair":

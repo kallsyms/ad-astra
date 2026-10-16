@@ -112,7 +112,7 @@ func fallenSaberSpec() authoredStrikeSpec {
 			id = "arena"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapIndex * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: saberCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: strikeCommonRegistry, Name: "players[0]", Family: 12}}}
 		seen := map[string]bool{}
 		for _, name := range populationNames {
 			for _, squad := range fallenSaberPopulations[name] {
@@ -166,7 +166,7 @@ func fallenSaberSceneGlobals(scene packageSceneDefinition) (packageSceneDefiniti
 
 func fallenSaberInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{saberCommon, saberScenario, saberWarsat, saberBunker, saberArena},
+		Registries: []uint32{strikeCommonRegistry, saberScenario, saberWarsat, saberBunker, saberArena},
 		Lifetime:   fallenSaberLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -178,11 +178,11 @@ func fallenSaberInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 		// Preserve native authored motion until scan/open polarity is proved;
 		// a zero revision never invokes the motion setter.
 		commands = append(commands,
-			saberCommand(saberWarsat, "device_hive_shore_door", 22, DeviceControllerState{}),
-			saberCommand(saberScenario, "goto_hiveshore_phase_reliquary.gl_hive_door_r", 63, GhostLinkState{}))
+			primarySensorCommand(saberWarsat, "device_hive_shore_door", 22, DeviceControllerState{}),
+			primarySensorCommand(saberScenario, "goto_hiveshore_phase_reliquary.gl_hive_door_r", 63, GhostLinkState{}))
 		// The authored monitor resolves object121 and enumerates touching
 		// entities. Null Filter retains that intrinsic occupancy constraint.
-		commands = append(commands, saberCommand(saberWarsat,
+		commands = append(commands, primarySensorCommand(saberWarsat,
 			"pf_private_countdown_hive_shore.pm_event_countdown_sudden_death", 28,
 			PlayerMonitorState{Filter: nullSensorReference()}))
 		for _, name := range []string{"pf_private_countdown_hive_shore.o_event_countdown_object_spawner", "pf_private_countdown_hive_shore.o_event_countdown_beacon"} {
@@ -200,30 +200,26 @@ func fallenSaberInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 			saberDeviceInitial(saberBunker, "device_mind_a_exit_2", false),
 			saberCarry(false),
 			saberCarryDeposit(),
-			saberCommand(saberBunker, "specops_carry_seraph.carry_holder_filter", 33, ObjectFilterState{}))
+			primarySensorCommand(saberBunker, "specops_carry_seraph.carry_holder_filter", 33, ObjectFilterState{}))
 	case 5:
 		commands = append(commands,
-			saberCommand(saberArena, "test_squad_anchor__ultra", 2, ActorSensorState{}),
+			primarySensorCommand(saberArena, "test_squad_anchor__ultra", 2, ActorSensorState{}),
 			saberObjectDeviceInitial("o_crypt_entrance_door", true))
 	}
 	return annotations, commands, nil
 }
 
-func saberCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
 func saberObject(registry uint32, name string, enabled bool) storySensorCommand {
-	return saberCommand(registry, name, 4, ObjectInitialState{Enabled: enabled})
+	return primarySensorCommand(registry, name, 4, ObjectInitialState{Enabled: enabled})
 }
 
 func saberCoolant(enabled bool) storySensorCommand {
-	return saberCommand(saberBunker, "destructible_placement_mind_a._object", 4,
+	return primarySensorCommand(saberBunker, "destructible_placement_mind_a._object", 4,
 		ObjectInitialState{Enabled: enabled, Arguments: []ObjectInitialArgument{{ReportBoundEntity: true}}})
 }
 
 func saberCarry(enabled bool) storySensorCommand {
-	return saberCommand(saberBunker, "specops_carry_seraph.carry_object", 4,
+	return primarySensorCommand(saberBunker, "specops_carry_seraph.carry_object", 4,
 		ObjectInitialState{Enabled: enabled, Arguments: []ObjectInitialArgument{{ReportBoundEntity: true}}})
 }
 
@@ -232,7 +228,7 @@ func saberCarryDeposit() storySensorCommand {
 	state := initialFilteredInteraction(StorySensorKey{saberBunker, 33, 142})
 	state.Enabled = false
 	state.Arguments[0].Filter.Field2 = 1
-	return saberCommand(saberBunker, "specops_carry_seraph.interact_object", 4, state)
+	return primarySensorCommand(saberBunker, "specops_carry_seraph.interact_object", 4, state)
 }
 
 // Native00c8ad34 maps family22 channel0 to the physical motion setter
@@ -244,16 +240,7 @@ func saberDeviceInitial(registry uint32, name string, open bool) storySensorComm
 	if open {
 		state.Channels[deviceControllerMotionChannel].Target = 1
 	}
-	return saberCommand(registry, name, 22, state)
-}
-
-func saberDeviceDoor(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 22,
-		DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}}
+	return primarySensorCommand(registry, name, 22, state)
 }
 
 func saberObjectDeviceInitial(name string, open bool) storySensorCommand {
@@ -261,7 +248,7 @@ func saberObjectDeviceInitial(name string, open bool) storySensorCommand {
 	if open {
 		fields.Channel2Target = 1
 	}
-	return saberCommand(saberArena, name, 4, ObjectInitialState{Enabled: true,
+	return primarySensorCommand(saberArena, name, 4, ObjectInitialState{Enabled: true,
 		Arguments: []ObjectInitialArgument{{Fields: fields}}})
 }
 
@@ -274,7 +261,7 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 			var commands []storySensorCommand
 			for wave := 1; wave <= 3; wave++ {
 				for _, group := range fallenSaberPopulations[fmt.Sprintf("warsat_wave_%d", wave)] {
-					command := saberCommand(group.Registry, group.Name, 1,
+					command := primarySensorCommand(group.Registry, group.Name, 1,
 						SquadSensorState{DesiredMemberCounts: resourcePointer(make([]int16, len(group.Counts)))})
 					command.Restart = true
 					commands = append(commands, command)
@@ -309,15 +296,15 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 		switch command.Objective {
 		case "coolant":
 			return []storySensorCommand{saberCoolant(false),
-				saberDeviceDoor(saberBunker, "device_mind_a_strikeroom_grenade_blocker", true),
-				saberDeviceDoor(saberBunker, "device_mind_a_jeffriestubes_door", true)}, nil
+				deviceControllerMotion(saberBunker, "device_mind_a_strikeroom_grenade_blocker", true),
+				deviceControllerMotion(saberBunker, "device_mind_a_jeffriestubes_door", true)}, nil
 		case "saber":
-			return []storySensorCommand{saberCommand(saberArena, "test_squad_anchor__ultra", 2, ActorSensorState{})}, nil
+			return []storySensorCommand{primarySensorCommand(saberArena, "test_squad_anchor__ultra", 2, ActorSensorState{})}, nil
 		case "warsat":
 			return []storySensorCommand{
-				saberCommand(saberWarsat, "pf_private_countdown_hive_shore.pf_preset.po_event_countdown",
+				primarySensorCommand(saberWarsat, "pf_private_countdown_hive_shore.pf_preset.po_event_countdown",
 					32, initialPlayerObjectiveState()),
-				saberCommand(saberScenario, "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective",
+				primarySensorCommand(saberScenario, "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective",
 					32, initialPlayerObjectiveState()),
 			}, nil
 		case "shore_scan":
@@ -332,7 +319,7 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 			// establish the retracted endpoint for this b71d2cb1/809a40a6 hatch.
 			// The normal helper issues revision1 even from the default target0.
 			return []storySensorCommand{
-				saberCommand(saberScenario, "goto_hiveshore_phase_reliquary.gl_hive_door_r", 63,
+				primarySensorCommand(saberScenario, "goto_hiveshore_phase_reliquary.gl_hive_door_r", 63,
 					GhostLinkState{RestartRevision: revision}),
 				{Role: 1, Registry: saberWarsat, Name: "device_hive_shore_door", Family: 22,
 					DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: saberShoreHatchRetractedTarget}}},
@@ -346,9 +333,9 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 				retireCarry,
 				saberCarryDeposit(),
 				saberObject(saberBunker, "o_electric_arc_fence", false),
-				saberDeviceDoor(saberBunker, "device_mind_a_strike_door", true),
-				saberDeviceDoor(saberBunker, "device_mind_a_exit_1", true),
-				saberDeviceDoor(saberBunker, "device_mind_a_exit_2", true),
+				deviceControllerMotion(saberBunker, "device_mind_a_strike_door", true),
+				deviceControllerMotion(saberBunker, "device_mind_a_exit_1", true),
+				deviceControllerMotion(saberBunker, "device_mind_a_exit_2", true),
 			}, nil
 		}
 	}
@@ -389,11 +376,11 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 		phase = 5
 	}
 	commands := []storySensorCommand{
-		saberCommand(saberCommon, "lifetime", 16, fallenSaberLifetime(phase)),
+		primarySensorCommand(strikeCommonRegistry, "lifetime", 16, fallenSaberLifetime(phase)),
 		// This scenario controller owns Decrypt Access Codes / Self-Destruct
 		// Timer, not the private event's Defend the Warsat row. Retire it on
 		// every projection, including a reload from the earlier selection.
-		saberCommand(saberScenario, "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective",
+		primarySensorCommand(saberScenario, "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective",
 			32, initialPlayerObjectiveState()),
 	}
 	known := false
@@ -421,7 +408,7 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 				}
 			}
 		}
-		command := saberCommand(objective.Registry, objective.Name, 32, state)
+		command := primarySensorCommand(objective.Registry, objective.Name, 32, state)
 		command.ObjectiveTimerDeadlineUnixMilli = deadline
 		commands = append(commands, command)
 	}
@@ -434,7 +421,7 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 		if err != nil {
 			return nil, err
 		}
-		commands = append(commands, saberCommand(saberScenario,
+		commands = append(commands, primarySensorCommand(saberScenario,
 			"goto_hiveshore_phase_reliquary.gl_hive_door_r", 63,
 			GhostLinkState{RestartRevision: revision, Enabled: true}))
 	case "warsat":
@@ -448,7 +435,7 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 			// intrinsic predicates are empty. Initialize the authored global
 			// player filter before arming, and keep the native acknowledgement
 			// inactive in this attempt's revision until the real Ghost input.
-			filter := saberCommand(saberWarsat, "pf_private_countdown_hive_shore._object_filter", 33,
+			filter := primarySensorCommand(saberWarsat, "pf_private_countdown_hive_shore._object_filter", 33,
 				ObjectFilterState{Predicates: []ObjectFilterPredicate{
 					PlayerFilterPredicate{Operation: ObjectFilterInclude},
 				}})
@@ -460,7 +447,7 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 			if !deployGhost {
 				resetRevision++
 			}
-			spawner := saberCommand(saberWarsat,
+			spawner := primarySensorCommand(saberWarsat,
 				"pf_private_countdown_hive_shore.o_event_countdown_object_spawner", 4,
 				ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{
 					{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey, Field2: int32(revision), Field3: !deployGhost}},
@@ -476,10 +463,10 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 		// The measured retracted endpoint exposes the rear diamond for the
 		// actual grenade interaction. Keep it retracted on earned reentry too.
 		commands = append(commands, saberCoolant(true),
-			saberDeviceDoor(saberBunker, "device_mind_a_strikeroom_grenade_blocker", true))
+			deviceControllerMotion(saberBunker, "device_mind_a_strikeroom_grenade_blocker", true))
 	case "carry":
 		commands = append(commands, saberCarry(true), saberCarryDeposit(),
-			saberCommand(saberBunker, "specops_carry_seraph.carry_holder_filter", 33, ObjectFilterState{}))
+			primarySensorCommand(saberBunker, "specops_carry_seraph.carry_holder_filter", 33, ObjectFilterState{}))
 	}
 	return commands, nil
 }

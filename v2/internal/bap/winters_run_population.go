@@ -72,7 +72,7 @@ func wintersRunPopulation(effect string) ([]storySensorCommand, error) {
 		if effect == "dock_clear" {
 			commands = append(commands, wintersRunDoor(false), wintersRunTerminal(false))
 		} else if effect == "arena_clear" {
-			commands = append(commands, wintersRunCommand(wintersArena, "sq_boss__ultra_captain", 2, ActorSensorState{}), wintersRunCoffin(false))
+			commands = append(commands, primarySensorCommand(wintersArena, "sq_boss__ultra_captain", 2, ActorSensorState{}), wintersRunCoffin(false))
 		}
 	}
 	if encounter, exists := wintersRunEncounters[effect]; exists {

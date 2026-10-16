@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	siegeWarmindCommon  uint32 = 0x4786c0e0
 	siegeWarmindMission uint32 = 0xa303830e
 	siegeWarmindVendor  uint32 = 0xbc9a36c7
 	siegeWarmindHall    uint32 = 0x698062d6
@@ -53,7 +52,7 @@ func siegeOfTheWarmindDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(siegeOfTheWarmindSelection, map[string]checkpointEncounter{
-		"vault": {Scene: checkpointScenePolicy{Index: 136, Registry: siegeWarmindCommon, EntryPhaseIndex: 1},
+		"vault": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 			Phases: []string{"hall", "control", "console", "intro", "wave-1", "wave-2", "wave-3", "boss"}},
 	}, 4*time.Second, siegeOfTheWarmindLifetime)
 	return definition
@@ -70,7 +69,7 @@ func siegeOfTheWarmindSpec() authoredStrikeSpec {
 			id = "vault"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: siegeWarmindCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		if mapBubble == 18 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "bunker_approach", Registry: siegeWarmindMission,
 				Name: "phase_rasputin_vendor_main.sp_objective_goto._player_trigger", Family: 29})
@@ -113,20 +112,11 @@ func siegeOfTheWarmindDoorInitial(registry uint32, name string) storySensorComma
 		}}}}}
 }
 
-func siegeOfTheWarmindDoor(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
-}
-
 func siegeOfTheWarmindInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := siegeOfTheWarmindLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{siegeWarmindCommon, siegeWarmindMission, siegeWarmindVendor, siegeWarmindHall, siegeWarmindBoss, 0xef78ad7a},
+		Registries: []uint32{storyCommonRegistry, siegeWarmindMission, siegeWarmindVendor, siegeWarmindHall, siegeWarmindBoss, 0xef78ad7a},
 		Lifetime:   life,
 	})
 	if err != nil {
@@ -160,7 +150,7 @@ func siegeOfTheWarmindObjective(id string) ([]storySensorCommand, error) {
 	} else if id != "bunker" {
 		return nil, fmt.Errorf("unknown Siege objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: siegeWarmindCommon, Name: "lifetime", Family: 16,
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
 		State: siegeOfTheWarmindLifetime(phase)}}
 	for _, name := range []string{"phase_rasputin_vendor_main.sp_objective_goto._player_objective",
 		"phase_rasputin_intro.sp_objective_goto_terminal._player_objective", "phase_rasputin_boss.sp_objective_kill._player_objective",
@@ -176,7 +166,7 @@ func siegeOfTheWarmindObjective(id string) ([]storySensorCommand, error) {
 	// Retail activates the controls by approach and ends on the Might's death.
 	// Neither the placed console nor the final phase invents a Square token.
 	tokens := []uint32{}
-	return append(commands, storySensorCommand{Role: 1, Registry: siegeWarmindCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}), nil
+	return append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}), nil
 }
 
 func siegeOfTheWarmindEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {

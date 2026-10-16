@@ -12,7 +12,7 @@ import (
 
 func TestAuthoredStrikeStartupPublishesPlayingWithoutReplacingInsertion(t *testing.T) {
 	const catalog = "will-of-crota"
-	key := StorySensorKey{willCommon, 16, 3}
+	key := StorySensorKey{storyCommonRegistry, 16, 3}
 	lifetime := willOfCrotaLifetime(3)
 	lifetime.Phase = ActivityLifetimeInitial
 	core := &selectedAccountCore{Catalog: catalog, MissionAuthority: map[StorySensorKey]missionSensorState{key: lifetime}}

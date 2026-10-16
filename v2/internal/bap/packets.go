@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -612,13 +613,31 @@ func (s IdentityLookupStatus) Marshal() []byte {
 	return out
 }
 
-func IsKnownIdentityLookupRequestLen(length int) bool {
-	switch length {
-	case 40, 76, 112, 148, 256:
-		return true
-	default:
-		return false
+// Identity lookup requests carry a u16 entry count, two further bytes, then
+// one 36-byte entry per queried peer beginning with its 16-byte online name.
+// The status echoes the request and appends one parent key per entry.
+const (
+	identityLookupHeaderSize = 4
+	identityLookupEntrySize  = 36
+	identityLookupNameSize   = 16
+	identityLookupMaxEntries = 7
+)
+
+// ParseIdentityLookupNames returns the queried online names in request order.
+func ParseIdentityLookupNames(request []byte) ([]string, error) {
+	if len(request) < identityLookupHeaderSize {
+		return nil, fmt.Errorf("short identity lookup")
 	}
+	n := int(binary.BigEndian.Uint16(request[:2]))
+	if n < 1 || n > identityLookupMaxEntries || len(request) != identityLookupHeaderSize+identityLookupEntrySize*n {
+		return nil, fmt.Errorf("invalid identity lookup count")
+	}
+	names := make([]string, n)
+	for i := range names {
+		entry := request[identityLookupHeaderSize+identityLookupEntrySize*i:]
+		names[i] = string(bytes.TrimRight(entry[:identityLookupNameSize], "\x00"))
+	}
+	return names, nil
 }
 
 type ServiceSelectStatus struct {

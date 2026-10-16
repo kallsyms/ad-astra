@@ -147,7 +147,7 @@ func TestSilentFangAllActualColdConstructorsStayOnDeclaredMap(t *testing.T) {
 			}
 			found := false
 			for _, record := range records.Records {
-				if record.Key != (StorySensorKey{silentFangCommon, 16, 3}) {
+				if record.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) {
 					continue
 				}
 				found = true

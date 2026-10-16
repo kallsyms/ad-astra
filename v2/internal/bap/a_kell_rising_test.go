@@ -150,7 +150,7 @@ func TestAKellRisingAllActualConstructorsUseOwnMapBeforeAdmission(t *testing.T) 
 			}
 			count := 0
 			for _, record := range stream.Records {
-				if record.Key != (StorySensorKey{aKellRisingCommon, 16, 3}) {
+				if record.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) {
 					continue
 				}
 				count++

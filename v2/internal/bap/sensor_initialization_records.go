@@ -2,7 +2,6 @@ package bap
 
 import (
 	"fmt"
-	"sort"
 )
 
 // HeaderBits includes epoch, typed ownership, sequence and stream-start bit.
@@ -114,22 +113,8 @@ func marshalSensorUpdates(records map[StorySensorKey]initialSensorRecord) ([]byt
 // Full admission and reset snapshots open the native manager gate. An ordinary
 // authority delta or refresh of an active stream keeps that gate unchanged.
 func marshalSensorRecords(records map[StorySensorKey]initialSensorRecord, streamStart bool) ([]byte, error) {
-	keys := make([]StorySensorKey, 0, len(records))
-	for key := range records {
-		keys = append(keys, key)
-	}
-	sort.Slice(keys, func(i, j int) bool {
-		a, b := keys[i], keys[j]
-		if a.Key != b.Key {
-			return a.Key < b.Key
-		}
-		if a.Variant != b.Variant {
-			return a.Variant < b.Variant
-		}
-		return a.Index < b.Index
-	})
-	ordered := make([]orderedInitialSensorRecord, 0, len(keys))
-	for _, key := range keys {
+	ordered := make([]orderedInitialSensorRecord, 0, len(records))
+	for _, key := range sortedStorySensorKeys(records) {
 		ordered = append(ordered, orderedInitialSensorRecord{key, records[key]})
 	}
 	return marshalOrderedSensorRecords(ordered, streamStart)

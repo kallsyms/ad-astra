@@ -106,7 +106,7 @@ func TestLastRitesColdConstructorsUseDeclaredMapAndDisableFutureMechanics(t *tes
 		if err := d.Mission.InitializeScene(core, scene); err != nil {
 			t.Fatal("actual constructor", index, err)
 		}
-		if core.primaryPlayerSensorKey() != (StorySensorKey{lastRitesCommon, 12, 5}) {
+		if core.primaryPlayerSensorKey() != (StorySensorKey{storyCommonRegistry, 12, 5}) {
 			t.Fatal("private primary player token substituted")
 		}
 		body, err := core.destinationSensorSnapshot(index, true)

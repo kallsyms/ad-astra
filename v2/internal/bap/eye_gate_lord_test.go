@@ -34,7 +34,7 @@ func gateLordFixture(t *testing.T) archiveSourceFixture {
 func TestEyeGateLordScanTokenPreservesPlayerAndFrozenRetry(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	key := StorySensorKey{gateLordCommon, 12, 5}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
 	live.Level = 40
 	live.Core = PlayerCore{ContentOrdinal: 4, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
@@ -327,7 +327,7 @@ func TestEyeGateLordScanUsesPrimaryTokensAndPublicObjectFilter(t *testing.T) {
 	}
 	state := map[string]any{"scene": "citadel", "clearedGroups": map[string]any{"conflux-guards": true}}
 	command := gateLordPlayerTokens(state)
-	if command.Role != 1 || command.Registry != gateLordCommon || command.Family != 12 || !reflect.DeepEqual(*command.PlayerTokens, []uint32{gateLordScanToken}) {
+	if command.Role != 1 || command.Registry != storyCommonRegistry || command.Family != 12 || !reflect.DeepEqual(*command.PlayerTokens, []uint32{gateLordScanToken}) {
 		t.Fatal("current owned player did not receive exact scan token")
 	}
 	commands := gateLordScanCommands(true)

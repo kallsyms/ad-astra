@@ -235,7 +235,7 @@ func TestEchoRegisteredCheckpointAliasesRetainEarnedTravel(t *testing.T) {
 		}{{"campus", 168}, {"steps", 104}} {
 			t.Run(fmt.Sprintf("node%d/%s", node, scene.id), func(t *testing.T) {
 				definition, err := checkpointDefinitionFor(activity, scene.id, "travel")
-				if err != nil || definition.Scene.Index != scene.current || definition.Scene.Registry != echoCommon {
+				if err != nil || definition.Scene.Index != scene.current || definition.Scene.Registry != storyCommonRegistry {
 					t.Fatal("registered alias lost its earned source checkpoint", node, scene.id, err)
 				}
 			})

@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	risingTideCommon       uint32 = 0x4786c0e0
 	risingTideMission      uint32 = 0x0c4fdbf5
 	risingTideNarrative    uint32 = 0x04e6ac69
 	risingTideBattleground uint32 = 0x61f2c2cd
@@ -61,9 +60,9 @@ func risingTideDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsRisingTideActivity, map[string]checkpointEncounter{
-		"lobby": {Scene: checkpointScenePolicy{Index: 96, Registry: risingTideCommon, EntryPhaseIndex: 3},
+		"lobby": {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
 			Phases: []string{"lobby", "south", "north", "reach-subway"}},
-		"subway": {Scene: checkpointScenePolicy{Index: 176, Registry: risingTideCommon, EntryPhaseIndex: 6},
+		"subway": {Scene: checkpointScenePolicy{Index: 176, Registry: storyCommonRegistry, EntryPhaseIndex: 6},
 			Phases: []string{"subway", "clear-vex", "claim"}},
 	}, 4*time.Second, risingTideLifetime)
 	return definition
@@ -111,7 +110,7 @@ func risingTideSpec() authoredStrikeSpec {
 			id = "subway"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: risingTideCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
 		for _, trigger := range risingTideTriggers {
 			if trigger.Map == mapBubble {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID,
@@ -157,7 +156,7 @@ func risingTideSpec() authoredStrikeSpec {
 }
 
 func risingTideInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
-	registries := []uint32{risingTideCommon, risingTideMission, risingTideNarrative}
+	registries := []uint32{storyCommonRegistry, risingTideMission, risingTideNarrative}
 	if scene.MapBubble == 12 {
 		registries = append(registries, risingTideLobby)
 	} else if scene.MapBubble == 22 {
@@ -231,7 +230,7 @@ func risingTidePlayerTokens(id string) storySensorCommand {
 			tokens = append(tokens, interaction.Token)
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: risingTideCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 // Motion demand and its ordinary polarity are reconstruction policy; the
@@ -301,7 +300,7 @@ func risingTideObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Rising Tide objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: risingTideCommon, Name: "lifetime", Family: 16, State: risingTideLifetime(selected.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: risingTideLifetime(selected.Phase)}}
 	for _, objective := range risingTideObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {

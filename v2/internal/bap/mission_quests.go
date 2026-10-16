@@ -4,21 +4,20 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"strings"
 )
 
 // advanceMissionQuests runs after the durable mission award exists, including
 // on completion retries. The caller holds the activity lock. Always project
 // current DB state; an old mission receipt must never restore old counters.
 func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Session) error {
-	owner := strings.SplitN(a.owner, "/", 2)
+	ownerAccount, ownerCharacter, _ := a.ownerIdentity()
 	if err := a.validateMissionInvestment(ctx, main); err != nil {
 		return err
 	}
-	cid := owner[1]
+	cid := ownerCharacter
 	main.questSyncMu.Lock()
 	defer main.questSyncMu.Unlock()
-	result, applied, err := main.server.Store.ApplyMissionQuestProgress(ctx, owner[0], owner[1], a.id)
+	result, applied, err := main.server.Store.ApplyMissionQuestProgress(ctx, ownerAccount, ownerCharacter, a.id)
 	if err != nil {
 		return err
 	}
@@ -29,7 +28,7 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	if !found {
 		return fmt.Errorf("mission quest requires the committed completion award")
 	}
-	current, changed, err := main.reconcileCurrentQuestState(ctx, owner[0], cid)
+	current, changed, err := main.reconcileCurrentQuestState(ctx, ownerAccount, cid)
 	if err != nil {
 		return err
 	}
@@ -79,8 +78,8 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 // Check the current private facade and selected account/character before any
 // mutation; a reconnect or a new selection cannot redirect an old completion.
 func (a *activityInstance) validateMissionInvestment(ctx context.Context, main *Session) error {
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 || a.retired || main == nil || main.closed.Load() || main.role != "main" ||
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown || a.retired || main == nil || main.closed.Load() || main.role != "main" ||
 		main.server == nil || main.server.Store == nil || main.missionInstance() != a {
 		return fmt.Errorf("mission progression requires the owned main session")
 	}
@@ -88,7 +87,7 @@ func (a *activityInstance) validateMissionInvestment(ctx context.Context, main *
 	if err != nil {
 		return err
 	}
-	if account.ID != owner[0] || character.ID != owner[1] || character.AccountID != account.ID {
+	if account.ID != ownerAccount || character.ID != ownerCharacter || character.AccountID != account.ID {
 		return fmt.Errorf("mission progression selected character mismatch")
 	}
 	return nil

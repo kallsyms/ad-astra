@@ -3,7 +3,6 @@ package bap
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -31,17 +30,12 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 		if err != nil {
 			return nil
 		}
-		owner := strings.SplitN(a.owner, "/", 2)
-		if len(owner) != 2 || s.server == nil || s.server.Store == nil {
-			return nil
-		}
-		c, err := s.server.Store.Character(ctx, owner[1])
-		if err != nil {
+		ownerKey, err := a.ownerCharacterKey(ctx, s)
+		if err != nil || ownerKey == 0 {
 			return err
 		}
-		validOwner := func(key uint64) bool { return c.AccountID == owner[0] && c.RuntimeKeyHex == fmt.Sprintf("%016x", key) }
 		player, key, err := DecodeSensorIncident2665(in)
-		if err == nil && validOwner(player) {
+		if err == nil && player == ownerKey {
 			if !a.ownsRoutedWorldSensor(s, key, player) {
 				return nil
 			}
@@ -57,10 +51,10 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 					return err
 				}
 			}
-		} else if len(in.Events) == 1 && len(in.Arguments) == 0 && ((in.Events[0] == 2934 && len(in.Payload) == 13) || (in.Events[0] == 2805 && len(in.Payload) == 58)) && validOwner(readMSBUintBits(in.Payload, 35, 64)) {
+		} else if report, err := DecodeGhostInteractionReport(in); err == nil && report.ownedBy(ownerKey) {
 			expected := phase == "link_sparrow" && s.restorationSocket == 3 || phase == "scan_amplifiers" && s.restorationSocket == 4 || phase == "infiltrate_skywatch" && s.restorationSocket == 1
 			if expected {
-				if err := dispatch(fmt.Sprintf("incident/%d/%x", in.Events[0], in.Payload[:4]), "interaction.evidence", map[string]any{"incident": in.Events[0]}); err != nil {
+				if err := dispatch(fmt.Sprintf("incident/%d/%08x", report.Event, report.Header.Serial), "interaction.evidence", map[string]any{"incident": report.Event}); err != nil {
 					return err
 				}
 			}

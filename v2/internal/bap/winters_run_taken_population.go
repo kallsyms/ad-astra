@@ -61,7 +61,7 @@ func wintersRunTakenPolypCommands(first, end int, enabled bool) []storySensorCom
 	var commands []storySensorCommand
 	for index := first; index < end; index++ {
 		for _, suffix := range []string{"o_blight", "o_polyp"} {
-			commands = append(commands, wintersRunTakenCommand(wintersTakenArena,
+			commands = append(commands, primarySensorCommand(wintersTakenArena,
 				fmt.Sprintf("pf_polyp[%d].%s", index, suffix), 4, ObjectInitialState{Enabled: enabled}))
 		}
 	}
@@ -85,7 +85,7 @@ func wintersRunTakenPopulation(effect string, state map[string]any) ([]storySens
 		if effect == "dock_clear" {
 			commands = append(commands, wintersRunTakenDoor(false), wintersRunTakenTerminal(false))
 		} else {
-			commands = append(commands, wintersRunTakenCommand(wintersTakenArena, "sq_boss_taken__ultra_captain", 2, ActorSensorState{}))
+			commands = append(commands, primarySensorCommand(wintersTakenArena, "sq_boss_taken__ultra_captain", 2, ActorSensorState{}))
 			commands = append(commands, wintersRunTakenPolypCommands(0, 8, false)...)
 			commands = append(commands, wintersRunTakenBossBlight(effect == "arena_clear"))
 		}

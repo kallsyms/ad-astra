@@ -6,7 +6,6 @@ import (
 )
 
 const (
-	caydeStashCommon     uint32 = 0x4786c0e0
 	caydeStashMission    uint32 = 0x5bf0aa06
 	caydeStashBall       uint32 = 0x9d6d5f70
 	caydeStashCacheToken uint32 = 0xff5d1914
@@ -61,7 +60,7 @@ func caydeStashSpec() authoredStrikeSpec {
 		index int32
 	}{{"blast", 16}, {"spire", 8}} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: caydeStashCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, trigger := range caydeStashTriggers {
 			if trigger.scene == route.index {
@@ -120,7 +119,7 @@ func caydeStashCache(enabled bool) []storySensorCommand {
 		{Role: 1, Registry: caydeStashMission, Name: "get_item_ball_phase.pf_placement_button_loot._object_filter", Family: 33,
 			State: interactionTokenFilter(caydeStashCacheToken)},
 		{Role: 1, Registry: caydeStashMission, Name: "get_item_ball_phase.pf_placement_button_loot._object", Family: 4, State: object},
-		{Role: 1, Registry: caydeStashCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
+		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens},
 	}
 }
 
@@ -139,7 +138,7 @@ func caydeStashInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := caydeStashLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{caydeStashCommon, caydeStashMission, caydeStashBall},
+		Registries: []uint32{storyCommonRegistry, caydeStashMission, caydeStashBall},
 		Lifetime:   life, EnableTriggers: true})
 	if err != nil {
 		return nil, nil, err
@@ -235,7 +234,7 @@ func caydeStashObjective(id string, state map[string]any) ([]storySensorCommand,
 			objectiveState.Phase = 3
 			life := caydeStashLifetime(objective.phase)
 			checkpointScenePolicy{Index: 8, SpawnPointName: caydeStashSpawnPoint(id, state)}.applySpawnOverride(&life)
-			commands = append(commands, storySensorCommand{Role: 1, Registry: caydeStashCommon, Name: "lifetime", Family: 16, State: life})
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: caydeStashMission, Name: objective.name, Family: 32, State: objectiveState})
 	}

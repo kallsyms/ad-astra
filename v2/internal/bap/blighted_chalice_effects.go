@@ -29,7 +29,7 @@ func blightedChaliceEffects(command game.Command, snapshot map[string]any) ([]st
 			commands = append(commands, boss...)
 		}
 		if command.Objective == "chalice-wisdom" {
-			commands = append(commands, blightedChaliceDevice(blightedChaliceWisdom, "d_reactor_door", true))
+			commands = append(commands, deviceControllerMotion(blightedChaliceWisdom, "d_reactor_door", true))
 		}
 		return commands, nil
 	}
@@ -47,10 +47,10 @@ func blightedChaliceEffects(command game.Command, snapshot map[string]any) ([]st
 		return []storySensorCommand{
 			retireKey,
 			blightedChaliceObject(blightedChalicePits, prefix+"interact_object", false, false),
-			blightedChaliceDevice(blightedChalicePits, prefix+"lock_device", true),
+			deviceControllerMotion(blightedChalicePits, prefix+"lock_device", true),
 		}, nil
 	case "chalice-pits-open":
-		return []storySensorCommand{blightedChaliceDevice(blightedChalicePits, "d_inner_door", true), blightedChaliceDevice(blightedChalicePits, "d_outer_door", true)}, nil
+		return []storySensorCommand{deviceControllerMotion(blightedChalicePits, "d_inner_door", true), deviceControllerMotion(blightedChalicePits, "d_outer_door", true)}, nil
 	case "chalice-shrine-approach":
 		commands := blightedChaliceBlightCommands(blightedChaliceBlights[0], true)
 		for _, blight := range blightedChaliceBlights[4:] {
@@ -58,10 +58,10 @@ func blightedChaliceEffects(command game.Command, snapshot map[string]any) ([]st
 		}
 		commands = append(commands, blightedChalicePassageCommands(snapshot, true)...)
 		commands = append(commands, blightedChaliceRegenerationCommand(true))
-		return append(commands, blightedChaliceDevice(blightedChaliceShrine, "d_darkness_door", false)), nil
+		return append(commands, deviceControllerMotion(blightedChaliceShrine, "d_darkness_door", false)), nil
 	case "chalice-shrine-clear":
 		commands := blightedChaliceBlightCommands(blightedChaliceBlights[0], false)
-		return append(commands, blightedChaliceDevice(blightedChaliceShrine, "d_darkness_door", true)), nil
+		return append(commands, deviceControllerMotion(blightedChaliceShrine, "d_darkness_door", true)), nil
 	case "chalice-malok":
 		// Only the earned worshipers-clear transition emits this summon.
 		// Attack-phase updates below continue the existing actor generation.

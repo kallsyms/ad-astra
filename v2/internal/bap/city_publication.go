@@ -165,7 +165,7 @@ func prepareCityStatePublication(core *selectedAccountCore, wire towerBubbleStat
 			return &cinematicStatePublication{rows: []SelectedAccountResponse{row}, events: []activityEventPublication{event}, wire: wire}, nil
 		}
 	}
-	lifeKey := StorySensorKey{0x4786c0e0, 16, 3}
+	lifeKey := StorySensorKey{storyCommonRegistry, 16, 3}
 	continuation := city.continuation
 	if continuation == cityNextScene {
 		return prepareCityPhaseAnnouncement(core, wire, token)

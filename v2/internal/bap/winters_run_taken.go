@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	wintersTakenCommon     uint32 = 0x4786c0e0
 	wintersTakenMission    uint32 = 0xcdf2d9b1
 	wintersTakenDock       uint32 = 0xbe11abb8
 	wintersTakenLair       uint32 = 0x303a4fc4
@@ -30,8 +29,8 @@ func wintersRunTakenDefinition(node int16, level uint8) activityDefinition {
 			DisabledBubbles: []int{14, 19}, InitialInsertion: 20 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x9086f7ae, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"dock":  {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: wintersTakenCommon, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense"}},
-			"arena": {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: wintersTakenCommon, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_taken", "arena_reinforcements", "summon", "nixis"}},
+			"dock":  {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense"}},
+			"arena": {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_taken", "arena_reinforcements", "summon", "nixis"}},
 		}, 4*time.Second, wintersRunTakenLifetime),
 	}
 }
@@ -50,7 +49,7 @@ func wintersRunTakenSpec() authoredStrikeSpec {
 		{"headlands", 160}, {"ember_caves", 72}, {"lair_approach", 24}, {"winters_lair", 184}, {"dock", 48}, {"ash_coves", 8}, {"arena", 176},
 	} {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: wintersTakenCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		seen := map[string]bool{}
 		var groups []string
@@ -105,7 +104,7 @@ func wintersRunTakenLifetime(phase int32) ActivityLifetimeState {
 
 func wintersRunTakenInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{wintersTakenCommon, wintersTakenMission, wintersTakenDock, wintersTakenLair, wintersTakenAsh, wintersTakenArena},
+		Registries: []uint32{storyCommonRegistry, wintersTakenMission, wintersTakenDock, wintersTakenLair, wintersTakenAsh, wintersTakenArena},
 		Lifetime:   wintersRunTakenLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -113,43 +112,30 @@ func wintersRunTakenInitialize(scene packageSceneDefinition) ([]namedSensorIniti
 	}
 	if scene.MapBubble == 6 {
 		commands = append(commands, wintersRunTakenDeviceInitial(wintersTakenMission, "phase_dock_defend_redux.o_fallen_door"), wintersRunTakenTerminal(false),
-			wintersRunTakenCommand(wintersTakenDock, "pf_door_terminal._object_filter", 33, interactionTokenFilter(wintersTakenGhostToken)))
+			primarySensorCommand(wintersTakenDock, "pf_door_terminal._object_filter", 33, interactionTokenFilter(wintersTakenGhostToken)))
 	} else if scene.MapBubble == 22 {
-		commands = append(commands, wintersRunTakenCommand(wintersTakenArena, "soul_coffin_prefab.o_soul_coffin", 4, ObjectInitialState{}),
+		commands = append(commands, primarySensorCommand(wintersTakenArena, "soul_coffin_prefab.o_soul_coffin", 4, ObjectInitialState{}),
 			wintersRunTakenBossBlight(false),
-			wintersRunTakenCommand(wintersTakenArena, "sq_boss__ultra_captain", 2, ActorSensorState{}),
-			wintersRunTakenCommand(wintersTakenArena, "sq_boss_taken__ultra_captain", 2, ActorSensorState{}),
-			wintersRunTakenCommand(wintersTakenArena, "ho_invincible", 24, HolderSensorState{Filter: nullSensorReference()}))
+			primarySensorCommand(wintersTakenArena, "sq_boss__ultra_captain", 2, ActorSensorState{}),
+			primarySensorCommand(wintersTakenArena, "sq_boss_taken__ultra_captain", 2, ActorSensorState{}),
+			primarySensorCommand(wintersTakenArena, "ho_invincible", 24, HolderSensorState{Filter: nullSensorReference()}))
 	}
 	return annotations, commands, nil
 }
 
-func wintersRunTakenCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
 func wintersRunTakenDoor(open bool) storySensorCommand {
-	return wintersRunTakenDevice(wintersTakenMission, "phase_dock_defend_redux.o_fallen_door", open)
+	return objectDeviceMotion(wintersTakenMission, "phase_dock_defend_redux.o_fallen_door", open)
 }
 
 func wintersRunTakenBossBlight(enabled bool) storySensorCommand {
-	return wintersRunTakenCommand(wintersTakenArena, "pf_boss_blight.blight", 4, ObjectInitialState{Enabled: enabled})
+	return primarySensorCommand(wintersTakenArena, "pf_boss_blight.blight", 4, ObjectInitialState{Enabled: enabled})
 }
 
 func wintersRunTakenDeviceInitial(registry uint32, name string) storySensorCommand {
-	return wintersRunTakenCommand(registry, name, 4, ObjectInitialState{Enabled: true,
+	return primarySensorCommand(registry, name, 4, ObjectInitialState{Enabled: true,
 		Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{
 			Channel0Revision: 1, Channel0Target: 1, Channel2Revision: 1,
 		}}}})
-}
-
-func wintersRunTakenDevice(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
 }
 
 func wintersRunTakenTerminal(enabled bool) storySensorCommand {
@@ -157,7 +143,7 @@ func wintersRunTakenTerminal(enabled bool) storySensorCommand {
 	if enabled {
 		state = initialFilteredInteraction(StorySensorKey{wintersTakenDock, 33, 137})
 	}
-	return wintersRunTakenCommand(wintersTakenDock, "pf_door_terminal._object", 4, state)
+	return primarySensorCommand(wintersTakenDock, "pf_door_terminal._object", 4, state)
 }
 
 func wintersRunTakenEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
@@ -200,9 +186,9 @@ func wintersRunTakenObjective(id string) ([]storySensorCommand, error) {
 		if objective.id == id {
 			found = true
 			state.Phase, state.Waypoints = 3, objectiveWaypoints(objective.waypoint)
-			commands = append(commands, wintersRunTakenCommand(wintersTakenCommon, "lifetime", 16, wintersRunTakenLifetime(objective.phase)))
+			commands = append(commands, primarySensorCommand(storyCommonRegistry, "lifetime", 16, wintersRunTakenLifetime(objective.phase)))
 		}
-		commands = append(commands, wintersRunTakenCommand(wintersTakenMission, objective.name, 32, state))
+		commands = append(commands, primarySensorCommand(wintersTakenMission, objective.name, 32, state))
 	}
 	if !found {
 		return nil, fmt.Errorf("unknown Taken Winter's Run objective %q", id)
@@ -211,6 +197,6 @@ func wintersRunTakenObjective(id string) ([]storySensorCommand, error) {
 	if id == "terminal" {
 		tokens = append(tokens, wintersTakenGhostToken)
 	}
-	commands = append(commands, storySensorCommand{Role: 1, Registry: wintersTakenCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+	commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
 	return commands, nil
 }

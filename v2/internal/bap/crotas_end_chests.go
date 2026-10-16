@@ -113,15 +113,15 @@ func (s *Session) handleCrotasEndChest(ctx context.Context, a *activityInstance,
 	if !valid || s.server == nil || s.server.Store == nil {
 		return nil
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("raid chest owner unavailable")
 	}
-	character, err := s.server.Store.Character(ctx, owner[1])
+	character, err := s.server.Store.Character(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
-	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", report.Actor.CharacterKey) {
+	if character.AccountID != ownerAccount || character.RuntimeKeyHex != fmt.Sprintf("%016x", report.Actor.CharacterKey) {
 		return nil
 	}
 	snapshot := a.game.Snapshot()

@@ -15,9 +15,9 @@ func echoCarryTrial(t *testing.T) (*activityInstance, map[string]any, authoredSt
 	}
 	const character uint64 = 0x2000000011f35ec8
 	core := &selectedAccountCore{Catalog: "echo-chamber", ClientSceneInitialized: true,
-		Admission: &ActivityAdmissionLayout{Registry: echoCommon, FirstPlayer: 5, PlayerSlots: 16},
+		Admission: &ActivityAdmissionLayout{Registry: storyCommonRegistry, FirstPlayer: 5, PlayerSlots: 16},
 		MissionAuthority: map[StorySensorKey]missionSensorState{
-			{echoCommon, 12, 5}: missionPlayerState{initialPlayerSensorState(character)},
+			{storyCommonRegistry, 12, 5}: missionPlayerState{initialPlayerSensorState(character)},
 		}}
 	for _, carry := range spec.Carries {
 		if carry.Scene != "campus" {
@@ -55,7 +55,7 @@ func echoCarryTrial(t *testing.T) (*activityInstance, map[string]any, authoredSt
 		"objects": map[string]any{"southern_deposit_0_carry": map[string]any{
 			"hasLiveEntity": true, "hasParent": true, "generation": float64(7), "authorityGeneration": float64(7),
 			"parentCharacterKey": "2000000011f35ec8", "parentPlayerSensor": map[string]any{
-				"registry": float64(echoCommon), "family": float64(12), "index": float64(5)},
+				"registry": float64(storyCommonRegistry), "family": float64(12), "index": float64(5)},
 		}},
 	}
 	return &activityInstance{sockets: [4]*Session{{selectedCore: core}}}, snapshot, spec, scenes
@@ -89,7 +89,7 @@ func TestAuthoredCarryPickupDropRepickupAndAuthorityWithdrawal(t *testing.T) {
 			}
 			if step.held {
 				if len(filter.Predicates) != 1 || filter.Predicates[0] != (PlayerSensorReferenceFilterPredicate{
-					Player: SensorReference{echoCommon, 12, 5}}) {
+					Player: SensorReference{storyCommonRegistry, 12, 5}}) {
 					t.Fatal("socket was not restricted to the full-key parent", filter)
 				}
 			} else if len(filter.Predicates) != 0 {
@@ -123,7 +123,7 @@ func TestAuthoredCarryPickupDropRepickupAndAuthorityWithdrawal(t *testing.T) {
 	if !exists {
 		t.Fatal("first socket binding missing")
 	}
-	delete(core.MissionAuthority, StorySensorKey{echoCommon, 12, 5})
+	delete(core.MissionAuthority, StorySensorKey{storyCommonRegistry, 12, 5})
 	commands, err := activity.authoredStrikeCarryCommands(snapshot, spec.Carries, scenes, nil)
 	if err != nil || len(commands) != 2 {
 		t.Fatal("roster removal failed to withdraw carry authority", commands, err)
@@ -171,7 +171,7 @@ func TestAuthoredCarryRejectsStaleUnknownOrUnrequestedParent(t *testing.T) {
 			core.MissionAuthority[key] = object
 		}},
 		{"duplicate roster key", func(core *selectedAccountCore, _ map[string]any, _ map[string]any) {
-			core.MissionAuthority[StorySensorKey{echoCommon, 12, 6}] = core.MissionAuthority[StorySensorKey{echoCommon, 12, 5}]
+			core.MissionAuthority[StorySensorKey{storyCommonRegistry, 12, 6}] = core.MissionAuthority[StorySensorKey{storyCommonRegistry, 12, 5}]
 		}},
 	} {
 		t.Run(trial.name, func(t *testing.T) {
@@ -220,7 +220,7 @@ func TestCarryInteractionKeepsIssuedRevisionAcrossOrdinaryEffects(t *testing.T) 
 func TestAuthoredCarryAuthorizesReportedFireteamParticipant(t *testing.T) {
 	activity, snapshot, spec, scenes := echoCarryTrial(t)
 	core := activity.sockets[0].selectedCore
-	core.MissionAuthority[StorySensorKey{echoCommon, 12, 6}] = missionPlayerState{initialPlayerSensorState(0x2000000011f35ec9)}
+	core.MissionAuthority[StorySensorKey{storyCommonRegistry, 12, 6}] = missionPlayerState{initialPlayerSensorState(0x2000000011f35ec9)}
 	witness := snapshot["objects"].(map[string]any)[spec.Carries[0].ID].(map[string]any)
 	witness["parentCharacterKey"] = "2000000011f35ec9"
 	witness["parentPlayerSensor"].(map[string]any)["index"] = float64(6)
@@ -230,7 +230,7 @@ func TestAuthoredCarryAuthorizesReportedFireteamParticipant(t *testing.T) {
 	}
 	filter := commands[0].State.(ObjectFilterState)
 	if len(filter.Predicates) != 1 || filter.Predicates[0] != (PlayerSensorReferenceFilterPredicate{
-		Player: SensorReference{echoCommon, 12, 6}}) {
+		Player: SensorReference{storyCommonRegistry, 12, 6}}) {
 		t.Fatal("carry permission was assigned to the originating stream instead of its actual parent", filter)
 	}
 }

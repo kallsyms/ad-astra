@@ -102,7 +102,7 @@ func (s *Store) purchaseEngramAttempt(ctx context.Context, requestID string, req
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	// The normal grant path initializes talent state, allocates reference order,
 	// and checks bucket capacity. Any failure restores the consumed item as well.
-	if err = insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: owner, CharacterID: request.CharacterID, RuntimeKeyHex: granted, RawBAPKind: int(reward.RawKind), PublicHash: int64(reward.Hash), Name: reward.Name, Bucket: investment.BucketName(reward.BucketHash), Container: "backpack", StackCount: 1, PowerLevel: level}, now); err != nil {
+	if err = insertItemTx(ctx, tx, backpackGrant(reward, owner, request.CharacterID, granted, 1, level), now); err != nil {
 		return fail(err)
 	}
 	receipt := request

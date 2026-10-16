@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
-	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -109,6 +108,10 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 		}
 		slog.Info("mission instance created", "instance_id", id, "owner", owner)
 	}
+	// Retirement is final in memory. Finish switching to the new instance even
+	// if recording the departure fails, so the session never keeps a retired
+	// instance; the persistence error is still reported to the caller.
+	var departErr error
 	if old != nil {
 		old.mu.Lock()
 		if !old.retired && s.server != nil {
@@ -119,12 +122,8 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 		old.retired = true
 		old.leaveMissionGroup()
 		if s.server != nil && s.server.Store != nil {
-			owner := strings.SplitN(old.owner, "/", 2)
-			if len(owner) == 2 {
-				if err := s.server.Store.DepartGameParticipant(ctx, old.id, owner[0], owner[1]); err != nil {
-					old.mu.Unlock()
-					return err
-				}
+			if account, character, ok := old.ownerIdentity(); ok {
+				departErr = s.server.Store.DepartGameParticipant(ctx, old.id, account, character)
 			}
 		}
 		old.mu.Unlock()
@@ -133,7 +132,7 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 	s.activity = next
 	s.activityLaunchContext = launchContext
 	s.mu.Unlock()
-	return nil
+	return departErr
 }
 
 // Caller holds Session.mu. Role bindings are immutable once admitted.

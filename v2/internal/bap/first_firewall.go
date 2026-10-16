@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	firstFirewallCommon  uint32 = 0x4786c0e0
 	firstFirewallMission uint32 = 0x869be095
 	firstFirewallCore    uint32 = 0xc2348fd9
 	firstFirewallBunker  uint32 = 0xbc9a36c7
@@ -58,7 +57,7 @@ func firstFirewallDefinition() activityDefinition {
 			GameplayClockInitiallyPaused: true, InitialVariables: missionObjectiveVariables(),
 		},
 		Checkpoints: spec.checkpointPolicy(firstFirewallSelection, map[string]checkpointEncounter{
-			"vault": {Scene: checkpointScenePolicy{Index: 136, Registry: firstFirewallCommon, EntryPhaseIndex: 1},
+			"vault": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 				Phases: []string{"console", "waves", "boss"}},
 		}, 4*time.Second, firstFirewallLifetime),
 	}
@@ -82,7 +81,7 @@ func firstFirewallSpec() authoredStrikeSpec {
 			id = "vault"
 		}
 		scene := authoredStrikeScene{ID: id, Index: bubble * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: firstFirewallCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		if bubble == 18 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "bunker", Registry: firstFirewallMission,
@@ -110,7 +109,7 @@ func firstFirewallInitialize(scene packageSceneDefinition) ([]namedSensorInitial
 	life := firstFirewallLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{firstFirewallCommon, firstFirewallMission, firstFirewallCore, firstFirewallBunker, 0x1a6154a3},
+		Registries: []uint32{storyCommonRegistry, firstFirewallMission, firstFirewallCore, firstFirewallBunker, 0x1a6154a3},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -163,7 +162,7 @@ func firstFirewallEffects(command game.Command, state map[string]any) ([]storySe
 	if phase < 0 {
 		return nil, fmt.Errorf("unknown Firewall objective %q", command.Objective)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: firstFirewallCommon, Name: "lifetime", Family: 16,
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
 		State: firstFirewallLifetime(phase)}}
 	for index, name := range firstFirewallObjectives {
 		objective := initialPlayerObjectiveState()

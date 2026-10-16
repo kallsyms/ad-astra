@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	blackGardenCommon    uint32 = 0x4786c0e0
 	blackGardenMission   uint32 = 0xf937a69b
 	blackGardenNarrative uint32 = 0xe44359c7
 	blackGardenValley    uint32 = 0x866b68df
@@ -79,9 +78,9 @@ func blackGardenDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsBlackGardenActivity, map[string]checkpointEncounter{
-		"upper": {Scene: checkpointScenePolicy{Index: 200, Registry: blackGardenCommon, EntryPhaseIndex: 3},
+		"upper": {Scene: checkpointScenePolicy{Index: 200, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
 			Phases: []string{"upper", "cyclops", "reach-pit", "hydra", "reach-lower"}},
-		"lower": {Scene: checkpointScenePolicy{Index: 104, Registry: blackGardenCommon, EntryPhaseIndex: 4},
+		"lower": {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 4},
 			Phases: []string{"clusters", "conflux", "heart", "heart-cinematic", "worshippers", "reach-boss", "progeny-a", "progeny-b", "progeny-c"}},
 	}, 4*time.Second, blackGardenLifetime)
 	return definition
@@ -134,7 +133,7 @@ func blackGardenSpec() authoredStrikeSpec {
 			id = "lower"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: blackGardenCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		for _, trigger := range blackGardenTriggers {
 			if trigger.Map == mapBubble {
@@ -171,12 +170,12 @@ func blackGardenSpec() authoredStrikeSpec {
 	}
 	// Keep the separately declared movie constructor and all future scenes.
 	spec.Scenes = append(spec.Scenes, authoredStrikeScene{ID: "heart-movie", Index: 105,
-		Bindings: []authoredStrikeBinding{{ID: "player", Registry: blackGardenCommon, Name: "players[0]", Family: 12}}})
+		Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}})
 	return spec
 }
 
 func blackGardenInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
-	registries := []uint32{blackGardenCommon, blackGardenMission, blackGardenNarrative}
+	registries := []uint32{storyCommonRegistry, blackGardenMission, blackGardenNarrative}
 	switch scene.MapBubble {
 	case 4:
 		registries = append(registries, blackGardenCatacombs)
@@ -245,7 +244,7 @@ func blackGardenPlayerTokens(snapshot map[string]any) storySensorCommand {
 			}
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: blackGardenCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 type blackGardenObjective struct {
@@ -283,7 +282,7 @@ func blackGardenObjectiveCommands(id string) ([]storySensorCommand, error) {
 	if selected == nil {
 		return nil, fmt.Errorf("unknown Black Garden objective %q", id)
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: blackGardenCommon, Name: "lifetime", Family: 16, State: blackGardenLifetime(selected.Phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: blackGardenLifetime(selected.Phase)}}
 	for _, objective := range blackGardenObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {

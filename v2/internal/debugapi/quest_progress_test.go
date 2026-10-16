@@ -15,7 +15,6 @@ import (
 
 type failedQuestDispatcher struct{}
 
-func (failedQuestDispatcher) Sessions() []bap.SessionInfo { return nil }
 func (failedQuestDispatcher) DispatchDebugEvent(context.Context, bap.DebugEvent) (map[string]any, error) {
 	return nil, fmt.Errorf("connection closed")
 }
@@ -32,13 +31,13 @@ func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Server{Store: store}
+	s := sandboxServer(t, store, nil)
 	request := db.QuestProgressMutation{CharacterID: c.ID, RuntimeKeyHex: key, EventID: "api-baseline", Mode: "set", Objectives: []db.QuestObjectiveChange{{Hash: 34968766, Value: 37}}}
 	send := func(wantApplied bool, wantDeliveryError bool) {
 		t.Helper()
 		raw, _ := json.Marshal(request)
 		rec := httptest.NewRecorder()
-		s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/bounties/progress", bytes.NewReader(raw)))
+		serveSandbox(s, rec, httptest.NewRequest("POST", "/Sandbox/bounties/progress", bytes.NewReader(raw)))
 		if rec.Code != 200 {
 			t.Fatalf("%d %s", rec.Code, rec.Body.String())
 		}
@@ -61,7 +60,7 @@ func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	request.EventID = "new-set-same-value"
 	send(true, true)
 	rec := httptest.NewRecorder()
-	s.ServeHTTP(rec, httptest.NewRequest("GET", "/debug/bounties/progress?character_id="+c.ID, nil))
+	serveSandbox(s, rec, httptest.NewRequest("GET", "/Sandbox/bounties/progress?character_id="+c.ID, nil))
 	if rec.Code != 200 || !bytes.Contains(rec.Body.Bytes(), []byte(`"Eliksni Hunting"`)) {
 		t.Fatalf("GET %d %s", rec.Code, rec.Body.String())
 	}
@@ -74,7 +73,7 @@ func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	}
 	raw := []byte(`{"character_id":"` + c.ID + `","runtime_key_hex":"` + key + `","event_id":"typo","mode":"set","objectives":[{"objective_hash":34968766,"value":1}],"materials":9}`)
 	rec = httptest.NewRecorder()
-	s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/bounties/progress", bytes.NewReader(raw)))
+	serveSandbox(s, rec, httptest.NewRequest("POST", "/Sandbox/bounties/progress", bytes.NewReader(raw)))
 	if rec.Code != 400 {
 		t.Fatalf("unknown field accepted: %s", rec.Body.String())
 	}
@@ -82,7 +81,7 @@ func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	// the selected reference and reports the delivery failure rather than a claim.
 	raw = []byte(`{"action":"remove","character_id":"` + c.ID + `","runtime_key_hex":"` + key + `"}`)
 	rec = httptest.NewRecorder()
-	s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/bounties", bytes.NewReader(raw)))
+	serveSandbox(s, rec, httptest.NewRequest("POST", "/Sandbox/bounties", bytes.NewReader(raw)))
 	if rec.Code != 200 || !bytes.Contains(rec.Body.Bytes(), []byte(`"delivery_error"`)) || !bytes.Contains(rec.Body.Bytes(), []byte(`"removed":true`)) {
 		t.Fatalf("remove %d %s", rec.Code, rec.Body.String())
 	}

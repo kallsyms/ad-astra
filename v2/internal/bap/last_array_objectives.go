@@ -9,7 +9,7 @@ func lastArrayPlayerTokens(id string) storySensorCommand {
 			tokens = append(tokens, interaction.Token)
 		}
 	}
-	return storySensorCommand{Role: 1, Registry: lastArrayCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 func lastArrayObjective(id string) ([]storySensorCommand, error) {
@@ -38,7 +38,7 @@ func lastArrayObjective(id string) ([]storySensorCommand, error) {
 			state.Phase = 3
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1, Source: nullSensorReference(),
 				Target: SensorReference{lastArrayMission, 44, objective.Point}, MapBubble: objective.Bubble, Position: objective.Position})
-			commands = append(commands, storySensorCommand{Role: 1, Registry: lastArrayCommon, Name: "lifetime", Family: 16,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
 				State: lastArrayLifetime(objective.Phase)})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: lastArrayMission, Name: objective.Name, Family: 32, State: state})

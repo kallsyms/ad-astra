@@ -80,7 +80,7 @@ func TestUndyingMindFixedActorsKeepZeroDynamicDemand(t *testing.T) {
 
 func TestUndyingMindDoorMotionAndTakenWaypointIndices(t *testing.T) {
 	initial := undyingMindDoorInitial(0x66dc83e1, "o_door_hypogeum", false).State.(ObjectInitialState)
-	opened, err := initial.withDeviceChannelTargets(undyingMindDoor(0x66dc83e1, "o_door_hypogeum", true).DeviceTargets)
+	opened, err := initial.withDeviceChannelTargets(objectDeviceMotion(0x66dc83e1, "o_door_hypogeum", true).DeviceTargets)
 	if err != nil {
 		t.Fatal(err)
 	}

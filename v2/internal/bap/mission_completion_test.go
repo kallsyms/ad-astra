@@ -893,7 +893,7 @@ func TestMissionResultsCountdownRetriesDurableEvent(t *testing.T) {
 }
 
 func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
-	for _, reason := range []string{"canceled", "retired", "closed", "replaced"} {
+	for _, reason := range []string{"retired", "closed", "replaced"} {
 		t.Run(reason, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
@@ -913,8 +913,6 @@ func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
 				t.Fatal("missing first retry")
 			}
 			switch reason {
-			case "canceled":
-				cancel()
 			case "retired":
 				a.retired = true
 			case "closed":
@@ -928,6 +926,32 @@ func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
 				t.Fatal("stopped session retried results or retained scheduling latch")
 			}
 		})
+	}
+}
+
+// Any participant's drain can schedule the countdown. That request's
+// connection closing must not stop results for the still-owned primary.
+func TestMissionResultsCountdownOutlivesSchedulingRequest(t *testing.T) {
+	request, requestClosed := context.WithCancel(context.Background())
+	g := countdownTestGame(t, nil)
+	primary := &Session{}
+	a := &activityInstance{game: g}
+	a.sockets[0] = primary
+	queue := &countdownTestTimer{}
+	attempts := 0
+	drain := func(context.Context) error {
+		attempts++
+		if attempts == 1 {
+			return fmt.Errorf("injected temporary delivery failure")
+		}
+		return nil
+	}
+	a.scheduleMissionResults(request, primary, 30*time.Second, queue.after, drain)
+	requestClosed()
+	queue.fire(t, 30*time.Second)
+	queue.fire(t, time.Second)
+	if attempts != 2 || !a.resultsDelivered {
+		t.Fatal("closing the scheduling request stopped the owned primary's results", attempts, a.resultsDelivered)
 	}
 }
 

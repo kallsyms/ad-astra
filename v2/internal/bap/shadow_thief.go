@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	shadowCommon  uint32 = 0xf29221f5
 	shadowMission uint32 = 0xc33d6bb8
 	shadowLaunch  uint32 = 0xd733da5c
 	shadowWarrens uint32 = 0xb4046ff3
@@ -39,8 +38,8 @@ func shadowThiefDefinitionFor(node int16, level uint8) activityDefinition {
 			PrimaryChecksum: 0xf24238fa, WorldChecksum: 0x4776b394,
 			InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"warrens": {Scene: checkpointScenePolicy{Index: 64, Registry: shadowCommon, EntryPhaseIndex: 1}, Phases: []string{"warrens", "warrens-taniks", "board"}},
-			"ketch":   {Scene: checkpointScenePolicy{Index: 56, Registry: shadowCommon, EntryPhaseIndex: 2}, Phases: []string{"eye", "walker", "chase", "final"}},
+			"warrens": {Scene: checkpointScenePolicy{Index: 64, Registry: strikeCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"warrens", "warrens-taniks", "board"}},
+			"ketch":   {Scene: checkpointScenePolicy{Index: 56, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"eye", "walker", "chase", "final"}},
 		}, 4*time.Second, shadowThiefLifetime),
 	}
 }
@@ -83,7 +82,7 @@ func shadowThiefSpec() authoredStrikeSpec {
 			id = "ketch"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: shadowCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: strikeCommonRegistry, Name: "players[0]", Family: 12}}}
 		seen := map[string]bool{}
 		for _, name := range slices.Sorted(maps.Keys(shadowEncounters)) {
 			encounter := shadowEncounters[name]
@@ -118,30 +117,21 @@ func shadowThiefSpec() authoredStrikeSpec {
 	return spec
 }
 
-func shadowThiefCommand(registry uint32, name string, family int, state missionSensorState) storySensorCommand {
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: family, State: state}
-}
-
 // These wrappers bind existing map devices through placement 808028fa. Their
 // constructor keeps channel0 enabled and channel2 closed; later changes retain
 // allocation and advance only the motion channel's revision.
 func shadowThiefDoorInitial(name string) storySensorCommand {
 	if !shadowDoorInitiallyEnabled(name) {
-		return shadowThiefCommand(shadowMission, name, 4, ObjectInitialState{})
+		return primarySensorCommand(shadowMission, name, 4, ObjectInitialState{})
 	}
-	return shadowThiefCommand(shadowMission, name, 4, ObjectInitialState{Enabled: true,
+	return primarySensorCommand(shadowMission, name, 4, ObjectInitialState{Enabled: true,
 		Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{
 			Channel0Revision: 1, Channel0Target: 1, Channel2Revision: 1,
 		}}}})
 }
 
 func shadowThiefDoor(name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: shadowMission, Name: shadowPhysicalGateController(name), Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
+	return objectDeviceMotion(shadowMission, shadowPhysicalGateController(name), open)
 }
 
 var shadowThiefDoors = []string{
@@ -155,7 +145,7 @@ var shadowThiefDoors = []string{
 
 func shadowThiefInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{shadowCommon, shadowMission, shadowLaunch, shadowWarrens, shadowKetch},
+		Registries: []uint32{strikeCommonRegistry, shadowMission, shadowLaunch, shadowWarrens, shadowKetch},
 		Lifetime:   shadowThiefLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -171,10 +161,10 @@ func shadowThiefInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	}
 	if scene.MapBubble == 7 {
 		for _, name := range []string{"ho_invulnerable", "ho_invincibility", "ho_boss_damage_spider_tank", "ho_boss_damage_chase", "ho_boss_damage_final"} {
-			commands = append(commands, shadowThiefCommand(shadowKetch, name, 24, HolderSensorState{Filter: nullSensorReference()}))
+			commands = append(commands, primarySensorCommand(shadowKetch, name, 24, HolderSensorState{Filter: nullSensorReference()}))
 		}
 	} else if scene.MapBubble == 8 {
-		commands = append(commands, shadowThiefCommand(shadowWarrens, "ho_invincibility", 24, HolderSensorState{Filter: nullSensorReference()}))
+		commands = append(commands, primarySensorCommand(shadowWarrens, "ho_invincibility", 24, HolderSensorState{Filter: nullSensorReference()}))
 	}
 	return annotations, commands, nil
 }
@@ -198,8 +188,8 @@ func shadowThiefObjective(name string) ([]storySensorCommand, error) {
 		return nil, fmt.Errorf("unsupported Shadow Thief objective %q", name)
 	}
 	return []storySensorCommand{
-		shadowThiefCommand(shadowCommon, "lifetime", 16, shadowThiefLifetime(phase)),
-		shadowThiefCommand(shadowMission, objective, 32, PlayerObjectiveState{Phase: 1}),
+		primarySensorCommand(strikeCommonRegistry, "lifetime", 16, shadowThiefLifetime(phase)),
+		primarySensorCommand(shadowMission, objective, 32, PlayerObjectiveState{Phase: 1}),
 	}, nil
 }
 
@@ -246,7 +236,7 @@ func shadowThiefEffects(command game.Command, snapshot map[string]any) ([]storyS
 	if name == "lift-open" {
 		var commands []storySensorCommand
 		for _, object := range []string{"o_teleporter_destination", "o_teleporter_phantom", "o_teleporter_gravlift", "o_teleporter_destination_1", "o_teleporter_destination_2", "o_teleporter_illum"} {
-			commands = append(commands, shadowThiefCommand(shadowWarrens, object, 4, ObjectInitialState{Enabled: true}))
+			commands = append(commands, primarySensorCommand(shadowWarrens, object, 4, ObjectInitialState{Enabled: true}))
 		}
 		return commands, nil
 	}

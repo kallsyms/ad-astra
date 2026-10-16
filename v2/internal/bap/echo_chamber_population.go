@@ -98,7 +98,7 @@ func echoChamberBossInvulnerability(enabled bool) storySensorCommand {
 	if enabled {
 		filter = SensorReference{echoTracker, 33, 115}
 	}
-	return echoChamberCommand(echoTracker, "ho_boss_invulnerability", 24, HolderSensorState{Filter: filter})
+	return primarySensorCommand(echoTracker, "ho_boss_invulnerability", 24, HolderSensorState{Filter: filter})
 }
 
 func echoChamberBossRemover() (storySensorCommand, error) {
@@ -112,7 +112,7 @@ func echoChamberBossRemover() (storySensorCommand, error) {
 		return storySensorCommand{}, fmt.Errorf("echo boss window is outside the finite native duration range")
 	}
 	code := uint16(math.Round(seconds*interiorSteps/upperSeconds + 0.5))
-	return echoChamberCommand(echoTracker, "sq_boss__ultra_harpy", 2,
+	return primarySensorCommand(echoTracker, "sq_boss__ultra_harpy", 2,
 		ActorSensorState{Enabled: true, Commands: &ActorCommandChanges{
 			StartingCursor: 0, Entries: []*ActorCommand{{
 				Key: ActorHashCommand{Unknown00: 0x9d6e81b6}, Value: ActorQuantizedValue{Code: code},
@@ -181,7 +181,7 @@ func echoChamberPopulation(effect string, state map[string]any) ([]storySensorCo
 			return nil, err
 		}
 		for index := range 3 {
-			commands = append(commands, echoChamberDevice(echoSouthern, fmt.Sprintf("d_door[%d]", index), index < gate))
+			commands = append(commands, deviceControllerMotion(echoSouthern, fmt.Sprintf("d_door[%d]", index), index < gate))
 			if index < gate {
 				commands = append(commands, echoChamberRetireChargeCommands(echoChamberCharges[index])...)
 			}
@@ -190,7 +190,7 @@ func echoChamberPopulation(effect string, state map[string]any) ([]storySensorCo
 		commands = append(commands, echoChamberChargeCommands(echoChamberCharges[3], true)...)
 	case "north_open":
 		commands = append(commands, echoChamberRetireChargeCommands(echoChamberCharges[3])...)
-		commands = append(commands, echoChamberDevice(echoTrackerDoor, "d_tracker_door", true))
+		commands = append(commands, deviceControllerMotion(echoTrackerDoor, "d_tracker_door", true))
 	case "initial_charge":
 		commands = append(commands, echoChamberInitialArenaSafety()...)
 		commands = append(commands, echoChamberChargeCommands(echoChamberCharges[4], true)...)
@@ -261,7 +261,7 @@ func echoChamberPopulation(effect string, state map[string]any) ([]storySensorCo
 			}
 			commands = append(commands, batch...)
 		}
-		commands = append(commands, echoChamberBossInvulnerability(false), echoChamberDevice(echoTracker, "d_exit_door", true))
+		commands = append(commands, echoChamberBossInvulnerability(false), deviceControllerMotion(echoTracker, "d_exit_door", true))
 		for _, charge := range echoChamberArenaCharges {
 			commands = append(commands, echoChamberRetireChargeCommands(charge)...)
 		}

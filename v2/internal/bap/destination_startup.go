@@ -120,7 +120,7 @@ func newDestinationStartup(core *selectedAccountCore) (*destinationStartup, erro
 	if core.MissionAuthority == nil {
 		core.MissionAuthority = make(map[StorySensorKey]missionSensorState)
 	}
-	core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}] = startup.Lifetime
+	core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = startup.Lifetime
 	if startup.CinematicKey != nil {
 		core.MissionAuthority[*startup.CinematicKey] = startup.Cinematic
 	}
@@ -148,7 +148,7 @@ func newConfiguredDestinationStartup(core *selectedAccountCore, definition desti
 	}
 	// Existing movie publication and load consumers use this gameplay common
 	// registry. Opt-in metadata does not extend their supported layout.
-	if layout.Registry != 0x4786c0e0 || layout.Lifetime != 3 || layout.FirstPlayer != 5 {
+	if layout.Registry != storyCommonRegistry || layout.Lifetime != 3 || layout.FirstPlayer != 5 {
 		return nil, fmt.Errorf("destination startup requires the gameplay common layout")
 	}
 	playableLayout, err := destinationAdmissionLayout(playable)
@@ -200,7 +200,7 @@ func (s *destinationStartup) lifetimeSensorKey() StorySensorKey {
 	if s.definition != nil {
 		return s.lifetimeKey
 	}
-	return StorySensorKey{0x4786c0e0, 16, 3}
+	return StorySensorKey{storyCommonRegistry, 16, 3}
 }
 func (s *destinationStartup) records(reset bool) (map[StorySensorKey]initialSensorRecord, error) {
 	records := map[StorySensorKey]initialSensorRecord{}

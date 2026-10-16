@@ -197,7 +197,7 @@ func TestHeroReturnColdStatesAndTerminalShape(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, commands, err := heroReturnInitial(scene)
+		_, commands, err := heroReturnFilm.initial(scene)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -224,11 +224,11 @@ func TestHeroReturnColdStatesAndTerminalShape(t *testing.T) {
 		{"scene": "end", "phase": "postgame", "filmRetired": false},
 		{"scene": "other", "phase": "postgame", "filmRetired": true},
 	} {
-		if _, err := heroReturnEffects(command, state); err == nil {
+		if _, err := heroReturnFilm.effects(command, state); err == nil {
 			t.Fatal("unretired or foreign film published terminal lifetime")
 		}
 	}
-	commands, err := heroReturnEffects(command, map[string]any{"scene": "end", "phase": "postgame", "filmRetired": true})
+	commands, err := heroReturnFilm.effects(command, map[string]any{"scene": "end", "phase": "postgame", "filmRetired": true})
 	if err != nil || len(commands) != 1 {
 		t.Fatal(err)
 	}
@@ -398,7 +398,7 @@ func TestHeroReturnNormalAdmissionAndOwnedRetirement(t *testing.T) {
 	snapshot := s.activity.game.Snapshot()
 	life := s.selectedCore.MissionAuthority[s.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState)
 	if !state.completed || snapshot.State["filmRetired"] != true || snapshot.State["phase"] != "postgame" ||
-		life.Phase != heroReturnPostgame || life.MapBubble != -1 || life.PhaseHash != EmptyDefinitionHash ||
+		life.Phase != singleFilmPostgame || life.MapBubble != -1 || life.PhaseHash != EmptyDefinitionHash ||
 		s.selectedCore.Load != load || len(snapshot.Pending) != 0 || snapshot.State["completed"] == true {
 		t.Fatal("retirement invented a destination, completion, or duplicate command", snapshot, life)
 	}

@@ -27,7 +27,7 @@ type publicWorldState struct {
 	Scenes            map[int32]*publicSceneState
 	Owners            map[int32]publicSceneOwner
 	Collectibles      map[StorySensorKey]*publicCollectibleState
-	CollectibleClaims map[uint32]collectibleClaim
+	CollectibleClaims map[collectibleClaimKey]collectibleClaim
 	Group             *missionGroup
 	Claims            map[int32]map[publicSceneOwner]bool
 }

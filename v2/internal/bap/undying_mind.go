@@ -11,8 +11,6 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-const undyingMindCommon uint32 = 0xf29221f5
-
 type undyingMindPolicy struct {
 	taken, requireMorgath       bool
 	catalog                     string
@@ -129,7 +127,7 @@ func (p undyingMindPolicy) spec() authoredStrikeSpec {
 			id = "boss-room"
 		}
 		scene := authoredStrikeScene{ID: id, Index: mapBubble * 8,
-			Bindings: []authoredStrikeBinding{{ID: "player", Registry: undyingMindCommon, Name: "players[0]", Family: 12}}}
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: strikeCommonRegistry, Name: "players[0]", Family: 12}}}
 		seen := map[string]bool{}
 		for _, name := range slices.Sorted(maps.Keys(populations)) {
 			for _, encounter := range populations[name] {
@@ -194,7 +192,7 @@ func (p undyingMindPolicy) polyps() []undyingMindPolyp {
 
 func (p undyingMindPolicy) initial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{undyingMindCommon, p.mission, p.lower, p.upper, p.boss},
+		Registries: []uint32{strikeCommonRegistry, p.mission, p.lower, p.upper, p.boss},
 		Lifetime:   p.lifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -240,15 +238,6 @@ func undyingMindDoorInitial(registry uint32, name string, open bool) storySensor
 		State: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: fields}}}}
 }
 
-func undyingMindDoor(registry uint32, name string, open bool) storySensorCommand {
-	target := float32(0)
-	if open {
-		target = 1
-	}
-	return storySensorCommand{Role: 1, Registry: registry, Name: name, Family: 4,
-		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: target}}}
-}
-
 func undyingMindBoundObject(object undyingMindPolyp, enabled bool) storySensorCommand {
 	return storySensorCommand{Role: 1, Registry: object.Registry, Name: object.Name, Family: 4,
 		State: ObjectInitialState{Enabled: enabled, Arguments: []ObjectInitialArgument{{ReportBoundEntity: true}}}}
@@ -266,12 +255,12 @@ func (p undyingMindPolicy) effects(command game.Command, _ map[string]any) ([]st
 	case "lower-finished":
 		commands = append(commands,
 			undyingMindObject(p.lower, "o_lowergarden_door", false),
-			undyingMindDoor(p.mission, "o_lowergarden_door", true))
+			objectDeviceMotion(p.mission, "o_lowergarden_door", true))
 		if p.taken {
 			commands = append(commands, undyingMindObject(p.lower, "o_lowergarden_door_taken", false))
 		}
 	case "upper-finished":
-		commands = append(commands, undyingMindDoor(p.upper, "o_door_hypogeum", true))
+		commands = append(commands, objectDeviceMotion(p.upper, "o_door_hypogeum", true))
 		if p.taken {
 			commands = append(commands, undyingMindObject(p.upper, "o_door_uppergarden_taken", false))
 		}
@@ -329,7 +318,7 @@ func (p undyingMindPolicy) objective(name string) ([]storySensorCommand, error) 
 	case "boss":
 		phase = 4
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: undyingMindCommon, Name: "lifetime", Family: 16, State: p.lifetime(phase)}}
+	commands := []storySensorCommand{{Role: 1, Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: p.lifetime(phase)}}
 	found := false
 	for _, objective := range p.objectives() {
 		state := initialPlayerObjectiveState()

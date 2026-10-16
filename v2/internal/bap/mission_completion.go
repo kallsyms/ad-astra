@@ -88,28 +88,28 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 			return err
 		}
 	}
-	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 {
+	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+	if !ownerKnown {
 		return fmt.Errorf("invalid mission owner")
 	}
 	store := primary.server.Store
-	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", owner[1])
+	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", ownerCharacter)
 	if err != nil {
 		return err
 	}
 	applied := false
 	if !found {
-		refs, err := store.ListSelectedItemReferences(ctx, owner[1])
+		refs, err := store.ListSelectedItemReferences(ctx, ownerCharacter)
 		if err != nil {
 			return err
 		}
 		itemKinds := policy.items
 		if adapter := a.missionAdapter(); adapter != nil && adapter.CompletionRewards != nil {
-			character, e := store.Character(ctx, owner[1])
+			character, e := store.Character(ctx, ownerCharacter)
 			if e != nil {
 				return e
 			}
-			itemKinds, err = adapter.CompletionRewards(a.id, owner[1], character.Class, character.Level)
+			itemKinds, err = adapter.CompletionRewards(a.id, ownerCharacter, character.Class, character.Level)
 			if err != nil {
 				return err
 			}
@@ -129,7 +129,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 				return err
 			}
 		}
-		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: len(rewardItems) != 0}
+		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: ownerAccount, CharacterID: ownerCharacter, CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: len(rewardItems) != 0}
 		award.CompletionCommandID = command.ID
 		if command.IssuedAtUnixMilli > 0 {
 			award.CompletedAtUnixMilli = command.IssuedAtUnixMilli
@@ -154,8 +154,8 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 		for i, reward := range rewardItems {
 			key := missionRewardRuntimeKey(a.id, a.owner, i)
 			meta0 := 1
-			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: owner[0], CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), PublicHash: int64(reward.Hash), Name: reward.Name, Bucket: investment.BucketName(reward.BucketHash), Container: "inventory", StackCount: 1,
-				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), Slot: slots[i], Meta0: &meta0, Source: a.kind + "-mission-reward"}})
+			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: ownerAccount, CharacterID: ownerCharacter, RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), PublicHash: int64(reward.Hash), Name: reward.Name, Bucket: investment.BucketName(reward.BucketHash), Container: "inventory", StackCount: 1,
+				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: ownerCharacter, RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), Slot: slots[i], Meta0: &meta0, Source: a.kind + "-mission-reward"}})
 		}
 		receipt, applied, err = store.ApplyActivityAward(ctx, award)
 		if err != nil {
@@ -176,11 +176,11 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 
 	// Publish current committed weekly rewards even when an earlier
 	// results retry has already delivered its ordinary deferred item references.
-	if err = main.pushWeeklyCompletionAwards(ctx, owner[1], receipt); err != nil {
+	if err = main.pushWeeklyCompletionAwards(ctx, ownerCharacter, receipt); err != nil {
 		return err
 	}
 	if found && receipt.DeferItemsUntilReturn {
-		pending, err := store.PendingActivityAwards(ctx, owner[1])
+		pending, err := store.PendingActivityAwards(ctx, ownerCharacter)
 		if err != nil {
 			return err
 		}
@@ -204,7 +204,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	inventory, err := ProjectCharacterInventory(ctx, store, owner[1], resourceSequence)
+	inventory, err := ProjectCharacterInventory(ctx, store, ownerCharacter, resourceSequence)
 	if err != nil {
 		return err
 	}
@@ -212,7 +212,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if err != nil {
 		return err
 	}
-	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, owner[1])
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, ownerCharacter)
 	if err != nil {
 		return err
 	}
@@ -258,7 +258,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if len(memberships) != 0 {
 		// A receipt retains each reward's assigned order, but its old header
 		// must not rewind later grants when completion publication is retried.
-		nextOrder, err := store.NextItemOrder(ctx, owner[1])
+		nextOrder, err := store.NextItemOrder(ctx, ownerCharacter)
 		if err != nil {
 			return err
 		}
@@ -268,7 +268,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 		}
 		admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: admissionBody})
 	} // XP-only completion does not change inventory membership or order.
-	progress, err := store.ListRewardProgressions(ctx, owner[1])
+	progress, err := store.ListRewardProgressions(ctx, ownerCharacter)
 	if err != nil {
 		return err
 	}
@@ -281,7 +281,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	}
 	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: history})
 	completion := ResourceList{Parents: []ResourceParent{admission}}
-	if err = main.appendMissionProgressionWorld(ctx, owner[1], &completion); err != nil {
+	if err = main.appendMissionProgressionWorld(ctx, ownerCharacter, &completion); err != nil {
 		return err
 	}
 	inventory, err = completion.MarshalPayload()
@@ -381,6 +381,9 @@ func missionRewardRuntimeKey(instanceID, owner string, index int) string {
 // Replacement owners re-arm it without extending the countdown; retired launches
 // never transfer it. Successful dispatch uses a stable durable event ID.
 func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *Session, delay time.Duration, after func(time.Duration, func()), drain func(context.Context) error) {
+	// The countdown belongs to the primary stream checked below, not to the
+	// connection whose request happened to schedule it.
+	ctx = context.WithoutCancel(ctx)
 	stopped := func() bool {
 		return ctx.Err() != nil || a.retired || primary == nil || primary.closed.Load() || a.sockets[0] != primary
 	}

@@ -55,13 +55,13 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		return err
 	}
 	phase, _ := a.game.Snapshot().State["phase"].(string)
-	owns := func(owner uint64) bool {
-		parts := strings.SplitN(a.owner, "/", 2)
-		if len(parts) != 2 || s.server == nil || s.server.Store == nil {
-			return false
+	// Resolved only for incidents; a lookup failure owns nothing.
+	ownerKey := func() uint64 {
+		key, err := a.ownerCharacterKey(ctx, s)
+		if err != nil {
+			return 0
 		}
-		character, err := s.server.Store.Character(ctx, parts[1])
-		return err == nil && character.AccountID == parts[0] && character.RuntimeKeyHex == fmt.Sprintf("%016x", owner)
+		return key
 	}
 
 	schema := req.Body
@@ -73,14 +73,13 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 			return nil
 		}
 		if s.restorationSocket == 2 && (phase == "crash_site" || phase == "access_cosmodrome_network") && len(x.Events) == 1 && len(x.Arguments) == 0 {
-			id := x.Events[0]
-			if (id == 2934 && len(x.Payload) == 13 || id == 2805 && len(x.Payload) == 58) && owns(readMSBUintBits(x.Payload, 35, 64)) {
-				events = append(events, game.Event{ID: fmt.Sprintf("%s/incident/%d", phase, id), Type: "interaction.evidence", Data: map[string]any{"incident": id}})
+			if report, err := DecodeGhostInteractionReport(x); err == nil && report.ownedBy(ownerKey()) {
+				events = append(events, game.Event{ID: fmt.Sprintf("%s/incident/%d", phase, report.Event), Type: "interaction.evidence", Data: map[string]any{"incident": report.Event}})
 			}
 		}
 		if s.restorationSocket == 1 && phase == "find_warp_drive" {
 			owner, key, err := DecodeSensorIncident2665(x)
-			if err == nil && key == bindings["dock_entry"] && owns(owner) {
+			if err == nil && key == bindings["dock_entry"] && owner != 0 && owner == ownerKey() {
 				events = append(events, game.Event{ID: "dock/entry", Type: "sensor.signal", Data: map[string]any{"sensor": "dock_entry"}})
 			}
 		}

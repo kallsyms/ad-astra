@@ -76,7 +76,7 @@ func shieldBrothersSafeguard(name string, enabled bool) storySensorCommand {
 		}
 		filter = SensorReference{shieldNarthex, 33, index}
 	}
-	return shieldBrothersCommand(shieldNarthex, "ho_"+name+"_safeguard", 24, HolderSensorState{Filter: filter})
+	return primarySensorCommand(shieldNarthex, "ho_"+name+"_safeguard", 24, HolderSensorState{Filter: filter})
 }
 
 func shieldBrothersUltraHealth(enabled bool) storySensorCommand {
@@ -87,7 +87,7 @@ func shieldBrothersUltraHealth(enabled bool) storySensorCommand {
 	// The spawned native kind-28 event dispatches process_named_event to
 	// body response 247b889f. Its decreasing 50% threshold can reduce a
 	// newly admitted actor to half health, but cannot heal one below half.
-	return shieldBrothersCommand(shieldNarthex, "ho_ultra_health", 24, HolderSensorState{Filter: filter})
+	return primarySensorCommand(shieldNarthex, "ho_ultra_health", 24, HolderSensorState{Filter: filter})
 }
 
 func shieldBrothersBossPhase(name string, phase float32) storySensorCommand {
@@ -126,7 +126,7 @@ func shieldBrothersPopulation(effect string, state map[string]any) ([]storySenso
 		if err := retire("tank_adds"); err != nil {
 			return nil, err
 		}
-		commands = append(commands, shieldBrothersDevice(shieldHoldDoors, "deck_door_device", true))
+		commands = append(commands, deviceControllerMotion(shieldHoldDoors, "deck_door_device", true))
 	case "scan_arm":
 		commands = append(commands, shieldBrothersScan(true))
 	case "arena_reset", "finished":
@@ -136,10 +136,10 @@ func shieldBrothersPopulation(effect string, state map[string]any) ([]storySenso
 		commands = append(commands, shieldBrothersScan(false),
 			shieldBrothersSafeguard("melee", false), shieldBrothersSafeguard("mortar", false),
 			shieldBrothersUltraHealth(false),
-			shieldBrothersDevice(shieldNarthexDoors, "arena1_door_device", true))
+			deviceControllerMotion(shieldNarthexDoors, "arena1_door_device", true))
 		if effect == "arena_reset" {
 			for _, name := range []string{"melee", "mortar"} {
-				commands = append(commands, shieldBrothersCommand(shieldNarthex,
+				commands = append(commands, primarySensorCommand(shieldNarthex,
 					"sq_boss_"+name+"__boss_"+name, 2, ActorSensorState{}))
 			}
 		}
@@ -158,7 +158,7 @@ func shieldBrothersPopulation(effect string, state map[string]any) ([]storySenso
 		}
 		commands = append(commands, batch...)
 		commands = append(commands, shieldBrothersScan(false), shieldBrothersSafeguard(name, false),
-			shieldBrothersBossPhase(name, 0), shieldBrothersDevice(shieldNarthexDoors, "arena1_door_device", false))
+			shieldBrothersBossPhase(name, 0), deviceControllerMotion(shieldNarthexDoors, "arena1_door_device", false))
 	case "melee_retreat", "mortar_retreat":
 		name := "melee"
 		if effect == "mortar_retreat" {

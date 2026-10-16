@@ -8,7 +8,6 @@ import (
 )
 
 const (
-	gateLordCommon          uint32 = 0x4786c0e0
 	gateLordMission         uint32 = 0xd6817c89
 	gateLordCitadel         uint32 = 0xe7880c24
 	gateLordCampus          uint32 = 0x0b2207ec
@@ -60,8 +59,8 @@ func eyeGateLordDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(eyeGateLordSelection, map[string]checkpointEncounter{
-		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: gateLordCommon, EntryPhaseIndex: 1, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus"}},
-		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: gateLordCommon, EntryPhaseIndex: 2, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
+		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus"}},
+		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
 	}, 4*time.Second, gateLordLifetime)
 	return definition
 }
@@ -75,7 +74,7 @@ func eyeGateLordSpec() authoredStrikeSpec {
 		{"headlands", 3}, {"ember-caves", 9}, {"citadel", 4}, {"waking-ruins", 28}, {"campus", 21}, {"steps", 13},
 	} {
 		scene := authoredStrikeScene{ID: route.ID, Index: route.Map * 8, Bindings: []authoredStrikeBinding{
-			{ID: "player", Registry: gateLordCommon, Name: "players[0]", Family: 12},
+			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
 		if route.Map == 4 {
 			scene.Bindings = append(scene.Bindings,
@@ -123,7 +122,7 @@ func gateLordInitialize(scene packageSceneDefinition) ([]namedSensorInitialState
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		// Citadel resources belong to the public-world service. Its ordinary
 		// constructor supplies their cold state; mission serving updates use Role2.
-		Registries: []uint32{gateLordCommon, gateLordMission, gateLordCampus, gateLordSteps}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, gateLordMission, gateLordCampus, gateLordSteps}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -168,7 +167,7 @@ func gateLordPlayerTokens(state map[string]any) storySensorCommand {
 	if gateLordScanEnabled(state) {
 		tokens = append(tokens, gateLordScanToken)
 	}
-	return storySensorCommand{Role: 1, Registry: gateLordCommon, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}
 }
 
 func gateLordScanCommands(enabled bool) []storySensorCommand {
@@ -209,7 +208,7 @@ func gateLordObjectiveCommands(id string, state map[string]any) ([]storySensorCo
 	life := gateLordLifetime(selected.Phase)
 	life.MapBubble = gateLordSceneMap(state)
 	gateLordApplyCheckpointSpawn(&life, state)
-	commands := []storySensorCommand{{Role: 1, Registry: gateLordCommon, Name: "lifetime", Family: 16, State: life}, gateLordPlayerTokens(state)}
+	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}, gateLordPlayerTokens(state)}
 	for _, objective := range gateLordObjectives {
 		value := initialPlayerObjectiveState()
 		if objective.ID == id {

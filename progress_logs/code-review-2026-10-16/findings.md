@@ -3278,7 +3278,7 @@ Public-world state, Queen's Ransom, Regicide, Rising Tide, the quest/loot/vendor
   - an objective table where exactly one objective is set to Phase=3 with a waypoint;
   - a trigger table where the triggers named in a set are enabled;
   - an encounter table where each group is emitted with a "cleared" retire flag.
-  
+
   Only the data differs.
 - Suggested fix: a declarative `storyMissionTables` struct (phases with map ranges, objectives, triggers, encounters, interactions, devices). Then provide generic `lifetime(phase)`, `objectiveCommands(id)`, `triggerCommands(active...)`, `populationCommands(id, snapshot)` and `interactionCommands(...)`. Keep per-mission files for the genuinely bespoke effects only (shield, capture, portal loads).
 - Confidence: confirmed
@@ -6099,7 +6099,7 @@ v2 re-implementation of bit/varint/hash helpers is limited:
   - `Unknown01A0: 0x7c388000000000` and `Unknown0428/0427: 0x3bc49ba6`.
   - `retailContentPath`, including the capture's `?d=636053246375711299` query string.
   - `retailRootMetadata.SiloID 0x90e7330801f40000` and `retailRootParameters {0xe0000002, 0xe0000001}`.
-  
+
   notes/signon.md documents that these are stable across six captures, but the meaning of the eight endpoints (tag 0xe8331) is unresolved. If the client contacts them (telemetry, matchmaking fallback), traffic leaves the private network.
 - Evidence: notes/embedded-payload-layouts.md:110 only says "eight endpoints". No code or notes establish who consumes them.
 - Suggested fix: Make the peer endpoints configurable and default them to empty strings, or to the local world/STUN address. Find the consumer of tag 0xe8331 in Ghidra before choosing. Treat the other unknowns as "retail defaults" in one named struct with a provenance comment, which mostly exists already.
@@ -6118,7 +6118,7 @@ v2 re-implementation of bit/varint/hash helpers is limited:
   - 0x808018c7 has 26 fields. Fields 23/24/25 are bindings, 0x6F48 and 0x7048, which matches the 23 leading absent bits.
   - 0x80801714 has 18 fields.
   - The nested network struct 0x808018dd has 5 fields, which matches `WriteUint(0, 2)` after `Target`.
-  
+
   They all match today. But field counts, widths and presence bits are hard-coded a second time as magic numbers (`23`, `18`, `2`). Nothing cross-checks them against schema.json, so a schema update would drift silently.
 - Evidence: `rg 'selectedSchemas|SchemaDefinitions' v2/internal/bap/*_test.go` shows no test that walks these encoders' output with the generic descriptor.
 - Suggested fix: Lower the typed structs into `SchemaFields` (biases applied in the typed layer) and emit them through `SchemaRecord.WriteTo`. At minimum, add one test per typed encoder that decodes its output with a generic schema walker over `schemaDefinitions` and checks that the bit extent is consumed exactly.
@@ -6147,7 +6147,7 @@ v2 re-implementation of bit/varint/hash helpers is limited:
   - **"motd"** gets a placeholder JSON MOTD ("Destiny private server development environment").
   - **"version", "manifest" or "content"** gets `{"version":..., "status":"ok"}`.
   - **Anything else** gets `{"status":"ok","host":...,"path":...}`.
-  
+
   This hides unmapped client endpoints behind success responses whose shape is invented and not grounded in a capture. The substring match is very broad: any path containing "content" counts as "version". Also, routing checks `IsContentManifestRequest` first (`strings.Contains(path,"manifest")`, line 91), so any path containing "manifest" on any host returns the binary manifest.
 - Root-cause question: which of these endpoints does the client actually call, and what does it require?
 - Evidence that would settle it: per-route hit counts from `observability` (FallbackRoute labels) across a full play session, plus hardware captures of those hosts.
@@ -6166,7 +6166,7 @@ v2 re-implementation of bit/varint/hash helpers is limited:
   - root field 5 `opts.SiloID` (default 1);
   - the `normalizedFeatureFlags` default 0x10;
   - `ContentVersion` default "d1-local".
-  
+
   The app also passes `SiloID: 1`, which is ignored under RetailRoot (line 97 uses `retailRootMetadata.SiloID`). Two different "default feature flags" exist: root 8 defaults to `8` in the retail branch (line 100) and to `0x10` in the other (line 155).
 - Suggested fix: Remove the non-retail branch and the dead `SiloID` option, or document a caller that needs it. Choose one feature-flag default.
 - Confidence: confirmed.
@@ -6230,7 +6230,7 @@ v2 re-implementation of bit/varint/hash helpers is limited:
   - `PlayerSet.WriteTo` takes `uint64(p.Unknown00+1000)` for an int32. A value below -1000 wraps and panics.
   - `PlayerSetEntry.Unknown14` values other than -1 or 0..31 panic.
   - `ActivityProbeData.Unknown10+1` must fit in 16 bits.
-  
+
   By contrast, `ChannelPacket.Marshal` and the bapwire encoders return errors. Today's production inputs are safe: values come from parsing, whose widths match, or from server constants (Build04 0xc953). But one malformed internal state would take down the goroutine.
 - Suggested fix: Return errors from `WriteTo`/`Marshal`, matching `ChannelPacket.Marshal`.
 - Confidence: likely (currently unreachable in production).
@@ -6247,7 +6247,7 @@ v2 re-implementation of bit/varint/hash helpers is limited:
   - reparses the embedded JSON of 855 packages;
   - re-serializes it;
   - performs RSA-PSS verification.
-  
+
   This costs CPU only; the output is correct.
 - Suggested fix: Build once at startup (or on file mtime change) and cache the bytes.
 - Confidence: confirmed (efficiency only).

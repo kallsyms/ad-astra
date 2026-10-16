@@ -114,8 +114,13 @@ func TestFallenSaberWarsatGhostArmsNativeAcknowledgement(t *testing.T) {
 		}
 		armed++
 		state := command.State.(ObjectInitialState)
-		if !state.Enabled || len(state.Arguments) != 1 {
+		if !state.Enabled || len(state.Arguments) != 2 || !command.Restart {
 			t.Fatal("Warsat Ghost object was not armed", state)
+		}
+		capture := state.Arguments[1].Capture
+		if capture == nil || capture.Revision != 2 || capture.ResetRevision != 4 || !capture.HoldReset ||
+			capture.Filter == nil || *capture.Filter != playerFilter {
+			t.Fatal("deployment did not hold the native capture reset", capture)
 		}
 		filter := state.Arguments[0].Filter
 		if filter == nil || filter.Field0 != 1 || filter.Reference == nil ||
@@ -129,14 +134,18 @@ func TestFallenSaberWarsatGhostArmsNativeAcknowledgement(t *testing.T) {
 	if _, err := fallenSaberObjective("warsat_deploy", nil); err == nil {
 		t.Fatal("Ghost deployment accepted a missing attempt revision")
 	}
-	commands, err = fallenSaberObjective("warsat", map[string]any{"downloadMilliseconds": float64(1000)})
+	commands, err = fallenSaberObjective("warsat", map[string]any{"warsatRevision": float64(2), "downloadMilliseconds": float64(1000)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, command := range commands {
-		if command.Name == "pf_private_countdown_hive_shore.o_event_countdown_object_spawner" ||
-			command.Name == "pf_private_countdown_hive_shore._object_filter" {
-			t.Fatal("download progress reset the already acknowledged interaction")
+		if command.Name != "pf_private_countdown_hive_shore.o_event_countdown_object_spawner" {
+			continue
+		}
+		state := command.State.(ObjectInitialState)
+		if len(state.Arguments) != 2 || state.Arguments[0].Filter == nil || !state.Arguments[0].Filter.Field3 ||
+			state.Arguments[1].Capture == nil || state.Arguments[1].Capture.HoldReset || state.Arguments[1].Capture.ResetRevision != 5 {
+			t.Fatal("real Ghost acknowledgment did not release capture without changing attempt", state)
 		}
 	}
 }

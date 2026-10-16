@@ -1,0 +1,2908 @@
+{
+  "format_version": 1,
+  "trial": "epyc2 / d1-sleeper-warsats-20261015 / hud-progress-trial3",
+  "candidate_server_sha256": "8bb525a34687e97536102d9b03f033db901d8505cc729b69872deb4767165c73",
+  "custom_rpcs3_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+  "client_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "runtime_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "character": "pair-leader:generated-destination:titan-light8",
+  "activity": 147,
+  "source": {
+    "key": "25211add",
+    "variant": 4,
+    "index": 41,
+    "definition": "80d5e3bc",
+    "generation": 1,
+    "occurrence": 1
+  },
+  "assistance": [
+    "Existing guarded postlanding Moon floor route",
+    "Guarded 100x maximum player health/shield scaling and 300-second damage refresh; refresh ended approximately 11 seconds before native terminal. Maximum scaling remained for that player lifetime; ordinary Orbit return and owned client teardown followed.",
+    "Ordinary controller movement, aim, attacks, Ghost interaction and Orbit return"
+  ],
+  "route": "tools/input_examples/routes/moon_patrol_warsat_approach.json",
+  "samples": [
+    {
+      "label": "deploy-inside-a",
+      "capture_start": 1792114117.91226,
+      "capture_end": 1792114119.287889,
+      "before": {
+        "observed_at": 1792114116.8975701,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 595,
+            "elapsed": 0,
+            "remaining": 595,
+            "sample_tick": 326,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 0,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000129c000000040000129c00000a31fc00000780000000c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "3b6d8b5f49af8cc0b067f4d9104ce4a55e3ae4e8dc261944514176645d50a363",
+          "connection": 2,
+          "frame": 388,
+          "time": 1792114083.3530724,
+          "sensor_epoch": 0,
+          "publication_tick": 327
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792114081413,
+          "deadline": 1792114142916,
+          "progress_millis": 0,
+          "native_capture": {
+            "fraction_code": 0,
+            "owner_team": -2,
+            "reset_revision": 2,
+            "observed_at": 1792114083350
+          },
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114117.2762496,
+        "end": 1792114117.9129276,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615153904,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 108000,
+        "remaining_ticks": 5400,
+        "fraction": 0.0,
+        "percent": 0.0,
+        "rate_selector": 0,
+        "rate": 0.0,
+        "effective_mask": 1,
+        "effective_count": 1,
+        "raw_contact_mask": 1,
+        "raw_contact_count": 1,
+        "owner_team": 254,
+        "capturing_team": 255,
+        "hold_reset": true,
+        "contested": false,
+        "reset_revision": 2,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114121.1845684,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 595,
+            "elapsed": 0,
+            "remaining": 595,
+            "sample_tick": 326,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 0,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000129c000000040000129c00000a31fc00000780000000c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "3b6d8b5f49af8cc0b067f4d9104ce4a55e3ae4e8dc261944514176645d50a363",
+          "connection": 2,
+          "frame": 388,
+          "time": 1792114083.3530724,
+          "sensor_epoch": 0,
+          "publication_tick": 327
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792114081413,
+          "deadline": 1792114142916,
+          "progress_millis": 0,
+          "native_capture": {
+            "fraction_code": 0,
+            "owner_team": -2,
+            "reset_revision": 2,
+            "observed_at": 1792114083350
+          },
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "visible": {
+        "countdown": "0:24",
+        "guardians_linked": 1,
+        "transmitting_percent": null,
+        "deploy_ghost_prompt": true
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/deploy-inside-a.jpg",
+      "image_sha256": "d2c46d1eefa67ebc0b3bcc9f5c61f1ce11ca170eed2bf8dd8756924617b8f646"
+    },
+    {
+      "label": "deploy-inside-b",
+      "capture_start": 1792114127.518732,
+      "capture_end": 1792114128.834102,
+      "before": {
+        "observed_at": 1792114126.484703,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 595,
+            "elapsed": 0,
+            "remaining": 595,
+            "sample_tick": 326,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 0,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000129c000000040000129c00000a31fc00000780000000c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "3b6d8b5f49af8cc0b067f4d9104ce4a55e3ae4e8dc261944514176645d50a363",
+          "connection": 2,
+          "frame": 388,
+          "time": 1792114083.3530724,
+          "sensor_epoch": 0,
+          "publication_tick": 327
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792114081413,
+          "deadline": 1792114142916,
+          "progress_millis": 0,
+          "native_capture": {
+            "fraction_code": 0,
+            "owner_team": -2,
+            "reset_revision": 2,
+            "observed_at": 1792114083350
+          },
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114126.8917851,
+        "end": 1792114127.5177839,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615153904,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 108000,
+        "remaining_ticks": 5400,
+        "fraction": 0.0,
+        "percent": 0.0,
+        "rate_selector": 0,
+        "rate": 0.0,
+        "effective_mask": 1,
+        "effective_count": 1,
+        "raw_contact_mask": 1,
+        "raw_contact_count": 1,
+        "owner_team": 254,
+        "capturing_team": 255,
+        "hold_reset": true,
+        "contested": false,
+        "reset_revision": 2,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114130.7121146,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 595,
+            "elapsed": 0,
+            "remaining": 595,
+            "sample_tick": 326,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 0,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000129c000000040000129c00000a31fc00000780000000c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "3b6d8b5f49af8cc0b067f4d9104ce4a55e3ae4e8dc261944514176645d50a363",
+          "connection": 2,
+          "frame": 388,
+          "time": 1792114083.3530724,
+          "sensor_epoch": 0,
+          "publication_tick": 327
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "deploy",
+          "next_at": 1792114081413,
+          "deadline": 1792114142916,
+          "progress_millis": 0,
+          "native_capture": {
+            "fraction_code": 0,
+            "owner_team": -2,
+            "reset_revision": 2,
+            "observed_at": 1792114083350
+          },
+          "completed_at": 0,
+          "participated": false,
+          "rewarded": false,
+          "pending": true,
+          "percent": 0,
+          "wave": -1
+        }
+      },
+      "visible": {
+        "guardians_linked": 1,
+        "transmitting_percent": null,
+        "deploy_ghost_prompt": true
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/deploy-inside-b.jpg",
+      "image_sha256": "3395d2153c99714bc0b943d081d81930f4d1ffa3f16b5a2c3e270edbaa9a8e8e"
+    },
+    {
+      "label": "defend-inside-start",
+      "capture_start": 1792114139.822176,
+      "capture_end": 1792114141.03026,
+      "before": {
+        "observed_at": 1792114138.8207085,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2394,
+            "elapsed": 0,
+            "remaining": 2394,
+            "sample_tick": 835,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 6,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004ad40000000400004ad400001a19fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "921b73a889f7a7b9294cfd3fb25d21c760a5c8534bc56f1e94e33a1428c65d37",
+          "connection": 2,
+          "frame": 503,
+          "time": 1792114134.248282,
+          "sensor_epoch": 0,
+          "publication_tick": 836
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 12000,
+          "native_capture": {
+            "fraction_code": 1,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114134246
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114139.2152116,
+        "end": 1792114139.8265522,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615138544,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 104620,
+        "remaining_ticks": 5231,
+        "fraction": 0.031296296296296267,
+        "percent": 3.1296296296296267,
+        "rate_selector": 5,
+        "rate": 1.0,
+        "effective_mask": 1,
+        "effective_count": 1,
+        "raw_contact_mask": 1,
+        "raw_contact_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "contested": false,
+        "reset_revision": 3,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114142.9064155,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2394,
+            "elapsed": 0,
+            "remaining": 2394,
+            "sample_tick": 835,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 6,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004ad40000000400004ad400001a19fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "921b73a889f7a7b9294cfd3fb25d21c760a5c8534bc56f1e94e33a1428c65d37",
+          "connection": 2,
+          "frame": 503,
+          "time": 1792114134.248282,
+          "sensor_epoch": 0,
+          "publication_tick": 836
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 12000,
+          "native_capture": {
+            "fraction_code": 1,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114134246
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "visible": {
+        "countdown": "3:53",
+        "guardians_linked": 1,
+        "transmitting_percent": 3
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/defend-inside-start.jpg",
+      "image_sha256": "11a8bcd545fe676f8ccf17f738866a3d7bd8da171791cef1c9343107fd1f3f3d"
+    },
+    {
+      "label": "defend-zero-a",
+      "capture_start": 1792114149.6273642,
+      "capture_end": 1792114151.028818,
+      "before": {
+        "observed_at": 1792114148.674384,
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2394,
+            "elapsed": 0,
+            "remaining": 2394,
+            "sample_tick": 835,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 6,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004ad40000000400004ad400001a19fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "921b73a889f7a7b9294cfd3fb25d21c760a5c8534bc56f1e94e33a1428c65d37",
+          "connection": 2,
+          "frame": 503,
+          "time": 1792114134.248282,
+          "sensor_epoch": 0,
+          "publication_tick": 836
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 12000,
+          "native_capture": {
+            "fraction_code": 1,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114134246
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114149.0655537,
+        "end": 1792114149.630838,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615138544,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 102220,
+        "remaining_ticks": 5111,
+        "fraction": 0.05351851851851852,
+        "percent": 5.351851851851852,
+        "rate_selector": 0,
+        "rate": 0.0,
+        "effective_mask": 0,
+        "effective_count": 0,
+        "raw_contact_mask": 0,
+        "raw_contact_count": 0,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "contested": false,
+        "reset_revision": 3,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114152.9218974,
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2394,
+            "elapsed": 0,
+            "remaining": 2394,
+            "sample_tick": 835,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 6,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004ad40000000400004ad400001a19fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "921b73a889f7a7b9294cfd3fb25d21c760a5c8534bc56f1e94e33a1428c65d37",
+          "connection": 2,
+          "frame": 503,
+          "time": 1792114134.248282,
+          "sensor_epoch": 0,
+          "publication_tick": 836
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 12000,
+          "native_capture": {
+            "fraction_code": 1,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114134246
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "visible": {
+        "countdown": "3:43",
+        "guardians_linked": 0,
+        "transmitting_percent": null
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/defend-zero-a.jpg",
+      "image_sha256": "84013253cee24cd95c2f52226876d14303f4fa25888a30e390256d3a9f452be1"
+    },
+    {
+      "label": "defend-one-a",
+      "capture_start": 1792114159.670191,
+      "capture_end": 1792114161.204486,
+      "before": {
+        "observed_at": 1792114158.6248417,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2154,
+            "elapsed": 0,
+            "remaining": 2154,
+            "sample_tick": 1076,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 13,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000043540000000400004354000021a1fc0000078000000dc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c223b92e216865cce19b505ed29d78425a8249b097906587eb16844d6644d0a4",
+          "connection": 2,
+          "frame": 565,
+          "time": 1792114158.274461,
+          "sensor_epoch": 0,
+          "publication_tick": 1077
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 24000,
+          "native_capture": {
+            "fraction_code": 2,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114158271
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 13,
+          "wave": 1
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114159.0353255,
+        "end": 1792114159.6752176,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615138544,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 99440,
+        "remaining_ticks": 4972,
+        "fraction": 0.07925925925925925,
+        "percent": 7.925925925925926,
+        "rate_selector": 5,
+        "rate": 1.0,
+        "effective_mask": 1,
+        "effective_count": 1,
+        "raw_contact_mask": 1,
+        "raw_contact_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "contested": false,
+        "reset_revision": 3,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114163.1052504,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2154,
+            "elapsed": 0,
+            "remaining": 2154,
+            "sample_tick": 1076,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 13,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000043540000000400004354000021a1fc0000078000000dc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c223b92e216865cce19b505ed29d78425a8249b097906587eb16844d6644d0a4",
+          "connection": 2,
+          "frame": 565,
+          "time": 1792114158.274461,
+          "sensor_epoch": 0,
+          "publication_tick": 1077
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 24000,
+          "native_capture": {
+            "fraction_code": 2,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114158271
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 13,
+          "wave": 1
+        }
+      },
+      "visible": {
+        "countdown": "3:34",
+        "guardians_linked": 1,
+        "transmitting_percent": 8
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/defend-one-a.jpg",
+      "image_sha256": "71740128c463633cc379f698dc1901b0ba0e393ad2713513e4d2bec20012c82b"
+    },
+    {
+      "label": "defend-zero-b",
+      "capture_start": 1792114169.8317282,
+      "capture_end": 1792114171.530025,
+      "before": {
+        "observed_at": 1792114168.879302,
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2154,
+            "elapsed": 0,
+            "remaining": 2154,
+            "sample_tick": 1076,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 13,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000043540000000400004354000021a1fc0000078000000dc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c223b92e216865cce19b505ed29d78425a8249b097906587eb16844d6644d0a4",
+          "connection": 2,
+          "frame": 565,
+          "time": 1792114158.274461,
+          "sensor_epoch": 0,
+          "publication_tick": 1077
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 24000,
+          "native_capture": {
+            "fraction_code": 2,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114158271
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 13,
+          "wave": 1
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114169.2652197,
+        "end": 1792114169.8349626,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615138544,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 96860,
+        "remaining_ticks": 4843,
+        "fraction": 0.1031481481481481,
+        "percent": 10.31481481481481,
+        "rate_selector": 0,
+        "rate": 0.0,
+        "effective_mask": 0,
+        "effective_count": 0,
+        "raw_contact_mask": 0,
+        "raw_contact_count": 0,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "contested": false,
+        "reset_revision": 3,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114173.4317772,
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2154,
+            "elapsed": 0,
+            "remaining": 2154,
+            "sample_tick": 1076,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 13,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000043540000000400004354000021a1fc0000078000000dc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c223b92e216865cce19b505ed29d78425a8249b097906587eb16844d6644d0a4",
+          "connection": 2,
+          "frame": 565,
+          "time": 1792114158.274461,
+          "sensor_epoch": 0,
+          "publication_tick": 1077
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 24000,
+          "native_capture": {
+            "fraction_code": 2,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114158271
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 13,
+          "wave": 1
+        }
+      },
+      "visible": {
+        "guardians_linked": 0,
+        "transmitting_percent": null
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/defend-zero-b.jpg",
+      "image_sha256": "9bbfe9afc74ec18f3ebdf5ad9ca2d621fca2f279077180ebeb5340517de18322"
+    },
+    {
+      "label": "defend-one-b",
+      "capture_start": 1792114180.170796,
+      "capture_end": 1792114181.788394,
+      "before": {
+        "observed_at": 1792114179.1273682,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2154,
+            "elapsed": 0,
+            "remaining": 2154,
+            "sample_tick": 1076,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 13,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000043540000000400004354000021a1fc0000078000000dc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c223b92e216865cce19b505ed29d78425a8249b097906587eb16844d6644d0a4",
+          "connection": 2,
+          "frame": 565,
+          "time": 1792114158.274461,
+          "sensor_epoch": 0,
+          "publication_tick": 1077
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 24000,
+          "native_capture": {
+            "fraction_code": 2,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114158271
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 13,
+          "wave": 1
+        }
+      },
+      "native": {
+        "mode": "read-only",
+        "start": 1792114179.5416305,
+        "end": 1792114180.1734223,
+        "pid": 54,
+        "process_starttime": 977909396,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "activity_registry": 147,
+        "source": {
+          "key": "25211add",
+          "variant": 4,
+          "index": 41,
+          "definition": "80d5e3bc",
+          "resource_address": 1618996256,
+          "sensor_address": 1621878832,
+          "entity_handle": "6afb8002",
+          "entity_address": 1613423744,
+          "entity_flags": "0009d020",
+          "position": [
+            -297.29290771484375,
+            -359.6213073730469,
+            -0.5
+          ],
+          "rotation_quaternion": [
+            -0.11507556587457657,
+            -0.04766586050391197,
+            -0.9166847467422485,
+            0.3797032833099365
+          ],
+          "safe_player_landing": false,
+          "sensed_generation": 1,
+          "sensed_has_live_entity": true,
+          "sensed_selected_placement": 0,
+          "sensed_used_placements": [
+            1,
+            0
+          ],
+          "combat_destruction_proven": false
+        },
+        "component_address": 1615138544,
+        "component_handle": "19facb82",
+        "component_header": [
+          "80aa856a",
+          "00000200",
+          "808028fb",
+          "19facb82",
+          "6afb8002"
+        ],
+        "definition_address": 1915906592,
+        "duration_seconds": 180.0,
+        "ticks_per_second": 30,
+        "configured_ticks": 5400,
+        "remaining_fixed_units": 93980,
+        "remaining_ticks": 4699,
+        "fraction": 0.12981481481481483,
+        "percent": 12.981481481481483,
+        "rate_selector": 5,
+        "rate": 1.0,
+        "effective_mask": 1,
+        "effective_count": 1,
+        "raw_contact_mask": 1,
+        "raw_contact_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "contested": false,
+        "reset_revision": 3,
+        "revision": 1,
+        "unknown_revision": 0,
+        "filter_reference": [
+          "25211add",
+          553648350
+        ]
+      },
+      "after": {
+        "observed_at": 1792114183.6264179,
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 1904,
+            "elapsed": 0,
+            "remaining": 1904,
+            "sample_tick": 1326,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 20,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400003b840000000400003b8400002971fc00000780000014c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "bd23a7dbb900f193c48c3ead964f5625aaf0d43128cab7b0bd691460025e35e9",
+          "connection": 2,
+          "frame": 633,
+          "time": 1792114183.2655358,
+          "sensor_epoch": 0,
+          "publication_tick": 1327
+        },
+        "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 36000,
+          "native_capture": {
+            "fraction_code": 3,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114183264
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 20,
+          "wave": 1
+        }
+      },
+      "visible": {
+        "countdown": "3:13",
+        "guardians_linked": 1,
+        "transmitting_percent": 13
+      },
+      "image": "captures/rpcs3/analysis/20261015-warsat-progress/defend-one-b.jpg",
+      "image_sha256": "c065fc0072ccad80cfdcfc181f6986406965a6230256ed36869d533415ae00b3"
+    }
+  ],
+  "completion_observations": [
+    {
+      "native": {
+        "start": 1792114185.8290727,
+        "end": 1792114186.4395003,
+        "remaining_ticks": 4534,
+        "configured_ticks": 5400,
+        "percent": 16.037037037037038,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114185.4466217,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 36000,
+          "native_capture": {
+            "fraction_code": 3,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114183264
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 20,
+          "wave": 1
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114188.3342881,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 36000,
+          "native_capture": {
+            "fraction_code": 3,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114183264
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 20,
+          "wave": 1
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114195.350447,
+        "end": 1792114195.9873018,
+        "remaining_ticks": 4285,
+        "configured_ticks": 5400,
+        "percent": 20.64814814814815,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114194.9900382,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 36000,
+          "native_capture": {
+            "fraction_code": 3,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114183264
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 20,
+          "wave": 1
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114197.8302417,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 36000,
+          "native_capture": {
+            "fraction_code": 3,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114183264
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 20,
+          "wave": 1
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114205.2555218,
+        "end": 1792114205.895178,
+        "remaining_ticks": 4041,
+        "configured_ticks": 5400,
+        "percent": 25.16666666666667,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114204.8613915,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 48000,
+          "native_capture": {
+            "fraction_code": 4,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114198050
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 26,
+          "wave": 2
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114207.8006554,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 48000,
+          "native_capture": {
+            "fraction_code": 4,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114198050
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 26,
+          "wave": 2
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114214.8634343,
+        "end": 1792114215.4933255,
+        "remaining_ticks": 3811,
+        "configured_ticks": 5400,
+        "percent": 29.425925925925924,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114214.4895494,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 60000,
+          "native_capture": {
+            "fraction_code": 5,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114214042
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 33,
+          "wave": 2
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114217.367962,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 60000,
+          "native_capture": {
+            "fraction_code": 5,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114214042
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 33,
+          "wave": 2
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114224.3659234,
+        "end": 1792114224.9890683,
+        "remaining_ticks": 3574,
+        "configured_ticks": 5400,
+        "percent": 33.81481481481482,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114223.9732542,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 60000,
+          "native_capture": {
+            "fraction_code": 5,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114214042
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 33,
+          "wave": 2
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114226.7319891,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 60000,
+          "native_capture": {
+            "fraction_code": 5,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114214042
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 33,
+          "wave": 2
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114233.7144077,
+        "end": 1792114234.349124,
+        "remaining_ticks": 3344,
+        "configured_ticks": 5400,
+        "percent": 38.07407407407407,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114233.32536,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 72000,
+          "native_capture": {
+            "fraction_code": 6,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114229485
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 40,
+          "wave": 3
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114236.298495,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 72000,
+          "native_capture": {
+            "fraction_code": 6,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114229485
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 40,
+          "wave": 3
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114243.2943003,
+        "end": 1792114243.9091892,
+        "remaining_ticks": 3125,
+        "configured_ticks": 5400,
+        "percent": 42.129629629629626,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114242.9399683,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 72000,
+          "native_capture": {
+            "fraction_code": 6,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114229485
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 40,
+          "wave": 3
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114245.8208718,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 72000,
+          "native_capture": {
+            "fraction_code": 6,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114229485
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 40,
+          "wave": 3
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114252.8587248,
+        "end": 1792114253.4880986,
+        "remaining_ticks": 2905,
+        "configured_ticks": 5400,
+        "percent": 46.2037037037037,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114252.4759805,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 84000,
+          "native_capture": {
+            "fraction_code": 7,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114246152
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 46,
+          "wave": 3
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114255.3628495,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 84000,
+          "native_capture": {
+            "fraction_code": 7,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114246152
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 46,
+          "wave": 3
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114262.3920906,
+        "end": 1792114263.0420187,
+        "remaining_ticks": 2681,
+        "configured_ticks": 5400,
+        "percent": 50.35185185185185,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114262.0421255,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 84000,
+          "native_capture": {
+            "fraction_code": 7,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114246152
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 46,
+          "wave": 3
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114264.977823,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 96000,
+          "native_capture": {
+            "fraction_code": 8,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114262511
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 53,
+          "wave": 4
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114272.1698585,
+        "end": 1792114272.733978,
+        "remaining_ticks": 2467,
+        "configured_ticks": 5400,
+        "percent": 54.31481481481482,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114271.7717795,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 96000,
+          "native_capture": {
+            "fraction_code": 8,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114262511
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 53,
+          "wave": 4
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114274.6335227,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 96000,
+          "native_capture": {
+            "fraction_code": 8,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114262511
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 53,
+          "wave": 4
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114281.6928658,
+        "end": 1792114282.313575,
+        "remaining_ticks": 2239,
+        "configured_ticks": 5400,
+        "percent": 58.53703703703703,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114281.2944758,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 108000,
+          "native_capture": {
+            "fraction_code": 9,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114279617
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 60,
+          "wave": 4
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114284.1688464,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 108000,
+          "native_capture": {
+            "fraction_code": 9,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114279617
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 60,
+          "wave": 4
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114291.2213876,
+        "end": 1792114291.8967173,
+        "remaining_ticks": 2015,
+        "configured_ticks": 5400,
+        "percent": 62.685185185185176,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114290.8581824,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 108000,
+          "native_capture": {
+            "fraction_code": 9,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114279617
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 60,
+          "wave": 4
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114293.8451781,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 108000,
+          "native_capture": {
+            "fraction_code": 9,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114279617
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 60,
+          "wave": 4
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114300.9980764,
+        "end": 1792114301.624758,
+        "remaining_ticks": 1786,
+        "configured_ticks": 5400,
+        "percent": 66.92592592592592,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114300.5617762,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 120000,
+          "native_capture": {
+            "fraction_code": 10,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114295985
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 66,
+          "wave": 5
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114303.5137825,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 120000,
+          "native_capture": {
+            "fraction_code": 10,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114295985
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 66,
+          "wave": 5
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114310.593002,
+        "end": 1792114311.2679691,
+        "remaining_ticks": 1554,
+        "configured_ticks": 5400,
+        "percent": 71.22222222222221,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114310.1885827,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 120000,
+          "native_capture": {
+            "fraction_code": 10,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114295985
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 66,
+          "wave": 5
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114313.1896226,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 132000,
+          "native_capture": {
+            "fraction_code": 11,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114312023
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 73,
+          "wave": 5
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114320.5213795,
+        "end": 1792114321.1652608,
+        "remaining_ticks": 1313,
+        "configured_ticks": 5400,
+        "percent": 75.68518518518519,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114319.862199,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 132000,
+          "native_capture": {
+            "fraction_code": 11,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114312023
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 73,
+          "wave": 5
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114323.0996468,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 132000,
+          "native_capture": {
+            "fraction_code": 11,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114312023
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 73,
+          "wave": 5
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114330.1575115,
+        "end": 1792114330.8547647,
+        "remaining_ticks": 1078,
+        "configured_ticks": 5400,
+        "percent": 80.03703703703704,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114329.760512,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 144000,
+          "native_capture": {
+            "fraction_code": 12,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114328021
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 80,
+          "wave": 6
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114332.7530704,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 144000,
+          "native_capture": {
+            "fraction_code": 12,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114328021
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 80,
+          "wave": 6
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114339.7127752,
+        "end": 1792114340.3020313,
+        "remaining_ticks": 841,
+        "configured_ticks": 5400,
+        "percent": 84.42592592592592,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114339.3147497,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 144000,
+          "native_capture": {
+            "fraction_code": 12,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114328021
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 80,
+          "wave": 6
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114342.1904743,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 144000,
+          "native_capture": {
+            "fraction_code": 12,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114328021
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 80,
+          "wave": 6
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114349.2324796,
+        "end": 1792114349.8301158,
+        "remaining_ticks": 611,
+        "configured_ticks": 5400,
+        "percent": 88.68518518518519,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114348.8696446,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 156000,
+          "native_capture": {
+            "fraction_code": 13,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114343505
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 86,
+          "wave": 6
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114351.6903868,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 156000,
+          "native_capture": {
+            "fraction_code": 13,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114343505
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 86,
+          "wave": 6
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114358.8199255,
+        "end": 1792114359.4555335,
+        "remaining_ticks": 363,
+        "configured_ticks": 5400,
+        "percent": 93.27777777777779,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114358.4262853,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 156000,
+          "native_capture": {
+            "fraction_code": 13,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114343505
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 86,
+          "wave": 6
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114361.3671153,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 168000,
+          "native_capture": {
+            "fraction_code": 14,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114359027
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 93,
+          "wave": 7
+        }
+      }
+    },
+    {
+      "native": {
+        "start": 1792114368.4545152,
+        "end": 1792114369.0565088,
+        "remaining_ticks": 105,
+        "configured_ticks": 5400,
+        "percent": 98.05555555555556,
+        "rate": 1.0,
+        "effective_count": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "hold_reset": false,
+        "reset_revision": 3
+      },
+      "server_before": {
+        "observed_at": 1792114368.0428114,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 168000,
+          "native_capture": {
+            "fraction_code": 14,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114359027
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 93,
+          "wave": 7
+        }
+      },
+      "server_after": {
+        "observed_at": 1792114370.9035447,
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792114081413,
+          "deadline": 1792114373733,
+          "progress_millis": 168000,
+          "native_capture": {
+            "fraction_code": 14,
+            "owner_team": -2,
+            "reset_revision": 3,
+            "observed_at": 1792114359027
+          },
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 93,
+          "wave": 7
+        }
+      }
+    }
+  ],
+  "late_preterminal_and_terminal": [
+    {
+      "line": 1076,
+      "connection": 2,
+      "frame_order": 1072,
+      "frame_ts": 1792114359.026002,
+      "record_index": 0,
+      "prefix": 0,
+      "key": "25211add",
+      "record": {
+        "sensor": {
+          "key": 622926557,
+          "variant": 4,
+          "index": 41
+        },
+        "state": 1,
+        "enabled": true,
+        "counter": 0,
+        "words": [
+          1,
+          0
+        ],
+        "values": [
+          {
+            "schema": 2155881549,
+            "integers": [
+              -2,
+              3,
+              0
+            ],
+            "unknown0c_quantized": 14
+          },
+          {
+            "schema": 2155880481,
+            "bool": true,
+            "integers": [
+              1
+            ]
+          }
+        ],
+        "sequence": 16
+      },
+      "body_hex": "0024a4235ba1600a700000003800000000000000100000000b0100489a0a0000000e00000003d80802021c0000000800000080",
+      "body_sha256": "6d7efdd7cdd782e64ae20d72eaec1dcae5f6ca3f8be29f95660c4fd9817dce7c"
+    },
+    {
+      "line": 1118,
+      "connection": 2,
+      "frame_order": 1114,
+      "frame_ts": 1792114373.4575973,
+      "record_index": 0,
+      "prefix": 0,
+      "key": "25211add",
+      "record": {
+        "sensor": {
+          "key": 622926557,
+          "variant": 4,
+          "index": 41
+        },
+        "state": 1,
+        "enabled": true,
+        "counter": 0,
+        "words": [
+          1,
+          0
+        ],
+        "values": [
+          {
+            "schema": 2155881549,
+            "integers": [
+              0,
+              3,
+              0
+            ],
+            "unknown0c_quantized": 0
+          },
+          {
+            "schema": 2155880481,
+            "bool": true,
+            "integers": [
+              1
+            ]
+          }
+        ],
+        "sequence": 17
+      },
+      "body_hex": "0024a4235ba1600a700000003800000000000000100000000b0100489a1a0000000e00000002180802021c0000000800000088",
+      "body_sha256": "5a2262181c55bbb49860b756d3a762ba15a0f375a19eb88982e3d4653baeb5a2"
+    }
+  ],
+  "terminal": {
+    "observed_at": 1792114377.5861363,
+    "matched_count": 1,
+    "occurrence": 1,
+    "objective": {
+      "reset": false,
+      "authority_present": true,
+      "phase": 4,
+      "text_index": 0,
+      "timer": {
+        "running": false,
+        "minimum_elapsed": -2147483648,
+        "maximum_elapsed": 2147483647,
+        "elapsed": 0,
+        "remaining": 0,
+        "sample_tick": 0,
+        "rate": 1.0
+      },
+      "show_timer": false,
+      "completed": 100,
+      "required": 0,
+      "player_mask": 0,
+      "progress_source": {
+        "key": "811c9dc5",
+        "variant": -1,
+        "index": -1
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7702393b8a01ffff00000001000000007fffffffc000000040000000400000001fc00000580000064c000000060472771403fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "28ea0b56eaca73d5847d5c20a64dc755299fe7bc7809057d2fb9e00b06196b50",
+      "connection": 2,
+      "frame": 1115,
+      "time": 1792114373.4608715,
+      "sensor_epoch": 0,
+      "publication_tick": 3229
+    },
+    "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+    "event": {
+      "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+      "occurrence": 1,
+      "phase": "success",
+      "next_at": 1792114081413,
+      "deadline": 1792114373733,
+      "progress_millis": 180000,
+      "native_capture": {
+        "fraction_code": 0,
+        "owner_team": 0,
+        "reset_revision": 3,
+        "observed_at": 1792114373458
+      },
+      "completed_at": 1792114373458,
+      "participated": true,
+      "rewarded": true,
+      "pending": true,
+      "percent": 100,
+      "wave": 7
+    }
+  },
+  "completion_before_original_deadline_millis": 275,
+  "state_audit": {
+    "prior_final_sha256": "27a3e6cdaafd6ac0325482f93317b46a6d7a260dfb554fb39616056b2f02e6b6",
+    "new_final_sha256": "af71c89df01d55bb5dfd9b9d02e855a9aa0cb5705ffd65072cb43b125dfabdac",
+    "quick_check": "ok",
+    "foreign_key_failures": [],
+    "prior_instance_snapshots_unchanged": 26,
+    "core_and_temporary_items_unchanged": true,
+    "planet_nodes_unchanged": true,
+    "prior_receipts_unchanged": 3,
+    "added_empty_completion_receipt": {
+      "receipt_id": "relic-warsat/719f6b90411eaa6a6f3cb9368852c71045046b5e7b0118e87c786f34e453bf68",
+      "request": {
+        "account_id": "pair-leader",
+        "character_id": "pair-leader:generated-destination:titan-light8",
+        "instance_id": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+        "event_id": "warsat/moon_world/1/25211add/pf_event_countdown_dropship[0]/1",
+        "planet": "moon",
+        "completed_at_unix_milli": 1792114373458
+      },
+      "result": {
+        "character_id": "pair-leader:generated-destination:titan-light8",
+        "outcome": "warsat-completed"
+      }
+    },
+    "server_start_restored": true
+  },
+  "ordinary_orbit_image": "captures/rpcs3/analysis/20261015-warsat-progress/ordinary-orbit.jpg",
+  "ordinary_orbit_image_sha256": "32a519e6991363608499e2e6e50ade8d3b53c4f7832b7f150e8529b71e4d5e91",
+  "terminal_image": "captures/rpcs3/analysis/20261015-warsat-progress/native-success.jpg",
+  "terminal_image_sha256": "70306942b9ce96f4a09facb2fbc9255bf7c16d32a368d58782d8fda824a50297",
+  "teardown": {
+    "owned_client_container": "stopped",
+    "owned_server_container": "stopped",
+    "server_start_script": "restored",
+    "final_db_nas_copy": "/mnt/srv/tmp/d1-sleeper-warsats-20261015/hud-progress-trial3/server-final.sqlite"
+  },
+  "limits": [
+    "Native acceptance uses candidate3; the final offline correction replaces code/15 estimates with the recovered endpoint codec and gates waves from the bin lower bound. It does not change native reset, capture duration, ownership or deadline.",
+    "No live code15 sample occurred. The last preterminal wire code was14; unit regressions prove code15 cannot complete.",
+    "The native success screenshot shows the disappearance of the objective after completion, not a captured success banner. Exact success is established by F4 ownership transition, S05 objective phase4 and the atomic receipt.",
+    "Source/rate/reset/terminal acceptance covers one solo Moon site; all13 source bindings and 2+ player selectors have static/offline coverage, not cooperative native acceptance.",
+    "Fresh entity/reconnect and frozen output are behavior-tested; no exact partial-native timer restore was recovered or claimed.",
+    "HUD/client fraction uses exact native remaining time. Server percentage is a quantized representative and can additionally lag a sense report."
+  ],
+  "vitality_assist": {
+    "journal_sha256": "1dd14a1f5374c3ca5f8ec4014d10c79fdf705a2de98659a136d594ed0e3e8c36",
+    "entries": 2235,
+    "started_at": 1792114063.0805295,
+    "requested_refresh_seconds": 300.0,
+    "last_refresh_at": 1792114362.9084342,
+    "maximum_pool_scale": 100,
+    "original_limits": [
+      65,
+      65,
+      85,
+      85
+    ],
+    "assisted_limits": [
+      6500,
+      6500,
+      8500,
+      8500
+    ],
+    "owner_guard_unchanged": true,
+    "limit": "The 300-second refresh is bounded; maximum scaling remains for the player lifetime. Ordinary Orbit return and owned client teardown ended the trial."
+  }
+}

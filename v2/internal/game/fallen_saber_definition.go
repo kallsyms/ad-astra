@@ -1,9 +1,18 @@
 package game
 
-import _ "embed"
+import (
+	_ "embed"
+	"fmt"
+)
 
 //go:embed scripts/fallen_saber.js
 var fallenSaberSource string
+
+// FallenSaberDownloadDurationMillis retains the existing guide-reconstructed
+// occupied maximum defense budget. Retail shows 3:25, but neither the exact start
+// duration nor all-player exit pauses are qualified. The native Warsat capture
+// fraction has its own independent producer.
+const FallenSaberDownloadDurationMillis = 205_000
 
 func FallenSaberDefinition() Definition {
 	return fallenSaberDefinition(false)
@@ -20,10 +29,11 @@ func fallenSaberDefinition(sleeperQuest bool) Definition {
 	if sleeperQuest {
 		source = "(function(ctx) { (" + source + ")(ctx, {sleeperQuest:true}); })"
 	}
+	source = fmt.Sprintf("var FallenSaberDownloadDurationMillis = %d;\n", FallenSaberDownloadDurationMillis) + source
 	definition := Definition{Activity: "fallen-saber", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"approach", "warsat_deploy", "warsat", "shore_scan", "reach_bunker", "bunker", "coolant", "carry", "arena", "saber"}},
 		{Type: "objective.complete", Names: []string{"warsat", "shore_scan", "bunker", "coolant", "carry", "saber"}},
-		{Type: "encounter.activate", Names: []string{"warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
+		{Type: "encounter.activate", Names: []string{"warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
 		{Type: "activity.stats", Names: []string{"current"}},
 		{Type: "strike.quest.credit", Names: []string{"saber.complete"}},
 		{Type: "activity.complete", Names: []string{"fallen-saber"}},

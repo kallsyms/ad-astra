@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "file": "v2/internal/bap/last_rites.go",
+      "retained_sha256": "35e6ed7a0e4d8208cc7ea15c6e1b9d3789b4f431e8557670412c4d3471814b77",
+      "current_sha256": "35e6ed7a0e4d8208cc7ea15c6e1b9d3789b4f431e8557670412c4d3471814b77",
+      "byte_identical": true
+    },
+    {
+      "file": "v2/internal/game/scripts/last_rites.js",
+      "retained_sha256": "d3c0dbcfd0ac5dd327da3cb78dbd77e105c0af21cd7e7f01b4dcff4f1f2c2cd5",
+      "current_sha256": "d3c0dbcfd0ac5dd327da3cb78dbd77e105c0af21cd7e7f01b4dcff4f1f2c2cd5",
+      "byte_identical": true
+    },
+    {
+      "file": "v2/internal/bap/destination_startup.go",
+      "retained_sha256": "9edafdbd50277ce4e67bd86d9d51c618162b02f8270851f39e357525ecf2d26a",
+      "current_sha256": "9edafdbd50277ce4e67bd86d9d51c618162b02f8270851f39e357525ecf2d26a",
+      "byte_identical": true
+    },
+    {
+      "file": "v2/internal/bap/player_objective_state.go",
+      "retained_sha256": "c8998ec46fbfbfa1e4f8a29867490939a9d17a7aa5e8974d0ce239ded3b6fad8",
+      "current_sha256": "c343d1a1ae8414a34c1d8df008fba828f98f4d559ef544fdc715d70b4a8c69b4",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/guardian_command_state.go",
+      "retained_sha256": "1165e099c06d97927347bdefb10710c4729490629599ebe9102b6123ed368b11",
+      "current_sha256": "325a0ec5f79770dc09dab145f37f17e9982fd3d3134a77f9684a4d0006ea451d",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/story_delivery.go",
+      "retained_sha256": "7007203f9acf2c99ba4cdd9eeea5751a19ac57664ff65b69d4cb20b466884566",
+      "current_sha256": "1e8e1c27c47945f470b2d86f7db3fa0e2ec42e9a8442abf16d28382bfc3c222c",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/story_command_state.go",
+      "retained_sha256": "07ffd079da1a1e3f87fce0ed848abcc6a03e1b4d464ce06cfcddab028deb3179",
+      "current_sha256": "ded9c61942f59f9ac1ef25eaea893693f576707ea35a744b20c850e63972a96b",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/mission_command_application.go",
+      "retained_sha256": "697634e7e648e6296250cf7ac58f70224c682b19b71b5bb7917f31eee5f05b50",
+      "current_sha256": "e06514cb4cde4d2fd79231c61be69cde3002e6790dfa36fb708644d395cede4b",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/story_effect_commands.go",
+      "retained_sha256": "6b354057d97bd91a1ae68f449ad56b1a71f7d5dc2947e98184601398675e82ca",
+      "current_sha256": "625112ddfb066a63af4738e67c6ab7bab60249715d80c86d144cbf5b324ca2e1",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/story_generation.go",
+      "retained_sha256": "240214411092c9458350dcaeba2caceb1123c27f6dfb106612c1f0c435ebf984",
+      "current_sha256": "08249e7ff4d29735e95a56a18757534f19a6892541b393e46364183ee15aca01",
+      "byte_identical": false
+    },
+    {
+      "file": "v2/internal/bap/story_projection.go",
+      "retained_sha256": "bf59872b7f9631f5e3d2cf3188d299d956d1143d2d3db2b76dc8da09cd5357ee",
+      "current_sha256": "079b9efe5d3a1f52cb937951dad469ba918c8c369c8df91f70f6af0f0775136f",
+      "byte_identical": false
+    }
+  ],
+  "scope": "Last Rites unchanged producer and startup; shared changes reviewed for absent opt-in fields, renamed equivalent wire defaults; inherited exact-earned restoration differs from ordinary production admission.",
+  "reviewed_differences": {
+    "v2/internal/bap/player_objective_state.go": "Field naming/type wrappers preserve signed32/null/false/zero serialization and JSON names; inspected full wire/default diff.",
+    "v2/internal/bap/guardian_command_state.go": "Objective retention differs only by equivalent field names; unrelated squad placement rename.",
+    "v2/internal/bap/story_projection.go": "Optional PublicationGuard and ObjectiveTimerDeadline branches are absent for Last Rites commands; empty guard loops preserve its path.",
+    "v2/internal/bap/story_command_state.go": "Adds the same optional command fields, left nil/zero by byte-identical Last Rites producer.",
+    "v2/internal/bap/story_delivery.go": "Empty guard lists leave ordinary delivery unchanged; new native result rebase branch does not run for objective sensor stages.",
+    "v2/internal/bap/mission_command_application.go": "New actor generation-proof copies/invalidation do not apply to F32; unchanged retained authority storage.",
+    "v2/internal/bap/story_effect_commands.go": "Changes unrelated Warmind objective field names only.",
+    "v2/internal/bap/story_generation.go": "New ambient/current-world event and death paths do not apply to primary Last Rites; current activity-start quest acquisition is separately exercised by the actual authenticated admission regression."
+  },
+  "inherited_private_restore": "The audited exact3459 private restoration changes admission; this native trial is restoration-entry evidence only. Current ordinary coffin transition is covered by independent captured-ACK Input/projector regression."
+}

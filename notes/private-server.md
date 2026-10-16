@@ -10,8 +10,10 @@ in targeted trials. Native shield depletion/recovery and cumulative Sword damage
 are accepted. With explicitly authorized1% body preconditioning, an ordinary
 Sword kill now verifies terminal completion, Finale inventory rewards, weekly
 credit, checkpoint clearing, results and return to orbit. This does not claim
-a full-health raid clear. Results kill-count/reward-tile presentation remains
-incomplete. Durable checkpoint policy and ordinary Resume5 are accepted;
+a full-health raid clear. The historical Results kill-count mismatch has a
+later stat-publication change awaiting visual acceptance; empty encounter-reward tiles
+are not yet established as a retail mismatch. See the
+[HUD audit](hud-presentation-audit.md). Durable checkpoint policy and ordinary Resume5 are accepted;
 fresh/Restart UI, full-party admission/rewards and group wipes remain separate. See
 [Crota’s End](crotas-end.md) for the fixture boundaries and remaining limits.
 

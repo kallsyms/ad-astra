@@ -1,9 +1,9 @@
 (function(ctx, options) {
     options = options || {};
     var common = AuthoredStrikeCommon;
-    // The contemporary TTK walkthrough gives a 3:25 download. Occupancy
-    // pauses this duration; it is not a kill counter or a wall-clock timeout.
-    var downloadMilliseconds = 205000;
+    // Reconstructed occupied maximum budget, independent of native capture.
+    // Retail does not qualify its initial duration or all-player exit pauses.
+    var downloadMilliseconds = FallenSaberDownloadDurationMillis;
     var bunkerGroups = ["sq_mind_a_fodder", "sq_mind_a_fallen", "sq_mind_a_fallen_1", "sq_mind_a_fallen_anchor"];
     var guards = ["sq_intro_servitor_1", "sq_intro_servitor_2"];
 
@@ -19,18 +19,24 @@
         delete ctx.state.pendingWarsatOccupancy;
     }
     function prepareWarsat() {
+        var revision = ctx.state.warsatRevision || 0;
+        if (!Number.isInteger(revision) || revision < 0 || revision >= 1073741823)
+            throw new Error("Warsat capture reset revision exhausted");
         ctx.state.downloadMilliseconds = 0;
         ctx.state.warsatWave = 0;
-        ctx.state.warsatRevision = (ctx.state.warsatRevision || 0) + 1;
+        ctx.state.warsatRevision = revision + 1;
+        delete ctx.state.objects.warsat_ghost;
+        delete ctx.state.warsatStartedAt;
         pauseDownload();
         objective("warsat_await_ghost", "warsat_deploy");
     }
     function beginWarsat(now) {
+        if (!Number.isFinite(now)) return;
         var pending = ctx.state.pendingWarsatOccupancy;
         delete ctx.state.pendingWarsatOccupancy;
         ctx.state.warsatWave = 1;
-        objective("warsat", "warsat");
-        ctx.emit("encounter.activate", {id:"warsat_wave_1"});
+        ctx.state.phase = "warsat";
+        ctx.state.warsatStartedAt = now;
         // The ring can report once before deployment and then remain unchanged.
         // Retain that fact, but start its occupied interval only at the ACK.
         if (pending && pending.count > 0 && Number.isFinite(now) &&
@@ -41,6 +47,8 @@
             ctx.state.downloadSample = now;
             ctx.state.downloadDeadline = now + 1000;
         }
+        objective("warsat", "warsat");
+        ctx.emit("encounter.activate", {id:"warsat_wave_1"});
     }
     function prepareShoreScan() {
         var revision = ctx.state.shoreScanRevision === undefined ? 0 : ctx.state.shoreScanRevision;
@@ -66,7 +74,7 @@
         ctx.emit("objective.complete", {id:"carry"});
         objective("reach_arena", "arena");
     }
-    function advanceDownload(now) {
+    function advanceDownload(now, publish) {
         if (!Number.isFinite(now) || !ctx.state.warsatOccupied || ctx.state.phase !== "warsat") return;
         if (Number.isFinite(ctx.state.downloadSample)) {
             ctx.state.downloadMilliseconds = Math.min(downloadMilliseconds,
@@ -74,15 +82,59 @@
         }
         ctx.state.downloadSample = now;
         ctx.state.downloadDeadline = now + 1000;
-        ctx.emit("objective.activate", {id:"warsat"});
-        while (ctx.state.warsatWave < 3 &&
-            ctx.state.downloadMilliseconds >= downloadMilliseconds * ctx.state.warsatWave / 3) {
-            ctx.state.warsatWave++;
-            ctx.emit("encounter.activate", {id:"warsat_wave_" + ctx.state.warsatWave});
-        }
         if (ctx.state.downloadMilliseconds === downloadMilliseconds) {
+            // Expiry is never capture success. Until the authored failure
+            // sequence is reconstructed, retire this defense and permit a
+            // fresh ordinary Ghost attempt with a new native reset revision.
+            ctx.emit("encounter.activate", {id:"warsat_retry"});
+            prepareWarsat();
+            // The current positive monitor witness remains valid when the
+            // receiver retries in this same scene/observation lifetime. Native
+            // monitors need not resend an unchanged count before the next ACK.
+            ctx.state.pendingWarsatOccupancy = {count:1, atUnixMilli:now,
+                epoch:ctx.state.sceneEpoch, observationEpoch:ctx.state.observationEpoch,
+                revision:ctx.state.warsatRevision};
+            return;
+        }
+        if (publish !== false) ctx.emit("objective.activate", {id:"warsat"});
+    }
+    function observeWarsatCapture(event, object) {
+        var capture = event.capture;
+        if (ctx.state.phase !== "warsat" || !object.hasLiveEntity || !capture ||
+            !Number.isFinite(event.atUnixMilli) || event.atUnixMilli < ctx.state.warsatStartedAt ||
+            typeof event.resourceJoin !== "string" || !/^[0-9a-f]{16}$/.test(event.resourceJoin) ||
+            capture.revision !== ctx.state.warsatRevision ||
+            capture.resetRevision !== 2 * ctx.state.warsatRevision + 1 ||
+            capture.holdReset !== false || capture.ownerResetRevision !== 0 ||
+            !Number.isInteger(capture.playerTeam) || capture.playerTeam < 0 || capture.playerTeam >= 32 ||
+            !Number.isInteger(capture.ownerTeam) || capture.ownerTeam < -3 || capture.ownerTeam > 60) return;
+        var scope = event.resourceJoin + "/" + capture.revision + "/" + capture.resetRevision + "/" + capture.playerTeam;
+        if (object.captureScope !== scope) {
+            object.captureScope = scope;
+            object.captureBaseline = false;
+        }
+        // The native terminal resets its fraction to zero while transferring
+        // ownership. Require a prior nonlocal owner in this exact lifetime;
+        // an endpoint fraction or an already-local first report is insufficient.
+        if (capture.ownerTeam !== capture.playerTeam) object.captureBaseline = true;
+        else if (object.captureBaseline) {
+            advanceDownload(event.atUnixMilli, false);
+            if (ctx.state.phase !== "warsat") return;
             ctx.state.warsatComplete = true;
+            ctx.state.warsatCaptureTerminal = {atUnixMilli:event.atUnixMilli,
+                generation:event.authorityGeneration, sequence:event.sequence,
+                revision:capture.revision, resourceJoin:event.resourceJoin};
             restoreCompletedWarsat();
+            return;
+        }
+        // Preserve the finite reconstructed three-wave schedule, with native
+        // capture progress supplying its two thresholds independently of time.
+        if (Number.isFinite(capture.fractionLowerBound) && capture.fractionLowerBound >= 0 &&
+            capture.fractionLowerBound <= 1) {
+            while (ctx.state.warsatWave < 3 && capture.fractionLowerBound >= ctx.state.warsatWave / 3) {
+                ctx.state.warsatWave++;
+                ctx.emit("encounter.activate", {id:"warsat_wave_" + ctx.state.warsatWave});
+            }
         }
     }
     function beginBunker() {
@@ -130,6 +182,8 @@
         delete ctx.state.shoreScanSequence;
         common.enterScene(ctx.state, event.id);
         if (event.id === "warsat" && ctx.state.phase === "reach_warsat") prepareWarsat();
+        else if (event.id === "warsat" && !ctx.state.warsatComplete &&
+            (ctx.state.phase === "warsat" || ctx.state.phase === "warsat_await_ghost")) prepareWarsat();
         else if (event.id === "warsat" && ctx.state.warsatComplete &&
             (ctx.state.phase === "shore_scan" || ctx.state.phase === "reach_bunker")) restoreCompletedWarsat();
         else if (event.id === "bunker" && ctx.state.phase === "reach_bunker") beginBunker();
@@ -151,13 +205,14 @@
         }
         // Accrue only the interval whose previous occupancy was known. The
         // new sample then pauses or resumes subsequent download intervals.
-        advanceDownload(event.atUnixMilli);
+        advanceDownload(event.atUnixMilli, false);
         if (ctx.state.phase !== "warsat") return;
         ctx.state.warsatOccupied = event.count > 0;
         if (ctx.state.warsatOccupied) {
             ctx.state.downloadSample = event.atUnixMilli;
             ctx.state.downloadDeadline = event.atUnixMilli + 1000;
         } else pauseDownload();
+        ctx.emit("objective.activate", {id:"warsat"});
     });
     ctx.on("strike.download.elapsed", function(event) {
         if (!common.accept(ctx.state, event) || event.deadline !== ctx.state.downloadDeadline ||
@@ -217,6 +272,7 @@
             ctx.emit("objective.complete", {id:"carry"});
             objective("reach_arena", "arena");
         }
+        if (event.name === "warsat_ghost") observeWarsatCapture(event, object);
     });
     ctx.on("strike.object.destroyed", function(event) {
         if (event.name !== "coolant" || ctx.state.phase !== "coolant") return;
@@ -250,6 +306,7 @@
         pauseDownload();
         delete ctx.state.warsatSequence;
         delete ctx.state.shoreScanSequence;
+        if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
         if (ctx.state.phase === "shore_scan" && !ctx.state.interrupted) prepareShoreScan();
     });
     ctx.on("combat.report", function(event) {
@@ -259,6 +316,7 @@
             ctx.state.interrupted = true;
             common.refreshCarryAuthorization(ctx);
             pauseDownload();
+            if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
         }
     });
     ctx.on("player.respawned", function(event) {
@@ -269,6 +327,7 @@
             pauseDownload();
             delete ctx.state.warsatSequence;
             delete ctx.state.shoreScanSequence;
+            if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {

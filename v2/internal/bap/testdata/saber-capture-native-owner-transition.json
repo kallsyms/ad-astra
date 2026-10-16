@@ -1,0 +1,105 @@
+{
+  "scope": "Independent accepted native patrol capture receiver records, not a native SABER capture. Offline integration retargets only F4 registry/index addressing; all received native state, values, sequence, and interval are retained. Script starts a constructed SABER attempt180seconds before replay terminal so its independent205maximum remains positive.",
+  "source": "captures/rpcs3/analysis/20261015-warsat-progress/capture-feedback.json",
+  "source_sha256": "0136e6f0ca9041adf2c4cc0daa5197d6e29d5edac0d191f1717841e0867f74e0",
+  "native_sensor": "25211add:4:41",
+  "offline_target_sensor": "3e36929d:4:121",
+  "retarget_bit_ranges": [
+    {
+      "start": 11,
+      "width": 32,
+      "field": "registry"
+    },
+    {
+      "start": 50,
+      "width": 16,
+      "field": "index biased32768"
+    }
+  ],
+  "native_schema": "8080244d",
+  "native_template": "80cc25d6",
+  "frames": [
+    {
+      "label": "nonlocal",
+      "frame_order": 1072,
+      "frame_ts": 1792114359.026002,
+      "record_index": 0,
+      "body_hex": "0024a4235ba1600a700000003800000000000000100000000b0100489a0a0000000e00000003d80802021c0000000800000080",
+      "body_sha256": "6d7efdd7cdd782e64ae20d72eaec1dcae5f6ca3f8be29f95660c4fd9817dce7c",
+      "record": {
+        "sensor": {
+          "key": 622926557,
+          "variant": 4,
+          "index": 41
+        },
+        "state": 1,
+        "enabled": true,
+        "counter": 0,
+        "words": [
+          1,
+          0
+        ],
+        "values": [
+          {
+            "schema": 2155881549,
+            "integers": [
+              -2,
+              3,
+              0
+            ],
+            "unknown0c_quantized": 14
+          },
+          {
+            "schema": 2155880481,
+            "bool": true,
+            "integers": [
+              1
+            ]
+          }
+        ],
+        "sequence": 16
+      }
+    },
+    {
+      "label": "local_terminal",
+      "frame_order": 1114,
+      "frame_ts": 1792114373.4575973,
+      "record_index": 0,
+      "body_hex": "0024a4235ba1600a700000003800000000000000100000000b0100489a1a0000000e00000002180802021c0000000800000088",
+      "body_sha256": "5a2262181c55bbb49860b756d3a762ba15a0f375a19eb88982e3d4653baeb5a2",
+      "record": {
+        "sensor": {
+          "key": 622926557,
+          "variant": 4,
+          "index": 41
+        },
+        "state": 1,
+        "enabled": true,
+        "counter": 0,
+        "words": [
+          1,
+          0
+        ],
+        "values": [
+          {
+            "schema": 2155881549,
+            "integers": [
+              0,
+              3,
+              0
+            ],
+            "unknown0c_quantized": 0
+          },
+          {
+            "schema": 2155880481,
+            "bool": true,
+            "integers": [
+              1
+            ]
+          }
+        ],
+        "sequence": 17
+      }
+    }
+  ]
+}

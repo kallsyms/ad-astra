@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-15",
+  "scope": "Authored SABER Warsat heading, independent capture completion and reconstructed maximum clock; offline implementation, native final acceptance recorded separately.",
+  "authored_heading": {
+    "sensor": "3e36929d:32:87",
+    "config": "80cc24fa",
+    "fixture": "v2/internal/bap/testdata/fallen-saber-warsat-hud-source.json",
+    "category": 3,
+    "mode": 6,
+    "retired_wrong_sensor": "cb4a0b0c:32:6"
+  },
+  "capture": {
+    "spawner": "3e36929d:4:121",
+    "filter": "3e36929d:33:152",
+    "template": "80cc25d6",
+    "request_schema": "808029fe",
+    "response_schema": "8080244d",
+    "static_contract": "captures/ps3/analysis/20261015-saber-capture-contract/native-source-contract.json",
+    "shared_native_contract": "captures/ps3/analysis/20261015-warsat-progress/native-contract.json",
+    "deployment": "Fresh receiver generation, held reset at twice attempt revision.",
+    "release": "Real ordinary Ghost ACK; reset revision twice attempt revision plus one, held false.",
+    "stable_progress": "Same receiver generation and request/reset revisions.",
+    "success": "Current nonlocal-to-selected-published-local owner transition; native callback can reset fraction to0. Fraction endpoint or elapsed maximum alone never succeeds."
+  },
+  "qualification": [
+    "Original fresh committed C06 record and receive timestamp; ordered packet records retained.",
+    "Exact current published receiver authority, not pending prepared argument; successful frozen whole-write receipt supplies authority.",
+    "Selected unique character team from the admitted published F12 roster; prepared roster changes cannot change local team.",
+    "Owned, published, playable, ready/started current scene, no pending load or withdrawn stream.",
+    "Matching generation, expected authored filter, request/reset/owner-reset echoes.",
+    "Same connection, scene and observation lifetime; nonlocal baseline cannot cross generations or retries.",
+    "First native terminal receipt retained; later local or duplicate feedback cannot repeat completion."
+  ],
+  "maximum_clock_policy": {
+    "milliseconds": 205000,
+    "occupied_only": true,
+    "retail_initial_duration_qualified": false,
+    "all_player_pause_parity_qualified": false,
+    "capture_duration_override": false,
+    "expiry": "Reconstructed recoverable fresh Ghost attempt with retired defense populations and fresh native receiver; no success/reward.",
+    "retail_failure_sequence_qualified": false
+  },
+  "retail_independence": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-independent-deadline.json",
+  "tests": [
+    "TestFallenSaberCaptureOwnerTerminalCompletesBeforeDeadline",
+    "TestFallenSaberMaximumExpiryRetriesWithoutCaptureSuccess",
+    "TestFallenSaberCapturePreservesFirstTerminalReceipt",
+    "TestFallenSaberUnfinishedCaptureReentryRequiresFreshGhostAndOwnerBaseline",
+    "TestFallenSaberCaptureRequiresCurrentBaselineAndScope",
+    "TestAuthoredStrikeCaptureInputRequiresSettledOwnedPlayableScene",
+    "TestPublishedCaptureAuthorityRejectsAbsentBaselineAndAmbiguousPlans",
+    "TestPublishedCaptureTeamUsesReceivedRoster",
+    "TestObjectCaptureSequenceStartsOnlyFromCurrentNativeGeneration",
+    "TestFallenSaberCaptureResetIsStableThroughHUDProgress",
+    "TestFallenSaberHUDUsesInstalledPrivateWarsatText"
+  ],
+  "limits": [
+    "Reconstructed occupied maximum205seconds is retained for compatibility; retail first readable3:25 does not establish initialduration.",
+    "Native capture base180seconds and occupancy rates remain source-owned; countdown never supplies capture progress/completion.",
+    "Finite three-wave population policy remains reconstructed, with source-native fraction lower bounds supplying the two progress thresholds.",
+    "Exact authored timeout visuals/checkpoint timing have not been reconstructed; offline retry coverage does not claim native timeout parity."
+  ],
+  "production_validation": {
+    "candidate": 7,
+    "binary_sha256": "e0b36ec4c87e823bdf93c0477ff00f16d808908401531b0b8302a4c9e4839c7f",
+    "sealed_source_manifest_sha256": "4a1bf5e952bf70f7aa695c69a922314adf5b98f052fd38d147d8936481473701",
+    "checks": [
+      "full go test ./...",
+      "staticcheck v0.8.1",
+      "Go formatting and diff",
+      "focused PostgreSQL game/BAP"
+    ]
+  },
+  "offline_serving_integration": {
+    "test": "TestFallenSaberNativeOwnerFixtureServesPersistsAndPublishesShoreScan",
+    "fixture": "v2/internal/bap/testdata/saber-capture-native-owner-transition.json",
+    "focused_result": "PASS 1.909s",
+    "scope": "Accepted patrol receiver native bodies retargeted only by sensor registry/index; original native header/values/generation/reset/sequence and interval preserved. Constructed SABER Ghost/admission/clock context. Actual production authoredStrikeInput and FallenSaberDefinition persist shore_scan and drain actual inactive Warsat/active shore objective wire records without completion or quest awards.",
+    "supplied_boundary": "Prior session/admission context and whole-packet commit are supplied by the test; SignOn and destinationCoreSensorFeedback are not replayed.",
+    "native_saber_acceptance": false,
+    "final_focused_result": "PASS 1.944s after naming sequential schema reads for staticcheck.",
+    "final_validation": "Full Go suite passed before the test-only named-read clarity edit; focused integration and staticcheckv0.8.1 then passed. Formatting1585Go files, diff and link checks passed. Production candidate7 unchanged."
+  },
+  "native_validation": {
+    "hud_and_reset_result": "PASS: candidate7 EPYC correct active heading/countdown, outside pause/reentry resume, held deployment zero and released feedback.",
+    "live_capture_terminal_result": "UNVERIFIED: EPYC capture did not finish before the reconstructed maximum under24\u201325FPS; a795 pre-Ghost19\u201320FPS repeat ended without an ACK.",
+    "epyc_receipt": "captures/rpcs3/analysis/20261015-saber-hud-fix/candidate7-epyc-timeout/native-timeout-negative.json",
+    "a795_receipt": "captures/rpcs3/analysis/20261015-saber-hud-fix/candidate7-a795-performance/native-performance-negative.json",
+    "independent_review": "This worker viewed durable EPYC active/pause/resume frames and a795 held/orbit frames; all trials returned to Orbit and owned processes stopped.",
+    "pre_ghost_limit": "Private mode6 preview renders0 under the heading while the timer is disabled; retail pre-Ghost presentation is not qualified."
+  }
+}

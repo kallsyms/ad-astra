@@ -106,10 +106,27 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return nil
 	}
 	identity, admitted := a.missionCombatEventIdentity(s, req, kind, serial)
+	if kind == "death" && !admitted {
+		// Only the unbound observer needs the additional primary scene/lease
+		// join. Its report owns a personal statistic, never mission effects.
+		if canonical, ok := a.missionDeathEventIdentity(s, req, in, serial); ok {
+			return a.dispatchMissionDeathStatistics(ctx, canonical)
+		}
+	}
 	if !admitted {
 		return nil
 	}
 	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
+	if kind == "death" {
+		if canonical, ok := a.missionDeathReceiptIdentity(serial); ok {
+			if err := a.dispatchMissionDeathStatistics(ctx, canonical); err != nil {
+				return err
+			}
+			// The attached stream retains its independent combat receipt and
+			// original solo/personal failure effects, even if ambient arrived first.
+			event.Data["statisticsRecorded"] = true
+		}
+	}
 	var questFact *db.QuestCombatEvidence
 	if kind == "kill" {
 		questFact = a.questCombatEvidence(s, req, in)

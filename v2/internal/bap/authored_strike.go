@@ -47,6 +47,7 @@ type authoredStrikeBinding struct {
 	Collectible             *authoredStrikeCollectible // Family4: placed collectible, reported by incident1504.
 	PickupToken             uint32                     // Family35: source definition+50, copied to the drop-consume report target.
 	ObjectDestructionReport bool                       // Family4: opt into the captured named-object terminal report.
+	CaptureFilter           *StorySensorKey            // Family4: exact authored capture receiver's filter; enables qualified feedback.
 	QuestCombatantHash      uint32                     // Family1: unique authored quest combatant, independent of quota completion.
 	CombatantHash           uint32                     // Family2: specialized combat identity from its entity.
 	RequireDeathWitness     bool                       // Resolved fixed actors require current-generation vitality corroboration.
@@ -132,6 +133,21 @@ func (spec authoredStrikeSpec) resolve() (map[int32]resolvedStrikeScene, error) 
 			controller, err := bindingScene.sensorNamed(fmt.Sprintf("%08x", binding.Registry), binding.Name, binding.Family)
 			if err != nil {
 				return nil, err
+			}
+			if binding.CaptureFilter != nil {
+				if binding.Family != 4 || role != 1 || binding.CaptureFilter.Variant != 33 {
+					return nil, fmt.Errorf("invalid capture binding %s/%s", definition.ID, binding.ID)
+				}
+				present := false
+				for _, definition := range bindingScene.Sensors {
+					key, err := definition.sensorKey()
+					if err == nil && key == *binding.CaptureFilter {
+						present = true
+					}
+				}
+				if !present {
+					return nil, fmt.Errorf("capture binding has no authored filter %s/%s", definition.ID, binding.ID)
+				}
 			}
 			if role == 2 && !sensorResourceScopeAllows(controller, SelectedAccountCurrentWorldStream) {
 				return nil, fmt.Errorf("world strike binding addresses another service's sensor %s", binding.Name)

@@ -3223,6 +3223,11 @@ The supervisor verifies quotas and the Oracle transition; the driver cannot
 infer a kill from a disappearing target or an empty room. Start a new driver
 thread after a native client restart.
 
+`tools/input_examples/routes/mission_death_public_barrens.md` bounds a Garden's
+Spire public-area death check to one ordinary death and respawn. The supervisor
+joins the native incident to persisted statistics and F15 publication, then
+verifies ordinary Orbit exit; a driver's stopped camera is not a success receipt.
+
 `tools/input_examples/routes/wolves_gambit_finale_close_floor.json` reaches the
 source-qualified final encounter floor after fresh Current128/content16 and
 owned full physics. Its original guarded write and subsequent real Scorch

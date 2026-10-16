@@ -1,0 +1,1813 @@
+{
+  "result": "native accepted: visible Guardians Linked0\u21921\u21920\u21921 under ordinary ring crossings",
+  "build_sha256": "f22f1083e197b5ee407b3a809e4ea514b79333e31ceb42f118a2ad36976abe42",
+  "source_manifest_sha256": "b23fddd0d70d25ecf20239a9521738fd6e0cad22c91b1766982159bd2de307e2",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "client": {
+    "pid": 41,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "display": "Xvfb:99, --no-gui"
+  },
+  "source_trace_sha256": "283bbf468301341e20f752272f053e919209a7b47c61b5fd420a4f866808d75b",
+  "prior_negative": "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-publication-negative.json",
+  "static_re": "captures/ps3/analysis/20261015-guardians-linked/native-evidence.json",
+  "contract": "F32 ProgressSource (legacy Unknown38,+38) resolves actual spawner25211add:4:41; native callback computes count; F32+2c4 remains0",
+  "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+  "occurrence": 1,
+  "defend_deadline": 1792110043915,
+  "ghost": {
+    "observed_at": 1792109806.8668978,
+    "monitor": {
+      "line": 399,
+      "connection": 2,
+      "frame_order": 395,
+      "frame_ts": 1792109800.6301384,
+      "record_index": 0,
+      "prefix": 0,
+      "key": "25211add",
+      "record": {
+        "schema_fields": {
+          "0": {
+            "value": 1
+          },
+          "1": {
+            "value": 1
+          },
+          "2": {
+            "value": 2147483649
+          },
+          "3": {
+            "value": 2147483649
+          }
+        },
+        "native_fields": {
+          "0": 1,
+          "1": 1,
+          "2": 2147483649,
+          "3": 2147483649
+        },
+        "sensor": {
+          "key": 622926557,
+          "variant": 28,
+          "index": 221
+        },
+        "state": 0,
+        "enabled": false,
+        "counter": 0,
+        "words": [
+          0,
+          0
+        ],
+        "values": null,
+        "sequence": 3
+      }
+    },
+    "matched_count": 1,
+    "occurrence": 1,
+    "objective": {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2375,
+        "elapsed": 0,
+        "remaining": 2375,
+        "sample_tick": 680,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 1,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004a3c0000000400004a3c00001541fc00000780000001c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "def48bc6f6deb61243f274813d4ca4e338b248b77063cfb819e4893483b917fc",
+      "connection": 2,
+      "frame": 415,
+      "time": 1792109806.3342218,
+      "sensor_epoch": 0,
+      "publication_tick": 681
+    },
+    "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+    "event": {
+      "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+      "occurrence": 1,
+      "phase": "defend",
+      "next_at": 1792109769201,
+      "deadline": 1792110043915,
+      "progress_millis": 2417,
+      "completed_at": 0,
+      "participated": true,
+      "rewarded": false,
+      "pending": true,
+      "percent": 1,
+      "wave": 0
+    }
+  },
+  "inputs": [
+    {
+      "begin": 1792109797.1931038,
+      "end": 1792109805.025769,
+      "type": "script",
+      "path": "/run/tools/input_examples/start-moon-hud.d1script",
+      "actions": [
+        {
+          "left_x": 0,
+          "left_y": -1,
+          "duration": 3.4
+        },
+        {
+          "button": "square",
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "begin": 1792109807.265472,
+      "end": 1792109809.267401,
+      "args": [
+        "stick",
+        "left",
+        "--x",
+        "0",
+        "--y",
+        "1",
+        "--duration",
+        "1.6"
+      ]
+    },
+    {
+      "begin": 1792109814.051141,
+      "end": 1792109816.067753,
+      "args": [
+        "stick",
+        "left",
+        "--x",
+        "0",
+        "--y",
+        "-1",
+        "--duration",
+        "1.6"
+      ]
+    },
+    {
+      "begin": 1792109820.794615,
+      "end": 1792109822.815907,
+      "args": [
+        "stick",
+        "left",
+        "--x",
+        "0",
+        "--y",
+        "1",
+        "--duration",
+        "1.6"
+      ]
+    },
+    {
+      "begin": 1792109827.5602329,
+      "end": 1792109829.581853,
+      "args": [
+        "stick",
+        "left",
+        "--x",
+        "0",
+        "--y",
+        "-1",
+        "--duration",
+        "1.6"
+      ]
+    },
+    {
+      "begin": 1792109834.617265,
+      "end": 1792109835.1743,
+      "args": [
+        "press",
+        "select",
+        "--duration",
+        ".15"
+      ]
+    },
+    {
+      "begin": 1792109836.184451,
+      "end": 1792109840.593497,
+      "args": [
+        "press",
+        "triangle",
+        "--duration",
+        "4"
+      ]
+    },
+    {
+      "begin": 1792109840.594235,
+      "end": 1792109841.02057,
+      "args": [
+        "clear",
+        "--all"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "label": "defend-zero-a",
+      "screenshot": "captures/rpcs3/analysis/20261015-warsat-linked-players/positive-defend-zero-a.jpg",
+      "capture_start": 1792109811.118697,
+      "capture_end": 1792109812.4324534,
+      "expected_count": 0,
+      "deadline": 1792110043915,
+      "expected_remaining_seconds": [
+        231.48254656791687,
+        232.79630303382874
+      ],
+      "before": {
+        "observed_at": 1792109811.1166277,
+        "monitor": {
+          "line": 428,
+          "connection": 2,
+          "frame_order": 424,
+          "frame_ts": 1792109808.913828,
+          "record_index": 1,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {},
+              "1": {},
+              "2": {
+                "value": 2147483648
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 0,
+              "1": 0,
+              "2": 2147483648,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 4
+          }
+        },
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2355,
+            "elapsed": 0,
+            "remaining": 2355,
+            "sample_tick": 701,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 2,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000499c000000040000499c000015e9fc00000780000002c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "be72f8088d3a2b998993328a9012531335f1b0317994534561118e7dd16ba852",
+          "connection": 2,
+          "frame": 421,
+          "time": 1792109808.3834386,
+          "sensor_epoch": 0,
+          "publication_tick": 702
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 4466,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 2,
+          "wave": 0
+        }
+      },
+      "after": {
+        "observed_at": 1792109814.0460405,
+        "monitor": {
+          "line": 428,
+          "connection": 2,
+          "frame_order": 424,
+          "frame_ts": 1792109808.913828,
+          "record_index": 1,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {},
+              "1": {},
+              "2": {
+                "value": 2147483648
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 0,
+              "1": 0,
+              "2": 2147483648,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 4
+          }
+        },
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2355,
+            "elapsed": 0,
+            "remaining": 2355,
+            "sample_tick": 701,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 2,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000499c000000040000499c000015e9fc00000780000002c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "be72f8088d3a2b998993328a9012531335f1b0317994534561118e7dd16ba852",
+          "connection": 2,
+          "frame": 421,
+          "time": 1792109808.3834386,
+          "sensor_epoch": 0,
+          "publication_tick": 702
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 4466,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 2,
+          "wave": 0
+        }
+      },
+      "screenshot_sha256": "0171d7f9e35a98f364751dca060ab86911eb369e2917cbd010fd08fc19990f41",
+      "visible_guardians_linked": 0,
+      "visible_countdown": "3:53",
+      "source_c06": {
+        "frame_order": 424,
+        "time": 1792109808.913828,
+        "body_hex": "0024a4235ba0a00ba208b40000000992908d6e9d80dd90000000100000002000000080",
+        "body_sha256": "bcd51537b069909b84b6c41a32e1947c04bcf8d32ba4bab310a8b737412d37df",
+        "frame_payload_sha256": "b68315cb9867290380bc27abeb199b22b9584d6834fdbdf2272bcc1a53a23fe7"
+      }
+    },
+    {
+      "label": "defend-one-a",
+      "screenshot": "captures/rpcs3/analysis/20261015-warsat-linked-players/positive-defend-one-a.jpg",
+      "capture_start": 1792109817.8665342,
+      "capture_end": 1792109819.104206,
+      "expected_count": 1,
+      "deadline": 1792110043915,
+      "expected_remaining_seconds": [
+        224.81079387664795,
+        226.04846572875977
+      ],
+      "before": {
+        "observed_at": 1792109817.865495,
+        "monitor": {
+          "line": 444,
+          "connection": 2,
+          "frame_order": 440,
+          "frame_ts": 1792109815.5970914,
+          "record_index": 0,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {
+                "value": 1
+              },
+              "1": {
+                "value": 1
+              },
+              "2": {
+                "value": 2147483649
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 1,
+              "1": 1,
+              "2": 2147483649,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 5
+          }
+        },
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2355,
+            "elapsed": 0,
+            "remaining": 2355,
+            "sample_tick": 701,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 2,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000499c000000040000499c000015e9fc00000780000002c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "be72f8088d3a2b998993328a9012531335f1b0317994534561118e7dd16ba852",
+          "connection": 2,
+          "frame": 421,
+          "time": 1792109808.3834386,
+          "sensor_epoch": 0,
+          "publication_tick": 702
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 7265,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 4,
+          "wave": 0
+        }
+      },
+      "after": {
+        "observed_at": 1792109820.7825754,
+        "monitor": {
+          "line": 444,
+          "connection": 2,
+          "frame_order": 440,
+          "frame_ts": 1792109815.5970914,
+          "record_index": 0,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {
+                "value": 1
+              },
+              "1": {
+                "value": 1
+              },
+              "2": {
+                "value": 2147483649
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 1,
+              "1": 1,
+              "2": 2147483649,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 5
+          }
+        },
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2240,
+            "elapsed": 0,
+            "remaining": 2240,
+            "sample_tick": 816,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 5,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004604000000040000460400001981fc00000780000005c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "6e3714ba521b181b14c4f08dd0b12351f62402913922af482fd32ec165153135",
+          "connection": 2,
+          "frame": 452,
+          "time": 1792109819.8745797,
+          "sensor_epoch": 0,
+          "publication_tick": 817
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 9273,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 5,
+          "wave": 0
+        }
+      },
+      "screenshot_sha256": "e3e164c0bc39dfbb9dc0483dd3e3d0cb2acb76f2e8a5a63d79188d18a367ba30",
+      "visible_guardians_linked": 1,
+      "visible_countdown": "3:46",
+      "source_c06": {
+        "frame_order": 440,
+        "time": 1792109815.5970914,
+        "body_hex": "0024a4235ba760377c0000000c0000000800000028",
+        "body_sha256": "413d96cbca6f7d81921a0dc5bba2e2560a4aebe38dfa82163b3266d0cb02ac11",
+        "frame_payload_sha256": "6c52b5e775837c00a1b4c60f2a3506e49961f25d94be1ae6ff45e1f1cb1861df"
+      }
+    },
+    {
+      "label": "defend-zero-b",
+      "screenshot": "captures/rpcs3/analysis/20261015-warsat-linked-players/positive-defend-zero-b.jpg",
+      "capture_start": 1792109824.6931884,
+      "capture_end": 1792109826.0010664,
+      "expected_count": 0,
+      "deadline": 1792110043915,
+      "expected_remaining_seconds": [
+        217.9139335155487,
+        219.22181153297424
+      ],
+      "before": {
+        "observed_at": 1792109824.6921642,
+        "monitor": {
+          "line": 464,
+          "connection": 2,
+          "frame_order": 460,
+          "frame_ts": 1792109822.9029324,
+          "record_index": 0,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {},
+              "1": {},
+              "2": {
+                "value": 2147483648
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 0,
+              "1": 0,
+              "2": 2147483648,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 6
+          }
+        },
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2220,
+            "elapsed": 0,
+            "remaining": 2220,
+            "sample_tick": 836,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 6,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004564000000040000456400001a21fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "2dbac0301039ccf499467cd484880062002ba0054ccb14b84d2bd1acd70ad5d6",
+          "connection": 2,
+          "frame": 457,
+          "time": 1792109821.9005225,
+          "sensor_epoch": 0,
+          "publication_tick": 837
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 11299,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "after": {
+        "observed_at": 1792109827.5552282,
+        "monitor": {
+          "line": 464,
+          "connection": 2,
+          "frame_order": 460,
+          "frame_ts": 1792109822.9029324,
+          "record_index": 0,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {},
+              "1": {},
+              "2": {
+                "value": 2147483648
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 0,
+              "1": 0,
+              "2": 2147483648,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 6
+          }
+        },
+        "matched_count": 0,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2220,
+            "elapsed": 0,
+            "remaining": 2220,
+            "sample_tick": 836,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 6,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004564000000040000456400001a21fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "2dbac0301039ccf499467cd484880062002ba0054ccb14b84d2bd1acd70ad5d6",
+          "connection": 2,
+          "frame": 457,
+          "time": 1792109821.9005225,
+          "sensor_epoch": 0,
+          "publication_tick": 837
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 11299,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 6,
+          "wave": 0
+        }
+      },
+      "screenshot_sha256": "ee80eb8d03f38f19da26d12cf0d5e58fd0b87e0962b07724789aab7dbf929f6a",
+      "visible_guardians_linked": 0,
+      "visible_countdown": "3:39",
+      "source_c06": {
+        "frame_order": 460,
+        "time": 1792109822.9029324,
+        "body_hex": "0024a4235ba7603764000000040000000800000030",
+        "body_sha256": "40d9b8846541e49556fac510b40e0721eb367133e7f8021355f9d00e927d03ed",
+        "frame_payload_sha256": "da50c0e62ba4018958b526a23242d62f68a5425eaaf8a1c560a6b769264be301"
+      }
+    },
+    {
+      "label": "defend-one-b",
+      "screenshot": "captures/rpcs3/analysis/20261015-warsat-linked-players/positive-defend-one-b.jpg",
+      "capture_start": 1792109831.4745119,
+      "capture_end": 1792109832.6213083,
+      "expected_count": 1,
+      "deadline": 1792110043915,
+      "expected_remaining_seconds": [
+        211.29369163513184,
+        212.44048810005188
+      ],
+      "before": {
+        "observed_at": 1792109831.4734306,
+        "monitor": {
+          "line": 475,
+          "connection": 2,
+          "frame_order": 471,
+          "frame_ts": 1792109828.8469355,
+          "record_index": 0,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {
+                "value": 1
+              },
+              "1": {
+                "value": 1
+              },
+              "2": {
+                "value": 2147483649
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 1,
+              "1": 1,
+              "2": 2147483649,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 7
+          }
+        },
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2130,
+            "elapsed": 0,
+            "remaining": 2130,
+            "sample_tick": 926,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 7,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004294000000040000429400001cf1fc00000780000007c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "aea1fadb5a141393139b7800e2b87740242ba3785e07322b8b3739be4fcf88aa",
+          "connection": 2,
+          "frame": 474,
+          "time": 1792109830.8816369,
+          "sensor_epoch": 0,
+          "publication_tick": 927
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 14337,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 7,
+          "wave": 0
+        }
+      },
+      "after": {
+        "observed_at": 1792109834.2210147,
+        "monitor": {
+          "line": 475,
+          "connection": 2,
+          "frame_order": 471,
+          "frame_ts": 1792109828.8469355,
+          "record_index": 0,
+          "prefix": 0,
+          "key": "25211add",
+          "record": {
+            "schema_fields": {
+              "0": {
+                "value": 1
+              },
+              "1": {
+                "value": 1
+              },
+              "2": {
+                "value": 2147483649
+              },
+              "3": {
+                "value": 2147483649
+              }
+            },
+            "native_fields": {
+              "0": 1,
+              "1": 1,
+              "2": 2147483649,
+              "3": 2147483649
+            },
+            "sensor": {
+              "key": 622926557,
+              "variant": 28,
+              "index": 221
+            },
+            "state": 0,
+            "enabled": false,
+            "counter": 0,
+            "words": [
+              0,
+              0
+            ],
+            "values": null,
+            "sequence": 7
+          }
+        },
+        "matched_count": 1,
+        "occurrence": 1,
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2110,
+            "elapsed": 0,
+            "remaining": 2110,
+            "sample_tick": 946,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 9,
+          "required": 100,
+          "player_mask": 1,
+          "progress_source": {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000041f400000004000041f400001d91fc00000780000009c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "3611e618d634eba0bfe24950d4b7a9f4f0c5fbcfe5974617a778344bab88427b",
+          "connection": 2,
+          "frame": 480,
+          "time": 1792109832.9161642,
+          "sensor_epoch": 0,
+          "publication_tick": 947
+        },
+        "instance": "moon-patrol-281647f283ba441e4f51c2c1a2062345",
+        "event": {
+          "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+          "occurrence": 1,
+          "phase": "defend",
+          "next_at": 1792109769201,
+          "deadline": 1792110043915,
+          "progress_millis": 16371,
+          "completed_at": 0,
+          "participated": true,
+          "rewarded": false,
+          "pending": true,
+          "percent": 9,
+          "wave": 0
+        }
+      },
+      "screenshot_sha256": "1b0ef2476bbdbed84238b72c878ac4a98192565da769c5fe4354bc059dfac997",
+      "visible_guardians_linked": 1,
+      "visible_countdown": "3:32",
+      "source_c06": {
+        "frame_order": 471,
+        "time": 1792109828.8469355,
+        "body_hex": "0024a4235ba760377c0000000c0000000800000038",
+        "body_sha256": "bc76d04d47680719e032ff4275faa371b35dd47185567484c5a38910ca7c7a6c",
+        "frame_payload_sha256": "c945d19a5c1b9ca6b17249a80dee86933eb441b3c6fa24863941b45be999705f"
+      }
+    }
+  ],
+  "authority_transition_records": [
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 0,
+      "text_index": 0,
+      "timer": {
+        "running": false,
+        "minimum_elapsed": -2147483648,
+        "maximum_elapsed": 2147483647,
+        "elapsed": 0,
+        "remaining": 0,
+        "sample_tick": 0,
+        "rate": 1.0
+      },
+      "show_timer": false,
+      "completed": 0,
+      "required": 0,
+      "player_mask": 0,
+      "progress_source": {
+        "key": "811c9dc5",
+        "variant": -1,
+        "index": -1
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "6702393b8a01ffff00000001000000007fffffffc000000040000000400000001fc00000580000000c000000060472771403fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "6de640ca3f0113013a0e7125a728081a33daa2f26eadb807c748afeca847df68",
+      "connection": 2,
+      "frame": 214,
+      "time": 1792109739.203282,
+      "sensor_epoch": 0,
+      "publication_tick": 11
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 600,
+        "elapsed": 0,
+        "remaining": 600,
+        "sample_tick": 313,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 0,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000012c400000004000012c4000009c9fc00000780000000c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "809073c2df9a68d93531869e38a2175db65500492b25b922e4f1c1495019dacf",
+      "connection": 2,
+      "frame": 325,
+      "time": 1792109769.4651499,
+      "sensor_epoch": 0,
+      "publication_tick": 314
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2400,
+        "elapsed": 0,
+        "remaining": 2400,
+        "sample_tick": 656,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 0,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004b040000000400004b0400001481fc00000780000000c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "d6141056df0ab61c50f9e0263fdbc931d10e383b78ab9aabd83bebee2867ae07",
+      "connection": 2,
+      "frame": 406,
+      "time": 1792109803.9182472,
+      "sensor_epoch": 0,
+      "publication_tick": 657
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2375,
+        "elapsed": 0,
+        "remaining": 2375,
+        "sample_tick": 680,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 1,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004a3c0000000400004a3c00001541fc00000780000001c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "def48bc6f6deb61243f274813d4ca4e338b248b77063cfb819e4893483b917fc",
+      "connection": 2,
+      "frame": 415,
+      "time": 1792109806.3342218,
+      "sensor_epoch": 0,
+      "publication_tick": 681
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2355,
+        "elapsed": 0,
+        "remaining": 2355,
+        "sample_tick": 701,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 2,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c000000040000499c000000040000499c000015e9fc00000780000002c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "be72f8088d3a2b998993328a9012531335f1b0317994534561118e7dd16ba852",
+      "connection": 2,
+      "frame": 421,
+      "time": 1792109808.3834386,
+      "sensor_epoch": 0,
+      "publication_tick": 702
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2260,
+        "elapsed": 0,
+        "remaining": 2260,
+        "sample_tick": 796,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 4,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000046a400000004000046a4000018e1fc00000780000004c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "1ca7233ec1d16173550edd20e2959f13246797b07e022fbab6026d6f583b89b9",
+      "connection": 2,
+      "frame": 448,
+      "time": 1792109817.866067,
+      "sensor_epoch": 0,
+      "publication_tick": 797
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2240,
+        "elapsed": 0,
+        "remaining": 2240,
+        "sample_tick": 816,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 5,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004604000000040000460400001981fc00000780000005c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "6e3714ba521b181b14c4f08dd0b12351f62402913922af482fd32ec165153135",
+      "connection": 2,
+      "frame": 452,
+      "time": 1792109819.8745797,
+      "sensor_epoch": 0,
+      "publication_tick": 817
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2220,
+        "elapsed": 0,
+        "remaining": 2220,
+        "sample_tick": 836,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 6,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004564000000040000456400001a21fc00000780000006c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "2dbac0301039ccf499467cd484880062002ba0054ccb14b84d2bd1acd70ad5d6",
+      "connection": 2,
+      "frame": 457,
+      "time": 1792109821.9005225,
+      "sensor_epoch": 0,
+      "publication_tick": 837
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2130,
+        "elapsed": 0,
+        "remaining": 2130,
+        "sample_tick": 926,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 7,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004294000000040000429400001cf1fc00000780000007c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "aea1fadb5a141393139b7800e2b87740242ba3785e07322b8b3739be4fcf88aa",
+      "connection": 2,
+      "frame": 474,
+      "time": 1792109830.8816369,
+      "sensor_epoch": 0,
+      "publication_tick": 927
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2110,
+        "elapsed": 0,
+        "remaining": 2110,
+        "sample_tick": 946,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 9,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000041f400000004000041f400001d91fc00000780000009c0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "3611e618d634eba0bfe24950d4b7a9f4f0c5fbcfe5974617a778344bab88427b",
+      "connection": 2,
+      "frame": 480,
+      "time": 1792109832.9161642,
+      "sensor_epoch": 0,
+      "publication_tick": 947
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2089,
+        "elapsed": 0,
+        "remaining": 2089,
+        "sample_tick": 966,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 10,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c000000040000414c000000040000414c00001e31fc0000078000000ac0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "4e7cd63208d9d7ee08235d7b242848b39cba6bb520a6280d8d87c746bdea0d73",
+      "connection": 2,
+      "frame": 485,
+      "time": 1792109834.9318488,
+      "sensor_epoch": 0,
+      "publication_tick": 967
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2069,
+        "elapsed": 0,
+        "remaining": 2069,
+        "sample_tick": 987,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 11,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c00000004000040ac00000004000040ac00001ed9fc0000078000000bc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "9e7d5bdf753168ec2238010a852e276ee0f9fe1eea03c222f4aefad187b7d486",
+      "connection": 2,
+      "frame": 490,
+      "time": 1792109836.9689984,
+      "sensor_epoch": 0,
+      "publication_tick": 988
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2052,
+        "elapsed": 0,
+        "remaining": 2052,
+        "sample_tick": 1004,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 12,
+      "required": 100,
+      "player_mask": 1,
+      "progress_source": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41
+      },
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004024000000040000402400001f61fc0000078000000cc0000032494846b742c014d260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "b04f587bdbb24ec214cebb45118e78eabfb5a470122aae125d153b39b27f47ac",
+      "connection": 2,
+      "frame": 494,
+      "time": 1792109838.6926723,
+      "sensor_epoch": 0,
+      "publication_tick": 1005
+    }
+  ],
+  "player_before": {
+    "time": 1792109807.252114,
+    "mode": "read-only",
+    "pid": 41,
+    "process_starttime": 977496554,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "entity_owner": "59fb8000",
+    "actor": {
+      "address": 1613423504,
+      "position": [
+        -292.35662841796875,
+        -355.5210876464844,
+        -0.16345155239105225
+      ],
+      "head_position": [
+        -292.3689270019531,
+        -355.53131103515625,
+        1.4818425178527832
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        -0.735435962677002,
+        0.6775942444801331
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -292.3689270019531,
+          -355.53131103515625,
+          1.4818425178527832
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.7348290681838989,
+          -0.610370397567749,
+          -0.2957603931427002
+        ],
+        "up": [
+          -0.22751173377037048,
+          -0.18897783756256104,
+          0.9552620649337769
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        3.8347325325012207,
+        0.3002510070800781
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    }
+  },
+  "player_after": {
+    "time": 1792109834.6048846,
+    "mode": "read-only",
+    "pid": 41,
+    "process_starttime": 977496554,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "entity_owner": "59fb8000",
+    "actor": {
+      "address": 1613423504,
+      "position": [
+        -294.5282897949219,
+        -356.7685546875,
+        -0.43271052837371826
+      ],
+      "head_position": [
+        -294.5380859375,
+        -356.7754821777344,
+        1.2137600183486938
+      ],
+      "quaternion": [
+        -0.0,
+        -0.0,
+        -0.9533577561378479,
+        0.3018426299095154
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -294.5380859375,
+          -356.7754821777344,
+          1.2137600183486938
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.7871602177619934,
+          -0.5549506545066833,
+          -0.2690882086753845
+        ],
+        "up": [
+          -0.21992745995521545,
+          -0.1550496220588684,
+          0.9631155729293823
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        3.7556681632995605,
+        0.27244600653648376
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    }
+  },
+  "earned_state": {
+    "exact_reference_match": true,
+    "reference": "captures/rpcs3/analysis/20261015-sleeper-warsats/all-planets-core-history-after-hover.json",
+    "observed": {
+      "observed_at": 1792109875.5751479,
+      "character_id": "pair-leader:generated-destination:titan-light8",
+      "core_and_temporary_items": [
+        [
+          37366,
+          "60000021f00091f3",
+          "2026-10-15T15:46:56.050652654Z"
+        ],
+        [
+          37371,
+          "60000021f00091f6",
+          "2026-10-15T20:21:59.950646944Z"
+        ]
+      ],
+      "planet_nodes": [
+        {
+          "planet": "earth",
+          "runtime_flag": 5096,
+          "source_slot": 1228,
+          "native_value": 3,
+          "component_kind": 37369
+        },
+        {
+          "planet": "moon",
+          "runtime_flag": 5097,
+          "source_slot": 1229,
+          "native_value": 3,
+          "component_kind": 37370
+        },
+        {
+          "planet": "mars",
+          "runtime_flag": 5098,
+          "source_slot": 1230,
+          "native_value": 3,
+          "component_kind": 37371
+        }
+      ],
+      "source_receipts": [
+        {
+          "receipt_id": "relic-warsat/15dde3b01f0cc08e6b39b56f440997dc4d745543a78c80d2df9c47c9faf20abf",
+          "request": {
+            "account_id": "pair-leader",
+            "character_id": "pair-leader:generated-destination:titan-light8",
+            "instance_id": "mars-patrol-1cb9fa016e2940e24d7ecdd17fcdb54f",
+            "event_id": "warsat/mars_world/18/9f5429a5/pf_event_countdown_dropship[0]/1",
+            "planet": "mars",
+            "completed_at_unix_milli": 1792095719647
+          },
+          "result": {
+            "character_id": "pair-leader:generated-destination:titan-light8",
+            "outcome": "warsat-completed",
+            "retired_keys": [
+              "60000021f00091f5"
+            ],
+            "granted_keys": [
+              "60000021f00091f6"
+            ]
+          }
+        },
+        {
+          "receipt_id": "relic-warsat/87fa608114ee9dc414befc79962f417fd2093a2e95dfcd026b3dd63493f41ffb",
+          "request": {
+            "account_id": "pair-leader",
+            "character_id": "pair-leader:generated-destination:titan-light8",
+            "instance_id": "moon-patrol-91454908fa2c1f80447c8bd2e2ac6972",
+            "event_id": "warsat/moon_world/1/25211add/pf_event_countdown_dropship[0]/1",
+            "planet": "moon",
+            "completed_at_unix_milli": 1792084676856
+          },
+          "result": {
+            "character_id": "pair-leader:generated-destination:titan-light8",
+            "outcome": "warsat-completed",
+            "granted_keys": [
+              "60000021f00091f4"
+            ]
+          }
+        },
+        {
+          "receipt_id": "relic-warsat/9d471705795ef919bfc9967a97e68bf17f01375f7f5f07ac13f7c1e9a3644dd3",
+          "request": {
+            "account_id": "pair-leader",
+            "character_id": "pair-leader:generated-destination:titan-light8",
+            "instance_id": "cosmodrome-patrol-fbe54a2d9819a44b9ec760cdd2e5d02c",
+            "event_id": "warsat/patrol_world/6/358ebae1/pf_event_countdown_dropship_only[0]/1",
+            "planet": "earth",
+            "completed_at_unix_milli": 1792091232419
+          },
+          "result": {
+            "character_id": "pair-leader:generated-destination:titan-light8",
+            "outcome": "warsat-completed",
+            "retired_keys": [
+              "60000021f00091f4"
+            ],
+            "granted_keys": [
+              "60000021f00091f5"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "assists": [
+    "saved guarded Moon floor route",
+    "120s bounded player vitality refresh; ended at ordinary Orbit player-lifetime change"
+  ],
+  "assist_journal": {
+    "sha256": "b4cecce1cbd5dd2512f9758c5262f2a9d2d1bcd0d44256e609926f6bde4aa110",
+    "started": 1792109752.4700305,
+    "ended": 1792109840.073217,
+    "end_reason": "player lifetime changed during ordinary Orbit exit"
+  },
+  "exclusions": [
+    "No direct F32 runtime memory read is used; failed prior resource-header recipe remains excluded.",
+    "Native numeric acceptance covers solo owned-current0/1; no multiplayer or full-defense/reward replay.",
+    "Exact countdown rounding boundaries and broader HUD parity remain outside this check."
+  ],
+  "ordinary_orbit": {
+    "screenshot": "captures/rpcs3/analysis/20261015-warsat-linked-players/positive-ordinary-orbit.jpg",
+    "input_end": 1792109841.02057
+  },
+  "teardown": {
+    "rpcs3_pid41_stopped": true,
+    "pine": "not running; no tracked process",
+    "client_container": "exited",
+    "server_container": "exited",
+    "trace_follower": "stopped",
+    "helpers": "none"
+  },
+  "preservation": {
+    "observed_at": 1792109901.8412998,
+    "quick_check": "ok",
+    "foreign_key_failures": [],
+    "server_final_sha256": "27a3e6cdaafd6ac0325482f93317b46a6d7a260dfb554fb39616056b2f02e6b6",
+    "database": "/home/nickgregory/d1-sleeper-warsats-20261015/hud-linked-players-trial2/server-final.sqlite",
+    "nas_database": "/mnt/srv/tmp/d1-sleeper-warsats-20261015/hud-linked-players-trial2/server-final.sqlite",
+    "trace_archive": "/mnt/srv/tmp/d1-sleeper-warsats-20261015/hud-linked-players-trial2/traces",
+    "trace_files": [
+      {
+        "name": "connection-000.bap.jsonl",
+        "bytes": 176477,
+        "sha256": "51a9c9c92dde9e782d093024992d2b171a72397456e9fca67272b6759d2ce41f"
+      },
+      {
+        "name": "connection-001.bap.jsonl",
+        "bytes": 139288,
+        "sha256": "4fc29ca68b574c20d2adab4be3b8a09155ee2367fb9ee10b6a90991707f36367"
+      },
+      {
+        "name": "connection-002.bap.jsonl",
+        "bytes": 148176,
+        "sha256": "da78b221cd004d3d95348af4212f5daea3036e7e7c5dbb1c570b914a9cc6ae4d"
+      },
+      {
+        "name": "decrypted_bap.jsonl",
+        "bytes": 463941,
+        "sha256": "283bbf468301341e20f752272f053e919209a7b47c61b5fd420a4f866808d75b"
+      }
+    ]
+  }
+}

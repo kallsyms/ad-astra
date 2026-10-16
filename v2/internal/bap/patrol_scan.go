@@ -30,7 +30,7 @@ func (state *patrolMissionState) startCommands() []storySensorCommand {
 			scan.Filter.command(interactionTokenFilter(scan.token())),
 			scan.Object.command(scan.objectState(true)))
 		objective.Unknown04 = resourcePointer(scan.NavExclusion.reference())
-		objective.Unknown38 = resourcePointer(scan.Target.reference())
+		objective.ProgressSource = resourcePointer(scan.Target.reference())
 		objective.Waypoints = objectiveWaypoints(ObjectiveWaypoint{
 			Kind: 9, Source: nullSensorReference(), MapBubble: scan.MapBubble,
 			Position: scan.Position, Target: scan.NavPoint.reference(),
@@ -48,7 +48,7 @@ func (state *patrolMissionState) scanResetCommands() []storySensorCommand {
 	return []storySensorCommand{
 		scan.Object.command(scan.objectState(false)),
 		state.Definition.Objective.command(PlayerObjectiveState{OmitPhase: true,
-			Unknown04: resourcePointer(nullSensorReference()), Unknown38: resourcePointer(nullSensorReference())}),
+			Unknown04: resourcePointer(nullSensorReference()), ProgressSource: resourcePointer(nullSensorReference())}),
 		{Role: 1, Registry: 0x4786c0e0, Name: "players[0]", Family: 12, PlayerTokens: resourcePointer([]uint32{})},
 	}
 }

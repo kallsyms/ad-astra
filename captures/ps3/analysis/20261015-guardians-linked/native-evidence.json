@@ -1,0 +1,815 @@
+{
+  "format_version": 1,
+  "build": "Destiny 1 PS3 1.24",
+  "source_revision": "621ca384966428aef509586d6265f70e4d47c9e3",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "method": "Read-only package bytes/localized tables and original PPC/OPDs, supplemented by bounded Ghidra -readOnly -noanalysis with discarded changes.",
+  "schema": "80802a1b",
+  "schema_root": "011b88bc",
+  "counter_field_descriptor": {
+    "index": 10,
+    "type_id": 5,
+    "has_presence": true,
+    "nested_handle": 4294967295,
+    "aux0": 2147483648,
+    "bit_width": 32,
+    "aux1": 0,
+    "aux2": 0,
+    "object_offset": 708,
+    "bit_or_hash": 540,
+    "tag": 10
+  },
+  "binding": {
+    "legacy_field": "Unknown2C4",
+    "recommended_name": "ObjectiveCount",
+    "wire": "Optional signed32 with bias80000000 at authority+2c4; native runtime+3d4.",
+    "hud": "003a7528/003a7530 copy integer to objective HUD record+34.",
+    "provider": "00765fd0/00765fd8 copy HUD+34 to third-slot provider+1d4, equivalent selected-slot+e4.",
+    "widget": "00814fe4/00814fec copy selected provider+e4 to objective widget+184 during a full replacement; the authored-row and qualifying phase replacement branches use the same binding. Stable phase3 does not refresh+184/+188; see refresh-evidence.json.",
+    "registered_property": "cui::c_thud_objective_display_widget descriptor018b00a8, token93d7d8134e000359. Initializer00815f78 installs integer type and dirty mask40000000.",
+    "getter": "Descriptor callback018b00c8 -> OPD01870aa8 ->00fd6c64. It loads member pointer018afcc8 -> OPD01870938 ->00311280, which reads widget+184, sign-extends and returns via typed integer value00e95950.",
+    "independent_float": "Authority+2c8/runtime+3d8 -> HUD+38 -> provider+e8 -> widget+188 -> float getter00fd5f44. It is not the integer counter field.",
+    "independent_mask": "Authority+2c0 PlayerMask controls category1/5 eligibility and is popcounted into HUD+40. Provider substitutes that popcount into a different argument only for category5, not Moon Warsat category1.",
+    "independent_progress": "Completed/Required at authority+30/+34 are separate existing progress fields. ObjectiveCount is an authored HUD integer argument, not a universal objective progress counter."
+  },
+  "source_contract": {
+    "config": "80d5e2b8",
+    "config_sha256": "3574022d26ffbf11ee579ce50668729ef8d438bcb21c9d4ee95983bdaee9a598",
+    "config_size": 1452,
+    "definition_schema": "80802993",
+    "definition_offset": 1124,
+    "category_offset": 1200,
+    "category_byte": 1,
+    "text_array_schema": "808031d7",
+    "text_row_offset": 1264,
+    "text_row_bytes": "1268ddff748ffb92c04ab88e811c9dc500030600",
+    "selected_text_index": 0,
+    "localized_bank": "80d5e189",
+    "localized_bank_sha256": "264cfa57237c92869896ace769241e8eec4154eebc26fe57392c551aed94f1ac",
+    "english_resource": "80d64193",
+    "english_sha256": "23ee58f3d8a5ad8243465eea63f73cc25290eca5a5e6a59c70ade78fcf919b13",
+    "localized_matches": [
+      {
+        "index": 0,
+        "hash": "1268ddff",
+        "text": "Guardians Linked:"
+      },
+      {
+        "index": 1,
+        "hash": "1268ddff",
+        "text": ""
+      },
+      {
+        "index": 2,
+        "hash": "1268ddff",
+        "text": ""
+      },
+      {
+        "index": 18,
+        "hash": "748ffb92",
+        "text": "Defend the Warsat"
+      },
+      {
+        "index": 19,
+        "hash": "748ffb92",
+        "text": ""
+      },
+      {
+        "index": 20,
+        "hash": "748ffb92",
+        "text": ""
+      },
+      {
+        "index": 28,
+        "hash": "c04ab88e",
+        "text": "Stay near the Warsat to prepare it for transmat."
+      },
+      {
+        "index": 29,
+        "hash": "c04ab88e",
+        "text": ""
+      },
+      {
+        "index": 30,
+        "hash": "c04ab88e",
+        "text": ""
+      }
+    ],
+    "localized_limit": "Duplicate hash rows with empty text are retained. The nonempty English rows independently establish the authored captions; no last-value dictionary overwrite is used."
+  },
+  "native_monitor_model_reused": {
+    "schema": "808005c3",
+    "native_consumer": "00c13308",
+    "meaning": "MatchedCount is the popcount of volume player mask intersected with the selected player filter; AnyMatched is nonempty and AllMatched is equality. An empty filter can satisfy AllMatched without players.",
+    "current_note": "notes/warmind-pipe-encounters.md",
+    "scoped_monitor": "25211add:28:221",
+    "policy_limit": "The initial reconstructed policy published authenticated F28MatchedCount as WarsatObjectiveCount. The targeted native trial falsified that repair; final production binds ProgressSource to the installed spawner and lets its native participant-mask producer supply the dynamic count. Shared-world counting is not claimed."
+  },
+  "existing_negative": "captures/rpcs3/analysis/20261015-warsat-linked-players/native-f28-count-negative.json",
+  "existing_hud_receipt": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-observations.json",
+  "acceptance_limit": "Specific solo Moon Guardians Linked0->1->0->1 ring/caption association is accepted through the native spawner ProgressSource; F32+2c4 remained0. The earlier+2c4-only publication trial remains a negative. See native_acceptance for receipt, hashes, original deadline, assists and limits.",
+  "native_text": "captures/ps3/analysis/20261015-guardians-linked/native-decompilation.txt",
+  "native_text_sha256": "7b3fa88aee957616a4450ce1123b6c599be3c8c05a1d3d8c6d48c86c7edf2327",
+  "data_ranges": [
+    {
+      "purpose": "integer member pointer to OPD00311280",
+      "address": "018afcc8",
+      "bytes": "0187093800000000",
+      "bytes_sha256": "50558cd87c2d6a1a8351d3f1a31087073dc2e90451a25769342f3956625ef44d"
+    },
+    {
+      "purpose": "integer getter OPD",
+      "address": "01870938",
+      "bytes": "0031128001891798",
+      "bytes_sha256": "1e80fd817058cb696c60724825c87f9e34b73814376df8da3656257a58dd15b3"
+    },
+    {
+      "purpose": "integer property callback slots",
+      "address": "018b00c8",
+      "bytes": "01870aa8018638c001863780",
+      "bytes_sha256": "bcb92082e8699df663970ecab3cd7fa212ef4e8a05ce7e5ea3d6a80fdac0356d"
+    },
+    {
+      "purpose": "property callback OPD",
+      "address": "01870aa8",
+      "bytes": "00fd6c6401891798",
+      "bytes_sha256": "006aaab538e737e5ecc28dcfb03930a9283651ba89ec437e81c6ff1694c33fc5"
+    },
+    {
+      "purpose": "integer property token copied by initialization",
+      "address": "00815ef0",
+      "bytes": "93d7d8134e000359",
+      "bytes_sha256": "347cf57b15f8a31d58183a63eb91f20ff1dc8150056168bddf4cb7adebb8b177"
+    }
+  ],
+  "instruction_ranges": [
+    {
+      "purpose": "authority independent integer/float arguments into HUD+34/+38",
+      "start": "003a7520",
+      "end_exclusive": "003a7534",
+      "bytes_sha256": "4f93b18af5fdc01a90091724d48536aca58ce053ef311dfad7916f2201f388ce",
+      "instructions": [
+        {
+          "address": "003a7520",
+          "bytes": "c03803d8",
+          "assembly": "lfs f1, 0x3d8(r24)"
+        },
+        {
+          "address": "003a7524",
+          "bytes": "90770020",
+          "assembly": "stw r3, 0x20(r23)"
+        },
+        {
+          "address": "003a7528",
+          "bytes": "807803d4",
+          "assembly": "lwz r3, 0x3d4(r24)"
+        },
+        {
+          "address": "003a752c",
+          "bytes": "d0370038",
+          "assembly": "stfs f1, 0x38(r23)"
+        },
+        {
+          "address": "003a7530",
+          "bytes": "90770034",
+          "assembly": "stw r3, 0x34(r23)"
+        }
+      ]
+    },
+    {
+      "purpose": "third-slot provider carries HUD integer/float and category5 popcount is separate",
+      "start": "00765fc8",
+      "end_exclusive": "00766020",
+      "bytes_sha256": "b16c9678d4cee48b01da18671f0a2ee7c283798df600dc9e9f0c8f679cee6eed",
+      "instructions": [
+        {
+          "address": "00765fc8",
+          "bytes": "c03e0038",
+          "assembly": "lfs f1, 0x38(r30)"
+        },
+        {
+          "address": "00765fcc",
+          "bytes": "907d01d0",
+          "assembly": "stw r3, 0x1d0(r29)"
+        },
+        {
+          "address": "00765fd0",
+          "bytes": "807e0034",
+          "assembly": "lwz r3, 0x34(r30)"
+        },
+        {
+          "address": "00765fd4",
+          "bytes": "d03d01d8",
+          "assembly": "stfs f1, 0x1d8(r29)"
+        },
+        {
+          "address": "00765fd8",
+          "bytes": "907d01d4",
+          "assembly": "stw r3, 0x1d4(r29)"
+        },
+        {
+          "address": "00765fdc",
+          "bytes": "887e0027",
+          "assembly": "lbz r3, 0x27(r30)"
+        },
+        {
+          "address": "00765fe0",
+          "bytes": "7c630774",
+          "assembly": "extsb r3, r3"
+        },
+        {
+          "address": "00765fe4",
+          "bytes": "3083fffb",
+          "assembly": "addic r4, r3, -5"
+        },
+        {
+          "address": "00765fe8",
+          "bytes": "907d011c",
+          "assembly": "stw r3, 0x11c(r29)"
+        },
+        {
+          "address": "00765fec",
+          "bytes": "887e0044",
+          "assembly": "lbz r3, 0x44(r30)"
+        },
+        {
+          "address": "00765ff0",
+          "bytes": "2c040000",
+          "assembly": "cmpwi r4, 0"
+        },
+        {
+          "address": "00765ff4",
+          "bytes": "987d0120",
+          "assembly": "stb r3, 0x120(r29)"
+        },
+        {
+          "address": "00765ff8",
+          "bytes": "807e02f8",
+          "assembly": "lwz r3, 0x2f8(r30)"
+        },
+        {
+          "address": "00765ffc",
+          "bytes": "907d01dc",
+          "assembly": "stw r3, 0x1dc(r29)"
+        },
+        {
+          "address": "00766000",
+          "bytes": "40820088",
+          "assembly": "bne 0x766088"
+        },
+        {
+          "address": "00766004",
+          "bytes": "83de0040",
+          "assembly": "lwz r30, 0x40(r30)"
+        },
+        {
+          "address": "00766008",
+          "bytes": "63650000",
+          "assembly": "ori r5, r27, 0"
+        },
+        {
+          "address": "0076600c",
+          "bytes": "7fc3fe70",
+          "assembly": "srawi r3, r30, 0x1f"
+        },
+        {
+          "address": "00766010",
+          "bytes": "7c7e1810",
+          "assembly": "subfc r3, r30, r3"
+        },
+        {
+          "address": "00766014",
+          "bytes": "54630ffe",
+          "assembly": "srwi r3, r3, 0x1f"
+        },
+        {
+          "address": "00766018",
+          "bytes": "2c030000",
+          "assembly": "cmpwi r3, 0"
+        },
+        {
+          "address": "0076601c",
+          "bytes": "41820008",
+          "assembly": "beq 0x766024"
+        }
+      ]
+    },
+    {
+      "purpose": "widget carries provider independent arguments to+184/+188",
+      "start": "00814fdc",
+      "end_exclusive": "00814ff8",
+      "bytes_sha256": "834ccf077dc51ca9f43e540895477fc5da5bc61b4e87d619e1d604938c200441",
+      "instructions": [
+        {
+          "address": "00814fdc",
+          "bytes": "c03e00e8",
+          "assembly": "lfs f1, 0xe8(r30)"
+        },
+        {
+          "address": "00814fe0",
+          "bytes": "907d0180",
+          "assembly": "stw r3, 0x180(r29)"
+        },
+        {
+          "address": "00814fe4",
+          "bytes": "807e00e4",
+          "assembly": "lwz r3, 0xe4(r30)"
+        },
+        {
+          "address": "00814fe8",
+          "bytes": "d03d0188",
+          "assembly": "stfs f1, 0x188(r29)"
+        },
+        {
+          "address": "00814fec",
+          "bytes": "907d0184",
+          "assembly": "stw r3, 0x184(r29)"
+        },
+        {
+          "address": "00814ff0",
+          "bytes": "807e00ec",
+          "assembly": "lwz r3, 0xec(r30)"
+        },
+        {
+          "address": "00814ff4",
+          "bytes": "907d018c",
+          "assembly": "stw r3, 0x18c(r29)"
+        }
+      ]
+    },
+    {
+      "purpose": "objective-widget integer argument getter",
+      "start": "00311280",
+      "end_exclusive": "0031128c",
+      "bytes_sha256": "eabf333fc7eb6ea5b9cead98679b79972c4a573ee2d54ff5061d283b396a4aa9",
+      "instructions": [
+        {
+          "address": "00311280",
+          "bytes": "80630184",
+          "assembly": "lwz r3, 0x184(r3)"
+        },
+        {
+          "address": "00311284",
+          "bytes": "7c6307b4",
+          "assembly": "extsw r3, r3"
+        },
+        {
+          "address": "00311288",
+          "bytes": "4e800020",
+          "assembly": "blr"
+        }
+      ]
+    },
+    {
+      "purpose": "objective-widget independent float argument getter",
+      "start": "00fd5f44",
+      "end_exclusive": "00fd5f4c",
+      "bytes_sha256": "c6f24338db3b93bd46ea030d8085b0ff2d2035c02f4d290f7a722d58bfbcb8db",
+      "instructions": [
+        {
+          "address": "00fd5f44",
+          "bytes": "c0230188",
+          "assembly": "lfs f1, 0x188(r3)"
+        },
+        {
+          "address": "00fd5f48",
+          "bytes": "4e800020",
+          "assembly": "blr"
+        }
+      ]
+    },
+    {
+      "purpose": "registered property resolves integer getter and returns typed integer",
+      "start": "00fd6c64",
+      "end_exclusive": "00fd6cd8",
+      "bytes_sha256": "dbb83677c691fcc90423a78dc3e1576dfdbffe4cf76aca8ccd698671dee0e760",
+      "instructions": [
+        {
+          "address": "00fd6c64",
+          "bytes": "7c0802a6",
+          "assembly": "mflr r0"
+        },
+        {
+          "address": "00fd6c68",
+          "bytes": "480cb535",
+          "assembly": "bl 0x10a219c"
+        },
+        {
+          "address": "00fd6c6c",
+          "bytes": "f821ff81",
+          "assembly": "stdu r1, -0x80(r1)"
+        },
+        {
+          "address": "00fd6c70",
+          "bytes": "f8010090",
+          "assembly": "std r0, 0x90(r1)"
+        },
+        {
+          "address": "00fd6c74",
+          "bytes": "3c80018b",
+          "assembly": "lis r4, 0x18b"
+        },
+        {
+          "address": "00fd6c78",
+          "bytes": "60bf0000",
+          "assembly": "ori r31, r5, 0"
+        },
+        {
+          "address": "00fd6c7c",
+          "bytes": "30c4fcc8",
+          "assembly": "addic r6, r4, -0x338"
+        },
+        {
+          "address": "00fd6c80",
+          "bytes": "8084fcc8",
+          "assembly": "lwz r4, -0x338(r4)"
+        },
+        {
+          "address": "00fd6c84",
+          "bytes": "80a60004",
+          "assembly": "lwz r5, 4(r6)"
+        },
+        {
+          "address": "00fd6c88",
+          "bytes": "548607fe",
+          "assembly": "clrlwi r6, r4, 0x1f"
+        },
+        {
+          "address": "00fd6c8c",
+          "bytes": "7c632814",
+          "assembly": "addc r3, r3, r5"
+        },
+        {
+          "address": "00fd6c90",
+          "bytes": "2c060000",
+          "assembly": "cmpwi r6, 0"
+        },
+        {
+          "address": "00fd6c94",
+          "bytes": "78630020",
+          "assembly": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "00fd6c98",
+          "bytes": "41820018",
+          "assembly": "beq 0xfd6cb0"
+        },
+        {
+          "address": "00fd6c9c",
+          "bytes": "80a30000",
+          "assembly": "lwz r5, 0(r3)"
+        },
+        {
+          "address": "00fd6ca0",
+          "bytes": "7c852014",
+          "assembly": "addc r4, r5, r4"
+        },
+        {
+          "address": "00fd6ca4",
+          "bytes": "78840020",
+          "assembly": "clrldi r4, r4, 0x20"
+        },
+        {
+          "address": "00fd6ca8",
+          "bytes": "3084ffff",
+          "assembly": "addic r4, r4, -1"
+        },
+        {
+          "address": "00fd6cac",
+          "bytes": "80840000",
+          "assembly": "lwz r4, 0(r4)"
+        },
+        {
+          "address": "00fd6cb0",
+          "bytes": "80840000",
+          "assembly": "lwz r4, 0(r4)"
+        },
+        {
+          "address": "00fd6cb4",
+          "bytes": "7c8903a6",
+          "assembly": "mtctr r4"
+        },
+        {
+          "address": "00fd6cb8",
+          "bytes": "4e9e0421",
+          "assembly": "bdnzctrl"
+        },
+        {
+          "address": "00fd6cbc",
+          "bytes": "90610070",
+          "assembly": "stw r3, 0x70(r1)"
+        },
+        {
+          "address": "00fd6cc0",
+          "bytes": "63e30000",
+          "assembly": "ori r3, r31, 0"
+        },
+        {
+          "address": "00fd6cc4",
+          "bytes": "30810070",
+          "assembly": "addic r4, r1, 0x70"
+        },
+        {
+          "address": "00fd6cc8",
+          "bytes": "4bebec89",
+          "assembly": "bl 0xe95950"
+        },
+        {
+          "address": "00fd6ccc",
+          "bytes": "38600001",
+          "assembly": "li r3, 1"
+        },
+        {
+          "address": "00fd6cd0",
+          "bytes": "38210080",
+          "assembly": "addi r1, r1, 0x80"
+        },
+        {
+          "address": "00fd6cd4",
+          "bytes": "480cb52c",
+          "assembly": "b 0x10a2200"
+        }
+      ]
+    },
+    {
+      "purpose": "integer property descriptor initialization",
+      "start": "0081636c",
+      "end_exclusive": "008163b0",
+      "bytes_sha256": "920f779227b7c904630039e6316d26e2df1ee4a187ba6bfa78795482cfccdfeb",
+      "instructions": [
+        {
+          "address": "0081636c",
+          "bytes": "f9250420",
+          "assembly": "std r9, 0x420(r5)"
+        },
+        {
+          "address": "00816370",
+          "bytes": "39200002",
+          "assembly": "li r9, 2"
+        },
+        {
+          "address": "00816374",
+          "bytes": "93650428",
+          "assembly": "stw r27, 0x428(r5)"
+        },
+        {
+          "address": "00816378",
+          "bytes": "93c50408",
+          "assembly": "stw r30, 0x408(r5)"
+        },
+        {
+          "address": "0081637c",
+          "bytes": "90e50404",
+          "assembly": "stw r7, 0x404(r5)"
+        },
+        {
+          "address": "00816380",
+          "bytes": "91250400",
+          "assembly": "stw r9, 0x400(r5)"
+        },
+        {
+          "address": "00816384",
+          "bytes": "93c503fc",
+          "assembly": "stw r30, 0x3fc(r5)"
+        },
+        {
+          "address": "00816388",
+          "bytes": "f96503f0",
+          "assembly": "std r11, 0x3f0(r5)"
+        },
+        {
+          "address": "0081638c",
+          "bytes": "93a503f8",
+          "assembly": "stw r29, 0x3f8(r5)"
+        },
+        {
+          "address": "00816390",
+          "bytes": "3d600400",
+          "assembly": "lis r11, 0x400"
+        },
+        {
+          "address": "00816394",
+          "bytes": "93c503d8",
+          "assembly": "stw r30, 0x3d8(r5)"
+        },
+        {
+          "address": "00816398",
+          "bytes": "906503d4",
+          "assembly": "stw r3, 0x3d4(r5)"
+        },
+        {
+          "address": "0081639c",
+          "bytes": "912503d0",
+          "assembly": "stw r9, 0x3d0(r5)"
+        },
+        {
+          "address": "008163a0",
+          "bytes": "93c503cc",
+          "assembly": "stw r30, 0x3cc(r5)"
+        },
+        {
+          "address": "008163a4",
+          "bytes": "f8c503c0",
+          "assembly": "std r6, 0x3c0(r5)"
+        },
+        {
+          "address": "008163a8",
+          "bytes": "93a503c8",
+          "assembly": "stw r29, 0x3c8(r5)"
+        },
+        {
+          "address": "008163ac",
+          "bytes": "93c503a8",
+          "assembly": "stw r30, 0x3a8(r5)"
+        }
+      ]
+    },
+    {
+      "purpose": "integer argument dirties property update independently of float",
+      "start": "00815df8",
+      "end_exclusive": "00815e20",
+      "bytes_sha256": "30d89640f53909358447e046c14d11dfaedc131ebb2af495c39fb3452d2be26d",
+      "instructions": [
+        {
+          "address": "00815df8",
+          "bytes": "80780184",
+          "assembly": "lwz r3, 0x184(r24)"
+        },
+        {
+          "address": "00815dfc",
+          "bytes": "80810160",
+          "assembly": "lwz r4, 0x160(r1)"
+        },
+        {
+          "address": "00815e00",
+          "bytes": "7c032000",
+          "assembly": "cmpw r3, r4"
+        },
+        {
+          "address": "00815e04",
+          "bytes": "41820008",
+          "assembly": "beq 0x815e0c"
+        },
+        {
+          "address": "00815e08",
+          "bytes": "67ff4000",
+          "assembly": "oris r31, r31, 0x4000"
+        },
+        {
+          "address": "00815e0c",
+          "bytes": "c0380188",
+          "assembly": "lfs f1, 0x188(r24)"
+        },
+        {
+          "address": "00815e10",
+          "bytes": "c0410164",
+          "assembly": "lfs f2, 0x164(r1)"
+        },
+        {
+          "address": "00815e14",
+          "bytes": "fc011000",
+          "assembly": "fcmpu cr0, f1, f2"
+        },
+        {
+          "address": "00815e18",
+          "bytes": "41820008",
+          "assembly": "beq 0x815e20"
+        },
+        {
+          "address": "00815e1c",
+          "bytes": "67ff2000",
+          "assembly": "oris r31, r31, 0x2000"
+        }
+      ]
+    },
+    {
+      "purpose": "selected authored text-row calculation",
+      "start": "003a67f4",
+      "end_exclusive": "003a6834",
+      "bytes_sha256": "aed8266446dfd602e04a757fe890b14b0bc027f7377e6420d281ccd25034dc72",
+      "instructions": [
+        {
+          "address": "003a67f4",
+          "bytes": "8063011c",
+          "assembly": "lwz r3, 0x11c(r3)"
+        },
+        {
+          "address": "003a67f8",
+          "bytes": "78a70020",
+          "assembly": "clrldi r7, r5, 0x20"
+        },
+        {
+          "address": "003a67fc",
+          "bytes": "80e70008",
+          "assembly": "lwz r7, 8(r7)"
+        },
+        {
+          "address": "003a6800",
+          "bytes": "7ce42038",
+          "assembly": "and r4, r7, r4"
+        },
+        {
+          "address": "003a6804",
+          "bytes": "7c842810",
+          "assembly": "subfc r4, r4, r5"
+        },
+        {
+          "address": "003a6808",
+          "bytes": "786526e4",
+          "assembly": "sldi r5, r3, 4"
+        },
+        {
+          "address": "003a680c",
+          "bytes": "7c843014",
+          "assembly": "addc r4, r4, r6"
+        },
+        {
+          "address": "003a6810",
+          "bytes": "78631764",
+          "assembly": "sldi r3, r3, 2"
+        },
+        {
+          "address": "003a6814",
+          "bytes": "78840020",
+          "assembly": "clrldi r4, r4, 0x20"
+        },
+        {
+          "address": "003a6818",
+          "bytes": "7c651814",
+          "assembly": "addc r3, r5, r3"
+        },
+        {
+          "address": "003a681c",
+          "bytes": "80a40048",
+          "assembly": "lwz r5, 0x48(r4)"
+        },
+        {
+          "address": "003a6820",
+          "bytes": "7c842814",
+          "assembly": "addc r4, r4, r5"
+        },
+        {
+          "address": "003a6824",
+          "bytes": "7c641814",
+          "assembly": "addc r3, r4, r3"
+        },
+        {
+          "address": "003a6828",
+          "bytes": "30630058",
+          "assembly": "addic r3, r3, 0x58"
+        },
+        {
+          "address": "003a682c",
+          "bytes": "78630020",
+          "assembly": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "003a6830",
+          "bytes": "4e800020",
+          "assembly": "blr"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "The exact UI property string name is not recovered; retain the numeric token instead of inventing an engine name.",
+    "The earlier timer metadata read was invalid; a subsequent runtime header/schema guard failed closed. That unqualified live layout recipe must not be treated as an observed F32 count or eligibility sample.",
+    "This RE lane performs no game control, gameplay memory writes, server build, production edit, commit or push, and touches no Codex session/rollout files."
+  ],
+  "refresh_evidence": "captures/ps3/analysis/20261015-guardians-linked/refresh-evidence.json",
+  "native_acceptance": {
+    "result": "Native accepted: specific Guardians Linked solo owned-current ring/caption association.",
+    "receipt": "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json",
+    "receipt_sha256": "3eef25104a1d54b581c401ca0896f7710311e327d8b944f8bd32752676df02c2",
+    "build_sha256": "f22f1083e197b5ee407b3a809e4ea514b79333e31ceb42f118a2ad36976abe42",
+    "gameplay_client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "progress_source": "25211add:4:41",
+    "visible_counts": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "visible_countdowns": [
+      "3:53",
+      "3:46",
+      "3:39",
+      "3:32"
+    ],
+    "latched_objective_count": 0,
+    "same_phase": 3,
+    "original_defend_deadline": 1792110043915,
+    "ordinary_orbit": "captures/rpcs3/analysis/20261015-warsat-linked-players/positive-ordinary-orbit.jpg",
+    "earned_state_preserved": true,
+    "assists": [
+      "saved guarded Moon floor route",
+      "120s bounded player vitality refresh; ended at ordinary Orbit player-lifetime change"
+    ],
+    "limits": [
+      "No multiplayer or full-defense/reward replay is claimed.",
+      "No direct F32/runtime count or eligibility memory observation is claimed.",
+      "Exact self-listener subscription and UI property string remain static RE limits; the source/native/visible association is accepted."
+    ]
+  }
+}

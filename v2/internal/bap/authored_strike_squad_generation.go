@@ -31,6 +31,20 @@ func (core *selectedAccountCore) admitSenseSequence(record StorySenseRecord) boo
 	if demand, owned := core.MissionAuthority[record.Sensor].(ActorSensorState); record.Sensor.Variant == 2 && owned && demand.Generation != nil {
 		return core.admitActorSenseSequence(record, demand)
 	}
+	if demand, owned := core.MissionAuthority[record.Sensor].(ObjectInitialState); record.Sensor.Variant == 4 && owned {
+		for _, argument := range demand.Arguments {
+			if argument.Capture != nil {
+				// F4 always supplies its generation. A current receiver seed can
+				// establish a new sequence domain; stale generations cannot poison
+				// that domain with a larger sequence from an earlier allocation.
+				if record.Sequence == 0 || demand.Generation <= 0 || record.State != demand.Generation {
+					return false
+				}
+				previous, exists := core.Senses[record.Sensor]
+				return !exists || previous.State != demand.Generation || record.Sequence > previous.Sequence
+			}
+		}
+	}
 	if demand, owned := core.MissionAuthority[record.Sensor].(SquadSensorState); record.Sensor.Variant == 1 && owned && demand.Generation != nil {
 		observed, valid := record.SquadState()
 		if !valid || record.Sequence == 0 {

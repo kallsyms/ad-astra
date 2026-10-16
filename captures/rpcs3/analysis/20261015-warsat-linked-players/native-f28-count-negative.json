@@ -1,0 +1,158 @@
+{
+  "purpose": "Native ring count 1 with visible Guardians Linked: 0; independent regression input",
+  "build_sha256": "c0a965ecff5d50b351b32a01d12a58df49c5bb031621f1a661166cea90f677f0",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "source_trace_sha256": "f1944fe9927fdbaecb39fd2413f23390b76166204ad783d0867f41db0af16eee",
+  "source_frame_sha256": "643e9e9f9163788d9862d40b6948ccad35875d48cc5253423e134abd5758f3af",
+  "selected_account_kind": 6,
+  "c06_sense_body_hex": "0024a4235ba760377c0000000c0000000800000018",
+  "c06_sense_body_sha256": "a3678b9aaa102f786d9bffdd0ab9fa665fd34f65c9405879de240a8499910671",
+  "observation": {
+    "line": 543,
+    "connection": 2,
+    "frame_order": 539,
+    "frame_ts": 1792104947.2160556,
+    "record_index": 0,
+    "prefix": 0,
+    "key": "25211add",
+    "record": {
+      "schema_fields": {
+        "0": {
+          "value": 1
+        },
+        "1": {
+          "value": 1
+        },
+        "2": {
+          "value": 2147483649
+        },
+        "3": {
+          "value": 2147483649
+        }
+      },
+      "native_fields": {
+        "0": 1,
+        "1": 1,
+        "2": 2147483649,
+        "3": 2147483649
+      },
+      "sensor": {
+        "key": 622926557,
+        "variant": 28,
+        "index": 221
+      },
+      "state": 0,
+      "enabled": false,
+      "counter": 0,
+      "words": [
+        0,
+        0
+      ],
+      "values": null,
+      "sequence": 3
+    }
+  },
+  "decoded_count": {
+    "any_matched": true,
+    "all_matched": true,
+    "matched_count": 1,
+    "occurrence_echo": 1
+  },
+  "hud_evidence_receipt": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-observations.json",
+  "hud_frames": [
+    {
+      "screenshot": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-defend-a.jpg",
+      "capture_start": 1792104951.6592295,
+      "capture_end": 1792104952.9803846,
+      "guardians_linked": 0
+    },
+    {
+      "screenshot": "captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-defend-b.jpg",
+      "capture_start": 1792104962.9445398,
+      "capture_end": 1792104964.0919876,
+      "guardians_linked": 0
+    }
+  ],
+  "f32_show_timer": true,
+  "f32_player_mask": 1,
+  "source_category": {
+    "config": "80d5e2b8",
+    "sha256": "3574022d26ffbf11ee579ce50668729ef8d438bcb21c9d4ee95983bdaee9a598",
+    "definition": {
+      "offset": 1124,
+      "schema": "80802993"
+    },
+    "category_field_relative_offset": "0x4c",
+    "absolute_offset": 1200,
+    "field_hex": "01000000",
+    "runtime": {
+      "offset": 64,
+      "schema": "80802590"
+    },
+    "raw_be32": 16777216,
+    "category_byte": 1
+  },
+  "all_native_decode_failures": [],
+  "limits": "The negative proves native ring count1 against F32 +2c4 integer0 and visible linked0. Static native field association is independently qualified; ordinary crossing pixels will qualify the dynamic caption association.",
+  "old_f32_objective_publications": [
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2400,
+        "elapsed": 0,
+        "remaining": 2400,
+        "sample_tick": 783,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 0,
+      "required": 100,
+      "player_mask": 1,
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004b040000000400004b0400001879fc00000780000000c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "178d8fc1279deb723133b3f6011a587db6a033166493b98b81b665ce238ffe16",
+      "connection": 2,
+      "frame": 548,
+      "time": 1792104950.1672213,
+      "sensor_epoch": 0,
+      "publication_tick": 784
+    },
+    {
+      "reset": false,
+      "authority_present": true,
+      "phase": 3,
+      "text_index": 0,
+      "timer": {
+        "running": true,
+        "minimum_elapsed": 0,
+        "maximum_elapsed": 2274,
+        "elapsed": 0,
+        "remaining": 2274,
+        "sample_tick": 909,
+        "rate": 1.0
+      },
+      "show_timer": true,
+      "completed": 6,
+      "required": 100,
+      "player_mask": 1,
+      "field_2c4": 0,
+      "field_2c8": 0.0,
+      "bits": 3160,
+      "payload_hex": "7302393b8a01ffff00000001c0000000400004714000000040000471400001c69fc00000780000006c000003260472771403fffd260472771403fffc0000000e1ca52bf61d9e7c3df80000012908d6e85802909811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000380000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+      "payload_sha256": "d0aec9ccb08e33a066799bce5a72b4687e17fa93a84ff9b6e36e08b92f1a1bec",
+      "connection": 2,
+      "frame": 588,
+      "time": 1792104962.702817,
+      "sensor_epoch": 0,
+      "publication_tick": 910
+    }
+  ],
+  "f32_objective_count": 0
+}

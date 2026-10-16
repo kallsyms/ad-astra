@@ -294,3 +294,46 @@ func TestLastRitesEarlyDeadlineAndNeutralKillsNeverExtract(t *testing.T) {
 	trial.send("strike.monitor", map[string]any{"name": "teleport", "count": 1})
 	trial.phase("survive")
 }
+
+func TestLastRitesSurvivalHeadingRestoresOnceAfterReadmission(t *testing.T) {
+	trial := newLastRitesTrial(t)
+	trial.funeral()
+	if err := trial.runtime.Drain(t.Context(), func(Command) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	trial.scan(nil)
+	assertHeading := func() {
+		t.Helper()
+		headings := 0
+		for _, command := range trial.runtime.Snapshot().Pending {
+			if command.Type == "objective.activate" {
+				headings++
+				if command.Objective != "survive" {
+					t.Fatal("survival selected another objective", command)
+				}
+			}
+		}
+		if headings != 1 {
+			t.Fatal("entry must restore its heading once", headings)
+		}
+	}
+	assertHeading()
+	if err := trial.runtime.Drain(t.Context(), func(Command) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	trial.scan(nil)
+	trial.send("last-rites.clock", nil)
+	if len(trial.runtime.Snapshot().Pending) != 0 {
+		t.Fatal("duplicate extraction or clock tick repeated the entry heading")
+	}
+	trial.send("strike.observation.restarted", nil)
+	trial.send("strike.scene.ready", map[string]any{"id": "lens"})
+	assertHeading()
+	if err := trial.runtime.Drain(t.Context(), func(Command) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	trial.send("strike.scene.ready", map[string]any{"id": "lens"})
+	if len(trial.runtime.Snapshot().Pending) != 0 {
+		t.Fatal("duplicate scene readiness repeated the restored heading")
+	}
+}

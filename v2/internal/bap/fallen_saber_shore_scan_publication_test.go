@@ -20,11 +20,11 @@ func saberShorePublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	definition, spec := fallenSaberDefinition(), fallenSaberSpec()
 	trial := newEarnedCheckpointTrial(t, definition, spec)
 	trial.send("strike.scene.ready", map[string]any{"id": "warsat"})
-	trial.send("strike.object", map[string]any{"name": "warsat_ghost", "generation": 4, "authorityGeneration": 4,
+	trial.send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "generation": 4, "authorityGeneration": 4,
 		"authorityInteractionRevision": 1, "authorityInteractionActive": false,
 		"interactionRevision": 1, "interactionActive": true})
 	trial.send("strike.monitor", map[string]any{"name": "warsat_ring", "count": 1, "atUnixMilli": 1000})
-	trial.send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 206000})
+	earnSaberCheckpointCapture(trial)
 	if state := trial.runtime.Snapshot().State; state["phase"] != "shore_scan" || state["shoreScanRevision"] != float64(1) {
 		t.Fatal("earned Warsat did not reach the shore scan", state)
 	}

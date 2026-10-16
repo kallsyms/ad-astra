@@ -5,7 +5,7 @@ import _ "embed"
 //go:embed scripts/warmind.js
 var warmindSource string
 
-var WarmindScript = missionCommonSource + "\n" + warmindSource
+var WarmindScript = missionCommonScript(warmindSource)
 
 func WarmindDefinition() Definition {
 	return Definition{Activity: "warmind", Source: WarmindScript, Commands: []CommandCapability{

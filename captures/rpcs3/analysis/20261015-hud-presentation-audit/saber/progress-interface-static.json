@@ -1,0 +1,86 @@
+{
+  "scope": "Audit-only typed static join. No runtime call, memory access, patch or new gameplay.",
+  "spawner": {
+    "object": "80cc2447",
+    "scopes": [
+      {
+        "state_hash": "120715e7",
+        "map_bubble": 15,
+        "state_index": 0
+      }
+    ],
+    "phase_hash": "811c9dc5",
+    "name": "pf_private_countdown_hive_shore.o_event_countdown_object_spawner",
+    "placed_tag": "80cc24d6",
+    "key": "3e36929d",
+    "variant": 4,
+    "index": 121,
+    "config_tag": "80cc25d5",
+    "descriptor_offset": 820,
+    "component_class": "8080092e",
+    "map_bubble": 15,
+    "sense_schema": "80800387",
+    "auth_schema": "808007d9",
+    "object_token": "811c9dc5",
+    "family_name": "object",
+    "placements": [
+      {
+        "offset": 960,
+        "template": "80cc25d6",
+        "template_offset": 12,
+        "rotation": [
+          0.0617523267865181,
+          -0.05684196949005127,
+          -0.9206197261810303,
+          -0.3813331425189972
+        ],
+        "position": [
+          70.52838897705078,
+          68.28511810302734,
+          5.796220302581787
+        ],
+        "arguments": []
+      }
+    ],
+    "sensor_reference_candidates": [
+      {
+        "offset": 856,
+        "target": "3e36929d:4:121"
+      }
+    ]
+  },
+  "graph": {
+    "original_local_path": ".d1/strike-inventory-20261008/strike_reliquary-mission-graph.json",
+    "sha256": "5913af8477fd7e8a0188931cc021b248a62b60ba9390eb5ac5b660ee6688e2ca"
+  },
+  "entity": {
+    "tag": "80cc25d6",
+    "original_local_path": ".d1/epyc2-saber285-20261009/resources/80cc25d6_ref-80800734_type-10_subtype-00.bin",
+    "bytes": 13748,
+    "sha256": "7794889718f8d6baf754f660e76f3fa3e6bd846372eec4a8d75f51aaa93d06c0",
+    "parser": "tools/package_component_graph.py:entity_interface_exports",
+    "parser_sha256": "e64865b533f2dc7b0b70b7435bd92a449acf02700c9ae40485e51a9952306c1b",
+    "interface_exports": [
+      {
+        "guid": "d868ec81",
+        "hash_bucket": 236,
+        "export_index": 152,
+        "offset": 10368,
+        "unknown_00": 0,
+        "runtime_offset": 0,
+        "unknown_08": 0,
+        "native_class_reference": "808026f4",
+        "component_resource": "80aa856a",
+        "definition_view_offset": 888,
+        "interface_metadata": "80aaaa6d"
+      }
+    ]
+  },
+  "native_callback_contract": "captures/ps3/analysis/20261015-guardians-linked/progress-source-native.json",
+  "metadata_contract": "captures/ps3/analysis/20261015-guardians-linked/warsat-progress-source.json",
+  "limits": [
+    "The SABER template independently exports the same interface/component/metadata as patrol; this does not claim a native SABER binding trial.",
+    "No retail Guardians Linked caption is established for SABER by this static export.",
+    "No compressed package-block verification was repeated for this retained October9 extract."
+  ]
+}

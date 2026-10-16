@@ -1,0 +1,83 @@
+{
+  "source": {
+    "url": "https://www.youtube.com/watch?v=y7S2USkdSrM",
+    "title": "DESTINY TTK: FALLEN S.A.B.E.R STRIKE GAMEPLAY/WALKTHROUGH",
+    "channel": "Salvajee",
+    "upload_date": "2015-09-15",
+    "game": "Destiny1: The Taken King",
+    "platform_and_exact_client_patch": "not established"
+  },
+  "capture_method": {
+    "download": "yt-dlp public format232 HLS; bounded90..125 and270..340 sections; force keyframes at cuts",
+    "stills": "ffmpeg -ss (nominal-video-seconds - requested-section-start) -i bounded-section -frames:v1 -q:v4",
+    "timing_limit": "Nominal source positions are approximate because HLS section seeking/transcoding can shift timestamps. Simultaneously visible HUD fields in one frame establish the independent-clock conclusion without exact seek timing."
+  },
+  "clips": [
+    {
+      "ignored_local_path": ".d1/saber-hud-capture-start-90-125.mp4",
+      "requested_range_seconds": [
+        90,
+        125
+      ],
+      "sha256": "3297cf94ee37189d6cf4a259993d3c06b6e653968715ef61de048bd70c09d5d3",
+      "retained_in_repository": false
+    },
+    {
+      "ignored_local_path": ".d1/saber-hud-capture-end-270-340.mp4",
+      "requested_range_seconds": [
+        270,
+        340
+      ],
+      "sha256": "eb4f3ecaf293f0185e47ed391def539f64552217a848e743c9943cdb8222adf2",
+      "retained_in_repository": false
+    }
+  ],
+  "frames": [
+    {
+      "nominal_video_seconds": 114,
+      "path": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-saber-114s.jpg",
+      "sha256": "80d8b48e4b6ad9fd5513a0687dc16c0f5c7ff446287abfaa1c432c152cc45ae2",
+      "observation": "Expanded Stay near the Warsat objective; center capture 1%; countdown hidden."
+    },
+    {
+      "nominal_video_seconds": 118,
+      "path": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-saber-118s.jpg",
+      "sha256": "d058359c158e686adddd1a84c3c7705e3eabd45a8b2fb1401b0601d75340cc59",
+      "observation": "Defend the Warsat countdown 3:25; capture already active. This is an observed remaining value, not proven initial duration."
+    },
+    {
+      "nominal_video_seconds": 270,
+      "path": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-saber-270s.jpg",
+      "sha256": "b03d29d1f996268abda67a43482441878fe3bc68bf4d9dbc6b07483cbfaa5ec9",
+      "observation": "Center capture 100 while Defend the Warsat countdown remains 0:53."
+    },
+    {
+      "nominal_video_seconds": 280,
+      "path": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-saber-280s.jpg",
+      "sha256": "68e444ac213c3e4dd82cd387307c3c7534647044973082750fc971341dd87998",
+      "observation": "Open the Bunker appears following completed Defend the Warsat; countdown has not reached zero."
+    }
+  ],
+  "qualified_findings": [
+    "Capture reaches100 while the visible countdown is still0:53.",
+    "The next bunker objective appears before the countdown could reach zero.",
+    "The countdown is a separate deadline; reaching countdown zero cannot be the sole successful capture condition."
+  ],
+  "not_established": [
+    "Exact initial countdown duration: expanded objective hides the first seconds;3:25 is observed remaining time.",
+    "Deadline behavior when every player leaves the ring: multiplayer footage does not establish empty occupancy.",
+    "Exact native capture success/timeout receiver consumers or a global capture-duration override for this mission.",
+    "The retail source client patch and platform."
+  ],
+  "contemporary_guide": {
+    "url": "https://primagames.com/news/destiny-taken-king-fallen-saber-strike-defend-warsat-destroy-saber-2",
+    "date": "2015-09-18",
+    "support": "Guide directs staying within the Warsat area until progress reaches100, then going to the mine. It does not resolve exact deadline duration or empty-ring behavior."
+  },
+  "conflicting_guide": {
+    "url": "https://twinfinite.net/guides/destiny-ttk-how-to-unlock-and-beat-fallen-s-a-b-e-r-strike/",
+    "displayed_update_date": "2016-08-02",
+    "claim": "Guide describes holding the Warsat for 3:25 before downloading codes.",
+    "qualification": "This is insufficient for exact initial deadline or a fixed successful capture duration: the original footage visibly finishes with 0:53 remaining, and 3:25 is the first readable countdown after an expanded banner."
+  }
+}

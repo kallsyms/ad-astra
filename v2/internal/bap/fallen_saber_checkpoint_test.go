@@ -19,15 +19,15 @@ func TestFallenSaberCheckpointsRestoreEarnedTravel(t *testing.T) {
 				}
 				trial := newEarnedCheckpointTrial(t, activity, spec)
 				trial.send("strike.scene.ready", map[string]any{"id": "warsat"})
-				trial.send("strike.object", map[string]any{"name": "warsat_ghost", "generation": 4, "authorityGeneration": 4,
+				trial.send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "generation": 4, "authorityGeneration": 4,
 					"authorityInteractionRevision": 1, "authorityInteractionActive": false,
 					"interactionRevision": 1, "interactionActive": true})
 				trial.send("strike.monitor", map[string]any{"name": "warsat_ring", "count": 1, "atUnixMilli": 1000})
-				elapsed := 206000
 				if checkpoint == "warsat_partial" {
-					elapsed = 21000
+					trial.send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 21000})
+				} else {
+					earnSaberCheckpointCapture(trial)
 				}
-				trial.send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": elapsed})
 				if checkpoint == "shore_completed" || checkpoint == "bunker_partial" || checkpoint == "bunker_completed" {
 					trial.send("strike.ghost-link", map[string]any{"name": "shore_ghost",
 						"restartRevision": 1, "authorityRevision": 1, "scanning": false, "normalizedProgress": 1.05})
@@ -61,7 +61,7 @@ func TestFallenSaberCheckpointsRestoreEarnedTravel(t *testing.T) {
 					return
 				case "warsat_completed":
 					if state["warsatComplete"] != true || state["phase"] != "shore_scan" ||
-						state["downloadMilliseconds"] != float64(205000) || state["warsatWave"] != float64(3) ||
+						state["downloadMilliseconds"] != float64(180000) || state["warsatWave"] != float64(3) ||
 						state["warsatRevision"] != float64(1) || state["shoreScanRevision"] != float64(2) ||
 						!slices.Equal(earnedCheckpointObjectives(commands), []string{"objective.complete/warsat", "objective.activate/shore_scan"}) {
 						t.Fatal("completed download was replayed", state)

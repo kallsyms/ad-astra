@@ -1,0 +1,223 @@
+--- a/v2/internal/bap/activity.go
++++ b/v2/internal/bap/activity.go
+@@ -85,6 +85,13 @@
+ 			return err
+ 		}
+ 		id := kind + "-" + hex.EncodeToString(nonce[:])
++		id, err := s.earnedWolvesGambitLaunchID(ctx, selection, owner, id)
++		if err != nil {
++			return err
++		}
++		if id == earnedWolvesGambitInstanceID {
++			definition.Mission = earnedWolvesGambitAdapter(definition.Mission)
++		}
+ 		var runtime *game.Instance
+ 		if mission, ok := definition.gameDefinition(); ok {
+ 			mission.ActivityHash = selection.ActivityHash
+--- accepted20982/earned_wolves_gambit_restore.go
++++ privateHUD/earned_wolves_gambit_restore.go
+@@ -17,7 +17,7 @@
+ const earnedWolvesGambitInstanceID = "wolves-gambit-5545a5a58f38ce8f72bde7c29df8c40d"
+ const earnedWolvesGambitOwner = "generated-destination/generated-destination:titan-light8"
+ const earnedWolvesGambitSnapshotSHA = "f87b48c9a2c8b2f3f3c2aacc50d5ddf3bcfd7e09cf3fecf24c40141cd85b87e7"
+-const earnedWolvesGambitScriptSHA = "201472fca09c3d87c6908b227a2e52ab677dd23da58ab7e45cb6baad2a27edac"
++const earnedWolvesGambitScriptSHA = "b68b27e8d3f2a2fd454ea22dd116cd3ac5a982718c4cfd303398cae7ab5921e0"
+ const earnedWolvesGambitDefinitionSHA = "a75944cf9226dfd49339cc055fdd357c28a72f99d0d47ebc86137e0a49ae98f6"
+ 
+ const earnedWolvesGambitOriginalScriptSHA = "201472fca09c3d87c6908b227a2e52ab677dd23da58ab7e45cb6baad2a27edac"
+--- accepted20982/earned_wolves_gambit_restore_test.go
++++ privateHUD/earned_wolves_gambit_restore_test.go
+@@ -306,7 +306,7 @@
+ 	history := restoredWolvesGambitOldHistory(t, main)
+ 	activity := selectRestoredWolvesGambit(t, main)
+ 	loaded := activity.game.Snapshot()
+-	if loaded.ID != before.ID || loaded.Revision != before.Revision || loaded.ScriptHash != earnedWolvesGambitScriptSHA ||
++	if loaded.ID != before.ID || loaded.Revision != before.Revision+1 || loaded.ScriptHash != earnedWolvesGambitScriptSHA ||
+ 		loaded.DefinitionHash != before.DefinitionHash || !reflect.DeepEqual(loaded.State, before.State) ||
+ 		!reflect.DeepEqual(loaded.Pending, before.Pending) || !reflect.DeepEqual(history, restoredWolvesGambitOldHistory(t, main)) {
+ 		t.Fatal("same-script definition admission changed earned state/pending/history", loaded)
+@@ -322,6 +322,10 @@
+ 		core.MissionSeed != binary.BigEndian.Uint64(join.ServiceToken[:]) || len(core.Senses) != 0 || len(core.squadGenerationProofs) != 0 {
+ 		t.Fatal("fresh admission inherited native readiness or old allocation")
+ 	}
++	var reloads int
++	if err := main.server.Store.DB().QueryRowContext(t.Context(), "SELECT count(*) FROM game_events WHERE instance_id=? AND revision>? AND event_json LIKE ?", earnedWolvesGambitInstanceID, before.Revision, "%script.reloaded%").Scan(&reloads); err != nil || reloads != 1 {
++		t.Fatal("ordinary source reload missing or duplicated", reloads, err)
++	}
+ 	expected := expectedWolvesGambitObservationState(t, before.State)
+ 	if !reflect.DeepEqual(activity.game.Snapshot().State, expected) {
+ 		t.Fatal("normal Resume changed facts beyond observation invalidation")
+--- a/v2/internal/bap/generated_mission_binding.go
++++ b/v2/internal/bap/generated_mission_binding.go
+@@ -43,6 +43,9 @@
+ 	if a.sockets[0] != nil && a.sockets[0] != s {
+ 		return fmt.Errorf("mission primary was not transferred by validated admission")
+ 	}
++	if err := s.restartEarnedWolvesGambitObservations(a, core); err != nil {
++		return err
++	}
+ 	a.sockets[0] = s
+ 	s.mu.Lock()
+ 	s.activity = a
+@@ -74,6 +77,9 @@
+ 	if !previous.closed.Load() || a.retired || old == nil || old.Catalog != core.Catalog || old.Join.Identity.AccountKey != core.Join.Identity.AccountKey || old.Join.Identity.CharacterKey != core.Join.Identity.CharacterKey || previous.resourceJoinGeneration != s.resourceJoinGeneration {
+ 		return fmt.Errorf("replacement mission does not match retired primary ownership")
+ 	}
++	core.earnedWolvesGambitRestore = old.earnedWolvesGambitRestore
++	core.earnedWolvesGambitStats = old.earnedWolvesGambitStats
++	core.earnedWolvesGambitInitialized = old.earnedWolvesGambitInitialized
+ 	core.Definition = old.Definition
+ 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
+ 	core.Membership.Load = core.Load.Marshal()
+--- a/v2/internal/bap/mission_adapter.go
++++ b/v2/internal/bap/mission_adapter.go
+@@ -43,6 +43,9 @@
+ 
+ func (core *selectedAccountCore) missionAdapter() *missionAdapter {
+ 	if definition, ok := activityDefinitions[core.Selection]; ok && definition.Catalog == core.Catalog {
++		if core.earnedWolvesGambitRestore && definition.Kind == "wolves-gambit" && core.Role == SelectedAccountPrimaryStream {
++			return earnedWolvesGambitAdapter(definition.Mission)
++		}
+ 		return definition.Mission
+ 	}
+ 	// Scene builders also operate before selection is attached. Use the
+--- a/v2/internal/bap/selected_account_core.go
++++ b/v2/internal/bap/selected_account_core.go
+@@ -13,60 +13,63 @@
+ // selectedAccountCore owns one admitted activity stream. Request counters never
+ // advance this lifecycle: admission, world publication and live references do.
+ type selectedAccountCore struct {
+-	PeerWithdrawn              bool // Authentication survives an owned peer reset; gameplay does not.
+-	MissionPublishing          bool
+-	PendingMissionSceneLoad    *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
+-	DeferredMissionSnapshot    *missionSnapshotDemand
+-	Publication                selectedAccountPublication
+-	ActivityEvents             activityEventState
+-	PhaseScenes                activityPhaseSceneState
+-	PlayerEntry                *activityPlayerEntry
+-	entryBinding               activityEntryBinding
+-	Selection                  DirectorSelection
+-	StoryRecovery              *storyRecoveryBaseline
+-	AuxiliaryScene             *worldReference  // Copied validated admission-owned scene, independent of player membership.
+-	AuxiliaryTarget            *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
+-	PublicWorld                *publicWorldState
+-	Story                      *storyMissionState
+-	PlayerCharacterKey         uint64
+-	ResumedScene               int32
+-	MissionSeed                uint64
+-	ResumedMission             bool
+-	City                       *cityArrivalState
+-	Guardian                   *guardianMissionState
+-	MissionAuthority           map[StorySensorKey]missionSensorState
+-	MissionClock               uint32
+-	Startup                    *destinationStartup
+-	Catalog                    string
+-	Role                       SelectedAccountStreamRole
+-	SensorAuthority            map[StorySensorKey]SensorInitialState
+-	VisitedScenes              map[int32]bool
+-	VisitedSensors             map[StorySensorKey]bool
+-	Load                       MembershipLoadState
+-	Join                       SelectedAccountJoin
+-	combatAdmissionIdentity    [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
+-	Membership                 towerMembership
+-	Definition                 ActivityGlobalDefinition
+-	Admission                  *ActivityAdmissionLayout
+-	Globals                    GlobalActivityState
+-	World                      WorldGlobalsState
+-	Published                  bool
+-	ClientSceneInitialized     bool
+-	Senses                     map[StorySensorKey]StorySenseRecord
+-	missionPlayerSequence      *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
+-	shrineCoreObservation      *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
+-	shrineCoreTerminal         *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
+-	aKellRisingWalkerTerminal  *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
+-	squadGenerationProofs      map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
+-	freshSquadSenseGenerations map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
+-	actorGenerationProofs      map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
+-	freshActorSenseGenerations map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
+-	PlayerSenseOwners          map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
+-	passengerSenseRetired      map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
+-	InspirationRefresh         *int32
+-	MembershipAcknowledged     uint32
+-	HighWater                  *SelectedAccountHighWater
+-	Allocated                  [entityMaskBytes]byte
++	earnedWolvesGambitRestore     bool
++	earnedWolvesGambitStats       missionStats
++	earnedWolvesGambitInitialized bool
++	PeerWithdrawn                 bool // Authentication survives an owned peer reset; gameplay does not.
++	MissionPublishing             bool
++	PendingMissionSceneLoad       *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
++	DeferredMissionSnapshot       *missionSnapshotDemand
++	Publication                   selectedAccountPublication
++	ActivityEvents                activityEventState
++	PhaseScenes                   activityPhaseSceneState
++	PlayerEntry                   *activityPlayerEntry
++	entryBinding                  activityEntryBinding
++	Selection                     DirectorSelection
++	StoryRecovery                 *storyRecoveryBaseline
++	AuxiliaryScene                *worldReference  // Copied validated admission-owned scene, independent of player membership.
++	AuxiliaryTarget               *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
++	PublicWorld                   *publicWorldState
++	Story                         *storyMissionState
++	PlayerCharacterKey            uint64
++	ResumedScene                  int32
++	MissionSeed                   uint64
++	ResumedMission                bool
++	City                          *cityArrivalState
++	Guardian                      *guardianMissionState
++	MissionAuthority              map[StorySensorKey]missionSensorState
++	MissionClock                  uint32
++	Startup                       *destinationStartup
++	Catalog                       string
++	Role                          SelectedAccountStreamRole
++	SensorAuthority               map[StorySensorKey]SensorInitialState
++	VisitedScenes                 map[int32]bool
++	VisitedSensors                map[StorySensorKey]bool
++	Load                          MembershipLoadState
++	Join                          SelectedAccountJoin
++	combatAdmissionIdentity       [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
++	Membership                    towerMembership
++	Definition                    ActivityGlobalDefinition
++	Admission                     *ActivityAdmissionLayout
++	Globals                       GlobalActivityState
++	World                         WorldGlobalsState
++	Published                     bool
++	ClientSceneInitialized        bool
++	Senses                        map[StorySensorKey]StorySenseRecord
++	missionPlayerSequence         *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
++	shrineCoreObservation         *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
++	shrineCoreTerminal            *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
++	aKellRisingWalkerTerminal     *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
++	squadGenerationProofs         map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
++	freshSquadSenseGenerations    map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
++	actorGenerationProofs         map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
++	freshActorSenseGenerations    map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
++	PlayerSenseOwners             map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
++	passengerSenseRetired         map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
++	InspirationRefresh            *int32
++	MembershipAcknowledged        uint32
++	HighWater                     *SelectedAccountHighWater
++	Allocated                     [entityMaskBytes]byte
+ }
+ 
+ func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership {
+@@ -175,6 +178,10 @@
+ 			return nil, err
+ 		}
+ 	}
++	restoredWolvesGambit, restoredStats, err := s.earnedWolvesGambitAdmission(selection, &definition)
++	if err != nil {
++		return nil, err
++	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})
+ 	if err != nil {
+ 		return nil, err
+@@ -182,6 +189,8 @@
+ 
+ 	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
+ 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
++	core.earnedWolvesGambitRestore = restoredWolvesGambit
++	core.earnedWolvesGambitStats = restoredStats
+ 	core.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)
+ 	core.Role = s.selectedAccountStreamRole()
+ 	core.PlayerCharacterKey = join.Identity.CharacterKey

@@ -14,6 +14,7 @@ type ObjectInitialArgument struct {
 	Fields14E4 *ObjectArgument14E4     `json:"fields_14e4,omitempty"`
 	Patrol     *PatrolTerminalArgument `json:"patrol,omitempty"`
 	Timer      *ObjectTimerArgument    `json:"timer,omitempty"`
+	Capture    *ObjectCaptureArgument  `json:"capture,omitempty"`
 	// Empty schema8080063a asks native0021546c to append80800478 while the
 	// object retains a valid, nonremoved entity. It has no scalar payload.
 	ReportBoundEntity bool `json:"report_bound_entity,omitempty"`
@@ -26,6 +27,19 @@ type ObjectTimerArgument struct {
 	Enabled   bool
 	Timer     ActivityTimerState
 	Unknown20 bool
+}
+
+// ObjectCaptureArgument is 0x808029fe, consumed by the 0x808026f4 capture receiver
+// at 0x00397fa4. A newer ResetRevision latches HoldReset; while held the receiver
+// restores its configured capture time and clears the capturing team. Revision
+// is echoed independently in 0x8080244d. Unknown0C drives a separate owner-change
+// notification and is deliberately left zero by the patrol Warsat producer.
+type ObjectCaptureArgument struct {
+	Revision      int32
+	ResetRevision int32
+	HoldReset     bool
+	Unknown0C     int32
+	Filter        *StorySensorKey
 }
 
 // Interactive devices use a replicated filter to match their authored token
@@ -153,6 +167,9 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 		if argument.Timer != nil {
 			branches++
 		}
+		if argument.Capture != nil {
+			branches++
+		}
 		if argument.ReportBoundEntity {
 			branches++
 		}
@@ -160,6 +177,17 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 			return fmt.Errorf("exactly one dynamic argument schema required")
 		}
 		w.WriteBit(true)
+		if capture := argument.Capture; capture != nil {
+			w.WriteUint(0x808029fe, 32)
+			w.WriteUint(uint64(uint32(capture.Revision)^0x80000000), 32)
+			w.WriteUint(uint64(uint32(capture.ResetRevision)^0x80000000), 32)
+			w.WriteBit(capture.HoldReset)
+			w.WriteUint(uint64(uint32(capture.Unknown0C)^0x80000000), 32)
+			if err := writeObjectInitialReference(w, capture.Filter); err != nil {
+				return err
+			}
+			continue
+		}
 		if argument.ReportBoundEntity {
 			w.WriteUint(0x8080063a, 32)
 			continue

@@ -13,7 +13,11 @@ const DevilsLairSoloWipeCountdown = 4 * time.Second
 //go:embed scripts/devils_lair.js
 var devilsLairSource string
 
-var DevilsLairScript = missionCommonSource + "\n" + devilsLairSource
+// The older Lair controller freezes totals at mission_complete and rejects
+// combat before its ready handshake; retain that policy for ambient statistics.
+var DevilsLairScript = missionCommonScriptWithDeathGuard(devilsLairSource, `function(state) {
+    return state.ready && state.phase !== "mission_complete";
+}`)
 
 // DevilsLairDefinition grants named operations only. BAP owns scope/identity
 // admission, native projection and rewards; the script cannot inject wire data.

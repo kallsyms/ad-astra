@@ -4,10 +4,83 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"os"
 	"reflect"
 	"testing"
 	"time"
 )
+
+func TestWarsatNativeCaptureResetStartsOnlyAfterGhost(t *testing.T) {
+	sites, err := publicEventSites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, site := range sites {
+		t.Run(site.id(), func(t *testing.T) {
+			event := &patrolPublicEvent{Occurrence: 3, Phase: publicEventDeploy}
+			core := &selectedAccountCore{}
+			capture := func(phaseChanged, cohortChanged bool) *ObjectCaptureArgument {
+				t.Helper()
+				for _, command := range site.commands(event, core, 100, time.Unix(1700000000, 0), phaseChanged, cohortChanged) {
+					if command.controller != site.Spawner {
+						continue
+					}
+					state := command.state.(ObjectInitialState)
+					for _, argument := range state.Arguments {
+						if argument.Capture != nil {
+							return argument.Capture
+						}
+					}
+				}
+				return nil
+			}
+			deploy := capture(true, true)
+			if deploy == nil || !deploy.HoldReset || deploy.ResetRevision != 6 || deploy.Revision != 3 || deploy.Filter == nil || *deploy.Filter != site.Filter.key() {
+				t.Fatal("deployment contacts can advance native capture", deploy)
+			}
+			event.Phase = publicEventDefend
+			defend := capture(true, true)
+			if defend == nil || defend.HoldReset || defend.ResetRevision != deploy.ResetRevision+1 || defend.Revision != deploy.Revision {
+				t.Fatal("Ghost start does not release the same native capture", defend)
+			}
+			if stable := capture(false, false); stable != nil {
+				t.Fatal("stable progress needlessly reapplied capture authority", stable)
+			}
+			wave := capture(true, true)
+			if !reflect.DeepEqual(defend, wave) {
+				t.Fatal("wave publication resets native capture", defend, wave)
+			}
+			event.Phase, event.Occurrence = publicEventDeploy, 4
+			next := capture(true, true)
+			if next == nil || !next.HoldReset || next.ResetRevision <= defend.ResetRevision || next.Revision == defend.Revision {
+				t.Fatal("next source occurrence inherited capture progress", next)
+			}
+		})
+	}
+}
+
+func TestWarsatCaptureUsesInstalledDurationAndRates(t *testing.T) {
+	var fixture struct {
+		Component struct {
+			DurationSeconds float64 `json:"duration_seconds"`
+		} `json:"component"`
+		Rates struct {
+			Occupied []float64 `json:"occupied"`
+			Empty    float64   `json:"empty"`
+		} `json:"rates"`
+	}
+	blob, err := os.ReadFile("../../testdata/research/ps3/analysis/20261015-warsat-progress/native-contract.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(blob, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if warsatDownloadDuration != time.Duration(fixture.Component.DurationSeconds)*time.Second || fixture.Rates.Empty != 0 ||
+		!reflect.DeepEqual(fixture.Rates.Occupied, []float64{1, 1.25, 1.5, 1.5, 1.5, 1.5}) {
+		t.Fatal("installed capture source changed; requalify native clock and estimate conversion")
+	}
+}
 
 func TestPublicEventCatalogQualifiesAllInstalledWarsatSites(t *testing.T) {
 	sites, err := publicEventSites()
@@ -88,34 +161,38 @@ func TestWarsatRequiresNativeGhostRevisionThenActualOccupancy(t *testing.T) {
 	monitor(3, 1, true, 2)
 	now = now.Add(time.Second)
 	event.advance(now)
-	if event.ProgressMillis != 1000 {
-		t.Fatal("real occupied ring failed to progress", event.ProgressMillis)
+	if !event.occupied || event.ProgressMillis != 0 {
+		t.Fatal("ring occupancy must not manufacture native capture progress", event)
 	}
 	monitor(4, 0, false, 2)
 	now = now.Add(time.Second)
 	event.advance(now)
-	if event.ProgressMillis != 1000 {
+	if event.ProgressMillis != 0 {
 		t.Fatal("outside ring earned progress")
 	}
 	monitor(5, 1, true, 2)
 	now = now.Add(10 * time.Second)
 	event.advance(now)
-	if event.ProgressMillis != 1000 || event.occupied {
+	if event.ProgressMillis != 0 || event.occupied {
 		t.Fatal("disconnected interval earned progress")
 	}
 }
 
-func TestWarsatDeadlineAndFrozenCompletionTime(t *testing.T) {
+func TestWarsatDeadlineCannotSubstituteForNativeCompletion(t *testing.T) {
 	now := time.Unix(1700000000, 0)
-	event := &patrolPublicEvent{Occurrence: 1, Phase: publicEventDefend, ProgressMillis: warsatDownloadDuration.Milliseconds() - 500,
-		occupied: true, Participated: true, lastTick: now, Deadline: now.Add(time.Second).UnixMilli()}
+	event := &patrolPublicEvent{Occurrence: 1, Phase: publicEventDefend, ProgressMillis: warsatDownloadDuration.Milliseconds(), Percent: 100,
+		occupied: true, ringPlayers: 1, Participated: true, lastTick: now, Deadline: now.Add(time.Second).UnixMilli()}
+	event.advance(now.Add(500 * time.Millisecond))
+	if event.Phase != publicEventDefend || event.CompletedAt != 0 {
+		t.Fatal("historical full progress completed capture", event)
+	}
 	event.advance(now.Add(2 * time.Second))
-	if event.Phase != publicEventSuccess || event.CompletedAt != now.Add(500*time.Millisecond).UnixMilli() {
-		t.Fatal("completion clock followed delayed publication", event)
+	if event.Phase != publicEventFailure || event.CompletedAt != now.Add(time.Second).UnixMilli() {
+		t.Fatal("native terminal absent at deadline did not fail", event)
 	}
 	event.advance(now.Add(time.Hour))
-	if event.Phase != publicEventSuccess || event.CompletedAt != now.Add(500*time.Millisecond).UnixMilli() {
-		t.Fatal("retry changed terminal clock", event)
+	if event.CompletedAt != now.Add(time.Second).UnixMilli() {
+		t.Fatal("retry changed failure terminal time", event)
 	}
 	for _, phase := range []publicEventPhase{publicEventDeploy, publicEventDefend} {
 		failed := &patrolPublicEvent{Phase: phase, Deadline: now.UnixMilli(), lastTick: now}
@@ -136,14 +213,14 @@ func TestWarsatPresenceBeforeGhostNeedsNoRepeatedMonitorReport(t *testing.T) {
 		t.Fatal("native Moon fixture site absent")
 	}
 	for _, test := range []struct {
-		name       string
-		present    bool
-		revision   int32
-		gap        bool
-		reconnect  bool
-		wantEarned int64
+		name        string
+		present     bool
+		revision    int32
+		gap         bool
+		reconnect   bool
+		wantPresent bool
 	}{
-		{name: "already inside", present: true, revision: 1, wantEarned: 1000},
+		{name: "already inside", present: true, revision: 1, wantPresent: true},
 		{name: "no report"},
 		{name: "stale occurrence", present: true, revision: 2},
 		{name: "empty all matched", revision: 1},
@@ -199,8 +276,8 @@ func TestWarsatPresenceBeforeGhostNeedsNoRepeatedMonitorReport(t *testing.T) {
 			// No repeated monitor record: ordinary owned traffic is enough
 			// to advance the already observed presence after Ghost starts.
 			event.advance(now.Add(time.Second))
-			if event.ProgressMillis != test.wantEarned {
-				t.Fatal("incorrect pre-start presence eligibility", event.ProgressMillis, test.wantEarned)
+			if event.occupied != test.wantPresent || event.ProgressMillis != 0 {
+				t.Fatal("incorrect pre-start presence or invented native capture progress", event, test.wantPresent)
 			}
 		})
 	}
@@ -208,7 +285,8 @@ func TestWarsatPresenceBeforeGhostNeedsNoRepeatedMonitorReport(t *testing.T) {
 
 func TestWarsatCheckpointNeverRestoresPresenceOrNativeAcknowledgement(t *testing.T) {
 	event := &patrolPublicEvent{SiteID: "source", Phase: publicEventDefend, Occurrence: 7, ProgressMillis: 1234, Participated: true,
-		occupied: true, ringPresent: true, objectInactive: true, lastTick: time.Now(), owner: &selectedAccountCore{}}
+		occupied: true, ringPresent: true, objectInactive: true, lastTick: time.Now(), owner: &selectedAccountCore{},
+		queuedMonitor: &publicEventMonitorObservation{core: &selectedAccountCore{}, occurrence: 7, sense: PlayerMonitorSense{MatchedCount: 2}, receivedAt: time.Now()}}
 	data, err := json.Marshal(event)
 	if err != nil {
 		t.Fatal(err)
@@ -217,7 +295,7 @@ func TestWarsatCheckpointNeverRestoresPresenceOrNativeAcknowledgement(t *testing
 	if err := json.Unmarshal(data, &restored); err != nil {
 		t.Fatal(err)
 	}
-	if restored.occupied || restored.ringPresent || restored.objectInactive || !restored.lastTick.IsZero() || restored.owner != nil {
+	if restored.occupied || restored.ringPresent || restored.queuedMonitor != nil || restored.monitorOwner != nil || restored.objectInactive || !restored.lastTick.IsZero() || restored.owner != nil {
 		t.Fatal("native presence inherited across reload", restored)
 	}
 	if restored.ProgressMillis != 1234 || !restored.Participated || restored.Occurrence != 7 {

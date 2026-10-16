@@ -131,9 +131,12 @@
             event.atUnixMilli < ctx.state.oracleWindowDeadline - WolvesOracleWindowDurationMillis) return;
         if (expired(event)) { expireWindow(); return; }
         var object = common.observeObject(ctx.state, event);
-        if (!object || !object.boundDead || object.hasLiveEntity) return;
+        if (!object || !object.boundDead || object.hasLiveEntity || ctx.state.oracleDead[event.name] === true) return;
         ctx.state.oracleDead[event.name] = true;
-        if (!oracles.every(function(name) { return ctx.state.oracleDead[name] === true; })) return;
+        if (!oracles.every(function(name) { return ctx.state.oracleDead[name] === true; })) {
+            ctx.emit("objective.activate", {id:"current"});
+            return;
+        }
         ctx.state.oraclesCleared = true;
         ctx.state.oracleWindowDeadline = 0;
         restoreScene();

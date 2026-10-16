@@ -112,7 +112,7 @@ func startupAuditObjective(record initialSensorRecord, state PlayerObjectiveStat
 		state.Required = integer()
 	}
 	if r.bit() {
-		state.Unknown38 = reference()
+		state.ProgressSource = reference()
 	}
 	if r.bit() {
 		points := emptyObjectiveWaypoints()
@@ -132,7 +132,7 @@ func startupAuditObjective(record initialSensorRecord, state PlayerObjectiveStat
 		state.PlayerMask = resourcePointer(ObjectivePlayerMask(*integer()))
 	}
 	if r.bit() {
-		state.Unknown2C4 = integer()
+		state.ObjectiveCount = integer()
 	}
 	if r.bit() {
 		state.Unknown2C8 = float()

@@ -1,0 +1,145 @@
+"""Decode the owned heading trial offline; never output service-token bytes."""
+from pathlib import Path
+import hashlib
+import json
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, "tools")
+from analyze_story_sensors import sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def field(fields, offset):
+    return next((row["value"] for row in fields
+                 if row["offset"] == offset and row["present"]), None)
+
+
+def finish(reader, expected=None):
+    consumed = reader.pos
+    if expected is not None:
+        assert consumed == expected, (consumed, expected)
+    padding = len(reader.data) * 8 - consumed
+    assert 0 <= padding <= 7 and reader.u(padding) == 0
+    return consumed, padding
+
+
+def decode(trace, output):
+    elf = Path(".d1/ps3-capture/EBOOT.1.24.elf")
+    elf_sha = sha(elf.read_bytes())
+    assert elf_sha == "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+    native = NativeSchemaReader(ElfImageClient(elf, 0x10000))
+    catalog_path = Path("v2/internal/bap/content/last-rites_sensor_catalog.json")
+    catalog = json.loads(catalog_path.read_text())
+    authorities, senses = {}, {}
+    for scene in catalog["scenario"]["scenes"]:
+        for sensor in scene["sensors"]:
+            key = (sensor["key"], sensor["variant"], sensor["index"])
+            if sensor.get("auth_schema"):
+                authorities[key] = int(sensor["auth_schema"], 16)
+            if sensor.get("sense_schema"):
+                senses[sensor["variant"]] = int(sensor["sense_schema"], 16)
+
+    result = dict(source_elf_sha256=elf_sha,
+                  catalog_sha256=sha(catalog_path.read_bytes()),
+                  trace_sha256=sha(trace.read_bytes()),
+                  objective_rows=[], lifetimes=[], players=[],
+                  s05_count=0, c06_count=0, exit_packet_metadata=[])
+    for line in trace.read_text().splitlines():
+        frame = json.loads(line)
+        if frame.get("id") not in (8, 9):
+            continue
+        payload = bytes.fromhex(frame["payload_hex"])
+        assert len(payload) >= 17
+        client = frame["id"] == 8
+        kind = int.from_bytes(payload[9:13], "big")
+        size = int.from_bytes(payload[13:17], "big")
+        assert len(payload) == 17 + size + (4 if client else 0)
+        meta = dict(frame=frame["frame_order"], time=frame["frame_ts"],
+                    connection=frame["conn_index"],
+                    outer_payload_sha256=sha(payload))
+
+        if client and kind in (0x0e, 0x24, 0x1a):
+            result["exit_packet_metadata"].append(dict(meta, kind=kind))
+        if not client and kind == 5:
+            result["s05_count"] += 1
+            stream = sensor_records(payload[17:], True)
+            for record in stream["records"]:
+                key = (record["key"], record["variant"], record["index"])
+                if key not in (("6828d1a7", 32, 36), ("4786c0e0", 16, 3)):
+                    continue
+                reader = Bits(bytes.fromhex(record["payload_hex"]))
+                reset, present = bool(reader.u(1)), bool(reader.u(1))
+                fields = native.read(reader, authorities[key]) if present else []
+                consumed, padding = finish(reader, record["bits"])
+                row = dict(meta, body_sha256=sha(payload[17:]), key=key,
+                           stream_epoch=stream["epoch"],
+                           stream_sequence=stream["sequence"],
+                           record_count=len(stream["records"]), reset=reset,
+                           authoritative_present=present, record_bits=consumed,
+                           zero_padding_bits=padding, payload_hex=record["payload_hex"],
+                           schema=f"{authorities[key]:08x}", fields=fields,
+                           phase=field(fields, "0") - 1 if present else None)
+                if key[1] == 32:
+                    row.update(row_index=field(fields, "c") - 0x80000000,
+                               show_timer=field(fields, "2c"))
+                    result["objective_rows"].append(row)
+                else:
+                    row.update(phase_index=field(fields, "4") - 0x80000000,
+                               map_bubble=field(fields, "c") - 0x80000000)
+                    result["lifetimes"].append(row)
+
+        if not client or kind != 6 or payload[17:21] != bytes(4):
+            continue
+        result["c06_count"] += 1
+        reader = Bits(payload[21:])
+        assert not reader.u(10) & 1
+        selected = []
+        while reader.u(1):
+            key = (reader.u(32), reader.u(7) - 1, reader.u(16) - 32768)
+            assert reader.u(1)
+            if key[1] == 4:
+                # Source-backed generic object getter and dynamic values.
+                reader.u(32)
+                reader.u(1)
+                reader.u(32)
+                reader.u(32)
+                reader.u(32)
+                for _ in range(reader.u(2)):
+                    handle = reader.u(32) if reader.u(1) else 0xffffffff
+                    if handle != 0xffffffff:
+                        native.read(reader, handle)
+                fields = []
+            else:
+                fields = native.read(reader, senses[key[1]])
+            sequence = reader.u(32)
+            if key == (0x4786c0e0, 12, 5):
+                core = field(fields, "0")
+                selected.append(dict(meta, sequence=sequence,
+                                     content_ordinal=field(core, "0") - 0x80000000,
+                                     ready=bool(field(core, "8")),
+                                     started=bool(field(core, "9")),
+                                     dead=bool(field(core, "a")),
+                                     inner_sha256=sha(payload[21:]),
+                                     safe_inner_hex=payload[21:].hex()))
+        consumed, padding = finish(reader)
+        for row in selected:
+            row.update(complete_bits=consumed, zero_padding_bits=padding)
+            result["players"].append(row)
+
+    assert len(result["objective_rows"]) == 5
+    assert result["s05_count"] == 63 and result["c06_count"] == 415
+    assert len(result["players"]) == 2
+    result["refusals"] = 0
+    output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({key: result[key] for key in ("s05_count", "c06_count", "refusals")}))
+
+
+if __name__ == "__main__":
+    decode(Path(sys.argv[1]), Path(sys.argv[2]))

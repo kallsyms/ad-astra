@@ -13,9 +13,14 @@ consumed the normal Finale weekly credit and cleared the checkpoint. The client
 reached results and orbit; Swordbreaker was visible in character inventory at
 220Attack. Persisted inventory/receipts/credits stayed identical after return.
 Evidence: `captures/rpcs3/analysis/20261007-crota-review/crota-terminal-acceptance.json`.
-The results reward tiles remain empty: encounter grants are not included in the
-separate mission-completion scoreboard reward vector. This is a presentation
-gap, not a missing inventory grant.
+The saved results reward tiles are empty: encounter grants are not included in
+the separate mission-completion scoreboard reward vector. The October 15
+[HUD audit](hud-presentation-audit.md) found no established retail requirement
+to repeat these encounter drops in the results tiles. Treat this as an
+unresolved presentation comparison, not a confirmed defect or missing inventory
+grant. The same screenshot's zero kills despite 18 stored kills is a separate
+historical discrepancy; completion now reasserts saved stats, but that later
+change has no equivalent native screenshot acceptance.
 
 The activity owner's optional chest uses now enter the same durable award path.
 They require an owned native collectible interaction, its authored target and

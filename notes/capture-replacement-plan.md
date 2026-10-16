@@ -1482,7 +1482,8 @@ and reconstructed Sepiks/reward policy are unchanged.
   records match literally. Whole selected-account command windows remain0/2.
   See `progress_logs/2026-09-29-passenger-state-lifetime.md`.
 - Full `PlayerObjectiveState` (`80802a1b`, root `011b88bc`) adds optional signed
-  +0c, timer core +10, `ShowTimer` bool +2c, `PlayerMask` +2c0, signed +2c4,
+  +0c, timer core +10, `ShowTimer` bool +2c, `ProgressSource` reference +38,
+  `PlayerMask` +2c0, `ObjectiveCount` +2c4,
   float +2c8, uint64 +2cc,
   reference +2d4, float +2dc and hash +2e0. The large offsets follow the native
   ten-waypoint array at +40. Shared `ActivityTimerState.writeCore` serializes
@@ -1493,6 +1494,19 @@ and reconstructed Sepiks/reward policy are unchanged.
   HardwareID, independently of family12 ordinals. Categories1/5 additionally
   require the derived current-player eligibility gate. See
   [objective countdown presentation](mission-objective-markers.md#objective-countdown-presentation).
+  `ObjectiveCount` retains signed32-bit values and legacy JSON `Unknown2C4`.
+  It has an independent typed-integer HUD property; the adjacent+2c8 float
+  remains separate. Simple+2c4 updates did not refresh the native Warsat
+  Guardians Linked digits. `ProgressSource` retains legacy JSON `Unknown38`;
+  null uses Completed/Required, while the Warsat object interface supplies its
+  dynamic filtered-contact count. All 13 installed spawners now bind that source;
+  one solo Moon native check displayed Guardians Linked 0→1→0→1 against
+  actual ring crossings while +2c4 stayed 0 and the original countdown deadline
+  remained unchanged. The other 12 shared bindings have installed-source/static
+  coverage; cooperative public-world transport is not established. See the
+  [native counter acceptance](../captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json)
+  and the
+  [integer-property evidence](../captures/ps3/analysis/20261015-guardians-linked/native-evidence.json).
   Native consumers `003a6e38`/`003a72a4` establish that `ShowTimer`
   requests timer presentation independently of core `Running`; false suppresses
   the HUD value with -1, while an expired visible timer remains 0. See the

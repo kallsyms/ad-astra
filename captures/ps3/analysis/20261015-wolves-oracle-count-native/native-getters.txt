@@ -1,0 +1,61 @@
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Ghidra12.0.4 -readOnly -noanalysis; temporary GCC register-save trampoline normalization only, discarded on exit. Original PPC/OPDs in native-evidence.json qualify the float/int joins.
+
+normalize 00fd6998 old=480cb805 target=010a219c
+FUNCTION 00fd6994 END 00fd6a08
+
+undefined8 inspect_00fd6994(int param_1,undefined8 param_2,undefined8 param_3)
+
+{
+  undefined4 *puVar1;
+  undefined1 auStack_10 [16];
+  
+  puVar1 = puRam018afc98;
+  if (((uint)puRam018afc98 & 1) != 0) {
+    puVar1 = *(undefined4 **)((int)puRam018afc98 + *(int *)(param_1 + iRam018afc9c) + -1);
+  }
+  (*(code *)*puVar1)();
+  FUN_00e96164(param_3,auStack_10);
+  return 1;
+}
+
+
+normalize 00fd6a0c old=480cb791 target=010a219c
+FUNCTION 00fd6a08 END 00fd6a7c
+
+undefined8 inspect_00fd6a08(int param_1,undefined8 param_2,undefined8 param_3)
+
+{
+  undefined4 *puVar1;
+  undefined1 auStack_10 [16];
+  
+  puVar1 = puRam018afca0;
+  if (((uint)puRam018afca0 & 1) != 0) {
+    puVar1 = *(undefined4 **)((int)puRam018afca0 + *(int *)(param_1 + iRam018afca4) + -1);
+  }
+  (*(code *)*puVar1)();
+  FUN_00e96164(param_3,auStack_10);
+  return 1;
+}
+
+
+normalize 00fd6a80 old=480cb71d target=010a219c
+FUNCTION 00fd6a7c END 00fd6af0
+
+undefined8 inspect_00fd6a7c(int param_1,undefined8 param_2,undefined8 param_3)
+
+{
+  undefined4 *puVar1;
+  undefined1 auStack_10 [16];
+  
+  puVar1 = puRam018afca8;
+  if (((uint)puRam018afca8 & 1) != 0) {
+    puVar1 = *(undefined4 **)((int)puRam018afca8 + *(int *)(param_1 + iRam018afcac) + -1);
+  }
+  (*(code *)*puVar1)();
+  FUN_00e967fc(param_3,auStack_10);
+  return 1;
+}
+
+
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)  

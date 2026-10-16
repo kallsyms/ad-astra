@@ -1,0 +1,147 @@
+{
+  "date": "2026-10-15",
+  "scope": "Wolves Gambit Oracle heading and count only; earned opening continuation and one real Oracle terminal. No mission ending or rewards replay.",
+  "result": "PASS: native full-frame presentation Destroy the Oracles, 0 of 6 to 1 of 6, then natural expiry resets to 0 of 6; ordinary Orbit exit verified.",
+  "source": {
+    "starting_revision": "621ca384",
+    "installed_objective_fixture": "v2/internal/bap/testdata/wolves-gambit-hud-source.json",
+    "native_mode1_contract": "captures/ps3/analysis/20261015-wolves-oracle-count-native/native-evidence.json",
+    "production_binary_sha256": "c9ca7f0626f044b495028d6e3e419db46cf17b72d37eaeba714aafe316a61e33",
+    "production_source_manifest_sha256": "fc1754666a93b98e5a3473af8a47e569b1e654f96c06f19968cc1a6fecbe3e2c",
+    "private_binary_sha256": "03c39f05c6570a4f138fa51a0012004638cd46403249449119b76b20b6af88b1",
+    "private_overlay_manifest": "private-overlay.json",
+    "private_overlay_patch": "private-overlay.patch",
+    "private_overlay_patch_sha256": "4b0a46d3950501050b69b77bee085f6c7d41452f8623025a443c601cecb3d420",
+    "boundary": "The private overlay changes exact-earned admission only. HUD production Go and mission scripts are unchanged from sealed candidate1. The final integrated candidate adds separate death/public-event changes."
+  },
+  "trial": {
+    "host": "a7950x",
+    "client": "d1-strikes-client-20261008",
+    "server": "d1-strikes-server-20261008",
+    "namespace": 109,
+    "rpcn_npid": "RPCS3_7KCJ0UIUcU",
+    "pid": 1679880,
+    "start_ticks": 29080017,
+    "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "selector": "0894808ca90d10f4b3a6a406",
+    "current": 128,
+    "content": 16,
+    "game_image": {
+      "format": "ELF",
+      "bytes": 26181096,
+      "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+      "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+    }
+  },
+  "earned_fixture": {
+    "instance": "wolves-gambit-5545a5a58f38ce8f72bde7c29df8c40d",
+    "account": "generated-destination",
+    "character": "generated-destination:titan-light8",
+    "runtime_key": "2000000011f35ec8",
+    "original_revision": 20982,
+    "original_database_sha256": "8a3b0483ebb2bf0131c477a6df47eb4b98151d38e3a7106e012963945c5a8e10",
+    "original_snapshot_sha256": "f87b48c9a2c8b2f3f3c2aacc50d5ddf3bcfd7e09cf3fecf24c40141cd85b87e7",
+    "identity_adaptation": "identity-only-adaptation.json",
+    "adapted_prelaunch_database_sha256": "9915b9351f8bc52af1d712e1369041243af970ed6741f1b72e8f814bd5b5b8da",
+    "ordinary_script_reload_revision": 20983,
+    "original_event_history_sha256": "53122dba1fa5a11b9bd9a816445d10c4311475cfcccc7e1ee0a36734e03d9fad",
+    "original_events_preserved": 20982,
+    "final_statistics_unchanged": {
+      "deaths": 15,
+      "kills": 13,
+      "precision": 1,
+      "primary": 9
+    },
+    "activity_awards": 0
+  },
+  "native_sequence": {
+    "known_floor": [
+      109.34375,
+      71.67500305175781,
+      -143.33999633789062
+    ],
+    "known_floor_source": "captures/rpcs3/analysis/20261014-wolves-gambit-earned20982-continuation/oracle-all-six/oracle-plan-bound.json",
+    "relocation_journal": "native-hop.json",
+    "camera_and_real_R1_fire_journal": "native-camera.jsonl",
+    "oracle_sensor": [
+      "f300fb1f",
+      4,
+      44
+    ],
+    "oracle_template": "80fe7b33",
+    "generation": 1,
+    "before_live_entity": true,
+    "after_live_entity": false,
+    "enemy_pool_before": [
+      1.0,
+      1.0
+    ],
+    "enemy_pool_read_only": true,
+    "real_reload": true,
+    "no_sensor_counter_or_enemy_health_writes": true,
+    "post_terminal_settle_seconds": 6,
+    "before_image": "before-zero.jpg",
+    "after_image": "after-one.jpg",
+    "image_original_hashes": "image-provenance.json"
+  },
+  "independent_join": {
+    "complete_c06_bodies": 41,
+    "c06_body_fixture": "terminal-bodies.jsonl.gz",
+    "native_descriptor_decoder": "captures/rpcs3/analysis/20261014-wolves-gambit-six-position-oracle-stall/independent-partial/select-object-senses.py",
+    "native_complete_terminal": "independent-terminal.json",
+    "terminal_frame": 536,
+    "terminal_time": 1792115752.4611633,
+    "terminal_complete_body_bits": 891,
+    "terminal_zero_padding_bits": 5,
+    "f32_frame": 537,
+    "f32_time": 1792115752.46747,
+    "objective": [
+      "38ad3280",
+      32,
+      20
+    ],
+    "completed": 1,
+    "required": 6,
+    "progress_source": {
+      "key": "811c9dc5",
+      "variant": -1,
+      "index": -1
+    },
+    "f32_payload_bits": 3160,
+    "f32_payload_sha256": "a6014719edd02c57c05df004023076088b3fab36a6f59ef479a7f3403ecf7995",
+    "f32_decoder": "decode-objective.py",
+    "f32_all_records": "objective-records.json",
+    "durable_state": "actual-terminal-and-hud-state.json",
+    "no_later_overwrite_before_expiry": true
+  },
+  "negative": {
+    "unmapped_login": "Preserved private negative-login-unmapped trial never entered gameplay; authorized identity-only adaptation corrected the account link without earned-state changes.",
+    "immediate_caption": "immediate-zero-negative.jpg",
+    "meaning": "The immediate real-kill frame remained 0 of 6; the native mode1 widget queues an increase animation. This image alone is not a counter failure or count pass. A second targeted trial captured the settled 1 of 6 without source changes.",
+    "native_authority_read": "No direct F32 authority/provider memory read is claimed; an unqualified proposed helper remained unused."
+  },
+  "assistance": {
+    "kind": "Existing opt-in player vitality combined helper: bounded 100x health/shield limits plus damage refresh, bound to the current player lifetime.",
+    "seconds": 180,
+    "owner": 1744535553,
+    "no_enemy_health_writes": true,
+    "journal_original_sha256": "882d34abed0a713ffc18e5a423b93817fa093b5c35471ec8ca0e28ebc3fcead9",
+    "journal_location": "Private owned trial evidence; bounded helper stopped before teardown."
+  },
+  "exit": {
+    "natural_expiry_reset_image": "reset-zero.jpg",
+    "orbit_image": "orbit.jpg",
+    "ordinary_nav_mode_triangle_hold_seconds": 4,
+    "owned_emulator_and_server_stopped": true,
+    "launcher_restored_and_config_unchanged": "cleanup.json",
+    "final_state_receipt": "final-state.json"
+  },
+  "verification_limits": [
+    "Only one Oracle terminal was needed for this HUD boundary; no six-Oracle scheduling/marker parity claim is added.",
+    "The prior full Wolves gameplay/reward acceptance remains separate.",
+    "The SABER timer native check has a separate isolated worker/receipt."
+  ]
+}

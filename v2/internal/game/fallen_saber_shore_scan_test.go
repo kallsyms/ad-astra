@@ -12,11 +12,11 @@ func saberShoreScanTrial(t *testing.T) (*game.Instance, func(string, map[string]
 	runtime, send := authoredMissionTrial(t, game.FallenSaberDefinition())
 	send("activity.ready", nil)
 	send("strike.scene.ready", map[string]any{"id": "warsat"})
-	send("strike.object", map[string]any{"name": "warsat_ghost", "sequence": 1,
+	send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "sequence": 1,
 		"generation": 2, "authorityGeneration": 2, "authorityInteractionRevision": 1,
 		"authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
 	send("strike.monitor", map[string]any{"name": "warsat_ring", "sequence": 1, "count": 1, "atUnixMilli": 1000})
-	send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 206000})
+	earnSaberCapture(send)
 	if state := runtime.Snapshot().State; state["phase"] != "shore_scan" || state["warsatComplete"] != true ||
 		state["shoreScanComplete"] != false || state["shoreScanRevision"] != float64(1) {
 		t.Fatal("earned Warsat did not arm the distinct shore scan", state)
@@ -111,7 +111,7 @@ func TestFallenSaberShoreScanRetryAndObservationRetireOldProgress(t *testing.T) 
 			}
 			state := runtime.Snapshot().State
 			if state["phase"] != "shore_scan" || state["shoreScanRevision"] != float64(2) ||
-				state["shoreScanProgress"] != nil || state["downloadMilliseconds"] != float64(205000) {
+				state["shoreScanProgress"] != nil || state["downloadMilliseconds"] != float64(180000) {
 				t.Fatal("fresh scanner lifetime lost earned download or kept old progress", state)
 			}
 			stale := saberShoreReport(2, 1, false, 1.05)
@@ -136,7 +136,7 @@ func TestFallenSaberShoreScanRetainsEarnedCompletion(t *testing.T) {
 	send("combat.report", map[string]any{"kind": "death", "solo": true})
 	send("strike.checkpoint.retry", map[string]any{"scene": "warsat", "epoch": 2})
 	if state := runtime.Snapshot().State; state["phase"] != "reach_bunker" || state["shoreScanComplete"] != true ||
-		state["shoreScanRevision"] != float64(1) || state["downloadMilliseconds"] != float64(205000) {
+		state["shoreScanRevision"] != float64(1) || state["downloadMilliseconds"] != float64(180000) {
 		t.Fatal("earned scan or Warsat replayed after retry", state)
 	}
 	send("strike.scene.ready", map[string]any{"id": "bunker"})
@@ -153,7 +153,7 @@ func TestFallenSaberShoreScanReentryStartsFreshRightLink(t *testing.T) {
 	send("strike.scene.ready", map[string]any{"id": "warsat"})
 	state := runtime.Snapshot().State
 	if state["scene"] != "warsat" || state["phase"] != "shore_scan" || state["shoreScanRevision"] != float64(2) ||
-		state["shoreScanSequence"] != nil || state["shoreScanProgress"] != nil || state["downloadMilliseconds"] != float64(205000) {
+		state["shoreScanSequence"] != nil || state["shoreScanProgress"] != nil || state["downloadMilliseconds"] != float64(180000) {
 		t.Fatal("scene re-entry retained old scan sequence or replayed download", state)
 	}
 	stale := saberShoreReport(71, 1, false, 1.05)

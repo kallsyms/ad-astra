@@ -288,6 +288,8 @@ func TestWolvesGambitLowerRetryAndOracleCombatNeverRepublishUpperObjective(t *te
 		want := ""
 		if phase == "oracle-approach" {
 			want = "phase_raid_bridge.trough_trigger_volume_objective._player_objective"
+		} else {
+			want = "phase_raid_bridge.kill_captain_generic_objective._player_objective"
 		}
 		if active != want {
 			t.Fatal("Oracle phase pointed upstairs or published a future objective", phase, active)

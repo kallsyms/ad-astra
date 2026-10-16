@@ -75,6 +75,79 @@ shows3:46 then3:28 over17.871 seconds with an unchanged deadline and ordinary
 connected Orbit exit. Shadow's source category0 bypasses the GROUP eligibility
 gate. Its earlier timeout, retry and completion pass remains separately accepted.
 
+## Independent objective HUD count
+
+F32 authority+2c4 is an optional signed32 **ObjectiveCount** HUD argument;
+its legacy persisted JSON key is `Unknown2C4`. It is independent of the
+Completed/Required progress fields at+30/+34, the PlayerMask at+2c0 and the
+adjacent unresolved float at+2c8. This name identifies a typed display value,
+not a universal objective progress counter or recovered retail participant
+policy.
+
+Native003a7528/003a7530 copies runtime+3d4 to objective HUD+34. The third-slot
+provider copies it to+1d4, equivalent selected-slot+e4, then00814fe4/00814fec
+copies it to objective widget+184. Class
+`cui::c_thud_objective_display_widget` registers property token
+`93d7d8134e000359`: its callback00fd6c64 resolves the member pointer through
+018afcc8/01870938 to00311280, which reads and sign-extends+184 and returns a
+typed integer. Its dirty flag is independent of the adjacent float, but its
+value is copied only during objective replacement, selected text-row change or
+some phase transitions. Stable phase-three updates refresh progress and timer
+without copying+184/+188. Its engine property name is not recovered.
+
+Moon Warsat config80d5e2b8's20-byte text row at1264 begins with hash1268ddff,
+whose installed English text is **Guardians Linked:**; the other row strings
+are Defend the Warsat and Stay near the Warsat to prepare it for transmat.
+Source category1 does not perform the provider's category5-only popcount
+substitution. The count field can therefore remain0 while PlayerMask1 permits
+the timer to render. A targeted ordinary0→1→0→1 ring crossing published the
+qualified F28 MatchedCount in ObjectiveCount and independently decoded all four
+F32 values, but **all four native captions remained Guardians Linked:0**. That
+trial falsifies the claim that changing+2c4 alone updates this caption; it does
+not distinguish a different UI binding from the latched initial+184 value.
+See `captures/rpcs3/analysis/20261015-warsat-linked-players/counter-publication-negative.json`.
+Authority+0c is a plain20-byte authored text-row index, not a free revision
+counter; Moon's config contains only one row.
+
+Warsat's live count instead has a qualified native progress producer. F32+38
+is a typed **ProgressSource** reference, retaining legacy JSON `Unknown38`.
+Null uses Completed/Required as float progress and leaves the dynamic integer
+argument at0. A type4 object reference asks its entity for interface
+`d868ec81`/80802183. All13 installed Warsat site spawners export this interface
+through component80aa856a/runtime808026f4 and metadata80aaaa6d, selecting
+method19. The native registry joins method19 to00399120, which writes mode6,
+maximum1.0, capture fraction and **popcount of the component's effective
+participant mask** to HUD+30. The provider carries that integer into widget+dc,
+which refreshes during stable phase3. It is separate from the latched+184
+ObjectiveCount and the membership GROUP eligibility mask.
+
+The component derives its effective+24 mask from contact mask+4c and an optional
+player filter, then excludes missing players and a separate native
+associated-object condition. Add/remove methods9/10 update the contact mask;
+their source interface views are known, while the complete self-listener
+subscription is not rederived here. The source-derived repair binds
+ProgressSource to the existing site spawner.
+
+The fresh Moon native trial accepts the specific ring/caption association:
+ordinary crossings displayed **Guardians Linked0→1→0→1**, matching fresh F28
+reports while ProgressSource remained25211add:4:41 and+2c4 stayed0. Phase3,
+the original deadline and countdown3:53→3:46→3:39→3:32 remained intact. Ordinary
+Orbit exit and unchanged earned state were verified. See
+`captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json`.
+The run used the saved guarded travel route and a bounded vitality assist;
+the count changes came from ordinary ring crossings. This accepts the solo
+owned-current0/1 count, with no multiplayer or full-defense/reward replay claim.
+The complete listener subscription and exact UI property string remain static
+RE limits, without blocking this source/native/visible association. The earlier
+count-field trial remains a negative.
+
+Exact native bytes, OPD joins, schema metadata, source/text hashes and limits
+are under `captures/ps3/analysis/20261015-guardians-linked/`; research history
+is `progress_logs/2026-10-15-guardians-linked.md`. The earlier direct F32 live
+metadata read was excluded, and the subsequent proposed runtime header guard
+failed closed. Neither provides a direct memory observation of this count or
+runtime+404; use qualified wire observations and screenshots for acceptance.
+
 ## Hardware marker evidence
 
 Source: June16 hardware capture
@@ -205,5 +278,91 @@ player's actual reserved membership GROUP in PlayerMask. Native comparison
 with zero versus selected mask qualifies deployment 0:31→0:21 and actual Ghost
 defense 3:58→3:47 while preserving original deadlines and earned rewards. See
 `captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-observations.json`
-and its negative sibling. The adjacent Guardians Linked:0 display is a separate
-unqualified counter; no full HUD parity or direct live runtime+404 read is claimed.
+and its negative sibling. Guardians Linked is separately accepted through the
+native spawner ProgressSource: ordinary Moon ring crossings displayed0→1→0→1
+while+2c4 stayed0; see the counter-native-positive receipt above. No full HUD
+parity or direct live runtime+404 read is claimed.
+
+## Last Rites survival heading
+
+Last Rites F32 `6828d1a7:32:36`, configuration `8109604a`, has category 0 and
+one authored text row: title `68646dce` resolves to **Stay Alive**, with description
+`4e99b2df`, “Survive the Taken onslaught long enough to escape Crota's realm.”
+Production selects row 0 / Phase 3 during survival and extraction, with ShowTimer
+false. The retained retail comparison does not establish a numeric survival
+clock requirement.
+
+A targeted authorized earned3459 restoration entry displays STAY ALIVE within
+the 4.05–5.27-second capture bracket after actual native Started. The heading
+naturally hides by 28.05–29.35 seconds; Phase 3, survival revision and deadline
+remain unchanged. Ordinary Select shows the authored description, then a real
+Triangle hold returns to Orbit. Exact objective packets, source/text hashes,
+unchanged earned state and owned teardown are retained in
+`captures/rpcs3/analysis/20261015-last-rites-heading/receipt.json`.
+
+No Last Rites production repair was needed. This native observation uses the
+audited retained restoration binary with qualified equivalent objective paths;
+it is not a newly earned live coffin transition or an entire-current-build
+validation. Current authenticated captured-ACK/projector and script regressions
+separately cover real transition, duplicates, extraction continuity and
+readmission. The earlier 31-second image therefore remains compatible with
+normal fading, rather than evidence of a missing entry heading.
+
+## Wolves' Gambit Oracle fraction
+
+The installed Oracle objective `38ad3280:32:20`, configuration80fe7bad, uses
+category0 and authored progress mode1. With null ProgressSource, native
+003a7b9c converts signed Completed/Required to float HUD+28/+2c. The provider
+and stable-phase widget update carry these to widget+d4/+d8; registered
+getters00fd5ef8/00fd5f00 return those floats. The separate dynamic integer+dc
+and latched ObjectiveCount+184 are independent arguments.
+
+Mode1's008154d8 update detects integer increases in float+d4, accumulates the
+delta at+1a8 and arms a4000ms effect at+1a4. This is not an independently
+recovered exact caption delay. A settled native sample six seconds after a
+genuine current Oracle44 rifle terminal displays **1 of 6**, following0 of6,
+with the existing Completed/Required and null ProgressSource. The immediate0
+sample does not justify another field, producer or phase/text-row change.
+Read-only bytes, OPD/property joins and limits are in
+`captures/ps3/analysis/20261015-wolves-oracle-count-native/native-evidence.json`;
+the gameplay owner's packet/state/exit evidence is under
+`captures/rpcs3/analysis/20261015-mission-hud-fixes/wolves/`.
+
+## SABER capture and deadline
+
+Retail SABER capture reaches 100% while DEFEND THE WARSAT still displays 0:53,
+then advances to OPEN THE BUNKER. The objective countdown is therefore separate
+from successful capture. The first readable 3:25 follows an expanded objective
+that hides the digits; it does not establish the initial duration. Empty-ring
+deadline behavior also remains unqualified. See
+`captures/rpcs3/analysis/20261015-saber-hud-fix/retail-independent-deadline.json`.
+
+The SABER spawner `3e36929d:4:121`, template `80cc25d6`, exports the shared
+`808026f4` capture receiver `80aa856a`. Its method 12 at `003981c8` appends
+`8080244d` only when the current F4 argument list contains typed `808029fe`;
+`00398234–00398244` performs that schema check. An absent Capture argument
+permits an intrinsic ring while suppressing capture sensing. The existing
+`ObjectCaptureArgument` is the qualified request and reset mechanism.
+
+Capture timer zero selects the capturing-team ownership callback at `00397d64`
+for this source's flags 0. Callback `003983d0` resets fraction while storing
+OwnerTeam, so fraction 100%/code 15 is not a success witness. The independent
+F32 timer presentation path can remain at zero without retiring the objective.
+The correct private objective is `3e36929d:32:87`, config `80cc24fa`, category 3,
+mode 6. The receiver's installed 180-second default has an optional global
+override that was not sampled live in SABER.
+
+The repaired server enables that typed capture request and advances on a
+qualified nonlocal-to-player-team ownership transition. It checks the actually
+published receiver arguments and player roster, current generation, attempt
+reset revision and original observation time. The separate 205,000 ms occupied
+maximum remains reconstructed policy; it no longer grants successful capture.
+Expiry retires the waves and starts a fresh ordinary Ghost attempt. This is a
+recoverable fallback, not a recovered retail failure sequence.
+
+Neither that maximum nor the receiver default establishes the authored initial
+deadline, empty-ring pause rule or timeout action. Source sequence names
+separate time, progress and failure presentation but do not recover the server
+script. Exact binding, request gate, terminal PPC and limits are retained in
+`captures/ps3/analysis/20261015-saber-capture-contract/native-source-contract.json`;
+the chronology is `progress_logs/2026-10-15-saber-capture-deadline-contract.md`.

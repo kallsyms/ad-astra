@@ -145,10 +145,10 @@ func saberMineHandoffTrial(t *testing.T) (*Session, map[int]SelectedAccountReque
 	}
 	activity := main.missionInstance()
 	trial := &earnedCheckpointTrial{t: t, runtime: activity.game, activity: fallenSaberDefinition(), spec: fallenSaberSpec(), serial: 100}
-	trial.send("strike.object", map[string]any{"name": "warsat_ghost", "generation": 4, "authorityGeneration": 4,
+	trial.send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "generation": 4, "authorityGeneration": 4,
 		"authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
 	trial.send("strike.monitor", map[string]any{"name": "warsat_ring", "count": 1, "atUnixMilli": 1000})
-	trial.send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 206000})
+	earnSaberCheckpointCapture(trial)
 	trial.send("strike.ghost-link", map[string]any{"name": "shore_ghost", "restartRevision": 1,
 		"authorityRevision": 1, "scanning": false, "normalizedProgress": 1.05})
 	runSaberMineRequest(t, session, NewSelectedAccountRequest(session.serviceToken, SASendClientHeartbeat, []byte{0}, 0))

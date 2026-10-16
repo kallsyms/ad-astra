@@ -3,7 +3,20 @@
 var MissionCommon = {
     storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:true},
     strikeCombat: {strictPrecision:true, initialPrimary:true, awardXP:false},
+    bindDeathStatistics: function(ctx, allowed) {
+        ctx.on("combat.death-statistics", function(event) {
+            if (event.kind !== "death" || ctx.state.completed || ctx.state.phase === "postgame" ||
+                (allowed && !allowed(ctx.state))) return;
+            // Initialize primary too: a death can precede the first kill in a
+            // strike, whose strict policy later increments that numeric field.
+            if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+                MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        });
+    },
     accountCombat: function(state, event, policy) {
+        // The adapter commits the shared personal statistic before dispatching
+        // an attached stream's independent mission failure effects.
+        if (event.kind === "death" && event.statisticsRecorded === true) return true;
         if (!state.stats) {
             state.stats = policy.initialPrimary ? {kills:0, primary:0, precision:0, deaths:0} :
                 {kills:0, precision:0, deaths:0};
@@ -24,6 +37,7 @@ var MissionCommon = {
         return false;
     },
     emitCombat: function(ctx, event, policy) {
+        if (event.kind === "death" && event.statisticsRecorded === true) return;
         ctx.emit("activity.stats", {id:"current"});
         if (policy.awardXP && event.kind === "kill" && event.xp > 0)
             ctx.emit("activity.xp", {id:"combat", amount:event.xp});

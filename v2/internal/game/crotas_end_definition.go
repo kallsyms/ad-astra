@@ -22,13 +22,13 @@ func CrotasEndDefinition(hard bool) Definition {
 	if hard {
 		activity = "crotas-end-hard"
 	}
-	definition := Definition{Activity: activity, Source: missionCommonSource + "\n" + fmt.Sprintf(`(function(ctx) {
+	definition := Definition{Activity: activity, Source: missionCommonScript(fmt.Sprintf(`(function(ctx) {
         var policy = {hard: %t};
         var raid = (%s)(ctx, policy);
         (%s)(ctx, policy, raid);
         (%s)(ctx, policy, raid);
         (%s)(ctx);
-    })`, hard, crotasEndSource, crotasEndCouncilSource, crotasEndFinaleSource, crotasEndChestsSource), Commands: []CommandCapability{
+    })`, hard, crotasEndSource, crotasEndCouncilSource, crotasEndFinaleSource, crotasEndChestsSource)), Commands: []CommandCapability{
 		{Type: "activity.stats", Names: []string{"current"}},
 		{Type: "objective.activate", Names: []string{"hellmouth-descent", "abyss", "bridge", "hall", "council", "finale"}},
 		{Type: "objective.complete", Names: []string{"hellmouth-descent", "abyss", "bridge", "hall", "council", "finale"}},

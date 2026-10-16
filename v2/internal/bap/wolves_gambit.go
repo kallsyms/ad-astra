@@ -174,13 +174,13 @@ func wolvesGambitObjective(state map[string]any) ([]storySensorCommand, error) {
 	case "opening-approach":
 		index, active = 2, "phase_raid_bridge.trough_trigger_volume_objective._player_objective"
 	case "opening":
-		index, active = 2, "phase_raid_bridge.kill_captain_generic_objective._player_objective"
+		index, active = 2, "phase_raid_bridge.trough_trigger_volume_objective._player_objective"
 	case "oracle-approach":
 		index, active = 2, "phase_raid_bridge.trough_trigger_volume_objective._player_objective"
 	case "oracles":
-		// All five authored F32 objectives have already earned or future
-		// meanings here. Do not send the player back to upper entrance30.
-		index, active = 2, ""
+		// The controller's legacy name describes a captain, but its installed
+		// 80fe7bad text row requests "Destroy the Oracles" and count mode1.
+		index, active = 2, "phase_raid_bridge.kill_captain_generic_objective._player_objective"
 	case "finale":
 		index, active = 3, "phase_raid_bridge_boss.kill_all_generic_objective._player_objective"
 	case "mission_complete", "postgame":
@@ -201,6 +201,17 @@ func wolvesGambitObjective(state map[string]any) ([]storySensorCommand, error) {
 		value := initialPlayerObjectiveState()
 		if name == active {
 			value.Phase = 3
+			if phase == "oracles" {
+				dead, _ := state["oracleDead"].(map[string]any)
+				var count int32
+				for _, oracle := range wolvesGambitOracles {
+					if dead[oracle.ID] == true {
+						count++
+					}
+				}
+				value.Completed = resourcePointer(count)
+				value.Required = resourcePointer(int32(len(wolvesGambitOracles)))
+			}
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: wolvesMission, Name: name, Family: 32, State: value})
 	}

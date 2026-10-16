@@ -2,9 +2,51 @@ package bap
 
 import (
 	"bytes"
+	"encoding/hex"
+	"encoding/json"
 	"math"
+	"os"
 	"testing"
 )
+
+func TestObjectCaptureArgumentMatchesIndependentNativeDescriptor(t *testing.T) {
+	var fixture struct {
+		CaptureArgument struct {
+			Vector struct {
+				Bits int    `json:"bits"`
+				Hex  string `json:"hex"`
+			} `json:"constructed_vector"`
+		} `json:"capture_argument"`
+	}
+	blob, err := os.ReadFile("../../testdata/research/ps3/analysis/20261015-warsat-progress/native-contract.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(blob, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	expected, err := hex.DecodeString(fixture.CaptureArgument.Vector.Hex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := ObjectInitialState{Arguments: []ObjectInitialArgument{{Capture: &ObjectCaptureArgument{
+		Revision: -7, ResetRevision: 9, HoldReset: true, Unknown0C: 13, Filter: &StorySensorKey{0x25211add, 33, 17},
+	}}}}
+	var w SchemaBitWriter
+	if err := writeObjectInitialArguments(&w, &state); err != nil {
+		t.Fatal(err)
+	}
+	// Source reference, two-bit argument count, dynamic selector and schema.
+	const prefix = 55 + 2 + 1 + 32
+	if w.BitLen() != prefix+fixture.CaptureArgument.Vector.Bits {
+		t.Fatal("capture argument shifted its native extent", w.BitLen())
+	}
+	for bit := 0; bit < fixture.CaptureArgument.Vector.Bits; bit++ {
+		if bitAt(w.Bytes(), prefix+bit) != bitAt(expected, bit) {
+			t.Fatalf("capture argument differs from native descriptor vector at bit %d", bit)
+		}
+	}
+}
 
 func TestObjectTimerExcludesActivityControllerExtension(t *testing.T) {
 	// Native808027e9 embeds only80800ab3, not80800725. Reusing a timer
@@ -128,6 +170,8 @@ func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
 		{Arguments: []ObjectInitialArgument{{}}},
 		{Arguments: []ObjectInitialArgument{{ReportBoundEntity: true, Filter: &ObjectFilterArgument{}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{}, Fields: &ObjectArgumentFields{}}}},
+		{Arguments: []ObjectInitialArgument{{Capture: &ObjectCaptureArgument{}, Filter: &ObjectFilterArgument{}}}},
+		{Arguments: []ObjectInitialArgument{{Capture: &ObjectCaptureArgument{Filter: &StorySensorKey{1, 127, 0}}}}},
 		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{Field0: -4}}}},
 		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{Field0: 61}}}},
 		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{}, Fields: &ObjectArgumentFields{}}}},

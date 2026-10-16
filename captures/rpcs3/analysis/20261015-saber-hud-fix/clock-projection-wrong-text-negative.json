@@ -1,0 +1,3482 @@
+{
+  "format_version": 1,
+  "result": "wrong-text negative; independent reconstructed 205-second projection behavior observed",
+  "source_scene_selector": "08bc94af101087ba8ba80f",
+  "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+  "server_sha256": "8bb525a34687e97536102d9b03f033db901d8505cc729b69872deb4767165c73",
+  "rpcs3_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+  "client_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "runtime_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "wrong_scenario_objective": {
+    "key": "cb4a0b0c",
+    "variant": 32,
+    "index": 6,
+    "config": "80cc2e11",
+    "category": 0,
+    "text_index": 0
+  },
+  "correct_private_objective_source": "captures/rpcs3/analysis/20261015-mission-hud-fixes/source/fallen-saber-warsat-hud-source.json",
+  "actual_native_ring_monitor": {
+    "key": "3e36929d",
+    "variant": 28,
+    "index": 151
+  },
+  "samples": [
+    {
+      "label": "before-ghost",
+      "capture_start": 1792116862.294115,
+      "capture_end": 1792116863.819653,
+      "before": {
+        "observed_at": 1792116862.280985,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 10,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadMilliseconds": 0,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": false,
+              "interactionActive": false,
+              "interactionRevision": 1,
+              "sequence": 1
+            }
+          },
+          "observationEpoch": 0,
+          "pendingWarsatOccupancy": {
+            "atUnixMilli": 1792116715122,
+            "count": 1,
+            "epoch": 2,
+            "observationEpoch": 0,
+            "revision": 1
+          },
+          "phase": "warsat_await_ghost",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {},
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": false,
+          "warsatRevision": 1,
+          "warsatSequence": 1,
+          "warsatWave": 0
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": false,
+            "minimum_elapsed": -2147483648,
+            "maximum_elapsed": 2147483647,
+            "elapsed": 0,
+            "remaining": 0,
+            "sample_tick": 0,
+            "rate": 1.0
+          },
+          "show_timer": false,
+          "completed": 0,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001000000007fffffffc000000040000000400000001fc00000580000000c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c6d37e0f8c4307afc9a161fba6648a9adf9a747f508cbb980d69d00e849f5aaf",
+          "connection": 1,
+          "frame": 737,
+          "time": 1792116688.0880005,
+          "sensor_epoch": 0,
+          "publication_tick": 1479
+        },
+        "monitor_latest": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116865.7157784,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 10,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadMilliseconds": 0,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": false,
+              "interactionActive": false,
+              "interactionRevision": 1,
+              "sequence": 1
+            }
+          },
+          "observationEpoch": 0,
+          "pendingWarsatOccupancy": {
+            "atUnixMilli": 1792116715122,
+            "count": 1,
+            "epoch": 2,
+            "observationEpoch": 0,
+            "revision": 1
+          },
+          "phase": "warsat_await_ghost",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {},
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": false,
+          "warsatRevision": 1,
+          "warsatSequence": 1,
+          "warsatWave": 0
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": false,
+            "minimum_elapsed": -2147483648,
+            "maximum_elapsed": 2147483647,
+            "elapsed": 0,
+            "remaining": 0,
+            "sample_tick": 0,
+            "rate": 1.0
+          },
+          "show_timer": false,
+          "completed": 0,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001000000007fffffffc000000040000000400000001fc00000580000000c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "c6d37e0f8c4307afc9a161fba6648a9adf9a747f508cbb980d69d00e849f5aaf",
+          "connection": 1,
+          "frame": 737,
+          "time": 1792116688.0880005,
+          "sensor_epoch": 0,
+          "publication_tick": 1479
+        },
+        "monitor_latest": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ]
+      },
+      "visible": {
+        "center": "Transmatting WARSAT",
+        "center_numeral": 88,
+        "title": null,
+        "countdown": null
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/before-ghost.jpg",
+      "image_sha256": "cda82d32f417394a4137d1b7fffe6acc8c98c6a0e3429270d19e990c523284c8"
+    },
+    {
+      "label": "occupied-a",
+      "capture_start": 1792116874.010155,
+      "capture_end": 1792116875.7417269,
+      "before": {
+        "observed_at": 1792116873.9976504,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 40,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116872941,
+          "downloadMilliseconds": 3000,
+          "downloadSample": 1792116871941,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 11
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 11
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 1,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 30,
+            "remaining": 2020,
+            "sample_tick": 3313,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 3000,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004014000000f400003f2400006789fc00000780000bb8c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "458d32556489eeb5b8e2ae3375904ad64ae26c7e877b1483d0767aba44bed2e2",
+          "connection": 1,
+          "frame": 1026,
+          "time": 1792116871.946508,
+          "sensor_epoch": 0,
+          "publication_tick": 3313
+        },
+        "monitor_latest": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116877.61813,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 55,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116876942,
+          "downloadMilliseconds": 7001,
+          "downloadSample": 1792116875942,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 13
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 16
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 1,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 70,
+            "remaining": 1980,
+            "sample_tick": 3353,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 7001,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000040140000023400003de4000068c9fc00000780001b59c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "6ca843708e385f1cc553c151938c4e7d3740eb6a07e9e5568c0153adf96c9fd0",
+          "connection": 1,
+          "frame": 1044,
+          "time": 1792116875.9444861,
+          "sensor_epoch": 0,
+          "publication_tick": 3353
+        },
+        "monitor_latest": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ]
+      },
+      "visible": {
+        "center": "Transmatting WARSAT",
+        "center_numeral": 88,
+        "title": "DECRYPT ACCESS CODES",
+        "countdown": null
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/occupied-a.jpg",
+      "image_sha256": "4a154d57780b1b485a81586626cab8545695946cc6f94c8ee5974e2dc7b16195"
+    },
+    {
+      "label": "occupied-b",
+      "capture_start": 1792116886.051712,
+      "capture_end": 1792116887.7686799,
+      "before": {
+        "observed_at": 1792116886.0359454,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 77,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116884943,
+          "downloadMilliseconds": 15002,
+          "downloadSample": 1792116883943,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 18
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 17
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 1,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 150,
+            "remaining": 1900,
+            "sample_tick": 3433,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 15002,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004014000004b400003b6400006b49fc00000780003a9ac001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "ce68001c08e5efecf12cca05fb343ea7730928b614ebe3ff797291b27e865177",
+          "connection": 1,
+          "frame": 1062,
+          "time": 1792116883.9473147,
+          "sensor_epoch": 0,
+          "publication_tick": 3433
+        },
+        "monitor_latest": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116889.6750743,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 89,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116888943,
+          "downloadMilliseconds": 19002,
+          "downloadSample": 1792116887943,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 22
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 17
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 1,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 190,
+            "remaining": 1860,
+            "sample_tick": 3473,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 19002,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c0000000400004014000005f400003a2400006c89fc00000780004a3ac001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "0bf52d6ecb6ede7d8bee861e3056cf4b24e4307f59e57eb14ba6663b77e9b242",
+          "connection": 1,
+          "frame": 1073,
+          "time": 1792116887.9473488,
+          "sensor_epoch": 0,
+          "publication_tick": 3473
+        },
+        "monitor_latest": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          }
+        ]
+      },
+      "visible": {
+        "center": "Transmatting WARSAT",
+        "center_numeral": 94,
+        "timer_caption": "Self-Destruct Timer:",
+        "countdown": "3:07"
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/occupied-b.jpg",
+      "image_sha256": "4ecfc65213e95c6d61fc5024915366639a763b324748ae14547c7c3b64c20b08"
+    },
+    {
+      "label": "outside-a",
+      "capture_start": 1792116895.896298,
+      "capture_end": 1792116897.499263,
+      "before": {
+        "observed_at": 1792116895.8822277,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 101,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadMilliseconds": 23386,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 17
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": false,
+          "warsatRevision": 1,
+          "warsatSequence": 2,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": false,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 233,
+            "remaining": 1817,
+            "sample_tick": 0,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 23386,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001400000004000040140000074c000038cc00000001fc00000780005b5ac001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "9f3efa6b0100ca92b2a3fd53c9e5c4972fb74a443c1c64c1a8d0d89b486c65f1",
+          "connection": 1,
+          "frame": 1083,
+          "time": 1792116892.331786,
+          "sensor_epoch": 0,
+          "publication_tick": 3517
+        },
+        "monitor_latest": [
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116899.4132948,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 102,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadMilliseconds": 23386,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 18
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": false,
+          "warsatRevision": 1,
+          "warsatSequence": 2,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": false,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 233,
+            "remaining": 1817,
+            "sample_tick": 0,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 23386,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001400000004000040140000074c000038cc00000001fc00000780005b5ac001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "9f3efa6b0100ca92b2a3fd53c9e5c4972fb74a443c1c64c1a8d0d89b486c65f1",
+          "connection": 1,
+          "frame": 1083,
+          "time": 1792116892.331786,
+          "sensor_epoch": 0,
+          "publication_tick": 3517
+        },
+        "monitor_latest": [
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ]
+      },
+      "visible": {
+        "timer_caption": "Self-Destruct Timer:",
+        "countdown": "3:01"
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/outside-a.jpg",
+      "image_sha256": "0df291fb739ab899da36f8d7c9fb31751eed9c1dfe816783657d32665d106d2d"
+    },
+    {
+      "label": "outside-b",
+      "capture_start": 1792116907.8262541,
+      "capture_end": 1792116909.348827,
+      "before": {
+        "observed_at": 1792116907.8171043,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 102,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadMilliseconds": 23386,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 18
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": false,
+          "warsatRevision": 1,
+          "warsatSequence": 2,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": false,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 233,
+            "remaining": 1817,
+            "sample_tick": 0,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 23386,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001400000004000040140000074c000038cc00000001fc00000780005b5ac001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "9f3efa6b0100ca92b2a3fd53c9e5c4972fb74a443c1c64c1a8d0d89b486c65f1",
+          "connection": 1,
+          "frame": 1083,
+          "time": 1792116892.331786,
+          "sensor_epoch": 0,
+          "publication_tick": 3517
+        },
+        "monitor_latest": [
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116911.2914102,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 102,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadMilliseconds": 23386,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 18
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": false,
+          "warsatRevision": 1,
+          "warsatSequence": 2,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": false,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 233,
+            "remaining": 1817,
+            "sample_tick": 0,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 23386,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001400000004000040140000074c000038cc00000001fc00000780005b5ac001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "9f3efa6b0100ca92b2a3fd53c9e5c4972fb74a443c1c64c1a8d0d89b486c65f1",
+          "connection": 1,
+          "frame": 1083,
+          "time": 1792116892.331786,
+          "sensor_epoch": 0,
+          "publication_tick": 3517
+        },
+        "monitor_latest": [
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          }
+        ]
+      },
+      "visible": {
+        "timer_caption": "Self-Destruct Timer:",
+        "countdown": "3:01"
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/outside-b.jpg",
+      "image_sha256": "b0449d34c2f3d0a7bbfaa719c6625236c1c33ce0532a3e4bc20777b1aa9e75ba"
+    },
+    {
+      "label": "resume-a",
+      "capture_start": 1792116917.4749959,
+      "capture_end": 1792116919.19354,
+      "before": {
+        "observed_at": 1792116917.4614573,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 111,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116916483,
+          "downloadMilliseconds": 26387,
+          "downloadSample": 1792116915483,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 19
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 3,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 263,
+            "remaining": 1787,
+            "sample_tick": 3749,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 26387,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000040140000083c000037dc00007529fc00000780006713c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "ff71fe771a92d518cfd977e8cd9df48c2d4b06251081874be91915e46a758d6e",
+          "connection": 1,
+          "frame": 1135,
+          "time": 1792116915.4876368,
+          "sensor_epoch": 0,
+          "publication_tick": 3749
+        },
+        "monitor_latest": [
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          },
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116921.0957866,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 117,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116919483,
+          "downloadMilliseconds": 29387,
+          "downloadSample": 1792116918483,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 19
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 3,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 293,
+            "remaining": 1757,
+            "sample_tick": 3779,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 29387,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c00000004000040140000092c000036ec00007619fc000007800072cbc001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "bb9da6af71449a91d3737c29651002f8f439167181fd345fa5e2dbc3d7be30be",
+          "connection": 1,
+          "frame": 1140,
+          "time": 1792116918.4872913,
+          "sensor_epoch": 0,
+          "publication_tick": 3779
+        },
+        "monitor_latest": [
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          },
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ]
+      },
+      "visible": {
+        "center": "Transmatting WARSAT",
+        "center_numeral": 99,
+        "timer_caption": "Self-Destruct Timer:",
+        "countdown": "2:56"
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/resume-a.jpg",
+      "image_sha256": "466c3978a5bf35b8a1e990837a001bf36c0a679e3dcf34ed7a46de42b30abed2"
+    },
+    {
+      "label": "resume-b",
+      "capture_start": 1792116929.7333472,
+      "capture_end": 1792116931.345242,
+      "before": {
+        "observed_at": 1792116929.7184248,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 135,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116928486,
+          "downloadMilliseconds": 38390,
+          "downloadSample": 1792116927486,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 19
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 3,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 383,
+            "remaining": 1667,
+            "sample_tick": 3869,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 38390,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000401400000bfc0000341c000078e9fc000007800095f6c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "3318cc3fb13584013640e7ba8da08a530a12e63062388343922bcd066480cf3c",
+          "connection": 1,
+          "frame": 1158,
+          "time": 1792116927.491075,
+          "sensor_epoch": 0,
+          "publication_tick": 3869
+        },
+        "monitor_latest": [
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          },
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ]
+      },
+      "after": {
+        "observed_at": 1792116933.1885364,
+        "connection": 1,
+        "instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+        "revision": 143,
+        "state": {
+          "actors": {},
+          "bunkerComplete": false,
+          "carryRecoveryRequests": {},
+          "carryRevisions": {},
+          "completed": false,
+          "downloadDeadline": 1792116932486,
+          "downloadMilliseconds": 42390,
+          "downloadSample": 1792116931486,
+          "interrupted": false,
+          "objects": {
+            "warsat_ghost": {
+              "authorityGeneration": 1,
+              "authorityInteractionRevision": 1,
+              "boundDead": false,
+              "generation": 1,
+              "hasLiveEntity": true,
+              "interactionAccepted": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "sequence": 2
+            }
+          },
+          "observationEpoch": 0,
+          "phase": "warsat",
+          "scene": "warsat",
+          "sceneEpoch": 2,
+          "shoreScanComplete": false,
+          "squads": {
+            "sq_fallen_warsat_wave1": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 24
+            },
+            "sq_fallen_warsat_wave1_anchor": {
+              "authorityGeneration": 1,
+              "cleared": false,
+              "generation": 1,
+              "sequence": 19
+            }
+          },
+          "stats": {
+            "deaths": 0,
+            "kills": 0,
+            "precision": 0,
+            "primary": 0
+          },
+          "warsatComplete": false,
+          "warsatOccupied": true,
+          "warsatRevision": 1,
+          "warsatSequence": 3,
+          "warsatWave": 1
+        },
+        "objective": {
+          "reset": false,
+          "authority_present": true,
+          "phase": 3,
+          "text_index": 0,
+          "timer": {
+            "running": true,
+            "minimum_elapsed": 0,
+            "maximum_elapsed": 2050,
+            "elapsed": 423,
+            "remaining": 1627,
+            "sample_tick": 3909,
+            "rate": 1.0
+          },
+          "show_timer": true,
+          "completed": 42390,
+          "required": 205000,
+          "player_mask": 0,
+          "progress_source": {
+            "key": "811c9dc5",
+            "variant": -1,
+            "index": -1
+          },
+          "field_2c4": 0,
+          "field_2c8": 0.0,
+          "bits": 3160,
+          "payload_hex": "7302393b8a01ffff00000001c000000040000401400000d3c000032dc00007a29fc0000078000a596c001906460472771403fffd260472771403fffc0000007a1466f7ba144999ba094c1bee5a505862d803e09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01ffff0000000180000000800000004000000000000000302393b8a01fffe00000001811c9dc5",
+          "payload_sha256": "7ae365961043082c6f3b059de18efd51978709131c931f81d47fbbb99e914226",
+          "connection": 1,
+          "frame": 1166,
+          "time": 1792116931.4904683,
+          "sensor_epoch": 0,
+          "publication_tick": 3909
+        },
+        "monitor_latest": [
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ],
+        "monitor_changes": [
+          {
+            "line": 820,
+            "connection": 1,
+            "frame_order": 816,
+            "frame_ts": 1792116715.1206255,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 1
+            }
+          },
+          {
+            "line": 1086,
+            "connection": 1,
+            "frame_order": 1082,
+            "frame_ts": 1792116892.3244007,
+            "record_index": 1,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {},
+                "1": {},
+                "2": {
+                  "value": 2147483648
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 0,
+                "1": 0,
+                "2": 2147483648,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 2
+            }
+          },
+          {
+            "line": 1129,
+            "connection": 1,
+            "frame_order": 1125,
+            "frame_ts": 1792116912.4808831,
+            "record_index": 0,
+            "prefix": 0,
+            "key": "3e36929d",
+            "record": {
+              "schema_fields": {
+                "0": {
+                  "value": 1
+                },
+                "1": {
+                  "value": 1
+                },
+                "2": {
+                  "value": 2147483649
+                },
+                "3": {
+                  "value": 2147483648
+                }
+              },
+              "native_fields": {
+                "0": 1,
+                "1": 1,
+                "2": 2147483649,
+                "3": 2147483648
+              },
+              "sensor": {
+                "key": 1043763869,
+                "variant": 28,
+                "index": 151
+              },
+              "state": 0,
+              "enabled": false,
+              "counter": 0,
+              "words": [
+                0,
+                0
+              ],
+              "values": null,
+              "sequence": 3
+            }
+          }
+        ]
+      },
+      "visible": {
+        "timer_caption": "Self-Destruct Timer:",
+        "countdown": "2:44"
+      },
+      "image": "captures/rpcs3/analysis/20261015-saber-hud-fix/resume-b.jpg",
+      "image_sha256": "f3f717dea3d44b91d160226b5475b00a0bed8fe9f10e73b02920fbfd61c6ab55"
+    }
+  ],
+  "source_object_feedback": [
+    {
+      "line": 753,
+      "connection": 1,
+      "frame_order": 749,
+      "frame_ts": 1792116688.36042,
+      "record_index": 70,
+      "prefix": 0,
+      "key": "3e36929d",
+      "record": {
+        "sensor": {
+          "key": 1043763869,
+          "variant": 4,
+          "index": 121
+        },
+        "state": 1,
+        "enabled": true,
+        "counter": 0,
+        "words": [
+          1,
+          0
+        ],
+        "values": [
+          {
+            "schema": 2155880481,
+            "integers": [
+              1
+            ]
+          }
+        ],
+        "sequence": 1
+      },
+      "body_hex": "0027c6d253a0a008a0258c00000000000000067c6d253a0e008e021000000019f1b494e8280248096300000000000000019f1b494e8380258084000000067c6d253a0a00fe0258c00000000000000067c6d253a0e0102021000000019f1b494e82800f87f92c600000000000000033e36929d0500210ff258c00000000000000067c6d253a0a00460258c00000000000000067c6d253a0a004a1fe4b18000000000000000cf8da4a7414009c3fc96300000000000000019f1b494e8280148096300000000000000019f1b494e82801587f92c600000000000000033e36929d05002d0ff258c00000000000000067c6d253a0a005e0258c00000000000000067c6d253a0a00621fe4b18000000000000000cf8da4a741400cc3fc9650000000100000000000000019f1b494e82801a8096300000000000000019f1b494e82801b87f92ca0000000200000000000000033e36929d0500390ff258c00000000000000067c6d253a0a00760258c00000000000000067c6d253a0a007a1fe4b18000000000000000cf8da4a741400fc3fc96300000000000000019f1b494e82802087f92ca0000000200000000000000033e36929d0500430ff258c00000000000000067c6d253a0a009a1fe4b18000000000000000cf8da4a7414013c3fc96300000000000000019f1b494e82802887f92ca0000000200000000000000033e36929d0500530ff258c00000000000000067c6d253a0a00aa1fe4b18000000000000000cf8da4a7414015c3fc96300000000000000019f1b494e82802c87f92c600000000000000033e36929d05005b0ff258c00000000000000067c6d253a0a00ba1fe4b18000000000000000cf8da4a7414017c3fc96300000000000000019f1b494e82803087f92c600000000000000033e36929d0500630ff258c00000000000000067c6d253a0a00ca1fe4b18000000000000000cf8da4a7414019c3fc96300000000000000019f1b494e82803487f92c600000000000000033e36929d05006b0ff258c00000000000000067c6d253a0a00da1fe4b18000000000000000cf8da4a741401bc3fc96300000000000000019f1b494e82803887f92c600000000000000033e36929d0500730ff258c00000000000000067c6d253a0a00ea1fe4b18000000000000000cf8da4a741401dc3fc96300000000000000019f1b494e82803c87f92c600000000000000033e36929d05007b0ff258c00000000000000067c6d253a0a00fa1fe4b18000000000000000cf8da4a7414020c3fc96300000000000000019f1b494e82804287f92c600000000000000033e36929d0500870ff25940000000400000000000000067c6d253a0a01121fe4b18000000000000000cf8da4a7414022c3fc9650000000100000000000000019f1b494e82804687f92c600000000000000033e36929d05008f0ff258c00000000000000067c6d253a0a01221fe4b18000000000000000cf8da4a7414024c3fc96300000000000000019f1b494e82804a87f92ca0000000200000000000000033e36929d0500970ff25940000000400000000000000067c6d253a0a01321fe4b2800000008000000000000000cf8da4a7414026c3fc96300000000000000019f1b494e82804e87f92c600000000000000033e36929d05009f0ff25940000000400000000000000067c6d253a0a01421fe4b18000000000000000cf8da4a7414028c3fc9650000000100000000000000019f1b494e82805287f92c600000000000000033e36929d2f00a927f0000000000000067c6d253a5e01564fe00000000000000cf8da4a742c03ce00000007000000000000000200000000e0200808500000002000000033e36929d0500fb0ff250000000067c6d253a0a01fe1fe4a00000000cf8da4a7414040c3fc94000000019f1b494e82808587f928000000033e36929d0501110ff250000000067c6d253a0a022e1fe4a00000000cf8da4a741404743fc94000000019f1b494e82809187f928000000033e36929d0501290ff250000000040",
+      "body_sha256": "623185aa8db2b6bef48409966bc2798fae446b3f2e0a8a40e67a88e1408ac70c"
+    },
+    {
+      "line": 1014,
+      "connection": 1,
+      "frame_order": 1010,
+      "frame_ts": 1792116868.9402483,
+      "record_index": 0,
+      "prefix": 0,
+      "key": "3e36929d",
+      "record": {
+        "sensor": {
+          "key": 1043763869,
+          "variant": 4,
+          "index": 121
+        },
+        "state": 1,
+        "enabled": true,
+        "counter": 0,
+        "words": [
+          1,
+          0
+        ],
+        "values": [
+          {
+            "schema": 2155880481,
+            "bool": true,
+            "integers": [
+              1
+            ]
+          }
+        ],
+        "sequence": 2
+      },
+      "body_hex": "0027c6d253a1601e700000003800000000000000100000000701004043800000010000000200",
+      "body_sha256": "5d34d5e22bce50fbdda0c65eefb788e4c70cf109ee2b96ae56aaa80206c473df"
+    }
+  ],
+  "source_object_feedback_limit": "The existing SABER F4:121 emitted interaction 0x80802021 only; no 0x8080244d capture feedback or exact native ownership terminal is claimed.",
+  "starting_unlock_fixture": {
+    "helper": "reviewed d1-strike-quest-setup from sealed source-candidate5",
+    "helper_binary_sha256": "756f110d5e1c72022c8dc93c661ff2cf1cf81177d61cca60f8ff5dec693d5ad4",
+    "raw_kind": 39069,
+    "runtime_key_hex": "60000021f00091f7",
+    "objective_hash": "c1527dc3",
+    "quest_objective_value": 0,
+    "objective_complete": false,
+    "changed_tables": [
+      "character_inventory_state",
+      "item_talent_state",
+      "items",
+      "quest_progress",
+      "quest_progress_events",
+      "runtime_key_high_water",
+      "selected_item_references"
+    ],
+    "unchanged_tables": [
+      "account_announcements",
+      "account_currencies",
+      "account_history",
+      "account_offers",
+      "account_preferences",
+      "account_weekly_award_counts",
+      "accounts",
+      "activity_awards",
+      "activity_checkpoints",
+      "activity_pending_rewards",
+      "activity_pending_stack_awards",
+      "activity_sessions",
+      "api_authorizations",
+      "api_imported_items",
+      "api_item_state",
+      "bounty_claims",
+      "bungie_account_imports",
+      "bungie_imports",
+      "bungie_item_receipts",
+      "character_equipment",
+      "characters",
+      "containers",
+      "debug_events",
+      "game_event_receipts",
+      "game_events",
+      "game_instances",
+      "imported_activity_access",
+      "imported_progressions",
+      "imported_quest_history",
+      "item_plugs",
+      "item_talent_upgrades",
+      "item_visual_state",
+      "login_session_keys",
+      "login_sessions",
+      "native_activity_results",
+      "quest_acquisitions",
+      "quest_fact_receipts",
+      "quest_loot_allocations",
+      "quest_loot_counters",
+      "quest_loot_pickups",
+      "quest_purchase_requests",
+      "quest_reward_claims",
+      "quest_vendor_requests",
+      "resource_sequences",
+      "reward_progression_layouts",
+      "reward_progressions",
+      "rpcn_identities",
+      "schema_migrations",
+      "sqlite_sequence",
+      "vendor_purchases",
+      "weekly_award_claims"
+    ],
+    "quick_check": "ok",
+    "foreign_key_failures": [],
+    "before_unlock_sha256": "e2bf9d70d3c68b31ef88660e2ba7d0815d5cc612b81771916d1baa202294f674",
+    "prepared_db_sha256": "82f084273d0f1b27ce4944f27ffb151f8327f598b546e4f0e032f15ce573ce01",
+    "limit": "Authorized incomplete starting unlock fixture, not earned SABER mission progress or a quest acceptance claim."
+  },
+  "vitality_assist": {
+    "journal_sha256": "b07ab1229529527e2f639d5b76315b152653006cb5d862483f60d21bbe83c71a",
+    "entries": 881,
+    "started_at": 1792116595.854207,
+    "requested_refresh_seconds": 180.0,
+    "last_refresh_at": 1792116775.8048513,
+    "maximum_pool_scale": 100,
+    "owner_guard_unchanged": true,
+    "limit": "180-second refresh bounded; maximum pool scaling remains for the player lifetime until owned client teardown."
+  },
+  "routes": [
+    {
+      "path": "tools/input_examples/routes/fallen_saber_shore_grottos.json",
+      "result": "First 257 m attempt rejected before write; ordinary east strafe reduced distance to 248.507 m, unchanged guard then passed the real 88\u2192120 crossing."
+    },
+    {
+      "path": "tools/input_examples/routes/fallen_saber_warsat_platform.json",
+      "result": "Guarded resident-120 upper rock and ordinary approach passed."
+    }
+  ],
+  "state_audit": {
+    "final_db_sha256": "f64126cafaaa60a357ad3d2a512303481490f60f4c59672967681a219039d9e7",
+    "earned_partial_instance": "fallen-saber-670970fb920eaf5f3521db7f8d6a2bd8",
+    "earned_partial_state_sha256": "ad9568237e2411245b24d1bcf4f666f9540ae3c53d209ad82f3b4b20a81f7cb9",
+    "download_milliseconds": 48390,
+    "completed": false,
+    "stats": {
+      "deaths": 0,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    },
+    "prior_instances_unchanged": 76,
+    "core_and_temporary_items_unchanged": true,
+    "planet_nodes_unchanged": true,
+    "prior_source_receipts_unchanged": 4,
+    "incomplete39069_objectives_unchanged": true,
+    "quick_check": "ok",
+    "foreign_key_failures": [],
+    "original_warsat_finals_unchanged": true,
+    "server_start_restored": true
+  },
+  "post_orbit_state": {
+    "actors": {},
+    "bunkerComplete": false,
+    "carryRecoveryRequests": {},
+    "carryRevisions": {},
+    "completed": false,
+    "downloadDeadline": 1792116938486,
+    "downloadMilliseconds": 48390,
+    "downloadSample": 1792116937486,
+    "interrupted": false,
+    "objects": {
+      "warsat_ghost": {
+        "authorityGeneration": 1,
+        "authorityInteractionRevision": 1,
+        "boundDead": false,
+        "generation": 1,
+        "hasLiveEntity": true,
+        "interactionAccepted": true,
+        "interactionActive": true,
+        "interactionRevision": 1,
+        "sequence": 2
+      }
+    },
+    "observationEpoch": 0,
+    "phase": "warsat",
+    "scene": "warsat",
+    "sceneEpoch": 2,
+    "shoreScanComplete": false,
+    "squads": {
+      "sq_fallen_warsat_wave1": {
+        "authorityGeneration": 1,
+        "cleared": false,
+        "generation": 1,
+        "sequence": 24
+      },
+      "sq_fallen_warsat_wave1_anchor": {
+        "authorityGeneration": 1,
+        "cleared": false,
+        "generation": 1,
+        "sequence": 19
+      }
+    },
+    "stats": {
+      "deaths": 0,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    },
+    "warsatComplete": false,
+    "warsatOccupied": true,
+    "warsatRevision": 1,
+    "warsatSequence": 3,
+    "warsatWave": 1
+  },
+  "orbit_image": "captures/rpcs3/analysis/20261015-saber-hud-fix/ordinary-orbit.jpg",
+  "orbit_image_sha256": "2c196a3701a15e9e4fdd732232a25405cc0aa71c802228c58c4d45a60b8be165",
+  "teardown": {
+    "custom_rpcs3ctl_stop": "stopped tracked owned PID35",
+    "rpcs3ctl_status": "no processes, RPCS3 not running",
+    "owned_client_container": "stopped",
+    "owned_server_container": "stopped",
+    "server_start_script": "restored"
+  },
+  "limits": [
+    "The initial occupied screenshot shows the title rather than digits; occupied-b and resumed-a/b show the countdown.",
+    "Source 205000 ms remained an occupied-download reconstruction in this candidate. Its pause/resume projection is validated, not its retail duration or maximum-deadline semantics.",
+    "Native ring fraction and objective countdown can be independent clocks. Their different displayed values do not by themselves demonstrate a capture bug.",
+    "Correct private objective/text source and timing semantics require offline review before another native acceptance run.",
+    "The first grey Director node was corrected by an authorized incomplete kind39069 starting quest fixture; no quest completion or mission progress was provisioned.",
+    "No strike ending, results or new reward credit was replayed. All four accepted Warsat receipts, core and native planet history are unchanged.",
+    "Player maximum health/shield was scaled 100\u00d7 with a 180-second refresh. Refresh expired before the Ghost/timer samples; maximum scaling persisted for the player lifetime through owned teardown.",
+    "Rendering artifacts and the persistent Level Up tutorial remain in the unaltered full-frame screenshots."
+  ],
+  "capture_native_source_contract": "captures/ps3/analysis/20261015-saber-capture-contract/native-source-contract.json",
+  "independent_correct_objective_negative": {
+    "sensor": "3e36929d:32:87",
+    "complete_envelope_and_schema_records": 5,
+    "active_phase_records": 0,
+    "meaning": "Candidate3 did not activate the actual private Warsat objective in this trial."
+  }
+}

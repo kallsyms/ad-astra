@@ -48,10 +48,26 @@ func capturedAmbientInputs(t *testing.T) []nativeAmbientInput {
 	return inputs
 }
 
+func resourcePublicationMetadata(list ResourceList) []string {
+	var result []string
+	for _, parent := range list.Parents {
+		result = append(result, fmt.Sprintf("parent type=%v key=%016x children=%d", parent.Type, parent.Key, len(parent.Children)))
+		for index, child := range parent.Children {
+			if index == 6 {
+				result = append(result, "remaining children omitted")
+				break
+			}
+			result = append(result, fmt.Sprintf("child token=%08x key=%016x bytes=%d", child.Token, child.Key, len(child.Body)))
+		}
+	}
+	return result
+}
+
 func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 	inputs := capturedAmbientInputs(t)
-	for _, name := range []string{"current", "foreign account", "stale generation", "uninitialized", "withdrawn", "other current", "primary disconnected", "acquired after kill"} {
+	for _, name := range []string{"current", "current delayed publication", "foreign account", "stale generation", "uninitialized", "withdrawn", "other current", "primary disconnected", "acquired after kill"} {
 		t.Run(name, func(t *testing.T) {
+			current := name == "current" || name == "current delayed publication"
 			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 			defer cancel()
 			main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
@@ -81,7 +97,7 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 				t.Fatal(err)
 			}
 			activity := main.activity
-			if name == "current" {
+			if current {
 				// This exact retained native receipt retired a resource absent from
 				// the current login. A physical drop must not re-emit its tombstone.
 				body, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native3-historical-claim.json")
@@ -104,13 +120,18 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 			var publishedMu sync.Mutex
 			var published []outboundMessage
 			var writers sync.WaitGroup
-			startWriter := func(session *Session) {
+			type initialPublication struct {
+				queued, written, release chan struct{}
+			}
+			startWriter := func(session *Session) initialPublication {
 				t.Helper()
 				if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{ID: session.id, AccountID: account.ID, CharacterID: character.ID, Kind: session.role}); err != nil {
 					t.Fatal(err)
 				}
 				session.outbound = make(chan outboundBatch, 64)
 				session.conn, session.cryptoReady, session.crypto = &missionLevelWriteConn{}, true, newSessionCryptoFromPlaintext(sessionPlaintext())
+				initial := initialPublication{make(chan struct{}), make(chan struct{}), make(chan struct{})}
+				var queuedOnce, writtenOnce sync.Once
 				writers.Add(1)
 				go func() {
 					defer writers.Done()
@@ -119,6 +140,21 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 						case <-ctx.Done():
 							return
 						case batch := <-session.outbound:
+							initialBatch := false
+							for _, message := range batch.messages {
+								if receipt := message.selectedPublication; receipt != nil && receipt.prepared != nil && receipt.prepared.initial {
+									initialBatch = true
+									break
+								}
+							}
+							if initialBatch && name == "current delayed publication" {
+								queuedOnce.Do(func() { close(initial.queued) })
+								select {
+								case <-ctx.Done():
+									return
+								case <-initial.release:
+								}
+							}
 							if session == main {
 								publishedMu.Lock()
 								published = append(published, batch.messages...)
@@ -132,13 +168,18 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 								t.Error("native publication write failed", err)
 								return
 							}
+							if initialBatch {
+								writtenOnce.Do(func() { close(initial.written) })
+							}
 						}
 					}
 				}()
+				return initial
 			}
 			startWriter(main)
 			defer func() { cancel(); writers.Wait() }()
 			sessions := map[int]*Session{}
+			initialPublications := map[int]initialPublication{}
 			var kills []Plaintext
 			var earlierFacts int
 			for _, input := range inputs {
@@ -165,7 +206,7 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 					if err := session.issueActivityServiceLease(nil); err != nil {
 						t.Fatal(err)
 					}
-					startWriter(session)
+					initialPublications[input.Connection] = startWriter(session)
 					sessions[input.Connection] = session
 				}
 				if session == nil {
@@ -202,16 +243,41 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 					session.mu.Unlock()
 				}
 				plain := Plaintext{ID: MsgSelectedAccountReq, Context: input.Context, Payload: payload}
-				if err := session.handleSelectedAccount(ctx, plain); err != nil && (input.Order < 2501 || name == "current" || name == "acquired after kill") {
+				if err := session.handleSelectedAccount(ctx, plain); err != nil && (input.Order < 2501 || current || name == "acquired after kill") {
 					t.Fatalf("actual native frame%d: %v", input.Order, err)
 				}
 				if input.Order == 2501 || input.Order == 2504 {
 					kills = append(kills, plain)
 				}
 				if request.Kind == SAJoinRequest {
-					// Declare the publisher tick, rather than synthesize Published,
-					// initialized, socket roles, Current or Ready/Started fields.
-					time.Sleep(selectedAccountPublicationInterval + 20*time.Millisecond)
+					session.mu.Lock()
+					auxiliary := session.selectedCore != nil && session.selectedCore.Role == SelectedAccountCurrentWorldStream
+					session.mu.Unlock()
+					if auxiliary {
+						initial := initialPublications[input.Connection]
+						if name == "current delayed publication" {
+							select {
+							case <-initial.queued:
+							case <-ctx.Done():
+								t.Fatal("initial auxiliary publication was not queued", ctx.Err())
+							}
+							select {
+							case <-initial.written:
+								t.Fatal("blocked initial publication reported a completed write")
+							default:
+							}
+							close(initial.release)
+						}
+						// Native packets after C03 must follow the actual initializer
+						// write, not an assumed timer deadline. Otherwise earlier kill
+						// 2500 can be rejected, moving its legitimate quest acquisition
+						// into the two later allocation-only reports under assertion.
+						select {
+						case <-initial.written:
+						case <-ctx.Done():
+							t.Fatal("initial auxiliary publication was not written", ctx.Err())
+						}
+					}
 				}
 			}
 			var facts, allocations int
@@ -222,7 +288,7 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 			if err := store.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM quest_loot_allocations WHERE character_id=?`, character.ID).Scan(&allocations); err != nil {
 				t.Fatal(err)
 			}
-			if name != "current" {
+			if !current {
 				wantFacts := 0
 				if name == "acquired after kill" {
 					wantFacts = 2
@@ -255,11 +321,11 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 				if message.msgID != MsgResourceList || err != nil || len(list.Parents) != 1 ||
 					list.Parents[0].Type != ResourceParentInvestment || list.Parents[0].Key != 0x400000000abad13f ||
 					len(list.Parents[0].Children) != 1 {
-					t.Fatal("physical allocation replayed unrelated inventory/history resources", list, err)
+					t.Fatalf("physical allocation replayed unrelated inventory/history resources: message=%04x bytes=%d parents=%d metadata=%v parse_error=%v", message.msgID, len(message.payload), len(list.Parents), resourcePublicationMetadata(list), err)
 				}
 				child := list.Parents[0].Children[0]
 				if child.Token != selectedCharacterSummaryChildToken || child.Key != 0x2000000011f35ec8 {
-					t.Fatal("physical allocation published a historical tombstone or foreign character", child)
+					t.Fatalf("physical allocation published a historical tombstone or foreign character: token=%08x key=%016x bytes=%d", child.Token, child.Key, len(child.Body))
 				}
 				spans, err := selectedFieldSpans(child.Body)
 				if err != nil {

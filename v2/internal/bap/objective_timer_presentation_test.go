@@ -17,8 +17,9 @@ func TestObjectiveTimerCapturedHiddenRunningRecord(t *testing.T) {
 			Bits       int    `json:"bits"`
 			PayloadHex string `json:"payload_hex"`
 		} `json:"record"`
-		ShowTimerValueBit  int `json:"show_timer_value_bit"`
-		PlayerMaskValueBit int `json:"player_mask_value_bit"`
+		ShowTimerValueBit      int `json:"show_timer_value_bit"`
+		PlayerMaskValueBit     int `json:"player_mask_value_bit"`
+		ObjectiveCountValueBit int `json:"objective_count_value_bit"`
 	}
 	blob, err := os.ReadFile("../../testdata/research/rpcs3/analysis/20261015-hud-countdown/shadow-hidden-running-objective.json")
 	if err != nil {
@@ -63,6 +64,18 @@ func TestObjectiveTimerCapturedHiddenRunningRecord(t *testing.T) {
 		if record.Bits != hidden.Bits || !bytes.Equal(record.Data, expected) {
 			t.Fatal("objective player selection changed another field or signed wire encoding", selection.mask)
 		}
+	}
+	counted := objective
+	counted.ObjectiveCount = resourcePointer(int32(1))
+	countRecord, err := counted.record(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	countExpected := bytes.Clone(captured)
+	countBit := fixture.ObjectiveCountValueBit + 31
+	countExpected[countBit/8] ^= 0x80 >> uint(countBit%8)
+	if countRecord.Bits != hidden.Bits || !bytes.Equal(countRecord.Data, countExpected) {
+		t.Fatal("integer HUD count changed a timer, player mask or another objective field")
 	}
 	// Native 003a6e38/003a72a4 consume this separate authority Boolean to
 	// request timer presentation. It is not the timer core's Running flag.
@@ -128,7 +141,7 @@ func TestShadowCallCountdownRequestsNativeTimerPresentation(t *testing.T) {
 
 func TestObjectiveTimerPresentationRetainsLegacyJSON(t *testing.T) {
 	var objective PlayerObjectiveState
-	if err := json.Unmarshal([]byte(`{"Unknown2C":true,"Unknown2C0":-2147483648}`), &objective); err != nil {
+	if err := json.Unmarshal([]byte(`{"Unknown2C":true,"Unknown2C0":-2147483648,"Unknown2C4":-2147483648,"Unknown38":{"Registry":622926557,"Family":4,"Index":41}}`), &objective); err != nil {
 		t.Fatal(err)
 	}
 	if objective.ShowTimer == nil || !*objective.ShowTimer {
@@ -136,6 +149,12 @@ func TestObjectiveTimerPresentationRetainsLegacyJSON(t *testing.T) {
 	}
 	if objective.PlayerMask == nil || *objective.PlayerMask != ObjectivePlayerMask(-2147483648) {
 		t.Fatal("legacy signed objective player mask was not decoded")
+	}
+	if objective.ObjectiveCount == nil || *objective.ObjectiveCount != -2147483648 {
+		t.Fatal("legacy signed objective count was not decoded")
+	}
+	if objective.ProgressSource == nil || *objective.ProgressSource != (SensorReference{0x25211add, 4, 41}) {
+		t.Fatal("legacy objective progress source was not decoded")
 	}
 	blob, err := json.Marshal(objective)
 	if err != nil {
@@ -151,6 +170,13 @@ func TestObjectiveTimerPresentationRetainsLegacyJSON(t *testing.T) {
 	if string(encoded["Unknown2C0"]) != "-2147483648" || encoded["PlayerMask"] != nil {
 		t.Fatal("field rename changed the legacy signed player mask", string(blob))
 	}
+	if string(encoded["Unknown2C4"]) != "-2147483648" || encoded["ObjectiveCount"] != nil {
+		t.Fatal("field rename changed the legacy signed objective count", string(blob))
+	}
+	var source SensorReference
+	if err := json.Unmarshal(encoded["Unknown38"], &source); err != nil || source != *objective.ProgressSource || encoded["ProgressSource"] != nil {
+		t.Fatal("field rename changed the legacy progress-source reference", string(blob), err)
+	}
 }
 
 func TestObjectiveTimerPresentationSparseUpdatePreservesPausedSample(t *testing.T) {
@@ -159,6 +185,8 @@ func TestObjectiveTimerPresentationSparseUpdatePreservesPausedSample(t *testing.
 	original.Phase = 3
 	original.ShowTimer = resourcePointer(true)
 	original.PlayerMask = resourcePointer(ObjectivePlayerMask(16))
+	original.ObjectiveCount = resourcePointer(int32(2))
+	original.ProgressSource = resourcePointer(SensorReference{0x25211add, 4, 41})
 	original.Timer = resourcePointer(ActivityTimerState{Running: false, MaxElapsedTicks: 2400,
 		ElapsedTicks: 600, RemainingTicks: 1800, SampleTick: 500, Rate: 1})
 	core := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{key: original}}
@@ -166,7 +194,7 @@ func TestObjectiveTimerPresentationSparseUpdatePreservesPausedSample(t *testing.
 		t.Fatal(err)
 	}
 	retained := core.MissionAuthority[key].(PlayerObjectiveState)
-	if retained.ShowTimer == nil || !*retained.ShowTimer || !reflect.DeepEqual(retained.PlayerMask, original.PlayerMask) || !reflect.DeepEqual(retained.Timer, original.Timer) {
+	if retained.ShowTimer == nil || !*retained.ShowTimer || !reflect.DeepEqual(retained.PlayerMask, original.PlayerMask) || !reflect.DeepEqual(retained.ObjectiveCount, original.ObjectiveCount) || !reflect.DeepEqual(retained.ProgressSource, original.ProgressSource) || !reflect.DeepEqual(retained.Timer, original.Timer) {
 		t.Fatal("sparse progress update resumed or hid the paused displayed timer", retained)
 	}
 }

@@ -113,8 +113,8 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		if next.Required == nil {
 			next.Required = old.Required
 		}
-		if next.Unknown38 == nil {
-			next.Unknown38 = old.Unknown38
+		if next.ProgressSource == nil {
+			next.ProgressSource = old.ProgressSource
 		}
 		if next.Unknown04 == nil {
 			next.Unknown04 = old.Unknown04
@@ -134,8 +134,8 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		if next.PlayerMask == nil {
 			next.PlayerMask = old.PlayerMask
 		}
-		if next.Unknown2C4 == nil {
-			next.Unknown2C4 = old.Unknown2C4
+		if next.ObjectiveCount == nil {
+			next.ObjectiveCount = old.ObjectiveCount
 		}
 		if next.Unknown2C8 == nil {
 			next.Unknown2C8 = old.Unknown2C8

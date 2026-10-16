@@ -14,14 +14,14 @@ func AuthoredStrikeScript(source string) string {
 	// Sources may declare variant policy before their final binder expression.
 	// Keep those declarations in the wrapper, then invoke that binder once.
 	source = strings.TrimSuffix(strings.TrimSpace(source), ";")
-	return missionCommonSource + "\n" + authoredStrikeCommonSource + `
+	return missionCommonScript(authoredStrikeCommonSource + `
 (function(ctx) {
     ctx.on("strike.actor.destroyed", function(event) {
         AuthoredStrikeCommon.observeDestruction(ctx.state, event);
     });
 ` + source + `
 (ctx);
-})`
+})`)
 }
 
 // AuthoredStrikeDefinition grants common cohort cleanup and carry refreshes.

@@ -1,0 +1,465 @@
+{
+  "format_version": 1,
+  "scope": "Read-only SABER source/native review. No gameplay, production edit, new ELF patch or live memory observation.",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "analysis_method": "Fresh bounded Capstone5.0.7 original-PPC decoding; prior read-only Ghidra receipts reused. No project query or modification in this follow-up.",
+  "source": {
+    "registry": "80cc2447",
+    "spawner": "3e36929d:4:121",
+    "placement_template": {
+      "tag": "80cc25d6",
+      "sha256": "7794889718f8d6baf754f660e76f3fa3e6bd846372eec4a8d75f51aaa93d06c0",
+      "arguments": [],
+      "interface_export": {
+        "guid": "d868ec81",
+        "hash_bucket": 236,
+        "export_index": 152,
+        "offset": 10368,
+        "unknown_00": 0,
+        "runtime_offset": 0,
+        "unknown_08": 0,
+        "native_class_reference": "808026f4",
+        "component_resource": "80aa856a",
+        "definition_view_offset": 888,
+        "interface_metadata": "80aaaa6d"
+      }
+    },
+    "receiver": {
+      "tag": "80aa856a",
+      "sha256": "77c5f657bfeaa72a928f6f98873d63519a1f0a36c859785ad886d9a265084b46",
+      "definition_offset": 512,
+      "flags_offset": 572,
+      "flags_hex": "00000000",
+      "duration_offset": 576,
+      "duration_seconds": 180,
+      "occupied_selectors": [
+        5,
+        6,
+        7,
+        7,
+        7,
+        7
+      ],
+      "empty_selector": 0
+    },
+    "private_objective": {
+      "key": "3e36929d:32:87",
+      "config": "80cc24fa",
+      "sha256": "363f0d61809482a93fd773eae855acef1ebbb97c6a696af57c623e7eab58fc13",
+      "text_row_offset": 1264,
+      "text_row_hex": "811c9dc5748ffb92c04ab88e811c9dc500030600",
+      "category": 3,
+      "mode": 6
+    },
+    "sequence_resources": [
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 94,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_update_time",
+        "name_fnv1": "a39d6c7c"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 95,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_update_time_generic",
+        "name_fnv1": "65b6ad7a"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 96,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_update_progress",
+        "name_fnv1": "b688ebd2"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 97,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_update_progress_generic",
+        "name_fnv1": "3b306ccc"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 98,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_ending_time",
+        "name_fnv1": "02853f32"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 99,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_ending_time_generic",
+        "name_fnv1": "36f8446c"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 100,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_ending_progress",
+        "name_fnv1": "59cbc788"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 101,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_ending_progress_generic",
+        "name_fnv1": "46386f5e"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 102,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_gold",
+        "name_fnv1": "a92e7ac3"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 103,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_gold_generic",
+        "name_fnv1": "7f30c889"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 104,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_silver",
+        "name_fnv1": "794a601e"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 105,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_silver_generic",
+        "name_fnv1": "fdfbf580"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 106,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_bronze",
+        "name_fnv1": "f363a1e1"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 107,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_bronze_generic",
+        "name_fnv1": "b5e9fd33"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 108,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_failure",
+        "name_fnv1": "94e55249"
+      },
+      {
+        "key": "3e36929d",
+        "variant": 5,
+        "index": 109,
+        "name": "pf_private_countdown_hive_shore.pf_preset.seq_warsat_complete_failure_generic",
+        "name_fnv1": "92abb7eb"
+      }
+    ],
+    "source_payload_hashes": [
+      {
+        "tag": "80cc2447",
+        "bytes": 10900,
+        "sha256": "081d0911f419c7ff27fdac3b2bea48ee3b5aa4b7fd6f076b94e052b525e38731"
+      },
+      {
+        "tag": "80cc24fa",
+        "bytes": 1453,
+        "sha256": "363f0d61809482a93fd773eae855acef1ebbb97c6a696af57c623e7eab58fc13"
+      },
+      {
+        "tag": "80cc24ff",
+        "bytes": 700,
+        "sha256": "4cbf98acc5e85ae1908e246eca3d7f112c10f702ac33ae157c4277132a0ddb06"
+      },
+      {
+        "tag": "80cc2501",
+        "bytes": 705,
+        "sha256": "6e7c28aed0893f1ae6cd236ffb9f939ba800a38416f3c9ee1c581822dd5c4b56"
+      },
+      {
+        "tag": "80cc2503",
+        "bytes": 709,
+        "sha256": "4715f1e56e1338b202db27bab43694a0a26c13186ea688d218b85d08c3171cb0"
+      },
+      {
+        "tag": "80cc2505",
+        "bytes": 705,
+        "sha256": "886fb123a52a1b2073ccc7eb956298579b624da2336252c3e5b78bb066d21bb1"
+      },
+      {
+        "tag": "80cc2507",
+        "bytes": 709,
+        "sha256": "d9bdaa2db31c6ae9104bfe70acd96636c264d06efff935b7eb7f82f8925ad685"
+      },
+      {
+        "tag": "80cc2509",
+        "bytes": 707,
+        "sha256": "200f3ac72b41844e2f9103d2db14b6d26d4fce1028c75d522e701caa597bfa57"
+      },
+      {
+        "tag": "80cc250f",
+        "bytes": 710,
+        "sha256": "52bf8cc1a132315f1da06e0d599af96ae2da8ec6e04ff239ed83161bbda6e5b1"
+      },
+      {
+        "tag": "80cc2532",
+        "bytes": 592,
+        "sha256": "caa83665157b97d21abaf59e5166e7605b7471da11150cbf4d53957c29f45f9d"
+      }
+    ]
+  },
+  "native_contract": {
+    "argument_application": "Receiver method11 record0136ee00 ->OPD018568e0 ->00397fa4 consumes808029fe.",
+    "sensed_registration": "Receiver method12 record0136ee10 ->OPD018568e8 ->003981c8. Same receiver/table as source HUD method19. Method13 record0136ee20 ->OPD018568f0 ->003983d0 receives ownership callback.",
+    "argument_identity": "PTR018f1fe8 ->BSS01bd5268 ->GUID088cf37f pair01379f10; matching GUID stored at011595ec, schema root01159628 is808029fe.",
+    "response_identity": "PTR018f1fec ->BSS01bd5278 ->GUID0f6aa7b4 pair0137a3e0; matching GUID stored at0115b6c4, schema root0115b700 is8080244d.",
+    "sensed_gate": "0039822c loads request type pointer.00398234..244 compares every current F4 dynamic argument schema against its native handle; nonmatches advance64 bytes. No matching808029fe means no capture response. Match fills stack70 ownerTeam/holdReset/resetRevision/ownerResetRevision/fraction; response appended only within capacity3.",
+    "sensed_fields": "00398248..268 reads receiver+20 OwnerTeam,+31 HoldReset,+38 ResetRevision,+34 OwnerResetRevision.0039826c..2d0 computes clamped1-remaining/configured fraction.003982b8 resolves8080244d.",
+    "terminal": "00397bf8..c08 tests intrinsic timer zero. With source definition+3c flags0,00397d64..d6c calls ownership callback using capturing team.003983d0 restores configured time, clears capturingteam, storesOwnerTeam, then updates occupancy. Therefore terminal fraction need not remain100 and is not a completion witness.",
+    "objective_clock": "F32/schema80802a1b owns a separate80800ab3 core.003a72a4..003a7dac samples it for HUD digits; expiry can present0 without hiding/changing objective. No capture terminal is inferred from this display clock.",
+    "capture_duration_limit": "180 seconds is installed receiver default.00396668 can override it from typed global8080000f key01aa9500; live SABER override value was not sampled."
+  },
+  "existing_evidence": [
+    {
+      "path": "captures/rpcs3/analysis/20261015-hud-presentation-audit/saber/progress-interface-static.json",
+      "sha256": "e79c25c8065e07372118a79db6c6a4ee04f1de1dae78500ebd4a7c1c247037a6"
+    },
+    {
+      "path": "captures/ps3/analysis/20261015-warsat-progress/native-contract.json",
+      "sha256": "d38da26f8d0d71666a37d230cf49716637189e6389a452294b44238f0166729f"
+    },
+    {
+      "path": "captures/ps3/analysis/20261015-warsat-progress/native-contract.txt",
+      "sha256": "5289a0fb49bfd4f9bcbc68feaa91002447c03d2eca12aaa514bec0c39cc7b712"
+    },
+    {
+      "path": "captures/ps3/analysis/20261015-guardians-linked/progress-source-native.json",
+      "sha256": "4bf998d38c36be7072e3ae82ba6ebb72538d2dd2864b8f74f85109c85e060ab0"
+    },
+    {
+      "path": "captures/ps3/analysis/20261015-hud-countdown/native-evidence.json",
+      "sha256": "299245b6eb4e7e8beb057be34eaf3e535c03194f1d15ea146e2c16d18c4a3515"
+    }
+  ],
+  "static_ranges": [
+    {
+      "purpose": "Capture argument BSS/GUID pair",
+      "address": "01379f10",
+      "bytes": "01bd5268088cf37f",
+      "bytes_sha256": "c421e53451c9c2ba33e88656d3bf10c299f7c16017ed2f30d2ef1424451168ca"
+    },
+    {
+      "purpose": "Capture response BSS/GUID pair",
+      "address": "0137a3e0",
+      "bytes": "01bd52780f6aa7b4",
+      "bytes_sha256": "551dc996d78c17517713e486b163aa61ae5258b890315370b9c23fb41cd41df8"
+    },
+    {
+      "purpose": "Capture argument type descriptor and schema root",
+      "address": "011595e0",
+      "bytes": "00000000000000000000011c088cf37f00000000ffffffff00000018040000000000040000103c100000000000000000001358fc000c7ef40000000c808000508080010a00000005808029fe0000001800000018000000000000000000000000",
+      "bytes_sha256": "628e67d52e948031083c4b840d845311986f9ac84ec9fa9807d2186d23b0b31d"
+    },
+    {
+      "purpose": "Capture response type descriptor and schema root",
+      "address": "0115b6b8",
+      "bytes": "00000000000000000000011c0f6aa7b400000000ffffffff00000010040000000000040000003c00000000000000000000000000000000000000000c808000508080010a000000058080244d0000001000000010000000010000000000000000",
+      "bytes_sha256": "9dc75b1336b34681c1e46b9d0ce5aad153c4f2c24de6a35a0b5468dc58643c0b"
+    },
+    {
+      "purpose": "Receiver global/request/response type pointers",
+      "address": "018f1fe4",
+      "bytes": "01bd524801bd526801bd5278",
+      "bytes_sha256": "b3d3f6db093839b4305e8294ae3fdd9052dddbe5a050ca2b09a783ee11e958c3"
+    },
+    {
+      "purpose": "Capture receiver method11 application/method12 sense/method13 owner callback",
+      "address": "0136ee00",
+      "bytes": "018568e0000000005b93793802000000018568e8000000005b93793802000000018568f000000000a134c3bf01000000",
+      "bytes_sha256": "c72c3c18d3d9da329fd4609bdcfb56ff9172e83947bda152beb2931e7d7b0a2c"
+    },
+    {
+      "purpose": "Application/sense/owner OPDs",
+      "address": "018568e0",
+      "bytes": "00397fa401891798003981c801891798003983d001891798",
+      "bytes_sha256": "49723440a9fa34ec73115a0be5639ece3b6ea30068db5afd92bc8d08c31bb633"
+    }
+  ],
+  "instruction_ranges": [
+    {
+      "purpose": "Capture sense requires matching typed808029fe request; then fills response and appends8080244d",
+      "start": "00398214",
+      "end_exclusive": "003983c0",
+      "bytes_sha256": "6255419bdb19bab0ce529aacca1c3562737d5fea32d4ae579133d0460fd39c37",
+      "instructions": [
+        "00398214 3ce0018f lis r7, 0x18f",
+        "00398218 81040000 lwz r8, 0(r4)",
+        "0039821c 39200000 li r9, 0",
+        "00398220 60860000 ori r6, r4, 0",
+        "00398224 613e0000 ori r30, r9, 0",
+        "00398228 2c080000 cmpwi r8, 0",
+        "0039822c 80e71fe8 lwz r7, 0x1fe8(r7)",
+        "00398230 40810190 ble 0x3983c0",
+        "00398234 80660010 lwz r3, 0x10(r6)",
+        "00398238 80870000 lwz r4, 0(r7)",
+        "0039823c 7c641810 subfc r3, r4, r3",
+        "00398240 2c030000 cmpwi r3, 0",
+        "00398244 408200a4 bne 0x3982e8",
+        "00398248 889d0031 lbz r4, 0x31(r29)",
+        "0039824c 80bd0038 lwz r5, 0x38(r29)",
+        "00398250 307d0028 addic r3, r29, 0x28",
+        "00398254 98810071 stb r4, 0x71(r1)",
+        "00398258 889d0020 lbz r4, 0x20(r29)",
+        "0039825c 80dd0034 lwz r6, 0x34(r29)",
+        "00398260 90a10074 stw r5, 0x74(r1)",
+        "00398264 90c10078 stw r6, 0x78(r1)",
+        "00398268 98810070 stb r4, 0x70(r1)",
+        "0039826c 4beed47d bl 0x2856e8",
+        "00398270 7c6307b4 extsw r3, r3",
+        "00398274 f8610018 std r3, 0x18(r1)",
+        "00398278 63a30000 ori r3, r29, 0",
+        "0039827c c8210018 lfd f1, 0x18(r1)",
+        "00398280 fc200e9c fcfid f1, f1",
+        "00398284 ffe00818 frsp f31, f1",
+        "00398288 4bffe3e1 bl 0x396668",
+        "0039828c 7c6307b4 extsw r3, r3",
+        "00398290 f8610018 std r3, 0x18(r1)",
+        "00398294 3c600030 lis r3, 0x30",
+        "00398298 38638320 addi r3, r3, -0x7ce0",
+        "0039829c c0230000 lfs f1, 0(r3)",
+        "003982a0 c8410018 lfd f2, 0x18(r1)",
+        "003982a4 fc40169c fcfid f2, f2",
+        "003982a8 c0630004 lfs f3, 4(r3)",
+        "003982ac 3c60018f lis r3, 0x18f",
+        "003982b0 63e60000 ori r6, r31, 0",
+        "003982b4 fc401018 frsp f2, f2",
+        "003982b8 80831fec lwz r4, 0x1fec(r3)",
+        "003982bc ec5f1024 fdivs f2, f31, f2",
+        "003982c0 ec411028 fsubs f2, f1, f2",
+        "003982c4 fc4218ae fsel f2, f2, f2, f3",
+        "003982c8 ec620828 fsubs f3, f2, f1",
+        "003982cc fc23106e fsel f1, f3, f1, f2",
+        "003982d0 d021007c stfs f1, 0x7c(r1)",
+        "003982d4 83bf0000 lwz r29, 0(r31)",
+        "003982d8 80840000 lwz r4, 0(r4)",
+        "003982dc 2c1d0000 cmpwi r29, 0",
+        "003982e0 4181001c bgt 0x3982fc",
+        "003982e4 48000038 b 0x39831c",
+        "003982e8 31290001 addic r9, r9, 1",
+        "003982ec 30c60040 addic r6, r6, 0x40",
+        "003982f0 7c094000 cmpw r9, r8",
+        "003982f4 4180ff40 blt 0x398234",
+        "003982f8 480000c8 b 0x3983c0",
+        "003982fc 80660010 lwz r3, 0x10(r6)",
+        "00398300 7c641810 subfc r3, r4, r3",
+        "00398304 2c030000 cmpwi r3, 0",
+        "00398308 41820014 beq 0x39831c",
+        "0039830c 33de0001 addic r30, r30, 1",
+        "00398310 30c60040 addic r6, r6, 0x40",
+        "00398314 7c1ee800 cmpw r30, r29",
+        "00398318 4180ffe4 blt 0x3982fc",
+        "0039831c 7c1ee800 cmpw r30, r29",
+        "00398320 4082001c bne 0x39833c",
+        "00398324 3bc0ffff li r30, -1",
+        "00398328 2c1d0003 cmpwi r29, 3",
+        "0039832c 40800010 bge 0x39833c",
+        "00398330 307d0001 addic r3, r29, 1",
+        "00398334 63be0000 ori r30, r29, 0",
+        "00398338 907f0000 stw r3, 0(r31)",
+        "0039833c 2c1effff cmpwi r30, -1",
+        "00398340 41820080 beq 0x3983c0",
+        "00398344 7bc33664 sldi r3, r30, 6",
+        "00398348 3ce00189 lis r7, 0x189",
+        "0039834c 7c7f1814 addc r3, r31, r3",
+        "00398350 7c856e70 srawi r5, r4, 0xd",
+        "00398354 78660020 clrldi r6, r3, 0x20",
+        "00398358 54a874be srwi r8, r5, 0x12",
+        "0039835c 610803ff ori r8, r8, 0x3ff",
+        "00398360 90860010 stw r4, 0x10(r6)",
+        "00398364 7d052838 and r5, r8, r5",
+        "00398368 80c76d50 lwz r6, 0x6d50(r7)",
+        "0039836c 548404fe clrlwi r4, r4, 0x13",
+        "00398370 54a53032 slwi r5, r5, 6",
+        "00398374 30630010 addic r3, r3, 0x10",
+        "00398378 80c60000 lwz r6, 0(r6)",
+        "0039837c 78630020 clrldi r3, r3, 0x20",
+        "00398380 7ca62814 addc r5, r6, r5",
+        "00398384 78a50020 clrldi r5, r5, 0x20",
+        "00398388 30630010 addic r3, r3, 0x10",
+        "0039838c 80c50030 lwz r6, 0x30(r5)",
+        "00398390 7c8431d6 mullw r4, r4, r6",
+        "00398394 80c50010 lwz r6, 0x10(r5)",
+        "00398398 80a50034 lwz r5, 0x34(r5)",
+        "0039839c 7cc62014 addc r6, r6, r4",
+        "003983a0 30810070 addic r4, r1, 0x70",
+        "003983a4 78c70020 clrldi r7, r6, 0x20",
+        "003983a8 80e70008 lwz r7, 8(r7)",
+        "003983ac 7ce52838 and r5, r7, r5",
+        "003983b0 7ca53010 subfc r5, r5, r6",
+        "003983b4 78a50020 clrldi r5, r5, 0x20",
+        "003983b8 80a50010 lwz r5, 0x10(r5)",
+        "003983bc 48605fc5 bl 0x99e380"
+      ]
+    },
+    {
+      "purpose": "Intrinsic capture terminal tests zero independently of F32 clock",
+      "start": "00397bf8",
+      "end_exclusive": "00397c10",
+      "bytes_sha256": "8e8582e8782c1f2d2a75c21a25ff5582e4944c36082496c8d4d077fa84373e08",
+      "instructions": [
+        "00397bf8 63e30000 ori r3, r31, 0",
+        "00397bfc 4beedb55 bl 0x285750",
+        "00397c00 2c030000 cmpwi r3, 0",
+        "00397c04 8bfd0021 lbz r31, 0x21(r29)",
+        "00397c08 41820168 beq 0x397d70",
+        "00397c0c 38600000 li r3, 0"
+      ]
+    },
+    {
+      "purpose": "Source flag selects ordinary capturing-team ownership callback",
+      "start": "00397d30",
+      "end_exclusive": "00397d70",
+      "bytes_sha256": "74901c9fbecfcfa3564358402378f09137fa2e53ea800c3c1aa439ae425c679e",
+      "instructions": [
+        "00397d30 8863003c lbz r3, 0x3c(r3)",
+        "00397d34 5463f7fe rlwinm r3, r3, 0x1e, 0x1f, 0x1f",
+        "00397d38 2c030000 cmpwi r3, 0",
+        "00397d3c 41820028 beq 0x397d64",
+        "00397d40 887d0020 lbz r3, 0x20(r29)",
+        "00397d44 7c630774 extsb r3, r3",
+        "00397d48 30630002 addic r3, r3, 2",
+        "00397d4c 2c030000 cmpwi r3, 0",
+        "00397d50 41820014 beq 0x397d64",
+        "00397d54 30610080 addic r3, r1, 0x80",
+        "00397d58 3880fffe li r4, -2",
+        "00397d5c 4befa155 bl 0x291eb0",
+        "00397d60 48000010 b 0x397d70",
+        "00397d64 7fe40774 extsb r4, r31",
+        "00397d68 30610080 addic r3, r1, 0x80",
+        "00397d6c 4befa145 bl 0x291eb0"
+      ]
+    }
+  ],
+  "policy_limits": [
+    "No authored server script for SABER maxdeadline, initial value, pause/resume or expiry explosion was recovered by this bounded client-package/native review. Named update_time/update_progress/complete_failure sequences are presentation resources, not reconstructed server policy.",
+    "Current205000 occupied-time completion is server reconstruction. This review does not promote205000 to an authored deadline or replace it by the180-second receiver default.",
+    "No native SABER capture-sense acceptance is claimed by this read-only review; actual current-generation8080244d ownership feedback must be joined to a legitimate terminal trial."
+  ],
+  "retail_independent_deadline": {
+    "receipt": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-independent-deadline.json",
+    "receipt_sha256": "b4ff4ee5449aaff09b82f2a95dc8f8d9c25c7990d0a307822e833c214de91193",
+    "independently_viewed_frame": "captures/rpcs3/analysis/20261015-saber-hud-fix/retail-saber-270s.jpg",
+    "observed": "Center capture100 and Defend the Warsat0:53 in the same frame; following280s nominal frame Open the Bunker. Exact seek timing/platform/patch/initialdeadline/emptyoccupancy behavior remain unqualified."
+  }
+}

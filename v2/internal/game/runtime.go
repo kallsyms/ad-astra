@@ -19,17 +19,17 @@ import (
 //go:embed scripts/restoration.js
 var restorationSource string
 
-var RestorationScript = missionCommonSource + "\n" + restorationSource
+var RestorationScript = missionCommonScript(restorationSource)
 
 //go:embed scripts/dark_within.js
 var darkWithinSource string
 
-var DarkWithinScript = missionCommonSource + "\n" + darkWithinSource
+var DarkWithinScript = missionCommonScript(darkWithinSource)
 
 //go:embed scripts/guardian.js
 var guardianSource string
 
-var GuardianScript = missionCommonSource + "\n" + guardianSource
+var GuardianScript = missionCommonScript(guardianSource)
 
 type Event struct {
 	ID   string         `json:"event_id"`

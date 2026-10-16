@@ -6,7 +6,7 @@ installed source sites, their scenario/map identity, source object/squad/task
 controllers, placements, and source hashes. `tools/package_public_events.py`
 exports this contract from verified encounter graphs. The compact verification
 receipt is `v2/testdata/research/ps3/analysis/20261015-sleeper/warsat-source-contract.json`.
-No capture packet or client-submitted arbitrary occurrence ID determines credit.
+No replay packet or client-submitted arbitrary occurrence ID determines credit.
 
 Cosmodrome public areas bind authored auxiliary activity sockets; Moon/Mars use
 unbound ambient managers. Both dispatch paths route only authenticated current-world
@@ -15,20 +15,25 @@ The cold C03 regression derives publication and ownership through the real adapt
 and the existing startup regression protects the primary route.
 
 A source Ghost interaction starts defense only in the actual owned Current and
-live object generation. Qualified native ring reports determine presence;
-progress uses elapsed owned traffic time and pauses outside. Presence reported
-before Ghost start can be retained ephemerally, but earns no deployment time.
-Ownership changes, scene departure and traffic gaps clear that presence. Stored
-checkpoints restore the event lifecycle and original completion time, never a
-claim that the returning player is inside the ring. Frozen publication rows and
-cohort identity survive failed writes without allocating another occurrence.
+live object generation. Typed `0x808029fe` capture arguments hold the native
+receiver in reset during deployment, then release it once at Ghost start.
+The reset revision is `2*occurrence` while held and `2*occurrence+1` during
+defense; stable publications and waves retain the revision. Native feedback
+owns capture progress and completion. Stored checkpoints preserve lifecycle,
+historical progress and original completion time, while transient ownership
+proof and ring presence are qualified again. Frozen publication rows and cohort
+identity survive failed writes without allocating another occurrence.
 
-The selected defaults are reconstructed: first deployment30s after owned scene
-initialization, a60s Ghost window, a240s defense deadline requiring180s occupied,
-then10min before the next scene site. Source enemy squads and AI controllers are
-reused; their wave cadence and routing policy are reconstructed. Retail guides
-support the deployment/defense shape but do not establish these exact rates or
-schedule. These are explicit server policy, not recovered retail constants.
+Scheduling is reconstructed: deployment 30 seconds after owned scene
+initialization, a 60-second Ghost window, a 240-second defense deadline, then
+10 minutes before the next scene site. Installed component `0x80aa856a` supplies
+180 seconds of native capture time. Its source selectors resolve to rates
+1.0 / 1.25 / 1.5 / 1.5 / 1.5 / 1.5 for one through six contacts, and zero
+when empty; native effective occupancy also excludes missing or associated
+player objects and pauses contested teams. The server does not reconstruct a
+second clock from F28 occupancy. Source enemy squads and AI controllers are
+reused; wave tiers and routing remain policy. Solo native acceptance does not
+establish cooperative public-world transport.
 
 Successful participation calls the atomic original-core reward lane. It binds
 patrol planet, owned instance, canonical source occurrence and original terminal
@@ -63,8 +68,81 @@ showed deployment 0:31→0:21 and, after real Ghost interaction, defense 3:58→
 against unchanged original deadlines. Core ownership and all three earned
 receipts were preserved. Compact comparison is
 `captures/rpcs3/analysis/20261015-hud-countdown-warsats/positive-observations.json`
-and its negative sibling. The adjacent Guardians Linked:0 counter remains
-unqualified; no full HUD parity or direct live runtime+404 observation is claimed.
+and its negative sibling. No direct live runtime+404 observation is claimed.
+
+F32 `ObjectiveCount` is a separate integer at native +0x2c4 (legacy JSON
+`Unknown2C4`), independent of `PlayerMask` and the adjacent +0x2c8 float. Its
+typed HUD property and the separately recovered Guardians Linked caption are in
+`captures/ps3/analysis/20261015-guardians-linked/native-evidence.json`.
+`captures/rpcs3/analysis/20261015-warsat-linked-players/native-f28-count-negative.json`
+retains the original C06 reporting count 1 while the previous HUD showed 0.
+
+The objective binds `ProgressSource` (native +0x38, legacy JSON `Unknown38`) to
+its actual family 4 Warsat spawner. All 13 installed sites export the same
+native progress interface through their object templates; the source joins are
+in `captures/ps3/analysis/20261015-guardians-linked/warsat-progress-source.json`.
+Native callback `00399120` supplies mode 6, fractional progress and the population
+count of the object's filtered contact mask to the dynamic HUD argument, which
+refreshes during a stable defense phase. Its contact mask is independent of
+the F32 `PlayerMask` timer recipient gate. The separate +0x2c4 integer property
+is latched on objective identity, phase or text-row rebuild; the server leaves
+it zero for Warsats. The native source path is in
+`captures/ps3/analysis/20261015-guardians-linked/progress-source-native.json`.
+
+The targeted solo Moon check displayed Guardians Linked 0→1→0→1 for ordinary
+ring crossings, aligned with fresh F28 counts. `ProgressSource` remained
+`25211add:4:41` and +0x2c4 stayed 0. The same defense deadline produced countdown
+3:53 / 3:46 / 3:39 / 3:32. This accepts the shared source contract on one native
+Moon site; the other 12 bindings have installed-source and static coverage.
+The compact accepted receipt is
+`captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json`.
+Ordinary Orbit exit and owned teardown preserved all three earned receipts,
+core and history; no full defense/reward flow was repeated.
+
+The failed earlier candidate remains a useful negative: ordinary F28 counts and
+F32 +0x2c4 values followed 0→1→0→1 while all four Guardians Linked frames stayed
+0. The defense phase, original deadline and timer stayed coherent; outside
+progress paused and inside progress advanced. See
+`captures/rpcs3/analysis/20261015-warsat-linked-players/counter-publication-negative.json`.
+That candidate's server aggregate and count-only publication policy was removed.
+
+Typed `0x8080244d` source feedback provides OwnerTeam, held reset, accepted
+reset revisions and an optional four-bit fraction. Current progress must match
+the published live generation, occurrence, reset authority and owned scene.
+Success additionally requires a nonlocal-owner baseline followed by ownership
+of the admitted character's actual published native team, before the original
+defense deadline. Fraction code 15 cannot substitute for that transition; the
+native ownership callback can reset the fraction to zero at success.
+
+The fraction uses the recovered endpoint-preserving real32 codec: codes 0 and
+15 decode to 0 and 1; interior codes decode to `(code-0.5)/14`. Each interior
+bin spans about 7.14 percentage points. Server `Percent` is its representative,
+subject also to report age; the visible ring reads exact native remaining time
+through `ProgressSource`. Waves require the bin lower bound `(code-1)/14`, so
+the representative cannot promote a wave early. Legacy `progress_millis`
+retains historical high-water estimates separately from current progress and
+never authorizes success. No exact partial-native timer restore was recovered:
+a fresh returning entity can start at zero while that history remains retained.
+Traffic gaps and retries accrue no independent capture time. Frozen output
+retains the first qualified baseline and terminal in order with the original
+receive time; replaced admissions discard transient proof. F28 reports continue
+to qualify ephemeral ring presence, with no elapsed download calculation.
+
+The final solo Moon trial held native capture at exactly zero through two
+pre-Ghost contact samples, released reset revision 2→3 on the real interaction,
+and observed ordinary out/in crossings with native rate 0→1→0→1. Stable waves
+left revision 3 unchanged. Native OwnerTeam changed -2→0 at generation 1;
+the server froze completion 275 ms before the original defense deadline and
+issued one empty receipt because the planet component was already earned.
+All three prior receipts, 26 prior event snapshots, core/items and earned native
+planet nodes remained unchanged. Ordinary Orbit return and owned teardown
+completed. No live code 15 was observed; its noncompletion is behavior-tested.
+Compact proof is
+`captures/rpcs3/analysis/20261015-warsat-progress/native-progress-positive.json`;
+source, codec and terminal instructions are under
+`captures/ps3/analysis/20261015-warsat-progress/`. Native acceptance used
+candidate 3; the subsequent offline change corrects only fraction estimates
+and conservative wave thresholds, with no reset, duration or terminal change.
 
 Guarded routes use independently measured loaded floors. The Warsat physically
 lands and can crush or displace the player; wait outside its footprint until

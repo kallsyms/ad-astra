@@ -1,0 +1,49 @@
+{
+  "format_version": 1,
+  "scope": "Installed PS3 1.24 private SABER Warsat HUD row, separate from the scenario Decrypt Access Codes / Self-Destruct Timer controller. This fixture does not establish capture completion or timer duration policy.",
+  "registry": {
+    "tag": "80cc2447",
+    "sha256": "081d0911f419c7ff27fdac3b2bea48ee3b5aa4b7fd6f076b94e052b525e38731",
+    "key": "3e36929d",
+    "bank_field_offset": 24,
+    "bank": "80cc244d"
+  },
+  "bank": {
+    "tag": "80cc244d",
+    "sha256": "a4403a2439ce76160b4212d5a7d0a93b773d4779b65b46d7d17ae5acc9152fe3",
+    "english_field_offset": 12,
+    "english": "80cc3e08",
+    "english_sha256": "e15aa78ea6941059f42a523fe4adc855dc3dcc5bcdd0b0a6601fc8d2e0cfbd2a"
+  },
+  "config": {
+    "tag": "80cc24fa",
+    "sha256": "363f0d61809482a93fd773eae855acef1ebbb97c6a696af57c623e7eab58fc13",
+    "bytes": 1453,
+    "sensor": "3e36929d:32:87",
+    "name": "pf_private_countdown_hive_shore.pf_preset.po_event_countdown",
+    "definition_offset": 1124,
+    "category_field_offset": 76,
+    "category": 3,
+    "text_row_offset": 1264,
+    "text_row_hex": "811c9dc5748ffb92c04ab88e811c9dc500030600",
+    "text_row_count": 1,
+    "native_progress_mode": 6
+  },
+  "localized": {
+    "811c9dc5": "",
+    "748ffb92": "Defend the Warsat",
+    "c04ab88e": "Stay near the Warsat to prepare it for transmat."
+  },
+  "selected_package": {
+    "name": "ps3_cosmo_activities_activity_0261_5.pkg",
+    "entry": "609:04fa",
+    "block": 22,
+    "block_offset": 60320
+  },
+  "source_join": "Fresh Linux tag_meta extraction from the registered update package view; registry +18 joins its local bank and bank +0c joins English. Category3 bypasses the category1/5 reserved-GROUP timer eligibility gate.",
+  "limits": [
+    "The source row names the heading/description and has an empty separate timer label.",
+    "The previous scenario objective remains explicitly inactive on all projections and completion.",
+    "Clock/capture relation is investigated separately; no205-to180 policy inference follows from a timer and capture fraction being visible together."
+  ]
+}

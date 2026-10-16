@@ -36,11 +36,11 @@ func checkFallenSaberCompletion(t *testing.T, definition game.Definition, sleepe
 	send("strike.monitor", map[string]any{"name": "warsat_ring", "sequence": 1, "count": 1, "atUnixMilli": 1000})
 	send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 206000})
 	phase("warsat_await_ghost")
-	send("strike.object", map[string]any{"name": "warsat_ghost", "sequence": 1,
+	send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "sequence": 1,
 		"generation": 2, "authorityGeneration": 2, "authorityInteractionRevision": 1,
-		"authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true, "atUnixMilli": 1000})
+		"authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
 	phase("warsat")
-	send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 206000})
+	earnSaberCapture(send)
 	phase("shore_scan")
 	send("strike.scene.ready", map[string]any{"id": "bunker"})
 	phase("shore_scan")
@@ -124,7 +124,7 @@ func TestFallenSaberDownloadPausesOutsideRingAndAfterReconnect(t *testing.T) {
 	runtime, send := authoredMissionTrial(t, game.FallenSaberDefinition())
 	send("activity.ready", nil)
 	send("strike.scene.ready", map[string]any{"id": "warsat"})
-	send("strike.object", map[string]any{"name": "warsat_ghost", "sequence": 1,
+	send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "sequence": 1,
 		"generation": 2, "authorityGeneration": 2, "authorityInteractionRevision": 1,
 		"authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
 	send("strike.monitor", map[string]any{"name": "warsat_ring", "sequence": 1, "count": 1, "atUnixMilli": 1000})
@@ -155,7 +155,7 @@ func TestFallenSaberWarsatGhostRetryRequiresFreshInactiveAuthority(t *testing.T)
 	send("activity.ready", nil)
 	send("strike.scene.ready", map[string]any{"id": "warsat"})
 	send("strike.checkpoint.retry", map[string]any{"scene": "warsat", "epoch": 2})
-	interaction := map[string]any{"name": "warsat_ghost", "epoch": 2, "sequence": 1,
+	interaction := map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "epoch": 2, "sequence": 1,
 		"generation": 3, "authorityGeneration": 3, "authorityInteractionRevision": 1,
 		"authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true}
 	send("strike.object", interaction)

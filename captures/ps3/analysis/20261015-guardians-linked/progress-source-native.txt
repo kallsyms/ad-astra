@@ -1,0 +1,39 @@
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Bounded Ghidra12.0.4 -readOnly -noanalysis, temporary changes discarded. Original PPC and joins qualify conclusions; see progress-source-native.json.
+
+normalize 00399128 old=489ff9b1 target=00d98ad8
+normalize 0039912c old=489ff9f9 target=00d98b24
+FUNCTION 00399120 END 00399260
+
+void inspect_00399120(int param_1,int param_2)
+
+{
+  uint uVar1;
+  ulonglong uVar2;
+  longlong lVar3;
+  int iVar4;
+  double dVar5;
+  double dVar6;
+
+  dVar6 = (double)DAT_0003b5c0;
+  *(undefined1 *)(param_2 + 0x26) = 6;
+  uVar1 = *(uint *)(param_1 + 0x24);
+  *(undefined4 *)(param_2 + 0x2c) = 0x3f800000;
+  uVar2 = ((ulonglong)(uVar1 >> 1) & 0x55555555) + ((ulonglong)uVar1 & 0x55555555);
+  uVar2 = ((uVar2 << 0x20) >> 0x22 & 0x33333333) + (uVar2 & 0x33333333);
+  uVar2 = ((uVar2 << 0x20) >> 0x24 & 0xf0f0f0f) + (uVar2 & 0xf0f0f0f);
+  lVar3 = ((uVar2 << 0x20) >> 0x28 & 0xff00ff) + (uVar2 & 0xff00ff);
+  *(uint *)(param_2 + 0x30) = (uint)(ushort)((ulonglong)lVar3 >> 0x10) + ((uint)lVar3 & 0xffff);
+  if ((0x1f < *(byte *)(param_1 + 0x20)) || (*(char *)(param_1 + 0x21) != -1)) {
+    iVar4 = FUN_002856e8(param_1 + 0x28);
+    dVar5 = (double)(longlong)iVar4;
+    iVar4 = func_0x00396668(param_1);
+    dVar6 = (double)(float)(dVar6 - (double)(float)(dVar5 / (double)(longlong)iVar4));
+  }
+  *(float *)(param_2 + 0x28) = (float)dVar6;
+  FUN_00d98b74(1);
+  return;
+}
+
+
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)

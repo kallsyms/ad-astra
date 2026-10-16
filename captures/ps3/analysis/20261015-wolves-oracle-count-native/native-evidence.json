@@ -1,0 +1,830 @@
+{
+  "format_version": 1,
+  "scope": "Read-only installed Oracle mode1 objective progress and native property contract. No implementation, emulator controls or native writes.",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "source": {
+    "config": "80fe7bad",
+    "sha256": "407782a016bc82c27309a7b153185e0bd9eca0d00b8f7b6fce9b1901888cbaa3",
+    "sensor": "38ad3280:32:20",
+    "name": "phase_raid_bridge.kill_captain_generic_objective._player_objective",
+    "category": 0,
+    "text_row_hex": "069c0f73149fbd53149fbd53811c9dc500020100",
+    "mode": 1,
+    "source_fixture": "v2/internal/bap/testdata/wolves-gambit-hud-source.json"
+  },
+  "contract": {
+    "fallback": "003a7b9c..003a7bf0 reads authored row+12 as mode and converts signed runtime+140 Completed and+144 Required to float HUD+28/+2c. Null ProgressSource does not prevent mode1 count progress.",
+    "stable_refresh": "007659c8 copies HUD+28/+2c to selected-provider+34/+38 each update;00814edc stable-phase branch copies these to objective-widget+d4/+d8. See retained native-hud-data-path.txt and Guardians Linked refresh-evidence.json.",
+    "current_property": "Token8a098af162c40062 descriptor018aff88 ->callback OPD01870a78 ->00fd6994 ->member018afc98 ->getter OPD01870900 ->00fd5ef8(lfs f1,0xd4(r3)). Callback stfs f1,0x70(r1), invokes00e96164 floating-value writer.",
+    "required_property": "Token847b03e29123ccde descriptor018affb8 ->callback OPD01870a80 ->00fd6a08 ->member018afca0 ->getter OPD01870908 ->00fd5f00(lfs f1,0xd8(r3)), same floating-value writer.",
+    "separate_dynamic_integer": "Token781f05e5a49a8728 descriptor018affe8 ->callback OPD01870a88 ->00fd6a7c ->member018afca8 ->getter OPD01870910 ->00fd5f08(lwz r3,0xdc(r3)); callback stores integer and invokes00e967fc. This is distinct from mode1 current/required floats.",
+    "mode1_effect": "008154d8 at00815a40 reads float+d4, converts to integer and compares previous+1a0; mode1 accumulates increased delta at+1a8.00815a9c adds4000 to current update time and00815aa0 stores deadline+1a4 with flag8000. The caption formatter and exact first visible-frame timing are not recovered from this effect alone.",
+    "independent_authority_integer": "F32+2c4 ObjectiveCount ->widget+184 is latched on stable phase3. It is neither the above dynamic integer+dc nor current float+d4. No phase or authored-row trick is needed."
+  },
+  "read_limits": {
+    "native_resource_base": "Raw config+40 has [80fe7bad,1124,80802993], reciprocal+464 has [80fe7bad,64,80802590]. This supports the source-view relationship but does not independently qualify a live resource_address. An earlier claim that the native source handle cannot equal tagID was corrected before any read. The optional HUD-worker authority helper remained unused and excluded.",
+    "ui_binding": "Exact property string names and installed caption binding are not invented. The native float getter/update path and separate settled visible0->1 association qualify current production Completed/Required."
+  },
+  "native_follow_up": "captures/rpcs3/analysis/20261015-mission-hud-fixes/wolves/receipt.json",
+  "native_owner_report": {
+    "settled": "Genuine current Oracle44 generation1 rifle terminal; six-second settled screenshot shows DESTROY THE ORACLES /1of6 without any additional field/source change.",
+    "png_sha256": "86321d02ba4d6bfadb1495a83d1d2c802f15fcb713bdae9efb751fb4b834018f",
+    "scope": "Gameplay owner retains actual C06/S05/state join, negative immediate sample and ordinary exit. This RE lane did not perform native actions.",
+    "independent_image_review": "RE worker rehashed the exact local PNG and independently viewed1of6; original gameplay/state/exit join remains the mission owner responsibility."
+  },
+  "references": [
+    {
+      "path": "captures/ps3/analysis/20261015-hud-countdown/native-hud-data-path.txt",
+      "sha256": "6868ec275b2c4c35ac30ed9e93b1cc9fceb9241a5823cbad53ef2c82d2b2f0d8"
+    },
+    {
+      "path": "captures/ps3/analysis/20261015-guardians-linked/refresh-evidence.json",
+      "sha256": "30b39db8800bcd6508c7365794b94a872fffde1d15855a7c85ab5976a7461f10"
+    }
+  ],
+  "static_ranges": [
+    {
+      "purpose": "Progress property tokens",
+      "address": "00815ec0",
+      "bytes": "8a098af162c40062847b03e29123ccde781f05e5a49a8728",
+      "bytes_sha256": "5245a26b5227d7b604a00796f5c4800c380838bffee08948fba12dffb0e102eb"
+    },
+    {
+      "purpose": "Current/required/dynamic-int member pointers",
+      "address": "018afc98",
+      "bytes": "018709000000000001870908000000000187091000000000",
+      "bytes_sha256": "e00c8be202be80d56ec209429056442c962b2bb4c24a131c905ad1e4d64b876a"
+    },
+    {
+      "purpose": "Current/required/dynamic-int getter OPDs",
+      "address": "01870900",
+      "bytes": "00fd5ef80189179800fd5f000189179800fd5f0801891798",
+      "bytes_sha256": "0e194c748632804485c0bc6715e156fb72b60d64e6f09562b3fe0ad3c54188c7"
+    },
+    {
+      "purpose": "Current/required/dynamic-int callback OPDs",
+      "address": "01870a78",
+      "bytes": "00fd69940189179800fd6a080189179800fd6a7c01891798",
+      "bytes_sha256": "c47b9cc948dbe622c7e6f68c8c3466e35cc2c2c7ebb9b1aaf8cb2174847b38d6"
+    }
+  ],
+  "instruction_ranges": [
+    {
+      "purpose": "Null progress fallback signed Completed/Required into HUD floating values",
+      "start": "003a7b9c",
+      "end_exclusive": "003a7bf0",
+      "bytes_sha256": "6c02bfcb68ed2e1c5c3532e92813618031bef2fa7bb9de9cffa6e093466b61e8",
+      "words": [
+        {
+          "address": "003a7b9c",
+          "bytes": "63030000"
+        },
+        {
+          "address": "003a7ba0",
+          "bytes": "4bffec0d"
+        },
+        {
+          "address": "003a7ba4",
+          "bytes": "38800140"
+        },
+        {
+          "address": "003a7ba8",
+          "bytes": "38a00144"
+        },
+        {
+          "address": "003a7bac",
+          "bytes": "88630012"
+        },
+        {
+          "address": "003a7bb0",
+          "bytes": "98770026"
+        },
+        {
+          "address": "003a7bb4",
+          "bytes": "7c630774"
+        },
+        {
+          "address": "003a7bb8",
+          "bytes": "7c44c40e"
+        },
+        {
+          "address": "003a7bbc",
+          "bytes": "7c65c40e"
+        },
+        {
+          "address": "003a7bc0",
+          "bytes": "1040134a"
+        },
+        {
+          "address": "003a7bc4",
+          "bytes": "7c630034"
+        },
+        {
+          "address": "003a7bc8",
+          "bytes": "10601b4a"
+        },
+        {
+          "address": "003a7bcc",
+          "bytes": "38800028"
+        },
+        {
+          "address": "003a7bd0",
+          "bytes": "5463dffe"
+        },
+        {
+          "address": "003a7bd4",
+          "bytes": "38a0002c"
+        },
+        {
+          "address": "003a7bd8",
+          "bytes": "68630001"
+        },
+        {
+          "address": "003a7bdc",
+          "bytes": "98770024"
+        },
+        {
+          "address": "003a7be0",
+          "bytes": "1040128c"
+        },
+        {
+          "address": "003a7be4",
+          "bytes": "10601a8c"
+        },
+        {
+          "address": "003a7be8",
+          "bytes": "7c44b98e"
+        },
+        {
+          "address": "003a7bec",
+          "bytes": "7c65b98e"
+        }
+      ]
+    },
+    {
+      "purpose": "Mode1 float delta accumulator,4000ms timer and prior-count update",
+      "start": "00815a38",
+      "end_exclusive": "00815b30",
+      "bytes_sha256": "57065bfcfc46cd50b575958f1d20adef5e8a185a98a984409b21133b8d56e77b",
+      "words": [
+        {
+          "address": "00815a38",
+          "bytes": "6bbd0001"
+        },
+        {
+          "address": "00815a3c",
+          "bytes": "408200e4"
+        },
+        {
+          "address": "00815a40",
+          "bytes": "c3f800d4"
+        },
+        {
+          "address": "00815a44",
+          "bytes": "80d801a0"
+        },
+        {
+          "address": "00815a48",
+          "bytes": "fc20f81e"
+        },
+        {
+          "address": "00815a4c",
+          "bytes": "d8210018"
+        },
+        {
+          "address": "00815a50",
+          "bytes": "80a1001c"
+        },
+        {
+          "address": "00815a54",
+          "bytes": "7c053000"
+        },
+        {
+          "address": "00815a58",
+          "bytes": "4081008c"
+        },
+        {
+          "address": "00815a5c",
+          "bytes": "807800c8"
+        },
+        {
+          "address": "00815a60",
+          "bytes": "2f030003"
+        },
+        {
+          "address": "00815a64",
+          "bytes": "2c030001"
+        },
+        {
+          "address": "00815a68",
+          "bytes": "40820040"
+        },
+        {
+          "address": "00815a6c",
+          "bytes": "40860008"
+        },
+        {
+          "address": "00815a70",
+          "bytes": "93f801a8"
+        },
+        {
+          "address": "00815a74",
+          "bytes": "3c800000"
+        },
+        {
+          "address": "00815a78",
+          "bytes": "7c662810"
+        },
+        {
+          "address": "00815a7c",
+          "bytes": "60848000"
+        },
+        {
+          "address": "00815a80",
+          "bytes": "80b801a8"
+        },
+        {
+          "address": "00815a84",
+          "bytes": "3fe00800"
+        },
+        {
+          "address": "00815a88",
+          "bytes": "7ce72378"
+        },
+        {
+          "address": "00815a8c",
+          "bytes": "7c651814"
+        },
+        {
+          "address": "00815a90",
+          "bytes": "90f8005c"
+        },
+        {
+          "address": "00815a94",
+          "bytes": "907801a8"
+        },
+        {
+          "address": "00815a98",
+          "bytes": "80770004"
+        },
+        {
+          "address": "00815a9c",
+          "bytes": "30630fa0"
+        },
+        {
+          "address": "00815aa0",
+          "bytes": "907801a4"
+        },
+        {
+          "address": "00815aa4",
+          "bytes": "48000040"
+        },
+        {
+          "address": "00815aa8",
+          "bytes": "409a003c"
+        },
+        {
+          "address": "00815aac",
+          "bytes": "3c8001b4"
+        },
+        {
+          "address": "00815ab0",
+          "bytes": "63030000"
+        },
+        {
+          "address": "00815ab4",
+          "bytes": "808466a0"
+        },
+        {
+          "address": "00815ab8",
+          "bytes": "90810078"
+        },
+        {
+          "address": "00815abc",
+          "bytes": "4bf3b3f5"
+        },
+        {
+          "address": "00815ac0",
+          "bytes": "60650000"
+        },
+        {
+          "address": "00815ac4",
+          "bytes": "38e00000"
+        },
+        {
+          "address": "00815ac8",
+          "bytes": "39200000"
+        },
+        {
+          "address": "00815acc",
+          "bytes": "63030000"
+        },
+        {
+          "address": "00815ad0",
+          "bytes": "30810078"
+        },
+        {
+          "address": "00815ad4",
+          "bytes": "38c00001"
+        },
+        {
+          "address": "00815ad8",
+          "bytes": "39000001"
+        },
+        {
+          "address": "00815adc",
+          "bytes": "4bf53e01"
+        },
+        {
+          "address": "00815ae0",
+          "bytes": "80f8005c"
+        },
+        {
+          "address": "00815ae4",
+          "bytes": "fc20f81e"
+        },
+        {
+          "address": "00815ae8",
+          "bytes": "386001a0"
+        },
+        {
+          "address": "00815aec",
+          "bytes": "809800c8"
+        },
+        {
+          "address": "00815af0",
+          "bytes": "60e50000"
+        },
+        {
+          "address": "00815af4",
+          "bytes": "2c040001"
+        },
+        {
+          "address": "00815af8",
+          "bytes": "7c23c7ae"
+        },
+        {
+          "address": "00815afc",
+          "bytes": "40820038"
+        },
+        {
+          "address": "00815b00",
+          "bytes": "80770004"
+        },
+        {
+          "address": "00815b04",
+          "bytes": "809801a4"
+        },
+        {
+          "address": "00815b08",
+          "bytes": "7c032040"
+        },
+        {
+          "address": "00815b0c",
+          "bytes": "41800028"
+        },
+        {
+          "address": "00815b10",
+          "bytes": "60e50000"
+        },
+        {
+          "address": "00815b14",
+          "bytes": "52c50420"
+        },
+        {
+          "address": "00815b18",
+          "bytes": "90b8005c"
+        },
+        {
+          "address": "00815b1c",
+          "bytes": "48000018"
+        },
+        {
+          "address": "00815b20",
+          "bytes": "60e50000"
+        },
+        {
+          "address": "00815b24",
+          "bytes": "93f801a0"
+        },
+        {
+          "address": "00815b28",
+          "bytes": "53e50420"
+        },
+        {
+          "address": "00815b2c",
+          "bytes": "93f801a4"
+        }
+      ]
+    },
+    {
+      "purpose": "Current and required float leaf getters, separate dynamic integer leaf",
+      "start": "00fd5ef8",
+      "end_exclusive": "00fd5f10",
+      "bytes_sha256": "dd891c5027e9b83c3a99f3d07c123888c870628b085d1834d64df9cf157adeab",
+      "words": [
+        {
+          "address": "00fd5ef8",
+          "bytes": "c02300d4"
+        },
+        {
+          "address": "00fd5efc",
+          "bytes": "4e800020"
+        },
+        {
+          "address": "00fd5f00",
+          "bytes": "c02300d8"
+        },
+        {
+          "address": "00fd5f04",
+          "bytes": "4e800020"
+        },
+        {
+          "address": "00fd5f08",
+          "bytes": "806300dc"
+        },
+        {
+          "address": "00fd5f0c",
+          "bytes": "4e800020"
+        }
+      ]
+    },
+    {
+      "purpose": "Current float property callback",
+      "start": "00fd6994",
+      "end_exclusive": "00fd6a08",
+      "bytes_sha256": "657e8da76fdc0458eb88a834f3262d6d9d16206f79c4e610b74a9df204f2d6c9",
+      "words": [
+        {
+          "address": "00fd6994",
+          "bytes": "7c0802a6"
+        },
+        {
+          "address": "00fd6998",
+          "bytes": "480cb805"
+        },
+        {
+          "address": "00fd699c",
+          "bytes": "f821ff81"
+        },
+        {
+          "address": "00fd69a0",
+          "bytes": "f8010090"
+        },
+        {
+          "address": "00fd69a4",
+          "bytes": "3c80018b"
+        },
+        {
+          "address": "00fd69a8",
+          "bytes": "60bf0000"
+        },
+        {
+          "address": "00fd69ac",
+          "bytes": "30c4fc98"
+        },
+        {
+          "address": "00fd69b0",
+          "bytes": "8084fc98"
+        },
+        {
+          "address": "00fd69b4",
+          "bytes": "80a60004"
+        },
+        {
+          "address": "00fd69b8",
+          "bytes": "548607fe"
+        },
+        {
+          "address": "00fd69bc",
+          "bytes": "7c632814"
+        },
+        {
+          "address": "00fd69c0",
+          "bytes": "2c060000"
+        },
+        {
+          "address": "00fd69c4",
+          "bytes": "78630020"
+        },
+        {
+          "address": "00fd69c8",
+          "bytes": "41820018"
+        },
+        {
+          "address": "00fd69cc",
+          "bytes": "80a30000"
+        },
+        {
+          "address": "00fd69d0",
+          "bytes": "7c852014"
+        },
+        {
+          "address": "00fd69d4",
+          "bytes": "78840020"
+        },
+        {
+          "address": "00fd69d8",
+          "bytes": "3084ffff"
+        },
+        {
+          "address": "00fd69dc",
+          "bytes": "80840000"
+        },
+        {
+          "address": "00fd69e0",
+          "bytes": "80840000"
+        },
+        {
+          "address": "00fd69e4",
+          "bytes": "7c8903a6"
+        },
+        {
+          "address": "00fd69e8",
+          "bytes": "4e9e0421"
+        },
+        {
+          "address": "00fd69ec",
+          "bytes": "63e30000"
+        },
+        {
+          "address": "00fd69f0",
+          "bytes": "d0210070"
+        },
+        {
+          "address": "00fd69f4",
+          "bytes": "30810070"
+        },
+        {
+          "address": "00fd69f8",
+          "bytes": "4bebf76d"
+        },
+        {
+          "address": "00fd69fc",
+          "bytes": "38600001"
+        },
+        {
+          "address": "00fd6a00",
+          "bytes": "38210080"
+        },
+        {
+          "address": "00fd6a04",
+          "bytes": "480cb7fc"
+        }
+      ]
+    },
+    {
+      "purpose": "Required float property callback",
+      "start": "00fd6a08",
+      "end_exclusive": "00fd6a7c",
+      "bytes_sha256": "36be71b80418fcff27ef601df1f8c3f5ef40aa7302a6e75b3fdf332a82747b88",
+      "words": [
+        {
+          "address": "00fd6a08",
+          "bytes": "7c0802a6"
+        },
+        {
+          "address": "00fd6a0c",
+          "bytes": "480cb791"
+        },
+        {
+          "address": "00fd6a10",
+          "bytes": "f821ff81"
+        },
+        {
+          "address": "00fd6a14",
+          "bytes": "f8010090"
+        },
+        {
+          "address": "00fd6a18",
+          "bytes": "3c80018b"
+        },
+        {
+          "address": "00fd6a1c",
+          "bytes": "60bf0000"
+        },
+        {
+          "address": "00fd6a20",
+          "bytes": "30c4fca0"
+        },
+        {
+          "address": "00fd6a24",
+          "bytes": "8084fca0"
+        },
+        {
+          "address": "00fd6a28",
+          "bytes": "80a60004"
+        },
+        {
+          "address": "00fd6a2c",
+          "bytes": "548607fe"
+        },
+        {
+          "address": "00fd6a30",
+          "bytes": "7c632814"
+        },
+        {
+          "address": "00fd6a34",
+          "bytes": "2c060000"
+        },
+        {
+          "address": "00fd6a38",
+          "bytes": "78630020"
+        },
+        {
+          "address": "00fd6a3c",
+          "bytes": "41820018"
+        },
+        {
+          "address": "00fd6a40",
+          "bytes": "80a30000"
+        },
+        {
+          "address": "00fd6a44",
+          "bytes": "7c852014"
+        },
+        {
+          "address": "00fd6a48",
+          "bytes": "78840020"
+        },
+        {
+          "address": "00fd6a4c",
+          "bytes": "3084ffff"
+        },
+        {
+          "address": "00fd6a50",
+          "bytes": "80840000"
+        },
+        {
+          "address": "00fd6a54",
+          "bytes": "80840000"
+        },
+        {
+          "address": "00fd6a58",
+          "bytes": "7c8903a6"
+        },
+        {
+          "address": "00fd6a5c",
+          "bytes": "4e9e0421"
+        },
+        {
+          "address": "00fd6a60",
+          "bytes": "63e30000"
+        },
+        {
+          "address": "00fd6a64",
+          "bytes": "d0210070"
+        },
+        {
+          "address": "00fd6a68",
+          "bytes": "30810070"
+        },
+        {
+          "address": "00fd6a6c",
+          "bytes": "4bebf6f9"
+        },
+        {
+          "address": "00fd6a70",
+          "bytes": "38600001"
+        },
+        {
+          "address": "00fd6a74",
+          "bytes": "38210080"
+        },
+        {
+          "address": "00fd6a78",
+          "bytes": "480cb788"
+        }
+      ]
+    },
+    {
+      "purpose": "Separate dynamic integer property callback",
+      "start": "00fd6a7c",
+      "end_exclusive": "00fd6af0",
+      "bytes_sha256": "7c891a412ed1bea7aeab04956ca8cdbc9992b7577ba42e7df12b09b9b3b02259",
+      "words": [
+        {
+          "address": "00fd6a7c",
+          "bytes": "7c0802a6"
+        },
+        {
+          "address": "00fd6a80",
+          "bytes": "480cb71d"
+        },
+        {
+          "address": "00fd6a84",
+          "bytes": "f821ff81"
+        },
+        {
+          "address": "00fd6a88",
+          "bytes": "f8010090"
+        },
+        {
+          "address": "00fd6a8c",
+          "bytes": "3c80018b"
+        },
+        {
+          "address": "00fd6a90",
+          "bytes": "60bf0000"
+        },
+        {
+          "address": "00fd6a94",
+          "bytes": "30c4fca8"
+        },
+        {
+          "address": "00fd6a98",
+          "bytes": "8084fca8"
+        },
+        {
+          "address": "00fd6a9c",
+          "bytes": "80a60004"
+        },
+        {
+          "address": "00fd6aa0",
+          "bytes": "548607fe"
+        },
+        {
+          "address": "00fd6aa4",
+          "bytes": "7c632814"
+        },
+        {
+          "address": "00fd6aa8",
+          "bytes": "2c060000"
+        },
+        {
+          "address": "00fd6aac",
+          "bytes": "78630020"
+        },
+        {
+          "address": "00fd6ab0",
+          "bytes": "41820018"
+        },
+        {
+          "address": "00fd6ab4",
+          "bytes": "80a30000"
+        },
+        {
+          "address": "00fd6ab8",
+          "bytes": "7c852014"
+        },
+        {
+          "address": "00fd6abc",
+          "bytes": "78840020"
+        },
+        {
+          "address": "00fd6ac0",
+          "bytes": "3084ffff"
+        },
+        {
+          "address": "00fd6ac4",
+          "bytes": "80840000"
+        },
+        {
+          "address": "00fd6ac8",
+          "bytes": "80840000"
+        },
+        {
+          "address": "00fd6acc",
+          "bytes": "7c8903a6"
+        },
+        {
+          "address": "00fd6ad0",
+          "bytes": "4e9e0421"
+        },
+        {
+          "address": "00fd6ad4",
+          "bytes": "90610070"
+        },
+        {
+          "address": "00fd6ad8",
+          "bytes": "63e30000"
+        },
+        {
+          "address": "00fd6adc",
+          "bytes": "30810070"
+        },
+        {
+          "address": "00fd6ae0",
+          "bytes": "4bebfd1d"
+        },
+        {
+          "address": "00fd6ae4",
+          "bytes": "38600001"
+        },
+        {
+          "address": "00fd6ae8",
+          "bytes": "38210080"
+        },
+        {
+          "address": "00fd6aec",
+          "bytes": "480cb714"
+        }
+      ]
+    }
+  ],
+  "supplemental_native_text": {
+    "path": "native-getters.txt",
+    "sha256": "93fd11e9a242f77e8820aaf4bd9eb6597dda6bbe6e39fe786e844b3cebc45f53"
+  }
+}

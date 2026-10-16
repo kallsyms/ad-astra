@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 	"fmt"
+	"math"
 	"sort"
 	"sync"
 	"time"
@@ -129,7 +130,8 @@ func fallenSaberSpec() authoredStrikeSpec {
 				authoredStrikeBinding{ID: "warsat_ring", Registry: saberWarsat,
 					Name: "pf_private_countdown_hive_shore.pm_event_countdown_sudden_death", Family: 28},
 				authoredStrikeBinding{ID: "warsat_ghost", Registry: saberWarsat,
-					Name: "pf_private_countdown_hive_shore.o_event_countdown_object_spawner", Family: 4},
+					Name: "pf_private_countdown_hive_shore.o_event_countdown_object_spawner", Family: 4,
+					CaptureFilter: &StorySensorKey{saberWarsat, 33, 152}},
 				authoredStrikeBinding{ID: "shore_ghost", Registry: saberScenario,
 					Name: "goto_hiveshore_phase_reliquary.gl_hive_door_r", Family: 63})
 		case 16:
@@ -268,6 +270,18 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 	case "objective.activate":
 		return fallenSaberObjective(command.Objective, state)
 	case "encounter.activate":
+		if command.Objective == "warsat_retry" {
+			var commands []storySensorCommand
+			for wave := 1; wave <= 3; wave++ {
+				for _, group := range fallenSaberPopulations[fmt.Sprintf("warsat_wave_%d", wave)] {
+					command := saberCommand(group.Registry, group.Name, 1,
+						SquadSensorState{DesiredMemberCounts: resourcePointer(make([]int16, len(group.Counts)))})
+					command.Restart = true
+					commands = append(commands, command)
+				}
+			}
+			return commands, nil
+		}
 		if command.Objective == "saber" {
 			commands, err := fallenSaberPopulationCommands("saber")
 			if err != nil {
@@ -300,7 +314,12 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 		case "saber":
 			return []storySensorCommand{saberCommand(saberArena, "test_squad_anchor__ultra", 2, ActorSensorState{})}, nil
 		case "warsat":
-			return nil, nil
+			return []storySensorCommand{
+				saberCommand(saberWarsat, "pf_private_countdown_hive_shore.pf_preset.po_event_countdown",
+					32, initialPlayerObjectiveState()),
+				saberCommand(saberScenario, "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective",
+					32, initialPlayerObjectiveState()),
+			}, nil
 		case "shore_scan":
 			if state["shoreScanComplete"] != true {
 				return nil, fmt.Errorf("shore hatch motion requires an earned Scan")
@@ -336,16 +355,19 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 	return nil, fmt.Errorf("unsupported Fallen SABER effect %s/%s", command.Type, command.Objective)
 }
 
-var fallenSaberObjectives = []struct{ ID, Name string }{
-	{"approach", "goto_drysea_phase.trigger_bubble_objective_hive_shore._player_objective"},
-	{"warsat", "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective"},
-	{"shore_scan", "goto_hiveshore_phase_reliquary.interactable_objective_hive_shore._player_objective"},
-	{"reach_bunker", "goto_hiveshore_phase_reliquary.trigger_bubble_objective_mind_a._player_objective"},
-	{"bunker", "access_minda_phase.goto_mind_a._player_objective"},
-	{"coolant", "access_minda_phase.destructible_objective_mind_a._player_objective"},
-	{"carry", "access_minda_phase.goto_carry_mind_a._player_objective"},
-	{"arena", "fodder_crypt_phase.trigger_volume_objective_crypt._player_objective"},
-	{"saber", "kill_crypt_phase.generic_objective_crypt._player_objective"},
+var fallenSaberObjectives = []struct {
+	ID, Name string
+	Registry uint32
+}{
+	{"approach", "goto_drysea_phase.trigger_bubble_objective_hive_shore._player_objective", saberScenario},
+	{"warsat", "pf_private_countdown_hive_shore.pf_preset.po_event_countdown", saberWarsat},
+	{"shore_scan", "goto_hiveshore_phase_reliquary.interactable_objective_hive_shore._player_objective", saberScenario},
+	{"reach_bunker", "goto_hiveshore_phase_reliquary.trigger_bubble_objective_mind_a._player_objective", saberScenario},
+	{"bunker", "access_minda_phase.goto_mind_a._player_objective", saberScenario},
+	{"coolant", "access_minda_phase.destructible_objective_mind_a._player_objective", saberScenario},
+	{"carry", "access_minda_phase.goto_carry_mind_a._player_objective", saberScenario},
+	{"arena", "fodder_crypt_phase.trigger_volume_objective_crypt._player_objective", saberScenario},
+	{"saber", "kill_crypt_phase.generic_objective_crypt._player_objective", saberScenario},
 }
 
 func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCommand, error) {
@@ -366,21 +388,42 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 	case "saber":
 		phase = 5
 	}
-	commands := []storySensorCommand{saberCommand(saberCommon, "lifetime", 16, fallenSaberLifetime(phase))}
+	commands := []storySensorCommand{
+		saberCommand(saberCommon, "lifetime", 16, fallenSaberLifetime(phase)),
+		// This scenario controller owns Decrypt Access Codes / Self-Destruct
+		// Timer, not the private event's Defend the Warsat row. Retire it on
+		// every projection, including a reload from the earlier selection.
+		saberCommand(saberScenario, "warsat_hiveshore_phase.generic_objective_hive_shore._player_objective",
+			32, initialPlayerObjectiveState()),
+	}
 	known := false
 	for _, objective := range fallenSaberObjectives {
 		state := initialPlayerObjectiveState()
+		deadline := int64(0)
 		if objective.ID == name {
 			known = true
 			state.Phase = 3
 			state.Waypoints = objectiveWaypoints(fallenSaberWaypoint(name))
 			if name == "warsat" {
 				progress, _ := snapshot["downloadMilliseconds"].(float64)
-				state.Completed = resourcePointer(int32(min(205000, max(0, progress))))
-				state.Required = resourcePointer(int32(205000))
+				if math.IsNaN(progress) || math.IsInf(progress, 0) || progress < 0 || progress > game.FallenSaberDownloadDurationMillis {
+					return nil, fmt.Errorf("invalid Fallen SABER download progress %v", progress)
+				}
+				state.Completed = resourcePointer(int32(progress))
+				state.Required = resourcePointer(int32(game.FallenSaberDownloadDurationMillis))
+				if !deployGhost {
+					var err error
+					state.Timer, deadline, err = fallenSaberDownloadTimer(snapshot, progress)
+					if err != nil {
+						return nil, err
+					}
+					state.ShowTimer = resourcePointer(true)
+				}
 			}
 		}
-		commands = append(commands, saberCommand(saberScenario, objective.Name, 32, state))
+		command := saberCommand(objective.Registry, objective.Name, 32, state)
+		command.ObjectiveTimerDeadlineUnixMilli = deadline
+		commands = append(commands, command)
 	}
 	if !known {
 		return nil, fmt.Errorf("unknown Fallen SABER objective %q", name)
@@ -395,9 +438,9 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 			"goto_hiveshore_phase_reliquary.gl_hive_door_r", 63,
 			GhostLinkState{RestartRevision: revision, Enabled: true}))
 	case "warsat":
-		if deployGhost {
+		{
 			revision, _ := snapshot["warsatRevision"].(float64)
-			if revision < 1 || revision > 2147483647 || revision != float64(int32(revision)) {
+			if revision < 1 || revision > 1073741823 || revision != float64(int32(revision)) {
 				return nil, fmt.Errorf("invalid Fallen SABER Ghost interaction revision %v", revision)
 			}
 			// Native005755e0 makes Field0=1 require the referenced filter.
@@ -413,11 +456,21 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 			if err != nil {
 				return nil, err
 			}
-			commands = append(commands, filter, saberCommand(saberWarsat,
+			resetRevision := int32(revision) * 2
+			if !deployGhost {
+				resetRevision++
+			}
+			spawner := saberCommand(saberWarsat,
 				"pf_private_countdown_hive_shore.o_event_countdown_object_spawner", 4,
 				ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{
-					{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey, Field2: int32(revision)}},
-				}}))
+					{Filter: &ObjectFilterArgument{Field0: 1, Reference: &filterKey, Field2: int32(revision), Field3: !deployGhost}},
+					{Capture: &ObjectCaptureArgument{Revision: int32(revision), ResetRevision: resetRevision,
+						HoldReset: deployGhost, Filter: &filterKey}},
+				}})
+			// A fresh attempt also needs fresh native ownership. HoldReset
+			// resets capture time/team, but does not clear a completed OwnerTeam.
+			spawner.Restart = deployGhost
+			commands = append(commands, filter, spawner)
 		}
 	case "coolant":
 		// The measured retracted endpoint exposes the rear diamond for the
@@ -429,6 +482,25 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 			saberCommand(saberBunker, "specops_carry_seraph.carry_holder_filter", 33, ObjectFilterState{}))
 	}
 	return commands, nil
+}
+
+func fallenSaberDownloadTimer(state map[string]any, progress float64) (*ActivityTimerState, int64, error) {
+	const tickMillis = int64(sensorClockTick / time.Millisecond)
+	remainingMillis := int64(math.Ceil(game.FallenSaberDownloadDurationMillis - progress))
+	maxTicks := int32(game.FallenSaberDownloadDurationMillis / tickMillis)
+	remainingTicks := int32((remainingMillis + tickMillis - 1) / tickMillis)
+	timer := &ActivityTimerState{MaxElapsedTicks: maxTicks, ElapsedTicks: maxTicks - remainingTicks,
+		RemainingTicks: remainingTicks, Rate: 1}
+	if state["warsatOccupied"] != true || state["interrupted"] == true {
+		return timer, 0, nil
+	}
+	sample, ok := state["downloadSample"].(float64)
+	if !ok || math.IsNaN(sample) || math.IsInf(sample, 0) || sample <= 0 ||
+		math.Trunc(sample) != sample || sample > 9007199254740991-float64(remainingMillis) {
+		return nil, 0, fmt.Errorf("invalid Fallen SABER occupied download sample %v", state["downloadSample"])
+	}
+	timer.Running = true
+	return timer, int64(sample) + remainingMillis, nil
 }
 
 func fallenSaberWaypoint(name string) ObjectiveWaypoint {

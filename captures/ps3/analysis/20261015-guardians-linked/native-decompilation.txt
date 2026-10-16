@@ -1,0 +1,389 @@
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Ghidra12.0.4 existing destiny/EBOOT.1.24.elf, -readOnly -noanalysis; all temporary changes discarded.
+The property initializer decompilation is supplemental; original raw PPC ranges and OPD bytes below qualify the integer getter.
+
+INFO  GhidraDecompileRanges.java> program=EBOOT.1.24.elf sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes.
+INFO  GhidraDecompileRanges.java> normalize 00815f7c old=48582a65 target=00d989e0
+INFO  GhidraDecompileRanges.java> FUNCTION 00815f78 END 008166e4
+INFO  GhidraDecompileRanges.java>
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void inspect_00815f78(void)
+
+{
+  uRam01b46670 = 1;
+  uRam01b46674 = 1;
+  uRam01b46680 = 0x800;
+  uRam01b46678 = 0x1000;
+  uRam01b4667c = 0x40;
+  uRam01b46684 = 0x9c03a431;
+  uRam01b46688 = 0xfa4f817b;
+  uRam01b4668c = 0x1b5662ed;
+  uRam01b46690 = 0xb73498c5;
+  uRam01b46694 = 0xfdd7386e;
+  uRam01b46698 = 0x95fe3684;
+  uRam01b4669c = 0x40c70125;
+  uRam01b466a0 = 0xcb931e52;
+  uRam01b466a4 = 0x5813f65e;
+  DAT_018e77f0 = &DAT_018e6288;
+  uRam01b466a8 = 0x5b113ce3;
+  uRam018e780c = 0;
+  uRam018b0460 = 0x811c9dc5;
+  uRam018b0468 = 0x811c9dc5;
+  uRam018b0470 = 0x811c9dc5;
+  uRam018b0478 = 0x811c9dc5;
+  uRam018b0480 = 0x811c9dc5;
+  uRam018b0488 = 0x811c9dc5;
+  FUN_0082caec(0x1c63870,0x18b045c,6);
+  uRam018b0490 = 0x811c9dc5;
+  uRam018b0498 = 0x811c9dc5;
+  uRam018b04a0 = 0x811c9dc5;
+  uRam018b04a8 = 0x811c9dc5;
+  uRam018b04b0 = 0x811c9dc5;
+  uRam018b04b8 = 0x811c9dc5;
+  uRam018b04c0 = 0x811c9dc5;
+  FUN_0082caec(0x1c63880,0x18b048c,7);
+  uRam018b04c8 = 0x811c9dc5;
+  uRam018b04d0 = 0x811c9dc5;
+  uRam018b04d8 = 0x811c9dc5;
+  uRam018b04e0 = 0x811c9dc5;
+  uRam018b04e8 = 0x811c9dc5;
+  uRam018b04f0 = 0x811c9dc5;
+  uRam018b04f8 = 0x811c9dc5;
+  FUN_0082caec(0x1c63890,0x18b04c4,7);
+  uRam018b0228 = _UNK_00815f30;
+  puRam018b0230 = &DAT_01c63cc0;
+  uRam018b0234 = 0;
+  uRam018b0238 = 3;
+  uRam018b023c = 0x40000000;
+  uRam018b0240 = 0;
+  puRam018b0260 = &DAT_01c63cc0;
+  uRam018b0264 = 0;
+  uRam018b0268 = 3;
+  uRam018b0258 = _UNK_00815f38;
+  uRam018b026c = 0x40000000;
+  uRam018b0270 = 0;
+  puRam018b0290 = &DAT_01c63cc0;
+  uRam018b0294 = 0;
+  uRam018b0298 = 3;
+  uRam018b029c = 0x40000000;
+  uRam018b0288 = _UNK_00815f40;
+  uRam018b02a0 = 0;
+  puRam018b02c0 = &DAT_01c63cc0;
+  uRam018b02c4 = 0;
+  uRam018b02c8 = 3;
+  uRam018b02cc = 0x40000000;
+  uRam018b02b8 = _UNK_00815f48;
+  uRam018b02d0 = 0;
+  puRam018b02f0 = &DAT_01c63cc0;
+  uRam018b02f4 = 0;
+  uRam018b02f8 = 3;
+  uRam018b02fc = 0x40000000;
+  uRam018b02e8 = _UNK_00815f50;
+  uRam018b0300 = 0;
+  puRam018b0320 = &DAT_01c63cc0;
+  uRam018b0324 = 0;
+  uRam018b0328 = 3;
+  uRam018b032c = 0x40000000;
+  uRam018b0318 = _UNK_00815f58;
+  uRam018b0330 = 0;
+  puRam018b0350 = &DAT_01c63cc0;
+  uRam018b0354 = 0;
+  uRam018b0358 = 3;
+  uRam018b035c = 0x40000000;
+  uRam018b0348 = _UNK_00815f60;
+  uRam018b0360 = 0;
+  puRam018b0380 = &DAT_01c63cc0;
+  uRam018b0384 = 0;
+  uRam018b0388 = 3;
+  uRam018b038c = 0x40000000;
+  uRam018b0378 = _UNK_00815f68;
+  uRam018b0390 = 0;
+  puRam018b03b0 = &DAT_01c63cc0;
+  uRam018b03b4 = 0;
+  uRam018b03b8 = 3;
+  uRam018b03bc = 0x40000000;
+  uRam018b03a8 = _UNK_00815f70;
+  uRam018b03c0 = 0;
+  uRam018b0210 = 0;
+  uRam018b020c = 0x40000000;
+  uRam018b0208 = 3;
+  uRam018b0204 = 0;
+  uRam018b01f8 = _UNK_00815f28;
+  puRam018b0200 = &DAT_01c63cc0;
+  uRam018b01e0 = 0;
+  uRam018b01dc = 0x40000000;
+  uRam018b01d8 = 3;
+  uRam018b01d4 = 0;
+  uRam018b01c8 = _UNK_00815f20;
+  puRam018b01d0 = &DAT_01c63d10;
+  uRam018b01b0 = 0;
+  uRam018b01ac = 0x40000000;
+  uRam018b01a8 = 2;
+  uRam018b01a4 = 0;
+  uRam018b0198 = _UNK_00815f18;
+  puRam018b01a0 = &DAT_01c63cb8;
+  uRam018b0180 = 0;
+  uRam018b017c = 0x10000000;
+  uRam018b0178 = 2;
+  uRam018b0174 = 0;
+  uRam018b0168 = _UNK_00815f10;
+  puRam018b0170 = &DAT_01c63cb8;
+  uRam018b0150 = 0;
+  uRam018b014c = 0x8000000;
+  uRam018b0148 = 2;
+  uRam018b0144 = 0;
+  uRam018b0138 = _UNK_00815f08;
+  puRam018b0140 = &DAT_01c63d10;
+  uRam018b0120 = 0;
+  uRam018b011c = 0x4000000;
+  uRam018b0118 = 2;
+  uRam018b0114 = 0;
+  uRam018b0108 = _UNK_00815f00;
+  puRam018b0110 = &DAT_01c63cb8;
+  uRam018b00f0 = 0;
+  uRam018b00ec = 0x20000000;
+  uRam018b00e8 = 2;
+  uRam018b00e4 = 0;
+  uRam018b00d8 = _UNK_00815ef8;
+  puRam018b00e0 = &DAT_01c63d08;
+  uRam018b00c0 = 0;
+  uRam018b00bc = 0x40000000;
+  uRam018b00b8 = 2;
+  uRam018b00b4 = 0;
+  uRam018b00a8 = _UNK_00815ef0;
+  puRam018b00b0 = &DAT_01c63d10;
+  uRam018b0090 = 0;
+  uRam018b008c = 0x2000000;
+  uRam018b0088 = 2;
+  uRam018b0084 = 0;
+  uRam018b0078 = _UNK_00815ee8;
+  puRam018b0080 = &DAT_01c63d10;
+  uRam018b0060 = 0;
+  uRam018b005c = 0x1000000;
+  uRam018b0058 = 2;
+  uRam018b0054 = 0;
+  uRam018b0048 = _UNK_00815ee0;
+  puRam018b0050 = &DAT_01c63cb8;
+  uRam018b0030 = 0;
+  uRam018b002c = 0x40000000;
+  uRam018b0028 = 2;
+  uRam018b0024 = 0;
+  uRam018b0018 = _UNK_00815ed8;
+  puRam018b0020 = &DAT_01c63d00;
+  uRam018b0000 = 0;
+  uRam018afffc = 0x800000;
+  uRam018afff8 = 2;
+  uRam018afff4 = 0;
+  uRam018affe8 = _UNK_00815ed0;
+  puRam018afff0 = &DAT_01c63d10;
+  uRam018affd0 = 0;
+  uRam018affcc = 0x400000;
+  uRam018affc8 = 2;
+  uRam018affc4 = 0;
+  uRam018affb8 = _UNK_00815ec8;
+  puRam018affc0 = &DAT_01c63d08;
+  uRam018affa0 = 0;
+  uRam018aff9c = 0x200000;
+  uRam018aff98 = 2;
+  uRam018aff94 = 0;
+  uRam018aff88 = _UNK_00815ec0;
+  puRam018aff90 = &DAT_01c63d08;
+  uRam018aff70 = 0x1c63890;
+  uRam018aff6c = 0x100000;
+  uRam018aff68 = 2;
+  uRam018aff64 = 0;
+  uRam018aff58 = _UNK_00815eb8;
+  puRam018aff60 = &DAT_01c63d10;
+  uRam018aff40 = 0;
+  uRam018aff3c = 0x40000000;
+  uRam018aff38 = 2;
+  uRam018aff34 = 0;
+  uRam018aff28 = _UNK_00815eb0;
+  puRam018aff30 = &DAT_01c63d38;
+  uRam018aff10 = 0;
+  uRam018aff0c = 0x40000000;
+  uRam018aff08 = 2;
+  uRam018aff04 = 0;
+  uRam018afef8 = _UNK_00815ea8;
+  puRam018afe40 = &DAT_01c63cc8;
+  uRam018afee0 = 0;
+  uRam018afedc = 0x40000;
+  uRam018afed8 = 2;
+  uRam018afed4 = 0;
+  uRam018afec8 = _UNK_00815ea0;
+  uRam018afeb0 = 0;
+  uRam018afeac = 0x80000;
+  uRam018afea8 = 2;
+  uRam018afea4 = 0;
+  uRam018afe98 = _UNK_00815e98;
+  uRam018afe80 = 0;
+  uRam018afe7c = 0x40000;
+  uRam018afe78 = 2;
+  uRam018afe74 = 0;
+  uRam018afe68 = _UNK_00815e90;
+  uRam018afe50 = 0;
+  uRam018afe4c = 0x40000;
+  uRam018afe48 = 2;
+  uRam018afe44 = 0;
+  uRam018afe38 = _UNK_00815e88;
+  uRam018afe20 = 0x1c63880;
+  uRam018afe1c = 0x20000;
+  uRam018afe18 = 2;
+  uRam018afe14 = 0;
+  uRam018afe08 = _UNK_00815e80;
+  puRam018afe10 = &DAT_01c63d10;
+  uRam018afdf0 = 0x1c63870;
+  uRam018afdec = 0x10000;
+  uRam018afde8 = 3;
+  uRam018afde4 = 0;
+  uRam018afdd8 = _UNK_00815e78;
+  puRam018afde0 = &DAT_01c63d10;
+  puRam018afdc0 = &DAT_01c6a280;
+  uRam018afdbc = 0x8000;
+  uRam018afdb8 = 3;
+  uRam018afdb4 = 0;
+  puRam018afdb0 = &DAT_01c63d10;
+  uRam018afda8 = _UNK_00815e70;
+  puRam018afe70 = puRam018afe40;
+  puRam018afea0 = puRam018afe40;
+  puRam018afed0 = puRam018afe40;
+  puRam018aff00 = puRam018afe40;
+  FUN_00754f84(0x1c638a0,&DAT_01c605f0,0x18afda8,0x18b03d8,0x21,
+               "cui::c_thud_objective_display_widget");
+  return;
+}
+
+
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)
+
+
+authority independent integer/float arguments into HUD+34/+38: 003a7520..003a7534 exclusive
+003a7520 c03803d8 lfs f1, 0x3d8(r24)
+003a7524 90770020 stw r3, 0x20(r23)
+003a7528 807803d4 lwz r3, 0x3d4(r24)
+003a752c d0370038 stfs f1, 0x38(r23)
+003a7530 90770034 stw r3, 0x34(r23)
+
+third-slot provider carries HUD integer/float and category5 popcount is separate: 00765fc8..00766020 exclusive
+00765fc8 c03e0038 lfs f1, 0x38(r30)
+00765fcc 907d01d0 stw r3, 0x1d0(r29)
+00765fd0 807e0034 lwz r3, 0x34(r30)
+00765fd4 d03d01d8 stfs f1, 0x1d8(r29)
+00765fd8 907d01d4 stw r3, 0x1d4(r29)
+00765fdc 887e0027 lbz r3, 0x27(r30)
+00765fe0 7c630774 extsb r3, r3
+00765fe4 3083fffb addic r4, r3, -5
+00765fe8 907d011c stw r3, 0x11c(r29)
+00765fec 887e0044 lbz r3, 0x44(r30)
+00765ff0 2c040000 cmpwi r4, 0
+00765ff4 987d0120 stb r3, 0x120(r29)
+00765ff8 807e02f8 lwz r3, 0x2f8(r30)
+00765ffc 907d01dc stw r3, 0x1dc(r29)
+00766000 40820088 bne 0x766088
+00766004 83de0040 lwz r30, 0x40(r30)
+00766008 63650000 ori r5, r27, 0
+0076600c 7fc3fe70 srawi r3, r30, 0x1f
+00766010 7c7e1810 subfc r3, r30, r3
+00766014 54630ffe srwi r3, r3, 0x1f
+00766018 2c030000 cmpwi r3, 0
+0076601c 41820008 beq 0x766024
+
+widget carries provider independent arguments to+184/+188: 00814fdc..00814ff8 exclusive
+00814fdc c03e00e8 lfs f1, 0xe8(r30)
+00814fe0 907d0180 stw r3, 0x180(r29)
+00814fe4 807e00e4 lwz r3, 0xe4(r30)
+00814fe8 d03d0188 stfs f1, 0x188(r29)
+00814fec 907d0184 stw r3, 0x184(r29)
+00814ff0 807e00ec lwz r3, 0xec(r30)
+00814ff4 907d018c stw r3, 0x18c(r29)
+
+objective-widget integer argument getter: 00311280..0031128c exclusive
+00311280 80630184 lwz r3, 0x184(r3)
+00311284 7c6307b4 extsw r3, r3
+00311288 4e800020 blr
+
+objective-widget independent float argument getter: 00fd5f44..00fd5f4c exclusive
+00fd5f44 c0230188 lfs f1, 0x188(r3)
+00fd5f48 4e800020 blr
+
+registered property resolves integer getter and returns typed integer: 00fd6c64..00fd6cd8 exclusive
+00fd6c64 7c0802a6 mflr r0
+00fd6c68 480cb535 bl 0x10a219c
+00fd6c6c f821ff81 stdu r1, -0x80(r1)
+00fd6c70 f8010090 std r0, 0x90(r1)
+00fd6c74 3c80018b lis r4, 0x18b
+00fd6c78 60bf0000 ori r31, r5, 0
+00fd6c7c 30c4fcc8 addic r6, r4, -0x338
+00fd6c80 8084fcc8 lwz r4, -0x338(r4)
+00fd6c84 80a60004 lwz r5, 4(r6)
+00fd6c88 548607fe clrlwi r6, r4, 0x1f
+00fd6c8c 7c632814 addc r3, r3, r5
+00fd6c90 2c060000 cmpwi r6, 0
+00fd6c94 78630020 clrldi r3, r3, 0x20
+00fd6c98 41820018 beq 0xfd6cb0
+00fd6c9c 80a30000 lwz r5, 0(r3)
+00fd6ca0 7c852014 addc r4, r5, r4
+00fd6ca4 78840020 clrldi r4, r4, 0x20
+00fd6ca8 3084ffff addic r4, r4, -1
+00fd6cac 80840000 lwz r4, 0(r4)
+00fd6cb0 80840000 lwz r4, 0(r4)
+00fd6cb4 7c8903a6 mtctr r4
+00fd6cb8 4e9e0421 bdnzctrl
+00fd6cbc 90610070 stw r3, 0x70(r1)
+00fd6cc0 63e30000 ori r3, r31, 0
+00fd6cc4 30810070 addic r4, r1, 0x70
+00fd6cc8 4bebec89 bl 0xe95950
+00fd6ccc 38600001 li r3, 1
+00fd6cd0 38210080 addi r1, r1, 0x80
+00fd6cd4 480cb52c b 0x10a2200
+
+integer property descriptor initialization: 0081636c..008163b0 exclusive
+0081636c f9250420 std r9, 0x420(r5)
+00816370 39200002 li r9, 2
+00816374 93650428 stw r27, 0x428(r5)
+00816378 93c50408 stw r30, 0x408(r5)
+0081637c 90e50404 stw r7, 0x404(r5)
+00816380 91250400 stw r9, 0x400(r5)
+00816384 93c503fc stw r30, 0x3fc(r5)
+00816388 f96503f0 std r11, 0x3f0(r5)
+0081638c 93a503f8 stw r29, 0x3f8(r5)
+00816390 3d600400 lis r11, 0x400
+00816394 93c503d8 stw r30, 0x3d8(r5)
+00816398 906503d4 stw r3, 0x3d4(r5)
+0081639c 912503d0 stw r9, 0x3d0(r5)
+008163a0 93c503cc stw r30, 0x3cc(r5)
+008163a4 f8c503c0 std r6, 0x3c0(r5)
+008163a8 93a503c8 stw r29, 0x3c8(r5)
+008163ac 93c503a8 stw r30, 0x3a8(r5)
+
+integer argument dirties property update independently of float: 00815df8..00815e20 exclusive
+00815df8 80780184 lwz r3, 0x184(r24)
+00815dfc 80810160 lwz r4, 0x160(r1)
+00815e00 7c032000 cmpw r3, r4
+00815e04 41820008 beq 0x815e0c
+00815e08 67ff4000 oris r31, r31, 0x4000
+00815e0c c0380188 lfs f1, 0x188(r24)
+00815e10 c0410164 lfs f2, 0x164(r1)
+00815e14 fc011000 fcmpu cr0, f1, f2
+00815e18 41820008 beq 0x815e20
+00815e1c 67ff2000 oris r31, r31, 0x2000
+
+selected authored text-row calculation: 003a67f4..003a6834 exclusive
+003a67f4 8063011c lwz r3, 0x11c(r3)
+003a67f8 78a70020 clrldi r7, r5, 0x20
+003a67fc 80e70008 lwz r7, 8(r7)
+003a6800 7ce42038 and r4, r7, r4
+003a6804 7c842810 subfc r4, r4, r5
+003a6808 786526e4 sldi r5, r3, 4
+003a680c 7c843014 addc r4, r4, r6
+003a6810 78631764 sldi r3, r3, 2
+003a6814 78840020 clrldi r4, r4, 0x20
+003a6818 7c651814 addc r3, r5, r3
+003a681c 80a40048 lwz r5, 0x48(r4)
+003a6820 7c842814 addc r4, r4, r5
+003a6824 7c641814 addc r3, r4, r3
+003a6828 30630058 addic r3, r3, 0x58
+003a682c 78630020 clrldi r3, r3, 0x20
+003a6830 4e800020 blr

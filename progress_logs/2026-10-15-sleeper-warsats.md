@@ -344,3 +344,85 @@ for the cursor. The right-hand card ROI 650,0,600,600 isolated the real pointer,
 and the qualified Titan card target was 850,338 at 1280×720. Stop a mistaken
 controller before replacement input; bounded native movement can finish a
 known card selection without repeating an unchanged timing-only script.
+
+## 2026-10-15 Guardians Linked publication negative
+
+The user requested a separate repair of the visible Guardians Linked counter.
+Sealed build `643709c2246cfa9d385c76acb005856f3d9f44f6deeb97b9f901fc148d7745be`
+published the qualified F28 occupancy in F32+2c4. The accepted quest DB/profile
+and custom LLVM client were reused; no quest, full defense or reward was replayed.
+Fresh Moon instance `moon-patrol-9de798e797dcb8d52c95d38f9c4de546` reached its
+first deployment, then actual ordinary approach and held Square began defense
+with original deadline 1792107834990. Four ordinary 1.6 s back/forward crossings
+produced fresh F28 sequences 4/5/6/7 and matched F32+2c4 values 0→1→0→1.
+Each screenshot was bracketed by matching source and publication observations,
+with the same owned native player lifetime, occurrence, phase and deadline.
+
+All four native captions nevertheless remained Guardians Linked:0. Countdown
+3:52→3:45→3:39→3:32 continued against the original deadline. Persisted occupied
+progress paused outside (5383→5383 and 12304→12304 ms) and advanced inside
+(6897→9883 and 14370→17124 ms), so actual ring input was independently qualified.
+This is a display negative, not counter acceptance. Initial deployment and
+subsequent Ghost defense both published phase3; native RE is investigating
+refresh behavior for unchanged objective identity/phase. No direct runtime F32
+memory observation is claimed. Compact input, exact C06/F28/F32 rows, pixels and
+unchanged earned-state proof are in
+`captures/rpcs3/analysis/20261015-warsat-linked-players/counter-publication-negative.json`.
+
+Ordinary Ghost/heldTriangle returned to settled Orbit. Original core, all three
+history values and canonical receipts exactly matched the accepted after-hover
+record. Saved guarded floor travel and bounded 120 s player vitality refresh
+were disclosed assists; the latter ended on the Orbit camera/lifetime change.
+RPCS3 PID41, both owned containers and trace follower stopped. The consistent
+local-filesystem SQLite backup passed quick/FK checks and its NAS copy matched
+SHA256 `eab8bd0c0422c5bb575eeaaddc2e8917d57a6bdd36793dd11909b0ed6a429d4d`.
+Four raw trace files were separately hash-verified on NAS. The unchanged run
+will not be repeated; the same DB/profile and proven route remain ready for a
+qualified refresh correction.
+
+Offline UI follow-up copied only the six actual installed
+`ps3_ui_menus_0018_0..5.pkg` files to shared NAS for the approved extraction
+worker, preserving their USRDIR layout and verifying each source/copy SHA256.
+The installed runtime sources were regular epyc2 files, not NAS symlinks.
+`captures/rpcs3/analysis/20261015-warsat-linked-players/installed-ui-manifest.json`
+retains path/hash provenance; no package binaries or new native trial were added.
+
+## 2026-10-15 Guardians Linked native correction accepted
+
+Sealed build `f22f1083e197b5ee407b3a809e4ea514b79333e31ceb42f118a2ad36976abe42`
+binds active F32 ProgressSource (legacy Unknown38, native+38) to the actual Warsat
+spawner `25211add:4:41`. Native interface `d868ec81` method19 computes the HUD
+count from live filtered contacts. The failed F32+2c4 count policy was removed;
+that unrelated field correctly remains zero. The coordinator sealed this source
+after focused tests passed in 1.706 s; the serving executable hash matched.
+
+A fresh output namespace reused the accepted DB/profile, saved Moon floor route,
+actual held-Square Ghost interaction and four ordinary 1.6 s back/forward inputs.
+The sampler required the actual source reference, fresh native F28 sequences,
+ShowTimer, PlayerMask and the same occurrence/player/deadline; it did not treat
++2c4 as the visible count. Four native frames visibly showed Guardians Linked
+0→1→0→1, matching fresh F28 sequences 4/5/6/7. Countdown 3:53→3:46→3:39→3:32
+continued against original defense deadline 1792110043915. Occupied progress
+paused outside (4466→4466 and 11299→11299 ms), and advanced inside (7265→9273 and
+14337→16371 ms). No timer reset, full defense, new reward or multiplayer trial
+was needed. Exact rounding boundaries and broader HUD parity remain outside
+this check; failed earlier native memory reads remain excluded.
+
+Compact exact C06/F28/F32 records, input times, four crossing JPEGs, normal Orbit
+exit and unchanged earned-state proof are in
+`captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json`
+(SHA256 `3eef25104a1d54b581c401ca0896f7710311e327d8b944f8bd32752676df02c2`).
+The exact client patch manifest remains the one cited above. The same disclosed
+saved guarded travel and bounded player vitality refresh were used. The refresh
+ended on the ordinary Orbit player-lifetime transition; no event, HUD, counter,
+enemy or reward writes were used to establish the pass.
+
+Original core, all three planet history values and all three canonical receipts
+exactly matched the accepted after-hover record. RPCS3 PID 41, both owned
+containers and the trace follower stopped; PINE reported not running with no
+tracked process. A consistent local-filesystem final SQLite backup passed
+quick/FK checks, then its NAS copy matched SHA256
+`27a3e6cdaafd6ac0325482f93317b46a6d7a260dfb554fb39616056b2f02e6b6`.
+All four new raw trace files were hash-verified on NAS. No further native trial
+was started. Replaying the previously recorded bounded Titan-card inputs reached
+the native Log In hover directly, avoiding another cursor-feedback loop.

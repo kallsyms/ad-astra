@@ -68,7 +68,7 @@ func TestObjectiveSparseUpdatePreservesOptionalState(t *testing.T) {
 	original.Unknown0C = resourcePointer(int32(17))
 	original.ShowTimer = resourcePointer(true)
 	original.PlayerMask = resourcePointer(ObjectivePlayerMask(21))
-	original.Unknown2C4 = resourcePointer(int32(23))
+	original.ObjectiveCount = resourcePointer(int32(23))
 	original.Unknown2C8 = resourcePointer(float32(2.5))
 	original.Unknown2CC = resourcePointer(uint64(100))
 	original.Unknown2D4 = resourcePointer(SensorReference{9, 32, 2})

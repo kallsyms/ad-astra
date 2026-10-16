@@ -15,10 +15,10 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
-// These are bounded preservation policies, not recovered retail scheduling or
-// download rates. Guides establish a one-minute Ghost window and four-minute
-// defense limit. Three minutes of actual ring occupancy leaves time to fight
-// outside the ring. Sites rotate within the admitted scene every ten minutes.
+// Scheduling remains reconstructed policy. The installed Warsat capture
+// component 0x80aa856a supplies 180 seconds and solo rate 1.0; its capture receiver
+// must be held in reset until Ghost starts defense. See the source/native
+// contract in captures/ps3/analysis/20261015-warsat-progress/.
 const (
 	publicEventFirstDelay     = 30 * time.Second
 	publicEventCadence        = 10 * time.Minute
@@ -127,24 +127,36 @@ const (
 // controllers. No client can choose the occurrence ID or another participant.
 // Transient occupancy is never restored from storage or another admission.
 type patrolPublicEvent struct {
-	SiteID              string           `json:"site"`
-	Occurrence          uint32           `json:"occurrence"`
-	Phase               publicEventPhase `json:"phase"`
-	NextAt              int64            `json:"next_at"`
-	Deadline            int64            `json:"deadline"`
-	ProgressMillis      int64            `json:"progress_millis"`
-	CompletedAt         int64            `json:"completed_at"`
-	Participated        bool             `json:"participated"`
-	Rewarded            bool             `json:"rewarded"`
-	Pending             bool             `json:"pending"`
-	Percent             int32            `json:"percent"`
-	Wave                int              `json:"wave"`
+	SiteID     string           `json:"site"`
+	Occurrence uint32           `json:"occurrence"`
+	Phase      publicEventPhase `json:"phase"`
+	NextAt     int64            `json:"next_at"`
+	Deadline   int64            `json:"deadline"`
+	// ProgressMillis retains the historical high-water estimate, including old
+	// checkpoints. NativeCapture is the current quantized display observation;
+	// neither value independently authorizes completion.
+	ProgressMillis      int64                       `json:"progress_millis"`
+	NativeCapture       *publicEventCaptureProgress `json:"native_capture,omitempty"`
+	CompletedAt         int64                       `json:"completed_at"`
+	Participated        bool                        `json:"participated"`
+	Rewarded            bool                        `json:"rewarded"`
+	Pending             bool                        `json:"pending"`
+	Percent             int32                       `json:"percent"`
+	Wave                int                         `json:"wave"`
 	owner               *selectedAccountCore
 	occupied            bool
 	ringPresent         bool
+	ringPlayers         int32
 	objectInactive      bool
 	lastObjectSequence  uint32
+	lastCaptureSequence uint32
+	captureOwner        *selectedAccountCore
+	captureGeneration   int32
+	captureBaseline     bool
+	queuedCapture       []*publicEventCaptureObservation
 	lastMonitorSequence uint32
+	monitorOwner        *selectedAccountCore
+	queuedMonitor       *publicEventMonitorObservation
 	lastTick            time.Time
 	published           *selectedAccountCore
 	publishedPhase      publicEventPhase
@@ -153,6 +165,29 @@ type patrolPublicEvent struct {
 	retainedPhase       publicEventPhase
 	retainedWave        int
 	publication         *publicEventPublication
+}
+
+type publicEventCaptureProgress struct {
+	FractionCode  uint8 `json:"fraction_code"`
+	OwnerTeam     int8  `json:"owner_team"`
+	ResetRevision int32 `json:"reset_revision"`
+	ObservedAt    int64 `json:"observed_at"`
+}
+
+type publicEventCaptureObservation struct {
+	core       *selectedAccountCore
+	occurrence uint32
+	generation int32
+	sense      ObjectCaptureSense
+	receivedAt time.Time
+	terminal   bool
+}
+
+type publicEventMonitorObservation struct {
+	core       *selectedAccountCore
+	occurrence uint32
+	sense      PlayerMonitorSense
+	receivedAt time.Time
 }
 
 type publicEventPublication struct {
@@ -284,17 +319,36 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		event.owner = core
 		event.lastTick = now
 	}
-	if event.publication != nil {
-		source.mu.Unlock()
-		return a.publishPublicEvent(ctx, source, request, core, index, event, site, now)
-	}
+	var records []StorySenseRecord
 	if request.Kind == SAKind06 {
 		update, decodeErr := decodeSelectedSense(request)
 		if decodeErr != nil {
 			source.mu.Unlock()
 			return decodeErr
 		}
-		event.observe(core, site, update.Records, now)
+		records = update.Records
+	}
+	if event.publication != nil {
+		event.queueMonitorObservations(core, site, records, now)
+		event.queueCaptureObservations(core, site, records, now)
+		source.mu.Unlock()
+		return a.publishPublicEvent(ctx, source, request, core, index, event, site, now)
+	}
+	if core.publicEventOwnerDisconnected() {
+		event.queuedMonitor = nil
+		event.clearRingPresence()
+		event.clearCaptureObservations()
+		// Consume current accepted monitor sequences without carrying their
+		// presence into a later reconnect of this same admission.
+		for _, record := range records {
+			event.monitorObservation(core, site, record)
+		}
+	} else {
+		event.applyQueuedMonitor(core, now)
+		event.applyQueuedCapture(core)
+		if len(records) > 0 {
+			event.observe(core, site, records, now)
+		}
 	}
 	changed := event.advance(now)
 	if event.Phase == publicEventDefend {
@@ -302,7 +356,7 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		for _, wave := range site.Waves {
 			tiers = max(tiers, wave.Tier+1)
 		}
-		wave := min(tiers-1, int(event.Percent)*tiers/100)
+		wave := event.captureWave(tiers)
 		if event.Wave != wave {
 			event.Wave = wave
 			event.Pending = true
@@ -313,7 +367,7 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		a.publicEvents.dirty = true
 	}
 	if event.Phase == publicEventScheduled && now.UnixMilli() >= event.NextAt {
-		if event.Occurrence >= math.MaxInt32-1 {
+		if event.Occurrence >= math.MaxInt32/2-1 {
 			source.mu.Unlock()
 			return fmt.Errorf("public event occurrence exhausted")
 		}
@@ -322,9 +376,13 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		event.SiteID = site.id()
 		event.Phase, event.Deadline = publicEventDeploy, now.Add(warsatDeployWindow).UnixMilli()
 		event.ProgressMillis, event.CompletedAt = 0, 0
+		event.NativeCapture = nil
 		event.Participated, event.Rewarded = false, false
-		event.occupied, event.ringPresent, event.objectInactive = false, false, false
+		event.clearRingPresence()
+		event.objectInactive = false
 		event.lastObjectSequence, event.lastMonitorSequence = 0, 0
+		event.queuedMonitor = nil
+		event.clearCaptureObservations()
 		event.Percent, event.Wave = 0, -1
 		event.Pending = true
 		event.published = nil
@@ -387,9 +445,257 @@ func publicEventSiteByID(sites []publicEventSite, id string) (publicEventSite, b
 func (event *patrolPublicEvent) detachOwner() {
 	event.owner = nil
 	event.publication = nil
-	event.occupied, event.ringPresent, event.objectInactive = false, false, false
-	event.lastObjectSequence, event.lastMonitorSequence = 0, 0
+	event.clearRingPresence()
+	event.objectInactive = false
+	event.lastObjectSequence = 0
+	// A same-core scene return retains its admitted sequence domain. A new
+	// core resets the watermark when its first monitor report is accepted.
+	event.queuedMonitor = nil
+	event.clearCaptureObservations()
 	event.lastTick = time.Time{}
+}
+
+func (event *patrolPublicEvent) clearCaptureObservations() {
+	event.lastCaptureSequence = 0
+	event.captureOwner = nil
+	event.captureGeneration = 0
+	event.captureBaseline = false
+	event.queuedCapture = nil
+}
+
+func (event *patrolPublicEvent) clearRingPresence() {
+	event.occupied, event.ringPresent = false, false
+	event.ringPlayers = 0
+}
+
+// monitorObservation accepts only this admission's already committed report.
+// Native reports count the actual filtered volume intersection; membership
+// size and the objective's presentation mask are not occupancy evidence.
+func (event *patrolPublicEvent) monitorObservation(core *selectedAccountCore, site publicEventSite, record StorySenseRecord) (PlayerMonitorSense, bool) {
+	if record.Sensor != site.Monitor.key() {
+		return PlayerMonitorSense{}, false
+	}
+	retained, accepted := core.Senses[record.Sensor]
+	if !accepted || retained.Sequence != record.Sequence {
+		return PlayerMonitorSense{}, false
+	}
+	if event.monitorOwner != core {
+		event.monitorOwner = core
+		event.lastMonitorSequence = 0
+	}
+	if record.Sequence <= event.lastMonitorSequence {
+		return PlayerMonitorSense{}, false
+	}
+	event.lastMonitorSequence = record.Sequence
+	sense, valid := playerMonitorSense(record)
+	if !valid || sense.Unknown08 != int32(event.Occurrence) || sense.MatchedCount < 0 || sense.AnyMatched != (sense.MatchedCount > 0) {
+		return PlayerMonitorSense{}, false
+	}
+	return sense, true
+}
+
+func (event *patrolPublicEvent) applyMonitorPresence(sense PlayerMonitorSense, now time.Time) {
+	if event.Phase != publicEventDeploy && event.Phase != publicEventDefend {
+		event.clearRingPresence()
+		event.lastTick = now
+		return
+	}
+	event.ringPresent = sense.AnyMatched
+	event.ringPlayers = sense.MatchedCount
+	event.occupied = event.Phase == publicEventDefend && sense.AnyMatched
+	event.Participated = event.Participated || event.occupied
+	event.lastTick = now
+}
+
+// Frozen output must retry literally, but a newly accepted change-only monitor
+// report must not disappear during that retry. Duplicate sequences do not renew
+// this receipt time, and a detached owner discards the queued observation.
+func (event *patrolPublicEvent) queueMonitorObservations(core *selectedAccountCore, site publicEventSite, records []StorySenseRecord, now time.Time) {
+	for _, record := range records {
+		if sense, accepted := event.monitorObservation(core, site, record); accepted {
+			event.queuedMonitor = &publicEventMonitorObservation{core: core, occurrence: event.Occurrence, sense: sense, receivedAt: now}
+		}
+	}
+}
+
+func (event *patrolPublicEvent) applyQueuedMonitor(core *selectedAccountCore, now time.Time) {
+	queued := event.queuedMonitor
+	if queued == nil {
+		return
+	}
+	event.queuedMonitor = nil
+	// The uncertain retry interval earns no occupancy time, including when
+	// the most recent report is fresh enough to establish present occupancy.
+	event.lastTick = now
+	age := now.Sub(queued.receivedAt)
+	if queued.core != core || queued.occurrence != event.Occurrence || age < 0 || age > publicEventMaximumTickGap {
+		event.clearRingPresence()
+		return
+	}
+	event.applyMonitorPresence(queued.sense, now)
+}
+
+// The published ambient player authority supplies the team. Sensor ordinals
+// and membership GROUPs are independent, so identify the unique character
+// binding rather than assuming native player slot zero or a universal team.
+func publicEventPlayerTeam(core *selectedAccountCore) (int8, bool) {
+	if core == nil || core.PlayerCharacterKey == 0 {
+		return 0, false
+	}
+	var team int8
+	found := false
+	for key, value := range core.MissionAuthority {
+		player, ok := value.(missionPlayerState)
+		if !ok || key.Key != 0xeaaf16e2 || key.Variant != 12 || player.CharacterKey != core.PlayerCharacterKey {
+			continue
+		}
+		if found || player.Team < 0 || player.Team >= 32 {
+			return 0, false
+		}
+		team, found = player.Team, true
+	}
+	return team, found
+}
+
+func (event *patrolPublicEvent) captureObservation(core *selectedAccountCore, site publicEventSite, record StorySenseRecord, now time.Time) (*publicEventCaptureObservation, bool) {
+	if record.Sensor != site.Spawner.key() || event.Phase != publicEventDeploy && event.Phase != publicEventDefend {
+		return nil, false
+	}
+	retained, committed := core.Senses[record.Sensor]
+	if !committed || retained.Sequence != record.Sequence {
+		return nil, false
+	}
+	if event.captureOwner != core {
+		event.clearCaptureObservations()
+		event.captureOwner = core
+	}
+	if record.Sequence <= event.lastCaptureSequence {
+		return nil, false
+	}
+	event.lastCaptureSequence = record.Sequence
+	object, valid := record.ObjectState()
+	authority, published := core.MissionAuthority[record.Sensor].(ObjectInitialState)
+	if !valid || !published {
+		return nil, false
+	}
+	sense, argument, qualified := qualifiedObjectCapture(object, authority)
+	if !qualified {
+		return nil, false
+	}
+	if argument.Revision != int32(event.Occurrence) || argument.Filter == nil || *argument.Filter != site.Filter.key() {
+		return nil, false
+	}
+	if event.captureGeneration != object.Generation {
+		event.captureGeneration = object.Generation
+		event.captureBaseline = false
+		event.queuedCapture = nil
+	}
+	return &publicEventCaptureObservation{core: core, occurrence: event.Occurrence,
+		generation: object.Generation, sense: sense, receivedAt: now}, true
+}
+
+func (event *patrolPublicEvent) applyCaptureObservation(observation *publicEventCaptureObservation) {
+	if observation == nil || observation.core != event.owner || observation.core != event.captureOwner ||
+		observation.occurrence != event.Occurrence || observation.generation != event.captureGeneration ||
+		event.Phase != publicEventDeploy && event.Phase != publicEventDefend {
+		return
+	}
+	team, bound := publicEventPlayerTeam(observation.core)
+	if !bound {
+		return
+	}
+	sense := observation.sense
+	if sense.FractionCode != nil {
+		event.NativeCapture = &publicEventCaptureProgress{FractionCode: *sense.FractionCode, OwnerTeam: sense.OwnerTeam,
+			ResetRevision: sense.ResetRevision, ObservedAt: observation.receivedAt.UnixMilli()}
+	}
+	if sense.OwnerTeam != team {
+		event.captureBaseline = true
+	}
+	if event.Phase == publicEventDefend && !sense.HoldReset && event.captureBaseline &&
+		sense.OwnerTeam == team && observation.receivedAt.UnixMilli() < event.Deadline {
+		// The receiver's native timer-zero path transfers ownership to its
+		// capturing team. Its fraction can already be reset to zero by that
+		// callback; fraction endpoint 15 cannot substitute for ownership.
+		event.Phase, event.CompletedAt = publicEventSuccess, observation.receivedAt.UnixMilli()
+		event.Percent = 100
+		event.ProgressMillis = warsatDownloadDuration.Milliseconds()
+		event.clearRingPresence()
+		event.Pending = true
+		return
+	}
+	if sense.FractionCode == nil {
+		return
+	}
+	fraction, valid := decodeObjectCaptureFraction(*sense.FractionCode)
+	if !valid {
+		return
+	}
+	if event.Phase == publicEventDefend && !sense.HoldReset {
+		event.Percent = int32(fraction.Estimate * 100)
+		// Preserve the historical estimate across a native entity restart.
+		// Current presentation comes from NativeCapture, never this maximum.
+		event.ProgressMillis = max(event.ProgressMillis, int64(fraction.Estimate*float64(warsatDownloadDuration.Milliseconds())))
+	}
+	event.Pending = true
+}
+
+func (event *patrolPublicEvent) captureWave(tiers int) int {
+	if tiers <= 0 {
+		return -1
+	}
+	if event.NativeCapture == nil {
+		return 0
+	}
+	fraction, valid := decodeObjectCaptureFraction(event.NativeCapture.FractionCode)
+	if !valid {
+		return 0
+	}
+	// The midpoint estimate can cross a wave threshold while the actual
+	// capture remains below it. Require the observed bin's lower bound.
+	return min(tiers-1, int(fraction.LowerBound*float64(tiers)))
+}
+
+// A frozen write retains its original output. Keep the first nonlocal baseline
+// and latest subsequent observation so a baseline and terminal arriving during
+// that write remain ordered. Once a qualified terminal is queued, retain its
+// original receipt time rather than renewing it on later duplicate ownership.
+func (event *patrolPublicEvent) queueCaptureObservations(core *selectedAccountCore, site publicEventSite, records []StorySenseRecord, now time.Time) {
+	for _, record := range records {
+		observation, accepted := event.captureObservation(core, site, record, now)
+		if !accepted {
+			continue
+		}
+		queued := event.queuedCapture
+		if len(queued) > 0 && queued[len(queued)-1].terminal {
+			continue
+		}
+		team, bound := publicEventPlayerTeam(core)
+		if bound && !event.captureBaseline && len(queued) > 0 && queued[0].sense.OwnerTeam == team && observation.sense.OwnerTeam != team {
+			// An initial local-owner report cannot prove a transition. Replace
+			// it with the first later nonlocal baseline instead of losing that
+			// baseline when a subsequent local-owner report arrives.
+			event.queuedCapture = []*publicEventCaptureObservation{observation}
+			continue
+		}
+		baseline := event.captureBaseline || len(queued) > 0 && queued[0].sense.OwnerTeam != team
+		observation.terminal = bound && baseline && !observation.sense.HoldReset && observation.sense.OwnerTeam == team
+		if len(queued) < 2 {
+			event.queuedCapture = append(queued, observation)
+		} else {
+			event.queuedCapture[1] = observation
+		}
+	}
+}
+
+func (event *patrolPublicEvent) applyQueuedCapture(core *selectedAccountCore) {
+	queued := event.queuedCapture
+	event.queuedCapture = nil
+	for _, observation := range queued {
+		if observation.core == core {
+			event.applyCaptureObservation(observation)
+		}
+	}
 }
 
 func (event *patrolPublicEvent) observe(core *selectedAccountCore, site publicEventSite, records []StorySenseRecord, now time.Time) {
@@ -400,6 +706,9 @@ func (event *patrolPublicEvent) observe(core *selectedAccountCore, site publicEv
 		retained, ok := core.Senses[record.Sensor]
 		if !ok || retained.Sequence != record.Sequence {
 			continue
+		}
+		if observation, accepted := event.captureObservation(core, site, record, now); accepted {
+			event.applyCaptureObservation(observation)
 		}
 		if record.Sensor == site.Spawner.key() && event.Phase == publicEventDeploy && record.Sequence > event.lastObjectSequence {
 			event.lastObjectSequence = record.Sequence
@@ -425,52 +734,26 @@ func (event *patrolPublicEvent) observe(core *selectedAccountCore, site publicEv
 			event.lastTick = now
 			event.Wave = 0
 		}
-		if record.Sensor == site.Monitor.key() && record.Sequence > event.lastMonitorSequence {
-			event.lastMonitorSequence = record.Sequence
-			sense, ok := playerMonitorSense(record)
-			if !ok || sense.Unknown08 != int32(event.Occurrence) || sense.MatchedCount < 0 || sense.AnyMatched != (sense.MatchedCount > 0) {
-				continue
-			}
-			// The previous occupancy owns time before this newly received report.
+		if sense, accepted := event.monitorObservation(core, site, record); accepted {
+			// Apply scheduling and liveness before accepting changed occupancy.
 			event.advance(now)
-			event.ringPresent = sense.AnyMatched
-			event.occupied = event.Phase == publicEventDefend && sense.AnyMatched
-			event.Participated = event.Participated || event.occupied
-			event.lastTick = now
+			event.applyMonitorPresence(sense, now)
 		}
 	}
 }
 
-// Only authenticated, currently owned traffic advances occupancy time. A gap
-// longer than the liveness bound earns no time and clears presence until a new
-// native report. AllMatched is deliberately not a presence predicate.
+// Traffic time owns scheduling and the defense deadline. Native capture
+// feedback owns fractional progress and completion, including after a gap or
+// a failed publication. A liveness gap only retires transient ring presence.
 func (event *patrolPublicEvent) advance(now time.Time) bool {
 	beforePhase, beforePercent := event.Phase, event.Percent
 	delta := now.Sub(event.lastTick)
 	if !event.lastTick.IsZero() && delta > publicEventMaximumTickGap {
-		event.occupied, event.ringPresent = false, false
-	}
-	if event.Phase == publicEventDefend {
-		if !event.lastTick.IsZero() && delta > 0 && delta <= publicEventMaximumTickGap && event.occupied {
-			end := min(now.UnixMilli(), event.Deadline)
-			start := event.lastTick.UnixMilli()
-			earned := max(int64(0), end-start)
-			needed := warsatDownloadDuration.Milliseconds() - event.ProgressMillis
-			if earned >= needed {
-				event.CompletedAt = start + needed
-			}
-			event.ProgressMillis = min(event.ProgressMillis+earned, warsatDownloadDuration.Milliseconds())
-		}
-		event.Percent = int32(event.ProgressMillis * 100 / warsatDownloadDuration.Milliseconds())
-		if event.Percent >= 100 {
-			event.Phase = publicEventSuccess
-			event.occupied = false
-			event.Pending = true
-		}
+		event.clearRingPresence()
 	}
 	if (event.Phase == publicEventDeploy || event.Phase == publicEventDefend) && now.UnixMilli() >= event.Deadline {
 		event.Phase, event.CompletedAt = publicEventFailure, event.Deadline
-		event.occupied = false
+		event.clearRingPresence()
 		event.Pending = true
 	}
 	event.lastTick = now
@@ -501,6 +784,11 @@ func (a *activityInstance) publishPublicEvent(ctx context.Context, source *Sessi
 	if !owned {
 		unlock()
 		return nil
+	}
+	if core.publicEventOwnerDisconnected() {
+		event.clearRingPresence()
+		event.queuedMonitor = nil
+		event.clearCaptureObservations()
 	}
 	if publication := event.publication; publication != nil && publication.source == source && publication.core == core {
 		rows := publication.rows
@@ -573,6 +861,34 @@ func (event *patrolPublicEvent) deliverPublicEvent(ctx context.Context, source *
 	return nil
 }
 
+// A presentation mask can be unavailable for a connected admission. Only an
+// explicit connected-mask removal establishes disconnection here; the caller's
+// existing Current/scene-owner checks independently authorize event input.
+func (core *selectedAccountCore) publicEventOwnerDisconnected() bool {
+	connected := core.Membership.Counters[0]
+	if connected == nil {
+		return false
+	}
+	// Active-group lookup deliberately omits fully removed slots. Inspect the
+	// retained admission identity so clearing both masks still retires presence.
+	owner := -1
+	for slot, group := range core.Membership.Slots {
+		identity, err := ParseSelectedAccountJoinIdentity(group.Identity)
+		if err != nil {
+			continue
+		}
+		identity.ConnectionIdentity = core.Join.Identity.ConnectionIdentity
+		if identity != core.Join.Identity {
+			continue
+		}
+		if owner >= 0 {
+			return false
+		}
+		owner = slot
+	}
+	return owner >= 0 && *connected&(1<<owner) == 0
+}
+
 type publicEventCommand struct {
 	controller publicEventController
 	state      missionSensorState
@@ -587,6 +903,7 @@ func (site publicEventSite) commands(event *patrolPublicEvent, core *selectedAcc
 		objective.Phase = 3
 		objective.ShowTimer = resourcePointer(true)
 		objective.PlayerMask = resourcePointer(core.localObjectivePlayerMask())
+		objective.ProgressSource = resourcePointer(SensorReference{site.Spawner.key().Key, 4, int16(site.Spawner.Index)})
 		objective.Completed, objective.Required = resourcePointer(event.Percent), resourcePointer(int32(100))
 		objective.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 8, Source: nullSensorReference(), MapBubble: site.MapBubble,
 			Position: site.Position, Target: SensorReference{site.Spawner.key().Key, 4, int16(site.Spawner.Index)}})
@@ -604,7 +921,11 @@ func (site publicEventSite) commands(event *patrolPublicEvent, core *selectedAcc
 	filterKey := site.Filter.key()
 	spawner := ObjectInitialState{Enabled: active, Arguments: []ObjectInitialArgument{
 		{Filter: &ObjectFilterArgument{Field0: ObjectFilterRequireExternal, Reference: &filterKey, Field2: int32(event.Occurrence), Field3: defend}},
+		{Capture: &ObjectCaptureArgument{Revision: int32(event.Occurrence), ResetRevision: int32(event.Occurrence * 2), HoldReset: !defend, Filter: &filterKey}},
 	}}
+	if defend {
+		spawner.Arguments[1].Capture.ResetRevision++
+	}
 	commands = append(commands, publicEventCommand{site.Filter, filter, false}, publicEventCommand{site.Spawner, spawner, !active && event.Phase != publicEventScheduled},
 		publicEventCommand{site.Beacon, ObjectInitialState{Enabled: deploy}, !deploy && event.Phase != publicEventScheduled},
 		publicEventCommand{site.Ghost, ObjectInitialState{Enabled: defend}, !defend && event.Phase != publicEventScheduled},

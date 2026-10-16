@@ -142,8 +142,8 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	a := s.missionInstance()
 	if a == nil {
 		// Ambient public managers intentionally have no authored story socket.
-		// A personal-kill observer can join their authenticated current service
-		// to the main's owned world without making that manager a mission owner.
+		// Personal combat observers join their authenticated current service to
+		// the owned player without making that manager a mission authority.
 		a = main.missionInstance()
 		if a == nil {
 			return nil
@@ -153,6 +153,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		main.resourcePublishMu.Unlock()
 		mainLocked = false
 		if err := a.publicEventInput(ctx, main, s, req); err != nil {
+			return err
+		}
+		if err := a.ambientMissionDeathInput(ctx, s, req); err != nil {
 			return err
 		}
 		return a.ambientQuestKillInput(ctx, main, s, req)

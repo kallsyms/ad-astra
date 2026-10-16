@@ -14,22 +14,25 @@ type PlayerObjectiveState struct {
 	OmitPhase bool
 	Completed *int32 // native +30, current objective progress
 	Required  *int32 // native +34, authored objective target
-	Unknown38 *SensorReference
-	Unknown04 *SensorReference
-	Waypoints *[10]ObjectiveWaypoint
-	Unknown0C *int32
-	Timer     *ActivityTimerState // native +10, core 80800ab3 only
+	// Native003a72a4 resolves this source for live objective progress. Type4
+	// queries the object's progress interface; null uses Completed/Required.
+	ProgressSource *SensorReference `json:"Unknown38"`
+	Unknown04      *SensorReference
+	Waypoints      *[10]ObjectiveWaypoint
+	Unknown0C      *int32
+	Timer          *ActivityTimerState // native +10, core 80800ab3 only
 	// Native003a6e38/003a72a4 consume +2c as a timer presentation request,
 	// independently of Timer.Running. Phase and owning-scene gates still apply.
 	// Retain the legacy JSON key for previously serialized objective states.
 	ShowTimer  *bool                `json:"Unknown2C"`
 	PlayerMask *ObjectivePlayerMask `json:"Unknown2C0"` // native +2c0
-	Unknown2C4 *int32
-	Unknown2C8 *float32
-	Unknown2CC *uint64
-	Unknown2D4 *SensorReference
-	Unknown2DC *float32
-	Unknown2E0 *uint32
+	// Native widget +184 consumes this independent typed integer HUD value.
+	ObjectiveCount *int32 `json:"Unknown2C4"` // native +2c4; preserve legacy JSON
+	Unknown2C8     *float32
+	Unknown2CC     *uint64
+	Unknown2D4     *SensorReference
+	Unknown2DC     *float32
+	Unknown2E0     *uint32
 }
 
 // ObjectiveWaypoint is 8080293c, the fixed ten-entry 80804fa3 child. Kind 3 is
@@ -91,9 +94,9 @@ func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 			w.WriteUint(uint64(uint32(*value)^0x80000000), 32)
 		}
 	}
-	w.WriteBit(s.Unknown38 != nil)
-	if s.Unknown38 != nil {
-		if err := s.Unknown38.write(&w); err != nil {
+	w.WriteBit(s.ProgressSource != nil)
+	if s.ProgressSource != nil {
+		if err := s.ProgressSource.write(&w); err != nil {
 			return initialSensorRecord{}, err
 		}
 	}
@@ -124,9 +127,9 @@ func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 	if s.PlayerMask != nil {
 		w.WriteUint(uint64(uint32(*s.PlayerMask)^0x80000000), 32)
 	}
-	w.WriteBit(s.Unknown2C4 != nil)
-	if s.Unknown2C4 != nil {
-		w.WriteUint(uint64(uint32(*s.Unknown2C4)^0x80000000), 32)
+	w.WriteBit(s.ObjectiveCount != nil)
+	if s.ObjectiveCount != nil {
+		w.WriteUint(uint64(uint32(*s.ObjectiveCount)^0x80000000), 32)
 	}
 	w.WriteBit(s.Unknown2C8 != nil)
 	if s.Unknown2C8 != nil {
@@ -158,20 +161,20 @@ func (s PlayerObjectiveState) record(reset bool) (initialSensorRecord, error) {
 // a normal sparse objective command instead preserves omitted fields.
 func initialPlayerObjectiveState() PlayerObjectiveState {
 	return PlayerObjectiveState{
-		Waypoints:  objectiveWaypoints(),
-		Unknown04:  resourcePointer(nullSensorReference()),
-		Unknown0C:  resourcePointer(int32(0)),
-		Timer:      resourcePointer(inactiveActivityTimer()),
-		ShowTimer:  resourcePointer(false),
-		Completed:  resourcePointer(int32(0)),
-		Required:   resourcePointer(int32(0)),
-		Unknown38:  resourcePointer(nullSensorReference()),
-		PlayerMask: resourcePointer(ObjectivePlayerMask(0)),
-		Unknown2C4: resourcePointer(int32(0)),
-		Unknown2C8: resourcePointer(float32(0)),
-		Unknown2CC: resourcePointer(uint64(0)),
-		Unknown2D4: resourcePointer(nullSensorReference()),
-		Unknown2DC: resourcePointer(float32(0)),
-		Unknown2E0: resourcePointer(uint32(EmptyDefinitionHash)),
+		Waypoints:      objectiveWaypoints(),
+		Unknown04:      resourcePointer(nullSensorReference()),
+		Unknown0C:      resourcePointer(int32(0)),
+		Timer:          resourcePointer(inactiveActivityTimer()),
+		ShowTimer:      resourcePointer(false),
+		Completed:      resourcePointer(int32(0)),
+		Required:       resourcePointer(int32(0)),
+		ProgressSource: resourcePointer(nullSensorReference()),
+		PlayerMask:     resourcePointer(ObjectivePlayerMask(0)),
+		ObjectiveCount: resourcePointer(int32(0)),
+		Unknown2C8:     resourcePointer(float32(0)),
+		Unknown2CC:     resourcePointer(uint64(0)),
+		Unknown2D4:     resourcePointer(nullSensorReference()),
+		Unknown2DC:     resourcePointer(float32(0)),
+		Unknown2E0:     resourcePointer(uint32(EmptyDefinitionHash)),
 	}
 }

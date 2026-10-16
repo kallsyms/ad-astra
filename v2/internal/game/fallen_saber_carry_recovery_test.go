@@ -11,11 +11,11 @@ func saberCarryTrial(t *testing.T) (*game.Instance, func(string, map[string]any)
 	runtime, send := authoredMissionTrial(t, game.FallenSaberDefinition())
 	send("activity.ready", nil)
 	send("strike.scene.ready", map[string]any{"id": "warsat"})
-	send("strike.object", map[string]any{"name": "warsat_ghost", "sequence": 1,
+	send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "sequence": 1,
 		"generation": 2, "authorityGeneration": 2, "authorityInteractionRevision": 1,
 		"authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
 	send("strike.monitor", map[string]any{"name": "warsat_ring", "sequence": 1, "count": 1, "atUnixMilli": 1000})
-	send("strike.download.elapsed", map[string]any{"deadline": 2000, "atUnixMilli": 206000})
+	earnSaberCapture(send)
 	send("strike.ghost-link", map[string]any{"name": "shore_ghost", "sequence": 1,
 		"restartRevision": 1, "authorityRevision": 1, "scanning": false, "normalizedProgress": 1})
 	send("strike.scene.ready", map[string]any{"id": "bunker"})

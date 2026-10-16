@@ -81,16 +81,32 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 	}
 	character := core.Join.Identity.CharacterKey
 	players := authoredStrikePlayerReferences(core)
+	captureTeam, captureRoster := a.publishedStrikeCaptureTeam(session, core)
+	// Stable objective output can freeze while valid receiver feedback arrives.
+	// Retain the input's receipt time against committed authority in that case.
+	captureReady := role == 1 && session.selectedCoreOwned && core.Published && !core.PeerWithdrawn &&
+		core.PendingMissionSceneLoad == nil && !core.Publication.loadPending() && core.Load.GoalPhase == 0 && wire.active &&
+		core.Story != nil && core.Story.Started && captureRoster
+	if captureReady {
+		player := core.Senses[core.primaryPlayerSensorKey()]
+		captureReady = player.Sequence > 0 && player.PlayerState != nil &&
+			player.PlayerState.Core.ContentOrdinal == scene.Index>>3 &&
+			player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+	}
 	// Copy the small set of relevant authorities. No callback retains a pointer
 	// into mutable selected-account state.
 	authority := make(map[StorySensorKey]missionSensorState, len(scene.bindings))
 	for key, binding := range scene.bindings {
 		if binding.sourceRole() == role && (binding.Catalog == "" || binding.Catalog == core.Catalog) {
 			authority[key] = core.MissionAuthority[key]
+			if binding.CaptureFilter != nil {
+				authority[key] = a.publishedStrikeCaptureAuthority(session, core, key)
+			}
 		}
 	}
 	squadSenses := core.committedStrikeSquadSenses(senseUpdate, authority)
 	actorSenses := core.committedStrikeActorSenses(senseUpdate, authority)
+	objectSenses := core.committedStrikeObjectSenses(senseUpdate)
 	join := session.resourceJoinGeneration
 	var cohortScope authoredStrikeActorCohortScope
 	if role == 1 && len(scene.actorCohorts) != 0 {
@@ -106,7 +122,10 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			data = map[string]any{}
 		}
 		data["scene"], data["epoch"] = scene.ID, state["sceneEpoch"]
-		data["observationEpoch"], data["atUnixMilli"] = state["observationEpoch"], time.Now().UnixMilli()
+		data["observationEpoch"] = state["observationEpoch"]
+		if _, received := data["atUnixMilli"]; !received {
+			data["atUnixMilli"] = time.Now().UnixMilli()
+		}
 		id := fmt.Sprintf("strike/%v/%v/%d/%d/%s/%s", state["sceneEpoch"], state["observationEpoch"], join, scene.Index, kind, identity)
 		if data["ordinaryTerminal"] == true {
 			// This producer occurrence must not acquire a fresh eligibility
@@ -144,6 +163,19 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			kind, data, accepted := authoredStrikeSenseData(record, authority[record.Sensor])
 			if !accepted {
 				continue
+			}
+			if binding.CaptureFilter != nil {
+				receivedAt, fresh := objectSenses[committedObjectSenseKey{record.Sensor, record.Sequence, recordIndex}]
+				if !fresh {
+					continue
+				}
+				data["atUnixMilli"] = receivedAt.UnixMilli()
+				data["resourceJoin"] = fmt.Sprintf("%016x", join)
+				if captureReady {
+					if capture, qualified := authoredStrikeCaptureData(record, authority[record.Sensor], binding, captureTeam); qualified {
+						data["capture"] = capture
+					}
+				}
 			}
 			if parent, present := authoredStrikeAttachmentParent(record, authority[record.Sensor]); present {
 				data["parentIsSelectedCharacter"] = parent.HasParent && parent.ParentCharacterKey == character

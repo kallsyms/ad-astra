@@ -53,7 +53,11 @@ func nativeResultInstanceTx(ctx context.Context, tx *transaction, request Native
 	if err := json.Unmarshal([]byte(raw), &snapshot); err != nil {
 		return snapshot, err
 	}
-	if snapshot.ID != request.InstanceID || snapshot.Owner != request.AccountID+"/"+request.CharacterID || snapshot.ActivityHash != request.ActivityHash || snapshot.Activity == "" {
+	participant, err := gameParticipantTx(ctx, tx, request.InstanceID, snapshot.Owner, request.AccountID, request.CharacterID, true)
+	if err != nil {
+		return snapshot, err
+	}
+	if snapshot.ID != request.InstanceID || !participant || snapshot.ActivityHash != request.ActivityHash || snapshot.Activity == "" {
 		return snapshot, fmt.Errorf("native result requires its exact owned admitted activity")
 	}
 	return snapshot, nil

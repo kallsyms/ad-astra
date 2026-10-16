@@ -42,6 +42,24 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	if len(a.storyPending) != 0 {
 		return fmt.Errorf("%w: an earlier mission publication remains due", errStoryStreamPending)
 	}
+	// Authored policy names its local player. Fireteam membership chooses the
+	// concrete primary sensor; stream Role remains a separate dimension.
+	if primary := a.sockets[0]; primary != nil {
+		primary.mu.Lock()
+		slot := 0
+		if primary.selectedCore != nil {
+			slot = primary.selectedCore.MissionGroupSlot
+		}
+		primary.mu.Unlock()
+		if slot != 0 {
+			commands = append([]storySensorCommand(nil), commands...)
+			for i := range commands {
+				if commands[i].Role == 1 && commands[i].Family == 12 && commands[i].Name == "players[0]" {
+					commands[i].Name = fmt.Sprintf("players[%d]", slot)
+				}
+			}
+		}
+	}
 	// Idle demand is independent of command validity. Process an already-due
 	// status before sampling command clocks or taking publication ownership.
 	seenIdleRoles := map[int]bool{}

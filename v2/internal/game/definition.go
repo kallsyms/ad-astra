@@ -112,6 +112,9 @@ func (a commandAuthority) validate(c Command) error {
 	if c.DeadlineUnixMilli < 0 || c.DeadlineUnixMilli > 9007199254740991 || (c.DeadlineUnixMilli != 0 && c.Type != "encounter.activate") {
 		return fmt.Errorf("invalid command deadline")
 	}
+	if len(c.Participant) > 512 || (c.Participant != "" && c.Type != "activity.xp") {
+		return fmt.Errorf("invalid command participant")
+	}
 	if c.Amount < capability.MinAmount || c.Amount > capability.MaxAmount {
 		return fmt.Errorf("command amount outside capability bounds")
 	}

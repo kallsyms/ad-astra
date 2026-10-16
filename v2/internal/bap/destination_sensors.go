@@ -157,11 +157,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		return nil, err
 	}
 	layout.HasGameplayStatistics = core.Definition.HasGameplayStatistics
-	var characters [20]uint64
-	characters[0] = core.PlayerCharacterKey
-	if characters[0] == 0 {
-		characters[0] = core.Join.Identity.CharacterKey
-	}
+	characters := core.missionPlayerCharacters()
 	records, err := activityAdmissionStateRecords(characters, layout, resetCommon, reset && !core.Published)
 	if err != nil {
 		return nil, err
@@ -261,7 +257,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 			records[key] = record
 		}
 	}
-	if live, ok := core.Senses[StorySensorKey{layout.Registry, 12, layout.FirstPlayer}]; core.Role == SelectedAccountPrimaryStream && ok && live.PlayerState != nil {
+	if live, ok := core.Senses[core.primaryPlayerSensorKey()]; core.Role == SelectedAccountPrimaryStream && ok && live.PlayerState != nil {
 		authority := core.currentMissionPlayer(live.Sensor)
 		authority.Core, authority.Adjustments, authority.Level = live.PlayerState.Core, live.PlayerState.Adjustments, live.PlayerState.Level
 		authority.Unknown38, authority.Unknown39, authority.Unknown3A = live.PlayerState.Unknown38, live.PlayerState.Unknown39, live.PlayerState.Unknown3A
@@ -348,6 +344,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	}
 	// Validate ownership for the whole report before committing any observations.
 	authored := map[StorySensorKey]int32{}
+	simulated := map[StorySensorKey]bool{}
 	references := []*bubbleReference{s.towerBubble.current, s.towerBubble.requested}
 	if core.Role != SelectedAccountPrimaryStream {
 		reference, _ := core.sceneReference(&s.towerBubble)
@@ -360,8 +357,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		if core.PublicWorld != nil {
 			core.PublicWorld.mu.Lock()
 			owner := core.PublicWorld.Owners[reference.Index]
+			shared := core.PublicWorld.Group != nil
 			core.PublicWorld.mu.Unlock()
-			if !owner.matches(s, core) {
+			if !shared && !owner.matches(s, core) {
 				continue
 			}
 		}
@@ -377,6 +375,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 			// eligibility does not revoke that ownership.
 			if err == nil && core.ownsSensorResource(def) {
 				authored[key] = reference.Index
+				simulated[key] = s.ownsMissionGroupSensorFeedback(core, reference.Index, def)
 			}
 		}
 	}
@@ -398,6 +397,11 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	core.freshObjectSenses = nil
 	changedAuthority := map[StorySensorKey]int32{}
 	for recordIndex, record := range update.Records {
+		if record.Sensor.Variant != 12 && !simulated[record.Sensor] {
+			// An old owner can have queued feedback when the resident changes.
+			// It remains valid authored data, but cannot mutate shared progress.
+			continue
+		}
 		if !core.admitSenseSequence(record) {
 			continue
 		}

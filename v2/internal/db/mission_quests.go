@@ -64,7 +64,14 @@ func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID,
 		return fail(err)
 	}
 	var instance struct{ Owner, Activity string }
-	if err = json.Unmarshal([]byte(raw), &instance); err != nil || instance.Owner != accountID+"/"+cid {
+	if err = json.Unmarshal([]byte(raw), &instance); err != nil {
+		return fail(fmt.Errorf("mission quest instance ownership mismatch"))
+	}
+	participant, err := gameParticipantTx(ctx, tx, instanceID, instance.Owner, accountID, cid, false)
+	if err != nil {
+		return fail(err)
+	}
+	if !participant {
 		return fail(fmt.Errorf("mission quest instance ownership mismatch"))
 	}
 	if err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id='mission-complete' AND character_id=?`, instanceID, cid).Scan(&raw); err != nil {

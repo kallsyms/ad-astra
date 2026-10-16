@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "activity": "dark-within",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "provenance": {
+    "candidate": 10,
+    "binary_sha256": "b9061548fbf9995c30c39053879792abd89ccd77107239a0e3d5c032a449b4d2",
+    "selected_source_manifest_sha256": "8a553bb020260bd80f2fca5bf5dae9f760f2ee1fa71e1438b70a7a21c02ee9ce",
+    "source_log": "progress_logs/2026-10-16-fireteam-native-repair.md",
+    "private_slice_sha256": "2665eaaa2f9b6ca55f28f90ba93033af69366737b8eb027edd8133e69be58883",
+    "private_slice_bytes": 1117610,
+    "source": "Native normal-Director paired launch; private original remains ignored on trial host"
+  },
+  "redaction": {
+    "scope": "All request identities, opaque64 profile fields, connection nonces, client tags, correlation and service/outer tokens are synthetic; framing, optional presence, small scalar values and padding are native",
+    "equality": "Equal source scalar identities map consistently across all three requests; identities are synthetic and are not valid credentials",
+    "credential_rule": "AppAuth outer0x06 retains only kind, framing length, timestamp and original payload hash, never its body"
+  },
+  "identities": {
+    "native_leader": {
+      "hardware_id": "0102030405060701",
+      "unknown08": "1011121314151601",
+      "account_key": "4000000000000001",
+      "character_key": "2000000000000001",
+      "connection_identity": "0000000000000000"
+    },
+    "native_guest": {
+      "hardware_id": "0102030405060702",
+      "unknown08": "1011121314151602",
+      "account_key": "4000000000000002",
+      "character_key": "2000000000000002",
+      "connection_identity": "0000000000000000"
+    }
+  },
+  "events": [
+    {
+      "source_frame": 1451,
+      "connection": 7,
+      "frame_ts": 1792134983.1755943,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 259,
+      "original_payload_sha256": "b8cb41e3d658f215203ad63bec2ebdf44c44824eacec6580dd4dd43577817f72",
+      "selected_account_kind": 3
+    },
+    {
+      "source_frame": 1490,
+      "connection": 5,
+      "frame_ts": 1792134983.9433749,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 151,
+      "original_payload_sha256": "797a6d1f576b7e808332766c685eb256426c216703097b06c67f498d413e7745",
+      "selected_account_kind": 21
+    },
+    {
+      "source_frame": 1508,
+      "connection": 7,
+      "frame_ts": 1792134983.982908,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 142,
+      "original_payload_sha256": "1eae8cb80f289f19544fb99d75370fac04258592e63352a78f570df2a83001c2",
+      "selected_account_kind": 21
+    },
+    {
+      "source_frame": 1534,
+      "connection": 7,
+      "frame_ts": 1792134984.534144,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 66,
+      "original_payload_sha256": "c2475f3caf99aef783c44b15a5c90254f1d6260c63b73bb3a6dc67a6afc8d114",
+      "selected_account_kind": 12
+    },
+    {
+      "source_frame": 1553,
+      "connection": 8,
+      "frame_ts": 1792134985.457213,
+      "direction": "server_to_client",
+      "outer_id": 26,
+      "original_payload_bytes": 86,
+      "original_payload_sha256": "499194ddc6dfef57a04e33dda9a8455248cd36e8dd982653d43450a0d3fec4f3"
+    },
+    {
+      "source_frame": 1555,
+      "connection": 8,
+      "frame_ts": 1792134985.7855785,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 259,
+      "original_payload_sha256": "c15a8eeeded05008a80a2c7ce0f360e50c456da807c34e7d6b50042b447a983b",
+      "selected_account_kind": 3
+    }
+  ],
+  "requests": [
+    {
+      "name": "native_host_auxiliary_join",
+      "source_frame": 1451,
+      "connection": 7,
+      "selected_account_kind": 3,
+      "payload_hex": "81110000000000010100000003000000ee00000000135700018111000000000001010203040506070110111213141516014000000000000001200000000000000100000000000000009fbb87d3a7db977fb397879397ca020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202030222000000000005811100000000000380000000000000004000000000000000300000005800000028081018202830380817dc000000000000",
+      "schema": "80800e98",
+      "profile_field_presence": [
+        {
+          "name": "Unknown00",
+          "present": true,
+          "width_bits": 4
+        },
+        {
+          "name": "ClientTag",
+          "present": true,
+          "width_bits": 1024
+        },
+        {
+          "name": "Unknown88",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown90",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown98",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "ConnectionIdentity",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "UnknownA8",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "UnknownAC",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "HardwareID",
+          "present": true,
+          "width_bits": 64
+        }
+      ],
+      "tail": {
+        "unknown_f0": 0,
+        "unknown_f4": 3054,
+        "unknown_f8": 0,
+        "unknown_fc": 0
+      },
+      "padding_bits": 1
+    },
+    {
+      "name": "native_host_auxiliary_reserves_guest",
+      "source_frame": 1534,
+      "connection": 7,
+      "selected_account_kind": 12,
+      "payload_hex": "8111000000000001010000000c0000002d000000000000000108081018202830381080889098a0a8b012000000000000001100000000000000100000000000000000",
+      "groups": 1,
+      "identity_count": 1,
+      "padding_bits": 3
+    },
+    {
+      "name": "native_guest_bare_auxiliary_join",
+      "source_frame": 1555,
+      "connection": 8,
+      "selected_account_kind": 3,
+      "payload_hex": "81110000000000010100000003000000ee000000001357000281110000000000010102030405060702101112131415160240000000000000022000000000000002000000000000000087bb87d3a7db977f9fd797cfd202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202030222000000000009811100000000000380000000000000004000000000000000300000005800000028081018202830380817dc000000000000",
+      "schema": "80800e98",
+      "profile_field_presence": [
+        {
+          "name": "Unknown00",
+          "present": true,
+          "width_bits": 4
+        },
+        {
+          "name": "ClientTag",
+          "present": true,
+          "width_bits": 1024
+        },
+        {
+          "name": "Unknown88",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown90",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown98",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "ConnectionIdentity",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "UnknownA8",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "UnknownAC",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "HardwareID",
+          "present": true,
+          "width_bits": 64
+        }
+      ],
+      "tail": {
+        "unknown_f0": 0,
+        "unknown_f4": 3054,
+        "unknown_f8": 0,
+        "unknown_fc": 0
+      },
+      "padding_bits": 1
+    }
+  ],
+  "observed_order": {
+    "host_auxiliary_connection": 7,
+    "host_auxiliary_c03": 1451,
+    "host_auxiliary_reservation": 1534,
+    "guest_auxiliary_connection": 8,
+    "guest_auxiliary_c03": 1555,
+    "guest_auxiliary_preceding_appauth": false,
+    "native_leader_account_label": "pair-follower",
+    "native_guest_account_label": "pair-leader"
+  },
+  "observed_limits": {
+    "native_host_current56": true,
+    "native_guest_current56": false,
+    "mission_completion": false,
+    "termination": "Guest auxiliary C03 rejected at frame1555 while host remains playable; fixture is ordering evidence, not co-op gameplay acceptance"
+  }
+}

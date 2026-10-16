@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -34,9 +35,6 @@ func (s *Store) commitGameStateAttempt(ctx context.Context, id string, revision 
 		return err
 	}
 	if combat != nil {
-		if s.accountID != "" && s.accountID != combat.AccountID {
-			return fmt.Errorf("quest combat source account ownership mismatch")
-		}
 		if _, err := lockQuestCharacterTx(ctx, tx, combat.AccountID, combat.CharacterID); err != nil {
 			return err
 		}
@@ -46,6 +44,15 @@ func (s *Store) commitGameStateAttempt(ctx context.Context, id string, revision 
 		previous, err := questCombatInstanceTx(ctx, tx, *combat)
 		if err != nil {
 			return err
+		}
+		// A shared runtime retains the original host's scoped store. Only that
+		// runtime may atomically commit an admitted guest's server-stamped fact;
+		// ordinary private store APIs retain their account ownership fence.
+		if s.accountID != "" && s.accountID != combat.AccountID {
+			ownerAccount, _, _ := strings.Cut(previous.Owner, "/")
+			if ownerAccount != s.accountID {
+				return fmt.Errorf("quest combat source account ownership mismatch")
+			}
 		}
 		var next struct {
 			Activity string `json:"activity"`

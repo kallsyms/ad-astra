@@ -74,6 +74,10 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 	if !previous.closed.Load() || a.retired || old == nil || old.Catalog != core.Catalog || old.Join.Identity.AccountKey != core.Join.Identity.AccountKey || old.Join.Identity.CharacterKey != core.Join.Identity.CharacterKey || previous.resourceJoinGeneration != s.resourceJoinGeneration {
 		return fmt.Errorf("replacement mission does not match retired primary ownership")
 	}
+	// Player authority is keyed by the authenticated participant slot. Retain
+	// it before resetting readmission readiness; a guest is never player zero.
+	core.MissionGroupSlot, core.MissionRoomKey = old.MissionGroupSlot, old.MissionRoomKey
+	core.MissionGroup, core.MissionProjection = old.MissionGroup, old.MissionProjection
 	core.Definition = old.Definition
 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
 	core.Membership.Load = core.Load.Marshal()

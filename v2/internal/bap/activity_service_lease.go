@@ -12,11 +12,13 @@ import (
 // connection identity value. Multiple auxiliary joins can therefore carry
 // either zero or nonzero connection identities without replacing the primary.
 type activityServiceLease struct {
-	Session           *Session
-	Generation        uint64
-	Token             [8]byte
-	Role              SelectedAccountStreamRole
-	RequestedActivity *ActivityDescriptor
+	Session               *Session
+	Generation            uint64
+	Token                 [8]byte
+	Role                  SelectedAccountStreamRole
+	RequestedActivity     *ActivityDescriptor
+	MissionRoomKey        string // Exact native manager claimed by a reserved peer C03.
+	MissionRoomGeneration uint32
 }
 
 func (s *Session) issueActivityServiceLease(request *ServiceSelectRequest) error {
@@ -49,18 +51,7 @@ func (s *Session) issueActivityServiceLease(request *ServiceSelectRequest) error
 		}
 		return nil
 	}
-	for id, lease := range main.activityServiceLeases {
-		if lease.Generation != activity.Generation || lease.Session.closed.Load() {
-			delete(main.activityServiceLeases, id)
-		}
-	}
-	role := SelectedAccountPrimaryStream
-	for _, lease := range main.activityServiceLeases {
-		if lease.Generation == activity.Generation && lease.Role == SelectedAccountPrimaryStream && !lease.Session.closed.Load() {
-			role = SelectedAccountCurrentWorldStream
-			break
-		}
-	}
+	role := main.nextActivityServiceRoleLocked(activity.Generation)
 	if role == SelectedAccountPrimaryStream && descriptor != nil && activity.RequestedActivity != nil && *activity.RequestedActivity != *descriptor {
 		return fmt.Errorf("replacement service changes this selection's launch intent")
 	}
@@ -89,6 +80,22 @@ func (s *Session) issueActivityServiceLease(request *ServiceSelectRequest) error
 	s.resourceJoinGeneration = activity.Generation
 	s.mu.Unlock()
 	return nil
+}
+
+// Caller holds main.mu and its resource publication lock. Native manager
+// identity is separate from this account's primary/auxiliary service role.
+func (main *Session) nextActivityServiceRoleLocked(generation uint64) SelectedAccountStreamRole {
+	role := SelectedAccountPrimaryStream
+	for id, lease := range main.activityServiceLeases {
+		if lease.Generation != generation || lease.Session == nil || lease.Session.closed.Load() {
+			delete(main.activityServiceLeases, id)
+			continue
+		}
+		if lease.Role == SelectedAccountPrimaryStream {
+			role = SelectedAccountCurrentWorldStream
+		}
+	}
+	return role
 }
 
 // Validate before admission changes the investment binding. A request on an

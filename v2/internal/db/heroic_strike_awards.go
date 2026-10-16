@@ -5,6 +5,9 @@ import "github.com/kallsyms/ad-astra/v2/internal/investment"
 type completionAwardCommand struct {
 	ID                string `json:"command_id"`
 	Type              string `json:"type"`
+	Objective         string `json:"objective"`
+	Participant       string `json:"participant,omitempty"`
+	Amount            int32  `json:"amount,omitempty"`
 	IssuedAtUnixMilli int64  `json:"issued_at_unix_milli"`
 }
 

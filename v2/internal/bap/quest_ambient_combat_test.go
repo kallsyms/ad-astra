@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 type nativeAmbientInput struct {
@@ -91,6 +92,21 @@ func TestQuestActualAmbientConnectionDispatchAndPickup(t *testing.T) {
 			const quest = "60000019f99998ce"
 			if name != "acquired after kill" {
 				grantKnownBAPQuest(t, store, account, character, 39118, quest)
+			}
+			// This fixture measures physical Scattered Pack allocations. A held
+			// Dvalin relic legitimately prevents a second relic drop, so the
+			// production one-percent roll cannot add an unrelated inventory grant
+			// to one of the two allocation-only reports under assertion.
+			relic, known := investment.APIItemByRawKind(37353)
+			if !known {
+				t.Fatal("installed Dvalin relic fixture unavailable")
+			}
+			if _, err := store.GrantItem(ctx, db.GrantItemInput{
+				OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: "60000019f99991e9",
+				RawBAPKind: int(relic.RawKind), PublicHash: int64(relic.Hash), Name: relic.Name,
+				Bucket: investment.BucketName(relic.BucketHash), Container: "backpack", StackCount: 1,
+			}); err != nil {
+				t.Fatal(err)
 			}
 			_, _ = main.resourceActivity.selectActivity(venusPatrolActivity)
 			if err := main.selectMissionInstance(ctx, true, 1, venusPatrolActivity); err != nil {

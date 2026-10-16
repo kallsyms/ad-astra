@@ -28,6 +28,8 @@ type publicWorldState struct {
 	Owners            map[int32]publicSceneOwner
 	Collectibles      map[StorySensorKey]*publicCollectibleState
 	CollectibleClaims map[uint32]collectibleClaim
+	Group             *missionGroup
+	Claims            map[int32]map[publicSceneOwner]bool
 }
 
 // Scene ownership belongs to one admission, not to the reusable TCP socket.
@@ -151,6 +153,9 @@ var publicEncounterCatalogs = sync.OnceValues(func() (map[string][]publicEncount
 // publication lock is held. The map is owned by the investment session rather
 // than any one activity socket; old/new destination sockets retain their scope.
 func (s *Session) bindPublicWorldLifetime(main *Session, core *selectedAccountCore) {
+	if s.bindMissionGroupWorld(main, core) {
+		return
+	}
 	if core.Role == SelectedAccountPrimaryStream || !hasPublicEncounters(core.Catalog) {
 		return
 	}
@@ -192,6 +197,23 @@ func (s *Session) claimPublicScene(core *selectedAccountCore, index int32) error
 	world := core.PublicWorld
 	world.mu.Lock()
 	defer world.mu.Unlock()
+	if world.Group != nil {
+		if world.Claims == nil {
+			world.Claims = make(map[int32]map[publicSceneOwner]bool)
+		}
+		if world.Claims[index] == nil {
+			world.Claims[index] = make(map[publicSceneOwner]bool)
+		}
+		owner := publicSceneOwner{s, core}
+		world.Claims[index][owner] = true
+		if previous := world.Owners[index]; previous.session == nil || previous.session.closed.Load() {
+			world.Owners[index] = owner
+		}
+		if reference, _ := core.auxiliarySceneReference(nil); reference != nil && reference.Index == index {
+			core.AuxiliaryScene = cloneWorldReference(reference)
+		}
+		return nil
+	}
 	if previous := world.Owners[index]; previous.session != nil && !previous.matches(s, core) && !previous.session.closed.Load() {
 		return fmt.Errorf("public scene %d already has a live admitted owner", index)
 	}
@@ -214,6 +236,12 @@ func (s *Session) releasePublicSceneClaims(core *selectedAccountCore) {
 	for index, owner := range world.Owners {
 		if owner.matches(s, core) {
 			delete(world.Owners, index)
+		}
+	}
+	for index, claims := range world.Claims {
+		delete(claims, publicSceneOwner{s, core})
+		if len(claims) == 0 {
+			delete(world.Claims, index)
 		}
 	}
 }

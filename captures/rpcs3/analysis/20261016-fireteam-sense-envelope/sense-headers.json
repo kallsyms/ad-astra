@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "evidence": "Schemas only; ephemeral service/account transport envelopes omitted. UnknownHeader remains opaque uint32 metadata.",
+  "cases": [
+    {
+      "name": "native-two-player-campaign-first-sense",
+      "source": "candidate9 trial4 frame2574 connection7",
+      "source_payload_sha256": "8080c76ede3346139e797f99f9cc469c465c9e4d0fef0dd61a73ed768f83d751",
+      "unknown_header": 2,
+      "schema_hex": "8028f0d81c03600170000000f02393b8b12109200000000000000000000000060000080000000000000010",
+      "first_sensor": {
+        "key": 1200013536,
+        "variant": 12,
+        "index": 5
+      },
+      "first_player": {
+        "content_ordinal": 7,
+        "ready": true,
+        "started": false,
+        "sequence": 1,
+        "character_key": 0
+      }
+    },
+    {
+      "name": "hardware-patrol-header2",
+      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "source_line": 8723,
+      "source_frame_order": 11459,
+      "unknown_header": 2,
+      "schema_hex": "0031986286c0a001610c4a000000046330c50d81c013448000000b084000000371986286c0a00621084a0000000780",
+      "first_sensor": {
+        "key": 2361594934,
+        "variant": 1,
+        "index": 5
+      }
+    },
+    {
+      "name": "hardware-patrol-header6",
+      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+      "source_line": 26901,
+      "source_frame_order": 50220,
+      "unknown_header": 6,
+      "schema_hex": "0031986286c0a009610a4a0000000780",
+      "first_sensor": {
+        "key": 2361594934,
+        "variant": 1,
+        "index": 37
+      }
+    },
+    {
+      "name": "hardware-tower-header409",
+      "source": "captures/ps3/traffic/20260601-192730/decrypted/decrypted_bap.jsonl",
+      "source_line": 422,
+      "source_frame_order": 4733,
+      "unknown_header": 409,
+      "schema_hex": "802815d7f203600270000000702393b8a12100903bf0000000000000000000060000080000020000000ab0",
+      "first_sensor": {
+        "key": 1085194128,
+        "variant": 12,
+        "index": 9
+      },
+      "first_player": {
+        "content_ordinal": 3,
+        "ready": false,
+        "started": false,
+        "sequence": 171,
+        "character_key": 0
+      }
+    }
+  ]
+}

@@ -1,17 +1,58 @@
 # Friends and fireteams
 
-October 15, 2026: a fresh signed-RPCN two-client trial confirmed native Tower
-fireteam formation, replicated follower movement, and leader-driven departure
-to a shared orbit. **Generated mission co-op is not currently working.** Launching
-The Dark Within with that fireteam rejected the leader's
-`SARequestPeerReservation` (`0x0c`) in `handleSelectedAccountCore`; both clients
-displayed **honeydew** before entering the mission. `selectMissionInstance`
-created a separate instance for each account. The existing shared-Tower
-reservation handler does not cover generated destinations, and the mission
-runtime/completion path still assumes one account owner. No mission bubble
-crossings, cooperative combat, or shared completion/rewards were validated.
-See `progress_logs/2026-10-15-fireteam-bubble-validation.md` for the trial and
-the implementation boundary this exposes.
+October 16, 2026: a fresh signed-RPCN two-client trial now passes native Tower
+fireteam formation, group orbit, and normal Director launch of **The Dark
+Within**. Both clients report their own starting bubble (Current 56), render
+one another, and replicate ordinary controller movement. Their authenticated
+participants share one encounter runtime. Candidate 13 additionally passed
+staggered 56→48 and 48→64 crossings, reunions, actual Ghost deployment, normal
+respawn, individual kills, and the final Wizard kill. Both received the mission
+end countdown; durable private completion receipts and emitted scoreboards were
+verified for both. The guest reached native Results, but the host client stalled
+eight seconds before Results. A separately reviewed earned-state continuation
+then displayed native Results on both clients and returned both to shared orbit
+through normal Continue input. Each displayed its own reward items and the
+correct personal statistics. The guest remained with the original leader, and
+both clients responded to input in orbit. This establishes presentation and
+group exit after a restart, not an uninterrupted two-client completion. The
+native stall's cause is not established; successful continuation after isolating
+one client's mutable caches does not prove that its cache caused the stall.
+
+The prior October 15 launch failed with **honeydew** because generated mission
+admission rejected the host's `SARequestPeerReservation` (`0x0c`) and created a
+separate runtime per account. The repair also covers native guest primary and
+auxiliary C03 requests that arrive without preceding service selection: each
+claims the exact live host-issued manager token and reservation using its own
+authenticated account. See
+`progress_logs/2026-10-15-fireteam-bubble-validation.md` for the original failure
+and `progress_logs/2026-10-16-fireteam-native-repair.md` for the current trial.
+
+The October 15 repair now implements authenticated generated **campaign**
+group admission. A live native host reservation identifies a pending
+account/character projection; only that guest's own validated service lease and
+C03 activate durable participation. One encounter runtime is shared, while each
+account retains four replication roles, private investment and delivery receipts.
+Primary player sensors use authenticated player slots independently of those
+roles. Native managers have distinct membership/entity lifetimes; a catalog name
+alone cannot merge concurrent old/target world managers. Shared membership wire
+revisions follow successful writes, including when older owned loads and newer
+peer snapshots interleave. Personal statistics, combat XP, completion rewards
+and quest receipts retain their source recipient.
+
+The ordinary live run establishes initial load, mutual visibility, staggered
+crossings, shared objective progression, combat, and private rewards. The earned
+continuation separately establishes both visual Results and post-mission group
+orbit. Compact evidence and continuation provenance are retained under
+`captures/rpcs3/analysis/20261016-fireteam-candidate13-native/`,
+`captures/rpcs3/analysis/20261016-fireteam-earned-postgame-native/`, and
+`captures/rpcs3/analysis/20261016-fireteam-earned-postgame-continuation/`.
+This admission policy is
+limited to generated story activities. Strikes/raids are not enabled by this
+change. Cooperative wipe/reset and reconnect checkpoint parity remain separate
+unsupported or unvalidated boundaries; shared membership correctly vetoes the
+existing solo-only reset. See
+`progress_logs/2026-10-15-fireteam-mission-repair.md` for the implementation and
+validation ledger.
 
 September 16, 2026: RPCN friendship, Destiny friend presence, invitation delivery
 and invitation acceptance callbacks are verified with two headless RPCS3 clients.

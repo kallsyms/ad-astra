@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "activity": "dark-within",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "provenance": {
+    "candidate": 9,
+    "binary_sha256": "7b818b14b97143a2c28fca1aa716ed7d15002a82b71e7d943990d3c99a105880",
+    "selected_source_manifest_sha256": "18d8a3314dd21a91ffa22ca14d2e01e87aaefe63a8beb6bfd5f0a1b313823bce",
+    "source_log": "progress_logs/2026-10-16-fireteam-native-repair.md",
+    "private_slice_sha256": "5c9b858c8e28e026b16f26318d3439f8e57318969c0f09c331bdabec65139d9a",
+    "private_slice_bytes": 614660,
+    "source": "Native normal-Director paired launch; private original remains ignored on trial host"
+  },
+  "redaction": {
+    "scope": "All request identities, opaque64 profile fields, connection nonces, client tags, correlation and service/outer tokens are synthetic; framing, optional presence, small scalar values and padding are native",
+    "equality": "Equal source scalar identities map consistently across all four requests; identities are synthetic and are not valid credentials",
+    "credential_rule": "AppAuth outer0x06 retains only kind, framing length, timestamp and original payload hash, never its body"
+  },
+  "identities": {
+    "native_leader": {
+      "hardware_id": "0102030405060701",
+      "unknown08": "1011121314151601",
+      "account_key": "4000000000000001",
+      "character_key": "2000000000000001",
+      "connection_identity": "9000000000000001"
+    },
+    "native_guest": {
+      "hardware_id": "0102030405060702",
+      "unknown08": "1011121314151602",
+      "account_key": "4000000000000002",
+      "character_key": "2000000000000002",
+      "connection_identity": "9000000000000001"
+    }
+  },
+  "events": [
+    {
+      "source_frame": 2339,
+      "connection": 7,
+      "frame_ts": 1792133280.339356,
+      "direction": "server_to_client",
+      "outer_id": 26,
+      "original_payload_bytes": 86,
+      "original_payload_sha256": "eedf09a6fbc00963ccd7f6e453557e5657e343a98a7c667fe9062ce6c2f6fb8a"
+    },
+    {
+      "source_frame": 2340,
+      "connection": 7,
+      "frame_ts": 1792133280.4669542,
+      "direction": "client_to_server",
+      "outer_id": 6,
+      "original_payload_bytes": 4111,
+      "original_payload_sha256": "d2a1c82603c50b51a20081da181379a858f797b6e534283140b6da4308b86987",
+      "metadata_only_reason": "AppAuth credentials excluded"
+    },
+    {
+      "source_frame": 2341,
+      "connection": 7,
+      "frame_ts": 1792133280.467146,
+      "direction": "server_to_client",
+      "outer_id": 7,
+      "original_payload_bytes": 139,
+      "original_payload_sha256": "10e2baf87d399efc487062452c779a8757bc39febb7f2077a8cb949e89ed2d7d"
+    },
+    {
+      "source_frame": 2342,
+      "connection": 7,
+      "frame_ts": 1792133280.8999426,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 259,
+      "original_payload_sha256": "94bd4317a81a708a7e0762a974d42cd7c99b5495dedffa68abef5b81002eb246",
+      "selected_account_kind": 3
+    },
+    {
+      "source_frame": 2343,
+      "connection": 7,
+      "frame_ts": 1792133280.906246,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 415,
+      "original_payload_sha256": "5b9d1a2ae37ace496cf590cd8a21c1e8aaa9971a9294998edc3bdd74db68ce94",
+      "selected_account_kind": 4
+    },
+    {
+      "source_frame": 2344,
+      "connection": 7,
+      "frame_ts": 1792133280.906283,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 278,
+      "original_payload_sha256": "4c5b7839489be29ab068959ab161e6573c2d4f68ffbeab87458cad72f7d1be2c",
+      "selected_account_kind": 5
+    },
+    {
+      "source_frame": 2345,
+      "connection": 7,
+      "frame_ts": 1792133280.9062955,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 1553,
+      "original_payload_sha256": "af5635455f0ca0858aeb9d9e371a5cd1bc63164048ac9b89b666a699e12c64cf",
+      "selected_account_kind": 0
+    },
+    {
+      "source_frame": 2346,
+      "connection": 7,
+      "frame_ts": 1792133280.9063237,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 7314,
+      "original_payload_sha256": "e0d6d6157a0d4ca7b35186fc84502d3ced50eb111c8abbadec1e6a5a2e1935a6",
+      "selected_account_kind": 11
+    },
+    {
+      "source_frame": 2347,
+      "connection": 7,
+      "frame_ts": 1792133281.0018818,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 29,
+      "original_payload_sha256": "7e9f27e96b3cd064309d525366862007d51b7fbb9cc3b1ad0ba4d991c554f1ad",
+      "selected_account_kind": 17
+    },
+    {
+      "source_frame": 2348,
+      "connection": 7,
+      "frame_ts": 1792133281.0042527,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 1332,
+      "original_payload_sha256": "c900c27ec0153a99c18decccbf227bdb1ac718d0265a05f68c1efd5c79e88d94",
+      "selected_account_kind": 37
+    },
+    {
+      "source_frame": 2349,
+      "connection": 7,
+      "frame_ts": 1792133281.007388,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 293,
+      "original_payload_sha256": "bafd244eacdb79989f4a34da34820d22e03b36a53a770360a642a2957f0295c1",
+      "selected_account_kind": 1
+    },
+    {
+      "source_frame": 2350,
+      "connection": 7,
+      "frame_ts": 1792133281.0074177,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 22,
+      "original_payload_sha256": "cc5507e94d571c8f243abe5b23c01c2c8be57afb097ef3db3a174655dc576480",
+      "selected_account_kind": 2
+    },
+    {
+      "source_frame": 2351,
+      "connection": 7,
+      "frame_ts": 1792133281.0074277,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 286,
+      "original_payload_sha256": "294f4346f1ac77a828806120e70b7d648d68620e12a2c4ef283d4ccc15ef7f86",
+      "selected_account_kind": 5
+    },
+    {
+      "source_frame": 2352,
+      "connection": 7,
+      "frame_ts": 1792133281.0074446,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 2045,
+      "original_payload_sha256": "5b57095848e57f4253c9c071471993451dc9b95d3d652677a27a045c313e9a43",
+      "selected_account_kind": 5
+    },
+    {
+      "source_frame": 2356,
+      "connection": 7,
+      "frame_ts": 1792133281.0446458,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 66,
+      "original_payload_sha256": "2223a68a0724838b07d36b2e65542559475d22d8960a846a78029d72c55e9cb1",
+      "selected_account_kind": 12
+    },
+    {
+      "source_frame": 2374,
+      "connection": 8,
+      "frame_ts": 1792133285.2092311,
+      "direction": "server_to_client",
+      "outer_id": 26,
+      "original_payload_bytes": 86,
+      "original_payload_sha256": "14e6c9349801f9d951e7101e914eb05684d769e673ba41d20c3cbbaf1f9f8f4f"
+    },
+    {
+      "source_frame": 2375,
+      "connection": 8,
+      "frame_ts": 1792133285.551034,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 259,
+      "original_payload_sha256": "6d88b8819a448dfc067c31a11572d35dee919248ae8a8df71ce745831245cdc1",
+      "selected_account_kind": 3
+    },
+    {
+      "source_frame": 2376,
+      "connection": 8,
+      "frame_ts": 1792133285.5563595,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 415,
+      "original_payload_sha256": "0f5f3df095f16050f2c0ebdc6f4a3105cc6851033685c82fa789e7df96a90ca7",
+      "selected_account_kind": 4
+    },
+    {
+      "source_frame": 2542,
+      "connection": 9,
+      "frame_ts": 1792133308.8236828,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 142,
+      "original_payload_sha256": "063de3a10053fbe97f9b47611108894125ce576331bc013b8c4a594140b7aebc",
+      "selected_account_kind": 21
+    },
+    {
+      "source_frame": 2557,
+      "connection": 7,
+      "frame_ts": 1792133308.9930925,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 151,
+      "original_payload_sha256": "1f0eb63456bb78e9e97f78a2c1067eb31cdcbd25f13d8cf2994de26cdacaa9c1",
+      "selected_account_kind": 21
+    },
+    {
+      "source_frame": 2574,
+      "connection": 7,
+      "frame_ts": 1792133309.3253374,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 64,
+      "original_payload_sha256": "8080c76ede3346139e797f99f9cc469c465c9e4d0fef0dd61a73ed768f83d751",
+      "selected_account_kind": 6
+    },
+    {
+      "source_frame": 2577,
+      "connection": 10,
+      "frame_ts": 1792133309.6135664,
+      "direction": "server_to_client",
+      "outer_id": 26,
+      "original_payload_bytes": 86,
+      "original_payload_sha256": "4f56fbb212fb1225007b22c49e6c07f05fb18e8f196875a6b8706a712285bab8"
+    },
+    {
+      "source_frame": 2582,
+      "connection": 10,
+      "frame_ts": 1792133309.7025633,
+      "direction": "client_to_server",
+      "outer_id": 6,
+      "original_payload_bytes": 4111,
+      "original_payload_sha256": "3b5a10f2ae219c7f366b094ce144824606aeb58a7f88f092cb0087482dce4ebb",
+      "metadata_only_reason": "AppAuth credentials excluded"
+    },
+    {
+      "source_frame": 2583,
+      "connection": 10,
+      "frame_ts": 1792133309.7027912,
+      "direction": "server_to_client",
+      "outer_id": 7,
+      "original_payload_bytes": 139,
+      "original_payload_sha256": "4d05e34da571173e6cdf14d5db6c39008c278baeccb7b01a16be72b1c4a4218c"
+    },
+    {
+      "source_frame": 2591,
+      "connection": 10,
+      "frame_ts": 1792133310.18438,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 259,
+      "original_payload_sha256": "db7ab5693889bda8b2168f1e18100c415f8642df0fa9fd66ba0733f49b472fa2",
+      "selected_account_kind": 3
+    }
+  ],
+  "requests": [
+    {
+      "name": "native_leader_primary_join",
+      "source_frame": 2342,
+      "connection": 7,
+      "selected_account_kind": 3,
+      "payload_hex": "81110000000000010100000003000000ee00000000135700018111000000000001010203040506070110111213141516014000000000000001200000000000000190000000000000019fbb87d3a7db977fb397879397ca020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202030222000000000005000000000000000080000000000000006400000000000000700000005800000028081018202830380817dc000000000000",
+      "schema": "80800e98",
+      "profile_field_presence": [
+        {
+          "name": "Unknown00",
+          "present": true,
+          "width_bits": 4
+        },
+        {
+          "name": "ClientTag",
+          "present": true,
+          "width_bits": 1024
+        },
+        {
+          "name": "Unknown88",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown90",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown98",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "ConnectionIdentity",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "UnknownA8",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "UnknownAC",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "HardwareID",
+          "present": true,
+          "width_bits": 64
+        }
+      ],
+      "tail": {
+        "unknown_f0": 0,
+        "unknown_f4": 3054,
+        "unknown_f8": 0,
+        "unknown_fc": 0
+      },
+      "padding_bits": 1
+    },
+    {
+      "name": "native_leader_reserves_guest",
+      "source_frame": 2356,
+      "connection": 7,
+      "selected_account_kind": 12,
+      "payload_hex": "8111000000000001010000000c0000002d000000000000000108081018202830381080889098a0a8b012000000000000001100000000000000148000000000000008",
+      "groups": 1,
+      "identity_count": 1,
+      "padding_bits": 3
+    },
+    {
+      "name": "native_guest_bare_primary_join",
+      "source_frame": 2375,
+      "connection": 8,
+      "selected_account_kind": 3,
+      "payload_hex": "81110000000000010100000003000000ee000000001357000281110000000000010102030405060702101112131415160240000000000000022000000000000002900000000000000187bb87d3a7db977f9fd797cfd202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202030222000000000007000000000000000080000000000000006400000000000000700000005800000028081018202830380817dc000000000000",
+      "schema": "80800e98",
+      "profile_field_presence": [
+        {
+          "name": "Unknown00",
+          "present": true,
+          "width_bits": 4
+        },
+        {
+          "name": "ClientTag",
+          "present": true,
+          "width_bits": 1024
+        },
+        {
+          "name": "Unknown88",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown90",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown98",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "ConnectionIdentity",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "UnknownA8",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "UnknownAC",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "HardwareID",
+          "present": true,
+          "width_bits": 64
+        }
+      ],
+      "tail": {
+        "unknown_f0": 0,
+        "unknown_f4": 3054,
+        "unknown_f8": 0,
+        "unknown_fc": 0
+      },
+      "padding_bits": 1
+    },
+    {
+      "name": "native_guest_auxiliary_join",
+      "source_frame": 2591,
+      "connection": 10,
+      "selected_account_kind": 3,
+      "payload_hex": "81110000000000040100000003000000ee00000000135700038111000000000004010203040506070210111213141516024000000000000002200000000000000200000000000000008fbb87d3a7db977f9fd797cfd202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202030222000000000007811100000000000180000000000000004000000000000000300000005800000028081018202830381017dc000000000000",
+      "schema": "80800e98",
+      "profile_field_presence": [
+        {
+          "name": "Unknown00",
+          "present": true,
+          "width_bits": 4
+        },
+        {
+          "name": "ClientTag",
+          "present": true,
+          "width_bits": 1024
+        },
+        {
+          "name": "Unknown88",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown90",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown98",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "ConnectionIdentity",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "UnknownA8",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "UnknownAC",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "HardwareID",
+          "present": true,
+          "width_bits": 64
+        }
+      ],
+      "tail": {
+        "unknown_f0": 0,
+        "unknown_f4": 3054,
+        "unknown_f8": 0,
+        "unknown_fc": 0
+      },
+      "padding_bits": 1
+    }
+  ],
+  "observed_order": {
+    "guest_primary_connection": 8,
+    "guest_primary_c03": 2375,
+    "guest_primary_preceding_appauth": false,
+    "guest_auxiliary_connection": 10,
+    "guest_auxiliary_appauth": 2582,
+    "guest_auxiliary_c03": 2591,
+    "host_reservation": 2356,
+    "native_leader_account_label": "pair-follower",
+    "native_guest_account_label": "pair-leader"
+  },
+  "observed_limits": {
+    "native_guest_current56": false,
+    "mission_completion": false,
+    "termination": "Host primary native C06 sense word2 rejected at frame2574, followed by admission cascade; fixture is ordering evidence, not a gameplay pass"
+  }
+}

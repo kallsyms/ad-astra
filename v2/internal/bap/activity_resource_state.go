@@ -318,6 +318,10 @@ func (s *Session) observeResourceJoin(ctx context.Context, payload []byte) error
 		main.resourcePublishMu.Unlock()
 		return err
 	}
+	if err := s.claimReservedMissionServiceLease(main, join); err != nil {
+		main.resourcePublishMu.Unlock()
+		return err
+	}
 	role := s.selectedAccountStreamRole()
 	// Selection can change while ownership is read from persistence. Recheck
 	// the lease under the same lock that serializes selection and admission.

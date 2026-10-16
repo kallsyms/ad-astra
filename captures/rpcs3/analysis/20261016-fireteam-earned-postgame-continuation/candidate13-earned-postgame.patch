@@ -1,0 +1,961 @@
+diff --git a/v2/internal/bap/activity.go b/v2/internal/bap/activity.go
+--- a/v2/internal/bap/activity.go
++++ b/v2/internal/bap/activity.go
+@@ -71,43 +71,49 @@
+ 	}
+ 	var next *activityInstance
+ 	if selected {
+-		owner := s.id
+-		var store game.Store
+-		if s.server != nil && s.server.Store != nil {
+-			account, character, err := s.accountProjectionState(ctx)
+-			if err != nil {
+-				return err
+-			}
+-			owner = account.ID + "/" + character.ID
+-			store = s.server.Store
+-		}
+-		var nonce [16]byte
+-		if _, err := rand.Read(nonce[:]); err != nil {
+-			return err
+-		}
+-		id := kind + "-" + hex.EncodeToString(nonce[:])
+-		var runtime *game.Instance
+-		if mission, ok := definition.gameDefinition(); ok {
+-			mission.ActivityHash = selection.ActivityHash
+-			var err error
+-			runtime, err = game.OpenDefinition(ctx, id, owner, mission, store)
+-			if err != nil {
+-				return err
+-			}
+-			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
+-				return err
+-			}
+-		} else if definition.Catalog == "" {
+-			return fmt.Errorf("unknown activity kind %q", kind)
+-		} else if err := game.CreateUnscriptedActivityWithHash(ctx, id, owner, kind, selection.ActivityHash, store); err != nil {
+-			return err
+-		}
+-		next = &activityInstance{id: id, owner: owner, kind: kind, selection: selection, policy: &definition, game: runtime, startedAt: time.Now()}
+-		next.initializeMissionGroup(s)
+-		if s.server != nil {
+-			s.server.Metrics.WorldEvent(kind, "created")
+-		}
+-		slog.Info("mission instance created", "instance_id", id, "owner", owner)
++		if restored, handled, restoreErr := s.restoreEarnedFireteam(ctx, selection); restoreErr != nil {
++			return restoreErr
++		} else if handled {
++			next = restored
++		} else {
++			owner := s.id
++			var store game.Store
++			if s.server != nil && s.server.Store != nil {
++				account, character, err := s.accountProjectionState(ctx)
++				if err != nil {
++					return err
++				}
++				owner = account.ID + "/" + character.ID
++				store = s.server.Store
++			}
++			var nonce [16]byte
++			if _, err := rand.Read(nonce[:]); err != nil {
++				return err
++			}
++			id := kind + "-" + hex.EncodeToString(nonce[:])
++			var runtime *game.Instance
++			if mission, ok := definition.gameDefinition(); ok {
++				mission.ActivityHash = selection.ActivityHash
++				var err error
++				runtime, err = game.OpenDefinition(ctx, id, owner, mission, store)
++				if err != nil {
++					return err
++				}
++				if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
++					return err
++				}
++			} else if definition.Catalog == "" {
++				return fmt.Errorf("unknown activity kind %q", kind)
++			} else if err := game.CreateUnscriptedActivityWithHash(ctx, id, owner, kind, selection.ActivityHash, store); err != nil {
++				return err
++			}
++			next = &activityInstance{id: id, owner: owner, kind: kind, selection: selection, policy: &definition, game: runtime, startedAt: time.Now()}
++			next.initializeMissionGroup(s)
++			if s.server != nil {
++				s.server.Metrics.WorldEvent(kind, "created")
++			}
++			slog.Info("mission instance created", "instance_id", id, "owner", owner)
++		}
+ 	}
+ 	if old != nil {
+ 		old.mu.Lock()
+diff --git a/v2/internal/bap/earned_fireteam_postgame.go b/v2/internal/bap/earned_fireteam_postgame.go
+new file mode 100644
+--- /dev/null
++++ b/v2/internal/bap/earned_fireteam_postgame.go
+@@ -0,0 +1,433 @@
++package bap
++
++// Disposable earned presentation only. This leaf and its three call sites are
++// absent from production. It never grants credit or dispatches a mission event.
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/json"
++	"fmt"
++	"os"
++	"strings"
++	"sync"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++const earnedFireteamID = "dark-within-cbb4dee7a58793ccee6a9f75c21d9298"
++const earnedFireteamSnapshotSHA = "5471164dfdd1b50d6c2fd5d776c1c38ce57cf20d1167307323eb35894bcf1f90"
++const earnedFireteamScriptSHA = "4661fa70eb7c3554dceaf873a4866062e8b4c7195822a18f7dce9312322e6695"
++const earnedFireteamDefinitionSHA = "e52674d7486756db6ce79a839541ebb01f28b92f2a208a58ea32b45463139305"
++const earnedFireteamHost = "pair-follower/pair-follower:generated-destination:titan-light8"
++const earnedFireteamGuest = "pair-leader/pair-leader:generated-destination:titan-light8"
++
++var earnedFireteamClaims struct {
++	sync.Mutex
++	registry  *Registry
++	group     *missionGroup
++	facades   map[string]*activityInstance
++	claimed   map[string]*Session
++	presented map[*selectedAccountCore]bool
++}
++
++func earnedFireteamEnabled() (bool, error) {
++	value := os.Getenv("D1_EARNED_FIRETEAM_POSTGAME")
++	if value == "" {
++		return false, nil
++	}
++	if value != earnedFireteamID {
++		return false, fmt.Errorf("earned fireteam requires exact authorized instance")
++	}
++	return true, nil
++}
++func (a *activityInstance) earnedFireteamPresentation() bool {
++	enabled, err := earnedFireteamEnabled()
++	return err == nil && enabled && a != nil && a.id == earnedFireteamID && (a.owner == earnedFireteamHost || a.owner == earnedFireteamGuest)
++}
++func earnedFireteamReceiptSHA(owner string) string {
++	if owner == earnedFireteamHost {
++		return "a21346b650148c7e3b0a0e1319696589f6d0f9b24a501104efd01b7d729d65c0"
++	}
++	if owner == earnedFireteamGuest {
++		return "3ad735d4806ed698aebf257b534acc00c591b4b7d287e4350ba9df220259fa2d"
++	}
++	return ""
++}
++func (s *Session) validateEarnedFireteam(ctx context.Context) (game.Snapshot, error) {
++	var saved game.Snapshot
++	raw, err := s.server.Store.LoadGameState(ctx, earnedFireteamID)
++	if err != nil {
++		return saved, err
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(raw)) != earnedFireteamSnapshotSHA {
++		return saved, fmt.Errorf("earned fireteam state bytes changed")
++	}
++	if err = json.Unmarshal(raw, &saved); err != nil {
++		return saved, err
++	}
++	if saved.ID != earnedFireteamID || saved.Owner != earnedFireteamHost || saved.Activity != "dark-within" || saved.ActivityHash != darkWithinActivity.ActivityHash || saved.Revision != 43 || saved.ScriptHash != earnedFireteamScriptSHA || saved.DefinitionHash != earnedFireteamDefinitionSHA || saved.State["phase"] != "postgame" || len(saved.Pending) != 0 {
++		return saved, fmt.Errorf("earned fireteam runtime identity/phase differs")
++	}
++	for _, check := range []struct {
++		table string
++		count int
++	}{{"game_events", 43}, {"game_event_receipts", 23}, {"activity_awards", 7}, {"game_participants", 1}} {
++		var count int
++		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM "+check.table+" WHERE instance_id=?", earnedFireteamID).Scan(&count); err != nil {
++			return saved, err
++		}
++		if count != check.count {
++			return saved, fmt.Errorf("earned fireteam %s count differs: %d", check.table, count)
++		}
++	}
++
++	expectedAwards := map[string]bool{
++		"5eb90a49f417a1edad1386b762b6961ec2dc133adf54ae6a3aff7ff3627c6100": true,
++		"a21346b650148c7e3b0a0e1319696589f6d0f9b24a501104efd01b7d729d65c0": true,
++		"e17573b459c017551d2b4eb530bf063190b621c07b42ed13171a716c4fa614a1": true,
++		"103cc7913143a7cc1f6094ce1d5edc03cf5bd8bd5301fe0fb91ebc1a84edd028": true,
++		"4100ce6c07475369b7415d429bb6e330dfcffeba4b6d2d63066bb68cbc990bb7": true,
++		"3ad735d4806ed698aebf257b534acc00c591b4b7d287e4350ba9df220259fa2d": true,
++		"207f139fbf25c5106018800c88f58a6487b9846f5e482292f6e9bac0601746fd": true,
++	}
++	awards, err := s.server.Store.DB().QueryContext(ctx, "SELECT receipt_json FROM activity_awards WHERE instance_id=?", earnedFireteamID)
++	if err != nil {
++		return saved, err
++	}
++	for awards.Next() {
++		var raw string
++		if err := awards.Scan(&raw); err != nil {
++			awards.Close()
++			return saved, err
++		}
++		digest := fmt.Sprintf("%x", sha256.Sum256([]byte(raw)))
++		if !expectedAwards[digest] {
++			awards.Close()
++			return saved, fmt.Errorf("earned fireteam historical award changed")
++		}
++		delete(expectedAwards, digest)
++	}
++	err = awards.Err()
++	awards.Close()
++	if err != nil {
++		return saved, err
++	}
++	if len(expectedAwards) != 0 {
++		return saved, fmt.Errorf("earned fireteam historical award missing")
++	}
++	for _, owner := range []string{earnedFireteamHost, earnedFireteamGuest} {
++		parts := strings.SplitN(owner, "/", 2)
++		var receipt string
++		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id='mission-complete' AND character_id=?", earnedFireteamID, parts[1]).Scan(&receipt); err != nil {
++			return saved, err
++		}
++		if fmt.Sprintf("%x", sha256.Sum256([]byte(receipt))) != earnedFireteamReceiptSHA(owner) {
++			return saved, fmt.Errorf("earned fireteam original receipt differs")
++		}
++	}
++	var active int
++	if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT active FROM game_participants WHERE instance_id=? AND account_id=? AND character_id=?", earnedFireteamID, "pair-leader", "pair-leader:generated-destination:titan-light8").Scan(&active); err != nil || active != 1 {
++		return saved, fmt.Errorf("earned fireteam guest was not originally admitted: %v", err)
++	}
++	return saved, nil
++}
++
++// Called before normal random launch construction. The saved host is immutable;
++// each fresh authenticated main claims only its own facade. C03/C0c still prove
++// actual native admission into the newly created replication managers.
++func (s *Session) restoreEarnedFireteam(ctx context.Context, selection DirectorSelection) (*activityInstance, bool, error) {
++	enabled, err := earnedFireteamEnabled()
++	if err != nil || !enabled || selection != darkWithinActivity {
++		return nil, false, err
++	}
++	if s.server == nil || s.server.Store == nil || !s.server.RequireAuthentication {
++		return nil, true, fmt.Errorf("earned fireteam requires strict native authentication")
++	}
++	account, character, err := s.accountProjectionState(ctx)
++	if err != nil {
++		return nil, true, err
++	}
++	owner := account.ID + "/" + character.ID
++	if (owner != earnedFireteamHost && owner != earnedFireteamGuest) || s.authenticatedAccountID != account.ID {
++		return nil, true, fmt.Errorf("earned fireteam authenticated participant mismatch")
++	}
++	earnedFireteamClaims.Lock()
++	defer earnedFireteamClaims.Unlock()
++	if earnedFireteamClaims.registry != nil && earnedFireteamClaims.registry != s.server.Registry {
++		return nil, true, fmt.Errorf("earned fireteam already belongs to another disposable server")
++	}
++	if earnedFireteamClaims.group == nil {
++		if _, err := s.validateEarnedFireteam(ctx); err != nil {
++			return nil, true, err
++		}
++		definition := activityDefinitions[darkWithinActivity]
++		mission, ok := definition.gameDefinition()
++		if !ok {
++			return nil, true, fmt.Errorf("earned fireteam definition missing")
++		}
++		mission.ActivityHash = selection.ActivityHash
++		if fmt.Sprintf("%x", sha256.Sum256([]byte(mission.Source))) != earnedFireteamScriptSHA {
++			return nil, true, fmt.Errorf("earned fireteam binder changed")
++		}
++		runtime, err := game.OpenDefinition(ctx, earnedFireteamID, earnedFireteamHost, mission, s.server.Store)
++		if err != nil {
++			return nil, true, err
++		}
++		if runtime.Snapshot().DefinitionHash != earnedFireteamDefinitionSHA {
++			return nil, true, fmt.Errorf("earned fireteam capabilities changed")
++		}
++		// Input is bypassed after normal admission validation below; do not allow an
++		// ordinary drain to invoke the default Dark Within gameplay consumer either.
++		definition.Mission = &missionAdapter{Input: func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error { return nil }}
++		host := &activityInstance{id: earnedFireteamID, owner: earnedFireteamHost, kind: "dark-within", selection: selection, policy: &definition, game: runtime, startedAt: time.Now()}
++		guest := &activityInstance{id: earnedFireteamID, owner: earnedFireteamGuest, kind: "dark-within", selection: selection, policy: &definition, game: runtime, startedAt: host.startedAt}
++		host.initializeMissionGroup(nil)
++		g := host.group
++		guest.group = g
++		guest.mu.bind(&g.events)
++		g.started = true // The exact persisted postgame and completion receipts prove gameplay already started.
++		g.participants = append(g.participants, guest)
++		g.slots[guest] = 1
++		earnedFireteamClaims.registry = s.server.Registry
++		earnedFireteamClaims.group = g
++		earnedFireteamClaims.facades = map[string]*activityInstance{earnedFireteamHost: host, earnedFireteamGuest: guest}
++		earnedFireteamClaims.claimed = make(map[string]*Session)
++		earnedFireteamClaims.presented = make(map[*selectedAccountCore]bool)
++	}
++	if prior := earnedFireteamClaims.claimed[owner]; prior != nil && prior != s {
++		return nil, true, fmt.Errorf("earned fireteam participant already claimed")
++	}
++	facade := earnedFireteamClaims.facades[owner]
++	if earnedFireteamClaims.claimed[owner] == s && s.missionInstance() == facade {
++		return nil, true, fmt.Errorf("earned fireteam cannot recycle its facade under another launch context")
++	}
++	if facade.retired {
++		return nil, true, fmt.Errorf("earned fireteam presentation already retired")
++	}
++	earnedFireteamClaims.claimed[owner] = s
++	facade.group.mu.Lock()
++	facade.group.mains[facade] = s
++	facade.group.mu.Unlock()
++	return facade, true, nil
++}
++
++// The normal path rejects new participants in completed launches. This private
++// alternative only verifies the unchanged original guest admission; it cannot
++// add a row, reactivate a departed participant or admit a third account.
++func (s *Session) admitEarnedFireteamParticipant(ctx context.Context, a *activityInstance) (bool, error) {
++	if !a.earnedFireteamPresentation() {
++		return false, nil
++	}
++	main := s.associatedMain()
++	if main == nil || main.missionInstance() != a {
++		return true, fmt.Errorf("earned participant lacks own main")
++	}
++	account, character, err := main.accountProjectionState(ctx)
++	if err != nil {
++		return true, err
++	}
++	if a.owner != account.ID+"/"+character.ID || main.authenticatedAccountID != account.ID || a.owner != earnedFireteamGuest {
++		return true, fmt.Errorf("earned guest owner mismatch")
++	}
++	var active int
++	err = s.server.Store.DB().QueryRowContext(ctx, "SELECT active FROM game_participants WHERE instance_id=? AND account_id=? AND character_id=?", earnedFireteamID, account.ID, character.ID).Scan(&active)
++	if err != nil || active != 1 {
++		return true, fmt.Errorf("earned original guest admission absent: %v", err)
++	}
++	return true, nil
++}
++
++// Runs after the normal core handler and exact service-lease validation, under
++// the shared activity mutex. Fresh own Current/Ready/Started drives the normal
++// player handshake. No mission, quest, combat or collectible input is replayed.
++func (a *activityInstance) advanceEarnedFireteam(ctx context.Context, s *Session, core *selectedAccountCore) error {
++	if core.Role != SelectedAccountPrimaryStream {
++		return nil
++	}
++	s.mu.Lock()
++	sensed, ok := core.Senses[core.primaryPlayerSensorKey()]
++	current := s.towerBubble.current
++	ready := core.Published && core.ClientSceneInitialized && current != nil && current.Index == core.Definition.InitialInsertion && ok && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == core.Definition.InitialInsertion>>3 && sensed.PlayerState.Core.Ready()
++	started := ready && sensed.PlayerState.Core.Started() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
++	acknowledged, opened := core.Story.Ready, core.Story.Started
++	s.mu.Unlock()
++	if ready && !acknowledged {
++		life := initialActivityLifetimeState(ActivityLifetimeReady)
++		if err := a.projectStoryCommands(ctx, "earned-admission-ready", []storySensorCommand{{Role: 1, Registry: core.lifetimeSensorKey().Key, Name: "lifetime", Family: 16, State: life}}); err != nil {
++			return err
++		}
++		s.mu.Lock()
++		core.Story.Ready = true
++		s.mu.Unlock()
++	}
++	if err := a.advancePlayerAdmission(ctx, s, core, ready, started, acknowledged, opened); err != nil {
++		return err
++	}
++	participants := a.missionParticipants()
++	if len(participants) != 2 {
++		return nil
++	}
++	for _, peer := range participants {
++		primary := peer.sockets[0]
++		if primary == nil {
++			return nil
++		}
++		primary.mu.Lock()
++		c := primary.selectedCore
++		settled := c != nil && c.Story != nil && c.Story.Ready && c.Story.Started && c.Published && !primary.closed.Load() && !c.PeerWithdrawn
++		primary.mu.Unlock()
++		if !settled {
++			return nil
++		}
++	}
++	for _, peer := range participants {
++		if err := peer.presentEarnedFireteam(ctx); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++func (a *activityInstance) presentEarnedFireteam(ctx context.Context) error {
++	primary := a.sockets[0]
++	primary.mu.Lock()
++	core := primary.selectedCore
++	primary.mu.Unlock()
++	if core == nil {
++		return errStoryStreamPending
++	}
++	earnedFireteamClaims.Lock()
++	done := earnedFireteamClaims.presented[core]
++	earnedFireteamClaims.Unlock()
++	if done {
++		return nil
++	}
++	snapshot := a.game.Snapshot()
++	if snapshot.State["phase"] != "postgame" || len(snapshot.Pending) != 0 {
++		return fmt.Errorf("earned fireteam no longer postgame")
++	}
++	if err := a.publishTerminalGameplayClock(ctx); err != nil {
++		return err
++	}
++	if err := a.projectParticipantMissionStats(ctx, snapshot.State); err != nil {
++		return err
++	}
++	owner := strings.SplitN(a.owner, "/", 2)
++	receipt, found, err := primary.server.Store.ActivityAwardReceipt(ctx, a.id, "mission-complete", owner[1])
++	if err != nil || !found {
++		return fmt.Errorf("earned receipt missing: %v", err)
++	}
++	// Read the already-owned item projections. No award or quest reconciliation is called.
++	inventory, err := ProjectCharacterInventory(ctx, primary.server.Store, owner[1], 0)
++	if err != nil {
++		return err
++	}
++	list, err := ParseResourceListPayload(inventory)
++	if err != nil {
++		return err
++	}
++	rewards := []missionRewardItem{}
++	for _, item := range receipt.Items {
++		key, err := parseHexUint64(item.RuntimeKeyHex)
++		if err != nil {
++			return err
++		}
++		var body []byte
++		for _, parent := range list.Parents {
++			for _, child := range parent.Children {
++				if child.Token == runtimeItemChildToken && child.Key == key {
++					body = child.Body
++				}
++			}
++		}
++		if body == nil {
++			return fmt.Errorf("earned own reward item missing")
++		}
++		state, err := DecodeRuntimeItemState(body)
++		if err != nil {
++			return err
++		}
++		rewards = append(rewards, missionRewardItem{State: state, Quantity: uint32(item.StackCount), Kind: uint16(item.RawBAPKind)})
++	}
++	primary.mu.Lock()
++	key := core.scoreboardSensorKey()
++	board, ok := core.MissionAuthority[key].(ActivityScoreboard)
++	primary.mu.Unlock()
++	if !ok || board.Players == nil || len(*board.Players) != 2 || (*board.Players)[0].CharacterKey == nil || *(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey {
++		return fmt.Errorf("earned paired scoreboard lacks own first row")
++	}
++	players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
++	players[0].Rewards = &rewards
++	players[0].ClearRewards = false
++	players[1].Rewards = nil
++	players[1].ClearRewards = true
++	board.Players = &players
++	record, err := board.marshal(false)
++	if err != nil {
++		return err
++	}
++	if err := a.sendMissionRecord(ctx, key, record.Data, record.Bits); err != nil {
++		return err
++	}
++	primary.mu.Lock()
++	core.MissionAuthority[key] = board
++	primary.mu.Unlock()
++	if err := a.publishEarnedFireteamStatus(ctx, primary); err != nil {
++		return err
++	}
++	if err := a.sendMissionCountdown(ctx, 0); err != nil {
++		return err
++	}
++	if err := a.missionProjector(snapshot.State)(ctx, game.Command{ID: "earned-results/" + primary.id, Type: "results.present", Objective: "dark_within"}); err != nil {
++		return err
++	}
++	primary.mu.Lock()
++	valid := primary.selectedCore == core && !primary.closed.Load() && a.sockets[0] == primary
++	primary.mu.Unlock()
++	if !valid {
++		return errStoryStreamPending
++	}
++	earnedFireteamClaims.Lock()
++	earnedFireteamClaims.presented[core] = true
++	earnedFireteamClaims.Unlock()
++	return nil
++}
++
++func (a *activityInstance) publishEarnedFireteamStatus(ctx context.Context, primary *Session) error {
++	main := a.investmentSession()
++	if main == nil {
++		return fmt.Errorf("earned status main unavailable")
++	}
++	receipt, err := main.captureActivityCompletion(primary, a)
++	if err != nil {
++		return err
++	}
++	owner := strings.SplitN(a.owner, "/", 2)
++	parentKey, characterKey, err := ownedInvestmentKeys(ctx, main.server.Store, owner[1])
++	if err != nil {
++		return err
++	}
++	policy, ok := a.completionPolicy()
++	if !ok {
++		return fmt.Errorf("earned status policy absent")
++	}
++	sequence, err := main.nextResourceSeq(ctx)
++	if err != nil {
++		return err
++	}
++	var token [8]byte
++	binary.BigEndian.PutUint64(token[:], receipt.token)
++	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: sequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildMissionCompletedStatusFor(token, policy.activity, policy.statusValue)}}}}}
++	payload, err := list.MarshalPayload()
++	if err != nil {
++		return err
++	}
++	message := outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), payload)
++	message.activityCompletion = receipt
++	if err := main.enqueueBatchAndWait(ctx, []outboundMessage{message}); err != nil {
++		return err
++	}
++	return main.sendOwnedCharacterRefresh(ctx, receipt)
++}
+diff --git a/v2/internal/bap/earned_fireteam_postgame_test.go b/v2/internal/bap/earned_fireteam_postgame_test.go
+new file mode 100644
+--- /dev/null
++++ b/v2/internal/bap/earned_fireteam_postgame_test.go
+@@ -0,0 +1,394 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sort"
++	"strings"
++	"testing"
++)
++
++func earnedPairForTest(t *testing.T) (*Session, *Session) {
++	t.Helper()
++	raw, err := os.ReadFile(os.Getenv("D1_EARNED_FIRETEAM_FIXTURE"))
++	if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != "d6aeaedbf90cbbe614ba208a70422da1cb810ef72f8eb85d8f2259b5e279dff0" {
++		t.Fatal("exact immutable backup required", err)
++	}
++	path := filepath.Join(t.TempDir(), "earned.sqlite")
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	root, err := db.Open(t.Context(), path, "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { root.Close() })
++	registry := NewRegistry()
++	mains := []*Session{}
++	for i, account := range []string{"pair-follower", "pair-leader"} {
++		store, err := root.WithAccount(t.Context(), account)
++		if err != nil {
++			t.Fatal(err)
++		}
++		main := &Session{id: fmt.Sprintf("fresh-%d", i), role: "main", authenticatedAccountID: account, server: &Server{Store: store, Registry: registry, RequireAuthentication: true}}
++		registry.register(main)
++		_, _ = main.resourceActivity.selectActivity(darkWithinActivity)
++		mains = append(mains, main)
++	}
++	reset := func() {
++		earnedFireteamClaims.Lock()
++		defer earnedFireteamClaims.Unlock()
++		earnedFireteamClaims.registry = nil
++		earnedFireteamClaims.group = nil
++		earnedFireteamClaims.facades = nil
++		earnedFireteamClaims.claimed = nil
++		earnedFireteamClaims.presented = nil
++	}
++	reset()
++	t.Cleanup(reset)
++	t.Setenv("D1_EARNED_FIRETEAM_POSTGAME", earnedFireteamID)
++	return mains[0], mains[1]
++}
++
++func TestEarnedFireteamExactPairUsesFreshScopedServersAndPreservesState(t *testing.T) {
++	host, guest := earnedPairForTest(t)
++	if host.server == guest.server || host.server.Registry != guest.server.Registry {
++		t.Fatal("fixture must model distinct authenticated server copies")
++	}
++	before, err := host.server.Store.LoadGameState(t.Context(), earnedFireteamID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, main := range []*Session{guest, host} {
++		if err := main.selectMissionInstance(t.Context(), true, 77, darkWithinActivity); err != nil {
++			t.Fatal(err)
++		}
++	}
++	h, g := host.missionInstance(), guest.missionInstance()
++	if h == nil || g == nil || h == g || h.game != g.game || h.group != g.group || h.owner != earnedFireteamHost || g.owner != earnedFireteamGuest || h.group.host != h || h.group.slots[g] != 1 || h.group.slots[h] != 0 {
++		t.Fatal("restoration lost original common runtime or private facade ownership")
++	}
++	if h.game.Snapshot().Revision != 43 || len(h.game.Snapshot().Pending) != 0 {
++		t.Fatal("restoration advanced earned runtime")
++	}
++	after, err := host.server.Store.LoadGameState(t.Context(), earnedFireteamID)
++	if err != nil || string(after) != string(before) {
++		t.Fatal("restoration changed exact saved bytes", err)
++	}
++	if _, err := host.validateEarnedFireteam(t.Context()); err != nil {
++		t.Fatal("restoration changed original award/events/receipts", err)
++	}
++	if err := host.selectMissionInstance(t.Context(), true, 78, darkWithinActivity); err == nil || h.retired || host.missionInstance() != h {
++		t.Fatal("different launch context recycled or retired the exact facade", err)
++	}
++	if err := host.selectMissionInstance(t.Context(), true, 77, darkWithinActivity); err != nil {
++		t.Fatal("same-context duplicate failed", err)
++	}
++	impostor := *guest
++	impostor.id = "second-guest"
++	if _, _, err := impostor.restoreEarnedFireteam(t.Context(), darkWithinActivity); err == nil {
++		t.Fatal("duplicate fresh main claimed the original participant")
++	}
++}
++
++func TestEarnedFireteamRejectsChangedReceiptAndForeignAuthentication(t *testing.T) {
++	host, guest := earnedPairForTest(t)
++	guest.authenticatedAccountID = "pair-follower"
++	if _, _, err := guest.restoreEarnedFireteam(t.Context(), darkWithinActivity); err == nil {
++		t.Fatal("foreign auth claimed guest character")
++	}
++	if _, err := host.server.Store.DB().ExecContext(t.Context(), "UPDATE activity_awards SET receipt_json=receipt_json || ' ' WHERE instance_id=? AND event_id='mission-quest-progress' AND character_id=?", earnedFireteamID, "pair-leader:generated-destination:titan-light8"); err != nil {
++		t.Fatal(err)
++	}
++	if _, _, err := host.restoreEarnedFireteam(t.Context(), darkWithinActivity); err == nil {
++		t.Fatal("changed historical quest receipt accepted")
++	}
++}
++
++func TestEarnedFireteamDisabledLeavesNormalPath(t *testing.T) {
++	host, _ := earnedPairForTest(t)
++	t.Setenv("D1_EARNED_FIRETEAM_POSTGAME", "")
++	if restored, handled, err := host.restoreEarnedFireteam(t.Context(), darkWithinActivity); err != nil || handled || restored != nil {
++		t.Fatal("disabled disposable harness intercepted production", err)
++	}
++}
++
++func TestEarnedFireteamNativeC03ReservationAndBareGuestPreserveCompletedAdmission(t *testing.T) {
++	hostMain, guestMain := earnedPairForTest(t)
++	for _, main := range []*Session{hostMain, guestMain} {
++		if err := main.selectMissionInstance(t.Context(), true, 77, darkWithinActivity); err != nil {
++			t.Fatal(err)
++		}
++	}
++	requests := nativeBareMissionRequests(t)
++	nativeHost, err := ParseSelectedAccountJoin(requests["native_leader_primary_join"].Body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	nativeGuest, err := ParseSelectedAccountJoin(requests["native_guest_bare_primary_join"].Body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	host := admitMissionGroupNativePrimary(t, hostMain, "earned-host-primary", missionGroupJoinIdentity(t, hostMain, nativeHost, 1))
++	nativeGuest = missionGroupJoinIdentity(t, guestMain, nativeGuest, 2)
++	nativeGuest.ServiceToken = host.selectedCore.Join.ServiceToken
++	reservation := missionGroupReservation(t, host, requests["native_leader_reserves_guest"], 1, nativeGuest.Identity)
++	if err := host.handleGeneratedStory(t.Context(), reservation); err != nil {
++		t.Fatal(err)
++	}
++	guest := bareMissionTransport(t, guestMain, "earned-bare-guest")
++	bound := *guest.server
++	guest.server = &bound
++	join := bareMissionJoinRequest(t, nativeGuest)
++	if err := guest.observeResourceJoin(t.Context(), join.Marshal()); err != nil {
++		t.Fatal(err)
++	}
++	if err := guest.handleGeneratedStory(t.Context(), join); err != nil {
++		t.Fatal(err)
++	}
++	if host.server == guest.server || guest.selectedCore.MissionGroupSlot != 1 || host.selectedCore.MissionGroupSlot != 0 || guest.selectedCore.MissionGroup != host.selectedCore.MissionGroup || guestMain.missionInstance().sockets[0] != guest {
++		t.Fatal("real handler lost private account/group slot")
++	}
++	if _, err := hostMain.validateEarnedFireteam(t.Context()); err != nil {
++		t.Fatal("fresh admission rewrote original game/awards/participant", err)
++	}
++}
++
++func earnedMainWriter(t *testing.T, main *Session) *storyPartialWriteConn {
++	t.Helper()
++	ctx, cancel := context.WithCancel(t.Context())
++	conn := &storyPartialWriteConn{}
++	main.lifetime = ctx
++	main.conn = conn
++	main.outbound = make(chan outboundBatch, 32)
++	main.cryptoReady = true
++	main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
++	if _, err := main.server.Store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: main.id, AccountID: main.authenticatedAccountID, CharacterID: main.authenticatedAccountID + ":generated-destination:titan-light8", Kind: "main"}); err != nil {
++		t.Fatal(err)
++	}
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for {
++			select {
++			case <-ctx.Done():
++				return
++			case batch := <-main.outbound:
++				err := main.writeMessages(batch.messages)
++				if batch.done != nil {
++					batch.done <- err
++				}
++			}
++		}
++	}()
++	t.Cleanup(func() { cancel(); <-done })
++	return conn
++}
++
++func earnedTables(t *testing.T, main *Session) map[string]string {
++	t.Helper()
++	names, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var tables []string
++	for names.Next() {
++		var name string
++		if err := names.Scan(&name); err != nil {
++			t.Fatal(err)
++		}
++		tables = append(tables, name)
++	}
++	names.Close()
++	result := map[string]string{}
++	for _, name := range tables {
++		rows, err := main.server.Store.DB().QueryContext(t.Context(), `SELECT * FROM "`+strings.ReplaceAll(name, `"`, `""`)+`"`)
++		if err != nil {
++			t.Fatal(err)
++		}
++		cols, err := rows.Columns()
++		if err != nil {
++			t.Fatal(err)
++		}
++		records := []string{}
++		for rows.Next() {
++			values := make([]any, len(cols))
++			pointers := make([]any, len(cols))
++			for i := range values {
++				pointers[i] = &values[i]
++			}
++			if err := rows.Scan(pointers...); err != nil {
++				t.Fatal(err)
++			}
++			raw, err := json.Marshal(values)
++			if err != nil {
++				t.Fatal(err)
++			}
++			records = append(records, string(raw))
++		}
++		if err := rows.Err(); err != nil {
++			t.Fatal(err)
++		}
++		rows.Close()
++		sort.Strings(records)
++		raw, err := json.Marshal(struct{ Columns, Rows []string }{cols, records})
++		if err != nil {
++			t.Fatal(err)
++		}
++		result[name] = fmt.Sprintf("%x", sha256.Sum256(raw))
++	}
++	return result
++}
++
++func TestEarnedFireteamPairedResultsActualHandlersAndWholeWriter(t *testing.T) {
++	for _, failStatus := range []bool{true, false} {
++		t.Run(fmt.Sprintf("failed-status-%t", failStatus), func(t *testing.T) {
++			hostMain, guestMain := earnedPairForTest(t)
++			hostMainConn := earnedMainWriter(t, hostMain)
++			earnedMainWriter(t, guestMain)
++			for _, main := range []*Session{hostMain, guestMain} {
++				if err := main.selectMissionInstance(t.Context(), true, 77, darkWithinActivity); err != nil {
++					t.Fatal(err)
++				}
++			}
++			nativeHost, reservation := missionNativeLaunchRequests(t)
++			host := admitMissionGroupNativePrimary(t, hostMain, "earned-results-host", missionGroupJoinIdentity(t, hostMain, nativeHost, 1))
++			guestJoin := missionGroupJoinIdentity(t, guestMain, nativeHost, 2)
++			// Match the independently captured connected guest primary profile.
++			requests := nativeBareMissionRequests(t)
++			guestTemplate, err := ParseSelectedAccountJoin(requests["native_guest_bare_primary_join"].Body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			guestJoin = missionGroupJoinIdentity(t, guestMain, guestTemplate, 2)
++			guestJoin.ServiceToken = host.selectedCore.Join.ServiceToken
++			if err := host.handleGeneratedStory(t.Context(), missionGroupReservation(t, host, reservation, 1, guestJoin.Identity)); err != nil {
++				t.Fatal(err)
++			}
++			guest := bareMissionTransport(t, guestMain, "earned-results-guest")
++			guestReq := bareMissionJoinRequest(t, guestJoin)
++			if err := guest.observeResourceJoin(t.Context(), guestReq.Marshal()); err != nil {
++				t.Fatal(err)
++			}
++			if err := guest.handleGeneratedStory(t.Context(), guestReq); err != nil {
++				t.Fatal(err)
++			}
++			captures := map[*Session]*missionMembershipCaptureConn{}
++			for _, primary := range []*Session{host, guest} {
++				capture := &missionMembershipCaptureConn{key: bytes.Clone(primary.crypto.key), nonce: bytes.Clone(primary.crypto.txNonce)}
++				primary.conn = capture
++				captures[primary] = capture
++				if err := primary.handleGeneratedStory(t.Context(), NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0)); err != nil {
++					t.Fatal(err)
++				}
++				current := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 56, Index: 56, Hash: 0xae62b01b, Kind: 1}}, State: resourcePointer(int8(3))}
++				if err := primary.handleGeneratedStory(t.Context(), postResetPreloadRequest(primary, current)); err != nil {
++					t.Fatal(err)
++				}
++				req := bareMissionJoinRequest(t, primary.selectedCore.Join)
++				ready := startupPlayerSensorRequest(t, req, primary.selectedCore.primaryPlayerSensorKey(), 7, 1, true, false)
++				if err := primary.handleGeneratedStory(t.Context(), ready); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if hostMain.resourceActivity.Activity.Activated || guestMain.resourceActivity.Activity.Activated {
++				t.Fatal("Ready-only presented earned completion")
++			}
++			before := earnedTables(t, hostMain)
++			hostReq := bareMissionJoinRequest(t, host.selectedCore.Join)
++			if err := host.handleGeneratedStory(t.Context(), startupPlayerSensorRequest(t, hostReq, host.selectedCore.primaryPlayerSensorKey(), 7, 2, true, true)); err != nil {
++				t.Fatal(err)
++			}
++			if hostMain.resourceActivity.Activity.Activated {
++				t.Fatal("host presented before guest Started")
++			}
++			hostMainConn.fail = failStatus
++			err = guest.handleGeneratedStory(t.Context(), startupPlayerSensorRequest(t, guestReq, guest.selectedCore.primaryPlayerSensorKey(), 7, 2, true, true))
++			if failStatus {
++				if err == nil || hostMain.resourceActivity.Activity.Activated || guestMain.resourceActivity.Activity.Activated || earnedFireteamClaims.presented[host.selectedCore] || earnedFireteamClaims.presented[guest.selectedCore] {
++					t.Fatal("partial main status committed Results", err)
++				}
++			} else {
++				if err != nil {
++					t.Fatal(err)
++				}
++				for _, primary := range []*Session{host, guest} {
++					core := primary.selectedCore
++					if !earnedFireteamClaims.presented[core] {
++						t.Fatal("successful paired Results lacked whole-write latch")
++					}
++					var board ActivityScoreboard
++					var timer ActivityTimerState
++					var life ActivityLifetimeState
++					capture := captures[primary]
++					capture.mu.Lock()
++					responses := append([]SelectedAccountResponse(nil), capture.responses...)
++					capture.mu.Unlock()
++					for _, row := range responses {
++						if row.RowKind != SASensorAuthUpdate {
++							continue
++						}
++						parsed, err := parseSensorInitializationRecords(row.Body)
++						if err != nil {
++							t.Fatal(err)
++						}
++						for _, record := range parsed.Records {
++							switch record.Key {
++							case core.scoreboardSensorKey():
++								if value, _, err := parseActivityScoreboard(record.initialSensorRecord); err == nil && value.Players != nil && len(*value.Players) == 2 && (*value.Players)[0].Rewards != nil {
++									board = value
++								}
++							case core.activityTimerSensorKey():
++								timer, err = readActivityTimerRecord(record.initialSensorRecord)
++								if err != nil {
++									t.Fatal(err)
++								}
++							case core.lifetimeSensorKey():
++								life, err = readActivityLifetimeRecord(record.initialSensorRecord)
++								if err != nil {
++									t.Fatal(err)
++								}
++							}
++						}
++					}
++					if board.Players == nil || len(*board.Players) != 2 || (*board.Players)[0].CharacterKey == nil || *(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey || (*board.Players)[0].Rewards == nil || len(*(*board.Players)[0].Rewards) != 2 || (*board.Players)[1].Rewards != nil && len(*(*board.Players)[1].Rewards) != 0 {
++						t.Fatal("written paired board lost private reward/own-first mapping")
++					}
++					expectedStats, err := primary.activity.participantMissionStats(primary.activity.game.Snapshot().State, true)
++					if err != nil {
++						t.Fatal(err)
++					}
++					values, err := missionStatisticValues(expectedStats, true)
++					if err != nil || !reflect.DeepEqual((*board.Players)[0].Statistics, &values) {
++						t.Fatal("written own statistics differ from earned snapshot", err)
++					}
++					if timer.RemainingTicks != 0 || !timer.Running || timer.Rate != 1 || life.Phase != ActivityLifetimeResults {
++						t.Fatal("written Results lacked expired countdown", timer, life)
++					}
++				}
++				if !hostMain.resourceActivity.Activity.Activated || !guestMain.resourceActivity.Activity.Activated {
++					t.Fatal("successful main receipt omitted Activated")
++				}
++			}
++			after := earnedTables(t, hostMain)
++			if len(before) != 59 || len(after) != 59 {
++				t.Fatal("full table audit omitted internal tables")
++			}
++			for table, digest := range before {
++				if table != "resource_sequences" && table != "activity_sessions" && after[table] != digest {
++					t.Fatal("presentation changed earned DB table", table)
++				}
++			}
++			if _, err := hostMain.validateEarnedFireteam(t.Context()); err != nil {
++				t.Fatal("presentation changed original state/events/awards/participant", err)
++			}
++		})
++	}
++}
+diff --git a/v2/internal/bap/mission_group_admission.go b/v2/internal/bap/mission_group_admission.go
+--- a/v2/internal/bap/mission_group_admission.go
++++ b/v2/internal/bap/mission_group_admission.go
+@@ -63,8 +63,12 @@
+ 		if len(owner) != 2 || s.server == nil || s.server.Store == nil {
+ 			return nil, fmt.Errorf("mission admission investment owner unavailable")
+ 		}
+-		if err := s.server.Store.AdmitGameParticipant(ctx, a.id, owner[0], owner[1]); err != nil {
++		if handled, err := s.admitEarnedFireteamParticipant(ctx, a); err != nil {
+ 			return nil, err
++		} else if !handled {
++			if err := s.server.Store.AdmitGameParticipant(ctx, a.id, owner[0], owner[1]); err != nil {
++				return nil, err
++			}
+ 		}
+ 	}
+ 	g.mu.Lock()
+diff --git a/v2/internal/bap/story_generation.go b/v2/internal/bap/story_generation.go
+--- a/v2/internal/bap/story_generation.go
++++ b/v2/internal/bap/story_generation.go
+@@ -141,6 +141,13 @@
+ 	}
+ 	if err := s.validateActivityServiceLease(*join); err != nil {
+ 		return err
++	}
++	if restored := main.missionInstance(); restored.earnedFireteamPresentation() {
++		restored.mu.Lock()
++		defer restored.mu.Unlock()
++		main.resourcePublishMu.Unlock()
++		mainLocked = false
++		return restored.advanceEarnedFireteam(ctx, s, core)
+ 	}
+ 	a := s.missionInstance()
+ 	if a == nil {

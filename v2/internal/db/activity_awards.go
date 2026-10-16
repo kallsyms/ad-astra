@@ -110,7 +110,14 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		ActivityHash uint32                   `json:"activity_hash"`
 		Pending      []completionAwardCommand `json:"pending"`
 	}
-	if err = json.Unmarshal([]byte(state), &instance); err != nil || instance.Owner != award.AccountID+"/"+award.CharacterID {
+	if err = json.Unmarshal([]byte(state), &instance); err != nil {
+		return fail(fmt.Errorf("activity award instance ownership mismatch"))
+	}
+	participant, err := gameParticipantTx(ctx, tx, award.InstanceID, instance.Owner, award.AccountID, award.CharacterID, false)
+	if err != nil {
+		return fail(err)
+	}
+	if !participant {
 		return fail(fmt.Errorf("activity award instance ownership mismatch"))
 	}
 	if award.ActivityHash != 0 && instance.ActivityHash != 0 && award.ActivityHash != instance.ActivityHash {
@@ -127,6 +134,11 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
+	}
+	if instance.Owner != award.AccountID+"/"+award.CharacterID {
+		if err := validateParticipantAwardTx(ctx, tx, award, instance.Pending); err != nil {
+			return fail(fmt.Errorf("activity award instance ownership mismatch: %w", err))
+		}
 	}
 	award.SubclassXP = nil // Derived only from this transaction's earned base XP.
 	if err = applyCheckpointMutationTx(ctx, tx, &award, instance.Activity); err != nil {

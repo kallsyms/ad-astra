@@ -17,20 +17,21 @@ var errStoryPublicationScope = fmt.Errorf("%w: publication request scope changed
 // A receipt belongs to an exact admission. Writer completion never takes the
 // activity lock: the projector can be holding it while waiting for this write.
 type missionPublicationReceipt struct {
-	core                  *selectedAccountCore
-	generation            uint64
-	written               atomic.Bool
-	retired               atomic.Bool // An explicitly canceled owner cannot commit a late write.
-	clock                 gameplayClockState
-	cinematicObservations map[StorySensorKey]uint64
-	commitStates          map[StorySensorKey]missionSensorState // Compound load/startup authority commits with its whole burst.
-	worldAuthority        *publicMissionAuthorityPublication    // Explicit new world controllers commit only after whole-write success.
-	events                []activityEventPublication
-	cityNext              cityContinuation
-	destinationLoad       *destinationPlayablePublication
-	scene                 *missionScenePublication
-	sceneLoad             *missionSceneLoadPublication
-	guards                []storyPublicationGuard
+	membershipWireRevision atomic.Uint32 // This source manager's successful ordered control membership.
+	core                   *selectedAccountCore
+	generation             uint64
+	written                atomic.Bool
+	retired                atomic.Bool // An explicitly canceled owner cannot commit a late write.
+	clock                  gameplayClockState
+	cinematicObservations  map[StorySensorKey]uint64
+	commitStates           map[StorySensorKey]missionSensorState // Compound load/startup authority commits with its whole burst.
+	worldAuthority         *publicMissionAuthorityPublication    // Explicit new world controllers commit only after whole-write success.
+	events                 []activityEventPublication
+	cityNext               cityContinuation
+	destinationLoad        *destinationPlayablePublication
+	scene                  *missionScenePublication
+	sceneLoad              *missionSceneLoadPublication
+	guards                 []storyPublicationGuard
 }
 
 func (receipt *missionPublicationReceipt) validateGuards(s *Session, core *selectedAccountCore) error {
@@ -666,17 +667,13 @@ func (core *selectedAccountCore) storyBaselineAuthorities() (map[StorySensorKey]
 		return nil, err
 	}
 	layout.HasGameplayStatistics = core.Definition.HasGameplayStatistics
-	var characters [20]uint64
-	characters[0] = core.PlayerCharacterKey
-	if characters[0] == 0 {
-		characters[0] = core.Join.Identity.CharacterKey
-	}
+	characters := core.missionPlayerCharacters()
 	for key, state := range activityAdmissionAuthorities(characters, layout) {
 		if _, exists := states[key]; !exists {
 			states[key] = state
 		}
 	}
-	key := StorySensorKey{layout.Registry, 12, layout.FirstPlayer}
+	key := core.primaryPlayerSensorKey()
 	states[key] = missionPlayerState{core.currentMissionPlayer(key)}
 	return states, nil
 }

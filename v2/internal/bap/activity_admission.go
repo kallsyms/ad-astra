@@ -90,7 +90,7 @@ func activityAdmissionAuthorities(characters [20]uint64, layout ActivityAdmissio
 // Authored scene validation remains in destinationAdmissionLayout.
 func (core *selectedAccountCore) primaryPlayerSensorKey() StorySensorKey {
 	if core.Admission != nil {
-		return StorySensorKey{core.Admission.Registry, 12, core.Admission.FirstPlayer}
+		return StorySensorKey{core.Admission.Registry, 12, core.Admission.FirstPlayer + core.MissionGroupSlot}
 	}
 	if core.Selection.ActivityType == directorActivityTypeSocial {
 		return StorySensorKey{0x40aebf90, 12, 4}

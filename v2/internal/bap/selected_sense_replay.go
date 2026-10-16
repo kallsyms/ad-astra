@@ -5,15 +5,13 @@ import (
 )
 
 // decodeSelectedSense validates the entire schema stream, including the bits
-// historically exposed as SelectedAccountRequest.Trailer. Those bits include
-// record sequence numbers; they are not an independent, ignorable trailer.
+// historically exposed as SelectedAccountRequest.Trailer. C08's separate +17
+// uint32 is opaque envelope metadata, not a sensed-schema selector: native PS3
+// Patrol/Tower captures contain nonzero values with the same typed record chain.
+// Its meaning stays unresolved; it cannot change the +21 schema boundary.
 func decodeSelectedSense(req SelectedAccountRequest) (StorySenseUpdate, error) {
 	if req.Kind != SAKind06 {
 		return StorySenseUpdate{}, fmt.Errorf("not a sensor sense update")
 	}
-	word, data, ok := selectedAccountSchemaBody(req)
-	if !ok || word != 0 {
-		return StorySenseUpdate{}, fmt.Errorf("unsupported sensor sense word %08x", word)
-	}
-	return DecodeStorySense(data)
+	return DecodeStorySense(req.Body)
 }

@@ -1,0 +1,97 @@
+package bap
+
+import (
+	"fmt"
+	"math"
+)
+
+// The writer serializes every response on this connection. Membership's wire
+// serial therefore follows successful writes, independently of when local
+// loading and peer snapshots reserved their logical revisions.
+func (s *Session) prepareMissionMembershipWireRows(rows []SelectedAccountResponse) (*selectedAccountCore, error) {
+	g, room := s.missionGroupRoom()
+	if g == nil || room == nil {
+		return nil, nil
+	}
+	g.mu.Lock()
+	shared := len(g.participants) > 1
+	canonical := cloneMembershipDelta(room.state)
+	g.mu.Unlock()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	core := s.selectedCore
+	if core == nil || core.MissionGroup != g {
+		return nil, nil
+	}
+	revision := core.MembershipWireRevision
+	for index := range rows {
+		row := &rows[index]
+		if row.RowKind != SAReplicateMembership {
+			continue
+		}
+		delta, ok := decodeTowerMembership(row.Body)
+		if !ok {
+			return nil, fmt.Errorf("invalid mission membership publication")
+		}
+		if shared && row.missionMembershipOrigin == missionMembershipPeerSnapshot {
+			// An old queued snapshot must not become newer stale authority.
+			// Refresh peer content now and preserve this recipient's own
+			// separately ordered scene and load authority.
+			delta = cloneMembershipDelta(canonical)
+			delta.Slots[core.MissionGroupSlot] = towerGroup{}
+			members := towerBubbleState{localGroup: core.MissionGroupSlot,
+				current: s.towerBubble.current, requested: s.towerBubble.requested,
+				memberVersion: s.towerBubble.memberVersion, members: delta.Members}
+			members.reconcileMembers(nil)
+			delta.Members, delta.Load = members.members, core.Load.Marshal()
+		}
+		if shared && delta.Revision <= revision {
+			if revision == math.MaxUint32 {
+				return nil, fmt.Errorf("mission membership revision exhausted")
+			}
+			delta.Revision = revision + 1
+		}
+		revision = max(revision, delta.Revision)
+		row.Body = delta.marshal()
+	}
+	return core, nil
+}
+
+// Receipt metadata records the serial actually written for that frozen load
+// operation. The frozen command, own authority and load bytes stay unchanged;
+// a failed transport write never reaches this method.
+func (s *Session) commitMissionMembershipWireRows(core *selectedAccountCore, rows []SelectedAccountResponse) {
+	if core == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.selectedCore != core || s.closed.Load() {
+		return
+	}
+	for _, row := range rows {
+		if row.RowKind != SAReplicateMembership {
+			continue
+		}
+		delta, ok := decodeTowerMembership(row.Body)
+		if !ok {
+			continue // Fully parsed before framing; retained for defensive callers.
+		}
+		core.MembershipWireRevision = max(core.MembershipWireRevision, delta.Revision)
+		core.Membership.Revision = max(core.Membership.Revision, delta.Revision)
+		s.towerBubble.revision = max(s.towerBubble.revision, delta.Revision)
+		if row.missionMembershipOrigin == missionMembershipPeerSnapshot || row.missionMembershipOrigin == missionMembershipOwnedControl {
+			retained := cloneMembershipDelta(delta)
+			retained.Revision = max(core.Membership.Revision, delta.Revision)
+			core.mergeMembership(retained)
+			s.towerBubble.observe(row)
+			s.towerBubble.revision = max(s.towerBubble.revision, retained.Revision)
+		}
+		if receipt := row.selectedPublication; receipt != nil && receipt.core == core && receipt.generation == s.resourceJoinGeneration {
+			receipt.wireMembershipRevision = delta.Revision
+		}
+		if receipt := row.missionPublication; receipt != nil && row.missionMembershipOrigin == missionMembershipOwnedControl && receipt.core == core && receipt.generation == s.resourceJoinGeneration {
+			receipt.membershipWireRevision.Store(delta.Revision)
+		}
+	}
+}

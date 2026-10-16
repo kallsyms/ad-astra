@@ -248,13 +248,26 @@ func (p *selectedAccountPublication) commit(prepared *selectedAccountPreparedPub
 const selectedAccountPublicationInterval = 500 * time.Millisecond
 
 type selectedAccountPublicationReceipt struct {
-	finished   chan struct{} // Frozen notification for this exact enqueue attempt.
-	ctx        context.Context
-	core       *selectedAccountCore
-	generation uint64
-	prepared   *selectedAccountPreparedPublication
-	baseline   bool
-	entryOnly  bool // Existing immediate membership batch; no queued work is consumed.
+	wireMembershipRevision uint32        // Set by the successful writer for this exact attempt.
+	finished               chan struct{} // Frozen notification for this exact enqueue attempt.
+	ctx                    context.Context
+	core                   *selectedAccountCore
+	generation             uint64
+	prepared               *selectedAccountPreparedPublication
+	baseline               bool
+	entryOnly              bool // Existing immediate membership batch; no queued work is consumed.
+}
+
+func (receipt *selectedAccountPublicationReceipt) writtenCityLoad() *cityLoadPublication {
+	if receipt.prepared == nil {
+		return nil
+	}
+	if receipt.prepared.cityLoad == nil || receipt.wireMembershipRevision == 0 {
+		return receipt.prepared.cityLoad
+	}
+	publication := *receipt.prepared.cityLoad
+	publication.revision = receipt.wireMembershipRevision
+	return &publication
 }
 
 // Caller holds Session.mu. Only one timer belongs to this admission.
@@ -560,7 +573,7 @@ func (s *Session) commitSelectedAccountPublication(receipt *selectedAccountPubli
 			}
 			p.loadBaseline = nil
 			receipt.core.noteActivityEntryMembership(receipt.prepared)
-			receipt.core.noteCityLoadPublished(receipt.prepared.cityLoad)
+			receipt.core.noteCityLoadPublished(receipt.writtenCityLoad())
 			if receipt.core.City != nil {
 				p.startup = true
 			}
@@ -610,7 +623,7 @@ func (s *Session) commitSelectedAccountPublication(receipt *selectedAccountPubli
 		receipt.core.ActivityEvents.acknowledge(receipt.prepared.events)
 		receipt.core.acknowledgeActivityEntryEvents(receipt.prepared.events)
 		if receipt.prepared.data.load != nil && receipt.prepared.loadPrepared && receipt.core.Load == receipt.prepared.data.load.after {
-			receipt.core.noteCityLoadPublished(receipt.prepared.cityLoad)
+			receipt.core.noteCityLoadPublished(receipt.writtenCityLoad())
 			receipt.core.Publication.startup = true
 		}
 		if receipt.core.Publication.pending.urgent && receipt.core.Publication.timer != nil {

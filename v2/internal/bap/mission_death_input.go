@@ -31,7 +31,7 @@ func (a *activityInstance) ambientMissionDeathInput(ctx context.Context, source 
 }
 
 func (a *activityInstance) dispatchMissionDeathStatistics(ctx context.Context, identity string) error {
-	if err := a.game.Dispatch(ctx, game.Event{ID: identity, Type: "combat.death-statistics", Data: map[string]any{"kind": "death"}}); err != nil {
+	if err := a.game.Dispatch(ctx, game.Event{ID: identity, Type: "combat.death-statistics", Data: map[string]any{"participant": a.owner, "kind": "death"}}); err != nil {
 		return err
 	}
 	return a.drain(ctx)

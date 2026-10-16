@@ -135,6 +135,23 @@ func newSelectedAccountGroup(join SelectedAccountJoin) towerGroup {
 	return towerGroup{Identity: join.Identity.Marshal(), Authority: &authority, DisconnectReason: &none}
 }
 
+// The connected guest response binds the profile to the existing world host.
+// These three fields are shared by the validated Tower C0c/C03 path; the
+// remaining profile and world-reference fields retain their typed defaults.
+func connectedWorldAuthorityProfile(profile SelectedAccountJoinProfile, host []byte) worldAuthority {
+	authority := worldAuthorityProfile(profile)
+	authority.Identity[0] = 2 // Connected to an existing world host.
+	authority.Identity[3] = 0
+	authority.IdentityArrays[8] = append([]byte(nil), host...)
+	return authority
+}
+
+func newConnectedSelectedAccountGroup(join SelectedAccountJoin, host []byte) towerGroup {
+	group := newSelectedAccountGroup(join)
+	mergeWorldAuthority(group.Authority, connectedWorldAuthorityProfile(join.Profile, host))
+	return group
+}
+
 func (s *Session) admittedSelectedAccountIdentity() (SelectedAccountJoinIdentity, bool) {
 	s.mu.Lock()
 	if s.resourceJoin != nil {

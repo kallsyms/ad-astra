@@ -28,7 +28,12 @@ type towerInstance struct {
 	streams                    map[*Session]int
 	admissions                 map[*Session]SelectedAccountJoin
 	scoreboard                 *ActivityScoreboard // room-owned; survives host replacement
-	clock                      sensorClockState    // same world clock across guests and host promotion
+	admissionChanged           chan struct{}       // Wakes Director-admitted guests when host bootstrap/reservations advance.
+	directorMembers            map[*Session]bool   // Server-authorized public discovery, distinct from direct fireteam C0c.
+	pendingAdmissions          map[*Session]*towerPendingAdmission
+	directorReservations       map[*Session]towerDirectorReservationReceipt
+	bootstrapReady             bool             // Original host has published both global/world rows.
+	clock                      sensorClockState // same world clock across guests and host promotion
 	allocated                  [entityMaskBytes]byte
 	playerSense                [20]*towerPlayerSense
 	departed                   uint32 // pending membership removals, published by the activity loop
@@ -93,6 +98,15 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 	defer r.towerMu.Unlock()
 	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
 		s.sharedTowerSelected = directorSelectionMatches(req.SelectionRaw, towerActivity)
+		if !s.sharedTowerSelected && s.sharedTower != nil {
+			s.sharedTower.mu.Lock()
+			for peer, pending := range s.sharedTower.pendingAdmissions {
+				if peer.sharedTowerMain == s {
+					pending.cancel()
+				}
+			}
+			s.sharedTower.mu.Unlock()
+		}
 		return nil
 	}
 	if !s.sharedTowerSelected {
@@ -134,6 +148,10 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 			continue
 		}
 		a.members[s] = true
+		if a.directorMembers == nil {
+			a.directorMembers = make(map[*Session]bool)
+		}
+		a.directorMembers[s] = true
 		s.sharedTower, s.sharedTowerMain = a, s
 		slog.Info("shared Tower peer advertised", "host", a.host.id, "joiner", s.id, "players", len(a.members), "capacity", limit)
 		response := BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
@@ -262,6 +280,8 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 			s.server.Metrics.WorldEvent("tower", "host_promoted")
 		}
 		delete(a.members, main)
+		delete(a.directorMembers, main)
+		delete(a.directorReservations, main)
 		a.state.Members = append([]bubbleMember(nil), a.state.Members...)
 		for stream, slot := range a.streams {
 			if stream.sharedTowerMain == main {
@@ -284,17 +304,35 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 			}
 		}
 	}
+	a.notifyTowerAdmissionLocked()
+	// A native group exit can withdraw every Current before the first C0e.
+	// Retiring that room must not turn a healthy peer's investment connection
+	// into a transport failure. Its already-withdrawing activity also gets the
+	// same opportunity as the caller to finish its own C0e/EOF.
+	nativeRetirement := keepMain && a.retired
+	withdrawing := make(map[*Session]bool)
+	if nativeRetirement {
+		for peer, slot := range a.streams {
+			authority := a.state.Slots[slot].Authority
+			withdrawing[peer] = authority != nil && authority.Current != nil && authority.Current.Index < 0
+		}
+	}
 	var closing []*Session
 	r.mu.RLock()
 	for _, peer := range r.sessions {
 		if peer.sharedTower != a || (!a.retired && peer.sharedTowerMain != main) {
 			continue
 		}
-		if keepMain && peer.sharedTowerMain == main {
-			if peer == main {
+		if keepMain && (nativeRetirement || peer.sharedTowerMain == main) {
+			if peer.role == "main" || peer == peer.sharedTowerMain {
+				peer.sharedTower, peer.sharedTowerMain = nil, nil
 				continue
 			}
 			peer.sharedTowerDeparted = true
+			if nativeRetirement && peer.sharedTowerMain != main && withdrawing[peer] {
+				peer.sharedTowerLeaving = true
+				continue
+			}
 		}
 		if peer != s {
 			closing = append(closing, peer)

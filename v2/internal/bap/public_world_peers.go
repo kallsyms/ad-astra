@@ -88,6 +88,9 @@ func (s *Session) publishGeneratedWorldPeer(ctx context.Context, authority world
 		state.Sources = map[uint64]publicPeerSource{}
 	}
 	live := func(token uint64) bool {
+		if s.liveMissionGroupWorldService(token) {
+			return true
+		}
 		main.mu.Lock()
 		defer main.mu.Unlock()
 		for _, lease := range main.activityServiceLeases {

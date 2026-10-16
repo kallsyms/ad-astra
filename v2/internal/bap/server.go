@@ -61,6 +61,8 @@ type Server struct {
 }
 
 type outboundMessage struct {
+	missionMembershipForwarded  bool
+	missionMembershipOrigin     missionMembershipOrigin
 	activityCompletion          *activityCompletionReceipt
 	sensorWrite                 *sensorWriteReceipt
 	missionPublication          *missionPublicationReceipt
@@ -202,6 +204,7 @@ type SessionInfo struct {
 }
 
 type Registry struct {
+	missionMu                 sync.Mutex // Authenticated pending fireteam reservations and cold facade adoption.
 	matchmaker                strikeMatchmaker
 	towerMu                   sync.Mutex
 	towers                    []*towerInstance // creation order; first available room wins
@@ -337,6 +340,9 @@ func (r *Registry) unregister(id string) {
 		}
 	}
 	r.mu.Unlock()
+	if session != nil {
+		session.departMissionTransport()
+	}
 	for _, main := range mains {
 		main.mu.Lock()
 		delete(main.activityServiceLeases, id)
@@ -758,8 +764,10 @@ func (s *Session) writer(ctx context.Context) {
 // writeMessages preserves batch ordering and commits receipts only after every
 // byte was written. TCP does not make a batch atomic at the receiver.
 func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
+	var missionJoin *missionJoinWireState
 	defer func() {
 		if writeErr != nil {
+			s.failMissionJoinWireRows(missionJoin)
 			for _, message := range messages {
 				s.failSelectedAccountPublication(message.selectedPublication)
 				s.finishSensorWrite(message.sensorWrite, false)
@@ -768,6 +776,38 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	}()
 	if len(messages) == 0 {
 		return nil
+	}
+	var groupRows []SelectedAccountResponse
+	var groupRowIndices []int
+	for index := range messages {
+		message := &messages[index]
+		if message.msgID != MsgSelectedAccountResp {
+			continue
+		}
+		row, err := ParseSelectedAccountResponse(message.payload)
+		if err != nil {
+			return err
+		}
+		row.missionMembershipForwarded = message.missionMembershipForwarded
+		row.missionMembershipOrigin = message.missionMembershipOrigin
+		row.selectedPublication = message.selectedPublication
+		row.missionPublication = message.missionPublication
+		groupRows = append(groupRows, row)
+		groupRowIndices = append(groupRowIndices, index)
+	}
+	if err := s.prepareMissionGroupSensorRows(groupRows); err != nil {
+		return err
+	}
+	missionJoin, err := s.prepareMissionJoinWireRows(groupRows)
+	if err != nil {
+		return err
+	}
+	groupCore, err := s.prepareMissionMembershipWireRows(groupRows)
+	if err != nil {
+		return err
+	}
+	for index, row := range groupRows {
+		messages[groupRowIndices[index]].payload = row.Marshal()
 	}
 	wires := make([][]byte, 0, len(messages))
 	totalLen := 0
@@ -814,6 +854,8 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	if _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {
 		return err
 	}
+	s.commitMissionMembershipWireRows(groupCore, groupRows)
+	s.commitMissionJoinWireRows(missionJoin, groupRows)
 	for _, msg := range messages {
 		s.commitActivityCompletion(msg.activityCompletion)
 		s.finishSensorWrite(msg.sensorWrite, true)
@@ -833,6 +875,12 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 			"payload_len", len(msg.payload),
 			"frame_kind", msg.frameKind,
 		)
+	}
+	if len(groupRows) != 0 {
+		s.observeMissionGroupWorldResponses(groupRows)
+		if err := s.observeMissionGroupResponses(context.Background(), groupRows); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -1597,6 +1645,8 @@ func selectedAccountResponseBatch(responses []SelectedAccountResponse) []outboun
 		message := outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal())
 		message.missionPublication = response.missionPublication
 		message.selectedPublication = response.selectedPublication
+		message.missionMembershipForwarded = response.missionMembershipForwarded
+		message.missionMembershipOrigin = response.missionMembershipOrigin
 		batch = append(batch, message)
 	}
 	return batch

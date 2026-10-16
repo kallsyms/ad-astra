@@ -69,17 +69,12 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if !ok || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
 		return fmt.Errorf("mission reward services unavailable")
 	}
-	var main *Session
-	for _, s := range primary.server.Registry.sessionsForRole("main") {
-		if s.missionInstance() == a && !s.closed.Load() {
-			if main != nil {
-				return fmt.Errorf("ambiguous mission investment stream")
-			}
-			main = s
-		}
-	}
+	main := a.investmentSession()
 	if main == nil {
 		return fmt.Errorf("mission investment stream unavailable")
+	}
+	if err := a.validateMissionInvestment(ctx, main); err != nil {
+		return err
 	}
 	completionReceipt, err := main.captureActivityCompletion(primary, a)
 	if err != nil {
@@ -88,8 +83,8 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	// A new admitted client may own an initial zero scoreboard while this
 	// durable completion is still pending. Reassert its earned statistics
 	// through the normal owned publisher before any award or Results retry.
-	if stats := state["stats"]; stats != nil {
-		if err := a.projectMissionStatsState(ctx, stats); err != nil {
+	if state["stats"] != nil || state["participantStats"] != nil || len(a.missionParticipants()) > 1 {
+		if err := a.projectParticipantMissionStats(ctx, state); err != nil {
 			return err
 		}
 	}
@@ -157,8 +152,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 			award.Progressions = []db.ActivityProgressionAward{{Slot: 3, Amount: 500}, {Slot: 5, Amount: 500}}
 		}
 		for i, reward := range rewardItems {
-			hash := sha256.Sum256([]byte(fmt.Sprintf("%s/reward/%d", a.id, i)))
-			key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
+			key := missionRewardRuntimeKey(a.id, a.owner, i)
 			meta0 := 1
 			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: owner[0], CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), PublicHash: int64(reward.Hash), Name: reward.Name, Bucket: investment.BucketName(reward.BucketHash), Container: "inventory", StackCount: 1,
 				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), Slot: slots[i], Meta0: &meta0, Source: a.kind + "-mission-reward"}})
@@ -312,6 +306,16 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if board.Players != nil && len(*board.Players) > 0 {
 		(*board.Players)[0].Rewards = &rewards
 	}
+	if board.Players != nil && len(*board.Players) > 1 {
+		// The native vector count replaces its current roster. A solo reward
+		// delta would shrink a shared Results board back to one character.
+		record, err := board.marshal(false)
+		if err != nil {
+			primary.mu.Unlock()
+			return err
+		}
+		rewardRecord, rewardBits = record.Data, record.Bits
+	}
 	if core.MissionAuthority == nil {
 		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
 	}
@@ -361,6 +365,14 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	}, a.drain)
 	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", a.kind)
 	return nil
+}
+
+// Item runtime keys are globally unique, whereas each completion receipt is
+// character-scoped. Include that recipient so a common fireteam instance never
+// assigns the same item key to two characters. Existing receipts keep old keys.
+func missionRewardRuntimeKey(instanceID, owner string, index int) string {
+	hash := sha256.Sum256([]byte(fmt.Sprintf("%s/%s/reward/%d", instanceID, owner, index)))
+	return fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
 }
 
 // Caller holds the activity lock. after must queue callbacks, never run them

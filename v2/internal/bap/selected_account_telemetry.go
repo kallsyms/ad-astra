@@ -72,9 +72,15 @@ func (s *Session) clearSelectedAccountCoreIfOwned(expected *selectedAccountCore,
 			generation: s.resourceJoinGeneration, selection: s.selectedCore.Selection,
 			revision: s.selectedCore.Membership.Revision,
 		}
+		if current := s.towerBubble.current; current != nil {
+			if slot, valid := sensorSlotForBubble(current.Index); valid {
+				s.selectedDeparture.sourceMapSlot = resourcePointer(uint8(slot))
+			}
+		}
 	}
 
 	s.releasePublicSceneClaims(s.selectedCore)
+	s.retireMissionGroupStreamLocked(s.selectedCore)
 	s.selectedCore.Publication.stop()
 	s.selectedCore = nil
 	s.resourceJoin = nil

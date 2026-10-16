@@ -45,7 +45,14 @@ func (s *Store) grantWarmindSparrowAttempt(ctx context.Context, instanceID, acco
 		Owner    string `json:"owner"`
 		Activity string `json:"activity"`
 	}
-	if err = json.Unmarshal([]byte(encoded), &instance); err != nil || instance.Owner != accountID+"/"+characterID || instance.Activity != "warmind" {
+	if err = json.Unmarshal([]byte(encoded), &instance); err != nil || instance.Activity != "warmind" {
+		return false, fmt.Errorf("sparrow requires owned Warmind instance")
+	}
+	participant, err := gameParticipantTx(ctx, tx, instanceID, instance.Owner, accountID, characterID, true)
+	if err != nil {
+		return false, err
+	}
+	if !participant {
 		return false, fmt.Errorf("sparrow requires owned Warmind instance")
 	}
 	var raw string

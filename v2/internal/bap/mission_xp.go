@@ -20,7 +20,16 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	case "warmind":
 		maximum = 55
 	}
-	if c.Type != "activity.xp" || c.Objective != "combat" || c.Amount <= 0 || c.Amount > maximum || a.sockets[0] == nil {
+	if c.Type != "activity.xp" || c.Objective != "combat" || c.Amount <= 0 || c.Amount > maximum {
+		return fmt.Errorf("invalid mission XP command")
+	}
+	if c.Participant != "" && c.Participant != a.owner {
+		return nil // The shared outbox projects this personal award to its source.
+	}
+	if c.Participant == "" && len(a.missionParticipants()) > 1 {
+		return fmt.Errorf("shared mission combat XP requires its source participant")
+	}
+	if a.sockets[0] == nil {
 		return fmt.Errorf("invalid mission XP command")
 	}
 	server := a.sockets[0].server
@@ -31,17 +40,12 @@ func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) e
 	if len(owner) != 2 {
 		return fmt.Errorf("invalid mission XP owner")
 	}
-	var main *Session
-	for _, s := range server.Registry.sessionsForRole("main") {
-		if s.missionInstance() == a && !s.closed.Load() {
-			if main != nil {
-				return fmt.Errorf("ambiguous XP stream")
-			}
-			main = s
-		}
-	}
+	main := a.investmentSession()
 	if main == nil {
 		return fmt.Errorf("mission XP stream unavailable")
+	}
+	if err := a.validateMissionInvestment(ctx, main); err != nil {
+		return err
 	}
 	var progressions []db.ActivityProgressionAward
 	for _, progression := range investment.CharacterXPProgressions() {

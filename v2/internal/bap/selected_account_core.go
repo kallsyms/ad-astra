@@ -29,6 +29,11 @@ type selectedAccountCore struct {
 	PublicWorld                *publicWorldState
 	Story                      *storyMissionState
 	PlayerCharacterKey         uint64
+	MissionGroupSlot           int // Authenticated fireteam membership dimension, independent of stream role.
+	MissionRoomKey             string
+	MissionGroup               *missionGroup
+	MissionProjection          *activityInstance
+	MissionAdmissionEpoch      byte // Room epoch sampled before this manager's first S04.
 	ResumedScene               int32
 	MissionSeed                uint64
 	ResumedMission             bool
@@ -66,6 +71,7 @@ type selectedAccountCore struct {
 	passengerSenseRetired      map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
 	InspirationRefresh         *int32
 	MembershipAcknowledged     uint32
+	MembershipWireRevision     uint32 // Successful writes on this exact manager, never a prepared high-water mark.
 	HighWater                  *SelectedAccountHighWater
 	Allocated                  [entityMaskBytes]byte
 }
@@ -263,6 +269,10 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		if err := s.resumeGeneratedMission(ctx, main, core); err != nil {
 			return nil, err
 		}
+		grant, err = s.prepareMissionGroupAdmission(ctx, main, core, grant)
+		if err != nil {
+			return nil, err
+		}
 
 	}
 	s.mu.Lock()
@@ -303,6 +313,10 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	s.selectedCoreOwned = true
 	b := &s.towerBubble
 	b.tower = selection == towerActivity
+	if core.MissionGroup != nil {
+		b.admittedGroup, b.localGroup = true, core.MissionGroupSlot
+		b.epoch = core.MissionAdmissionEpoch
+	}
 
 	if !core.ResumedMission {
 		b.sensorClockAt = time.Now()
@@ -466,6 +480,12 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		if withdrawnGameplay {
 			return true, fmt.Errorf("withdrawn peer cannot report gameplay")
+		}
+		if handled, err := s.handleMissionPeerReservation(ctx, req); handled || err != nil {
+			return handled, err
+		}
+		if handled, err := s.handleMissionGroupCrossing(ctx, req); handled || err != nil {
+			return handled, err
 		}
 		if core.Catalog != "" && (req.Kind == 0x20 || req.Kind == 0x19 || req.Kind == 0x1a) {
 			handled, err := s.handlePrivateBubble(ctx, req, req.Body, func(bubbleReference) ([]byte, error) { return nil, nil })
@@ -928,8 +948,19 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		}
 		revision := binary.BigEndian.Uint32(req.Body)
 		s.mu.Lock()
-		if core := s.selectedCore; core != nil && revision > core.MembershipAcknowledged && revision <= core.Membership.Revision {
-			core.MembershipAcknowledged = revision
+		if core := s.selectedCore; core != nil {
+			limit := core.Membership.Revision
+			if core.MissionGroup != nil {
+				core.MissionGroup.mu.Lock()
+				shared := len(core.MissionGroup.participants) > 1
+				core.MissionGroup.mu.Unlock()
+				if shared {
+					limit = core.MembershipWireRevision
+				}
+			}
+			if revision > core.MembershipAcknowledged && revision <= limit {
+				core.MembershipAcknowledged = revision
+			}
 		}
 		s.mu.Unlock()
 		return true, nil
@@ -975,6 +1006,20 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			return true, fmt.Errorf("allocation before admission")
 		}
 		grant, err := allocateWorldEntities(&s.selectedCore.Allocated, [3]int{count, 0, 0})
+		if s.selectedCore.MissionRoomKey != "" {
+			main := s.associatedMain()
+			if main != nil {
+				activity := main.missionInstance()
+				if activity != nil && activity.group != nil {
+					activity.group.mu.Lock()
+					if room := activity.group.rooms[s.selectedCore.MissionRoomKey]; room != nil {
+						grant, err = allocateWorldEntities(&room.allocated, [3]int{count, 0, 0})
+						s.selectedCore.Allocated = room.allocated
+					}
+					activity.group.mu.Unlock()
+				}
+			}
+		}
 		if err != nil {
 			s.mu.Unlock()
 			return true, err

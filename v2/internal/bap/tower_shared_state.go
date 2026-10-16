@@ -98,16 +98,17 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	// inspect another live session under that lock, including during promotion.
 	var initialBoard *ActivityScoreboard
 	var clock sensorClockState
+	s.mu.Lock()
+	bootstrapReady := len(s.towerBubble.global) != 0 && len(s.towerBubble.world) != 0
 	if response.RowKind == SASensorAuthUpdate {
-		s.mu.Lock()
 		clock = s.towerBubble.sensorClock()
 		if core := s.selectedCore; core != nil && core.Catalog == "" && core.Role == SelectedAccountPrimaryStream {
 			if board, ok := core.admissionScoreboard(StorySensorKey{0x40aebf90, 15, 0}).(ActivityScoreboard); ok {
 				initialBoard = &board
 			}
 		}
-		s.mu.Unlock()
 	}
+	s.mu.Unlock()
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.retired || s.sharedTowerMain != a.host {
@@ -120,6 +121,7 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	if a.world != s {
 		return
 	}
+	a.bootstrapReady = a.bootstrapReady || bootstrapReady
 	if response.RowKind == 0 && len(response.Body) == entityMaskBytes {
 		for i, b := range response.Body {
 			a.allocated[i] |= b
@@ -136,6 +138,7 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 			mergeTowerMembership(&a.state, m)
 		}
 	}
+	a.notifyTowerAdmissionLocked()
 }
 
 // A peer request contains the 32-bit membership generation, a five-bit array
@@ -160,6 +163,11 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	a := s.towerRoom()
 	if a == nil {
 		return false, nil
+	}
+	if req.Kind == SAJoinRequest {
+		if deferred, err := s.deferTowerHostAdmission(ctx, a, req); deferred || err != nil {
+			return true, err
+		}
 	}
 	a.events.Lock()
 	defer a.events.Unlock()
@@ -291,7 +299,10 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 // Build an all-or-nothing reservation delta. The membership schema has twenty
 // slots, but that is not permission to admit twenty players to a Tower.
 func reserveTowerPeers(state towerMembership, hostSlot int, ids [][]byte) (towerMembership, error) {
-	limit := worldPlayerLimit("tower")
+	return reserveWorldPeers(state, hostSlot, ids, worldPlayerLimit("tower"))
+}
+
+func reserveWorldPeers(state towerMembership, hostSlot int, ids [][]byte, limit int) (towerMembership, error) {
 	if hostSlot < 0 || hostSlot >= limit {
 		return towerMembership{}, fmt.Errorf("tower host slot outside player limit")
 	}
@@ -503,6 +514,7 @@ func (a *towerInstance) emitMembership(ctx context.Context, d towerMembership) e
 	d.Revision = a.state.Revision + 1
 	d.Groups = a.state.Groups
 	mergeTowerMembership(&a.state, d)
+	a.notifyTowerAdmissionLocked()
 	if a.state.enableRequestedRecipients() {
 		d.Counters[2] = a.state.Counters[2]
 	}
@@ -542,8 +554,19 @@ func (a *towerInstance) publishMembership(ctx context.Context, d towerMembership
 	return nil
 }
 func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req SelectedAccountRequest) (bool, error) {
+	main, err := s.towerAdmissionMain(a)
+	if err != nil {
+		return true, err
+	}
+	return s.joinSharedTowerForMain(ctx, a, main, req)
+}
+
+func (s *Session) joinSharedTowerForMain(ctx context.Context, a *towerInstance, main *Session, req SelectedAccountRequest) (bool, error) {
 	_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
 	if err != nil {
+		return true, err
+	}
+	if err := s.reserveDirectorTowerGuest(ctx, a, main, join); err != nil {
 		return true, err
 	}
 	local := newSelectedAccountGroup(join)
@@ -552,7 +575,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 		a.mu.Unlock()
 		return true, fmt.Errorf("shared Tower has no admitted room scoreboard")
 	}
-	if a.retired || !a.members[s.sharedTowerMain] {
+	if a.retired || !a.members[main] {
 		a.mu.Unlock()
 		return true, fmt.Errorf("tower join is not admitted by Director")
 	}
@@ -593,9 +616,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 		a.mu.Unlock()
 		return true, fmt.Errorf("tower join has no peer reservation")
 	}
-	local.Authority.Identity[0] = 2 // connected to an existing world host
-	local.Authority.Identity[3] = 0
-	local.Authority.IdentityArrays[8] = append([]byte(nil), a.state.Owner...)
+	local = newConnectedSelectedAccountGroup(join, a.state.Owner)
 	a.state.Slots[slot] = local
 	a.heldReservations &^= 1 << slot
 	a.playerSense[slot] = nil

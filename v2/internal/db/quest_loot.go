@@ -258,7 +258,11 @@ func (s *Store) ListQuestLootState(ctx context.Context, account, cid, instance, 
 		return QuestLootState{}, err
 	}
 	var snapshot game.Snapshot
-	if json.Unmarshal([]byte(raw), &snapshot) != nil || snapshot.ID != instance || snapshot.Owner != account+"/"+cid {
+	if json.Unmarshal([]byte(raw), &snapshot) != nil || snapshot.ID != instance {
+		return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
+	}
+	participant, err := gameParticipantTx(ctx, tx, instance, snapshot.Owner, account, cid, true)
+	if err != nil || !participant {
 		return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
 	}
 	return questLootStateTx(ctx, tx, cid, instance, lifetime)
@@ -326,7 +330,11 @@ func (s *Store) PickupQuestLoot(ctx context.Context, request QuestLootPickupRequ
 			return fail(err)
 		}
 		var snapshot game.Snapshot
-		if json.Unmarshal([]byte(snapshotJSON), &snapshot) != nil || snapshot.ID != request.InstanceID || snapshot.Owner != request.AccountID+"/"+request.CharacterID {
+		if json.Unmarshal([]byte(snapshotJSON), &snapshot) != nil || snapshot.ID != request.InstanceID {
+			return fail(fmt.Errorf("native pickup current activity ownership mismatch"))
+		}
+		participant, err := gameParticipantTx(ctx, tx, request.InstanceID, snapshot.Owner, request.AccountID, request.CharacterID, true)
+		if err != nil || !participant {
 			return fail(fmt.Errorf("native pickup current activity ownership mismatch"))
 		}
 		if err := tx.QueryRowContext(ctx, `SELECT runtime_key_hex FROM characters WHERE id=?`, request.CharacterID).Scan(&characterKey); err != nil || characterKey != fmt.Sprintf("%016x", request.SourceCharacter) {

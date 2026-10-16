@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "activity": "dark-within",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "provenance": {
+    "server_revision": "8e42d0795f3ad8587dd7fece3acfba6b67a3f96d",
+    "source_log": "progress_logs/2026-10-15-fireteam-bubble-validation.md",
+    "source_trace_snapshot_sha256": "d913f9dfd1e8318f2a19c2b6a0c0ad5cacba98b3ccd59f670b4747bb58c5dd4e",
+    "source_trace_snapshot_bytes": 1558945,
+    "complete_original_host_trace_sha256": "684f47b39a5bbee78600aa72b2d99b4a294da71da5366782e0f3f40f39c2edea",
+    "source": "Native paired RPCS3 request ordering; original full private trace stays ignored"
+  },
+  "redaction": {
+    "scope": "All 40-byte identities, service/outer tokens, correlation, profile ClientTag and opaque64 fields are synthetic; original optional-presence bits, small flags, field order, tail scalars and framing are retained",
+    "equality": "Equal source identity/scalar values map to equal synthetic values; leader/follower account and character keys remain distinct",
+    "limits": "This is native ordering with synthetic credentials, not a captured authenticated exchange or proof that follower-before-reservation works"
+  },
+  "identities": {
+    "leader": {
+      "hardware_id": "0102030405060701",
+      "unknown08": "1011121314151601",
+      "account_key": "4000000000000001",
+      "character_key": "2000000000000001",
+      "connection_identity": "9000000000000001"
+    },
+    "follower": {
+      "hardware_id": "0102030405060702",
+      "unknown08": "1011121314151602",
+      "account_key": "4000000000000002",
+      "character_key": "2000000000000002",
+      "connection_identity": "9000000000000001"
+    }
+  },
+  "events": [
+    {
+      "source_frame": 2177,
+      "connection": 4,
+      "frame_ts": 1792068122.608782,
+      "direction": "client_to_server",
+      "outer_id": 42,
+      "original_payload_bytes": 28,
+      "original_payload_sha256": "f843ad356b95d986ee6bcfa9f0ee891c6a73e3d9528d661c42f8f2a58d84a167"
+    },
+    {
+      "source_frame": 2180,
+      "connection": 4,
+      "frame_ts": 1792068122.6241717,
+      "direction": "server_to_client",
+      "outer_id": 43,
+      "original_payload_bytes": 190,
+      "original_payload_sha256": "0ca93fcd31b44bb1a23588c111d5c0fe8c866aa0905350fe2e2ba7fc3c876c1e"
+    },
+    {
+      "source_frame": 2181,
+      "connection": 3,
+      "frame_ts": 1792068122.6804543,
+      "direction": "client_to_server",
+      "outer_id": 42,
+      "original_payload_bytes": 28,
+      "original_payload_sha256": "b036dd2f18ca0f39df2787dac15f6001ad83b0b4608d181c87fa258b9eeaac67"
+    },
+    {
+      "source_frame": 2184,
+      "connection": 3,
+      "frame_ts": 1792068122.6902401,
+      "direction": "server_to_client",
+      "outer_id": 43,
+      "original_payload_bytes": 190,
+      "original_payload_sha256": "e96e1ce91869f45bd3461df651c3a045efea3152518b3037e3ff2fb8a369430a"
+    },
+    {
+      "source_frame": 2197,
+      "connection": 7,
+      "frame_ts": 1792068125.1136012,
+      "direction": "server_to_client",
+      "outer_id": 26,
+      "original_payload_bytes": 86,
+      "original_payload_sha256": "c2ad584ec022ae3cdee436ea428925dd2bf77bb45556a3e362681430837de556"
+    },
+    {
+      "source_frame": 2198,
+      "connection": 7,
+      "frame_ts": 1792068125.2088778,
+      "direction": "client_to_server",
+      "outer_id": 6,
+      "original_payload_bytes": 4111,
+      "original_payload_sha256": "677ebde1df7b5f2260d883461ad2b7e28cc2b755f83482c49a8af472277f29e5"
+    },
+    {
+      "source_frame": 2199,
+      "connection": 7,
+      "frame_ts": 1792068125.2090518,
+      "direction": "server_to_client",
+      "outer_id": 7,
+      "original_payload_bytes": 139,
+      "original_payload_sha256": "05b7c38e4869d9431ab73c88cb9fcf5b4d2510d5a03a4332d8f0fc0d990bf882"
+    },
+    {
+      "source_frame": 2200,
+      "connection": 7,
+      "frame_ts": 1792068125.664479,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 259,
+      "original_payload_sha256": "b18c42356a623819f1c251bcd3bd5cefb9c4dd5d1f0d7b45f511bd72278f969a",
+      "selected_account_kind": 3
+    },
+    {
+      "source_frame": 2201,
+      "connection": 7,
+      "frame_ts": 1792068125.6714754,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 415,
+      "original_payload_sha256": "19e56f1e90769472be8406705aa29bf752eb29f6dfd3463248b863612d99a7a1",
+      "selected_account_kind": 4
+    },
+    {
+      "source_frame": 2202,
+      "connection": 7,
+      "frame_ts": 1792068125.6715171,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 278,
+      "original_payload_sha256": "fdac72e9d9b3862f615e9156b1575c854c6a0fdd55feeac83ee591fd054bd08d",
+      "selected_account_kind": 5
+    },
+    {
+      "source_frame": 2203,
+      "connection": 7,
+      "frame_ts": 1792068125.6715305,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 1553,
+      "original_payload_sha256": "2ad0ee487ac7a6b5102e73ff26019b1066fbeb646854a4f68355749036712133",
+      "selected_account_kind": 0
+    },
+    {
+      "source_frame": 2204,
+      "connection": 7,
+      "frame_ts": 1792068125.6715715,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 7314,
+      "original_payload_sha256": "f4ec5fee76d9265160af17f7ee34d229b73625350ca51fb600925dc69626185f",
+      "selected_account_kind": 11
+    },
+    {
+      "source_frame": 2205,
+      "connection": 7,
+      "frame_ts": 1792068125.7778583,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 29,
+      "original_payload_sha256": "1117c34270a163e94be40601db999172b6e933bc60ea87503124e041ce4f3368",
+      "selected_account_kind": 17
+    },
+    {
+      "source_frame": 2206,
+      "connection": 7,
+      "frame_ts": 1792068125.7799153,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 1332,
+      "original_payload_sha256": "a9b2cdd30871d31fef42ad2aa3919976e2826c4a1f3d1513cffe9570090b1e9b",
+      "selected_account_kind": 37
+    },
+    {
+      "source_frame": 2207,
+      "connection": 7,
+      "frame_ts": 1792068125.7828946,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 293,
+      "original_payload_sha256": "8533d711086b825a5b5a9bdd07fd5b39dabd1b22fec746e40500891fecbc05b9",
+      "selected_account_kind": 1
+    },
+    {
+      "source_frame": 2208,
+      "connection": 7,
+      "frame_ts": 1792068125.78293,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 22,
+      "original_payload_sha256": "6ceb3ea830b292dced506a3de0008b66e5cd6ecf3ca6c75ebfaf8a18a776ba3b",
+      "selected_account_kind": 2
+    },
+    {
+      "source_frame": 2209,
+      "connection": 7,
+      "frame_ts": 1792068125.7829373,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 286,
+      "original_payload_sha256": "67cefd25073f66eee7d8545a5439583698e35fff338a3d0f0d1a475645bc70dd",
+      "selected_account_kind": 5
+    },
+    {
+      "source_frame": 2210,
+      "connection": 7,
+      "frame_ts": 1792068125.7829542,
+      "direction": "server_to_client",
+      "outer_id": 9,
+      "original_payload_bytes": 2045,
+      "original_payload_sha256": "a1e7cc046addb2904ec8ca04de324097c55da66ac2d798bd02fe528d7146b243",
+      "selected_account_kind": 5
+    },
+    {
+      "source_frame": 2214,
+      "connection": 7,
+      "frame_ts": 1792068125.8258653,
+      "direction": "client_to_server",
+      "outer_id": 8,
+      "original_payload_bytes": 66,
+      "original_payload_sha256": "62140603c5b4d3e25aea45e86ae3d453eb9deb78b0ba1e4869bb9a2fed1dc8c2",
+      "selected_account_kind": 12
+    }
+  ],
+  "requests": [
+    {
+      "name": "leader_primary_join",
+      "source_frame": 2200,
+      "selected_account_kind": 3,
+      "payload_hex": "11110000000000010100000003000000ee0000000013579bdf1111000000000001010203040506070110111213141516014000000000000001200000000000000190000000000000019fcfe7bbd3a397d3a78eb7b397879397ca020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202030222000000000023000000000000000080000000000000006400000000000000700000005800000028081018202830380817dc000000000000",
+      "schema": "80800e98",
+      "profile_field_presence": [
+        {
+          "name": "Unknown00",
+          "present": true,
+          "width_bits": 4
+        },
+        {
+          "name": "ClientTag",
+          "present": true,
+          "width_bits": 1024
+        },
+        {
+          "name": "Unknown88",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown90",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "Unknown98",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "ConnectionIdentity",
+          "present": true,
+          "width_bits": 64
+        },
+        {
+          "name": "UnknownA8",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "UnknownAC",
+          "present": true,
+          "width_bits": 32
+        },
+        {
+          "name": "HardwareID",
+          "present": true,
+          "width_bits": 64
+        }
+      ],
+      "tail": {
+        "unknown_f0": 0,
+        "unknown_f4": 3054,
+        "unknown_f8": 0,
+        "unknown_fc": 0
+      }
+    },
+    {
+      "name": "leader_reserves_follower",
+      "source_frame": 2214,
+      "selected_account_kind": 12,
+      "payload_hex": "1111000000000001010000000c0000002d000000000000000108081018202830381080889098a0a8b012000000000000001100000000000000148000000000000008",
+      "groups": 1,
+      "identity_count": 1,
+      "padding_bits": 3
+    }
+  ],
+  "observed_limits": {
+    "follower_mission_join": false,
+    "mission_authority_report": false,
+    "termination": "Original server rejects C0c before follower admission"
+  }
+}

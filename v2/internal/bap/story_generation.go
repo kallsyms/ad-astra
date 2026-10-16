@@ -77,6 +77,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		return fmt.Errorf("withdrawn peer cannot report gameplay")
 	}
 	unlock()
+	if handled, err := s.handleMissionGroupCrossing(ctx, req); handled || err != nil {
+		return err
+	}
 	if handled, err := s.handleGeneratedCheckpointControl(ctx, req); handled || err != nil {
 		return err
 	}
@@ -272,7 +275,11 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 			s.mu.Unlock()
 		}
 		if started && !opened {
-			for _, stage := range []string{"player-ready", "opening-objective"} {
+			stages := []string{"player-ready", "opening-objective"}
+			if a.group != nil && a.group.started {
+				stages = stages[:1]
+			}
+			for _, stage := range stages {
 				if err := a.project(ctx, game.Command{Type: "activity." + stage, Objective: a.kind}); err != nil {
 					return err
 				}
@@ -282,6 +289,9 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 			s.mu.Unlock()
 			if err := a.ready(ctx); err != nil {
 				return err
+			}
+			if a.group != nil {
+				a.group.started = true
 			}
 			s.mu.Lock()
 			if s.selectedCore != core || a.sockets[0] != s || s.closed.Load() {

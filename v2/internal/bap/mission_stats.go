@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -116,7 +117,9 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if !admitted {
 		return nil
 	}
-	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
+	// Participant identity comes from the authenticated activity facade. The
+	// incident's subject is checked above, but never chooses an investment owner.
+	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"participant": a.owner, "kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
 	if kind == "death" {
 		if canonical, ok := a.missionDeathReceiptIdentity(serial); ok {
 			if err := a.dispatchMissionDeathStatistics(ctx, canonical); err != nil {
@@ -254,6 +257,105 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	if err = json.Unmarshal(b, &stats); err != nil {
 		return err
 	}
+	board, err := missionScoreboard(0, stats, true)
+	if err != nil {
+		return err
+	}
+	return a.projectMissionStatsBoard(ctx, board, false)
+}
+
+// Aggregate counters remain in old snapshots for mission/solo compatibility.
+// Once participant accounting exists, an unseen member owns zero counters.
+// A fresh shared launch with no reports must also never copy a peer's total.
+func (a *activityInstance) participantMissionStats(state map[string]any, shared bool) (missionStats, error) {
+	var raw any
+	if participants, exists := state["participantStats"]; exists {
+		encoded, err := json.Marshal(participants)
+		if err != nil {
+			return missionStats{}, err
+		}
+		var personal map[string]json.RawMessage
+		if err := json.Unmarshal(encoded, &personal); err != nil {
+			return missionStats{}, err
+		}
+		var stats missionStats
+		if encoded := personal[a.owner]; len(encoded) != 0 {
+			if err := json.Unmarshal(encoded, &stats); err != nil {
+				return missionStats{}, err
+			}
+		}
+		return stats, nil
+	}
+	if !shared {
+		raw = state["stats"]
+	}
+	if raw == nil {
+		return missionStats{}, nil
+	}
+	encoded, err := json.Marshal(raw)
+	if err != nil {
+		return missionStats{}, err
+	}
+	var stats missionStats
+	err = json.Unmarshal(encoded, &stats)
+	return stats, err
+}
+
+// The common mission outbox calls this once per private facade with its saved
+// snapshot. Do not reacquire the runtime mutex from this projection.
+func (a *activityInstance) projectParticipantMissionStats(ctx context.Context, state map[string]any) error {
+	participants := a.missionParticipants()
+	if len(participants) <= 1 {
+		stats, err := a.participantMissionStats(state, false)
+		if err != nil {
+			return err
+		}
+		return a.projectMissionStatsState(ctx, stats)
+	}
+	var peers []ActivityScoreboardPlayer
+	var own ActivityScoreboardPlayer
+	foundOwner := false
+	for _, participant := range participants {
+		primary := participant.sockets[0]
+		if primary == nil || primary.closed.Load() {
+			return errStoryStreamPending
+		}
+		primary.mu.Lock()
+		core := primary.selectedCore
+		var character uint64
+		if core != nil {
+			character = core.Join.Identity.CharacterKey
+		}
+		primary.mu.Unlock()
+		if character == 0 {
+			return errStoryStreamPending
+		}
+		stats, err := participant.participantMissionStats(state, true)
+		if err != nil {
+			return err
+		}
+		values, err := missionStatisticValues(stats, true)
+		if err != nil {
+			return err
+		}
+		player := ActivityScoreboardPlayer{CharacterKey: resourcePointer(character), Statistics: &values, ClearRewards: true}
+		if participant == a {
+			own, foundOwner = player, true
+		} else {
+			peers = append(peers, player)
+		}
+	}
+	if !foundOwner {
+		return errStoryStreamPending
+	}
+	// Native reward deltas address the local player's first row. Include the
+	// remaining keyed character rows deterministically without private rewards.
+	sort.Slice(peers, func(i, j int) bool { return *peers[i].CharacterKey < *peers[j].CharacterKey })
+	players := append([]ActivityScoreboardPlayer{own}, peers...)
+	return a.projectMissionStatsBoard(ctx, ActivityScoreboard{Players: &players}, true)
+}
+
+func (a *activityInstance) projectMissionStatsBoard(ctx context.Context, board ActivityScoreboard, keyedRoster bool) error {
 	primary := a.sockets[0]
 	if primary == nil || primary.closed.Load() {
 		return fmt.Errorf("mission primary unavailable")
@@ -262,10 +364,8 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	key := activityScoreboardKey
 	if core := primary.selectedCore; core != nil {
 		key = core.scoreboardSensorKey()
-		board, err := missionScoreboard(core.Join.Identity.CharacterKey, stats, true)
-		if err != nil {
-			primary.mu.Unlock()
-			return err
+		if !keyedRoster && board.Players != nil && len(*board.Players) != 0 {
+			(*board.Players)[0].CharacterKey = resourcePointer(core.Join.Identity.CharacterKey)
 		}
 		if core.MissionAuthority == nil {
 			core.MissionAuthority = map[StorySensorKey]missionSensorState{}
@@ -273,8 +373,17 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 		if old, ok := core.MissionAuthority[key].(ActivityScoreboard); ok {
 			board.gameplayClock = old.gameplayClock
 			board.ClockReference = old.ClockReference
-			if old.Players != nil && len(*old.Players) > 0 {
-				(*board.Players)[0].Rewards = (*old.Players)[0].Rewards
+			board.Teams = old.Teams
+			if old.Players != nil && board.Players != nil && len(*board.Players) != 0 {
+				own := &(*board.Players)[0]
+				for _, prior := range *old.Players {
+					matched := prior.CharacterKey != nil && own.CharacterKey != nil && *prior.CharacterKey == *own.CharacterKey
+					legacy := len(*old.Players) == 1 && prior.CharacterKey == nil
+					if matched || legacy {
+						own.Rewards = prior.Rewards
+						break
+					}
+				}
 			}
 		}
 		core.MissionAuthority[key] = board
@@ -282,7 +391,18 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	// The raid's common registry differs from the story registry. Admission
 	// owns that binding; statistics and retained authority must use the same key.
 	// Supply every supported counter so scene resets cannot revive old values.
-	body, err := buildMissionStatsSensorState(key, stats, true)
+	wireBoard := board
+	if !keyedRoster {
+		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+		players[0].CharacterKey, players[0].Rewards = nil, nil
+		wireBoard = ActivityScoreboard{Players: &players}
+	}
+	record, err := wireBoard.marshal(false)
+	if err != nil {
+		primary.mu.Unlock()
+		return err
+	}
+	body, err := buildMissionRecordBody(key, record.Data, record.Bits)
 	if err != nil {
 		primary.mu.Unlock()
 		return err

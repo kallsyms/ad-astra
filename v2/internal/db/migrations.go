@@ -115,6 +115,12 @@ func (s *Store) migrate(ctx context.Context) error {
 			}
 			return nil
 		}),
+		// Existing stores have already adopted their schema. Adding this table
+		// only to gameSchema initializes fresh stores but never upgrades them.
+		step("durable-game-participants", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, gameParticipantsSchema)
+			return err
+		}),
 	})
 }
 
@@ -283,6 +289,7 @@ func gameSchema(postgres bool) []string {
 		state_json TEXT NOT NULL,
 		updated_at TEXT NOT NULL DEFAULT ` + timestampDefault + `
 	)`,
+		gameParticipantsSchema,
 		`CREATE TABLE IF NOT EXISTS game_events (
 		instance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,
 		revision BIGINT NOT NULL,

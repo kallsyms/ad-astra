@@ -46,3 +46,40 @@ alone. The C03 correlation is 32 bits; two distinct native admissions with the
 same correlation, service token and complete identity would still collide.
 No larger native lifetime discriminator is established. These limits do not
 justify widening kill classification or assigning credit from quota alone.
+
+## Shared campaign recipients
+
+Authenticated campaign participants share one encounter runtime while retaining
+separate account/character facades. The owned incident adapter stamps that
+facade's participant identity; client incident fields cannot choose an investment
+recipient. `participantStats` keeps personal kills, primary/precision kills, and
+deaths. The existing `stats` field remains the common aggregate. An older solo
+snapshot's counters migrate to its immutable runtime owner, even if the first
+new report comes from a guest. Canonical death receipts still deduplicate ambient
+and primary observations, and the admitted C03 digest separates equal combat
+serials from different characters.
+
+Combat XP commands retain the source participant through the shared outbox and
+apply only to that character. Completion fanout uses each facade's own selected
+investment stream, private receipt, quest state, and reward item identities.
+Each Results scoreboard contains keyed personal statistics for the active roster,
+with the local character first; only that character's row carries reward items.
+Reward publication retains the complete player vector, and retained rewards are
+matched by character key before changing roster order.
+
+`game_participants` records the authenticated native admission. New guest awards
+also require an eligible persisted completion or personal XP command issued
+after admission; membership alone cannot authorize an unrelated grant. Departure
+blocks new awards, while committed private receipts and their completion quest
+decisions remain recoverable. Historical combat replay checks the original
+event's participant, so a host cannot reinterpret guest evidence as its own.
+The October 16 two-client Dark Within trial also checked these boundaries with
+actual gameplay: the host earned one kill and one death, the guest two kills and
+one death, and the shared aggregate was three kills and two deaths. Both earned
+their own completion awards. The guest displayed Results in the ordinary run;
+after a host emulator stall, a reviewed continuation of the exact completed
+runtime displayed both personal scoreboards and returned the party to orbit.
+The continuation presents existing receipts rather than replaying combat or
+granting completion again. Evidence and independent persistence checks are in
+`progress_logs/2026-10-15-fireteam-private-progression.md` and
+`captures/rpcs3/analysis/20261016-fireteam-earned-postgame-native/`.

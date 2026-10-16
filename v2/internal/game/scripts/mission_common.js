@@ -4,6 +4,7 @@ var MissionCommon = {
     storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:true},
     strikeCombat: {strictPrecision:true, initialPrimary:true, awardXP:false},
     bindDeathStatistics: function(ctx, allowed) {
+        this.originalOwner = ctx.owner;
         ctx.on("combat.death-statistics", function(event) {
             if (event.kind !== "death" || ctx.state.completed || ctx.state.phase === "postgame" ||
                 (allowed && !allowed(ctx.state))) return;
@@ -17,21 +18,42 @@ var MissionCommon = {
         // The adapter commits the shared personal statistic before dispatching
         // an attached stream's independent mission failure effects.
         if (event.kind === "death" && event.statisticsRecorded === true) return true;
-        if (!state.stats) {
-            state.stats = policy.initialPrimary ? {kills:0, primary:0, precision:0, deaths:0} :
-                {kills:0, precision:0, deaths:0};
+        if (!state.stats) state.stats = {kills:0, primary:0, precision:0, deaths:0};
+        var personal;
+        if (typeof event.participant === "string" && event.participant.length > 0) {
+            if (!state.participantStats) {
+                // A retained solo snapshot predates participant accounting.
+                // Its immutable launch owner retains the old counters even
+                // when the first new report belongs to an admitted guest.
+                state.participantStats = {};
+                state.participantStats[MissionCommon.originalOwner] = {
+                    kills:state.stats.kills || 0, primary:state.stats.primary || 0,
+                    precision:state.stats.precision || 0, deaths:state.stats.deaths || 0
+                };
+            }
+            personal = state.participantStats[event.participant];
+            if (!personal) {
+                personal = {kills:0, primary:0, precision:0, deaths:0};
+                state.participantStats[event.participant] = personal;
+            }
         }
         if (event.kind === "kill") {
             state.stats.kills++;
+            if (personal) personal.kills++;
             if (event.primary === true) {
                 if (policy.initialPrimary) state.stats.primary++;
                 else state.stats.primary = (state.stats.primary || 0) + 1;
+                if (personal) personal.primary++;
             }
-            if (policy.strictPrecision ? event.precision === true : !!event.precision) state.stats.precision++;
+            if (policy.strictPrecision ? event.precision === true : !!event.precision) {
+                state.stats.precision++;
+                if (personal) personal.precision++;
+            }
             return true;
         }
         if (event.kind === "death") {
             state.stats.deaths++;
+            if (personal) personal.deaths++;
             return true;
         }
         return false;
@@ -39,8 +61,12 @@ var MissionCommon = {
     emitCombat: function(ctx, event, policy) {
         if (event.kind === "death" && event.statisticsRecorded === true) return;
         ctx.emit("activity.stats", {id:"current"});
-        if (policy.awardXP && event.kind === "kill" && event.xp > 0)
-            ctx.emit("activity.xp", {id:"combat", amount:event.xp});
+        if (policy.awardXP && event.kind === "kill" && event.xp > 0) {
+            var award = {id:"combat", amount:event.xp};
+            if (typeof event.participant === "string" && event.participant.length > 0)
+                award.participant = event.participant;
+            ctx.emit("activity.xp", award);
+        }
     },
     newerSequence: function(previous, sequence) {
         return !previous || !(sequence <= previous.sequence);

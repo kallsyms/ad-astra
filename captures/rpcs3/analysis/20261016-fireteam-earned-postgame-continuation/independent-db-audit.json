@@ -1,0 +1,395 @@
+{
+  "all_59_tables_including_sqlite_sequence_compared": true,
+  "changed_table_count": 10,
+  "changed_table_hashes": {
+    "account_preferences": {
+      "after": {
+        "rows": 4,
+        "sha256": "661423e9d18d4f819f07893d97fcddc1098986b1e04ae3c8fe3f485b2399bc7e"
+      },
+      "before": {
+        "rows": 4,
+        "sha256": "6a6fbf6edfc8b02292abb9c7a7e02e90eccb9e82c597b471f999e5cd7a8d30f5"
+      }
+    },
+    "accounts": {
+      "after": {
+        "rows": 6,
+        "sha256": "22af10a20bfdc9c89576c35907bf83c23202aec4413bb7d6608af32eba0953db"
+      },
+      "before": {
+        "rows": 6,
+        "sha256": "ba1505c10d5e9258d51a9cb0b10215bbe07782306ecdfc71f16b9c7aa9f9d3ab"
+      }
+    },
+    "activity_pending_rewards": {
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "before": {
+        "rows": 4,
+        "sha256": "b5fb74edfa6883afa0b26ce2f680949680554b1a1834732723dd850ecb78ffd3"
+      }
+    },
+    "activity_sessions": {
+      "after": {
+        "rows": 371,
+        "sha256": "054330cec82d9ef73f17bf82b0c650219da77997e4c60b7f703c0767bde5484c"
+      },
+      "before": {
+        "rows": 357,
+        "sha256": "9cd105601ed26e7437d48f376e5da7dd150a105d2b8231a095a7385a77814f28"
+      }
+    },
+    "character_inventory_state": {
+      "after": {
+        "rows": 6,
+        "sha256": "58eaaea42028d78df043b6fb88257579b5d00d77e39b718a9261fabd616c9d94"
+      },
+      "before": {
+        "rows": 6,
+        "sha256": "2f750fc52eb4d3d74f32caad982b7c9d26adb525281ce010fa686359d85d53ff"
+      }
+    },
+    "items": {
+      "after": {
+        "rows": 177,
+        "sha256": "c33a79ccf020b28082822cdffd59f1762e5808d9cf78495228f8446a2794226d"
+      },
+      "before": {
+        "rows": 177,
+        "sha256": "df46665de1bb5c05d53a4815c82ef21aa040adcd16f54c4b25c133fab6a06838"
+      }
+    },
+    "login_session_keys": {
+      "after": {
+        "rows": 12,
+        "sha256": "091b01c2724d81c7c4d5c0196abae2a2cbc68d1ddc4311697125a0656fbbe868"
+      },
+      "before": {
+        "rows": 4,
+        "sha256": "b1a975e0797e1fed8a13557c9694ae55f4491669f82363c6eb5f4b9e27b85510"
+      }
+    },
+    "login_sessions": {
+      "after": {
+        "rows": 12,
+        "sha256": "d90619ba5a52749427e3ddf5c277581af88576de795aa9be798a0b15e06d5e62"
+      },
+      "before": {
+        "rows": 4,
+        "sha256": "87d3c5556a995718cc44300725c8ec93d0581b1b1bd2e1bf93cfb603ec6207d9"
+      }
+    },
+    "resource_sequences": {
+      "after": {
+        "rows": 171,
+        "sha256": "410e89dfad33c0bb7d5e3f66f4694dc6440c5e0ab5d6ad59d3bdde7075433744"
+      },
+      "before": {
+        "rows": 159,
+        "sha256": "62e9c0c42441e88d40e040982e06f19ac18217bcad03a954f2a0f4b2d81d609a"
+      }
+    },
+    "selected_item_references": {
+      "after": {
+        "rows": 177,
+        "sha256": "c03f97a91b257c725bd04621df7c795f22b80a177a154a8f4dbcdfdd85bb426b"
+      },
+      "before": {
+        "rows": 177,
+        "sha256": "1dc2baa796186bd76b2f8ba7a2327a587a1b4f46ae722cf2586ff0990d7f481c"
+      }
+    }
+  },
+  "databases": {
+    "first_orbit_backup": {
+      "captured_at_utc": "2026-10-16T10:19:32Z",
+      "private_name": "trial8/server/evidence/earned-results-continue.sqlite",
+      "same_sha256_as_final": true
+    },
+    "no_separate_pre_continue_database_backup": true,
+    "settled_orbit_backup": {
+      "captured_at_utc": "2026-10-16T10:20:09Z",
+      "private_name": "trial8/server/evidence/earned-final-settled-orbit.sqlite",
+      "sha256": "f30f46c2a4e5ef39bdfa0ee992ee8ada6337004e5b6b8b7a8607ea200fcf3443"
+    },
+    "source_backup": {
+      "private_name": "trial7/server/evidence/earned-postgame-host-stall.sqlite",
+      "sha256": "d6aeaedbf90cbbe614ba208a70422da1cb810ef72f8eb85d8f2259b5e279dff0"
+    }
+  },
+  "decision": "pass_no_new_gameplay_credit_or_unexpected_data_change",
+  "format_version": 1,
+  "full_comparison": {
+    "after_foreign_key_issues": 0,
+    "after_quick_check_ok": true,
+    "after_schema_sha256": "0c04973fbdec142f3174a6f91ece3e12400d54667ecfef485d40440d5793f9a3",
+    "after_table_count": 59,
+    "before_foreign_key_issues": 0,
+    "before_quick_check_ok": true,
+    "before_schema_sha256": "0c04973fbdec142f3174a6f91ece3e12400d54667ecfef485d40440d5793f9a3",
+    "before_table_count": 59,
+    "schema_exact": true
+  },
+  "limits": [
+    "Fresh authenticated managers and clocks present the already-earned state; original elapsed gameplay duration is not restored.",
+    "The consistent final backup precedes teardown; game_participants remains active1 exactly, and no departure-flag change is claimed.",
+    "Four existing pending items delivered through ordinary recovery; the intermediate post-tower-stall backup already has pending0 before the final Results presentation. No new grant or Continue-specific delivery timing is inferred.",
+    "The host preference flags equal its captured native settings write; no unsupported individual tutorial label is assigned.",
+    "Bulk database, transport credentials and raw private protocol data remain outside tracked evidence."
+  ],
+  "native_owner_reported_milestones": {
+    "both_actual_results_utc": "2026-10-16T10:18:36Z",
+    "both_owned_emulators_and_trial8_server_stopped_after_final_backup": true,
+    "continue": "Real host Triangle held8seconds; paired ships/cards, guest Waiting for Fireteam Leader, responsive subsequent input.",
+    "guest_actual_orbit_utc": "2026-10-16T10:19:20Z",
+    "host_actual_orbit_utc": "2026-10-16T10:19:18Z"
+  },
+  "normal_deltas": {
+    "account_preferences": {
+      "account": "pair-follower",
+      "after_sha256": "23000dccad325f3572108cac3c9cb8e90d36756813594b7dc5f6c1afa72d21e7",
+      "before_sha256": "7663cb2d4b5093c7605e43a3cb1483297ecf97ee6dd9d363ea939aaafded7e2c",
+      "changed_bytes": [
+        [
+          1043,
+          128,
+          130
+        ],
+        [
+          1047,
+          0,
+          32
+        ]
+      ],
+      "changed_columns": [
+        "state_hex"
+      ],
+      "decoded_scalar_changes": [
+        {
+          "after": 3088,
+          "before": 3072,
+          "path": "0.1[0].0"
+        },
+        {
+          "after": 10586368,
+          "before": 10586112,
+          "path": "0.1[1].0"
+        }
+      ],
+      "final_state_equals_captured_own_settings_write": true,
+      "helmet_mode_unchanged": true,
+      "native_write_frames": [
+        {
+          "frame": 420,
+          "settings_body_sha256": "3f98b899ab878bb01876326b688628f6cef2b175f59d6290e0ea32d2f67081a1",
+          "unix_time": 1792143115.7114806
+        },
+        {
+          "frame": 5381,
+          "settings_body_sha256": "9bf0389bfcc8b31df3bfba380b1b0193dbb6e27ee1716bb33f86bd1408c1313e",
+          "unix_time": 1792145830.7527297
+        }
+      ],
+      "semantic_limit": "Client-writable preference flags, corroborated by exact native write; no unsupported individual tutorial label is assigned."
+    },
+    "accounts": {
+      "changed_accounts": [
+        "pair-follower",
+        "pair-leader"
+      ],
+      "changed_columns": [
+        "updated_at"
+      ]
+    },
+    "activity_pending_rewards": {
+      "after": 0,
+      "before": 4,
+      "only_original_four_completion_items_delivered": true
+    },
+    "activity_sessions": {
+      "added": 14,
+      "new_roles": {
+        "pair-follower": {
+          "activity": 5,
+          "main": 3
+        },
+        "pair-leader": {
+          "activity": 5,
+          "main": 1
+        }
+      },
+      "old_rows_changed": 0,
+      "removed": 0,
+      "same_two_owned_characters_only": true
+    },
+    "character_inventory_state": {
+      "next_item_order": [
+        340,
+        342
+      ],
+      "two_owned_characters": true
+    },
+    "items": {
+      "changed_columns": [
+        "container",
+        "updated_at"
+      ],
+      "container_move": [
+        "inventory",
+        "backpack"
+      ],
+      "existing_reward_keys_only": [
+        "61168a580e3bfcbd",
+        "638fcba2837677f7",
+        "68a11c6f966b54f2",
+        "6a78f25017b1ca07"
+      ],
+      "owned_item_counts": {
+        "pair-follower": 39,
+        "pair-leader": 39
+      },
+      "total_after": 177,
+      "total_before": 177,
+      "unchanged_ids_and_ownership": true
+    },
+    "login_session_keys": {
+      "added": 8,
+      "exactly_match_new_login_sessions": true,
+      "old_rows_changed": 0,
+      "removed": 0
+    },
+    "login_sessions": {
+      "added": 8,
+      "new_accounts": {
+        "pair-follower": 6,
+        "pair-leader": 2
+      },
+      "old_rows_changed": 0,
+      "removed": 0
+    },
+    "resource_sequences": {
+      "added": 12,
+      "all_belong_to_new_owned_sessions": true,
+      "old_rows_changed": 0,
+      "parent_keys_match_own_account": true,
+      "parent_types": {
+        "0": 4,
+        "2": 4,
+        "4": 4
+      },
+      "removed": 0
+    },
+    "selected_item_references": {
+      "changed_columns": [
+        "slot",
+        "meta1",
+        "source",
+        "created_at",
+        "updated_at"
+      ],
+      "moves": [
+        {
+          "account": "pair-follower",
+          "item_key": "61168a580e3bfcbd",
+          "item_order": [
+            338,
+            340
+          ],
+          "slot": [
+            163,
+            96
+          ]
+        },
+        {
+          "account": "pair-leader",
+          "item_key": "638fcba2837677f7",
+          "item_order": [
+            339,
+            341
+          ],
+          "slot": [
+            164,
+            66
+          ]
+        },
+        {
+          "account": "pair-leader",
+          "item_key": "68a11c6f966b54f2",
+          "item_order": [
+            338,
+            340
+          ],
+          "slot": [
+            163,
+            96
+          ]
+        },
+        {
+          "account": "pair-follower",
+          "item_key": "6a78f25017b1ca07",
+          "item_order": [
+            339,
+            341
+          ],
+          "slot": [
+            164,
+            66
+          ]
+        }
+      ],
+      "same_177_item_memberships": true
+    }
+  },
+  "provenance": {
+    "game_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "no_native_controls_or_live_database_mutations_by_reviewer": true,
+    "no_production_source_edits_for_presentation_or_review": true,
+    "original_candidate13_binary_sha256": "3be562879559a8e44d06500d552fa14b00e12f35439ee4427ea3719a3cf1d3fb",
+    "original_candidate13_manifest_sha256": "02ab7d968d239944af0382e43d38bae07e4341342ca41e048e63a371b67b5fef",
+    "preboot_all_59_tables_and_schema_exact": true,
+    "private_presentation_binary_sha256": "3cf5f6f8ca74f9680acc33ff14726700c1b3789252fcb54bfffca44c8625ef92",
+    "private_presentation_manifest_sha256": "f3563c8a0d0172a7c47efceda3d882fceda5fa05c80a406eef961f470e01bcf4"
+  },
+  "scope": "Independent read-only database review of the isolated exact-earned paired Results/Orbit continuation; original candidate13 gameplay is separate evidence.",
+  "semantic_checks": {
+    "all_game_instances_events_receipts_and_awards_exact": true,
+    "game_participant_active_in_settled_pre_teardown_backup": 1,
+    "no_departure_flag_change_claimed": true,
+    "no_new_kills_deaths_or_completion": true,
+    "participant_table_exact": true,
+    "pending_commands": 0,
+    "personal_stats": {
+      "pair-follower/pair-follower:generated-destination:titan-light8": {
+        "deaths": 1,
+        "kills": 1,
+        "precision": 0,
+        "primary": 0
+      },
+      "pair-leader/pair-leader:generated-destination:titan-light8": {
+        "deaths": 1,
+        "kills": 2,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "phase": "postgame",
+    "revision": 43,
+    "runtime_awards": 7,
+    "runtime_event_receipts": 23,
+    "runtime_events": 43,
+    "runtime_id": "dark-within-cbb4dee7a58793ccee6a9f75c21d9298",
+    "shared_stats": {
+      "deaths": 2,
+      "kills": 3,
+      "precision": 0,
+      "primary": 0
+    },
+    "state_sha256": "5471164dfdd1b50d6c2fd5d776c1c38ce57cf20d1167307323eb35894bcf1f90",
+    "total_awards": 33,
+    "xp_quest_character_profiles_history_equipment_currencies_exact": true
+  },
+  "unchanged_table_count": 49
+}

@@ -12,16 +12,10 @@ import (
 // current DB state; an old mission receipt must never restore old counters.
 func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Session) error {
 	owner := strings.SplitN(a.owner, "/", 2)
-	if len(owner) != 2 || main == nil || main.role != "main" || main.server == nil || main.server.Store == nil || main.missionInstance() != a {
-		return fmt.Errorf("mission quest requires the owned main session")
-	}
-	cid, err := main.selectedCharacterID(ctx)
-	if err != nil {
+	if err := a.validateMissionInvestment(ctx, main); err != nil {
 		return err
 	}
-	if cid != owner[1] {
-		return fmt.Errorf("mission quest selected character mismatch")
-	}
+	cid := owner[1]
 	main.questSyncMu.Lock()
 	defer main.questSyncMu.Unlock()
 	result, applied, err := main.server.Store.ApplyMissionQuestProgress(ctx, owner[0], owner[1], a.id)
@@ -79,4 +73,23 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	message := outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), payload)
 	slog.Info("mission quest progress", "instance_id", a.id, "outcome", result.Outcome, "applied", applied, "quest_xp", result.XP)
 	return main.enqueueBatchAndWait(ctx, []outboundMessage{message})
+}
+
+// Sharing a gameplay runtime never shares the selected investment context.
+// Check the current private facade and selected account/character before any
+// mutation; a reconnect or a new selection cannot redirect an old completion.
+func (a *activityInstance) validateMissionInvestment(ctx context.Context, main *Session) error {
+	owner := strings.SplitN(a.owner, "/", 2)
+	if len(owner) != 2 || a.retired || main == nil || main.closed.Load() || main.role != "main" ||
+		main.server == nil || main.server.Store == nil || main.missionInstance() != a {
+		return fmt.Errorf("mission progression requires the owned main session")
+	}
+	account, character, err := main.accountProjectionState(ctx)
+	if err != nil {
+		return err
+	}
+	if account.ID != owner[0] || character.ID != owner[1] || character.AccountID != account.ID {
+		return fmt.Errorf("mission progression selected character mismatch")
+	}
+	return nil
 }

@@ -271,10 +271,7 @@ func (core *selectedAccountCore) advanceDestinationStartup(clock uint32) (bool, 
 		}
 		return false, nil
 	}
-	playerKey := StorySensorKey{0x4786c0e0, 12, 5}
-	if startup.definition != nil {
-		playerKey = core.primaryPlayerSensorKey()
-	}
+	playerKey := core.primaryPlayerSensorKey()
 	player, ok := core.Senses[playerKey]
 	if !ok || player.PlayerState == nil {
 		return false, nil

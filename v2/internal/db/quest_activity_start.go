@@ -37,7 +37,11 @@ func (s *Store) ApplyQuestActivityStart(ctx context.Context, account, cid, insta
 		if err := json.Unmarshal([]byte(raw), &snapshot); err != nil {
 			return fail(err)
 		}
-		if snapshot.ID != instanceID || snapshot.Owner != account+"/"+cid || snapshot.Activity == "" {
+		participant, err := gameParticipantTx(ctx, tx, instanceID, snapshot.Owner, account, cid, true)
+		if err != nil {
+			return fail(err)
+		}
+		if snapshot.ID != instanceID || !participant || snapshot.Activity == "" {
 			return fail(fmt.Errorf("owned admitted activity instance required"))
 		}
 		identity := "activity-start/" + instanceID

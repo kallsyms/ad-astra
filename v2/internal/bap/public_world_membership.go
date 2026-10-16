@@ -39,6 +39,12 @@ func (s *Session) validatePublicWorldReferences(core *selectedAccountCore, autho
 		if peer.Owner == 0 {
 			continue
 		}
+		if grouped, err := s.validateMissionGroupWorldOwner(core, reference); grouped || err != nil {
+			if err != nil {
+				return err
+			}
+			continue
+		}
 		main := s.associatedMain()
 		if main == nil {
 			return fmt.Errorf("world reference has no investment owner")

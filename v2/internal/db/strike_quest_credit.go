@@ -54,7 +54,11 @@ func (s *Store) applyStrikeQuestCredit(ctx context.Context, account, character, 
 	if err = json.Unmarshal([]byte(raw), &snapshot); err != nil {
 		return fail(err)
 	}
-	if snapshot.Owner != account+"/"+character || !policy.AllowsActivity(snapshot.Activity, snapshot.ActivityHash) {
+	participant, err := gameParticipantTx(ctx, tx, instanceID, snapshot.Owner, account, character, true)
+	if err != nil {
+		return fail(err)
+	}
+	if !participant || !policy.AllowsActivity(snapshot.Activity, snapshot.ActivityHash) {
 		return fail(fmt.Errorf("strike quest activity mismatch"))
 	}
 	if policy.RequiresCompletion && snapshot.State["completed"] != true {

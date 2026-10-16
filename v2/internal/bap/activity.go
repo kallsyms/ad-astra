@@ -6,7 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
-	"sync"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -25,7 +25,8 @@ type activityInstance struct {
 	publicEvents              *patrolPublicEvents
 	storyApplied              map[string]bool
 	storyPending              map[string]*storyDeliveryPlan
-	mu                        sync.Mutex
+	mu                        activityMutex
+	group                     *missionGroup
 	id, owner                 string
 	kind                      string
 	selection                 DirectorSelection
@@ -102,6 +103,7 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 			return err
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, selection: selection, policy: &definition, game: runtime, startedAt: time.Now()}
+		next.initializeMissionGroup(s)
 		if s.server != nil {
 			s.server.Metrics.WorldEvent(kind, "created")
 		}
@@ -115,6 +117,16 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 		old.checkpoint.cancel()
 		old.cancelMissionDeadline()
 		old.retired = true
+		old.leaveMissionGroup()
+		if s.server != nil && s.server.Store != nil {
+			owner := strings.SplitN(old.owner, "/", 2)
+			if len(owner) == 2 {
+				if err := s.server.Store.DepartGameParticipant(ctx, old.id, owner[0], owner[1]); err != nil {
+					old.mu.Unlock()
+					return err
+				}
+			}
+		}
 		old.mu.Unlock()
 	}
 	s.mu.Lock()
@@ -150,61 +162,87 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	// Drain holds the runtime mutex while delivering its outbox. Read the
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
-	project := a.missionProjector(snapshot.State)
-	wasProjecting := a.projectingCommands
-	a.projectingCommands = true
+	participants := a.missionParticipants()
+	previousProjection := make(map[*activityInstance]bool, len(participants))
+	for _, participant := range participants {
+		previousProjection[participant] = participant.projectingCommands
+		participant.projectingCommands = true
+	}
 	err := a.game.Drain(ctx, func(c game.Command) error {
-		if err := a.persistMissionCheckpoint(ctx, c); err != nil {
-			return err
-		}
-		if c.Type == "guardian.effect" {
-			s := a.sockets[0]
-			if s == nil {
-				return fmt.Errorf("guardian activity stream unavailable")
-			}
-			s.mu.Lock()
-			token := s.serviceToken
-			s.mu.Unlock()
-			if c.Objective == "ship-results" {
-				if err := a.publishGuardianCompletionCountdown(ctx); err != nil {
-					return err
-				}
-			}
-			return a.sendGuardianEffectLocked(ctx, s, SelectedAccountRequest{ServiceToken: token}, c.Objective)
-		}
-		if c.Type == "activity.complete" {
-			return a.completeMissionForSnapshot(ctx, project, c, snapshot.State)
-		}
-		if c.Type == "activity.results" {
-			return project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
-		}
-		if c.Type == "activity.xp" {
-			return a.awardMissionXP(ctx, c)
-		}
-		if c.Type == "activity.stats" {
-			return a.projectMissionStatsState(ctx, snapshot.State["stats"])
-		}
-		if a.kind == "warmind" && c.Type == "objective.activate" && c.Objective == "warmind_reach_shore" {
-			if err := a.awardWarmindSparrow(ctx); err != nil {
+		for _, participant := range participants {
+			if err := participant.deliverMissionCommand(ctx, c, snapshot.State); err != nil {
 				return err
 			}
 		}
-		if a.kind == "warmind" && isWarmindAmplifierCommand(c) {
-			return a.projectWarmindAmplifier(ctx, c, snapshot.State)
-		}
-		return project(ctx, c)
+		return nil
 	})
-	a.projectingCommands = wasProjecting
+	for _, participant := range participants {
+		participant.projectingCommands = previousProjection[participant]
+	}
 	if err == nil {
-		a.scheduleRestorationScan(ctx)
-		a.scheduleWarmindScan(ctx)
-		if adapter := a.missionAdapter(); adapter != nil && adapter.Schedule != nil {
-			adapter.Schedule(ctx, a)
+		coordinator := a
+		if a.group != nil {
+			coordinator = a.group.host
 		}
-		a.resumeMissionResults(ctx)
-		err = a.resumeGuardianCompletion(ctx)
+		coordinator.scheduleRestorationScan(ctx)
+		coordinator.scheduleWarmindScan(ctx)
+		if adapter := coordinator.missionAdapter(); adapter != nil && adapter.Schedule != nil {
+			adapter.Schedule(ctx, coordinator)
+		}
+		for _, participant := range a.missionParticipants() {
+			participant.resumeMissionResults(ctx)
+			if err = participant.resumeGuardianCompletion(ctx); err != nil {
+				return err
+			}
+		}
 	}
 	return err
+}
+
+// Each participant retains its own frozen publication receipts and private
+// investment projection. The common outbox advances only after every active
+// participant has acknowledged this command.
+func (a *activityInstance) deliverMissionCommand(ctx context.Context, c game.Command, state map[string]any) error {
+	project := a.missionProjector(state)
+	if err := a.persistMissionCheckpoint(ctx, c); err != nil {
+		return err
+	}
+	if c.Type == "guardian.effect" {
+		s := a.sockets[0]
+		if s == nil {
+			return fmt.Errorf("guardian activity stream unavailable")
+		}
+		s.mu.Lock()
+		token := s.serviceToken
+		s.mu.Unlock()
+		if c.Objective == "ship-results" {
+			if err := a.publishGuardianCompletionCountdown(ctx); err != nil {
+				return err
+			}
+		}
+		return a.sendGuardianEffectLocked(ctx, s, SelectedAccountRequest{ServiceToken: token}, c.Objective)
+	}
+	if c.Type == "activity.complete" {
+		return a.completeMissionForSnapshot(ctx, project, c, state)
+	}
+	if c.Type == "activity.results" {
+		return project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
+	}
+	if c.Type == "activity.xp" {
+		return a.awardMissionXP(ctx, c)
+	}
+	if c.Type == "activity.stats" {
+		return a.projectParticipantMissionStats(ctx, state)
+	}
+	if a.kind == "warmind" && c.Type == "objective.activate" && c.Objective == "warmind_reach_shore" {
+		if err := a.awardWarmindSparrow(ctx); err != nil {
+			return err
+		}
+	}
+	if a.kind == "warmind" && isWarmindAmplifierCommand(c) {
+		return a.projectWarmindAmplifier(ctx, c, state)
+	}
+	return project(ctx, c)
 }
 
 // Full decoding must succeed before any record is applied. Unknown families and

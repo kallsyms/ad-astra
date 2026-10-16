@@ -41,6 +41,7 @@ type Command struct {
 	Type              string `json:"type"`
 	Objective         string `json:"objective"`
 	Amount            int32  `json:"amount,omitempty"`
+	Participant       string `json:"participant,omitempty"`
 	DeadlineUnixMilli int64  `json:"deadline_unix_milli,omitempty"`
 	IssuedAtUnixMilli int64  `json:"issued_at_unix_milli,omitempty"`
 }
@@ -199,6 +200,12 @@ func (i *Instance) bind() error {
 	i.vm.SetRandSource(func() float64 { return 0 })
 	i.handlers = make(map[string][]goja.Callable)
 	i.host = i.vm.NewObject()
+	// The immutable launch owner also anchors legacy personal counters when a
+	// retained snapshot predates participant accounting. The first reporter may
+	// be a guest and must never inherit the original owner's earned statistics.
+	if err := i.host.DefineDataProperty("owner", i.vm.ToValue(i.snapshot.Owner), goja.FLAG_FALSE, goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+		return err
+	}
 	// Mission policy can choose a deterministic encounter branch without
 	// wall-clock randomness or exposing account identity. The instance ID stays
 	// unchanged across script reloads, transport replacement and checkpoint retry.
@@ -225,7 +232,7 @@ func (i *Instance) bind() error {
 			panic(i.vm.NewTypeError("unsupported command"))
 		}
 		for _, key := range payload.GetOwnPropertyNames() {
-			if key != "id" && !(kind == "activity.xp" && key == "amount") && !(kind == "encounter.activate" && key == "deadlineUnixMilli") {
+			if key != "id" && !(kind == "activity.xp" && (key == "amount" || key == "participant")) && !(kind == "encounter.activate" && key == "deadlineUnixMilli") {
 				panic(i.vm.NewTypeError("unsupported command field"))
 			}
 		}
@@ -238,6 +245,13 @@ func (i *Instance) bind() error {
 			panic(i.vm.NewTypeError("command id must be a string"))
 		}
 		command := Command{Type: kind, Objective: name}
+		if participant := payload.Get("participant"); participant != nil {
+			value, ok := participant.Export().(string)
+			if !ok || value == "" || len(value) > 512 {
+				panic(i.vm.NewTypeError("command participant must be a bounded identity"))
+			}
+			command.Participant = value
+		}
 		if deadline := payload.Get("deadlineUnixMilli"); deadline != nil {
 			switch deadline.Export().(type) {
 			case int64, float64:

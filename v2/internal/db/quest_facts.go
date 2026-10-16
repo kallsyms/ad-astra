@@ -93,7 +93,11 @@ func validateQuestFactTx(ctx context.Context, tx *transaction, request QuestFact
 		if err := json.Unmarshal([]byte(raw), &snapshot); err != nil {
 			return evidence, err
 		}
-		if snapshot.Owner != request.AccountID+"/"+request.CharacterID || snapshot.State["completed"] != true {
+		participant, err := gameParticipantTx(ctx, tx, request.InstanceID, snapshot.Owner, request.AccountID, request.CharacterID, false)
+		if err != nil {
+			return evidence, err
+		}
+		if !participant || snapshot.State["completed"] != true {
 			return evidence, fmt.Errorf("owned completed activity required")
 		}
 		evidence.activityKind = snapshot.Activity

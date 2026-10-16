@@ -67,7 +67,13 @@ func questCombatRequestFromEvent(instanceID string, state, event []byte) (*Quest
 	if err := json.Unmarshal(state, &snapshot); err != nil {
 		return nil, err
 	}
-	owner := strings.Split(snapshot.Owner, "/")
+	participant := snapshot.Owner
+	if raw := source.Data["participant"]; len(raw) != 0 {
+		if err := json.Unmarshal(raw, &participant); err != nil {
+			return nil, err
+		}
+	}
+	owner := strings.Split(participant, "/")
 	if snapshot.ID != instanceID || len(owner) != 2 {
 		return nil, fmt.Errorf("quest combat source owner mismatch")
 	}
@@ -87,7 +93,11 @@ func questCombatInstanceTx(ctx context.Context, tx *transaction, request QuestCo
 	if err := json.Unmarshal([]byte(raw), &snapshot); err != nil {
 		return snapshot, err
 	}
-	if snapshot.ID != request.InstanceID || snapshot.Owner != request.AccountID+"/"+request.CharacterID || snapshot.Activity == "" {
+	participant, err := gameParticipantTx(ctx, tx, request.InstanceID, snapshot.Owner, request.AccountID, request.CharacterID, true)
+	if err != nil {
+		return snapshot, err
+	}
+	if snapshot.ID != request.InstanceID || !participant || snapshot.Activity == "" {
 		return snapshot, fmt.Errorf("quest combat requires its exact owned activity")
 	}
 	if request.SourceCharacter != 0 || request.LifetimeID != "" || request.SourceSerial != 0 {
@@ -214,6 +224,26 @@ func (s *Store) ApplyQuestCombatFact(ctx context.Context, request QuestCombatFac
 		err = tx.QueryRowContext(ctx, `SELECT e.event_json FROM game_event_receipts r JOIN game_events e ON e.instance_id=r.instance_id AND e.revision=r.revision WHERE r.instance_id=? AND r.event_id=?`, request.InstanceID, request.EventID).Scan(&raw)
 		if err != nil || json.Unmarshal(raw, &event) != nil || event.ID != request.EventID || event.Type != "combat.report" || string(event.Data["kind"]) != `"kill"` {
 			return fail(fmt.Errorf("persisted native combat source required"))
+		}
+		var participant string
+		if original := event.Data["participant"]; len(original) != 0 {
+			if err := json.Unmarshal(original, &participant); err != nil {
+				return fail(err)
+			}
+		} else {
+			// Historical untagged events belong to the original solo owner.
+			// A later admitted guest cannot reinterpret one as personal evidence.
+			var snapshot struct{ Owner string }
+			if err := tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, request.InstanceID).Scan(&raw); err != nil {
+				return fail(err)
+			}
+			if err := json.Unmarshal(raw, &snapshot); err != nil {
+				return fail(err)
+			}
+			participant = snapshot.Owner
+		}
+		if participant != request.AccountID+"/"+request.CharacterID {
+			return fail(fmt.Errorf("quest combat delivery belongs to another participant"))
 		}
 		if original, present := event.Data["quest_combat_fact"]; present {
 			var evidence QuestCombatEvidence

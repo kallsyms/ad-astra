@@ -244,9 +244,21 @@ func marshalLengthPrefixedOpaqueBody(body []byte) []byte {
 	return out
 }
 
+// Membership origin distinguishes a peer snapshot from the source manager's
+// ordered withdrawal/claim control. Both can already own projected sensor rows.
+type missionMembershipOrigin uint8
+
+const (
+	missionMembershipOwn missionMembershipOrigin = iota
+	missionMembershipPeerSnapshot
+	missionMembershipOwnedControl
+)
+
 type SelectedAccountResponse struct {
-	missionPublication  *missionPublicationReceipt
-	selectedPublication *selectedAccountPublicationReceipt
+	missionMembershipForwarded bool
+	missionMembershipOrigin    missionMembershipOrigin
+	missionPublication         *missionPublicationReceipt
+	selectedPublication        *selectedAccountPublicationReceipt
 
 	Context      uint32
 	Variant      uint8

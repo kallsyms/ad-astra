@@ -1,0 +1,238 @@
+{
+  "format_version": 1,
+  "scope": "User-authorized exact-earned paired Results/normal group Orbit diagnostic continuation; not production admission policy or a complete mission replay",
+  "parent": {
+    "source_manifest_sha256": "02ab7d968d239944af0382e43d38bae07e4341342ca41e048e63a371b67b5fef",
+    "source_manifest_entries": 3027,
+    "binary_sha256": "3be562879559a8e44d06500d552fa14b00e12f35439ee4427ea3719a3cf1d3fb"
+  },
+  "patch": {
+    "path": "candidate13-earned-postgame.patch",
+    "sha256": "4a601e873eef4d740fe8acf620de494dbfd69ff676447bc6863932e1e10b47df",
+    "bytes": 39129,
+    "modified_parent_files": 3,
+    "added_private_files": 2
+  },
+  "overlay_files": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "f53136fbd3e9e65fd58d14ca71ac328ba5ffb02fe622bcb610c7a350bfae9640",
+      "bytes": 10117
+    },
+    {
+      "path": "v2/internal/bap/earned_fireteam_postgame.go",
+      "sha256": "6580efa097b9bb4d408605b85a1bd1522915a11a9369faa78038f448ab8709f8",
+      "bytes": 17463
+    },
+    {
+      "path": "v2/internal/bap/earned_fireteam_postgame_test.go",
+      "sha256": "3ce9e63a34ccdf2d3946e61c8ca55c39cacaec81afb967be280e0ec0c7ce5087",
+      "bytes": 15900
+    },
+    {
+      "path": "v2/internal/bap/mission_group_admission.go",
+      "sha256": "facf1de749e00ce3dd42602b89a814a24364380702caa63ec1ad679265ccd88e",
+      "bytes": 11102
+    },
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "sha256": "e689726f63c467ab0c3ab0b9e7acaa669902dc777c4ca71cfccbe681c7766416",
+      "bytes": 17532
+    }
+  ],
+  "overlay_manifest_sha256": "f3563c8a0d0172a7c47efceda3d882fceda5fa05c80a406eef961f470e01bcf4",
+  "diagnostic_binary_sha256": "3cf5f6f8ca74f9680acc33ff14726700c1b3789252fcb54bfffca44c8625ef92",
+  "earned_snapshot": {
+    "sha256": "d6aeaedbf90cbbe614ba208a70422da1cb810ef72f8eb85d8f2259b5e279dff0",
+    "tables": 59,
+    "includes_sqlite_sequence": true,
+    "runtime_id": "dark-within-cbb4dee7a58793ccee6a9f75c21d9298",
+    "revision": 43,
+    "state_sha256": "5471164dfdd1b50d6c2fd5d776c1c38ce57cf20d1167307323eb35894bcf1f90",
+    "events": 43,
+    "receipts": 23,
+    "mission_awards": 7,
+    "phase": "postgame",
+    "pending_commands": 0
+  },
+  "offline_validation": {
+    "focus": {
+      "command": "go test -overlay=go-overlay.json ./v2/internal/bap -run TestEarnedFireteam -count=1",
+      "result": "PASS",
+      "seconds": 5.302
+    },
+    "related_race": {
+      "command": "go test -race -overlay=go-overlay.json ./v2/internal/bap -run \"TestEarnedFireteam|TestMissionGroup|TestMissionParticipant|TestActivityCompletion|TestGameplayClock\" -count=1",
+      "result": "PASS",
+      "seconds": 99.034
+    },
+    "staticcheck": {
+      "version": "v0.8.1",
+      "scope": "./v2/internal/bap",
+      "result": "PASS",
+      "exit_code": 0,
+      "materialized_parent_plus_patch": true
+    },
+    "preboot_full59tables_and_complete_schema_equal": true,
+    "integrity_check": "ok",
+    "foreign_key_errors": 0,
+    "patch_applies_to_pinned_parent": true
+  },
+  "guards": [
+    "Original two authenticated account/character owners only; original host remains immutable",
+    "One restored durable runtime with private per-account facades and fresh native managers",
+    "Normal leased C03/native C0c identity, role, reservation, generation and writer guards retained",
+    "Existing original active guest participation verified read-only; ordinary completed-launch admission remains unchanged",
+    "Exact revision43 raw state, script/capabilities, 43events/23receipts and all7 original award receipts pinned",
+    "Fresh own Current56/Ready/Started from both participants required; no gameplay, quest, completion or countdown event replay",
+    "Own-first paired stats and only each own original two item rewards; failed main write cannot commit Activated or Results latch",
+    "Fresh terminal gameplay clock and expired timer/Results use normal projectors and whole-write receipts"
+  ],
+  "allowed_normal_changes": [
+    "Eight new login sessions/keys, fourteen new activity sessions and twelve owned resource-sequence rows; all old rows preserved",
+    "Two owned accounts updated_at and captured native host preference flags changed",
+    "Four original reward items moved inventory to backpack, their selected references/order changed and four pending deliveries cleared during ordinary recovery before final Results",
+    "All original gameplay instances/events/receipts/awards/XP/quests/history/profiles and saved active guest participant row were preserved exactly in the final settled pre-teardown backup"
+  ],
+  "limitations": [
+    "Fresh native managers and clocks, not old transport/core/epoch restoration",
+    "Fresh presentation gameplay clock is frozen; original elapsed gameplay duration is not restored",
+    "Actual ordinary candidate13 gameplay/completion and earned diagnostic Results/Orbit are separate runs",
+    "Cache isolation preceded successful staging but does not prove cache corruption or a causal fix",
+    "Reverse crossings and a cooperative checkpoint wipe remain unvalidated"
+  ],
+  "native_validation": {
+    "status": "pass_exact_earned_paired_results_and_responsive_group_orbit",
+    "uninterrupted_mission_replay": false,
+    "original_actual_gameplay_evidence": "../20261016-fireteam-candidate13-native/provenance.json",
+    "native_presentation_and_exit_evidence": "../20261016-fireteam-earned-postgame-native/provenance.json",
+    "fresh_admission": {
+      "host_primary_current56": {
+        "utc": "2026-10-16T10:17:57.423323Z",
+        "frame": 5653,
+        "connection": 10
+      },
+      "guest_primary_current56": {
+        "utc": "2026-10-16T10:18:00.385229Z",
+        "frame": 5756,
+        "connection": 11
+      },
+      "both_own_ready_started_required": true
+    },
+    "results": {
+      "host_pair_follower": {
+        "kills": 1,
+        "precision_kills": 0,
+        "deaths": 1,
+        "own_item_icons": 2,
+        "peer_item_icons": 0
+      },
+      "guest_pair_leader": {
+        "kills": 2,
+        "precision_kills": 0,
+        "deaths": 1,
+        "own_item_icons": 2,
+        "peer_item_icons": 0
+      }
+    },
+    "continue": {
+      "client": "host_pair_follower",
+      "button": "Triangle",
+      "duration_seconds": 8,
+      "utc": "2026-10-16T10:19:00.667221Z"
+    },
+    "settled_orbit": {
+      "both_two_account_cards_and_ships": true,
+      "guest_waiting_for_fireteam_leader": true,
+      "host_cursor_input_utc": "2026-10-16T10:19:40.676819Z",
+      "guest_cursor_input_utc": "2026-10-16T10:19:41.315567Z",
+      "fresh_main_at_settle_seconds": {
+        "host_connection8": 4.4,
+        "guest_connection0": 5.4
+      },
+      "backup_utc": "2026-10-16T10:20:09Z",
+      "backup_sha256": "f30f46c2a4e5ef39bdfa0ee992ee8ada6337004e5b6b8b7a8607ea200fcf3443"
+    },
+    "screenshots": [
+      {
+        "preview": "../20261016-fireteam-earned-postgame-native/earned-host-results.jpg",
+        "sha256": "aec047f83d1fd28ec976598e77b65d081bb6205047be5cb71d3f8914342e481f",
+        "original_sha256": "7a60e2419f5ba31ab638daf79e5278dea3eec5c35d7d6fe2ad5296d89b52e658",
+        "utc": "2026-10-16T10:18:36.574105+00:00"
+      },
+      {
+        "preview": "../20261016-fireteam-earned-postgame-native/earned-guest-results.jpg",
+        "sha256": "d688c1b08ddce606fb0ed3d1417b089fba17709c6852f39a4e84e018eb248c5d",
+        "original_sha256": "373ca795a3dea0df31c51081fa9b6dc88cdae553b822dd925e02d18ca743a149",
+        "utc": "2026-10-16T10:18:36.574116+00:00"
+      },
+      {
+        "preview": "../20261016-fireteam-earned-postgame-native/earned-host-group-orbit.jpg",
+        "sha256": "dab0eb991c466096075487dbd589a1979a37ddac99d8540856c269470a5b74f8",
+        "original_sha256": "79676567b8bd95a005d8648db2d599783f4ee7bd7da0d237cb00611c9298e7dc",
+        "utc": "2026-10-16T10:19:18.082836+00:00"
+      },
+      {
+        "preview": "../20261016-fireteam-earned-postgame-native/earned-guest-group-orbit.jpg",
+        "sha256": "ee577c31b6ecdf23c51b669b4209a8a647a4ca5ad14ba843dc4fe0b3609e13d9",
+        "original_sha256": "810ac8782ebb4cbb876feab28cd3776ed73583c58d3f6cdd6272690cf396aad9",
+        "utc": "2026-10-16T10:19:20.014944+00:00"
+      }
+    ],
+    "cache_isolation": {
+      "manifest_sha256": "366c7e212a814d96e393d7d9a3b174a622ec5e258fa472f5dbbb95cf80e813b9",
+      "preceded_successful_staging": true,
+      "causal_fix_proven": false,
+      "earlier_staging_stalls_preceded_earned_hooks": true
+    },
+    "cleanup": {
+      "utc": "2026-10-16T10:20:33Z",
+      "both_owned_emulators_stopped": true,
+      "owned_trial8_server_stopped": true,
+      "bounded_helpers_stopped": true,
+      "unrelated_containers_untouched": true
+    },
+    "results_or_orbit_claimed": true
+  },
+  "private_material_retained_ignored": [
+    "Whole SQLite snapshots",
+    "Raw protocol captures and credentials",
+    "Server binaries",
+    "Client profiles and emulator state"
+  ],
+  "final_semantic_validation": {
+    "path": "independent-db-audit.json",
+    "sha256": "b2833615c93a4b4106ebf48b8ce4b9f0ed5258de874b97508451fbdce815591b",
+    "decision": "pass_no_new_gameplay_credit_or_unexpected_data_change",
+    "all_59_tables_including_sqlite_sequence_compared": true,
+    "full_schema_exact": true,
+    "unchanged_tables": 49,
+    "changed_tables": 10,
+    "changed_table_names": [
+      "account_preferences",
+      "accounts",
+      "activity_pending_rewards",
+      "activity_sessions",
+      "character_inventory_state",
+      "items",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences",
+      "selected_item_references"
+    ],
+    "integrity_ok": true,
+    "foreign_key_issues": 0,
+    "all_original_instances_events_receipts_awards_exact": true,
+    "total_awards": 33,
+    "shared_runtime_awards": 7,
+    "shared_revision": 43,
+    "shared_runtime_state_sha256": "5471164dfdd1b50d6c2fd5d776c1c38ce57cf20d1167307323eb35894bcf1f90",
+    "xp_quests_characters_history_equipment_currencies_exact": true,
+    "original_item_ids_ownership_counts_exact": true,
+    "four_existing_item_deliveries": true,
+    "item_delivery_already_present_before_final_results": true,
+    "no_continue_specific_delivery_timing_claim": true,
+    "final_backup_precedes_teardown": true,
+    "guest_participant_active_1_unchanged": true
+  }
+}
